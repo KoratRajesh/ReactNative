@@ -8,7 +8,7 @@ const getParsedResponses = ({
   rawCollection: FirebaseFirestoreTypes.QuerySnapshot<FirebaseFirestoreTypes.DocumentData>;
 }) => {
   const responses = [] as ChatAssistantResponse[];
-  rawCollection.docs.forEach((doc) => {
+  (rawCollection?.docs || []).forEach((doc) => {
     const rawResponse = doc.data() as ChatAssistantResponseRaw;
     const parsedResponse: ChatAssistantResponse = {
       chatroomId: rawResponse.chatroom_id,
@@ -91,8 +91,8 @@ const modifyResponseInList = ({
   return updatedList;
 };
 export {
-  getParsedResponses,
   addResponseToList,
-  removeResponseFromList,
+  getParsedResponses,
   modifyResponseInList,
+  removeResponseFromList,
 };

@@ -1,17 +1,9 @@
-import { useEffect, useRef } from 'react';
-import {
-  ActivityIndicator,
-  View,
-  Animated as RnAnimated,
-  Pressable,
-} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, {
   runOnJS,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import FastImage from '@d11/react-native-fast-image';
-
 import {
   ArrowIcon,
   CrossIcon,
@@ -22,13 +14,20 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { useFetchAvailableItems, useFetchInitData } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { Pressable, Animated as RnAnimated, View } from 'react-native';
 import { colors, dimensions, gradients } from '@foundation';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 
-import styles from './styles';
-import type { Props } from './types';
 import { AnimatedRings } from '../../../ReactToMatch/components';
+import FastImage from '@d11/react-native-fast-image';
+import { MatchRecCompleteProfileCard } from '../../../ExploreMode';
+import type { Props } from './types';
+import styles from './styles';
 
 const SchmoozedYouSheet = ({
   navigateToShortcutNextProfile,
@@ -41,12 +40,27 @@ const SchmoozedYouSheet = ({
   showClose,
   onClose,
   forShortcut,
+  openEditProfile,
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const opacity = useRef(new RnAnimated.Value(0));
   const { data: initData } = useFetchInitData();
   const { data: availableItems } = useFetchAvailableItems();
   const progress = useSharedValue(100);
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userMedia: data.userMedia,
+    }),
+  });
+
+  const hasPhoto = useMemo(() => {
+    return (
+      (userData?.userMedia.filter(
+        (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+      ).length ?? 0) > 0
+    );
+  }, [userData?.userMedia]);
 
   const navigateToMemes = () => {
     if (forShortcut) {
@@ -116,7 +130,7 @@ const SchmoozedYouSheet = ({
                 style={{ flex: 1 }}
               />
             </View>
-            <Show when={showClose}>
+            <Show when={showClose || !hasPhoto}>
               <Pressable
                 hitSlop={styles.hitSlop}
                 style={styles.closeButton}
@@ -147,8 +161,47 @@ const SchmoozedYouSheet = ({
           </Show>
         </View>
         <Show
-          fallback={<ActivityIndicator animating size={'large'} />}
-          when={!!photoUrl}
+          when={!!photoUrl && hasPhoto}
+          fallback={
+            <View
+              style={{
+                alignContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <StyledText
+                style={[styles.infoText, { marginTop: 40 }]}
+                variant="b-ultra"
+              >
+                {metaText ??
+                  `You ${
+                    action === 'poke'
+                      ? 'poked'
+                      : action === 'compliment'
+                      ? 'complimented'
+                      : action === 'superlike'
+                      ? 'supervibed'
+                      : 'Schmoozed'
+                  } with ${name}`}
+              </StyledText>
+              <FastImage
+                source={{ uri: photoUrl }}
+                style={[styles.image, { marginTop: 24 }]}
+              />
+              <RnAnimated.Image
+                style={[styles.badge, { opacity: opacity.current }]}
+                source={
+                  action === 'superlike'
+                    ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
+                    : action === 'compliment'
+                    ? require('@images/match-recommendation-screen/green-complimented.webp')
+                    : action == 'poke'
+                    ? require('@images/match-recommendation-screen/pokedBadge.webp')
+                    : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+                }
+              />
+            </View>
+          }
         >
           <View style={styles.body}>
             <AnimatedRings colorScheme="green">
@@ -184,7 +237,19 @@ const SchmoozedYouSheet = ({
         </Show>
         <View style={styles.supervibeWrap}>
           <Show
-            when={!!navigateToSwipeMemes || !!navigateToShortcutNextProfile}
+            fallback={
+              hasPhoto ? null : (
+                <MatchRecCompleteProfileCard
+                  matchName={name}
+                  matchUserAction={action}
+                  onPressFillProfile={openEditProfile}
+                />
+              )
+            }
+            when={
+              (!!navigateToSwipeMemes || !!navigateToShortcutNextProfile) &&
+              hasPhoto
+            }
           >
             <PrimaryButton
               iconPosition="right"

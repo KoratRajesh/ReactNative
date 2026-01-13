@@ -1,10 +1,10 @@
 import { BaseButton, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors } from '@foundation';
-import { Dimensions, Pressable, View } from 'react-native';
-import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
 import { useRef } from 'react';
+import { Dimensions, Pressable, View } from 'react-native';
+import styles from './styles';
 
 const PhotoReinstateModal = ({ onPressClose }) => {
   const { data: user } = useUserDetailsQuery();
@@ -13,7 +13,7 @@ const PhotoReinstateModal = ({ onPressClose }) => {
 
   if (url.current === undefined) {
     url.current =
-      user?.userMedia?.length ?? 0 > 0 ? user?.userMedia[0].photoUrl : '';
+      user?.userMedia?.length ?? 0 > 0 ? user?.userMedia[0]?.photoUrl : '';
   }
 
   const width = Dimensions.get('screen').width;

@@ -63,6 +63,8 @@ export enum EventEnum {
   EmailSecurity = 'Email Security',
   SendGenieFeeedback = 'Send Genie Feeedback',
   // edit profile
+
+  HiddenProfileBlocker = 'Hidden Profile Blocker',
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',
   EditProfilePronouns = 'Edit Profile - Pronouns',

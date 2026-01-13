@@ -67,15 +67,17 @@ export const usePaginatedAIBotQuery = ({
           throw Error('getting from cache');
         }
 
-        for (let index = 0; index < snapshot.docs.length; index++) {
-          const doc = snapshot.docs[index];
-          const messageRaw = doc.data() as AIBotV2MessageRaw;
+        if (snapshot && snapshot.docs) {
+          for (let index = 0; index < snapshot.docs.length; index++) {
+            const doc = snapshot.docs[index];
+            const messageRaw = doc.data() as AIBotV2MessageRaw;
 
-          const parsedMessage = toCamelCase(messageRaw) as AIBotV2Message;
+            const parsedMessage = toCamelCase(messageRaw) as AIBotV2Message;
 
-          if (parsedMessage) {
-            parsedMessages.push(parsedMessage);
-            messagesRef.current.add(parsedMessage.messageId);
+            if (parsedMessage) {
+              parsedMessages.push(parsedMessage);
+              messagesRef.current.add(parsedMessage.messageId);
+            }
           }
         }
         return parsedMessages ?? [];

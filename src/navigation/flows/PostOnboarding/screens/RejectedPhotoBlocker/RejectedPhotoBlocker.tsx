@@ -10,12 +10,12 @@ import {
   UploadIcon,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   useChallengePhotoMutation,
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useRef } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
@@ -67,17 +67,25 @@ Props) => {
     onClickCustomerSupport();
   };
 
-  const logEvent = (eventName: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.RejectedFaceBlocker,
-      eventName,
-      properties: { flow: 'post-onboarding' },
-    });
-  };
+  const { data: userData } = useUserDetailsQuery();
+
+  const logEvent = useCallback(
+    (eventName: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RejectedFaceBlocker,
+        eventName,
+        properties: {
+          flow: 'post-onboarding',
+          onboarding_mode: userData?.flowName,
+        },
+      });
+    },
+    [userData?.flowName]
+  );
 
   useEffect(() => {
     logEvent('Appeared');
-  }, []);
+  }, [logEvent]);
 
   const { data: user } = useUserDetailsQuery();
 
@@ -157,7 +165,7 @@ Props) => {
           <View style={styles.cardWrapper}>
             <FastImage
               source={{
-                uri: user?.userMedia[0].photoUrl ?? '',
+                uri: user?.userMedia[0]?.photoUrl ?? '',
               }}
               style={{
                 borderRadius: borderRadii['full'],
@@ -305,7 +313,7 @@ Props) => {
         <View style={styles.cardWrapper}>
           <FastImage
             source={{
-              uri: user?.userMedia[0].photoUrl ?? '',
+              uri: user?.userMedia[0]?.photoUrl ?? '',
             }}
             style={{
               borderRadius: borderRadii['full'],

@@ -1,10 +1,10 @@
-import { Dimensions, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { Dimensions, Pressable, View } from 'react-native';
 
-import styles from './styles';
-import { useUserDetailsQuery } from '@hooks';
-import { dimensions } from '@foundation';
 import { BaseButton, StyledText } from '@components';
+import { dimensions } from '@foundation';
+import { useUserDetailsQuery } from '@hooks';
+import styles from './styles';
 
 const PhotoRejectedModal = ({ onClickEdit }) => {
   const { data: user } = useUserDetailsQuery();
@@ -17,7 +17,7 @@ const PhotoRejectedModal = ({ onClickEdit }) => {
           source={{
             uri:
               user?.userMedia.length ?? 0 > 0
-                ? user?.userMedia[0].photoUrl
+                ? user?.userMedia[0]?.photoUrl
                 : '',
           }}
         />

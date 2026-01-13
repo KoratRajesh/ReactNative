@@ -1,12 +1,12 @@
-import { Pressable, View } from 'react-native';
-import styles from './styles';
 import { BaseButton, RestoreIcon, StyledText } from '@components';
-import { Props } from './types';
-import { useInitDataMutation, useUserDetailsQuery } from '@hooks';
-import { useMemo } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
+import { useInitDataMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useMemo } from 'react';
+import { Pressable, View } from 'react-native';
+import styles from './styles';
+import { Props } from './types';
 
 const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
   const { mutateAsync } = useInitDataMutation();
@@ -29,7 +29,7 @@ const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
   };
   const profilePhoto = useMemo(() => {
     if (!data) return '';
-    return data[0].photoUrl;
+    return data[0]?.photoUrl;
   }, [data]);
   return (
     <View style={styles.wrapper}>

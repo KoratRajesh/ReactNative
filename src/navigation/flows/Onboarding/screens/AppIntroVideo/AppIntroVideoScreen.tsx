@@ -1,3 +1,4 @@
+import { FlowName } from '@api/v1/auth/types';
 import {
   ArrowIcon,
   ProgressBar,
@@ -11,6 +12,7 @@ import {
   useFetchInitData,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -39,16 +41,24 @@ import styles from './styles';
 import { Props } from './types';
 
 const AppIntroVideoScreen = ({ navigation }: Props) => {
+  const { data: welcomeData } = useWelcomeApiQuery();
   const { top, bottom } = useSafeAreaInsets();
   const wrapperTopStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const wrapperStyle = { paddingBottom: bottom };
+  const { data: userData } = useUserDetailsQuery();
+  const profileCompletionPercentage = userData?.profileCompletionPercentage;
+  const isAduser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
+  const wrapperStyle = {
+    paddingBottom: isAduser
+      ? bottom + dimensions[3]
+      : Math.max(bottom, dimensions[10]),
+  };
 
   const { mutateAsync: userMutation } = useUserDetailsMutation({
     onSuccess: () => completeOnboarding(),
   });
-  const { data: profileCompletionPercentage } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
+
   const queryClient = useQueryClient();
   const finishOnboarding = useFinishOnboardingHandler();
 
@@ -147,7 +157,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
               ref={videoRef}
               progressUpdateInterval={100}
               repeat={false}
-              resizeMode={ResizeMode.COVER}
+              resizeMode={isAduser ? ResizeMode.COVER : ResizeMode.CONTAIN}
               source={{ uri: videoUrl ?? '' }}
               onEnd={onVideoEnd}
               onLoad={onLoadVideo}
@@ -167,20 +177,34 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
             progress={progress * 100}
             variant="sm"
           />
-          <TouchableOpacity
-            style={{
-              backgroundColor: colors.primary.yaleBlue,
-              padding: dimensions[4],
-              borderRadius: borderRadii.full,
-              alignSelf: 'flex-end',
-            }}
-            onPress={() => {
-              videoRef.current?.pause();
-              onVideoEnd();
-            }}
-          >
-            <ArrowIcon color={colors.common.white} size={dimensions[5.5]} />
-          </TouchableOpacity>
+          {isAduser ? (
+            <TouchableOpacity
+              style={{
+                backgroundColor: colors.primary.yaleBlue,
+                padding: dimensions[4],
+                borderRadius: borderRadii.full,
+                alignSelf: 'flex-end',
+              }}
+              onPress={() => {
+                videoRef.current?.pause();
+                onVideoEnd();
+
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.OnboardingCompleted,
+                  eventName: 'How it works - skip',
+                  properties: {
+                    onboarding_mode: userData?.flowName,
+                    source:
+                      welcomeData?.onboardingFlowInit === 'NEW'
+                        ? 'ad'
+                        : 'organic',
+                  },
+                });
+              }}
+            >
+              <ArrowIcon color={colors.common.white} size={dimensions[5.5]} />
+            </TouchableOpacity>
+          ) : null}
         </View>
       </View>
     </ScreenFrame>

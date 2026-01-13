@@ -1,21 +1,4 @@
-import {
-  EditIcon,
-  PremiumIcon,
-  PrimaryButton,
-  Show,
-  StyledText,
-  VerifyIcon,
-} from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useFetchAvailableItems,
-  useIsMemeExhausted,
-  useShortcutConfigInfo,
-  useUserDetailsQuery,
-} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -24,6 +7,14 @@ import {
   View,
 } from 'react-native';
 import {
+  EditIcon,
+  PremiumIcon,
+  PrimaryButton,
+  Show,
+  StyledText,
+  VerifyIcon,
+} from '@components';
+import {
   SYCommonEmptyProps,
   SYEditProfileNudgeProps,
   SYFallbackStateProps,
@@ -31,15 +22,24 @@ import {
   SYVerifyProfileNudgeProps,
   SyEmptySectionEnum,
 } from './types';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useFetchAvailableItems,
+  useIsMemeExhausted,
+  useShortcutConfigInfo,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { useToPokeProfiles } from '@hooks/poke';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { LinearGradient } from 'expo-linear-gradient';
+import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
-import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import styles from './styles';
+import { useToPokeProfiles } from '@hooks/poke';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -356,7 +356,6 @@ const NoSchmoozedYouMatchesLayer = () => {
               ]}
             >
               <NoProfileYetHeader />
-              <NoProfileYetHeader />
             </Animated.View>
             {!!pokeProfilesAvailable && (
               <Animated.View
@@ -505,6 +504,11 @@ const EditProfileNudgeView = ({
   imageUrl,
   onPressEditProfile,
 }: SYEditProfileNudgeProps) => {
+  const { data } = useUserDetailsQuery();
+  const hasPhoto =
+    (data?.userMedia.filter(
+      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+    ).length ?? 0) > 0;
   return (
     <CommonEmptyCard
       button={
@@ -534,7 +538,9 @@ const EditProfileNudgeView = ({
         </View>
       }
       title={
-        isFemale
+        !hasPhoto
+          ? 'You’re not visible yet. Finish your profile to start showing up'
+          : isFemale
           ? 'Catch the attention of quality matches! Add more than just photos.'
           : 'Complete your profile to boost your match chances'
       }

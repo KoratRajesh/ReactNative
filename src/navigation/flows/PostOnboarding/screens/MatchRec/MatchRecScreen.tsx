@@ -302,7 +302,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const selfProfilePhoto = useMemo(() => {
     if (!localMatchData) return '';
-    return localMatchData.otherUserProfile.userMedia[0].photoUrl;
+    return localMatchData.otherUserProfile.userMedia[0]?.photoUrl;
   }, [localMatchData]);
 
   //2X Meme Profile logic
@@ -329,6 +329,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: twoxProfileDays = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.twoXMemes,
   });
+  const { data: availableItems } = useFetchAvailableItems();
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
     number | null
   >(null);
@@ -567,7 +568,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           intervention_meta: {
             name: localMatchData?.otherUserProfile.firstName ?? '',
             photoUrl:
-              localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+              localMatchData?.otherUserProfile.userMedia[0]?.photoUrl ?? '',
             showIntervention: true,
           },
         } as LocalIntervention);
@@ -597,6 +598,23 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
     navigation.dispatch(StackActions.pop(stepsToGoBack));
   }, [navigation, route.params.parent]);
+
+  const openEditProfile = useCallback(() => {
+    navigateBack();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Fill your profile nudge Clicked',
+      properties: {
+        onboarding_mode: userDetails?.flowName,
+      },
+    });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: {
+        addPhoto: true,
+      },
+    });
+  }, [navigateBack, navigation, userDetails?.flowName]);
 
   const onBoostPaymentSuccess = useCallback(
     (
@@ -1344,7 +1362,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         setMatchFeedbackNudge({
           name: localMatchData?.otherUserProfile.firstName ?? '',
           photoUrl:
-            localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+            localMatchData?.otherUserProfile.userMedia[0]?.photoUrl ?? '',
           userId: localMatchData?.otherUserProfile.userId ?? -1,
           itsSchmooze: type !== 'snooze',
         });
@@ -2654,6 +2672,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             action={action}
             forShortcut={shortcutProfile !== undefined}
             navigateToShortcutNextProfile={navigateToShortcutNextProfile}
+            openEditProfile={openEditProfile}
             photoUrl={selfProfilePhoto}
             showClose={shortcutProfile !== undefined || !!pokeProfile}
             name={

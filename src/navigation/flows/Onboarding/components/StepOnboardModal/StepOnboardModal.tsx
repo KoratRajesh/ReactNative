@@ -1,19 +1,19 @@
-import { View, Pressable } from 'react-native';
-import styles from './styles';
-import FastImage from '@d11/react-native-fast-image';
 import {
-  PrimaryButton,
   DashedLine,
   Divider,
+  PrimaryButton,
   Show,
   StyledText,
   TickIcon,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
-import { Fragment, useMemo } from 'react';
 import { useAppAssets, useMemeSeedsQueryV2, useUserDetailsQuery } from '@hooks';
-import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Fragment, useMemo } from 'react';
+import { Pressable, View } from 'react-native';
+import styles from './styles';
+import { Props } from './types';
 const DIVIDER_COLOR = colors.divider.dividerWhiteDiv;
 
 const StepOnboardModal = ({ onClose }: Props) => {
@@ -52,7 +52,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
       hasPhoto: userData.userMedia.length > 0,
       uri:
         userData.userMedia.length > 0
-          ? userData.userMedia[0].photoUrl
+          ? userData.userMedia[0]?.photoUrl
           : placeholder,
     };
   }, [placeholder, userData]);

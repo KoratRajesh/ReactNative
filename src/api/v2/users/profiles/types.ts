@@ -12,6 +12,7 @@ import type {
 
 import { SeedData } from '@api/v3/tags/types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { FlowName } from '@api/v1/auth/types';
 import { SaveMatchCityPayloadRaw } from '../search/types';
 
 export type VerificationState =
@@ -23,7 +24,8 @@ export type VerificationState =
   | 'REJECTED__POSE_NOT_MATCH'
   | 'VERIFIED'
   | 'REJECTED'
-  | 'OLD_PROFILE_PHOTO_REINSTATED';
+  | 'OLD_PROFILE_PHOTO_REINSTATED'
+  | 'PLACEHOLDER';
 
 interface BasePayload {
   authToken: string;
@@ -180,6 +182,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   is_gte_match_distance_allowed: boolean;
   is_interest_filled: boolean;
   is_profile_complete: boolean;
+  onboarding_flow: FlowName;
   match_with_gender: string;
   match_with_max_age: number;
   match_with_min_age: number;
@@ -344,6 +347,7 @@ type SaveUserProfileAPIInputData = Nullable<
 interface SaveUserProfileAPIPayload extends BasePayload {
   userData: SaveUserProfileAPIInputData;
   isOnboarding: boolean;
+  requireOnboardingFlow: boolean;
 }
 
 interface SaveUserProfileAPIResponse {
@@ -352,6 +356,7 @@ interface SaveUserProfileAPIResponse {
   is_profile_verified: boolean;
   verification_state: VerificationState;
   profile_completion_percentage: number;
+  onboarding_flow: FlowName;
 }
 
 type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
@@ -359,6 +364,7 @@ type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
   verificationState: VerificationState;
   isProfileVerified: boolean;
   profileCompletionPercentage: number;
+  flowName: FlowName;
 }>;
 
 export interface ToggleEmailNotificationStatusApiPayload extends BasePayload {

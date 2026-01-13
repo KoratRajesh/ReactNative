@@ -1,11 +1,11 @@
-import { Logger, QueryKeyGenerator } from '@utils';
-import type { Reaction, ReactionRaw } from '@types';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import type { Reaction, ReactionRaw } from '@types';
+import { Logger, QueryKeyGenerator } from '@utils';
 
-import Constants from 'expo-constants';
-import firestore from '@react-native-firebase/firestore';
-import { useEffect } from 'react';
 import { useQueryClient } from '@providers';
+import firestore from '@react-native-firebase/firestore';
+import Constants from 'expo-constants';
+import { useEffect } from 'react';
 import { useSignInStatus } from '../auth';
 
 // import { useQueryClient } from '@providers';
@@ -51,7 +51,7 @@ const useCommunityMessageReactionQuery = <T = QueryData>({
         .collection('reactions')
         .get();
 
-      const data = snapshot.docs.map((d) => {
+      const data = (snapshot && snapshot.docs ? snapshot.docs : []).map((d) => {
         const rawReaction = d.data() as ReactionRaw;
         return {
           reactedAt: rawReaction.reacted_at,
@@ -88,7 +88,7 @@ const useCommunityMessageReactionQuery = <T = QueryData>({
       .collection('reactions');
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
-      const reactions = doc.docs;
+      const reactions = doc && doc.docs ? doc.docs : [];
       const data = reactions.map((d) => {
         const rawReaction = d.data() as ReactionRaw;
         return {

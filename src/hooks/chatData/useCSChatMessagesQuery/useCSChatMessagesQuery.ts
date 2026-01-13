@@ -4,12 +4,12 @@ import Constants from 'expo-constants';
 import { useSignInStatus } from '../../auth';
 import useRoomMessageSubscription from './useRoomMessageSubscription';
 
-import { createSingleReadQuery } from './utils';
-import { transformRawMessage } from '../utils';
 import { getIsOnSameDay, Logger, QueryKeyGenerator } from '@utils';
+import { transformRawMessage } from '../utils';
+import { createSingleReadQuery } from './utils';
 
-import type { Args, CSChatRoomMessage } from './types';
 import type { MessageRaw, UserSentMessage } from '@types';
+import type { Args, CSChatRoomMessage } from './types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -42,45 +42,47 @@ const useCSChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
       //  * old messages come last.
       //  */
       let nextMessageTime = beforeMessage ? beforeMessage.createdAt : null;
-      for (let index = 0; index < snapshot.docs.length; index++) {
-        const doc = snapshot.docs[index];
-        const messageRaw = doc.data() as MessageRaw;
+      if (snapshot && snapshot.docs) {
+        for (let index = 0; index < snapshot.docs.length; index++) {
+          const doc = snapshot.docs[index];
+          const messageRaw = doc.data() as MessageRaw;
 
-        const currentMessageTime = messageRaw.created_at;
-        const isOnSameDay = nextMessageTime
-          ? getIsOnSameDay(nextMessageTime, currentMessageTime)
-          : false;
+          const currentMessageTime = messageRaw.created_at;
+          const isOnSameDay = nextMessageTime
+            ? getIsOnSameDay(nextMessageTime, currentMessageTime)
+            : false;
 
-        /**
-         * This block appends an extra object representing day breaks in messages if the
-         * current message was the first to be sent on a new day.
-         *
-         * If the current message is "humor match card", it is the first message in the
-         * chatroom. The first exchanged message comes after this message. So, if a
-         * message exists after humor match card, the date of first message also needs to
-         * be displayed.
-         *
-         * The second check ensures that timestamp data is added only if current message
-         * is not last in the chatroom and the current and next message are sent on
-         * different days.
-         */
-        if (
-          nextMessageTime &&
-          (messageRaw.type === 'humor_match_card' ||
-            (index !== 0 && !isOnSameDay))
-        ) {
-          parsedMessages.push({
-            type: 'dateStamp',
-            time: nextMessageTime,
-          });
-        }
-        nextMessageTime = currentMessageTime;
+          /**
+           * This block appends an extra object representing day breaks in messages if the
+           * current message was the first to be sent on a new day.
+           *
+           * If the current message is "humor match card", it is the first message in the
+           * chatroom. The first exchanged message comes after this message. So, if a
+           * message exists after humor match card, the date of first message also needs to
+           * be displayed.
+           *
+           * The second check ensures that timestamp data is added only if current message
+           * is not last in the chatroom and the current and next message are sent on
+           * different days.
+           */
+          if (
+            nextMessageTime &&
+            (messageRaw.type === 'humor_match_card' ||
+              (index !== 0 && !isOnSameDay))
+          ) {
+            parsedMessages.push({
+              type: 'dateStamp',
+              time: nextMessageTime,
+            });
+          }
+          nextMessageTime = currentMessageTime;
 
-        const parsedMessage = transformRawMessage({
-          rawMessage: messageRaw,
-        }) as UserSentMessage;
-        if (parsedMessage) {
-          parsedMessages.push(parsedMessage);
+          const parsedMessage = transformRawMessage({
+            rawMessage: messageRaw,
+          }) as UserSentMessage;
+          if (parsedMessage) {
+            parsedMessages.push(parsedMessage);
+          }
         }
       }
 

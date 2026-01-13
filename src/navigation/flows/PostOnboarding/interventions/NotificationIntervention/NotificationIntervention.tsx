@@ -1,14 +1,13 @@
-import { BellIcon, PrimaryButton, StyledText } from '@components';
-import { colors } from '@foundation';
-import { useAuth } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import { Logger } from '@utils';
-import FastImage from '@d11/react-native-fast-image';
-
 import { AppState, Linking, View } from 'react-native';
+import { BellIcon, PrimaryButton, StyledText } from '@components';
+import { useAuth, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect } from 'react';
 
+import FastImage from '@d11/react-native-fast-image';
+import { Logger } from '@utils';
 import { Props } from './types';
+import { colors } from '@foundation';
 import styles from './styles';
 
 const NotificationIntervention = ({
@@ -16,8 +15,17 @@ const NotificationIntervention = ({
   onPermissionSkip,
 }: Props) => {
   const onChange = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.NotificationInterventionPrompt,
+      eventName: 'Allow Notifications Clicked',
+      properties: {
+        onboarding_mode: userData?.flowName,
+      },
+    });
     await Linking.openSettings();
   };
+
+  const { data: userData } = useUserDetailsQuery();
 
   const authToken = useAuth((auth) => auth.token);
 
@@ -66,12 +74,15 @@ const NotificationIntervention = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.NotificationInterventionPrompt,
       eventName: 'Appeared',
+      properties: {
+        onboarding_mode: userData?.flowName,
+      },
     });
     const listener = AppState.addEventListener('change', appStateListener);
     return () => {
       listener.remove();
     };
-  }, [appStateListener]);
+  }, [appStateListener, userData?.flowName]);
 
   return (
     <View style={styles.wrapper}>

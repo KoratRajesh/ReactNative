@@ -1,7 +1,7 @@
 import { ScreenFrame } from '@components';
-import { Props } from './types';
-import { OnboardingIntro } from '../../components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { OnboardingIntro } from '../../components';
+import { Props } from './types';
 
 const OnboardingInit = ({ navigation }: Props) => {
   const onProceed = () => {
@@ -9,7 +9,7 @@ const OnboardingInit = ({ navigation }: Props) => {
       eventType: EventEnum.OnboardingBasicDetails,
       eventName: 'Continue button',
     });
-    navigation.navigate('NameGenderForm');
+    navigation.navigate('NameGenderFormNonAd');
   };
 
   return (

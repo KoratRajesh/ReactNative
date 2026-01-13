@@ -1,15 +1,15 @@
-import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { View } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { StyledText } from '@components';
 import { dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import styles from './styles';
 
 const EditProfileTip = () => {
@@ -46,7 +46,7 @@ const EditProfileTip = () => {
           source={{
             uri:
               (userData && userData.userMedia.length > 0
-                ? userData.userMedia[0].photoUrl
+                ? userData.userMedia[0]?.photoUrl
                 : '') ?? '',
           }}
         />

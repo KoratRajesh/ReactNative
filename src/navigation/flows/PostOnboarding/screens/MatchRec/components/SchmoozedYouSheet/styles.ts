@@ -1,7 +1,7 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
-const SHADOW_COLOR = '#82a6bf';
+// const SHADOW_COLOR = '#82a6bf';
 const TEXT = '#0C6267';
 
 const styles = StyleSheet.create({
@@ -33,13 +33,13 @@ const styles = StyleSheet.create({
     minHeight: dimensions[8],
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
-    shadowColor: SHADOW_COLOR,
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.32,
-    shadowRadius: 8,
+    // shadowColor: SHADOW_COLOR,
+    // shadowOffset: {
+    //   width: 0,
+    //   height: 0,
+    // },
+    // shadowOpacity: 0.32,
+    // shadowRadius: 8,
     width: '100%',
   },
   hitSlop: {

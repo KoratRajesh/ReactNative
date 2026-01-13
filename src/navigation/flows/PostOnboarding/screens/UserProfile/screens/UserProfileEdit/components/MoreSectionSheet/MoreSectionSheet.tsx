@@ -1,14 +1,13 @@
-import { Pressable, View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
-
-import { PrimaryButton, Radio, StyledText } from '@components';
-
-import styles from './styles';
-import { Props } from './types';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { colors } from '@foundation';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Pressable, View } from 'react-native';
+import { PrimaryButton, Radio, StyledText } from '@components';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+
+import { FlatList } from 'react-native-gesture-handler';
+import { Props } from './types';
+import { colors } from '@foundation';
+import styles from './styles';
 
 export const titleMap = {
   Religion: 'What are your religious beliefs?',
@@ -43,6 +42,8 @@ const MoreSectionSheet = ({
   const { data: profileCreatedAt } = useUserDetailsQuery({
     select: (data) => data.profileCreatedAt,
   });
+  const { data: userData } = useUserDetailsQuery();
+
   const user_type = useMemo(() => {
     if (!profileCreatedAt) return 'new';
     const createdTimestamp = Date.parse(profileCreatedAt);
@@ -61,10 +62,11 @@ const MoreSectionSheet = ({
           user_type,
           source,
           prev_belief: initialData,
+          onboarding_mode: userData?.flowName,
         },
       });
     }
-  }, [initialData, source, user_type]);
+  }, [initialData, source, userData?.flowName, user_type]);
 
   const onSavePress = () => {
     AnalyticsManager.logEvent({
@@ -75,6 +77,7 @@ const MoreSectionSheet = ({
         source,
         prev_belief: initialData,
         current_belief: selectedItem,
+        onboarding_mode: userData?.flowName,
       },
     });
     onPress(selectedItem);

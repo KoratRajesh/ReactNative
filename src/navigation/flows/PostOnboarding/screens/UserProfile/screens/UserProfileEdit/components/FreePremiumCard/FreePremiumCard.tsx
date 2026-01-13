@@ -1,18 +1,30 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ArrowIcon, Show, StyledText } from '@components';
+import { useEffect, useMemo } from 'react';
+
+import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import { View } from 'react-native';
+import { colors } from '@foundation';
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
-import { ArrowIcon, Show, StyledText } from '@components';
-import { colors } from '@foundation';
-import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
-import { useEffect, useMemo } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const FreePremiumCard = () => {
   const { data } = useUserDetailsQuery();
+  const hasPhoto =
+    (data?.userMedia.filter(
+      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+    ).length ?? 0) > 0;
+
   const copies = {
-    Male: `Complete your profile and get more likes than usual`,
-    Female: `Complete your profile so the perfect match doesn’t slip away`,
-    'Non-Binary': `Complete your profile so the perfect match doesn’t slip away`,
+    Male: hasPhoto
+      ? `Complete your profile and get more likes than usual`
+      : `Complete your profile to start being visible to others`,
+    Female: hasPhoto
+      ? `Complete your profile so the perfect match doesn’t slip away`
+      : `Complete your profile to start being visible to others`,
+    'Non-Binary': hasPhoto
+      ? `Complete your profile so the perfect match doesn’t slip away`
+      : `Complete your profile to start being visible to others`,
   };
 
   const { data: profileCreatedAt } = useUserDetailsQuery({

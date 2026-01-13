@@ -1,34 +1,35 @@
 import {
-  BottomSheet,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-  StyledText,
-} from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { gradients } from '@foundation';
-import {
-  useAiProfileFeatureStatus,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Prompt } from '@types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Platform, Pressable, View } from 'react-native';
-import Toast from 'react-native-toast-message';
-import AddPromptSheetContent from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
-import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
-import {
   AddBio,
   AddPromptsHeader,
   AllPrompts,
   CreateOwnPrompt,
   PickPromptRandomly,
 } from './components';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
+import {
+  useAiProfileFeatureStatus,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import AddPromptSheetContent from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
 import AddPromtAnswer from './components/AddPromtAnswer';
-import styles from './styles';
+import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
+import FastImage from '@d11/react-native-fast-image';
+import { Prompt } from '@types';
 import { Props } from './types';
+import Toast from 'react-native-toast-message';
+import { gradients } from '@foundation';
+import styles from './styles';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
   const {
@@ -93,6 +94,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     select: (data) => ({
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      flowName: data.flowName,
     }),
   });
   const { isAiProfileLifetime } = useAiProfileFeatureStatus();
@@ -137,6 +139,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Save Button',
       properties: {
+        onboarding_mode: userData?.flowName,
         flow:
           promtTypeRef.current === null
             ? BioPromtType.AddBio
@@ -144,7 +147,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         ...(showToast && { from: 'u1_match_rec' }),
       },
     });
-  }, [showToast]);
+  }, [showToast, userData?.flowName]);
 
   const onTipsClick = () => {
     AnalyticsManager.logEvent({

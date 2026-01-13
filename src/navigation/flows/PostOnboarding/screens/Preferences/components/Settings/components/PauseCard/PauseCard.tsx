@@ -1,10 +1,10 @@
 import { ArrowIcon, Show, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 
 const PauseCard = () => {
   const { data } = useUserDetailsQuery({});
@@ -34,7 +34,7 @@ const PauseCard = () => {
             source={{
               uri:
                 data?.userMedia && data.userMedia.length > 0
-                  ? data.userMedia[0].photoUrl
+                  ? data.userMedia[0]?.photoUrl
                   : '',
             }}
             style={{

@@ -1,12 +1,13 @@
+import type { NameAgeLabelProps, Props } from './types';
 import { Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+
+import FastImage from '@d11/react-native-fast-image';
 import ProgressRing from '../ProgressRing';
-import { useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 import styles from './styles';
-import { dimensions } from '@foundation';
-import type { NameAgeLabelProps, Props } from './types';
+import { useUserDetailsQuery } from '@hooks';
 
 const Avatar = ({
   onPress,
@@ -31,7 +32,7 @@ const Avatar = ({
             source={{
               uri:
                 (data && data.userMedia.length > 0
-                  ? data.userMedia[0].photoUrl
+                  ? data.userMedia[0]?.photoUrl
                   : '') ?? '',
             }}
           />
@@ -88,28 +89,51 @@ const NameAgeLabel = ({
   );
 };
 
-const ProfileProgressRing = () => {
+const ProfileProgressRing = ({
+  color = colors.primary.yaleBlue,
+  ringWidth = 3.5,
+}: {
+  color?: string;
+  ringWidth?: number;
+}) => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
 
   return (
     <ProgressRing
+      color={color}
       completePercent={percentComplete}
+      ringWidth={ringWidth}
       style={styles.percentRing}
     />
   );
 };
 
 const ProfilePercentCompleteTag = () => {
-  const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
-  const percentCompleteLabel = `${percentComplete}% completed`;
+  const { data } = useUserDetailsQuery({});
+  const percentCompleteLabel = `${
+    data?.profileCompletionPercentage ?? 0
+  }% completed`;
 
+  const hasPhoto =
+    (data?.userMedia.filter(
+      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+    ).length ?? 0) > 0;
   return (
-    <View style={styles.tagWrapper}>
-      <StyledText style={styles.completedText} variant="b2-m">
+    <View
+      style={[
+        styles.tagWrapper,
+        !hasPhoto ? { backgroundColor: colors.semantics.cinnamonRed } : {},
+      ]}
+    >
+      <StyledText
+        variant="b2-m"
+        style={[
+          styles.completedText,
+          !hasPhoto ? { color: colors.common.white } : {},
+        ]}
+      >
         {percentCompleteLabel}
       </StyledText>
     </View>
