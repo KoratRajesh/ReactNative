@@ -7,6 +7,7 @@ export { default as useFetchSYFilters } from './useFetchSYFilters';
 export { default as useFetchSyBucketData } from './useFetchSyBucketData';
 export { default as useGetAIComplimentQuery } from './useGetAIComplimentQuery';
 export { default as useGetProfileFullData } from './useGetProfileFullData';
+export * from './useGlobalAISearch';
 export { default as useGlobalAISearch } from './useGlobalAISearch';
 export { default as useGlobalAISearchHistory } from './useGlobalAISearchHistory';
 export { default as useInviteCrushMutation } from './useInviteCrushMutation';

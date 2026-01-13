@@ -1,5 +1,8 @@
-import { useViewProfileMutation } from '@hooks';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import {
+  UseQueryOptions,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
@@ -9,6 +12,7 @@ import {
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getAIGlobalSearchResults } from '@api';
+import { useCallback } from 'react';
 
 type APIResponse = Awaited<ReturnType<typeof getAIGlobalSearchResults>>;
 type QueryData = APIResponse;
@@ -30,7 +34,7 @@ const useGlobalAISearch = <T = QueryData>({
 }: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
-  const { mutate: viewProfile } = useViewProfileMutation({});
+  const queryClient = useQueryClient();
   const fetchSessionQuery = useQuery({
     queryKey: QueryKeyGenerator.AIGlobalSearchResults(query),
     queryFn: async () => {
@@ -44,15 +48,6 @@ const useGlobalAISearch = <T = QueryData>({
       const data = await getAIGlobalSearchResults({
         searchTerm: query,
       });
-      if (data?.profiles?.length > 0) {
-        const actualNewIds = data.profiles.map((item) => item?.userId || -1);
-        viewProfile({
-          payload: {
-            other_user_ids: actualNewIds,
-            flow_name: 'GLOBAL_AI_SEARCH_MINI_VIEW',
-          },
-        });
-      }
       return data;
     },
     enabled: enabled && isSignedIn,
@@ -81,7 +76,29 @@ const useGlobalAISearch = <T = QueryData>({
     ...options,
   });
 
-  return fetchSessionQuery;
+  const removeProfileFromCache = useCallback(
+    (userId: number) => {
+      queryClient.setQueriesData<AIGlobalSearchResultsQueryData>(
+        {
+          queryKey: ['ai', 'global', 'search', 'results'],
+          exact: false, // Match by prefix
+        },
+        (oldData) => {
+          if (!oldData || !oldData.profiles) return oldData;
+
+          return {
+            ...oldData,
+            profiles: oldData.profiles.filter(
+              (profile) => profile.userId !== userId
+            ),
+          };
+        }
+      );
+    },
+    [queryClient]
+  );
+
+  return { ...fetchSessionQuery, removeProfileFromCache };
 };
 export type AIGlobalSearchResultsQueryData = Awaited<
   ReturnType<typeof getAIGlobalSearchResults>

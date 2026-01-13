@@ -1,8 +1,15 @@
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 
-import { revealPendingMatch } from '@api';
+import { fetchAvailableItems, revealPendingMatch } from '@api';
 import { useAuth } from '@hooks/auth';
+import { queryClient } from '@providers';
+import { useGlobalAISearch } from '.';
 
 type RevealPendingMatchApi = typeof revealPendingMatch;
 type ApiReturnType = ReturnType<RevealPendingMatchApi>;
@@ -15,14 +22,15 @@ type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-
+type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 const useRevealPendingMatchMutation = ({
   onError,
   onSuccess,
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-
+  const { removeProfileFromCache: removeProfileFromGlobalSearchCache } =
+    useGlobalAISearch({ query: '', enabled: false });
   if (!authToken) {
     throw Error('User not authenticated!');
   }
@@ -36,6 +44,31 @@ const useRevealPendingMatchMutation = ({
       if (onSuccess) {
         onSuccess(data, variables, context);
       }
+      removeProfileFromGlobalSearchCache(
+        data.pendingMatch.otherUserProfile.userId
+      );
+      queryClient.setQueryData(
+        QueryKeyGenerator.AvailableItems(),
+        (oldData: FetchItemsApiResponse['data'] | undefined) => {
+          return {
+            ...oldData,
+            itemsAvailable: {
+              ...oldData?.itemsAvailable,
+              u1AiSearchReveal:
+                data.purchaseItemDetails.itemsAvailable.u1AiSearchReveal >= 0
+                  ? data.purchaseItemDetails.itemsAvailable.u1AiSearchReveal
+                  : oldData?.itemsAvailable.u1AiSearchReveal,
+            },
+            itemsAllocated: {
+              ...oldData?.itemsAllocated,
+              u1AiSearchReveal:
+                data.purchaseItemDetails.itemsAllocated.u1AiSearchReveal >= 0
+                  ? data.purchaseItemDetails.itemsAllocated.u1AiSearchReveal
+                  : oldData?.itemsAllocated.u1AiSearchReveal,
+            },
+          };
+        }
+      );
     },
 
     onError(error, variables, context) {

@@ -27,7 +27,9 @@ interface ReactToMatchData {
     | 'PENDING_MATCH'
     | 'PENDING_MATCH_SCM_YOU_REC'
     | 'SHORTCUT'
-    | 'AI_SEARCH';
+    | 'AI_SEARCH'
+    | 'U1_AI_SEARCH_REVEAL'
+    | 'U1_AI_SEARCH_PENDING';
   matchReaction: MatchReaction;
   popularProfileNudgeMeta?: {
     nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
@@ -163,6 +165,7 @@ interface GetUndoSnoozeProfilesAPIResponse extends BaseAPIResponse {
       SCHMOOZED_YOU: MatchRaw;
       PENDING_MATCH: MatchRaw;
       SHORTCUT: MatchRaw;
+      U1_AI_SEARCH_REVEAL: MatchRaw;
     };
   };
 }
@@ -204,8 +207,6 @@ type GetShowFeedbackAPIResponse =
 
 export type {
   BaseAPIResponse,
-  GetUndoSnoozeProfilesAPIPayload,
-  GetUndoSnoozeProfilesAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
   GetShowFeedbackAPIResponse,
@@ -215,6 +216,8 @@ export type {
   GetSingleSchmoozedYouMatchAPIResponse,
   GetSyFiltersAPIResponse,
   GetSyFiltersAPIResponseRaw,
+  GetUndoSnoozeProfilesAPIPayload,
+  GetUndoSnoozeProfilesAPIResponse,
   InvitedCrushData,
   InvitedCrushDataRaw,
   MatchFeedbackPayload,

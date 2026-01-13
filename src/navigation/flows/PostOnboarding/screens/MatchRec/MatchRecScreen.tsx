@@ -1,15 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Pressable,
-  View,
-} from 'react-native';
 import {
   BackWithShaftIcon,
   BottomModal,
@@ -26,14 +16,7 @@ import {
   StyledText,
   UndoIcon,
 } from '@components';
-import type {
-  Gender,
-  InitData,
-  Interest,
-  MatchReaction,
-  PurchasableGroupTypes,
-  PurchaseFlowSourceName,
-} from '@types';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   InterventionQueryData,
   LocalComplimentData,
@@ -59,8 +42,21 @@ import {
   useViewProfileMutation,
   useWidgetEventsMutation,
 } from '@hooks';
-import type { MatchWidget, Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import ReportProfileSheets, {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import type {
+  Gender,
+  InitData,
+  Interest,
+  MatchReaction,
+  PurchasableGroupTypes,
+  PurchaseFlowSourceName,
+} from '@types';
 import React, {
   JSX,
   Suspense,
@@ -71,39 +67,44 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import ReportProfileSheets, {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { StackActions, useFocusEffect } from '@react-navigation/native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
+import type { MatchWidget, Props } from './types';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
-import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
-import DismissPokeModal from '../Home/screens/SchmoozedYouMatches/components/PokeSection/DismissPokeModal/DismissPokeModal';
 import { EVENT_NAME } from '@api/utils';
-import FastImage from '@d11/react-native-fast-image';
 import { MatchProfile } from '@api/v3/matches/types';
-import { PendingMatchCard } from '../../components';
-import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
-import PokeTimerInfo from '../Home/screens/SchmoozedYouMatches/components/PokeSection/PokeTimerInfo/PokeTimerInfo';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { QueryKeyGenerator } from '@utils';
-import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
-import { ShortcutNudgeModal } from './components';
-import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
-import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
-import Toast from 'react-native-toast-message';
-import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
+import { SearchWithSparkleIcon } from '@components/oasis/Icon/Search/SearchIcon';
+import FastImage from '@d11/react-native-fast-image';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
+import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { getPronoun } from '@utils/utility';
-import remoteConfig from '@react-native-firebase/remote-config';
-import styles from './styles';
-import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { QueryKeyGenerator } from '@utils';
+import { getPronoun } from '@utils/utility';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PendingMatchCard } from '../../components';
+import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
+import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
+import DismissPokeModal from '../Home/screens/SchmoozedYouMatches/components/PokeSection/DismissPokeModal/DismissPokeModal';
+import PokeTimerInfo from '../Home/screens/SchmoozedYouMatches/components/PokeSection/PokeTimerInfo/PokeTimerInfo';
+import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
+import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
+import { ShortcutNudgeModal } from './components';
+import styles from './styles';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -250,6 +251,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
   const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
   const shortcutProfile = route.params.userProfile;
+  const globalAisearchProfile = route.params.globalSearchSelectedProfile;
+  const isFromGlobalSearch = globalAisearchProfile !== undefined;
+  const screenType = route.params.screenType || '';
   const profileId = route.params.exhaustionProfileId;
   const undoProfile = route.params.undoProfile;
 
@@ -265,6 +269,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shortcutProfile === undefined &&
       undoProfile === undefined &&
       profileId === undefined &&
+      !isFromGlobalSearch &&
       matchList.length > 0 &&
       route.params.type === 'pending'
     ) {
@@ -274,7 +279,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       );
       primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
     }
-  }, [matchList, profileId, route.params.type, shortcutProfile, undoProfile]);
+  }, [
+    isFromGlobalSearch,
+    matchList,
+    profileId,
+    route.params.type,
+    shortcutProfile,
+    undoProfile,
+  ]);
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
@@ -1035,7 +1047,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       unmatchMutate({
         userId: localMatchData?.otherUserProfile.userId ?? -1,
         isReport: data.isReport ?? true,
-        reportedFromFlow: shortcutProfile ? 'shortcut_match' : 'match',
+        reportedFromFlow: screenType
+          ? screenType.toLowerCase()
+          : shortcutProfile
+          ? 'shortcut_match'
+          : 'match',
         reportReason: data.l1Reason,
         reportSubReason: data.l2Reason,
         reportReasonMoreText: data.otherReason,
@@ -1047,6 +1063,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       localMatchData?.otherUserProfile.userId,
       logEvent,
       route.params.type,
+      screenType,
       shortcutProfile,
       unmatchMutate,
     ]
@@ -1167,13 +1184,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           const profile = action === 'snooze' ? localMatchData : undefined;
           if (shortcutProfile || undoFrom === 'shortcut') {
             return { ...oldData, shortcut: profile };
+          } else if (isFromGlobalSearch) {
+            return { ...oldData, aiSearch: profile };
           } else {
             return { ...oldData, pendingMatch: profile };
           }
         }
       );
     },
-    [localMatchData, queryClient, shortcutProfile, undoFrom]
+    [isFromGlobalSearch, localMatchData, queryClient, shortcutProfile, undoFrom]
   );
 
   const onPressSendCompliment = useCallback(() => {
@@ -1456,7 +1475,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           } else {
             updateInitData();
           }
+        } else if (isFromGlobalSearch) {
+          // Global search profiles: show success screen and navigate back (like normal profiles)
+          if (type !== 'snooze') {
+            if (route.params.type === 'pending') {
+              schmoozedYouRef.current?.present();
+            } else {
+              successMatchRef.current?.present();
+            }
+          } else {
+            navigateBack();
+          }
         } else {
+          // Shortcut profiles: navigate to next profile
           if (type !== 'snooze') {
             findShortcutProfileIndex();
             if (route.params.type === 'pending') {
@@ -1482,12 +1513,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             localMatchData?.otherUserProfile.isProfileVerified ?? false,
           payload: {
             matchReaction: type,
-            screenType:
-              route.params.type === 'pending'
-                ? shortcutProfile || undoFrom === 'shortcut'
-                  ? 'SHORTCUT'
-                  : 'PENDING_MATCH'
-                : 'PENDING_MATCH_SCM_YOU_REC',
+            screenType: route.params.screenType
+              ? route.params.screenType
+              : route.params.type === 'pending'
+              ? shortcutProfile || undoFrom === 'shortcut'
+                ? 'SHORTCUT'
+                : 'PENDING_MATCH'
+              : 'PENDING_MATCH_SCM_YOU_REC',
             complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
             boostNudgeMeta:
               type === 'schmooze' && shouldBoostNudge
@@ -1556,6 +1588,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       openSchmoozedYouWithAIProfilModal,
       showIncreaseYourChance,
       openIncreaseChanceModal,
+      isFromGlobalSearch,
+      navigateBack,
     ]
   );
   const navigateToCompliment = useCallback(
@@ -2252,6 +2286,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       setLocalMatchData(twoXMemeProfile);
     } else if (shortcutProfile) {
       setLocalMatchData(shortcutProfile);
+    } else if (globalAisearchProfile) {
+      setLocalMatchData(globalAisearchProfile);
     } else if (matchProfileData) {
       logOpendEvent(matchProfileData.otherUserProfile.gender);
       setLocalMatchData(matchProfileData);
@@ -2266,25 +2302,30 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     shortcutProfile,
     twoXMemeProfile,
     logOpendEvent,
+    globalAisearchProfile,
   ]);
-
   const callViewProfile = useRef(false);
   useEffect(() => {
     const userId = localMatchData?.otherUserProfile?.userId;
+    const screenTypeMap = {
+      U1_AI_SEARCH_PENDING: 'U1_AIS_PENDING_FULL_VIEW',
+      U1_AI_SEARCH_REVEAL: 'U1_AIS_REVEAL_FULL_VIEW',
+    };
     if (!callViewProfile.current && userId) {
       callViewProfile.current = true;
       storeProfileView(userId);
       setMatchRecNudgeShown(false);
       viewProfileMutate({
         payload: {
-          flow_name:
-            route.params.type === 'pending'
-              ? pokeProfile
-                ? 'POKE_SUGGESTION_FULL_VIEW'
-                : shortcutProfile
-                ? 'SHORTCUT_FULL_VIEW'
-                : 'MATCH_REC_VIEW'
-              : 'U1_MATCH_REC_VIEW',
+          flow_name: screenTypeMap[route.params.screenType]
+            ? screenTypeMap[route.params.screenType]
+            : route.params.type === 'pending'
+            ? pokeProfile
+              ? 'POKE_SUGGESTION_FULL_VIEW'
+              : shortcutProfile
+              ? 'SHORTCUT_FULL_VIEW'
+              : 'MATCH_REC_VIEW'
+            : 'U1_MATCH_REC_VIEW',
           other_user_ids: [userId],
         },
       });
@@ -2294,6 +2335,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     matchProfileData,
     pokeProfile,
     profileId,
+    route.params.screenType,
     route.params.type,
     shortcutProfile,
     storeProfileView,
@@ -2466,13 +2508,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={styles.wrapper}>
           <Header
+            from={screenType}
             isPokeProfile={!!pokeProfile}
             pokeProfile={pokeProfile}
             pronoun={getPronoun(localMatchData?.otherUserProfile.gender)}
             showUndoButton={shortcutProfile !== undefined}
             undoAvailable={!!latestUndoProfile}
             croseClose={
-              undoFrom === 'meme-swipe'
+              undoFrom === 'meme-swipe' || isFromGlobalSearch
                 ? 'cross'
                 : showCloseButton
                 ? 'back'
@@ -2670,22 +2713,26 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         <Suspense fallback={<View />}>
           <SchmoozedYouSheet
             action={action}
-            forShortcut={shortcutProfile !== undefined}
+            forShortcut={shortcutProfile !== undefined && !isFromGlobalSearch}
             navigateToShortcutNextProfile={navigateToShortcutNextProfile}
             openEditProfile={openEditProfile}
             photoUrl={selfProfilePhoto}
-            showClose={shortcutProfile !== undefined || !!pokeProfile}
             name={
               localMatchData ? localMatchData.otherUserProfile.firstName : ''
             }
             navigateToSwipeMemes={
-              shortcutProfile !== undefined
+              shortcutProfile !== undefined && !isFromGlobalSearch
                 ? navigateBack
                 : (primitiveStorage.getNumber(
                     MetaInfoStorageKeys.MatchRecCount
                   ) ?? 0) <= 2
                 ? navigateToSwipeMemes
                 : undefined
+            }
+            showClose={
+              shortcutProfile !== undefined ||
+              !!pokeProfile ||
+              isFromGlobalSearch
             }
             userId={
               localMatchData ? localMatchData.otherUserProfile.userId : -1
@@ -2821,6 +2868,7 @@ const Header = React.memo(
     onTapTimer,
     customTitle,
     croseClose,
+    from,
   }: {
     onTapClose: () => void;
     onTapUndo: () => void;
@@ -2832,9 +2880,11 @@ const Header = React.memo(
     onTapTimer: () => void;
     customTitle?: JSX.Element;
     croseClose?: 'back' | 'cross' | undefined;
+    from?: string;
   }) => {
     const { top } = useSafeAreaInsets();
     const [totalTime, setTotalTime] = useState(0);
+    const { data: availableItems } = useFetchAvailableItems();
 
     useFocusEffect(
       useCallback(() => {
@@ -2868,15 +2918,17 @@ const Header = React.memo(
               )}
             </Pressable>
           </Show>
-          {customTitle ? (
-            customTitle
-          ) : (
-            <View style={{ flex: 1, alignItems: 'center' }}>
-              <OutlinedText variant="h2-pro">
-                {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
-              </OutlinedText>
-            </View>
-          )}
+          {customTitle
+            ? customTitle
+            : !['U1_AI_SEARCH_REVEAL', 'U1_AI_SEARCH_PENDING'].includes(
+                from || ''
+              ) && (
+                <View style={{ flex: 1, alignItems: 'center' }}>
+                  <OutlinedText variant="h2-pro">
+                    {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
+                  </OutlinedText>
+                </View>
+              )}
           <Show when={showUndoButton}>
             <Pressable style={styles.undoButton} onPress={onTapUndo}>
               <UndoIcon
@@ -2955,6 +3007,33 @@ const Header = React.memo(
               </StyledText>
             </Pressable>
           ) : null}
+          <View style={{ alignItems: 'flex-start', flexDirection: 'row' }}>
+            <StyledText style={{ marginLeft: dimensions[12] }} variant="h3">
+              Revealed profile
+            </StyledText>
+            <View style={{ flex: 1 }} />
+            {!!availableItems?.itemsAvailable?.u1AiSearchReveal &&
+              availableItems?.itemsAvailable?.u1AiSearchReveal > 0 && (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: colors.background.white,
+                    borderRadius: borderRadii.md,
+                    borderWidth: 1,
+                    borderColor: colors.divider.dividerWhiteDiv,
+                    paddingVertical: dimensions[1],
+                    paddingHorizontal: dimensions[2],
+                  }}
+                >
+                  <SearchWithSparkleIcon size={12} />
+                  <View style={{ width: dimensions[1] }} />
+                  <StyledText variant="c1-m">
+                    {availableItems?.itemsAvailable?.u1AiSearchReveal} left
+                  </StyledText>
+                </View>
+              )}
+          </View>
         </View>
         <TooltipUndoTips
           isAvailable={undoAvailable}

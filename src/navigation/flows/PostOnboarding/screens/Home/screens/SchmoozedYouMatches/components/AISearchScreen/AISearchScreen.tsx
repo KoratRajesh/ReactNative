@@ -11,6 +11,7 @@ import {
   SearchIcon,
   Show,
   StyledText,
+  UndoIcon,
 } from '@components';
 import {
   borderRadii,
@@ -20,6 +21,7 @@ import {
   textVariants,
 } from '@foundation';
 import {
+  useFetchAvailableItems,
   useFetchInitData,
   useGlobalAISearch,
   useRevealPendingMatchMutation,
@@ -27,10 +29,13 @@ import {
   useSchmoozedYouMatchesV2,
   useSubmitAiSearchFeedbackMutation,
   useToPokeProfiles,
+  useUndoProfileQuery,
+  useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -43,6 +48,7 @@ import {
   FlatList,
   ImageBackground,
   Keyboard,
+  Modal,
   Pressable,
   StyleSheet,
   View,
@@ -50,6 +56,7 @@ import {
 
 import { Profile, SyMiniViewProfile } from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
+import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { getAge } from '@utils';
 import { BlurView } from 'expo-blur';
@@ -64,7 +71,7 @@ import { useCalculateSyGrid } from '../../hooks';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
-  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-animation.json';
+  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-loading.json';
 
 // Calculate responsive dimensions for 3-column grid
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -77,6 +84,7 @@ const AVAILABLE_WIDTH =
 const ITEM_WIDTH = AVAILABLE_WIDTH / NUM_COLUMNS;
 const ITEM_HEIGHT = ITEM_WIDTH * 1.23;
 const AISearchScreen = ({ navigation, route }) => {
+  const { data: availableItems } = useFetchAvailableItems();
   const {
     mutateAsync: revealPendingMatchMutation,
     isLoading: revealPendingMatchLoading,
@@ -560,7 +568,8 @@ const AISearchScreen = ({ navigation, route }) => {
     return 'Search all profiles in schmooze';
   }, [data?.filterConfig.filters, source]);
 
-  // Dummy render method for global search profiles
+  const { mutate: viewProfile } = useViewProfileMutation({});
+  const miniViewsSent = useRef(new Set<number>());
   const renderGlobalSearchItem = useCallback(
     ({ item, index }: { item: Profile; index: number }) => {
       return (
@@ -592,6 +601,14 @@ const AISearchScreen = ({ navigation, route }) => {
                   height: actualHeight,
                 });
                 setSelectedProfile(item);
+                if (miniViewsSent.current.has(item.userId)) return;
+                viewProfile({
+                  payload: {
+                    other_user_ids: [item.userId],
+                    flow_name: 'U1_AIS_REVEAL_MINI_VIEW',
+                  },
+                });
+                miniViewsSent.current.add(item.userId);
               });
 
               AnalyticsManager.logEvent({
@@ -620,8 +637,78 @@ const AISearchScreen = ({ navigation, route }) => {
         </View>
       );
     },
-    [isSearchHistoryAvailable]
+    [isSearchHistoryAvailable, miniViewsSent, viewProfile]
   );
+  const undoInfo = useUndoProfileQuery({});
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
+  const undoProfile = undoInfo?.aiSearch;
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const undoVariant = undoInfo?.userVariant;
+  const onPressUndoSnooze = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Undo Button Clicked',
+      properties: {
+        undo_balance: totalUndosLeft,
+        undo_ab_exp_variant: undoVariant,
+        undo_button_state: undoProfile ? 'enabled' : 'disabled',
+      },
+    });
+    if (undoProfile) {
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Schmoozed You Screen',
+          },
+        });
+        return;
+      }
+      const action =
+        undoProfile.matchUserActions.compliments.length > 0
+          ? 'Complimented'
+          : undoProfile.matchUserActions.isSuperliked
+          ? 'Supervibed'
+          : undoProfile.matchUserActions.pokeNote
+          ? 'Poked'
+          : 'Liked';
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          screen: 'SchmoozedYou',
+          other_user_id: undoProfile.otherUserProfile.userId,
+          action,
+          profile_verified: undoProfile.otherUserProfile.isProfileVerified,
+          premium_interaction: undoProfile.matchUserActions.isSuperliked
+            ? 'superliked'
+            : undoProfile.matchUserActions.compliments.length > 0
+            ? 'complimented'
+            : undoProfile.matchUserActions.pokeNote
+            ? 'poked'
+            : undefined,
+          is_poke_profile: undoProfile.matchUserActions.pokeNote ? 'yes' : 'no',
+          action_on_match: action,
+          undo_balance: totalUndosLeft,
+          undo_ab_exp_variant: undoVariant,
+          undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        },
+      });
+      navigation.navigate('ReactToMatch', {
+        from: 'undo_snooze',
+        item: undoProfile,
+        indexOfMatch: 0,
+      });
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
+  }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
+
   return (
     <ScreenFrame>
       {!!revealPendingMatchLoading && <LoadingModal />}
@@ -683,6 +770,17 @@ const AISearchScreen = ({ navigation, route }) => {
                   gap: dimensions[4],
                 }}
               >
+                <Pressable style={styles.undoIcon} onPress={onPressUndoSnooze}>
+                  <UndoIcon
+                    size={20}
+                    strokeWidth={1.6}
+                    color={
+                      undoProfile
+                        ? colors.primary.yaleBlue
+                        : colors.typography.blueDisabled
+                    }
+                  />
+                </Pressable>
                 {isSearchHistoryAvailable &&
                 initialSearchView &&
                 !isSearchFetching ? (
@@ -927,17 +1025,39 @@ const AISearchScreen = ({ navigation, route }) => {
             >
               <Pressable
                 onPress={async () => {
-                  setSelectedProfile(null);
-                  const data = await revealPendingMatchMutation({
-                    userId: selectedProfile.userId,
-                  });
-                  navigation.navigate('MatchSuggestion', {
-                    type: 'pending',
-                    parent: 'meme-swipe',
-                    undoFrom: 'shortcut',
-                    animation: 'slide_from_left',
-                    undoProfile: data,
-                  });
+                  const ifItemsAvailable = async () => {
+                    setSelectedProfile(null);
+                    const data = await revealPendingMatchMutation({
+                      userId: selectedProfile.userId,
+                    });
+                    navigation.navigate('MatchSuggestion', {
+                      type: 'pending',
+                      parent: 'meme-swipe',
+                      animation: 'slide_from_bottom',
+                      globalSearchSelectedProfile: data.pendingMatch,
+                      screenType: 'U1_AI_SEARCH_REVEAL',
+                    });
+                  };
+                  if (
+                    !availableItems?.itemsAvailable.u1AiSearchReveal ||
+                    availableItems?.itemsAvailable.u1AiSearchReveal < 0
+                  ) {
+                    navigation.navigate('Monetization', {
+                      screen: 'Pricing',
+                      params: {
+                        groupType: 'U1_AI_SEARCH_REVEAL',
+                        isSwipeable: false,
+                        source: 'Match Chatroom',
+                        onSuccess: (ignore1, ignore2, didPurchasedAnything) => {
+                          if (didPurchasedAnything) {
+                            ifItemsAvailable();
+                          }
+                        },
+                      },
+                    });
+                    return;
+                  }
+                  ifItemsAvailable();
                 }}
               >
                 <ImageBackground
@@ -1039,6 +1159,16 @@ const AISearchScreen = ({ navigation, route }) => {
           </Pressable>
         </Animated.View>
       )}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isUndoInfoModalVisible}
+      >
+        <Suspense fallback={<View />}>
+          <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
+        </Suspense>
+      </Modal>
     </ScreenFrame>
   );
 };
@@ -1075,6 +1205,10 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[2],
     paddingTop: dimensions[2],
+  },
+  undoIcon: {
+    bottom: 2,
+    justifyContent: 'center',
   },
 });
 
@@ -1161,53 +1295,61 @@ const SearchBar = React.memo<{
     [inputHeight]
   );
   return (
-    <View style={styles.searchBarWrapper}>
-      <TextInput
-        ref={inputRef}
-        autoFocus
-        multiline
-        autoCapitalize="none"
-        autoCorrect={false}
-        numberOfLines={8}
-        placeholderTextColor={colors.typography.tDisabled}
-        returnKeyType="search"
-        textAlignVertical="top"
-        value={searchTerm}
-        placeholder={
-          source === 'SCHMOOZED_YOU'
-            ? 'Find a guy with specs'
-            : placeholder || ''
-        }
-        style={[
-          styles.input,
-          {
-            minHeight: inputHeight,
-          },
-        ]}
-        onChangeText={onChangeText}
-        onContentSizeChange={handleContentSizeChange}
-        onSubmitEditing={onSubmit}
-      />
-      <View style={styles.buttonWrapper}>
-        <PrimaryButton
-          isDisabled={searchTerm.length < 3}
-          label="Search"
-          size="md"
-          icon={
-            <SearchIcon
-              size={dimensions[3]}
-              color={
-                searchTerm.length < 3
-                  ? colors.typography.blueDisabled
-                  : colors.background.white
-              }
-            />
+    <View>
+      <StyledText
+        style={{ marginBottom: dimensions[6], textAlign: 'center' }}
+        variant="b-ultra"
+      >
+        Describe looks & vibes you’re into
+      </StyledText>
+      <View style={styles.searchBarWrapper}>
+        <TextInput
+          ref={inputRef}
+          autoFocus
+          multiline
+          autoCapitalize="none"
+          autoCorrect={false}
+          numberOfLines={8}
+          placeholderTextColor={colors.typography.tDisabled}
+          returnKeyType="search"
+          textAlignVertical="top"
+          value={searchTerm}
+          placeholder={
+            source === 'SCHMOOZED_YOU'
+              ? 'Find a guy with specs'
+              : placeholder || ''
           }
-          onPress={() => {
-            inputRef.current?.blur();
-            onSubmit();
-          }}
+          style={[
+            styles.input,
+            {
+              minHeight: inputHeight,
+            },
+          ]}
+          onChangeText={onChangeText}
+          onContentSizeChange={handleContentSizeChange}
+          onSubmitEditing={onSubmit}
         />
+        <View style={styles.buttonWrapper}>
+          <PrimaryButton
+            isDisabled={searchTerm.length < 3}
+            label="Search"
+            size="md"
+            icon={
+              <SearchIcon
+                size={dimensions[3]}
+                color={
+                  searchTerm.length < 3
+                    ? colors.typography.blueDisabled
+                    : colors.background.white
+                }
+              />
+            }
+            onPress={() => {
+              inputRef.current?.blur();
+              onSubmit();
+            }}
+          />
+        </View>
       </View>
     </View>
   );
