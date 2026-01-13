@@ -150,7 +150,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const routes = useMemo(
     () => [
       { key: 'chat', title: 'Chat' },
-      { key: 'askAI', title: 'Ask AI' },
+      { key: 'askAI', title: 'Dating coach' },
     ],
     []
   );
@@ -2210,7 +2210,7 @@ const PagerViewHeader = React.memo(
                   : colors.typography.onyx,
             }}
           >
-            Ask AI
+            Dating coach
           </StyledText>
         </TouchableOpacity>
       </View>

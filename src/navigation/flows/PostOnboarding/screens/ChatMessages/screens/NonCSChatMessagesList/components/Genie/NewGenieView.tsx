@@ -1290,7 +1290,7 @@ const NewGenieView = forwardRef<
               style={{ color: colors.primary.blueShadesBlue_1 }}
               variant="c1-m"
             >
-              “Ask Schmooze AI”{' '}
+              “Ask Dating Coach”{' '}
             </StyledText>
             for other questions
           </StyledText>
@@ -1664,7 +1664,7 @@ const FooterView = React.memo(
                 : colors.primary.yaleBlue,
             }}
           >
-            Ask Schmooze AI
+            Ask Dating Coach
           </StyledText>
         </TouchableOpacity>
       </View>

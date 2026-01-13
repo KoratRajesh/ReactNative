@@ -1,4 +1,3 @@
-import { Modal, Pressable, View } from 'react-native';
 import { BotIcon, CrossIcon, Show, StyledText } from '@components';
 import {
   sortChatRoomList,
@@ -7,6 +6,11 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import {
+  useFocusEffect,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -14,27 +18,23 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  useFocusEffect,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import { Modal, Pressable, View } from 'react-native';
 
-import type { ChatListScreenNavigationProp } from '../../../../types';
-import { ChatRoom } from '@types';
-import EmptyNewMatchTile from '../EmptyNewMatchTile';
-import { FlatList } from 'react-native-gesture-handler';
-import MatchTimerModal from '../MatchTimerModal';
-import NewMatchTile from '../NewMatchTile';
-import styles from './styles';
-import { useRealm } from '@realm/react';
+import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, constants } from '@foundation';
-import Tip from '@components/oasis/Tooltip/Tip';
-import { AskAiTooltipProps } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import RematchUserDeleteModal from '../RematchUserDeleteModal';
+import { useRealm } from '@realm/react';
+import { ChatRoom } from '@types';
 import { emitDeepLink } from '@utils';
+import { FlatList } from 'react-native-gesture-handler';
+import type { ChatListScreenNavigationProp } from '../../../../types';
+import EmptyNewMatchTile from '../EmptyNewMatchTile';
+import MatchTimerModal from '../MatchTimerModal';
+import NewMatchTile from '../NewMatchTile';
+import RematchUserDeleteModal from '../RematchUserDeleteModal';
+import styles from './styles';
+import { AskAiTooltipProps } from './types';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -443,7 +443,7 @@ const AskAINudgeTooltip = ({ onClose, onTapAsk }: AskAiTooltipProps) => {
             style={{ color: colors.primary.blueShadesBlue_4 }}
             variant="b2-m"
           >
-            {` Ask Schmooze AI`}
+            {` Ask Dating Coach`}
           </StyledText>
         </StyledText>
         <Pressable onPress={onClose}>
