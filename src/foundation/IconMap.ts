@@ -1,5 +1,6 @@
 import { PurchasableGroupTypes } from '@types';
 import { FastImageProps } from '@d11/react-native-fast-image';
+import { ColorValue } from 'react-native';
 
 export const ICON_MAP: Partial<
   Record<PurchasableGroupTypes | 'SUPERVIBE', FastImageProps['source']>
@@ -77,11 +78,20 @@ export const PROFILE_LANDING_PREMIUM_ICON_MAP: Partial<
   MAX_TEXT: require('@images/user-profile/landing-max-text.webp'),
 };
 
-export const PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT: Record<
-  'LITE_BG' | 'PRO_BG' | 'MAX_BG',
+export const PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR: Record<
+  'LITE' | 'PRO' | 'MAX',
   string
 > = {
-  LITE_BG: '#F7FFE3',
-  PRO_BG: '#A8BBF8',
-  MAX_BG: '#CFBCF0',
+  LITE: '#F7FFE3',
+  PRO: '#A8BBF8',
+  MAX: '#CFBCF0',
+};
+
+export const PROFILE_LANDING_PREMIUM_BORDER_GRADIENT: Record<
+  'LITE' | 'PRO' | 'MAX',
+  readonly [ColorValue, ColorValue, ...ColorValue[]]
+> = {
+  LITE: ['#F7FFE3', '#70A1C2'],
+  PRO: ['#9AB1FE', '#3B56B5'],
+  MAX: ['#B9A7DA', '#5A3E8E'],
 };

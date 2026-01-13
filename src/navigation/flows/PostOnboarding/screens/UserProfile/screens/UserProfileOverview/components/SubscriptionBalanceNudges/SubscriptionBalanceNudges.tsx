@@ -5,7 +5,8 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Show, StyledText } from '@components';
 import {
   ICON_MAP,
-  PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT,
+  PROFILE_LANDING_PREMIUM_BORDER_GRADIENT,
+  PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR,
   PROFILE_LANDING_PREMIUM_ICON_MAP,
   constants,
   dimensions,
@@ -136,7 +137,6 @@ const SubscriptionBalanceNudges = ({
       BOOST_PROFILE: itemsAvailable.boostProfile > 0,
       REMATCH: itemsAvailable.rematch > 0,
       UNDO_SNOOZE: itemsAvailable.undoSnooze > 0,
-      AI_PROFILE_ASSISTANT: false,
     };
   }, [availableItems]);
 
@@ -215,22 +215,25 @@ const SubscriptionBalanceNudges = ({
         icon: PROFILE_LANDING_PREMIUM_ICON_MAP.LITE_TEXT,
         key: 'SUBSCRIPTION',
         bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.LITE_BG,
-        discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT.LITE_BG,
+        discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR.LITE,
         discountText: '50% off',
+        borderGradient: PROFILE_LANDING_PREMIUM_BORDER_GRADIENT.LITE,
       },
       {
         icon: PROFILE_LANDING_PREMIUM_ICON_MAP.PRO_TEXT,
         key: 'SUBSCRIPTION_PLUS',
         bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.PRO_BG,
-        discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT.PRO_BG,
+        discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR.PRO,
         discountText: '50% off',
+        borderGradient: PROFILE_LANDING_PREMIUM_BORDER_GRADIENT.PRO,
       },
       {
         icon: PROFILE_LANDING_PREMIUM_ICON_MAP.MAX_TEXT,
         key: 'SUBSCRIPTION_VIP',
         bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.MAX_BG,
-        discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT.MAX_BG,
+        discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR.MAX,
         discountText: '50% off',
+        borderGradient: PROFILE_LANDING_PREMIUM_BORDER_GRADIENT.MAX,
       },
     ],
     []
@@ -469,7 +472,12 @@ const SubscriptionBalanceNudges = ({
           count = allocated >= 99999 ? allocated : available;
         } else if (logic === 'expires_at') {
           const expiresAt = itemsExpireAt?.[key as keyof typeof itemsExpireAt];
-          count = expiresAt && expiresAt > Date.now() ? 99999 : items[key] ?? 0;
+          const available = items[key] ?? 0;
+          if (available > 0) {
+            count = !expiresAt || expiresAt > Date.now() ? 99999 : 0;
+          } else {
+            count = 0;
+          }
         }
         chips.push({
           groupType,
@@ -518,13 +526,7 @@ const SubscriptionBalanceNudges = ({
 
   const renderPremiumItem = useCallback(
     ({ item }: { item: PremiumListItem }) => {
-      const { key, icon, bgImage } = item;
-      const gradient =
-        key === 'SUBSCRIPTION_VIP'
-          ? (['#B9A7DA', '#5A3E8E'] as const)
-          : key === 'SUBSCRIPTION_PLUS'
-          ? (['#9AB1FE', '#3B56B5'] as const)
-          : (['#F7FFE3', '#70A1C2'] as const);
+      const { key, icon, bgImage, borderGradient } = item;
       return (
         <Pressable
           key={key}
@@ -533,7 +535,10 @@ const SubscriptionBalanceNudges = ({
             onPressFeatureItem({ groupType: item.key as PurchasableGroupTypes })
           }
         >
-          <LinearGradient colors={gradient} style={styles.premiumItemBg} />
+          <LinearGradient
+            colors={borderGradient}
+            style={styles.premiumItemBg}
+          />
           <View
             style={{
               flex: 1,

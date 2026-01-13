@@ -4,6 +4,7 @@ import { CompositeScreenProps } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PurchasableGroupTypes } from '@types';
 import { UserProfileScreenStackParamList } from '../../types';
+import { ColorValue } from 'react-native';
 
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<
@@ -57,4 +58,5 @@ export type PremiumListItem = {
   icon: FastImageProps['source'];
   discountText?: string;
   discountBgColor: string;
+  borderGradient: readonly [ColorValue, ColorValue, ...ColorValue[]];
 };
