@@ -1,11 +1,11 @@
 import { BaseButton, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { convertBase100ToHex } from '@utils';
 import { useEffect } from 'react';
 import { Dimensions, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const PauseModeModal = ({ onDismiss }) => {
@@ -53,7 +53,7 @@ const PauseModeModal = ({ onDismiss }) => {
         >
           <FastImage
             source={{
-              uri: userMedia ? userMedia[0].photoUrl : '',
+              uri: userMedia ? userMedia[0]?.photoUrl : '',
             }}
             style={{
               height: 124,

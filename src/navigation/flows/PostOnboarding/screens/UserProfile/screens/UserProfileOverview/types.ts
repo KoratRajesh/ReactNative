@@ -55,4 +55,6 @@ export type PremiumListItem = {
   bgImage: FastImageProps['source'];
   key: PurchasableGroupTypes;
   icon: FastImageProps['source'];
+  discountText?: string;
+  discountBgColor: string;
 };

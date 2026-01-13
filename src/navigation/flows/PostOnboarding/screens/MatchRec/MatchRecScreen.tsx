@@ -302,7 +302,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const selfProfilePhoto = useMemo(() => {
     if (!localMatchData) return '';
-    return localMatchData.otherUserProfile.userMedia[0].photoUrl;
+    return localMatchData.otherUserProfile.userMedia[0]?.photoUrl;
   }, [localMatchData]);
 
   //2X Meme Profile logic
@@ -568,7 +568,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           intervention_meta: {
             name: localMatchData?.otherUserProfile.firstName ?? '',
             photoUrl:
-              localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+              localMatchData?.otherUserProfile.userMedia[0]?.photoUrl ?? '',
             showIntervention: true,
           },
         } as LocalIntervention);
@@ -1362,7 +1362,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         setMatchFeedbackNudge({
           name: localMatchData?.otherUserProfile.firstName ?? '',
           photoUrl:
-            localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+            localMatchData?.otherUserProfile.userMedia[0]?.photoUrl ?? '',
           userId: localMatchData?.otherUserProfile.userId ?? -1,
           itsSchmooze: type !== 'snooze',
         });

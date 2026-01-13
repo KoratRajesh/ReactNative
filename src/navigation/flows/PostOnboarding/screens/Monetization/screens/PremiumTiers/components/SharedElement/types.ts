@@ -4,6 +4,7 @@ export type FeatureRowProps = {
   onPressInfo?: () => void;
   icon: FastImageProps['source'];
   text: string;
+  showGradientText?: boolean;
 };
 
 export type IncludedTitleWithSeparatorProps = {

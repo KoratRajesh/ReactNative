@@ -411,6 +411,7 @@ export type HeaderListRaw = {
 };
 
 export type TemplateItemsRaw = {
+  item_id?: number;
   item_name: string;
   item_info: string;
   tooltip_info: {

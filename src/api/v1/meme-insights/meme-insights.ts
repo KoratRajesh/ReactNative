@@ -22,7 +22,7 @@ const getMyProfileInsights = async () => {
     }
   );
 
-  const parsedResult = result.data.insights.map((insight) => {
+  const parsedResult = (result?.data?.insights ?? []).map((insight) => {
     return {
       gradient: insight.gradient,
       graphic: insight.graphic,
@@ -112,12 +112,12 @@ const insightScreenshot = async ({ insightId }) => {
 };
 
 export {
-  postInsightShareUrl,
-  insightFeedback,
-  shareInsightExternal,
-  shareInsightInternal,
   addtToProfileInsight,
   getMyProfileInsights,
   insightDownload,
+  insightFeedback,
   insightScreenshot,
+  postInsightShareUrl,
+  shareInsightExternal,
+  shareInsightInternal,
 };

@@ -1,15 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
+import { Dimensions, Linking, Platform, Pressable, View } from 'react-native';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -21,19 +12,15 @@ import {
   StyledText,
   TickIcon,
 } from '@components';
+import { ProductDetails, TierHeaderList } from '@api/v1/products/types';
+import { IncludeCellProps, Props } from './types';
 import {
-  ProductDetails,
-  PurchaseDropOffPayload,
-  TierHeaderList,
-} from '@api/v1/products/types';
-import {
-  PaymentFailedModal,
-  PaymentPendingModal,
-  PaymentSuccessWithInfoModal,
-  TermsOfUseModal,
-} from '../Pricing/components';
-import { IncludeCellProps, Props, SelectedPlan } from './types';
-import { PREMIUM_INCLUDES_ICON_MAP, colors, dimensions } from '@foundation';
+  ICON_MAP,
+  PREMIUM_ICON_MAP,
+  PREMIUM_INCLUDES_ICON_MAP,
+  colors,
+  dimensions,
+} from '@foundation';
 import React, {
   useCallback,
   useEffect,
@@ -41,13 +28,12 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { useFetchInitData, useFetchSingleFlowProducts } from '@hooks';
 import {
-  useFetchInitData,
-  useFetchSingleFlowProducts,
-  // useInterventionQueue,
-  usePurchaseDropOffMutation,
-} from '@hooks';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+  useDropOffTracking,
+  useOfferUtils,
+  usePurchaseHandler,
+} from '../../hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   ProductFlow,
@@ -55,22 +41,16 @@ import {
 } from '@hooks/products/useFetchAllFlowsProducts';
 import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
-import {
-  generatePlanLabelInfoForFlow,
-  getSelectedPlanIdsForPremiumTiers,
-  getUniqueSkusForFlow,
-} from '../../utils';
 import styles from './styles';
-import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   FeatureRow,
   IncludedInfoSheet,
-  IncludedInfoTooltip,
   IncludedTitleWithSeparator,
   PriceInfoCard,
 } from './components';
-import FastImage from '@d11/react-native-fast-image';
+import { PaymentStatusModals } from '../../components/PaymentStatusModals';
+import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
 import {
   Gesture,
   GestureDetector,
@@ -83,6 +63,13 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { PurchasableGroupTypes } from '@types';
+import { usePurchaseState } from '../Pricing/hooks/usePurchaseState';
+import {
+  generatePlanLabelInfoForFlow,
+  getSelectedPlanIdsForPremiumTiers,
+  getUniqueSkusForFlow,
+} from '../../utils';
+import { SelectedPlan } from '../../types';
 
 const TICK_COLOR = '#484E36';
 const PremiumTiersScreen = ({ navigation, route }: Props) => {
@@ -91,31 +78,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<ProductDetails[]>([]);
-  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
-
   const itemsFetchRef = useRef(false);
-
-  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
-  const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
-    useState(false);
-  const openWithInfoSuccessModal = useCallback(
-    () => setSuccessWithInfoModalVisible(true),
-    []
-  );
-  const closeWithInfoSuccessModal = useCallback(
-    () => setSuccessWithInfoModalVisible(false),
-    []
-  );
-  const [loading, setLoading] = useState(false);
-  const purchaseTrackerRef = useRef(false);
-
-  const startLoading = useCallback(() => setLoading(true), []);
-  const stopLoading = useCallback(() => setLoading(false), []);
-
+  const setInitialIndexRef = useRef(false);
   const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
   const openTermsOfUse = useCallback(() => setTermsOfUseVisible(true), []);
-  const closeTermsOfUse = useCallback(() => setTermsOfUseVisible(false), []);
 
   const { data: initData } = useFetchInitData({});
 
@@ -146,16 +113,14 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const isGridVarient = useMemo(() => {
     return (
-      templateDetails.templateId ===
+      templateDetails?.templateId ===
       ProductTemplateId.SUBSCRIPTION_TIERS_GRID_TEMPLATE
     );
-  }, [templateDetails.templateId]);
+  }, [templateDetails?.templateId]);
 
   const headerList = useMemo(() => {
     return templateDetails?.headerList ?? [];
   }, [templateDetails?.headerList]);
-
-  const incognitoModeInfoSheetRef = useRef<BottomSheetRef>(null);
 
   // const headerTitle = useMemo(() => {
   //   return headerList[index]?.headerText ?? '';
@@ -184,156 +149,49 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   //   };
   // }, []);
 
-  const onSuccess = useCallback(() => {
-    stopLoading();
+  const {
+    loading,
+    startLoading,
+    stopLoading,
+    pendingModalVisible,
+    setPendingModalVisible,
+    successModalVisible,
+    setSuccessModalVisible,
+    errorModalVisible,
+    setErrorModalVisible,
+    onSuccess,
+  } = usePurchaseState({
+    onSuccessCallback: () => {
+      purchaseTrackerRef.current = true;
+    },
+  });
 
-    purchaseTrackerRef.current = true;
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.PaymentSuccessPopup,
-    //   eventName: 'Appeared',
-    //   properties: {
-    //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-    //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
-    //     screen_ab_platform: abExperiment?.abPlatform ?? '',
-    //     product_ab_exp_variant:
-    //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-    //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-    //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-    //     source: flowName,
-    //     option: selectedBasePlan?.validityType,
-    //     validityCount: selectedBasePlan?.validityCount ?? '',
-    //     validityType: selectedBasePlan?.validityType,
-    //     groupType: selectedBasePlan?.groupType,
-    //     price: selectedBasePlan?.price ?? 0,
-    //   },
-    // });
-    openWithInfoSuccessModal();
-  }, [openWithInfoSuccessModal, stopLoading]);
-
-  const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
-  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
-  const appState = useRef(AppState.currentState);
-  const backgroundStartTime = useRef<number | null>(null);
-  useEffect(() => {
-    const handleAppStateChange = (nextAppState: AppStateStatus) => {
-      if (
-        appState.current.match(/active|inactive/) &&
-        nextAppState === 'background'
-      ) {
-        backgroundStartTime.current = Date.now();
+  const calledOpenEven = useRef(false);
+  const callOpenEvent = useCallback(
+    (ind: number) => {
+      console.log('ind', ind);
+      if (!calledOpenEven.current && purchaseProducts.length > 0) {
+        calledOpenEven.current = true;
       }
-      if (
-        appState.current === 'background' &&
-        nextAppState.match(/active|inactive/)
-      ) {
-        if (backgroundStartTime.current) {
-          const timeSpent = Date.now() - backgroundStartTime.current;
-          setTotalBackgroundTime((prev) => prev + timeSpent);
-          backgroundStartTime.current = null;
-        }
-      }
-      appState.current = nextAppState;
-    };
-    const subscription = AppState.addEventListener(
-      'change',
-      handleAppStateChange
-    );
-    return () => {
-      subscription.remove();
-    };
-  }, [totalBackgroundTime]);
-
-  const screenStartTimeRef = useRef<number>(0);
-  useFocusEffect(
-    useCallback(() => {
-      if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
-    }, [])
+    },
+    [purchaseProducts.length]
   );
+
+  const { callPurchaseDropOffAPI, purchaseTrackerRef } = useDropOffTracking({
+    flowName,
+    index,
+    screenName: flowData?.screenName ?? '',
+    selectedPlans,
+    source: route.params.source ?? '',
+  });
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
       console.log('eventName', eventName, properties);
-      // const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
-      // const commonProps = {
-      //   screen,
-      //   source: route.params.source,
-      //   offerType,
-      //   screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-      //   screen_ab_exp_name: abExperiment?.abExpName ?? '',
-      //   screen_ab_platform: abExperiment?.abPlatform ?? '',
-      //   price: selectedPlans[index]?.productDetails?.price ?? 0,
-      //   groupType: selectedPlans[index]?.productDetails?.groupType,
-      //   gratification_visible: groupTypeChatCount > 0,
-      //   match_count: groupTypeChatCount,
-      // };
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.PaymentFailedPopup,
-      //   eventName,
-      //   properties: { ...commonProps, ...(properties ?? {}) },
-      // });
     },
-    [
-      // abExperiment?.abExpName,
-      // abExperiment?.abExpVariant,
-      // abExperiment?.abPlatform,
-      // groupTypeChatCount,
-      // index,
-      // offerType,
-      // purchaseProducts,
-      // route.params.source,
-      // selectedPlans,
-    ]
+    []
   );
 
-  const isPaymentInPending = useRef(false);
-  const callPurchaseDropOffAPI = useCallback(
-    ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
-      const drop_off_type = fromClose
-        ? 1
-        : errorCode === 'E_USER_CANCELLED'
-        ? 2
-        : 3;
-      const time_spent_ms =
-        screenStartTimeRef.current > 0
-          ? Math.max(
-              Date.now() - screenStartTimeRef.current - totalBackgroundTime,
-              0
-            )
-          : 0;
-      const planDetails = selectedPlans[index];
-      if (planDetails) {
-        const dropOffPayload: PurchaseDropOffPayload = {
-          drop_off_type,
-          flow_name: flowName,
-          product_details: {
-            base_plan_identifier: planDetails.basePlanIdentifier,
-            is_offer: planDetails.isOffer,
-            offer_identifier: planDetails.offerIdentifier,
-            price: planDetails.price,
-            product_group_type: planDetails.groupType,
-            product_sku_id: planDetails.productSkuId,
-            product_type: planDetails.type,
-            validity_type: planDetails.validityType,
-          },
-          screen_name: flowData?.screenName ?? '',
-          source_name: route.params.source ?? '',
-          time_spent_ms,
-        };
-        if (!isPaymentInPending.current) {
-          markPurchaseDropoff({ payload: dropOffPayload });
-        }
-      }
-    },
-    [
-      flowName,
-      index,
-      markPurchaseDropoff,
-      flowData?.screenName,
-      route.params.source,
-      selectedPlans,
-      totalBackgroundTime,
-    ]
-  );
   useEffect(() => {
     const navListener = navigation.addListener('beforeRemove', () => {
       if (!purchaseTrackerRef.current) {
@@ -342,33 +200,8 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     });
 
     return navListener;
-  }, [callPurchaseDropOffAPI, navigation]);
+  }, [callPurchaseDropOffAPI, navigation, purchaseTrackerRef]);
 
-  const calledOpenEven = useRef(false);
-  const callOpenEvent = useCallback(
-    (ind: number) => {
-      console.log('ind', ind);
-      if (!calledOpenEven.current && purchaseProducts.length > 0) {
-        // const screen =
-        //   purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
-        calledOpenEven.current = true;
-        setTimeout(() => {
-          // logPurchaseScreenEvents(
-          //   'Opened',
-          //   {
-          //     screen,
-          //     ...(isShortcut && { option: shortcutScreenOptions }),
-          //   },
-          //   false
-          // );
-        }, 300);
-      }
-    },
-    [purchaseProducts.length]
-  );
-
-  // Set initial index for buying a particular item [compliment,undo,... etc]
-  const setInitialIndexRef = useRef(false);
   useEffect(() => {
     if (
       !setInitialIndexRef.current &&
@@ -391,6 +224,28 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       callOpenEvent(ind);
     }
   }, [callOpenEvent, headerList, purchaseProducts, route.params.groupType]);
+  const currentPlanForTermsOfUse = useMemo(() => {
+    const item = selectedPlans[index];
+    if (item) {
+      const plan: SelectedPlan = {
+        id: item.basePlanIdentifier,
+        label: generatePlanLabelInfoForFlow(
+          item,
+          item.type === 'CONSUMABLE',
+          item.groupType as PurchasableGroupTypes
+        ).label,
+        productDetails: item,
+        isDisabled: item.isDisabled,
+        price: item.price,
+        selectedOfferId: item.offerIdentifier,
+        validityType: item.validityType,
+      };
+      return plan;
+    }
+    return null;
+  }, [index, selectedPlans]);
+
+  const selectedBasePlan = selectedPlans?.[index];
 
   const debouncedDropOff = useMemo(
     () =>
@@ -405,11 +260,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
-        isPaymentInPending.current = pending;
+        // isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
-          setPendingModalVisivle(true);
+          setPendingModalVisible(true);
           logErrorEvents('Payment pending', {
             reason: error ?? '',
             errorCode,
@@ -421,17 +276,23 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           errorCode,
         });
         if (errorCode !== 'E_USER_CANCELLED') {
-          setErrorModalVisivle(true);
+          setErrorModalVisible(true);
         } else {
           purchaseTrackerRef.current = false;
-          setErrorModalVisivle(false);
+          setErrorModalVisible(false);
         }
       }
     },
-    [debouncedDropOff, logErrorEvents, stopLoading]
+    [
+      debouncedDropOff,
+      logErrorEvents,
+      stopLoading,
+      setPendingModalVisible,
+      setErrorModalVisible,
+      purchaseTrackerRef,
+    ]
   );
 
-  const selectedBasePlan = selectedPlans?.[index];
   const { initiateSubscription, initiatePurchase } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
@@ -453,7 +314,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   }, [purchaseProducts]);
 
   const onPressSuccessModalActionButton = () => {
-    closeWithInfoSuccessModal();
+    setSuccessModalVisible(false);
     setTimeout(() => {
       if (navigation.canGoBack()) {
         navigation.goBack();
@@ -612,14 +473,15 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const onProgressAChange = useCallback(
     (_: number, absoluteProgress: number) => {
       const roundedIndex = Math.round(absoluteProgress);
-      if (roundedIndex !== index) {
-        const diff = Math.abs(absoluteProgress - roundedIndex);
-        if (diff < 0.4) {
-          setIndex(roundedIndex);
-        }
+      const diff = Math.abs(absoluteProgress - roundedIndex);
+      if (diff < 0.4) {
+        setIndex((prev) => {
+          if (prev !== roundedIndex) return roundedIndex;
+          return prev;
+        });
       }
     },
-    [index]
+    []
   );
 
   const lastHapticIndexRef = useRef(index);
@@ -631,7 +493,10 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         (absoluteProgress > 0.5 || carouselRef.current?.getCurrentIndex() === 0)
       ) {
         const newIndex = carouselRef.current.getCurrentIndex();
-        setIndex(newIndex);
+        setIndex((prev) => {
+          if (prev !== newIndex) return newIndex;
+          return prev;
+        });
         if (lastHapticIndexRef.current !== newIndex) {
           lastHapticIndexRef.current = newIndex;
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -722,30 +587,53 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     [index, getShowTick]
   );
 
+  const includedInfoSheetRef = useRef<BottomSheetRef>(null);
   const [tooltipInfo, setTooltipInfo] = useState<{
     title: string;
-    description: string;
-    position: { x: number; y: number };
-  } | null>(null);
-  const iconRefs = useRef<{ [key: string]: View | null }>({});
+    description?: string;
+    list?: string[];
+    source?: FastImageProps['source'];
+  }>({ title: '' });
 
   const onPressInfoIcon = useCallback(
     (itemName: string) => {
-      const ref = iconRefs.current[itemName];
-      const templateItem = templateDetails?.items?.find(
-        (t) => t.itemName === itemName
-      );
-      if (ref && templateItem?.tooltipInfo) {
-        ref.measure((x, y, width, height, pageX, pageY) => {
+      console.log(itemName);
+      if (itemName === 'FROM_PREMIUM_INCLUDES') {
+        const premiumPlan = flowData?.productDetails?.find(
+          (p) => p.groupType === 'SUBSCRIPTION'
+        );
+        setTooltipInfo({
+          title: 'Everything from Premium includes',
+          list: premiumPlan?.items?.map((i) => i.itemInfo) ?? [],
+          source: PREMIUM_ICON_MAP.SUBSCRIPTION,
+        });
+        includedInfoSheetRef.current?.present();
+      } else if (itemName === 'FROM_PREMIUM_PLUS_INCLUDES') {
+        const plusPlan = flowData?.productDetails?.find(
+          (p) => p.groupType === 'SUBSCRIPTION_PLUS'
+        );
+        console.log('plusPlan', plusPlan);
+        setTooltipInfo({
+          title: 'Everything from Premium plus includes',
+          list: plusPlan?.items?.map((i) => i.itemInfo) ?? [],
+          source: PREMIUM_ICON_MAP.SUBSCRIPTION_PLUS,
+        });
+        includedInfoSheetRef.current?.present();
+      } else {
+        const templateItem = templateDetails?.items?.find(
+          (item) => item.itemName === itemName
+        );
+        if (templateItem?.tooltipInfo) {
           setTooltipInfo({
             title: templateItem.tooltipInfo.title,
             description: templateItem.tooltipInfo.description,
-            position: { x: pageX + width / 2, y: pageY },
+            source: ICON_MAP[templateItem.itemName],
           });
-        });
+          includedInfoSheetRef.current?.present();
+        }
       }
     },
-    [templateDetails?.items]
+    [flowData?.productDetails, templateDetails?.items]
   );
 
   const visibleOfferings = useMemo(() => {
@@ -835,11 +723,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
               </StyledText>
               {!isHeader && (
                 <Pressable
-                  ref={(el) => {
-                    if (el) {
-                      iconRefs.current[item.itemName] = el as unknown as View;
-                    }
-                  }}
                   style={styles.infoIconWrap}
                   onPress={() => onPressInfoIcon(item.itemName)}
                 >
@@ -903,6 +786,14 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  const onPressUnlockMoreFeatures = (newIndex: number) => {
+    carouselRef.current?.scrollTo({
+      index: newIndex,
+      animated: true,
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
+
   const renderedProducts = useMemo(
     () =>
       renderedTierwiseProducts(
@@ -939,6 +830,8 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           renderedTierwiseProducts={renderedTierwiseProducts}
           tierIndex={tierIndex}
           visibleOfferings={visibleOfferings}
+          onPressInfoIcon={onPressInfoIcon}
+          onPressUnlockMoreFeatures={onPressUnlockMoreFeatures}
         />
       );
     },
@@ -949,29 +842,9 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       getShowTick,
       headerList,
       visibleOfferings,
+      onPressInfoIcon,
     ]
   );
-
-  const currentPlanForTermsOfUse = useMemo(() => {
-    const item = selectedPlans[index];
-    if (item) {
-      const plan: SelectedPlan = {
-        id: item.basePlanIdentifier,
-        label: generatePlanLabelInfoForFlow(
-          item,
-          item.type === 'CONSUMABLE',
-          item.groupType
-        ).label,
-        productDetails: item,
-        isDisabled: item.isDisabled,
-        price: item.price,
-        selectedOfferId: item.offerIdentifier,
-        validityType: item.validityType,
-      };
-      return plan;
-    }
-    return null;
-  }, [index, selectedPlans]);
 
   const isPlanForUpgrade = useMemo(() => {
     return selectedPlans[index]?.isUpgradable ?? false;
@@ -980,6 +853,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const planEndInfo = useMemo(() => {
     return 'Buying this ends your current plan and starts this one instantly.';
   }, []);
+  const includedTitle = `${headerList[index].titleText}`;
 
   return (
     <ScreenFrame screenName="PremiumTiersScreen">
@@ -1036,9 +910,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
               <ScrollView contentContainerStyle={styles.scrollView}>
                 <View style={styles.plansWrap}>{renderedProducts}</View>
                 <View style={styles.includedListWrap}>
-                  <IncludedTitleWithSeparator
-                    includedTitle={'what’s included'}
-                  />
+                  <IncludedTitleWithSeparator includedTitle={includedTitle} />
                   <View style={styles.offerings}>{renderedOffering}</View>
                 </View>
               </ScrollView>
@@ -1108,62 +980,30 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           </Show>
         </View>
       </View>
-      <BottomSheet ref={incognitoModeInfoSheetRef}>
+      <BottomSheet ref={includedInfoSheetRef}>
         <IncludedInfoSheet
-          description={tooltipInfo?.description ?? ''}
+          description={tooltipInfo?.description}
+          list={tooltipInfo?.list}
           openFrom="settings"
+          source={tooltipInfo?.source}
           title={tooltipInfo?.title ?? ''}
         />
       </BottomSheet>
-      <IncludedInfoTooltip
-        description={tooltipInfo?.description ?? ''}
-        isVisible={!!tooltipInfo}
-        position={tooltipInfo?.position ?? { x: 0, y: 0 }}
-        title={tooltipInfo?.title ?? ''}
-        onClose={() => setTooltipInfo(null)}
+      <PaymentStatusModals
+        buttonLabel={buttonLabel}
+        currentPlan={currentPlanForTermsOfUse as SelectedPlan}
+        hasInitiatedPurchase={hasInitiatedPurchase}
+        isErrorModalVisible={errorModalVisible}
+        isPendingModalVisible={pendingModalVisible}
+        isSuccessModalVisible={successModalVisible}
+        isTermsOfUseVisible={termsOfUseVisible}
+        selectedPlanGroupType={selectedBasePlan?.groupType ?? ''}
+        setIsErrorModalVisible={setErrorModalVisible}
+        setIsPendingModalVisible={setPendingModalVisible}
+        setIsSuccessModalVisible={() => {}}
+        setIsTermsOfUseVisible={setTermsOfUseVisible}
+        onPressSuccessButton={onPressSuccessModalActionButton}
       />
-      {currentPlanForTermsOfUse ? (
-        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
-          <TermsOfUseModal
-            buttonLabel={buttonLabel}
-            currentPlan={currentPlanForTermsOfUse}
-            onClose={closeTermsOfUse}
-          />
-        </Modal>
-      ) : null}
-      {/* pending modal */}
-      <PaymentPendingModal
-        isModalVisible={pendingModalVisivle}
-        onClose={() => {
-          setPendingModalVisivle(false);
-        }}
-      />
-      {/* error modal */}
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={errorModalVisivle ? hasInitiatedPurchase : false}
-      >
-        <PaymentFailedModal
-          groupType={selectedBasePlan?.groupType ?? ''}
-          onClose={() => {
-            setErrorModalVisivle(false);
-          }}
-        />
-      </Modal>
-      {/* success modal */}
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
-      >
-        <PaymentSuccessWithInfoModal
-          groupType={selectedBasePlan?.groupType ?? ''}
-          onPressFooterButton={onPressSuccessModalActionButton}
-        />
-      </Modal>
     </ScreenFrame>
   );
 };
@@ -1172,12 +1012,6 @@ const TIER_ORDER = {
   SUBSCRIPTION: 0,
   SUBSCRIPTION_PLUS: 1,
   SUBSCRIPTION_VIP: 2,
-} as const;
-
-const TIER_LABEL = {
-  SUBSCRIPTION: 'Premium',
-  SUBSCRIPTION_PLUS: 'Premium PRO',
-  SUBSCRIPTION_VIP: 'Premium MAX',
 } as const;
 
 const TIER_UPGRADE_TEXT = {
@@ -1196,6 +1030,8 @@ const CarouselTierItem = ({
   getShowTick,
   headerList,
   visibleOfferings,
+  onPressInfoIcon,
+  onPressUnlockMoreFeatures,
 }: {
   animationValue: SharedValue<number>;
   getShowTick: (itemName: string, tierIndex: number) => boolean;
@@ -1209,6 +1045,8 @@ const CarouselTierItem = ({
   ) => React.ReactNode;
   tierIndex: number;
   visibleOfferings: { itemInfo: string; itemName: string }[];
+  onPressInfoIcon: (itemName: string) => void;
+  onPressUnlockMoreFeatures: (index: number) => void;
 }) => {
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -1251,7 +1089,7 @@ const CarouselTierItem = ({
     });
   }, [visibleOfferings, tierIndex, tierRank, tierIndexMap, getShowTick]);
 
-  const includedTitle = `${TIER_LABEL[tierType]} included`;
+  const includedTitle = `${headerList[tierIndex].titleText}`;
   const upgradeText: string | undefined = TIER_UPGRADE_TEXT[tierType];
   const unlockMoreInPro: PurchasableGroupTypes[] = [
     'BOOST_PROFILE',
@@ -1271,7 +1109,18 @@ const CarouselTierItem = ({
       : tierType === 'SUBSCRIPTION_PLUS'
       ? unlockMoreInMax
       : [];
-  const bgColor = '#0E1A1D';
+
+  const pressPremiumIncludes =
+    tierType === 'SUBSCRIPTION_PLUS'
+      ? 'FROM_PREMIUM_INCLUDES'
+      : tierType === 'SUBSCRIPTION_VIP'
+      ? 'FROM_PREMIUM_PLUS_INCLUDES'
+      : '';
+
+  const onPressUnlockMore = () => {
+    onPressUnlockMoreFeatures(tierType === 'SUBSCRIPTION' ? 1 : 2);
+  };
+
   return (
     <View style={{ flex: 1, gap: 32 }}>
       <View style={{ height: 64 }}>{renderHeaderTile({ item })}</View>
@@ -1291,61 +1140,75 @@ const CarouselTierItem = ({
             <View style={{ gap: 16, marginTop: 24 }}>
               {upgradeText ? (
                 <FeatureRow
-                  icon={PREMIUM_INCLUDES_ICON_MAP[tierType]}
+                  showGradientText
                   text={upgradeText}
+                  icon={
+                    PREMIUM_INCLUDES_ICON_MAP[tierType as PurchasableGroupTypes]
+                  }
+                  onPressInfo={() => onPressInfoIcon(pressPremiumIncludes)}
                 />
               ) : null}
               {featuresToDisplay.map(({ itemName, itemInfo }) => (
                 <FeatureRow
                   key={itemName}
-                  icon={PREMIUM_INCLUDES_ICON_MAP[itemName]}
                   text={itemInfo}
+                  icon={
+                    PREMIUM_INCLUDES_ICON_MAP[itemName as PurchasableGroupTypes]
+                  }
+                  onPressInfo={() => onPressInfoIcon(itemName)}
                 />
               ))}
             </View>
             {unlockMoreList.length > 0 ? (
-              <View
-                style={{ marginTop: 32, borderRadius: 16, overflow: 'hidden' }}
+              <Pressable
+                style={styles.unlockMoreWrap}
+                onPress={onPressUnlockMore}
               >
                 <LinearGradient
                   colors={['#042730', '#0D596F']}
                   style={styles.bgGradient}
                 />
-                <View
-                  style={{
-                    margin: 1,
-                    gap: 16,
-                    padding: 12,
-                    backgroundColor: bgColor,
-                    borderRadius: 16,
-                  }}
-                >
-                  <StyledText
-                    style={{
-                      color: colors.background.arcticBlue,
-                      textAlign: 'center',
-                    }}
-                  >
-                    🔓 Unlock 6 more features for best value
+                <View style={styles.unlockMoreContent}>
+                  <StyledText style={styles.unlockMoreText}>
+                    {`🔓 Unlock ${unlockMoreList.length} more features for best value`}
                   </StyledText>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      gap: 8,
-                      justifyContent: 'center',
-                    }}
-                  >
+                  <View style={styles.unlockMoreIconWrap}>
                     {unlockMoreList.map((item) => (
                       <FastImage
                         key={item}
                         resizeMode="contain"
-                        source={PREMIUM_INCLUDES_ICON_MAP[item]}
                         style={styles.featureRowIcon}
+                        source={
+                          PREMIUM_INCLUDES_ICON_MAP[
+                            item as PurchasableGroupTypes
+                          ]
+                        }
                       />
                     ))}
                   </View>
+                  <View style={styles.unlockMoreBottom}>
+                    <LinearGradient
+                      end={{ x: 1, y: 0 }}
+                      start={{ x: 0, y: 0 }}
+                      style={styles.bgGradient}
+                      colors={
+                        tierType === 'SUBSCRIPTION_PLUS'
+                          ? ['#AC86E9', '#D6DEFF']
+                          : ['#728ADB', '#D6DEFF']
+                      }
+                    />
+                    <FastImage
+                      resizeMode="contain"
+                      style={styles.unlockMoreIcon}
+                      source={
+                        tierType === 'SUBSCRIPTION_PLUS'
+                          ? require('@images/premium-icons/max-text.webp')
+                          : require('@images/premium-icons/pro-text.webp')
+                      }
+                    />
+                  </View>
                 </View>
-              </View>
+              </Pressable>
             ) : null}
           </View>
         </ScrollView>

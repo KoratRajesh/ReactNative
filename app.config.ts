@@ -57,7 +57,7 @@ const config: ExpoConfig = {
     fallbackToCacheTimeout: 30000,
     url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
   },
-  runtimeVersion: '5.0.23',
+  runtimeVersion: '5.0.6',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -161,7 +161,6 @@ const config: ExpoConfig = {
     ],
   },
 
-  // Runtime Config and Config Plugins (Build Plugins for Packages)
   jsEngine: 'hermes',
   plugins: [
     'expo-font',
@@ -275,7 +274,7 @@ const config: ExpoConfig = {
     },
     giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
-    otaVersion: '.23',
+    otaVersion: '.29',
     // Data variables
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'

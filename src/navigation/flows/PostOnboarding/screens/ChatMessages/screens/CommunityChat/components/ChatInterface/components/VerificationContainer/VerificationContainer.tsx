@@ -2,8 +2,8 @@ import { BaseButton, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
+import styles from './styles';
 
 const VerificationContainer = ({
   onPressVerification,
@@ -13,7 +13,7 @@ const VerificationContainer = ({
   const { data } = useUserDetailsQuery({
     select: (data) => ({
       verificationState: data.verificationState,
-      profilePhotoUrl: data.userMedia[0].photoUrl,
+      profilePhotoUrl: data.userMedia[0]?.photoUrl,
     }),
   });
   let text = '';

@@ -8,7 +8,7 @@ import {
   TravelPassFlowSourceName,
 } from '@types';
 
-import { IOfferFlow } from '@api/v1/products/types';
+import { IOfferFlow, ProductDetails } from '@api/v1/products/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const MonetizationFlowRoutes = ['Pricing', 'Offer'] as const;
@@ -70,6 +70,16 @@ type MonetizationFlowStackParamList = {
     flowName: ProductFlow;
     source?: string;
   };
+};
+
+export type SelectedPlan = {
+  id: string;
+  label: string;
+  productDetails: ProductDetails;
+  isDisabled: boolean;
+  price: number;
+  selectedOfferId?: string;
+  validityType?: string;
 };
 
 export { MonetizationFlowRoutes };

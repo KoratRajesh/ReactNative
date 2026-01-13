@@ -1,4 +1,7 @@
+import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
 import { useSignInStatus } from '@hooks';
+import { updateMessageInPages } from '@hooks/chatData/utils';
+import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import {
   InfiniteData,
   useInfiniteQuery,
@@ -6,16 +9,13 @@ import {
 } from '@tanstack/react-query';
 import { Message, MessageRaw, UserSentMessage } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
-import { useEffect, useRef, useMemo } from 'react';
+import Constants from 'expo-constants';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   createSingleReadQuery,
   getSessionId,
   getSnapShotQuery,
 } from './createSingleReadQuery';
-import Constants from 'expo-constants';
-import { updateMessageInPages } from '@hooks/chatData/utils';
-import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
-import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount || 3;
@@ -50,15 +50,17 @@ export const useGenieChatMessagesQuery = ({
         if (snapshot.metadata.fromCache) {
           throw Error('getting from cache');
         }
-        for (let index = 0; index < snapshot.docs.length; index++) {
-          const doc = snapshot.docs[index];
-          const messageRaw = doc.data() as MessageRaw;
-          const parsedMessage = transformGenieMessage(
-            messageRaw as GenieMessageModelRaw
-          );
-          if (parsedMessage) {
-            parsedMessages.push(parsedMessage);
-            messagesRef.current.add(parsedMessage.messageId);
+        if (snapshot && snapshot.docs) {
+          for (let index = 0; index < snapshot.docs.length; index++) {
+            const doc = snapshot.docs[index];
+            const messageRaw = doc.data() as MessageRaw;
+            const parsedMessage = transformGenieMessage(
+              messageRaw as GenieMessageModelRaw
+            );
+            if (parsedMessage) {
+              parsedMessages.push(parsedMessage);
+              messagesRef.current.add(parsedMessage.messageId);
+            }
           }
         }
         return parsedMessages ?? [];

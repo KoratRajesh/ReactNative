@@ -32,7 +32,7 @@ const Avatar = ({
             source={{
               uri:
                 (data && data.userMedia.length > 0
-                  ? data.userMedia[0].photoUrl
+                  ? data.userMedia[0]?.photoUrl
                   : '') ?? '',
             }}
           />

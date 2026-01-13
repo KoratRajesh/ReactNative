@@ -5,6 +5,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Show, StyledText } from '@components';
 import {
   ICON_MAP,
+  PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT,
   PROFILE_LANDING_PREMIUM_ICON_MAP,
   constants,
   dimensions,
@@ -139,12 +140,10 @@ const SubscriptionBalanceNudges = ({
     };
   }, [availableItems]);
 
-  const userMedia = useMemo(() => {
-    if (userDetails?.userMedia && userDetails.userMedia.length > 0) {
-      return userDetails.userMedia[0].photoUrl || '';
-    }
-    return '';
-  }, [userDetails?.userMedia]);
+  const userMedia =
+    userDetails && userDetails.userMedia.length > 0
+      ? userDetails.userMedia[0]?.photoUrl
+      : '';
 
   const list = useMemo(() => {
     const params = {
@@ -216,16 +215,22 @@ const SubscriptionBalanceNudges = ({
         icon: PROFILE_LANDING_PREMIUM_ICON_MAP.LITE_TEXT,
         key: 'SUBSCRIPTION',
         bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.LITE_BG,
+        discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT.LITE_BG,
+        discountText: '50% off',
       },
       {
         icon: PROFILE_LANDING_PREMIUM_ICON_MAP.PRO_TEXT,
         key: 'SUBSCRIPTION_PLUS',
         bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.PRO_BG,
+        discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT.PRO_BG,
+        discountText: '50% off',
       },
       {
         icon: PROFILE_LANDING_PREMIUM_ICON_MAP.MAX_TEXT,
         key: 'SUBSCRIPTION_VIP',
         bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.MAX_BG,
+        discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT.MAX_BG,
+        discountText: '50% off',
       },
     ],
     []
@@ -541,6 +546,18 @@ const SubscriptionBalanceNudges = ({
               style={styles.premiumIcon}
             />
           </View>
+          {item.discountText ? (
+            <View
+              style={[
+                styles.discountTagWrap,
+                { backgroundColor: item.discountBgColor },
+              ]}
+            >
+              <StyledText style={styles.discountTag} variant="c2-m">
+                {item.discountText}
+              </StyledText>
+            </View>
+          ) : null}
         </Pressable>
       );
     },

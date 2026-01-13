@@ -455,7 +455,7 @@ const CardContent = ({
             scrollPercent={scrollPercent}
             variant={variant}
             mediaDetails={{
-              url: otherUserProfile.userMedia[0].photoUrl ?? '',
+              url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
             }}
             showUGCBadge={
@@ -487,7 +487,7 @@ const CardContent = ({
               isPovCardVisible={isPovCardVisible}
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
-              matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              matchProfilePhoto={otherUserProfile.userMedia[0]?.photoUrl ?? ''}
               matchType={matchType}
               openUgcSheet={openUgcSheet}
               povDetails={matchCompatibility.pov}
@@ -548,7 +548,7 @@ const CardContent = ({
               index={0}
               isPokeProfile={isPokeProfile}
               matchType={matchType}
-              matchUserPic={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              matchUserPic={otherUserProfile.userMedia[0]?.photoUrl ?? ''}
               nudgeHighlightedWords={highlightedWords}
               nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}

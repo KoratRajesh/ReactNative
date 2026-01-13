@@ -144,7 +144,7 @@ const checkHandleAvailable = async ({ handleName, authToken }) => {
   }>(`${PATH_PREFIX}/community-handle-name/available?q=${handleName}`, {
     headers: getHeaders({ authToken }),
   });
-  return { isAvailable: response.data.is_available };
+  return { isAvailable: response?.data?.is_available ?? false };
 };
 
 const submitHandleName = async ({ handleName, authToken }) => {
@@ -156,8 +156,8 @@ const submitHandleName = async ({ handleName, authToken }) => {
     headers: getHeaders({ authToken }),
   });
   return {
-    success: response.data.success,
-    isUpdated: response.data.is_updated,
+    success: response?.data?.success ?? false,
+    isUpdated: response?.data?.is_updated ?? false,
   };
 };
 
@@ -168,7 +168,7 @@ const getHandleNameSuggestions = async ({ authToken }) => {
       headers: getHeaders({ authToken }),
     }
   );
-  return response.data;
+  return response?.data ?? { suggestions: [] };
 };
 
 const getProfileReplyEnableForChat = async ({ authToken, userId }) => {
@@ -178,7 +178,7 @@ const getProfileReplyEnableForChat = async ({ authToken, userId }) => {
       headers: getHeaders({ authToken }),
     }
   );
-  return data.is_eligible;
+  return data?.is_eligible ?? false;
 };
 const getNearbyRegions = async () => {
   const response = await fetcher<NearbyRegionApiResponseRaw>(

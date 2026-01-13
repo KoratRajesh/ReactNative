@@ -22,20 +22,20 @@ import {
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import type { CardWithDataProps, Props } from './types';
 
+import { SectionType } from '@api/v1';
 import { dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
+import { useNavigation } from '@react-navigation/native';
 import { getAge } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { JSX, useCallback, useContext, useMemo, useState } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 import { getHasData } from '../../utils';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
-import { SectionType } from '@api/v1';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const Card = ({
   userId,
@@ -245,7 +245,7 @@ const CardContent = ({
           showReplyButton={showReplyButton}
           variant="blue"
           mediaDetails={{
-            url: otherUserProfile.userMedia[0].photoUrl ?? '',
+            url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
             blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
           }}
           showUGCBadge={
@@ -285,7 +285,7 @@ const CardContent = ({
             showReplyButton={showReplyButton}
             variant="blue"
             mediaDetails={{
-              url: otherUserProfile.userMedia[0].photoUrl ?? '',
+              url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
               photoId: otherUserProfile.userMedia[0].userMediaId,
             }}
@@ -312,7 +312,7 @@ const CardContent = ({
               isPovCardVisible={isPovCardVisible}
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
-              matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              matchProfilePhoto={otherUserProfile.userMedia[0]?.photoUrl ?? ''}
               povDetails={matchCompatibility.pov}
               screen="MatchProfile"
               showReplyButton={showReplyButton}

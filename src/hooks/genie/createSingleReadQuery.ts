@@ -1,10 +1,10 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import firestore, {
   FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
-import * as Crypto from 'expo-crypto';
 import type { UserSentMessage } from '@types';
+import * as Crypto from 'expo-crypto';
 import { Alert } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 interface Args {
   beforeMessage?: UserSentMessage;
@@ -25,7 +25,7 @@ const getSessionId = async (chatRoomId: string): Promise<string | null> => {
       .doc(chatRoomId)
       .get();
 
-    if (chatRoomDoc.exists()) {
+    if (chatRoomDoc && chatRoomDoc.exists()) {
       const data = chatRoomDoc.data();
       return data?.conversation_id || null;
     }
@@ -111,9 +111,9 @@ const getGenieChatroomsCountAndSendAnalytics = async (userId) => {
   }
 };
 export {
+  clearSessionId,
   createSingleReadQuery,
+  getGenieChatroomsCountAndSendAnalytics,
   getSessionId,
   getSnapShotQuery,
-  clearSessionId,
-  getGenieChatroomsCountAndSendAnalytics,
 };

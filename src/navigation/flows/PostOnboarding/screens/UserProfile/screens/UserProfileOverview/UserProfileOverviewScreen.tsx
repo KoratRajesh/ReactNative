@@ -78,7 +78,7 @@ import styles from './styles';
 import { deepLinkToSubscriptions } from 'react-native-iap';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Props } from './types';
+import { Props, SessionLevelInfo } from './types';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;

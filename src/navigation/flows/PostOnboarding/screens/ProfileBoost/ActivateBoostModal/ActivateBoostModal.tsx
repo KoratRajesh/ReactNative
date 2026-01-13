@@ -1,17 +1,17 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ClockIcon,
   PrimaryButton,
   ProfileBoostIcon,
   StyledText,
 } from '@components';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Dimensions, Pressable, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { convertBase100ToHex } from '@utils';
 import { useBoostProfileMutation, useFetchAvailableItems } from '@hooks';
 import { useUserDetailsQuery } from '@hooks/userDetails';
+import { convertBase100ToHex } from '@utils';
 
 const ActivateBoostModal = ({
   onDismiss,
@@ -26,7 +26,7 @@ const ActivateBoostModal = ({
     | 'Boost Upsell Nudge';
 }) => {
   const { data: profilePhoto } = useUserDetailsQuery({
-    select: (data) => data.userMedia[0].photoUrl,
+    select: (data) => data.userMedia[0]?.photoUrl,
   });
 
   const { data: availableItems } = useFetchAvailableItems();

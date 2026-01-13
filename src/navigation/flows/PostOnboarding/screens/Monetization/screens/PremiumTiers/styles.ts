@@ -8,6 +8,7 @@ import {
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
 
+const bgColor = '#0E1A1D';
 const styles = StyleSheet.create({
   bgGradient: StyleSheet.absoluteFillObject,
   bodyWrap: {
@@ -112,6 +113,10 @@ const styles = StyleSheet.create({
     minHeight: 30,
     width: 56,
   },
+  infoIcon: {
+    aspectRatio: 1,
+    height: 48,
+  },
   infoIconWrap: {
     paddingHorizontal: dimensions[1.5],
     paddingVertical: 5,
@@ -192,10 +197,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: borderRadii.sm,
     borderTopWidth: 0.8,
   },
-  selectedIncludes: {
-    borderLeftWidth: 1.2,
-    borderRightWidth: 1.2,
-  },
   selectedLastCell: {
     borderBottomLeftRadius: borderRadii.sm,
     borderBottomRightRadius: borderRadii.sm,
@@ -215,6 +216,40 @@ const styles = StyleSheet.create({
   },
   termsWrap: {
     padding: dimensions[1],
+  },
+  unlockMoreBottom: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    borderRadius: borderRadii.full,
+    height: dimensions[7],
+    justifyContent: 'center',
+    overflow: 'hidden',
+    width: 124,
+  },
+  unlockMoreContent: {
+    backgroundColor: bgColor,
+    borderRadius: 16,
+    gap: 16,
+    margin: 1,
+    padding: 12,
+  },
+  unlockMoreIcon: {
+    height: 20,
+    width: '100%',
+  },
+  unlockMoreIconWrap: {
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+  },
+  unlockMoreText: {
+    color: colors.background.arcticBlue,
+    textAlign: 'center',
+  },
+  unlockMoreWrap: {
+    borderRadius: 16,
+    marginTop: 28,
+    overflow: 'hidden',
   },
   wrapper: {
     flex: 1,

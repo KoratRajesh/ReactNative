@@ -1,11 +1,11 @@
 import { ArrowIcon, StyledText, TextButton } from '@components';
 
 import FastImage from '@d11/react-native-fast-image';
-import { Props } from './types';
-import { View } from 'react-native';
 import { colors } from '@foundation';
-import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
+import { View } from 'react-native';
+import styles from './styles';
+import { Props } from './types';
 
 const CommunityGuidelinesSheet = ({ onPressEdit }: Props) => {
   const { data: userData } = useUserDetailsQuery({
@@ -15,7 +15,7 @@ const CommunityGuidelinesSheet = ({ onPressEdit }: Props) => {
     }),
   });
 
-  const uri = userData ? userData.userMedia[0].photoUrl : '';
+  const uri = userData ? userData.userMedia[0]?.photoUrl : '';
   return (
     <View style={styles.wrapper}>
       <StyledText variant="b2-m">

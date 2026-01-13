@@ -73,23 +73,26 @@ export type AiPurchasableGroupTypes =
   | 'ROSE'
   | 'AI_MESSAGE';
 export type NormalPurchasableGroupTypes =
+  | 'SUPERLIKE'
   | 'COMPLIMENT'
   | 'READ_RECEIPT'
-  | 'SUBSCRIPTION'
-  | 'SUPERLIKE'
   | 'SHORTCUT_PROFILE'
   | 'TWO_X_MEMES'
   | 'POKE'
   | 'BOOST_PROFILE'
+  | 'BOOST_PROFILE_1_DAY'
   | 'REMATCH'
   | 'CMB__SCP_BSP'
   | 'AI_PROFILE_ASSISTANT'
-  | 'BOOST_PROFILE_1_DAY'
   | 'AI_CALL_SECOND'
   | 'TRAVEL_PASS'
   | 'UNDO_SNOOZE'
+  | 'SUBSCRIPTION'
   | 'SUBSCRIPTION_PLUS'
-  | 'SUBSCRIPTION_VIP';
+  | 'SUBSCRIPTION_VIP'
+  | 'SY_ADVANCED_FILTER'
+  | 'SY_UNLIMITED_LIKES'
+  | 'INCOGNITO_MODE';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;
