@@ -106,6 +106,7 @@ const ShortcutProfileQuickAction = ({
   const modalStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
     opacity: opacity.value,
+    pointerEvents: isVisible.value ? 'auto' : 'none',
   }));
 
   const iconOpacity = useAnimatedStyle(() => ({
@@ -147,7 +148,7 @@ const ShortcutProfileQuickAction = ({
   }, [hideActionModal, isModalVisible]);
 
   return (
-    <View style={styles.wrapper}>
+    <View pointerEvents="box-none" style={styles.wrapper}>
       <AnimatedGradient
         colors={pendingGradient}
         locations={[0, 0.5, 0.74, 0.88, 1]}
