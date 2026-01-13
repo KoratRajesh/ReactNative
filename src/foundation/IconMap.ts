@@ -3,7 +3,10 @@ import { FastImageProps } from '@d11/react-native-fast-image';
 import { ColorValue } from 'react-native';
 
 export const ICON_MAP: Partial<
-  Record<PurchasableGroupTypes | 'SUPERVIBE', FastImageProps['source']>
+  Record<
+    PurchasableGroupTypes | 'SUPERVIBE' | 'AI_PHOTO_PICKER',
+    FastImageProps['source']
+  >
 > = {
   BOOST_PROFILE: require('@images/common/boost.webp'),
   COMPLIMENT: require('@images/common/compliment.webp'),
@@ -24,6 +27,7 @@ export const ICON_MAP: Partial<
   SUBSCRIPTION_PLUS: require('@images/common/premium_plus.webp'),
   SUBSCRIPTION_VIP: require('@images/common/premium_vip.webp'),
   INCOGNITO_MODE: require('@images/common/incognito-mode.webp'),
+  AI_PHOTO_PICKER: require('@images/common/schmooze-ai.webp'),
 };
 
 export const PREMIUM_ICON_MAP: Partial<

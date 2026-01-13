@@ -12,10 +12,10 @@ const CancelAutoRenewalCard = ({
 }: Props) => {
   const premium =
     groupType === 'SUBSCRIPTION_VIP'
-      ? 'Premium VIP'
+      ? 'Premium Max  '
       : groupType === 'SUBSCRIPTION_PLUS'
-      ? 'Premium Plus'
-      : 'Premium';
+      ? 'Premium Pro'
+      : 'Premium Lite';
   const infoText = `You already have a ${subscriptionName?.toLocaleLowerCase()} ${premium} subscription, cancel it before ${endDate} to avoid auto-renewal`;
   return (
     <View style={styles.wrapper}>

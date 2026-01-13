@@ -133,6 +133,11 @@ const CarouselTierItem = ({
     onPressUnlockMoreFeatures(tierType === 'SUBSCRIPTION' ? 1 : 2);
   };
 
+  const unlockText =
+    tierType === 'SUBSCRIPTION_PLUS'
+      ? `🔓 Unlock ${unlockMoreList.length} more features with ultimate dating package`
+      : `🔓 Unlock ${unlockMoreList.length} more features for best value`;
+
   return (
     <View style={{ flex: 1, gap: 32 }}>
       <View style={{ height: 64 }}>{renderHeaderTile({ item })}</View>
@@ -182,7 +187,7 @@ const CarouselTierItem = ({
                 />
                 <View style={styles.unlockMoreContent}>
                   <StyledText style={styles.unlockMoreText}>
-                    {`🔓 Unlock ${unlockMoreList.length} more features for best value`}
+                    {unlockText}
                   </StyledText>
                   <View style={styles.unlockMoreIconWrap}>
                     {unlockMoreList.map((item) => (

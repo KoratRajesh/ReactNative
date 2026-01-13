@@ -140,10 +140,10 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
 
   const screenTitle =
     currentGroupType === 'SUBSCRIPTION_VIP'
-      ? 'Premium VIP'
+      ? 'Premium Max'
       : currentGroupType === 'SUBSCRIPTION_PLUS'
-      ? 'Premium Plus'
-      : 'Premium';
+      ? 'Premium Pro'
+      : 'Premium Lite';
   const source =
     currentGroupType === 'SUBSCRIPTION_VIP'
       ? ICON_MAP['SUBSCRIPTION_VIP']

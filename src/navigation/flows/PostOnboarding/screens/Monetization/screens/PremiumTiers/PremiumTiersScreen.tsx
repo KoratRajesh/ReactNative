@@ -703,6 +703,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  const showRecurringText = useMemo(() => {
+    const item = selectedPlans?.[index];
+    return item?.type !== 'CONSUMABLE';
+  }, [index, selectedPlans]);
+
   const renderedTierwiseProducts = useCallback(
     (plans: ProductDetails[], tierIndex: number) =>
       plans.map((plan) => {
@@ -1026,9 +1031,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
               </Show>
             }
           >
-            <StyledText style={styles.cancelText} variant="c1-m">
-              This is a recurring subscription that you can cancel anytime
-            </StyledText>
+            {showRecurringText ? (
+              <StyledText style={styles.cancelText} variant="c1-m">
+                This is a recurring subscription that you can cancel anytime
+              </StyledText>
+            ) : null}
           </Show>
         </View>
       </View>

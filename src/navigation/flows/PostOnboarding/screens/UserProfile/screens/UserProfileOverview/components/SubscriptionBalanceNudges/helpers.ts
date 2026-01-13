@@ -63,7 +63,7 @@ export const getMaleList = ({
       ],
       hasBalance
     ),
-    discountAvailable: true,
+    discountAvailable: false,
   };
 
   const rocketPackage: NudgeProductItem = {
