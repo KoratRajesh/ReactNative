@@ -122,10 +122,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     return templateDetails?.headerList ?? [];
   }, [templateDetails?.headerList]);
 
-  // const headerTitle = useMemo(() => {
-  //   return headerList[index]?.headerText ?? '';
-  // }, [headerList, index]);
-
   // const abExperiment = useMemo(() => {
   //   return purchaseProducts?.abExperiment;
   // }, [purchaseProducts?.abExperiment]);
@@ -135,6 +131,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   // }, [purchaseProducts?.offerExpiresAt]);
 
   // const { processNextIntervention } = useInterventionQueue();
+
   // useEffect(() => {
   //   //TODO: check in live iOS App for check outside payment done
   //   const unsubscribe = purchaseUpdatedListener((purchase) => {
@@ -224,6 +221,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       callOpenEvent(ind);
     }
   }, [callOpenEvent, headerList, purchaseProducts, route.params.groupType]);
+
   const currentPlanForTermsOfUse = useMemo(() => {
     const item = selectedPlans[index];
     if (item) {
@@ -828,6 +826,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           plans={plans}
           renderHeaderTile={renderHeaderTile}
           renderedTierwiseProducts={renderedTierwiseProducts}
+          selectedPlan={selectedPlans[tierIndex]}
           tierIndex={tierIndex}
           visibleOfferings={visibleOfferings}
           onPressInfoIcon={onPressInfoIcon}
@@ -843,6 +842,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       headerList,
       visibleOfferings,
       onPressInfoIcon,
+      selectedPlans,
     ]
   );
 
@@ -1032,6 +1032,7 @@ const CarouselTierItem = ({
   visibleOfferings,
   onPressInfoIcon,
   onPressUnlockMoreFeatures,
+  selectedPlan,
 }: {
   animationValue: SharedValue<number>;
   getShowTick: (itemName: string, tierIndex: number) => boolean;
@@ -1047,6 +1048,7 @@ const CarouselTierItem = ({
   visibleOfferings: { itemInfo: string; itemName: string }[];
   onPressInfoIcon: (itemName: string) => void;
   onPressUnlockMoreFeatures: (index: number) => void;
+  selectedPlan?: ProductDetails;
 }) => {
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -1078,37 +1080,56 @@ const CarouselTierItem = ({
   }, [headerList]);
 
   const featuresToDisplay = useMemo(() => {
-    return visibleOfferings.filter(({ itemName }) => {
-      if (itemName === 'HEADER_TITLE_ROW') return false;
-      if (!getShowTick(itemName, tierIndex)) return false;
-      return Object.entries(TIER_ORDER).every(([type, rank]) => {
-        if (rank >= tierRank) return true;
-        const idx = tierIndexMap[type];
-        return idx === undefined || !getShowTick(itemName, idx);
+    return visibleOfferings
+      .filter(({ itemName }) => {
+        if (itemName === 'HEADER_TITLE_ROW') return false;
+        if (!getShowTick(itemName, tierIndex)) return false;
+        return Object.entries(TIER_ORDER).every(([type, rank]) => {
+          if (rank >= tierRank) return true;
+          const idx = tierIndexMap[type];
+          return idx === undefined || !getShowTick(itemName, idx);
+        });
+      })
+      .map((item) => {
+        const matchingItem = selectedPlan?.items?.find(
+          (planItem) => planItem.name === item.itemName
+        );
+        return {
+          ...item,
+          itemInfo: matchingItem?.itemInfo ?? item.itemInfo,
+        };
       });
-    });
-  }, [visibleOfferings, tierIndex, tierRank, tierIndexMap, getShowTick]);
+  }, [
+    visibleOfferings,
+    tierIndex,
+    tierRank,
+    tierIndexMap,
+    getShowTick,
+    selectedPlan,
+  ]);
 
   const includedTitle = `${headerList[tierIndex].titleText}`;
   const upgradeText: string | undefined = TIER_UPGRADE_TEXT[tierType];
-  const unlockMoreInPro: PurchasableGroupTypes[] = [
-    'BOOST_PROFILE',
-    'REMATCH',
-    'UNDO_SNOOZE',
-  ];
-  const unlockMoreInMax: PurchasableGroupTypes[] = [
-    'TWO_X_MEMES',
-    'POKE',
-    'READ_RECEIPT',
-    'AI_PROFILE_ASSISTANT',
-    'TRAVEL_PASS',
-  ];
-  const unlockMoreList =
-    tierType === 'SUBSCRIPTION'
-      ? unlockMoreInPro
-      : tierType === 'SUBSCRIPTION_PLUS'
-      ? unlockMoreInMax
-      : [];
+  const nextTierIndex = useMemo(() => {
+    const nextRank = tierRank + 1;
+    const nextType = Object.entries(TIER_ORDER).find(
+      ([, rank]) => rank === nextRank
+    )?.[0];
+    return nextType ? tierIndexMap[nextType] : undefined;
+  }, [tierRank, tierIndexMap]);
+
+  const unlockMoreList = useMemo(() => {
+    if (nextTierIndex === undefined) return [];
+
+    return visibleOfferings
+      .filter(({ itemName }) => {
+        if (itemName === 'HEADER_TITLE_ROW') return false;
+        const inNext = getShowTick(itemName, nextTierIndex);
+        const inCurrent = getShowTick(itemName, tierIndex);
+        return inNext && !inCurrent;
+      })
+      .map((item) => item.itemName as PurchasableGroupTypes);
+  }, [nextTierIndex, visibleOfferings, getShowTick, tierIndex]);
 
   const pressPremiumIncludes =
     tierType === 'SUBSCRIPTION_PLUS'
