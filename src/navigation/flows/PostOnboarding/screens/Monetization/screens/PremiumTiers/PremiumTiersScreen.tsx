@@ -473,14 +473,15 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const onProgressAChange = useCallback(
     (_: number, absoluteProgress: number) => {
       const roundedIndex = Math.round(absoluteProgress);
-      if (roundedIndex !== index) {
-        const diff = Math.abs(absoluteProgress - roundedIndex);
-        if (diff < 0.4) {
-          setIndex(roundedIndex);
-        }
+      const diff = Math.abs(absoluteProgress - roundedIndex);
+      if (diff < 0.4) {
+        setIndex((prev) => {
+          if (prev !== roundedIndex) return roundedIndex;
+          return prev;
+        });
       }
     },
-    [index]
+    []
   );
 
   const lastHapticIndexRef = useRef(index);
@@ -492,7 +493,10 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         (absoluteProgress > 0.5 || carouselRef.current?.getCurrentIndex() === 0)
       ) {
         const newIndex = carouselRef.current.getCurrentIndex();
-        setIndex(newIndex);
+        setIndex((prev) => {
+          if (prev !== newIndex) return newIndex;
+          return prev;
+        });
         if (lastHapticIndexRef.current !== newIndex) {
           lastHapticIndexRef.current = newIndex;
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -849,6 +853,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const planEndInfo = useMemo(() => {
     return 'Buying this ends your current plan and starts this one instantly.';
   }, []);
+  const includedTitle = `${headerList[index].titleText}`;
 
   return (
     <ScreenFrame screenName="PremiumTiersScreen">
@@ -905,9 +910,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
               <ScrollView contentContainerStyle={styles.scrollView}>
                 <View style={styles.plansWrap}>{renderedProducts}</View>
                 <View style={styles.includedListWrap}>
-                  <IncludedTitleWithSeparator
-                    includedTitle={'what’s included'}
-                  />
+                  <IncludedTitleWithSeparator includedTitle={includedTitle} />
                   <View style={styles.offerings}>{renderedOffering}</View>
                 </View>
               </ScrollView>
@@ -1011,12 +1014,6 @@ const TIER_ORDER = {
   SUBSCRIPTION_VIP: 2,
 } as const;
 
-const TIER_LABEL = {
-  SUBSCRIPTION: 'Premium',
-  SUBSCRIPTION_PLUS: 'Premium PRO',
-  SUBSCRIPTION_VIP: 'Premium MAX',
-} as const;
-
 const TIER_UPGRADE_TEXT = {
   SUBSCRIPTION: undefined,
   SUBSCRIPTION_PLUS: 'Everything from Premium',
@@ -1092,7 +1089,7 @@ const CarouselTierItem = ({
     });
   }, [visibleOfferings, tierIndex, tierRank, tierIndexMap, getShowTick]);
 
-  const includedTitle = `${TIER_LABEL[tierType]} included`;
+  const includedTitle = `${headerList[tierIndex].titleText}`;
   const upgradeText: string | undefined = TIER_UPGRADE_TEXT[tierType];
   const unlockMoreInPro: PurchasableGroupTypes[] = [
     'BOOST_PROFILE',
