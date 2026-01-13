@@ -982,7 +982,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={!isCancelAutoRenewalVisible}
+        visible={isCancelAutoRenewalVisible}
       >
         <Suspense fallback={<View />}>
           <CancelAutoRenewalModal
