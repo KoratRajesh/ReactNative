@@ -253,13 +253,20 @@ const NoSchmoozedYouMatchesLayer = () => {
     (from: 'button' | 'graphic') => {
       logActionEvent('Upgrade to premium', { from });
       navigation.navigate('Monetization', {
-        screen: 'Pricing',
+        screen: 'PremiumTiers',
         params: {
-          groupType: 'ALL',
-          isSwipeable: true,
-          source: 'Empty Schmoozed You Tab',
+          groupType: 'SUBSCRIPTION_PLUS',
+          source: 'Profile Landing Page',
         },
       });
+      // navigation.navigate('Monetization', {
+      //   screen: 'Pricing',
+      //   params: {
+      //     groupType: 'ALL',
+      //     isSwipeable: true,
+      //     source: 'Empty Schmoozed You Tab',
+      //   },
+      // });
     },
     [navigation]
   );

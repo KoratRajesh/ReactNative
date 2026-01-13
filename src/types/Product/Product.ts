@@ -56,7 +56,14 @@ export type AiPurchaseFlowSourceName =
   | 'Ongoing Call'
   | 'Empty Chats Tab';
 
-export type PremiumTiersFlowSourceName = 'Profile Landing Page';
+export type PremiumTiersFlowSourceName =
+  | 'Profile Landing Page'
+  | 'Widget Deeplink'
+  | 'Empty Schmoozed You Tab'
+  | 'Deeplink'
+  | 'Tips Card'
+  | 'Notification Click'
+  | 'FAQ';
 
 export type DropoffOffersSourceName = 'Dropoff interventions';
 

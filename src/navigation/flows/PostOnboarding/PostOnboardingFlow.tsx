@@ -3804,13 +3804,24 @@ const PostOnboardingFlow = () => {
               group_type: groupType,
             },
           });
-          navigation.navigate('Monetization', {
-            screen: 'Pricing',
-            params: {
-              groupType,
-              isSwipeable: true,
-            },
-          });
+          const isPremiumTier =
+            groupType === 'SUBSCRIPTION' ||
+            groupType === 'SUBSCRIPTION_PLUS' ||
+            groupType === 'SUBSCRIPTION_VIP';
+          if (isPremiumTier) {
+            navigation.navigate('Monetization', {
+              screen: 'PremiumTiers',
+              params: { groupType, source: 'Notification Click' },
+            });
+          } else {
+            navigation.navigate('Monetization', {
+              screen: 'Pricing',
+              params: {
+                groupType,
+                isSwipeable: true,
+              },
+            });
+          }
         }, 1000);
       } else if (type === 'poke-views') {
         refetchPokeProfiles();
