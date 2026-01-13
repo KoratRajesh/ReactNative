@@ -65,6 +65,7 @@ type MonetizationFlowStackParamList = {
   PremiumTiers: {
     groupType: PurchasableGroupTypes;
     source?: PremiumTiersFlowSourceName;
+    onPaymentSuccess?: () => void;
   };
   PremiumOffers: {
     flowName: ProductFlow;

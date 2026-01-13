@@ -48,6 +48,7 @@ const SubscriptionBalanceNudges = ({
   showChip,
   discount,
   isOfferActive,
+  openCancelAutoRenewal,
 }: Props) => {
   const { data: initData } = useFetchInitData();
   const { data: userDetails } = useUserDetailsQuery({});
@@ -216,7 +217,7 @@ const SubscriptionBalanceNudges = ({
         key: 'SUBSCRIPTION',
         bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.LITE_BG,
         discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR.LITE,
-        discountText: '50% off',
+        // discountText: '50% off',
         borderGradient: PROFILE_LANDING_PREMIUM_BORDER_GRADIENT.LITE,
       },
       {
@@ -224,7 +225,7 @@ const SubscriptionBalanceNudges = ({
         key: 'SUBSCRIPTION_PLUS',
         bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.PRO_BG,
         discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR.PRO,
-        discountText: '50% off',
+        // discountText: '50% off',
         borderGradient: PROFILE_LANDING_PREMIUM_BORDER_GRADIENT.PRO,
       },
       {
@@ -232,7 +233,7 @@ const SubscriptionBalanceNudges = ({
         key: 'SUBSCRIPTION_VIP',
         bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.MAX_BG,
         discountBgColor: PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR.MAX,
-        discountText: '50% off',
+        // discountText: '50% off',
         borderGradient: PROFILE_LANDING_PREMIUM_BORDER_GRADIENT.MAX,
       },
     ],
@@ -245,6 +246,14 @@ const SubscriptionBalanceNudges = ({
     },
     [onSuccess]
   );
+
+  const isAutoRenewEnabled =
+    availableItems?.otherActiveRenewableSubscription?.autoRenewEnabled;
+  const onPremiumSubscriptionSuccess = useCallback(() => {
+    if (isAutoRenewEnabled) {
+      openCancelAutoRenewal();
+    }
+  }, [openCancelAutoRenewal, isAutoRenewEnabled]);
 
   const navigateToPricing = useCallback(
     ({ groupType }: { groupType: PurchasableGroupTypes }) => {
@@ -263,7 +272,11 @@ const SubscriptionBalanceNudges = ({
       if (isPremiumTier) {
         navigation.navigate('Monetization', {
           screen: 'PremiumTiers',
-          params: { groupType, source: 'Profile Landing Page' },
+          params: {
+            groupType,
+            source: 'Profile Landing Page',
+            onPaymentSuccess: onPremiumSubscriptionSuccess,
+          },
         });
       } else {
         navigation.navigate('Monetization', {
@@ -281,7 +294,13 @@ const SubscriptionBalanceNudges = ({
         });
       }
     },
-    [initData?.isMonetizationEnabled, navigation, onSuccess, onSuccessAIPlans]
+    [
+      initData?.isMonetizationEnabled,
+      navigation,
+      onSuccess,
+      onSuccessAIPlans,
+      onPremiumSubscriptionSuccess,
+    ]
   );
 
   const onPressBucketItem = useCallback(

@@ -4,7 +4,19 @@ import { styles } from './styles';
 import type { Props } from './types';
 import FastImage from '@d11/react-native-fast-image';
 
-const CancelAutoRenewalCard = ({ onPressCancelAutoRenewal }: Props) => {
+const CancelAutoRenewalCard = ({
+  onPressCancelAutoRenewal,
+  endDate = '',
+  groupType = 'SUBSCRIPTION',
+  subscriptionName = '',
+}: Props) => {
+  const premium =
+    groupType === 'SUBSCRIPTION_VIP'
+      ? 'Premium VIP'
+      : groupType === 'SUBSCRIPTION_PLUS'
+      ? 'Premium Plus'
+      : 'Premium';
+  const infoText = `You already have a ${subscriptionName?.toLocaleLowerCase()} ${premium} subscription, cancel it before ${endDate} to avoid auto-renewal`;
   return (
     <View style={styles.wrapper}>
       <View style={styles.content}>
@@ -14,8 +26,7 @@ const CancelAutoRenewalCard = ({ onPressCancelAutoRenewal }: Props) => {
           style={styles.image}
         />
         <StyledText style={styles.text} variant="b2-m">
-          You already have a weekly Premium subscription, cancel it before 30th
-          jan, 2025 to avoid auto-renewal
+          {infoText}
         </StyledText>
       </View>
       <Pressable

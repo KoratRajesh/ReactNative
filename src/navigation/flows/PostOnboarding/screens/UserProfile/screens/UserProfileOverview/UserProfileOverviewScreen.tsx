@@ -121,6 +121,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const totalBoost = availableItems?.itemsAvailable?.boostProfile ?? 0;
   const total1DayBoost = availableItems?.itemsAvailable?.boostProfile1Day ?? 0;
+  const otherActiveRenewable = availableItems?.otherActiveRenewableSubscription;
   const queryClient = useQueryClient();
   useEffect(() => {
     if (openBoostProfile) {
@@ -429,18 +430,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     setTimeout(() => setHighlightMoreSection(true), 500);
     setTimeout(() => setHighlightMoreSection(false), 2500);
   };
-
-  const { data } = useFetchAvailableItems({
-    select: (state) => state.premiumDetails,
-  });
-  const onDismissUndoInfo = () => {
+  const onDismissCancelAutoRenewal = () => {
     setIsCancelAutoRenewalVisible(false);
   };
   const onPressCancelAutoRenewal = useCallback(() => {
-    // navigation.navigate('UserPurchaseCancel');
-    deepLinkToSubscriptions({ sku: data?.skuId });
+    deepLinkToSubscriptions({ sku: otherActiveRenewable?.skuId });
     setIsCancelAutoRenewalVisible(false);
-  }, [data]);
+  }, [otherActiveRenewable?.skuId]);
 
   const { data: referralCardData } = useFetchReferralCard();
 
@@ -518,12 +514,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const cancelAutoRenewalCard = (
       <View style={styles.viewSpacing}>
         <CancelAutoRenewalCard
+          endDate={otherActiveRenewable?.subscriptionEndDate}
+          groupType={otherActiveRenewable?.groupType}
+          subscriptionName={otherActiveRenewable?.subscriptionName}
           onPressCancelAutoRenewal={onPressCancelAutoRenewal}
         />
       </View>
     );
 
-    list.push(cancelAutoRenewalCard);
+    if (otherActiveRenewable && otherActiveRenewable?.autoRenewEnabled) {
+      list.push(cancelAutoRenewalCard);
+    }
     list.push(personalityInsightsCard);
     list.push(yourProfileRating);
     list.push(referralCard);
@@ -546,6 +547,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     return list;
   }, [
     onPressCancelAutoRenewal,
+    otherActiveRenewable,
     highlightMoreSection,
     navigateToBehaviorScore,
     initData?.isUgcEnabled,
@@ -820,6 +822,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               discount={offerdiscountPercentage}
               isOfferActive={isOfferActive}
               offerType={offerType}
+              openCancelAutoRenewal={() => setIsCancelAutoRenewalVisible(true)}
               showChip={isIosSubscriptionOffersEnabled}
               onSuccess={onPaymentSuccess}
             />
@@ -979,11 +982,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={isCancelAutoRenewalVisible}
+        visible={!isCancelAutoRenewalVisible}
       >
         <Suspense fallback={<View />}>
           <CancelAutoRenewalModal
-            onClose={onDismissUndoInfo}
+            endDate={otherActiveRenewable?.subscriptionEndDate}
+            groupType={otherActiveRenewable?.groupType}
+            subscriptionName={otherActiveRenewable?.subscriptionName}
+            onClose={onDismissCancelAutoRenewal}
             onPressCancelAutoRenewal={onPressCancelAutoRenewal}
           />
         </Suspense>

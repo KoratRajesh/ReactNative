@@ -46,6 +46,7 @@ export type Props = {
   showChip?: boolean;
   discount?: number;
   isOfferActive: boolean;
+  openCancelAutoRenewal: () => void;
 };
 
 export type PremiumChipProps = {

@@ -8,10 +8,17 @@ import styles from './styles';
 const CancelAutoRenewalModal = ({
   onClose,
   onPressCancelAutoRenewal,
+  endDate = '',
+  groupType = 'SUBSCRIPTION',
+  subscriptionName = '',
 }: Props) => {
-  const infoText =
-    'You already have a montly Premium subscription, cancel it before 30th jan, 2025 to avoid auto-renewal';
-
+  const premium =
+    groupType === 'SUBSCRIPTION_VIP'
+      ? 'Premium VIP'
+      : groupType === 'SUBSCRIPTION_PLUS'
+      ? 'Premium Plus'
+      : 'Premium';
+  const infoText = `You already have a ${subscriptionName?.toLocaleLowerCase()} ${premium} subscription, cancel it before ${endDate} to avoid auto-renewal`;
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
@@ -23,10 +30,10 @@ const CancelAutoRenewalModal = ({
             strokeWidth={1.4}
           />
         </Pressable>
-        <FastImage source={ICON_MAP['SUBSCRIPTION']} style={styles.image} />
+        <FastImage source={ICON_MAP[groupType]} style={styles.image} />
         <HighlightedText
           color={colors.primary.yaleBlue}
-          coloredWords={['before 30th jan, 2025']}
+          coloredWords={['before', endDate]}
           normalColor={colors.typography.onyx}
           style={styles.message}
           text={infoText}

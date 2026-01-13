@@ -92,6 +92,10 @@ const metaData: Partial<Record<string, MetaInfoProps>> = {
     images: ICON_MAP['UNDO_SNOOZE'],
     title: `Undo Snooze`,
   },
+  INCOGNITO_MODE: {
+    images: ICON_MAP['INCOGNITO_MODE'],
+    title: `Incognito Mode`,
+  },
 };
 
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {

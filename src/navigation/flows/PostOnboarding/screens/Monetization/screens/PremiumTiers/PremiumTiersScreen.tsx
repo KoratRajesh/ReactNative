@@ -1,6 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { Dimensions, Linking, Platform, Pressable, View } from 'react-native';
+import {
+  Dimensions,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -70,6 +77,8 @@ import {
   getUniqueSkusForFlow,
 } from '../../utils';
 import { SelectedPlan } from '../../types';
+import { LoaderModal } from '../Pricing/components';
+import AnimatedLottieView from 'lottie-react-native';
 
 const TICK_COLOR = '#484E36';
 const PremiumTiersScreen = ({ navigation, route }: Props) => {
@@ -83,6 +92,8 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const setInitialIndexRef = useRef(false);
   const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
   const openTermsOfUse = useCallback(() => setTermsOfUseVisible(true), []);
+
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const { data: initData } = useFetchInitData({});
 
@@ -315,6 +326,9 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     setSuccessModalVisible(false);
     setTimeout(() => {
       if (navigation.canGoBack()) {
+        if (route.params.onPaymentSuccess) {
+          route.params.onPaymentSuccess();
+        }
         navigation.goBack();
       }
     }, 200);
@@ -697,6 +711,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
 
   const isButtonDisabled = useMemo(() => {
+    return false;
     if (loading) return true;
     return selectedPlans[index]?.isDisabled ?? false;
   }, [loading, index, selectedPlans]);
@@ -853,7 +868,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const planEndInfo = useMemo(() => {
     return 'Buying this ends your current plan and starts this one instantly.';
   }, []);
-  const includedTitle = `${headerList[index].titleText}`;
+  const includedTitle = headerList[index]?.titleText ?? '';
 
   return (
     <ScreenFrame screenName="PremiumTiersScreen">
@@ -1004,6 +1019,16 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         setIsTermsOfUseVisible={setTermsOfUseVisible}
         onPressSuccessButton={onPressSuccessModalActionButton}
       />
+      {/* loader modal */}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={loading}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <LoaderModal ref={loaderLottieRef} />
+      </Modal>
     </ScreenFrame>
   );
 };
@@ -1108,7 +1133,7 @@ const CarouselTierItem = ({
     selectedPlan,
   ]);
 
-  const includedTitle = `${headerList[tierIndex].titleText}`;
+  const includedTitle = headerList[tierIndex]?.titleText ?? '';
   const upgradeText: string | undefined = TIER_UPGRADE_TEXT[tierType];
   const nextTierIndex = useMemo(() => {
     const nextRank = tierRank + 1;
