@@ -336,7 +336,17 @@ const SubscriptionBalanceNudges = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Schmooze Premium',
-      properties: { clicked_on: 'chip', offer_type: offerType },
+      properties: {
+        clicked_on: 'chip',
+        offer_type: offerType,
+        // card_index: 0, // (card no. in the carousel)
+        // product: '', //(product tier shown first on the card)
+        // available_for_purchase: '', //yes / no
+        // upgrade_tag_visible: '', //yes / no
+        // is_discounted_offer: '', //yes / no
+        // existing_plan_groupType: '', //yes / no
+        // existing_plan_tier: '', //yes / no
+      },
     });
 
     if (!initData?.isMonetizationEnabled) {

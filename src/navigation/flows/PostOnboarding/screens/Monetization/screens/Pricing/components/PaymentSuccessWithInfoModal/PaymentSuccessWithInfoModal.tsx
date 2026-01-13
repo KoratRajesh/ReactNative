@@ -106,7 +106,7 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
 //===============================================//
 const PaymentSuccessWithInfoModal = ({
   buttonTitle,
-  infoText,
+  premiumInfoText,
   groupType,
   balance,
   footerButtonTitle = 'Continue',
@@ -206,7 +206,7 @@ const PaymentSuccessWithInfoModal = ({
             <View style={styles.bottomViewInside}>
               <FastImage
                 source={require('@images/interventions/rays.webp')}
-                style={styles.rays}
+                style={[styles.rays, { top: premiumInfoText ? -194 : -180 }]}
               />
               <View style={styles.productIconWrap}>
                 <FastImage
@@ -219,6 +219,11 @@ const PaymentSuccessWithInfoModal = ({
               <StyledText style={styles.whiteText} variant="h2">
                 {header}
               </StyledText>
+              {premiumInfoText ? (
+                <StyledText style={styles.infoText}>
+                  {premiumInfoText}
+                </StyledText>
+              ) : null}
               <View style={styles.btnWrap}>
                 <PrimaryButton
                   label={buttonTitle ?? 'Continue'}
@@ -228,11 +233,6 @@ const PaymentSuccessWithInfoModal = ({
                 />
               </View>
             </View>
-            {infoText ? (
-              <StyledText style={styles.infoText} variant="c1-i">
-                {infoText}
-              </StyledText>
-            ) : null}
           </Animated.View>
         ) : (
           <Animated.View

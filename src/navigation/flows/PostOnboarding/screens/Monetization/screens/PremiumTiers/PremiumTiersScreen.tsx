@@ -29,7 +29,11 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useFetchInitData, useFetchSingleFlowProducts } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchSingleFlowProducts,
+} from '@hooks';
 import {
   useDropOffTracking,
   useOfferUtils,
@@ -93,6 +97,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const { offerSignatures } = useOfferUtils({
     flowName: flowName,
   });
+  const { data: availableItems } = useFetchAvailableItems();
 
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
@@ -541,6 +546,17 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     [headerList, enabledBenefitsMap]
   );
 
+  const hasPremiumBeforeRef = useRef<boolean | undefined>(undefined);
+  if (hasPremiumBeforeRef.current === undefined && availableItems) {
+    hasPremiumBeforeRef.current = availableItems?.premiumDetails ? true : false;
+  }
+  const premiumInfoText = useMemo(() => {
+    return hasPremiumBeforeRef.current &&
+      selectedBasePlan?.type === 'SUBSCRIPTION'
+      ? `From next renewal the price will be ${selectedBasePlan?.price}`
+      : undefined;
+  }, [selectedBasePlan?.price, selectedBasePlan?.type]);
+
   const renderIncludedCell = useCallback(
     ({
       isHeader,
@@ -570,6 +586,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             <StyledText
               variant="c1-m"
               style={{
+                textAlign: 'center',
                 color: isSelected
                   ? colors.primary.yaleBlue
                   : colors.typography.blueDisabled_2,
@@ -596,30 +613,61 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     source?: FastImageProps['source'];
   }>({ title: '' });
 
+  const openIncludedInfoSheet = useCallback(
+    (
+      groupType: 'SUBSCRIPTION' | 'SUBSCRIPTION_PLUS',
+      title: string,
+      shouldOverrideItemInfo = false
+    ) => {
+      const source = PREMIUM_ICON_MAP[groupType];
+      const enabledNames = enabledBenefitsMap.get(groupType);
+      const targetPlan = shouldOverrideItemInfo
+        ? flowData?.productDetails?.find(
+            (p) =>
+              p.groupType === groupType &&
+              p.validityType === selectedBasePlan?.validityType
+          )
+        : undefined;
+      const list =
+        templateDetails?.items
+          ?.filter((item) => enabledNames?.has(item.itemName))
+          ?.map((item) => {
+            if (!shouldOverrideItemInfo) {
+              return item.itemInfo;
+            }
+            const matchingItem = targetPlan?.items?.find(
+              (planItem) => planItem.name === item.itemName
+            );
+            return matchingItem?.itemInfo ?? item.itemInfo;
+          }) ?? [];
+      setTooltipInfo({
+        title,
+        list,
+        source,
+      });
+      includedInfoSheetRef.current?.present();
+    },
+    [
+      enabledBenefitsMap,
+      flowData?.productDetails,
+      selectedBasePlan?.validityType,
+      templateDetails?.items,
+    ]
+  );
+
   const onPressInfoIcon = useCallback(
     (itemName: string) => {
-      console.log(itemName);
       if (itemName === 'FROM_PREMIUM_INCLUDES') {
-        const premiumPlan = flowData?.productDetails?.find(
-          (p) => p.groupType === 'SUBSCRIPTION'
+        openIncludedInfoSheet(
+          'SUBSCRIPTION',
+          'Everything from Premium includes'
         );
-        setTooltipInfo({
-          title: 'Everything from Premium includes',
-          list: premiumPlan?.items?.map((i) => i.itemInfo) ?? [],
-          source: PREMIUM_ICON_MAP.SUBSCRIPTION,
-        });
-        includedInfoSheetRef.current?.present();
       } else if (itemName === 'FROM_PREMIUM_PLUS_INCLUDES') {
-        const plusPlan = flowData?.productDetails?.find(
-          (p) => p.groupType === 'SUBSCRIPTION_PLUS'
+        openIncludedInfoSheet(
+          'SUBSCRIPTION_PLUS',
+          'Everything from Premium plus includes',
+          true
         );
-        console.log('plusPlan', plusPlan);
-        setTooltipInfo({
-          title: 'Everything from Premium plus includes',
-          list: plusPlan?.items?.map((i) => i.itemInfo) ?? [],
-          source: PREMIUM_ICON_MAP.SUBSCRIPTION_PLUS,
-        });
-        includedInfoSheetRef.current?.present();
       } else {
         const templateItem = templateDetails?.items?.find(
           (item) => item.itemName === itemName
@@ -634,7 +682,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [flowData?.productDetails, templateDetails?.items]
+    [openIncludedInfoSheet, templateDetails?.items]
   );
 
   const visibleOfferings = useMemo(() => {
@@ -1001,6 +1049,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         isPendingModalVisible={pendingModalVisible}
         isSuccessModalVisible={successModalVisible}
         isTermsOfUseVisible={termsOfUseVisible}
+        premiumInfoText={premiumInfoText}
         selectedPlanGroupType={selectedBasePlan?.groupType ?? ''}
         setIsErrorModalVisible={setErrorModalVisible}
         setIsPendingModalVisible={setPendingModalVisible}

@@ -3,7 +3,7 @@ import { PurchasableGroupTypes } from '@types';
 
 export type Props = {
   buttonTitle?: string;
-  infoText?: string;
+  premiumInfoText?: string;
   title?: string;
   message?: string;
   groupType: PurchasableGroupTypes | '';

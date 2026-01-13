@@ -106,7 +106,6 @@ const styles = StyleSheet.create({
   rays: {
     opacity: 0.6,
     ...StyleSheet.absoluteFillObject,
-    top: -180,
   },
   textGroup: { gap: dimensions[2] },
   title: { color: colors.typography.vampireBlack, textAlign: 'center' },
