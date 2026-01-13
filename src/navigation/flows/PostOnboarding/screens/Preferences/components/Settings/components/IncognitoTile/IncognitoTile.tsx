@@ -10,7 +10,11 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@providers';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { colors } from '@foundation';
 import {
   IncognitoModeInfoSheet,
@@ -26,6 +30,9 @@ const IncognitoTile = ({
 }) => {
   const { mutateAsync } = useUserDetailsMutation({});
   const queryClient = useQueryClient();
+
+  const { data: availableItems } = useFetchAvailableItems();
+
   const { data: incognitoStatus = false } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
@@ -36,30 +43,29 @@ const IncognitoTile = ({
   const statusUpdate = (isSelected: boolean) => {
     queryClient.setQueryData(
       QueryKeyGenerator.SelfUser(),
-      (oldData: UserProfile) => {
-        return {
-          ...oldData,
-          incognitoStatus: isSelected,
-        };
-      }
+      (oldData: UserProfile) =>
+        oldData ? { ...oldData, incognitoStatus: isSelected } : oldData
     );
-    mutateAsync({ incognitoStatus: isSelected });
+    mutateAsync({ incognitoStatus: isSelected }).catch(() => {});
   };
   const onPressTurnOn = () => {
-    incognitoModeInfoSheetRef.current?.dismiss();
-    if (incognitoStatus) return;
-
-    //TODO: CHECK IF USER IS PREMIUM, PREMIUM PLUS OR PREMIUM VIP THEN ALLOW TO TURN ON INCIGNOTO MODE ELSE SHOW PURCHASE SCREEN
-    openPurchaseScreen();
-    // setTimeout(() => {
-    //   statusUpdate(true);
-    // }, 300);
-
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.IncognitoPrompt,
     //   eventName: 'Appeared',
     //   properties: { incognito_mode: isSelected ? 'on' : 'off' },
     // });
+    incognitoModeInfoSheetRef.current?.dismiss();
+    if (incognitoStatus) return;
+
+    const itemsExpireAt = availableItems?.itemsExpireAt;
+    const isHaveIncognitoMode =
+      (itemsExpireAt?.incognitoMode ?? 0) > Date.now();
+
+    if (isHaveIncognitoMode) {
+      setTimeout(() => statusUpdate(true), 300);
+    } else {
+      openPurchaseScreen();
+    }
   };
 
   const onPreferenceChange = (isSelected: boolean) => {

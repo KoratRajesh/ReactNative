@@ -22,6 +22,7 @@ export const ICON_MAP: Partial<
   TRAVEL_PASS: require('@images/common/travel_pass.webp'),
   SUBSCRIPTION_PLUS: require('@images/common/premium_plus.webp'),
   SUBSCRIPTION_VIP: require('@images/common/premium_vip.webp'),
+  INCOGNITO_MODE: require('@images/common/incognito-mode.webp'),
 };
 
 export const PREMIUM_ICON_MAP: Partial<

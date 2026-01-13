@@ -434,6 +434,12 @@ const SubscriptionBalanceNudges = ({
         logic: 'expires_at',
         key: 'travelPass',
       },
+      {
+        groupType: 'INCOGNITO_MODE',
+        suffix: 'Incognito Mode',
+        logic: 'expires_at',
+        key: 'incognitoMode',
+      },
     ],
     []
   );

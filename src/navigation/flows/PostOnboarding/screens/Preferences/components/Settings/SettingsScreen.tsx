@@ -59,9 +59,6 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
     const { data: userDob } = useUserDetailsQuery({
       select: (data) => data.dob,
     });
-    const { data: isIncognitoEnabled } = useFetchInitData({
-      select: (data) => data.isIncognitoEnabled,
-    });
     const navigation = useNavigation();
 
     const isUnderage = useMemo(() => {
@@ -206,11 +203,9 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
                   />
                 </View>
               </Show>
-              <Show when={!!isIncognitoEnabled}>
-                <View style={{ paddingHorizontal: 20 }}>
-                  <IncognitoTile openPurchaseScreen={openPurchaseScreen} />
-                </View>
-              </Show>
+              <View style={{ paddingHorizontal: 20 }}>
+                <IncognitoTile openPurchaseScreen={openPurchaseScreen} />
+              </View>
               {/* Permissions Card */}
               <View style={{ paddingHorizontal: 20 }}>
                 <PermissionsCard />
