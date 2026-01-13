@@ -99,6 +99,19 @@ const styles = StyleSheet.create({
   coolProductTitle: {
     color: colors.background.tidalGreen,
   },
+  discountTag: {
+    color: colors.typography.vampireBlack,
+    flex: 1,
+  },
+  discountTagWrap: {
+    alignItems: 'center',
+    height: 12,
+    left: -16,
+    position: 'absolute',
+    top: 12,
+    transform: [{ rotate: '-45deg' }],
+    width: 68,
+  },
   doge: { aspectRatio: 1, height: dimensions[3], top: 4 },
   icon: {
     aspectRatio: 1,

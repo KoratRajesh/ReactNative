@@ -1,14 +1,8 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Linking, Platform, Pressable, View } from 'react-native';
 import {
-  AppState,
-  AppStateStatus,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
-import {
+  BottomSheet,
+  BottomSheetRef,
   CrossIcon,
   InfoIcon,
   PrimaryButton,
@@ -19,29 +13,29 @@ import {
 import {
   FlowScreenProductsResponse,
   ProductDetails,
-  PurchaseDropOffPayload,
 } from '@api/v1/products/types';
-import {
-  PaymentPendingModal,
-  PaymentSuccessWithInfoModal,
-} from '../Pricing/components';
+import { PaymentStatusModals } from '../../components/PaymentStatusModals';
+import { usePurchaseState } from '../Pricing/hooks/usePurchaseState';
 import { Props } from './types';
 import { colors, dimensions, ICON_MAP } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import { useFetchSingleFlowProducts } from '@hooks';
+import {
+  useOfferUtils,
+  usePurchaseHandler,
+  useDropOffTracking,
+} from '../../hooks';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
 import { getUniqueSkusForFlow } from '../../utils';
 import styles from './styles';
-import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Timer } from '../OffersScreen/OffersScreen';
 import { BlurView } from 'expo-blur';
 import { ScrollView } from 'react-native-gesture-handler';
-import { IncludedInfoTooltip, PriceInfoCard } from '../PremiumTiers/components';
+import { IncludedInfoSheet, PriceInfoCard } from '../PremiumTiers/components';
 
 const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
@@ -71,22 +65,30 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     return purchaseProducts?.abExperiment;
   }, [purchaseProducts?.abExperiment]);
 
-  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
-  const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
-    useState(false);
-  const openWithInfoSuccessModal = useCallback(
-    () => setSuccessWithInfoModalVisible(true),
-    []
-  );
-  const closeWithInfoSuccessModal = useCallback(
-    () => setSuccessWithInfoModalVisible(false),
-    []
-  );
-  const [loading, setLoading] = useState(false);
-  const purchaseTrackerRef = useRef(false);
+  const { callPurchaseDropOffAPI, purchaseTrackerRef } = useDropOffTracking({
+    flowName,
+    index: 0,
+    screenName: purchaseProducts?.screenName ?? '',
+    selectedPlans: selectedBasePlan ? [selectedBasePlan] : [],
+    source: route.params.source ?? '',
+  });
 
-  const startLoading = useCallback(() => setLoading(true), []);
-  const stopLoading = useCallback(() => setLoading(false), []);
+  const {
+    loading,
+    startLoading,
+    stopLoading,
+    pendingModalVisible,
+    setPendingModalVisible,
+    successModalVisible,
+    setSuccessModalVisible,
+    errorModalVisible,
+    setErrorModalVisible,
+    onSuccess,
+  } = usePurchaseState({
+    onSuccessCallback: () => {
+      purchaseTrackerRef.current = true;
+    },
+  });
   // const { processNextIntervention } = useInterventionQueue();
   // useEffect(() => {
   //   //TODO: check in live iOS App for check outside payment done
@@ -108,135 +110,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     return listener;
   }, [navigation]);
 
-  const onSuccess = useCallback(() => {
-    stopLoading();
-
-    purchaseTrackerRef.current = true;
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.PaymentSuccessPopup,
-    //   eventName: 'Appeared',
-    //   properties: {
-    //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-    //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
-    //     screen_ab_platform: abExperiment?.abPlatform ?? '',
-    //     product_ab_exp_variant:
-    //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-    //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-    //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-    //     source: flowName,
-    //     option: selectedBasePlan?.validityType,
-    //     validityCount: selectedBasePlan?.validityCount ?? '',
-    //     validityType: selectedBasePlan?.validityType,
-    //     groupType: selectedBasePlan?.groupType,
-    //     price: selectedBasePlan?.price ?? 0,
-    //   },
-    // });
-    openWithInfoSuccessModal();
-  }, [
-    // abExperiment?.abExpName,
-    // abExperiment?.abExpVariant,
-    // abExperiment?.abPlatform,
-    // flowName,
-    openWithInfoSuccessModal,
-    // selectedBasePlan?.abExperiment?.abExpName,
-    // selectedBasePlan?.abExperiment?.abExpVariant,
-    // selectedBasePlan?.abExperiment?.abPlatform,
-    // selectedBasePlan?.groupType,
-    // selectedBasePlan?.validityCount,
-    // selectedBasePlan?.validityType,
-    // selectedBasePlan?.price,
-    stopLoading,
-  ]);
-
-  const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
-  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
-  const appState = useRef(AppState.currentState);
-  const backgroundStartTime = useRef<number | null>(null);
-  useEffect(() => {
-    const handleAppStateChange = (nextAppState: AppStateStatus) => {
-      if (
-        appState.current.match(/active|inactive/) &&
-        nextAppState === 'background'
-      ) {
-        backgroundStartTime.current = Date.now();
-      }
-      if (
-        appState.current === 'background' &&
-        nextAppState.match(/active|inactive/)
-      ) {
-        if (backgroundStartTime.current) {
-          const timeSpent = Date.now() - backgroundStartTime.current;
-          setTotalBackgroundTime((prev) => prev + timeSpent);
-          backgroundStartTime.current = null;
-        }
-      }
-      appState.current = nextAppState;
-    };
-    const subscription = AppState.addEventListener(
-      'change',
-      handleAppStateChange
-    );
-    return () => {
-      subscription.remove();
-    };
-  }, [totalBackgroundTime]);
-
-  const screenStartTimeRef = useRef<number>(0);
-  useFocusEffect(
-    useCallback(() => {
-      if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
-    }, [])
-  );
-
-  const isPaymentInPending = useRef(false);
-  const callPurchaseDropOffAPI = useCallback(
-    ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
-      const drop_off_type = fromClose
-        ? 1
-        : errorCode === 'E_USER_CANCELLED'
-        ? 2
-        : 3;
-      const time_spent_ms =
-        screenStartTimeRef.current > 0
-          ? Math.max(
-              Date.now() - screenStartTimeRef.current - totalBackgroundTime,
-              0
-            )
-          : 0;
-      const planDetails = selectedBasePlan;
-      if (planDetails) {
-        const dropOffPayload: PurchaseDropOffPayload = {
-          drop_off_type,
-          flow_name: flowName,
-          product_details: {
-            base_plan_identifier: planDetails.basePlanIdentifier,
-            is_offer: planDetails.isOffer,
-            offer_identifier: planDetails.offerIdentifier,
-            price: planDetails.price,
-            product_group_type: planDetails.groupType,
-            product_sku_id: planDetails.productSkuId,
-            product_type: planDetails.type,
-            validity_type: planDetails.validityType,
-          },
-          screen_name: purchaseProducts?.screenName ?? '',
-          source_name: route.params.source ?? '',
-          time_spent_ms,
-        };
-        if (!isPaymentInPending.current) {
-          markPurchaseDropoff({ payload: dropOffPayload });
-        }
-      }
-    },
-    [
-      flowName,
-      markPurchaseDropoff,
-      purchaseProducts?.screenName,
-      route.params.source,
-      selectedBasePlan,
-      totalBackgroundTime,
-    ]
-  );
-
   useEffect(() => {
     const navListener = navigation.addListener('beforeRemove', () => {
       if (!purchaseTrackerRef.current) {
@@ -245,7 +118,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     });
 
     return navListener;
-  }, [callPurchaseDropOffAPI, navigation]);
+  }, [callPurchaseDropOffAPI, navigation, purchaseTrackerRef]);
 
   const debouncedDropOff = useMemo(
     () =>
@@ -260,15 +133,26 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
-        isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
-          setPendingModalVisivle(true);
+          setPendingModalVisible(true);
+          return;
+        }
+        if (errorCode !== 'E_USER_CANCELLED') {
+          setErrorModalVisible(true);
+        } else {
+          purchaseTrackerRef.current = false;
         }
       }
     },
-    [debouncedDropOff, stopLoading]
+    [
+      debouncedDropOff,
+      stopLoading,
+      setPendingModalVisible,
+      setErrorModalVisible,
+      purchaseTrackerRef,
+    ]
   );
   const { initiateSubscription, initiatePurchase } = usePurchaseHandler(
     {
@@ -294,7 +178,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   }, [purchaseProducts?.offerExpiresAt]);
 
   const onPressSuccessModalActionButton = () => {
-    closeWithInfoSuccessModal();
+    setSuccessModalVisible(false);
     setTimeout(() => {
       if (navigation.canGoBack()) {
         navigation.goBack();
@@ -435,34 +319,30 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     }
   }, [purchaseProducts?.productDetails, selectedBasePlan]);
 
-  const [tooltipInfo, setTooltipInfo] = useState<{
-    title: string;
-    description: string;
-    position: { x: number; y: number };
-  } | null>(null);
-  const iconRefs = useRef<{ [key: string]: View | null }>({});
-
   const flowData = useMemo(() => {
     return purchaseProducts.templateDetails;
   }, [purchaseProducts]);
 
+  const includedInfoSheetRef = useRef<BottomSheetRef>(null);
+  const [tooltipInfo, setTooltipInfo] = useState<{
+    title: string;
+    description: string;
+  }>({ description: '', title: '' });
+
   const onPressInfoIcon = useCallback(
     (itemName: string) => {
-      const ref = iconRefs.current[itemName];
       const templateItem = flowData?.items?.find(
         (t) => t.itemName === itemName
       );
-      if (ref && templateItem?.tooltipInfo) {
-        ref.measure((x, y, width, height, pageX, pageY) => {
-          setTooltipInfo({
-            title: templateItem.tooltipInfo.title,
-            description: templateItem.tooltipInfo.description,
-            position: { x: pageX + width / 2, y: pageY },
-          });
+      if (templateItem?.tooltipInfo) {
+        setTooltipInfo({
+          title: templateItem.tooltipInfo.title,
+          description: templateItem.tooltipInfo.description,
         });
+        includedInfoSheetRef.current?.present();
       }
     },
-    [flowData]
+    [flowData?.items]
   );
 
   const renderedOffering = useMemo(() => {
@@ -485,11 +365,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                   {displayInfo}
                 </StyledText>
                 <Pressable
-                  ref={(el) => {
-                    if (el) {
-                      iconRefs.current[item.itemName] = el as unknown as View;
-                    }
-                  }}
                   style={styles.infoIconWrap}
                   onPress={() => onPressInfoIcon(item.itemName)}
                 >
@@ -747,31 +622,23 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
           </View>
         )}
       </View>
-      <IncludedInfoTooltip
-        description={tooltipInfo?.description ?? ''}
-        isVisible={!!tooltipInfo}
-        position={tooltipInfo?.position ?? { x: 0, y: 0 }}
-        title={tooltipInfo?.title ?? ''}
-        onClose={() => setTooltipInfo(null)}
-      />
-      {/* Modals */}
-      <PaymentPendingModal
-        isModalVisible={pendingModalVisivle}
-        onClose={() => {
-          setPendingModalVisivle(false);
-        }}
-      />
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={successWithInfoModalVisible}
-      >
-        <PaymentSuccessWithInfoModal
-          groupType={selectedBasePlan?.groupType ?? ''}
-          onPressFooterButton={onPressSuccessModalActionButton}
+      <BottomSheet ref={includedInfoSheetRef}>
+        <IncludedInfoSheet
+          description={tooltipInfo?.description ?? ''}
+          openFrom="settings"
+          title={tooltipInfo?.title ?? ''}
         />
-      </Modal>
+      </BottomSheet>
+      <PaymentStatusModals
+        isErrorModalVisible={errorModalVisible}
+        isPendingModalVisible={pendingModalVisible}
+        isSuccessModalVisible={successModalVisible}
+        selectedPlanGroupType={selectedBasePlan?.groupType ?? ''}
+        setIsErrorModalVisible={setErrorModalVisible}
+        setIsPendingModalVisible={setPendingModalVisible}
+        setIsSuccessModalVisible={setSuccessModalVisible}
+        onPressSuccessButton={onPressSuccessModalActionButton}
+      />
     </ScreenFrame>
   );
 };

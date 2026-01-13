@@ -9,7 +9,7 @@ export const FeatureRow = ({
   icon,
   text,
   onPressInfo,
-  textGradient,
+  showGradientText,
 }: FeatureRowProps) => (
   <View style={styles.featureRow}>
     <FastImage
@@ -18,7 +18,7 @@ export const FeatureRow = ({
       style={styles.featureRowIcon}
     />
     <View style={styles.featureRowText}>
-      {textGradient ? (
+      {showGradientText ? (
         <StyledGradientText
           colors={['#EDFAC5', '#FFFFFF']}
           end={{ x: 1, y: 0 }}

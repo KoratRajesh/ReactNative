@@ -54,6 +54,7 @@ export const transformFlowDetailItems = (
       },
       items: item.template_details?.items
         ? item.template_details?.items.map((i) => ({
+            itemId: i.item_id,
             itemName: i.item_name,
             itemInfo: i.item_info,
             tooltipInfo: {

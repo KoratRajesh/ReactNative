@@ -2,11 +2,12 @@ import { PurchasableGroupTypes } from '@types';
 import { FastImageProps } from '@d11/react-native-fast-image';
 
 export const ICON_MAP: Partial<
-  Record<PurchasableGroupTypes, FastImageProps['source']>
+  Record<PurchasableGroupTypes | 'SUPERVIBE', FastImageProps['source']>
 > = {
   BOOST_PROFILE: require('@images/common/boost.webp'),
   COMPLIMENT: require('@images/common/compliment.webp'),
   SUPERLIKE: require('@images/common/supervibe-s.webp'),
+  SUPERVIBE: require('@images/common/supervibe-s.webp'),
   POKE: require('@images/common/poke.webp'),
   SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
   SUBSCRIPTION: require('@images/common/premium.webp'),
@@ -49,9 +50,9 @@ export const PREMIUM_INCLUDES_ICON_MAP: Partial<
   BOOST_PROFILE_1_DAY: require('@images/premium-icons/boost.webp'),
   REMATCH: require('@images/premium-icons/rematch.webp'),
   UNDO_SNOOZE: require('@images/premium-icons/undo-snooze.webp'),
-  // UNLIMITED_LIKES: require('@images/premium-icons/unlimited-likes.webp'),
-  // ADVANCED_FILTER: require('@images/premium-icons/advanced-filter.webp'),
-  // INCOGNITO_MODE: require('@images/premium-icons/incognito-mode.webp'),
+  SY_UNLIMITED_LIKES: require('@images/premium-icons/unlimited-likes.webp'),
+  SY_ADVANCED_FILTER: require('@images/premium-icons/advanced-filter.webp'),
+  INCOGNITO_MODE: require('@images/premium-icons/incognito-mode.webp'),
   SUBSCRIPTION_VIP: require('@images/premium-icons/pro.webp'),
   TWO_X_MEMES: require('@images/premium-icons/two-x-memes.webp'),
   POKE: require('@images/premium-icons/poke.webp'),
@@ -73,4 +74,13 @@ export const PROFILE_LANDING_PREMIUM_ICON_MAP: Partial<
   PRO_TEXT: require('@images/user-profile/landing-pro-text.webp'),
   MAX_BG: require('@images/user-profile/landing-max-bg.webp'),
   MAX_TEXT: require('@images/user-profile/landing-max-text.webp'),
+};
+
+export const PROFILE_LANDING_PREMIUM_DISCOUNT_GRADIENT: Record<
+  'LITE_BG' | 'PRO_BG' | 'MAX_BG',
+  string
+> = {
+  LITE_BG: '#F7FFE3',
+  PRO_BG: '#A8BBF8',
+  MAX_BG: '#CFBCF0',
 };
