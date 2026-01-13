@@ -101,6 +101,29 @@ export type AvailableItemRaw = {
     items_expiry_info: string;
     base_plan_identifier: string;
   };
+  other_active_renewable_subscription?: {
+    validity_type: string;
+    subscription_start_date: string;
+    subscription_end_date: string;
+    available_on: string;
+    sku_id: string;
+    subscription_name: string;
+    entitlement_id: number;
+    auto_renew_enabled: boolean;
+    renewal_date: string;
+    items?: {
+      item_limit_type: string;
+      item_limit: number;
+      name: string;
+      item_info: string;
+    }[];
+    validity_count: number;
+    price: number;
+    content_group_type: string;
+    group_type: string;
+    items_expiry_info: string;
+    base_plan_identifier: string;
+  };
   combos?: {
     validity_type: string;
     validity_count: number;
@@ -166,6 +189,29 @@ export type AvailableItems = {
     unlimitedRematch: number;
   };
   premiumDetails: {
+    validityType: string;
+    subscriptionStartDate: string;
+    subscriptionEndDate: string;
+    availableOn: string;
+    entitlementId: number;
+    subscriptionName: string;
+    autoRenewEnabled: boolean;
+    renewalDate: string;
+    skuId: string;
+    validityCount: number;
+    price: number;
+    contentGroupType: string;
+    groupType: PurchasableGroupTypes;
+    itemsExpiryInfo: string;
+    basePlanIdentifier: string;
+    items?: {
+      itemLimitType: string;
+      itemLimit: number;
+      name: string;
+      itemInfo: string;
+    }[];
+  };
+  otherActiveRenewableSubscription?: {
     validityType: string;
     subscriptionStartDate: string;
     subscriptionEndDate: string;

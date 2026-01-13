@@ -544,6 +544,43 @@ const useReactToMatchMutation = ({
               ? data.premiumDetails?.items
               : oldData.premiumDetails?.items,
           };
+          const otherActiveRenewableSubscription = {
+            ...oldData.otherActiveRenewableSubscription,
+            availableOn: data.otherActiveRenewableSubscription?.availableOn
+              ? data.otherActiveRenewableSubscription?.availableOn
+              : oldData.otherActiveRenewableSubscription?.availableOn,
+            subscriptionEndDate: data.otherActiveRenewableSubscription
+              ?.subscriptionEndDate
+              ? data.otherActiveRenewableSubscription?.subscriptionEndDate
+              : oldData.otherActiveRenewableSubscription?.subscriptionEndDate,
+            subscriptionStartDate: data.otherActiveRenewableSubscription
+              ?.subscriptionStartDate
+              ? data.otherActiveRenewableSubscription?.subscriptionStartDate
+              : oldData.otherActiveRenewableSubscription?.subscriptionStartDate,
+            validityType: data.otherActiveRenewableSubscription?.validityType
+              ? data.otherActiveRenewableSubscription?.validityType
+              : oldData.otherActiveRenewableSubscription?.validityType,
+            entitlementId: data.otherActiveRenewableSubscription?.entitlementId
+              ? data.otherActiveRenewableSubscription?.entitlementId
+              : oldData.otherActiveRenewableSubscription?.entitlementId,
+            autoRenewEnabled: data.otherActiveRenewableSubscription
+              ?.autoRenewEnabled
+              ? data.otherActiveRenewableSubscription?.autoRenewEnabled
+              : oldData.otherActiveRenewableSubscription?.autoRenewEnabled,
+            renewalDate: data.otherActiveRenewableSubscription?.renewalDate
+              ? data.otherActiveRenewableSubscription?.renewalDate
+              : oldData.otherActiveRenewableSubscription?.renewalDate,
+            subscriptionName: data.otherActiveRenewableSubscription
+              ?.subscriptionName
+              ? data.otherActiveRenewableSubscription?.subscriptionName
+              : oldData.otherActiveRenewableSubscription?.subscriptionName,
+            skuId: data.otherActiveRenewableSubscription?.skuId
+              ? data.otherActiveRenewableSubscription?.skuId
+              : oldData.otherActiveRenewableSubscription?.skuId,
+            items: data.otherActiveRenewableSubscription?.items
+              ? data.otherActiveRenewableSubscription?.items
+              : oldData.otherActiveRenewableSubscription?.items,
+          };
           const itemsExpireAt = {
             ...(oldData.itemsExpireAt || {}),
           };
@@ -552,6 +589,7 @@ const useReactToMatchMutation = ({
             itemsAvailable: itemsAvailable,
             itemsAllocated: itemsAllocated,
             premiumDetails: premiumDetails,
+            otherActiveRenewableSubscription: otherActiveRenewableSubscription,
             itemsExpireAt: itemsExpireAt,
           };
         }

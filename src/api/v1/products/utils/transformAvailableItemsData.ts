@@ -86,6 +86,54 @@ const transformAvailableItemsData = (
       itemsExpiryInfo: rawData.premium_details?.items_expiry_info ?? '',
       basePlanIdentifier: rawData.premium_details?.base_plan_identifier ?? '',
     },
+    otherActiveRenewableSubscription:
+      rawData.other_active_renewable_subscription
+        ? {
+            availableOn:
+              rawData.other_active_renewable_subscription?.available_on ?? '',
+            subscriptionEndDate:
+              rawData.other_active_renewable_subscription
+                ?.subscription_end_date ?? '',
+            subscriptionStartDate:
+              rawData.other_active_renewable_subscription
+                ?.subscription_start_date ?? '',
+            validityType:
+              rawData.other_active_renewable_subscription?.validity_type ?? '',
+            entitlementId:
+              rawData.other_active_renewable_subscription?.entitlement_id ?? 0,
+            autoRenewEnabled:
+              rawData.other_active_renewable_subscription?.auto_renew_enabled ??
+              false,
+            renewalDate:
+              rawData.other_active_renewable_subscription?.renewal_date ?? '',
+            subscriptionName:
+              rawData.other_active_renewable_subscription?.subscription_name ??
+              '',
+            skuId: rawData.other_active_renewable_subscription?.sku_id ?? '',
+            items: rawData.other_active_renewable_subscription?.items?.map(
+              (i) => ({
+                itemLimitType: i.item_limit_type,
+                itemLimit: i.item_limit,
+                name: i.name,
+                itemInfo: i.item_info,
+              })
+            ),
+            validityCount:
+              rawData.other_active_renewable_subscription?.validity_count ?? 0,
+            price: rawData.other_active_renewable_subscription?.price ?? 0,
+            contentGroupType:
+              rawData.other_active_renewable_subscription?.content_group_type ??
+              '',
+            groupType: (rawData.other_active_renewable_subscription
+              ?.group_type || 'SUBSCRIPTION') as PurchasableGroupTypes,
+            itemsExpiryInfo:
+              rawData.other_active_renewable_subscription?.items_expiry_info ??
+              '',
+            basePlanIdentifier:
+              rawData.other_active_renewable_subscription
+                ?.base_plan_identifier ?? '',
+          }
+        : undefined,
     combos: rawData.combos?.map((i) => ({
       groupType: i.group_type,
       validityCount: i.validity_count,

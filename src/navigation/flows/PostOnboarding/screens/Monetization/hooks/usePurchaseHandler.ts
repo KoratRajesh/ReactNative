@@ -44,10 +44,7 @@ const usePurchaseHandler = (
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch: refetchProducts } = useFetchSingleFlowProducts({
-    flowName: ProductFlow.PurchaseFlow,
-  });
-  const { refetch: refetchPremium } = useFetchSingleFlowProducts({
-    flowName: ProductFlow.SubscriptionTiersFlow,
+    flowName: ProductFlow.SubscriptionTiersFlow, // ProductFlow.PurchaseFlow,
   });
   const { data: config } = useFetchInitData({
     select: (data) => data.showGooglePlayPaymentModal,
@@ -82,7 +79,6 @@ const usePurchaseHandler = (
         }
         if (flow === 'normal' || flow === 'offer') {
           refetchProducts();
-          refetchPremium();
         }
       },
       onError: () => {
@@ -123,7 +119,6 @@ const usePurchaseHandler = (
 
       if (flow === 'normal') {
         refetchProducts();
-        refetchPremium();
       }
     },
     onError: () => {
