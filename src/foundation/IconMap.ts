@@ -65,7 +65,7 @@ export const PREMIUM_INCLUDES_ICON_MAP: Partial<
   READ_RECEIPT: require('@images/premium-icons/read-receipt.webp'),
   AI_PROFILE_ASSISTANT: require('@images/premium-icons/ai-for-profile.webp'),
   AI_PHOTO_PICKER: require('@images/premium-icons/ai-for-profile.webp'),
-  TRAVEL_PASS: require('@images/premium-icons/trave-pass.webp'),
+  TRAVEL_PASS: require('@images/premium-icons/travel-pass.webp'),
 };
 
 export const PROFILE_LANDING_PREMIUM_ICON_MAP: Partial<

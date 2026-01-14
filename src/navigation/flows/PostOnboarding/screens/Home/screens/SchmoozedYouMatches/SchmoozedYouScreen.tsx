@@ -614,27 +614,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       });
     },
   });
-  // const listHeaderComponent = (
-  //   <Show
-  //     when={!!incognitoStatus}
-  //     fallback={
-  //       <Show when={showVerificationFilter}>
-  //         <View
-  //           style={[
-  //             styles.filterWrapper,
-  //             {
-  //               marginTop: showRefreshNudge ? 12 : 8,
-  //             },
-  //           ]}
-  //         >
-  //           <VerificationFilter />
-  //         </View>
-  //       </Show>
-  //     }
-  //   >
-  //     <IncognitoInfoCard />
-  //   </Show>
-  // );
   const previousScrollY = useRef(0);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
