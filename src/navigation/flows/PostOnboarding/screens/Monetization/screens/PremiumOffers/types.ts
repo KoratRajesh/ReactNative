@@ -4,7 +4,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 
 export type Props = CompositeScreenProps<
-  NativeStackScreenProps<MonetizationFlowStackParamList, 'OffersScreen'>,
+  NativeStackScreenProps<MonetizationFlowStackParamList, 'PremiumOffers'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 

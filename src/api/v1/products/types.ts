@@ -511,6 +511,7 @@ export type ProductDetailsRaw = {
   last_purchased_text?: string;
   is_upgradable?: boolean;
   upgrade_text?: string;
+  disabled_text?: string;
 };
 
 export type AbExperimentRaw = {

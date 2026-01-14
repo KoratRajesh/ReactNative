@@ -109,10 +109,19 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
 
+  const subscriptionName = availableItems?.premiumDetails?.subscriptionName;
+  const subscriptionEndDate =
+    availableItems?.premiumDetails?.subscriptionEndDate ?? '';
   const logEvent = (eventName: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PremiumScreen,
       eventName,
+      properties: {
+        //groupType
+        //tier
+        //validityType
+        //days_remaining: <no. of days>"
+      },
     });
   };
 
@@ -194,15 +203,14 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
               <View style={styles.headerTextView}>
                 <StyledText variant="h4">Hey {name}</StyledText>
                 <StyledText style={styles.text} variant="b1-m">
-                  Here are the details of your{' '}
-                  {availableItems?.premiumDetails?.subscriptionName}{' '}
-                  {screenTitle} subscription
+                  Here are the details of your {subscriptionName} {screenTitle}{' '}
+                  subscription
                 </StyledText>
               </View>
               <View style={styles.activeTillWrapper}>
                 <StyledText style={styles.activeTill} variant="b2-m">
                   {`Active till: ${formatSubscriptionDate(
-                    availableItems?.premiumDetails?.subscriptionEndDate ?? ''
+                    subscriptionEndDate
                   )}`}
                 </StyledText>
               </View>

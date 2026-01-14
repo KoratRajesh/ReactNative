@@ -28,6 +28,8 @@ export const ICON_MAP: Partial<
   SUBSCRIPTION_VIP: require('@images/common/premium_vip.webp'),
   INCOGNITO_MODE: require('@images/common/incognito-mode.webp'),
   AI_PHOTO_PICKER: require('@images/common/schmooze-ai.webp'),
+  SY_ADVANCED_FILTER: require('@images/common/advanced-filter.webp'),
+  SY_UNLIMITED_LIKES: require('@images/common/unlimited-likes.webp'),
 };
 
 export const PREMIUM_ICON_MAP: Partial<

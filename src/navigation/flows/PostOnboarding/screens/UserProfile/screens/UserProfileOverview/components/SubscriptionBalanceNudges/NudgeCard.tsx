@@ -1,7 +1,6 @@
 import {
   Dimensions,
   Pressable,
-  ScrollView,
   StyleProp,
   View,
   ViewStyle,
@@ -13,6 +12,7 @@ import { colors, dimensions } from '@foundation';
 import { NudgeCardProps } from './types';
 import styles from './styles';
 import PurchasableChip from './PurchasableChip';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const screenWidth = Dimensions.get('window').width;
 

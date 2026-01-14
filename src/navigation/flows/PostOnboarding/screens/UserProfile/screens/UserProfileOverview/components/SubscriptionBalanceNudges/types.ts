@@ -58,10 +58,5 @@ export interface ChipConfig {
   groupType: PurchasableGroupTypes;
   suffix: string;
   logic: 'allocated_vs_available' | 'expires_at';
-  isVisible?: (
-    data: AvailableItems,
-    premium: boolean,
-    lifetime: boolean
-  ) => boolean;
   key: keyof AvailableItems['itemsAvailable'];
 }

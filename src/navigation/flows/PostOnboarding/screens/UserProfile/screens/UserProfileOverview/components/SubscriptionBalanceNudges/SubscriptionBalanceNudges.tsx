@@ -40,7 +40,6 @@ import { getFemaleList, getMaleList } from './helpers';
 import NudgeCard from './NudgeCard';
 import ProductChip from './ProductChip';
 import PremiumChip from './PremiumChip';
-import { AvailableItems } from '@api';
 
 const SubscriptionBalanceNudges = ({
   offerType,
@@ -392,16 +391,12 @@ const SubscriptionBalanceNudges = ({
         groupType: 'SUPERLIKE',
         suffix: 'Supervibe',
         logic: 'allocated_vs_available',
-        isVisible: (data: AvailableItems, premium: boolean) =>
-          data.itemsAvailable.superlike > 0 || premium,
         key: 'superlike',
       },
       {
         groupType: 'COMPLIMENT',
         suffix: 'Compliment',
         logic: 'allocated_vs_available',
-        isVisible: (data: AvailableItems, premium: boolean) =>
-          data.itemsAvailable.compliment > 0 || premium,
         key: 'compliment',
       },
       {
@@ -444,8 +439,6 @@ const SubscriptionBalanceNudges = ({
         groupType: 'AI_PROFILE_ASSISTANT',
         suffix: 'Ai For Profile',
         logic: 'expires_at',
-        isVisible: (_: AvailableItems, __: boolean, lifetime: boolean) =>
-          lifetime,
         key: 'aiProfileAssistant',
       },
       {
@@ -457,7 +450,7 @@ const SubscriptionBalanceNudges = ({
       {
         groupType: 'UNDO_SNOOZE',
         suffix: 'Undo Snooze',
-        logic: 'expires_at',
+        logic: 'allocated_vs_available',
         key: 'undoSnooze',
       },
       {
@@ -471,6 +464,18 @@ const SubscriptionBalanceNudges = ({
         suffix: 'Incognito Mode',
         logic: 'expires_at',
         key: 'incognitoMode',
+      },
+      {
+        groupType: 'SY_ADVANCED_FILTER',
+        suffix: 'Advanced Filter',
+        logic: 'expires_at',
+        key: 'advancedFilters',
+      },
+      {
+        groupType: 'SY_UNLIMITED_LIKES',
+        suffix: 'Unlimited Likes',
+        logic: 'expires_at',
+        key: 'unlimitedLikes',
       },
     ],
     []
@@ -487,27 +492,41 @@ const SubscriptionBalanceNudges = ({
     const chips: PurchasedInfoItem[] = [];
 
     CHIPS_CONFIG.forEach((config) => {
-      const { suffix, logic, isVisible, key, groupType } = config;
+      const { suffix, logic, key, groupType } = config;
       const source = ICON_MAP[groupType];
-      const visible = isVisible
-        ? isVisible(availableItems, hasPremium, isAiProfileLifetime)
-        : items[key] > 0;
-
-      if (visible) {
-        let count: number | string = 0;
-        if (logic === 'allocated_vs_available') {
-          const allocated = itemsAllocated[key] ?? 0;
-          const available = items[key] ?? 0;
-          count = allocated >= 99999 ? allocated : available;
-        } else if (logic === 'expires_at') {
-          const expiresAt = itemsExpireAt?.[key as keyof typeof itemsExpireAt];
-          const available = items[key] ?? 0;
-          if (available > 0) {
-            count = !expiresAt || expiresAt > Date.now() ? 99999 : 0;
-          } else {
-            count = 0;
-          }
+      let count: number | string | undefined = undefined;
+      if (logic === 'allocated_vs_available') {
+        const allocated = itemsAllocated[key] ?? 0;
+        const available = items[key] ?? 0;
+        count =
+          allocated >= 99999
+            ? allocated
+            : available > 0
+            ? available
+            : undefined;
+        if (
+          hasPremium &&
+          (groupType === 'SUPERLIKE' || groupType === 'COMPLIMENT')
+        ) {
+          count = available;
         }
+      } else if (logic === 'expires_at') {
+        const expiresAt = itemsExpireAt?.[key as keyof typeof itemsExpireAt];
+        const available = items[key] ?? 0;
+        if (expiresAt) {
+          const diffInMs = expiresAt - Date.now();
+          const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+          count = Math.max(diffInDays, 0);
+        } else if (available > 0) {
+          count = 99999;
+        } else if (
+          groupType === 'AI_PROFILE_ASSISTANT' &&
+          isAiProfileLifetime
+        ) {
+          count = 99999;
+        }
+      }
+      if (count !== undefined) {
         chips.push({
           groupType,
           count,
@@ -517,7 +536,6 @@ const SubscriptionBalanceNudges = ({
         });
       }
     });
-
     if (items.aiCallSecond > 0) {
       const minutes = Math.floor(items.aiCallSecond / 60);
       const seconds = items.aiCallSecond % 60;
