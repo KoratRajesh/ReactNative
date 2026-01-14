@@ -90,6 +90,7 @@ const PostOnboardingFlowRoutes = [
   'MatchLocation',
   'AISchmoozedYouSearch',
   'AISchmoozedYouSearchHistory',
+  'RevealPendingMatches',
 ] as const;
 
 type ShareableItem = {
@@ -318,6 +319,7 @@ type PostOnboardingFlowStackParamList = {
   AISchmoozedYouSearch: {
     source: SearchEntrySource;
   };
+  RevealPendingMatches: undefined;
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

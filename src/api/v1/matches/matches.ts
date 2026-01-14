@@ -1,4 +1,5 @@
 import {
+  BottomSheetMetaRaw,
   GlobalAISerchHistoryResponse,
   GlobalAISerchHistoryResponseRaw,
   GlobalSerchMiniProfiles,
@@ -186,6 +187,7 @@ const getAIGlobalSearchResults = async ({
   const response = await fetcher<{
     data: {
       profiles: GlobalSerchMiniProfilesRaw;
+      bottom_sheet_meta: BottomSheetMetaRaw;
     };
   }>(`/v1/matches/pending-match/nls/search-results?query_text=${searchTerm}`, {
     method: 'GET',
@@ -238,6 +240,39 @@ const getAIGlobalSearchHistory = async ({
     method: queryId ? 'DELETE' : 'GET',
   });
   return convertKeysToCamel(response.data) as GlobalAISerchHistoryResponse;
+};
+
+const getRevealPendingMatchesPaginated = async ({
+  limit,
+  offset,
+}: {
+  limit?: number;
+  offset?: number;
+}) => {
+  // Build query string for pagination
+  const params = new URLSearchParams();
+  if (limit !== undefined) params.append('limit', limit.toString());
+  if (offset !== undefined) params.append('offset', offset.toString());
+  const queryString = params.toString();
+
+  const url = `/v1/matches/pending-match/nls/revealed-matches${
+    queryString ? `?${queryString}` : ''
+  }`;
+
+  const response = await fetcher<{
+    data: {
+      pending_matches: MatchRaw[];
+      pending_matches_count_total: number;
+    };
+  }>(url, {
+    method: 'GET',
+  });
+  return {
+    pendingMatches: (response.data.pending_matches || []).map(
+      transformSingleMatch
+    ),
+    pendingMatchesCountTotal: response.data.pending_matches_count_total,
+  };
 };
 
 const postAISearchFeedback = async ({
@@ -389,6 +424,7 @@ export {
   getFullViewForUserIds,
   getInvitedCrushes,
   getMatchEquation,
+  getRevealPendingMatchesPaginated,
   getShouldShowMatchFeedback,
   getSingleSchmoozedYouMatch,
   getSyFilters,

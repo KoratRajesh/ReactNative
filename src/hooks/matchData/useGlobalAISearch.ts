@@ -59,8 +59,8 @@ const useGlobalAISearch = <T = QueryData>({
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
-    staleTime: Infinity,
-    cacheTime: Infinity,
+    staleTime: 0,
+    cacheTime: 0,
     onError: (error) => {
       if (onError) {
         onError(error);

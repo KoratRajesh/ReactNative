@@ -316,6 +316,7 @@ export interface WatchlistRaw {
 }
 export type GlobalSerchMiniProfilesRaw = {
   profiles: ProfileRaw[];
+  bottom_sheet_meta: BottomSheetMetaRaw;
 };
 export type ProfileRaw = {
   user_id: number;
@@ -334,6 +335,39 @@ export type SearchHistoryRaw = {
   query: string;
   id: string;
 };
+export enum BottomSheetMetaType {
+  NO_RESULTS_FOUND = 'NO_RESULTS_FOUND',
+  INVALID_SEARCH = 'INVALID_SEARCH',
+}
+export enum CtaType {
+  UPDATE_MATCH_PREFERENCE = 'UPDATE_MATCH_PREFERENCE',
+  TRAVEL_PASS_PURCHASE_NUDGE = 'TRAVEL_PASS_PURCHASE_NUDGE',
+  TRAVEL_PASS_UPDATE_MATCH_LOCATION = 'TRAVEL_PASS_UPDATE_MATCH_LOCATION',
+}
+export type BottomSheetMetaRaw = {
+  type: BottomSheetMetaType;
+  title: string;
+  body: string;
+  notify_me_box_meta?: {
+    show: boolean;
+
+    cta_enabled: boolean;
+  };
+  search_suggestions?: {
+    heading: string;
+    suggestions: {
+      title: string;
+      subtitle: string;
+    }[];
+  };
+  cta_1: {
+    type: CtaType;
+  };
+  cta_2: {
+    type: CtaType;
+  };
+};
+export type BottomSheetMeta = CamelCasedPropertiesDeep<BottomSheetMetaRaw>;
 export type GlobalAISerchHistoryResponse =
   CamelCasedPropertiesDeep<GlobalAISerchHistoryResponseRaw>;
 export type SearchHistory = CamelCasedPropertiesDeep<SearchHistoryRaw>;

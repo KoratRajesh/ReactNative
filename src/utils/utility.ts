@@ -281,7 +281,7 @@ export const getPronoun = (gender?: Gender) => {
 };
 
 function snakeToCamel(str: string): string {
-  return str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+  return str.replace(/_([a-z0-9])/g, (_, character) => character.toUpperCase());
 }
 
 export function convertKeysToCamel<T>(obj: T): unknown {

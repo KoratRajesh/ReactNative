@@ -105,6 +105,7 @@ export enum MetaInfoStorageKeys {
   CallConversationId = 'meta.CallConversationId',
 
   SchmoozeYouSearchKey = 'meta.schmoozeYouSearchKey',
+  GlobalSearchKey = 'meta.globalSearchKey',
   AISearchHistory = 'meta.aiSearchHistory',
   PreviousConversationKey = 'meta.previousConversationKey',
   LastAiCallDuration = 'meta.lastAiCallDuration',
@@ -114,4 +115,5 @@ export enum MetaInfoStorageKeys {
   ServerTimestampDelta = 'meta.serverTimestampDelta',
   PokeMiniViewIds = 'meta.pokeMiniViewIds',
   PendingSessionDetails = 'meta.pendingSessionDetails',
+  UnReactedRevealToastShown = 'meta.unReactedRevealToastShown',
 }

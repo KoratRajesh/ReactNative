@@ -92,6 +92,7 @@ import { useQueryClient } from '@providers';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { QueryKeyGenerator } from '@utils';
 import { getPronoun } from '@utils/utility';
+import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { PendingMatchCard } from '../../components';
@@ -2910,7 +2911,15 @@ const Header = React.memo(
         )}
         <View style={[styles.headerWrapper, wrapperStyles]}>
           <Show when={croseClose !== undefined}>
-            <Pressable style={styles.closeButton} onPress={onTapClose}>
+            <Pressable
+              style={styles.closeButton}
+              onPress={() => {
+                setTimeout(() => {
+                  EventRegister.emit('SHOW_AI_SEARCH_TOAST');
+                }, 1000);
+                onTapClose();
+              }}
+            >
               {croseClose === 'back' ? (
                 <BackWithShaftIcon color={colors.primary.yaleBlue} size={20} />
               ) : (
@@ -3007,33 +3016,37 @@ const Header = React.memo(
               </StyledText>
             </Pressable>
           ) : null}
-          <View style={{ alignItems: 'flex-start', flexDirection: 'row' }}>
-            <StyledText style={{ marginLeft: dimensions[12] }} variant="h3">
-              Revealed profile
-            </StyledText>
-            <View style={{ flex: 1 }} />
-            {!!availableItems?.itemsAvailable?.u1AiSearchReveal &&
-              availableItems?.itemsAvailable?.u1AiSearchReveal > 0 && (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: colors.background.white,
-                    borderRadius: borderRadii.md,
-                    borderWidth: 1,
-                    borderColor: colors.divider.dividerWhiteDiv,
-                    paddingVertical: dimensions[1],
-                    paddingHorizontal: dimensions[2],
-                  }}
-                >
-                  <SearchWithSparkleIcon size={12} />
-                  <View style={{ width: dimensions[1] }} />
-                  <StyledText variant="c1-m">
-                    {availableItems?.itemsAvailable?.u1AiSearchReveal} left
-                  </StyledText>
-                </View>
-              )}
-          </View>
+          {['U1_AI_SEARCH_REVEAL', 'U1_AI_SEARCH_PENDING'].includes(
+            from || ''
+          ) && (
+            <View style={{ alignItems: 'flex-start', flexDirection: 'row' }}>
+              <StyledText style={{ marginLeft: dimensions[12] }} variant="h3">
+                Revealed profile
+              </StyledText>
+              <View style={{ flex: 1 }} />
+              {!!availableItems?.itemsAvailable?.u1AiSearchReveal &&
+                availableItems?.itemsAvailable?.u1AiSearchReveal > 0 && (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      backgroundColor: colors.background.white,
+                      borderRadius: borderRadii.md,
+                      borderWidth: 1,
+                      borderColor: colors.divider.dividerWhiteDiv,
+                      paddingVertical: dimensions[1],
+                      paddingHorizontal: dimensions[2],
+                    }}
+                  >
+                    <SearchWithSparkleIcon size={12} />
+                    <View style={{ width: dimensions[1] }} />
+                    <StyledText variant="c1-m">
+                      {availableItems?.itemsAvailable?.u1AiSearchReveal} left
+                    </StyledText>
+                  </View>
+                )}
+            </View>
+          )}
         </View>
         <TooltipUndoTips
           isAvailable={undoAvailable}

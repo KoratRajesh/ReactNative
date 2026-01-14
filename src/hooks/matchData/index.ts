@@ -31,6 +31,8 @@ export * from './useReactToMatchMutation';
 export { default as useReactToMatchMutation } from './useReactToMatchMutation';
 export { default as useReactedMatchesCache } from './useReactedMatchesCache';
 export { default as useRevealPendingMatchMutation } from './useRevealPendingMatchMutation';
+export * from './useRevealPendingMatchesPaginated';
+export { default as useRevealPendingMatchesPaginated } from './useRevealPendingMatchesPaginated';
 export { default as useSchmoozedYouAISearch } from './useSchmoozedYouAISearch';
 export * from './useSchmoozedYouCache';
 export { default as useSchmoozedYouCache } from './useSchmoozedYouCache';

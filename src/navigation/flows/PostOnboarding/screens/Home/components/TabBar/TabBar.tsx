@@ -6,11 +6,13 @@ import {
   useProfileBoostQuery,
   useShortcutCurrentStatus,
   useShortcutTabVisible,
+  useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useMemo } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
 
+import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { HomeScreenRoute } from '../../types';
@@ -37,6 +39,10 @@ const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
+  const { data: userData } = useUserDetailsQuery({});
+  if (userData?.gender != 'Male') {
+    pathIconMap['Insights'] = SearchBottomTab;
+  }
   const { data } = useAIBotFeatureQuery({});
   const shortcutTabVisible = useShortcutTabVisible();
   const shortcutCurrentStatus = useShortcutCurrentStatus();
@@ -91,6 +97,7 @@ const TabBar = ({ navigation, state }: Props) => {
         const type = data?.chatroomDetails.chatroomType ?? '';
         if (type === 'cupid') {
           if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+            // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
             navigation.navigate('AIBot', {
               screen: 'AIChatScreen',
               params: {
@@ -103,6 +110,7 @@ const TabBar = ({ navigation, state }: Props) => {
         } else if (
           data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
         ) {
+          // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
           navigation.navigate('AIBot', {
             screen: 'PersonaSelectionScreen',
           });
@@ -114,6 +122,14 @@ const TabBar = ({ navigation, state }: Props) => {
 
         // } else navigation.navigate('AIBot');
       } else if (route.name === 'Insights') {
+        if (userData?.gender != 'Male') {
+          // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
+          navigation.navigate('AISchmoozedYouSearch', {
+            source: 'GLOBAL',
+          });
+          return;
+        }
+        // @ts-expect-error - MemePersonalityInsights is in parent PostOnboardingFlow navigator
         navigation.navigate('MemePersonalityInsights', {
           screen: 'PersonalityInsightsHome',
           params: {},
@@ -124,6 +140,7 @@ const TabBar = ({ navigation, state }: Props) => {
          * The `merge: true` option makes sure that the params inside the tab screen are
          * preserved.
          */
+        // @ts-expect-error - Options object format not fully compatible with NavigationHelpers type
         navigation.navigate({
           name: route.name,
           merge: isShortcutTab ? false : true,
@@ -189,8 +206,13 @@ const TabBar = ({ navigation, state }: Props) => {
   if (shortcutTabVisible) {
     // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
     if (isOnAIBot(3)) return null;
+  } else if (userData?.gender != 'Male') {
+    // Non-male users: MemeSwipe, SchmoozedYou, Insights (Search), AIBot, ChatList
+    // AIBot is at index 3, Insights (Search) is at index 2
+    if (isOnAIBot(3) || currentIndex === 2) return null;
   } else {
-    // Tabs: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList (AIBot is at index 2)
+    // Male users: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList
+    // AIBot is at index 2, Insights is at index 3
     if (isOnAIBot(2) || currentIndex === 3) return null;
   }
   return (

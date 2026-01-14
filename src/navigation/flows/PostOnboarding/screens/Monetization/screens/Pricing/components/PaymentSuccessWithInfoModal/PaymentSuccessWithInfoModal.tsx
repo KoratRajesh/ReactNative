@@ -31,6 +31,7 @@ const ICON_MAP = {
   AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
   AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
   UNDO_SNOOZE: require('@assets/images/common/undo.webp'),
+  U1_AI_SEARCH_REVEAL: require('@images/schmoozed-you-matches-screen/ai-search-payment-success.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
@@ -107,6 +108,11 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     images: [ICON_MAP['UNDO_SNOOZE']],
     title: ``,
     message: `Snoozed someone by mistake? Undo to see them again!`,
+  },
+  U1_AI_SEARCH_REVEAL: {
+    images: [ICON_MAP['U1_AI_SEARCH_REVEAL']],
+    title: ``,
+    message: `Now you can search and reveal profiles that match your type.`,
   },
 };
 

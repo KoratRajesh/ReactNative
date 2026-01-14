@@ -262,6 +262,13 @@ const QueryKeyGenerator = {
     searchTerm,
   ],
   AIGlobalSearchHistory: () => ['ai', 'global', 'search', 'history'],
+  AIGlobalRevealPendingMatches: () => [
+    'ai',
+    'global',
+    'reveal',
+    'pending',
+    'matches',
+  ],
   DeeplinkInfo: () => ['deeplink', 'info'],
   ProfileFullData: () => ['profile', 'full', 'data'],
   DropoffOffersTrigger: () => ['dropoff', 'offers', 'trigger'],

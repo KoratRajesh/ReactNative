@@ -1,19 +1,19 @@
+import { LockIcon, Show, StyledText } from '@components';
+import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
+import { borderRadii, colors } from '@foundation';
+import { useEffect, useMemo } from 'react';
+import { Image, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
-import { Image, View } from 'react-native';
-import { LockIcon, Show, StyledText } from '@components';
-import { borderRadii, colors } from '@foundation';
-import { useEffect, useMemo } from 'react';
 
-import MatchMetaData from '../MatchMetaData';
-import type { Props } from './types';
 import { convertBase100ToHex } from '@utils';
+import MatchMetaData from '../MatchMetaData';
 import styles from './styles';
+import type { Props } from './types';
 
 const ANIMATION_DURATION = 300;
 const ANIMATION_DELAY = 200;
@@ -41,7 +41,12 @@ const MatchItem = ({
   const hasUserAction = (isSuperliked || isComplimented || isPoke) && !isLocked;
 
   const imageSource: FastImageProps['source'] = useMemo(() => {
-    return { uri: item?.otherUserProfile?.profilePhotoUrl ?? '' };
+    return {
+      uri:
+        item?.otherUserProfile?.profilePhotoUrl ??
+        item?.otherUserProfile.userMedia?.[0]?.photoUrl ??
+        '',
+    };
   }, [item]);
 
   const animatedStyles = useAnimatedStyle(
@@ -80,7 +85,6 @@ const MatchItem = ({
     }
     return <ActiveTag title={item.otherUserProfile.activityStatus} />;
   }, [isRecentMatch, item.otherUserProfile.activityStatus]);
-
   return (
     <View
       style={[

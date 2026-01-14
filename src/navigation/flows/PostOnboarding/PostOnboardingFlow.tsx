@@ -222,6 +222,7 @@ import {
 } from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 import { TravelPassExpiredModal } from './screens/MatchLocation/components';
 import { OneDayOffer } from './screens/Monetization/components';
+import { RevealPendingMatchesScreen } from './screens/RevealPendingMatches';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -485,6 +486,10 @@ const screenConfig = [
   {
     name: 'WebView',
     component: WebViewScreen,
+  },
+  {
+    name: 'RevealPendingMatches',
+    component: RevealPendingMatchesScreen,
   },
 ] as const;
 

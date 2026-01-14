@@ -1,4 +1,5 @@
 import {
+  ArrowIcon,
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
@@ -25,6 +26,7 @@ import {
   useFetchInitData,
   useGlobalAISearch,
   useRevealPendingMatchMutation,
+  useRevealPendingMatchesPaginated,
   useSchmoozedYouAISearch,
   useSchmoozedYouMatchesV2,
   useSubmitAiSearchFeedbackMutation,
@@ -51,10 +53,15 @@ import {
   Modal,
   Pressable,
   StyleSheet,
+  TouchableOpacity,
   View,
 } from 'react-native';
 
-import { Profile, SyMiniViewProfile } from '@api/v3/matches/types';
+import {
+  BottomSheetMetaType,
+  Profile,
+  SyMiniViewProfile,
+} from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
 import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
@@ -68,6 +75,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
 import { useCalculateSyGrid } from '../../hooks';
+import { InvalidSearchBottomSheet } from '../GlobalSearchBottomSheet';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
@@ -91,6 +99,16 @@ const AISearchScreen = ({ navigation, route }) => {
   } = useRevealPendingMatchMutation({});
   const { mutate: feedbackMutation } = useSubmitAiSearchFeedbackMutation({});
   const source = route.params?.source;
+  const { data: revealPendingMatchesData } = useRevealPendingMatchesPaginated({
+    enabled: source === 'GLOBAL',
+  });
+
+  const revealedProfiles = useMemo(
+    () =>
+      revealPendingMatchesData?.pages.flatMap((page) => page.pendingMatches) ||
+      [],
+    [revealPendingMatchesData?.pages]
+  );
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [initialSearchView, setInitialSearchView] = useState(true);
@@ -180,7 +198,7 @@ const AISearchScreen = ({ navigation, route }) => {
   const { data } = useSchmoozedYouMatchesV2();
 
   const noSearchResultsBottomSheetRef = useRef<BottomSheetRef>(null);
-
+  const invalidSearchBottomSheetRef = useRef<BottomSheetRef>(null);
   // Hook for Schmoozed You AI Search
   const { data: searchData, isFetching } = useSchmoozedYouAISearch({
     query: searchTerm,
@@ -246,6 +264,31 @@ const AISearchScreen = ({ navigation, route }) => {
     },
   });
 
+  useEffect(() => {
+    const listner = EventRegister.addEventListener(
+      'SHOW_AI_SEARCH_TOAST',
+      () => {
+        const hasShownToast = primitiveStorage.getBoolean(
+          MetaInfoStorageKeys.UnReactedRevealToastShown
+        );
+        if (!hasShownToast) {
+          Toast.show({
+            type: 'unReactedRevealToast',
+            visibilityTime: 4000,
+          });
+          primitiveStorage.set(
+            MetaInfoStorageKeys.UnReactedRevealToastShown,
+            true
+          );
+        }
+      }
+    );
+    return () => {
+      if (listner) {
+        EventRegister.removeEventListener(listner);
+      }
+    };
+  }, []);
   // Hook for Global AI Search
   const { data: globalSearchData, isFetching: isGlobalSearchFetching } =
     useGlobalAISearch({
@@ -272,27 +315,16 @@ const AISearchScreen = ({ navigation, route }) => {
         }
       },
       onSuccess: (data) => {
-        if (data?.profiles?.length === 0 || !data?.profiles) {
-          noSearchResultsBottomSheetRef.current?.present();
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.NoSearchResultsBottomSheet,
-            eventName: 'Appeared',
-            properties: {
-              history_cta_visible: isSearchHistoryAvailable,
-              search_query: searchTerm,
-              no_of_results: data?.profiles?.length ?? 0,
-            },
-          });
+        if (data.bottomSheetMeta) {
+          if (
+            data.bottomSheetMeta.type ===
+              BottomSheetMetaType.NO_RESULTS_FOUND &&
+            !data.bottomSheetMeta.title
+          ) {
+            data.bottomSheetMeta.title = searchTerm;
+          }
+          invalidSearchBottomSheetRef.current?.present();
         }
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.AISearchResult,
-          eventName: 'Appeared',
-          properties: {
-            no_of_results: data?.profiles?.length ?? 0,
-            search_query: searchTerm,
-            history_cta_visible: isSearchHistoryAvailable,
-          },
-        });
       },
     });
   // Determine which results and loading state to use based on source
@@ -633,6 +665,13 @@ const AISearchScreen = ({ navigation, route }) => {
                 borderRadius: 12,
               }}
             />
+            <StyledText
+              numberOfLines={1}
+              style={{ marginTop: dimensions[1], maxWidth: ITEM_WIDTH }}
+              variant="c1-m"
+            >
+              {item.firstName}, {getAge(new Date(item.dob))}
+            </StyledText>
           </Pressable>
         </View>
       );
@@ -759,7 +798,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   {initialSearchView
                     ? source === 'SCHMOOZED_YOU'
                       ? 'AI Search'
-                      : 'AI profile search'
+                      : 'People finder'
                     : 'Results'}
                 </OutlinedText>
               </View>
@@ -839,6 +878,30 @@ const AISearchScreen = ({ navigation, route }) => {
                           flex: 1,
                         }}
                       >
+                        {!!revealedProfiles.length && (
+                          <TouchableOpacity
+                            style={{
+                              backgroundColor:
+                                colors.greenShades.gShadesGreen_10,
+                              borderWidth: 1,
+                              borderColor: colors.greenShades.greenDull1,
+                              borderRadius: borderRadii.sm,
+                              paddingVertical: dimensions[2],
+                              paddingHorizontal: dimensions[4],
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                            }}
+                            onPress={() => {
+                              navigation.navigate('RevealPendingMatches');
+                            }}
+                          >
+                            <StyledText>
+                              {`Revealed profiles (${revealedProfiles.length})`}
+                            </StyledText>
+                            <ArrowIcon color={colors.primary.yaleBlue} />
+                          </TouchableOpacity>
+                        )}
                         <StyledText
                           variant="b-ultra"
                           style={{
@@ -954,6 +1017,18 @@ const AISearchScreen = ({ navigation, route }) => {
           )}
         </KeyboardAdjustableFrame>
       </ImageBackground>
+      <BottomSheet
+        ref={invalidSearchBottomSheetRef}
+        onDismiss={() => {
+          setSearchTerm('');
+          setInitialSearchView(true);
+        }}
+      >
+        <InvalidSearchBottomSheet
+          bottomSheetMeta={globalSearchData?.bottomSheetMeta}
+          onClose={() => invalidSearchBottomSheetRef.current?.dismiss()}
+        />
+      </BottomSheet>
       {!matchExplored && (
         <BottomSheet
           ref={noSearchResultsBottomSheetRef}
@@ -1025,6 +1100,19 @@ const AISearchScreen = ({ navigation, route }) => {
             >
               <Pressable
                 onPress={async () => {
+                  setSelectedProfile(null);
+                  const data = await revealPendingMatchMutation({
+                    userId: selectedProfile.userId,
+                  });
+                  navigation.navigate('MatchSuggestion', {
+                    type: 'pending',
+                    parent: 'meme-swipe',
+                    animation: 'slide_from_bottom',
+                    globalSearchSelectedProfile: data.pendingMatch,
+                    screenType: 'U1_AI_SEARCH_REVEAL',
+                  });
+                  return;
+
                   const ifItemsAvailable = async () => {
                     setSelectedProfile(null);
                     const data = await revealPendingMatchMutation({
@@ -1048,11 +1136,11 @@ const AISearchScreen = ({ navigation, route }) => {
                         groupType: 'U1_AI_SEARCH_REVEAL',
                         isSwipeable: false,
                         source: 'Match Chatroom',
-                        onSuccess: (ignore1, ignore2, didPurchasedAnything) => {
-                          if (didPurchasedAnything) {
-                            ifItemsAvailable();
-                          }
-                        },
+                        // onSuccess: (ignore1, ignore2, didPurchasedAnything) => {
+                        //   if (didPurchasedAnything) {
+                        //     ifItemsAvailable();
+                        //   }
+                        // },
                       },
                     });
                     return;

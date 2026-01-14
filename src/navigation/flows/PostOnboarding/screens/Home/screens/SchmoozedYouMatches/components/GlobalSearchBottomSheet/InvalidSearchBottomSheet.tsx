@@ -1,0 +1,218 @@
+import { Pressable, View } from 'react-native';
+
+import {
+  BottomSheetMeta,
+  BottomSheetMetaType,
+  CtaType,
+} from '@api/v3/matches/types';
+import { BellIcon, PrimaryButton, StyledText, TickIcon } from '@components';
+import Arrow from '@components/oasis/Icon/Arrow';
+import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { MatchLocationCard } from '@navigation/flows/PostOnboarding/screens/Preferences/components/Settings/components';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
+import { useNavigation } from '@react-navigation/native';
+import { useCallback } from 'react';
+
+export const InvalidSearchBottomSheet = ({
+  bottomSheetMeta,
+  onClose,
+}: {
+  bottomSheetMeta?: BottomSheetMeta;
+  onClose?: () => void;
+}) => {
+  const navigation = useNavigation();
+  const onPressMatchLocation = useCallback(() => {
+    onClose?.();
+    navigation.navigate('MatchLocation', {
+      source: 'Preference',
+    });
+  }, [navigation, onClose]);
+
+  const renderCta = useCallback(
+    (cta?: { type: CtaType }) => {
+      if (!cta) {
+        return null;
+      }
+      switch (cta.type) {
+        case CtaType.UPDATE_MATCH_PREFERENCE:
+          return (
+            <Pressable
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                alignSelf: 'center',
+              }}
+              onPress={() => {
+                onClose?.();
+                navigation.navigate('Preferences', {
+                  preference: PreferenceTypes.MATCH_PREFERENCE,
+                });
+              }}
+            >
+              <StyledText
+                style={{ textAlign: 'center', color: colors.primary.yaleBlue }}
+                variant="h4"
+              >
+                {'Update match preference'}
+              </StyledText>
+              <Arrow color={colors.primary.yaleBlue} />
+            </Pressable>
+          );
+        case CtaType.TRAVEL_PASS_PURCHASE_NUDGE:
+          return (
+            <MatchLocationCard
+              style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
+              onPress={onPressMatchLocation}
+            />
+          );
+        case CtaType.TRAVEL_PASS_UPDATE_MATCH_LOCATION:
+          return (
+            <MatchLocationCard
+              hideNudge
+              style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
+              onPress={onPressMatchLocation}
+            />
+          );
+        default:
+          return null;
+      }
+    },
+    [navigation, onClose, onPressMatchLocation]
+  );
+  return (
+    <View
+      style={{
+        gap: 12,
+        alignContent: 'center',
+        justifyContent: 'center',
+        padding: 12,
+      }}
+    >
+      <FastImage
+        source={
+          bottomSheetMeta?.type === BottomSheetMetaType.NO_RESULTS_FOUND
+            ? require('@images/schmoozed-you-matches-screen/no-results.png')
+            : require('@images/profile-verification-screen/warning.webp')
+        }
+        style={{
+          height: dimensions[7],
+          width: dimensions[7],
+          alignSelf: 'center',
+        }}
+      />
+      {!!bottomSheetMeta?.title && (
+        <StyledText
+          variant="h3"
+          style={{
+            textAlign: 'center',
+          }}
+        >
+          {bottomSheetMeta.title}
+          {bottomSheetMeta?.type === BottomSheetMetaType.NO_RESULTS_FOUND && (
+            <StyledText style={{ color: colors.typography.onyx }} variant="h4">
+              {' '}
+              results not found
+            </StyledText>
+          )}
+        </StyledText>
+      )}
+      {!!bottomSheetMeta?.body && (
+        <StyledText
+          variant="b2-m"
+          style={{
+            textAlign: 'center',
+            color: colors.typography.onyx,
+          }}
+        >
+          {bottomSheetMeta.body}
+        </StyledText>
+      )}
+
+      {!!bottomSheetMeta?.notifyMeBoxMeta?.show && (
+        <View
+          style={{
+            padding: dimensions[4],
+            borderRadius: borderRadii.md,
+            borderWidth: 1.2,
+            borderColor: colors.divider.dividerGreenDiv,
+            backgroundColor: colors.greenShades.gShadesGreen_10,
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: dimensions[3],
+          }}
+        >
+          <StyledText style={{ textAlign: 'center' }} variant="b2-m">
+            Preference saved. Set an alert, and we'll notify you when we find a
+            match.
+          </StyledText>
+          {/* todo amir handle notify me api once available from akshat */}
+          <PrimaryButton
+            isDisabled={!bottomSheetMeta.notifyMeBoxMeta.ctaEnabled}
+            label={'Notify me'}
+            size="md"
+            icon={
+              bottomSheetMeta.notifyMeBoxMeta.ctaEnabled ? (
+                <BellIcon color={colors.common.white} />
+              ) : (
+                <TickIcon color={colors.background.blueDisabled} />
+              )
+            }
+            textColor={
+              bottomSheetMeta.notifyMeBoxMeta.ctaEnabled
+                ? colors.typography.typoWhite
+                : colors.background.blueDisabled
+            }
+            onPress={() => {}}
+          />
+        </View>
+      )}
+      {!!bottomSheetMeta?.searchSuggestions && (
+        <View
+          style={{
+            padding: dimensions[3],
+            backgroundColor: colors.primary.blueShadesBlue_10,
+            borderRadius: borderRadii.md,
+            borderWidth: 1.2,
+            borderColor: colors.divider.dividerWhiteDiv,
+          }}
+        >
+          {!!bottomSheetMeta?.searchSuggestions?.heading && (
+            <StyledText variant="h4">
+              {bottomSheetMeta.searchSuggestions.heading}
+            </StyledText>
+          )}
+          {!!bottomSheetMeta?.searchSuggestions?.suggestions?.length && (
+            <View style={{ marginTop: dimensions[4], gap: dimensions[2] }}>
+              {bottomSheetMeta.searchSuggestions.suggestions.map(
+                (suggestion) => (
+                  <View key={suggestion.title + suggestion.subtitle}>
+                    <StyledText
+                      variant="b2-m"
+                      style={{
+                        color: colors.typography.onyx,
+                      }}
+                    >
+                      {'• '}
+                      {suggestion.title}
+                    </StyledText>
+                    <StyledText
+                      variant="c1-m"
+                      style={{
+                        color: colors.typography.typoSecondary,
+                      }}
+                    >
+                      {suggestion.subtitle}
+                    </StyledText>
+                  </View>
+                )
+              )}
+            </View>
+          )}
+        </View>
+      )}
+      {renderCta(bottomSheetMeta?.cta1)}
+      {renderCta(bottomSheetMeta?.cta2)}
+    </View>
+  );
+};
