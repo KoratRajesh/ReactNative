@@ -22,6 +22,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useMemo, useRef } from 'react';
 import { PremiumInfoSheet } from './components';
 import { ScrollView } from 'react-native-gesture-handler';
+import { formatSubscriptionDate } from '@utils';
 
 type MetaInfoProps = {
   title: string;
@@ -200,7 +201,9 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
               </View>
               <View style={styles.activeTillWrapper}>
                 <StyledText style={styles.activeTill} variant="b2-m">
-                  {`Active till: ${availableItems?.premiumDetails?.subscriptionEndDate}`}
+                  {`Active till: ${formatSubscriptionDate(
+                    availableItems?.premiumDetails?.subscriptionEndDate ?? ''
+                  )}`}
                 </StyledText>
               </View>
             </View>

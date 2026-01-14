@@ -449,6 +449,7 @@ export type TemplateDetailsRaw = {
 };
 
 export type HeaderListRaw = {
+  column_title: string;
   header_text: string;
   header_bg_url: string;
   group_type: PurchasableGroupTypes;

@@ -71,6 +71,43 @@ const getFormattedDate = (inputDate?: Date): string => {
   return `${day}${getOrdinal(day)} ${month}`;
 };
 
+const formatSubscriptionDate = (dateString: string): string => {
+  if (!dateString) return '';
+  // Check if it matches the expected DD/MM/YYYY format
+  const [datePart] = dateString.split(', ');
+  const parts = datePart.split('/');
+  if (parts.length !== 3) {
+    return dateString;
+  }
+
+  const [day, month, year] = parts.map(Number);
+  const date = new Date(year, month - 1, day);
+
+  // Validate if the parsed date is actually a valid date
+  if (isNaN(date.getTime())) {
+    return dateString;
+  }
+  const monthNamesShort = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  const dayNum = date.getDate();
+  const monthName = monthNamesShort[date.getMonth()];
+  const fullYear = date.getFullYear();
+
+  return `${dayNum}${getOrdinal(dayNum)} ${monthName} ${fullYear}`;
+};
+
 export {
   isWithinLast24Hours,
   isWithinLastWeek,
@@ -78,4 +115,5 @@ export {
   isWithinSameTimeFrame,
   getFormattedDate,
   formatDateVariants,
+  formatSubscriptionDate,
 };

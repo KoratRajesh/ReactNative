@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   crossIcon: {
     alignItems: 'center',
     aspectRatio: 1,
-    borderColor: colors.typography.onyx,
+    borderColor: colors.typography.blueDivText,
     borderRadius: dimensions[4],
     borderWidth: borderWidths.normal,
     height: dimensions[8],
@@ -88,12 +88,6 @@ const styles = StyleSheet.create({
   headerWrapper: {
     flex: 1,
   },
-  heartDivider: {
-    alignSelf: 'center',
-    height: 4,
-    opacity: 0.5,
-    width: 100,
-  },
   image: {
     height: '100%',
     width: '100%',
@@ -118,6 +112,9 @@ const styles = StyleSheet.create({
   },
   offText: {
     color: colors.common.white,
+    fontFamily: GTMaruFont.Bold,
+    fontSize: 28,
+    lineHeight: 34,
     textAlign: 'center',
   },
   offeringIcon: {
@@ -129,18 +126,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flex: 1,
   },
-  offeringInfoWrap: {
-    alignItems: 'center',
-  },
   offeringTitle: {
     color: colors.typography.tDisabled,
     textAlign: 'center',
   },
   offerings: {
-    gap: dimensions[2],
-    justifyContent: 'center',
+    gap: 16,
     paddingTop: dimensions[3],
-    width: '100%',
   },
   originalPricePrice: {
     color: colors.typography.blueDisabled,
@@ -174,11 +166,6 @@ const styles = StyleSheet.create({
     borderWidth: 0.8,
   },
   planCardWrap: { flex: 1, height: 128 },
-  planTitleWrap: {
-    flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'center',
-  },
   plansWrap: {
     flexDirection: 'row',
     gap: dimensions[4],
@@ -204,6 +191,9 @@ const styles = StyleSheet.create({
   },
   premiumText: {
     color: colors.semantics.cosmicYellowYellow_1,
+    fontFamily: GTMaruFont.Bold,
+    fontSize: 28,
+    lineHeight: 34,
     textAlign: 'center',
   },
   priceCardOriginalPrice: {
@@ -230,10 +220,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     letterSpacing: 1.5,
     lineHeight: 24,
-  },
-  whatsIncluded: {
-    color: colors.common.white,
-    textAlign: 'center',
   },
   whiteText: {
     color: colors.common.white,

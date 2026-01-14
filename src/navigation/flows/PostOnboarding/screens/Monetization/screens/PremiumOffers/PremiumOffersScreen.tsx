@@ -4,7 +4,6 @@ import {
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
-  InfoIcon,
   PrimaryButton,
   ScreenFrame,
   Show,
@@ -17,7 +16,12 @@ import {
 import { PaymentStatusModals } from '../../components/PaymentStatusModals';
 import { usePurchaseState } from '../Pricing/hooks/usePurchaseState';
 import { Props } from './types';
-import { colors, dimensions, ICON_MAP } from '@foundation';
+import {
+  colors,
+  dimensions,
+  ICON_MAP,
+  PREMIUM_INCLUDES_ICON_MAP,
+} from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFetchSingleFlowProducts } from '@hooks';
 import {
@@ -35,7 +39,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Timer } from '../OffersScreen/OffersScreen';
 import { BlurView } from 'expo-blur';
 import { ScrollView } from 'react-native-gesture-handler';
-import { IncludedInfoSheet, PriceInfoCard } from '../PremiumTiers/components';
+import {
+  FeatureRow,
+  IncludedInfoSheet,
+  IncludedTitleWithSeparator,
+  PriceInfoCard,
+} from '../PremiumTiers/components';
+import { PurchasableGroupTypes } from '@types';
 
 const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
@@ -320,8 +330,8 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   }, [purchaseProducts?.productDetails, selectedBasePlan]);
 
   const flowData = useMemo(() => {
-    return purchaseProducts.templateDetails;
-  }, [purchaseProducts]);
+    return purchaseProducts?.templateDetails;
+  }, [purchaseProducts?.templateDetails]);
 
   const includedInfoSheetRef = useRef<BottomSheetRef>(null);
   const [tooltipInfo, setTooltipInfo] = useState<{
@@ -358,25 +368,14 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
         );
         const displayInfo = matchingItem?.itemInfo ?? item.itemInfo;
         return (
-          <View key={item.itemName}>
-            <View style={styles.offeringInfoWrap}>
-              <View style={styles.offeringInfoView}>
-                <StyledText style={styles.offeringTitle} variant="c1-m">
-                  {displayInfo}
-                </StyledText>
-                <Pressable
-                  style={styles.infoIconWrap}
-                  onPress={() => onPressInfoIcon(item.itemName)}
-                >
-                  <InfoIcon
-                    color={colors.typography.onyx}
-                    size={12}
-                    strokeWidth={0.82}
-                  />
-                </Pressable>
-              </View>
-            </View>
-          </View>
+          <FeatureRow
+            key={item.itemName}
+            text={displayInfo}
+            icon={
+              PREMIUM_INCLUDES_ICON_MAP[item.itemName as PurchasableGroupTypes]
+            }
+            onPressInfo={() => onPressInfoIcon(item.itemName)}
+          />
         );
       });
   }, [flowData?.items, onPressInfoIcon, selectedBasePlan?.items]);
@@ -470,6 +469,8 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/weekend-offer-bg.webp';
   const userType: 'A' | 'B' = 'A';
 
+  const includedTitle = 'what’s included'; // headerList[index]?.titleText ?? '';
+
   return (
     <ScreenFrame screenName="OffersScreen">
       <View style={styles.wrapper}>
@@ -509,10 +510,10 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                     style={styles.premiumIcon}
                   />
                   <View>
-                    <StyledText style={styles.offText} variant="h-ultra">
+                    <StyledText style={styles.offText}>
                       {offPercentage}
                     </StyledText>
-                    <StyledText style={styles.premiumText} variant="h-ultra">
+                    <StyledText style={styles.premiumText}>
                       {`All Premium`}
                     </StyledText>
                   </View>
@@ -520,21 +521,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
               </View>
               <View style={styles.plansWrap}>{renderedProducts}</View>
               <View style={styles.includedListWrap}>
-                <View style={styles.planTitleWrap}>
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-                    style={styles.heartDivider}
-                  />
-                  <StyledText style={styles.whatsIncluded} variant="b2-m">
-                    what’s included
-                  </StyledText>
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-                    style={styles.heartDivider}
-                  />
-                </View>
+                <IncludedTitleWithSeparator includedTitle={includedTitle} />
                 <View style={styles.offerings}>{renderedOffering}</View>
               </View>
             </ScrollView>

@@ -753,7 +753,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
 
   const isButtonDisabled = useMemo(() => {
-    return false;
     if (loading) return true;
     return selectedPlans[index]?.isDisabled ?? false;
   }, [loading, index, selectedPlans]);
@@ -795,7 +794,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
                   isHeader,
                   tierIndex: i,
                   itemName: item.itemName,
-                  title: headerItem.titleText,
+                  title: headerItem.columnTitle,
                   isLastCell: idx === visibleOfferings.length - 1,
                 })}
               </React.Fragment>
