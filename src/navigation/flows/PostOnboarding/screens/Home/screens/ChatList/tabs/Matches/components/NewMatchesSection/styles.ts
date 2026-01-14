@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions } from '@foundation';
 
@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     marginHorizontal: 20,
     marginRight: 'auto',
+    maxWidth: Dimensions.get('window').width - 40,
     padding: 8,
   },
   datesIcon: {

@@ -92,8 +92,8 @@ const MatchItem = ({
         {
           marginLeft: shouldApplyMargin
             ? flattenedIndex % 2 === 0
-              ? 17
-              : 20
+              ? 17 + 1.5
+              : 17
             : flattenedIndex % 2 === 0
             ? 10
             : 1,

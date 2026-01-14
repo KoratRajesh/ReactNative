@@ -1,14 +1,14 @@
-import { borderRadii, colors, dimensions } from '@foundation';
 import { BotIcon, ReportIcon, StyledText } from '@components';
+import { borderRadii, colors, dimensions } from '@foundation';
 
+import MagicWand from '@components/oasis/Icon/MagicWand';
+import { useOtherUserDetailsQuery } from '@hooks';
+import { UserSentMessage } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useCallback } from 'react';
+import { Dimensions, View } from 'react-native';
 import MenuOption from '../MenuOption';
 import { AIHelperCallbackEnum, type Props } from './types';
-import { Dimensions, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import MagicWand from '@components/oasis/Icon/MagicWand';
-import { useCallback } from 'react';
-import { UserSentMessage } from '@types';
-import { useOtherUserDetailsQuery } from '@hooks';
 const _colors = ['#03253A', '#093B5D'].reverse();
 const start = { x: 0, y: 0 };
 const end = { x: 0, y: 1 };
@@ -102,7 +102,7 @@ const ReportMenuOption = ({
               marginLeft: dimensions[1],
             }}
           >
-            AI help!
+            Ask Dating coach
           </StyledText>
         </View>
         <View style={{ height: dimensions[2] }} />
