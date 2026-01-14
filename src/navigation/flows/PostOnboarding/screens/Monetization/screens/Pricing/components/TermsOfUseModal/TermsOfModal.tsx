@@ -25,6 +25,7 @@ const TermsOfModal = ({
     }
     if (currentPlan.label.includes('Lifetime')) {
       return getLifetimeText(
+        currentPlan.productDetails.groupType,
         currentPlan.price,
         currentPlan.productDetails.items
       );
@@ -36,6 +37,7 @@ const TermsOfModal = ({
       );
     } else {
       return getSubscriptionText(
+        currentPlan.productDetails.groupType,
         validity,
         currentPlan.price,
         currentPlan.productDetails.items
