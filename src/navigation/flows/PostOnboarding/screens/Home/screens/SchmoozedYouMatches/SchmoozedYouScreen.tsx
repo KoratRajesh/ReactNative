@@ -413,6 +413,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const undoInfo = useUndoProfileQuery({});
   const undoProfile = undoInfo?.schmoozedYou;
   const undoVariant = undoInfo?.userVariant;
+  const incognitoStatus = useMemo(() => {
+    return user?.incognitoStatus ?? false;
+  }, [user?.incognitoStatus]);
 
   const navigateToMatchScreen = useCallback(
     (index: number, item?: MatchProfile) => {
@@ -452,6 +455,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
         properties: {
+          incognito_mode: incognitoStatus ? 'on' : 'off',
           index_of_match: index,
           screen: 'SchmoozedYou',
           other_user_id: item.otherUserProfile.userId,
@@ -489,6 +493,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       });
     },
     [
+      incognitoStatus,
       calculateNextNMatches,
       checkIfIsRecentMatch,
       navigation,
@@ -899,6 +904,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
         properties: {
+          incognito_mode: incognitoStatus ? 'on' : 'off',
           screen: 'SchmoozedYou',
           other_user_id: undoProfile.otherUserProfile.userId,
           action,
@@ -925,7 +931,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     } else {
       setIsUndoInfoModalVisible(true);
     }
-  }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
+  }, [incognitoStatus, navigation, totalUndosLeft, undoProfile, undoVariant]);
 
   return (
     <>
@@ -1019,7 +1025,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                         {user?.incognitoStatus ? (
                           <View style={{ paddingHorizontal: dimensions[5] }}>
                             <IncognitoModeOffNudgeCard
-                              bgColor={colors.primary.blueShadesBlue_11}
+                              isPokeProfilesPresent={u2_pokes_count > 0}
+                              isSyProfilesPresent={(syGrid?.length ?? 0) > 0}
                               onPressOff={() => setIncognitoOffModal(true)}
                             />
                           </View>

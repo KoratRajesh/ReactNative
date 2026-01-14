@@ -19,4 +19,5 @@ export type PreferencePayload = {
 
 export type SettingsRef = {
   updateData: () => void;
+  openIncognitoSheet: () => void;
 };

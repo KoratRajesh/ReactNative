@@ -13,19 +13,23 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import { IncognitoModeInfoSheet } from '@navigation/flows/PostOnboarding/components';
-import { useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const IncognitoModeOffNudgeCard = ({
-  bgColor,
   onPressOff,
+  isPokeProfilesPresent,
+  isSyProfilesPresent,
 }: {
-  bgColor?: string;
   onPressOff: () => void;
+  isPokeProfilesPresent: boolean;
+  isSyProfilesPresent: boolean;
 }) => {
   const { mutateAsync: mutateAsyncUserDetails } = useUserDetailsMutation({});
   const queryClient = useQueryClient();
 
   const onPressTurnOffIncognito = () => {
+    callEvent('Incognito Nudge Clicked');
     incognitoModeInfoSheetRef.current?.present();
   };
 
@@ -47,11 +51,30 @@ const IncognitoModeOffNudgeCard = ({
   };
   const incognitoModeInfoSheetRef = useRef<BottomSheetRef>(null);
 
+  const callEvent = useCallback(
+    (eventName: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName,
+        properties: {
+          poke_profiles_present: isPokeProfilesPresent,
+          sy_profiles_present: isSyProfilesPresent,
+        },
+      });
+    },
+    [isPokeProfilesPresent, isSyProfilesPresent]
+  );
+
+  const hasLogged = useRef(false);
+  useEffect(() => {
+    if (hasLogged.current) return;
+    callEvent('Incognito Nudge Appeared');
+    hasLogged.current = true;
+  }, [callEvent]);
+
   return (
     <>
-      <View
-        style={[styles.incognitoWrap, bgColor && { backgroundColor: bgColor }]}
-      >
+      <View style={styles.incognitoWrap}>
         <FastImage
           resizeMode="contain"
           source={require('@images/incognito/mask.webp')}
@@ -71,7 +94,7 @@ const IncognitoModeOffNudgeCard = ({
       <BottomSheet ref={incognitoModeInfoSheetRef}>
         <IncognitoModeInfoSheet
           showOffWarning
-          openFrom="settings"
+          source={'Schmoozed You'}
           onPress={onPressTurnOff}
         />
       </BottomSheet>

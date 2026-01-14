@@ -4,21 +4,54 @@ import { View } from 'react-native';
 import { PrimaryButton, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const IncognitoModeInfoSheet = ({
-  openFrom,
+  source,
   onPress,
   incognitoStatus = false,
   showOffWarning = false,
+  incognito_bought = true,
 }: Props) => {
-  console.log('===>', openFrom);
+  const hasLogged = useRef(false);
+  const callEvent = useCallback(
+    (eventName: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.IncognitoModePopup,
+        eventName,
+        properties: {
+          incognito_bought,
+          incognito_mode: incognitoStatus ? 'on' : 'off',
+          cta: showOffWarning
+            ? 'Turn off incognito mode'
+            : incognitoStatus
+            ? 'Ok, got it'
+            : 'Turn on incognito mode',
+          source,
+        },
+      });
+    },
+    [incognitoStatus, incognito_bought, showOffWarning, source]
+  );
+
   const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
   });
   const imageUrl = useMemo(() => {
     return userMedia?.[0].photoUrl ?? '';
   }, [userMedia]);
+
+  const onPressButton = () => {
+    callEvent('Clicked');
+    onPress();
+  };
+
+  useEffect(() => {
+    if (hasLogged.current) return;
+    callEvent('Appeared');
+    hasLogged.current = true;
+  }, [callEvent]);
 
   return (
     <View style={styles.wrapper}>
@@ -45,8 +78,7 @@ const IncognitoModeInfoSheet = ({
         <StyledText style={styles.subtitle} variant="b2-m">
           {showOffWarning
             ? `Your profile is hidden from everyone except people you already liked. Want more people to see your profile?`
-            : `Your profile is private. Nobody can see your profile unless you like
-          them first`}
+            : `Your profile is private. Nobody can see your profile unless you like them first`}
         </StyledText>
       </View>
       <PrimaryButton
@@ -58,7 +90,7 @@ const IncognitoModeInfoSheet = ({
             ? 'Ok, got it'
             : 'Turn on Incognito Mode'
         }
-        onPress={onPress}
+        onPress={onPressButton}
       />
     </View>
   );

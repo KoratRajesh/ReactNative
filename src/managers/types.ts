@@ -401,4 +401,5 @@ export enum EventEnum {
   ReferralSuccessPopup = 'Referral Success Popup',
   AutoRenewalPopup = 'Auto Renewal Popup',
   AutoRenewalNudge = 'Auto Renewal Nudge',
+  IncognitoModePopup = 'Incognito Mode Popup',
 }

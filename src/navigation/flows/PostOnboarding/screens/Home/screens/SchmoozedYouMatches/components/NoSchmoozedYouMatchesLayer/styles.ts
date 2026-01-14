@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
   incognitoText: { textAlign: 'center' },
   incognitoWrap: {
     alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_11,
     borderRadius: borderRadii.md,
     gap: dimensions[2],
     paddingBottom: dimensions[3],

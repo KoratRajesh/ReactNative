@@ -388,7 +388,8 @@ const NoSchmoozedYouMatchesLayer = () => {
                   style={{ paddingTop: 20, paddingHorizontal: dimensions[2] }}
                 >
                   <IncognitoModeOffNudgeCard
-                    bgColor={colors.primary.blueShadesBlue_11}
+                    isPokeProfilesPresent
+                    isSyProfilesPresent={false}
                     onPressOff={() => setIncognitoOffModal(true)}
                   />
                 </View>
@@ -425,7 +426,8 @@ const NoSchmoozedYouMatchesLayer = () => {
           <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
             <View style={{ paddingTop: 20 }}>
               <IncognitoModeOffNudgeCard
-                bgColor={colors.primary.blueShadesBlue_11}
+                isPokeProfilesPresent={false}
+                isSyProfilesPresent={false}
                 onPressOff={() => setIncognitoOffModal(true)}
               />
             </View>

@@ -63,6 +63,7 @@ export type PremiumTiersFlowSourceName =
   | 'Deeplink'
   | 'Tips Card'
   | 'Notification Click'
+  | 'Incognito Mode Popup'
   | 'FAQ';
 
 export type DropoffOffersSourceName = 'Dropoff interventions';

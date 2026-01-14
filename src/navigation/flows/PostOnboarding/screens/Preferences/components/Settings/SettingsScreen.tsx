@@ -6,6 +6,7 @@ import { BottomSheetRef, Show } from '@components';
 import {
   Form,
   IncognitoTile,
+  IncognitoTileRef,
   MatchLocationCard,
   MiscSettingsCard,
   PermissionsCard,
@@ -125,9 +126,14 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
         position: 'bottom',
       });
     };
+    const incognitoTileRef = useRef<IncognitoTileRef>(null);
+    const openIncognitoSheet = () => {
+      incognitoTileRef.current?.openIncognitoSheet();
+    };
 
     useImperativeHandle(ref, () => ({
       updateData: callAPI,
+      openIncognitoSheet: openIncognitoSheet,
     }));
 
     useEffect(() => {
@@ -204,7 +210,10 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
                 </View>
               </Show>
               <View style={{ paddingHorizontal: 20 }}>
-                <IncognitoTile openPurchaseScreen={openPurchaseScreen} />
+                <IncognitoTile
+                  ref={incognitoTileRef}
+                  openPurchaseScreen={openPurchaseScreen}
+                />
               </View>
               {/* Permissions Card */}
               <View style={{ paddingHorizontal: 20 }}>

@@ -182,12 +182,17 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     navigation.navigate('PersonalSettings');
   };
 
+  const onPaymentSuccess = () => {
+    settingScreenRef.current?.openIncognitoSheet();
+  };
+
   const openPurchaseScreen = () => {
     navigation.navigate('Monetization', {
       screen: 'PremiumTiers',
       params: {
         groupType: 'SUBSCRIPTION_PLUS',
-        source: 'Profile Landing Page',
+        source: 'Incognito Mode Popup',
+        onPaymentSuccess: onPaymentSuccess,
       },
     });
   };
