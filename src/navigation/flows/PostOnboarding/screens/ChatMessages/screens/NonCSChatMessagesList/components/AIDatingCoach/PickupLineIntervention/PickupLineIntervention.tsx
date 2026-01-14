@@ -40,7 +40,7 @@ const PickupLineIntervention = ({ onPress }) => {
               color: colors.primary.yaleBlue,
             }}
           >
-            {` Ask Schmooze AI for a pickup line!`}
+            {` Ask Dating coach for a pickup line!`}
           </StyledText>
         </StyledText>
       </Pressable>

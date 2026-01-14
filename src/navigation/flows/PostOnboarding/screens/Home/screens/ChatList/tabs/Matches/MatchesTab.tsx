@@ -384,7 +384,7 @@ const AskAiFloatingButton = React.memo(
       >
         <BotIcon color={colors.common.white} size={dimensions[4]} />
         <StyledText style={{ color: colors.common.white }} variant="b1-m">
-          Ask AI
+          Dating coach
         </StyledText>
       </TouchableOpacity>
     );
