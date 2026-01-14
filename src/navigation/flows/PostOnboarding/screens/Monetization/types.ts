@@ -69,6 +69,7 @@ type MonetizationFlowStackParamList = {
   };
   PremiumOffers: {
     flowName: ProductFlow;
+    isTimerOnTop: boolean;
     source?: string;
   };
 };

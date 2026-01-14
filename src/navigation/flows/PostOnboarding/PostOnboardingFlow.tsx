@@ -1892,6 +1892,20 @@ const PostOnboardingFlow = () => {
             }
           );
           consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'SUBSCRIPTION_CANCELLED' &&
+          interventionData.subtype === 'CANCELLED'
+        ) {
+          refetchAvailableItems();
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (
+          interventionData.type === 'SUBSCRIPTION_EXPIRED' &&
+          interventionData.subtype === 'EXPIRED'
+        ) {
+          refetchAvailableItems();
+          consumeCurrentIntervention();
+          processNextIntervention();
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -1899,6 +1913,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [
+      refetchAvailableItems,
       addExpandMatchFilterCard,
       chatroomCreatedData.showModal,
       client,

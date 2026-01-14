@@ -6,4 +6,5 @@ export type Props = {
   endDate?: string;
   subscriptionName?: string;
   groupType?: PurchasableGroupTypes;
+  validityType?: string;
 };

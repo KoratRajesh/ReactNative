@@ -120,6 +120,7 @@ export const transformFlowDetailItems = (
         isUpgradable: product.is_upgradable,
         upgradeText: product.upgrade_text,
         disabledText: product.disabled_text,
+        proratedrice: product.prorated_price,
         abExperiment: product.ab_experiment
           ? {
               abPlatform: product.ab_experiment.ab_platform,

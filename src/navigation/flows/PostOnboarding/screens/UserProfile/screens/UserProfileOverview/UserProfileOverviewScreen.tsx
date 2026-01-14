@@ -324,6 +324,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       params: {
         flowName: ProductFlow.SubscriptionTiersFlow,
         source: 'Profile Landing Page Offer',
+        isTimerOnTop: false,
       },
     });
   }, [navigation]);
@@ -517,6 +518,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           endDate={otherActiveRenewable?.subscriptionEndDate}
           groupType={otherActiveRenewable?.groupType}
           subscriptionName={otherActiveRenewable?.subscriptionName}
+          validityType={otherActiveRenewable?.validityType}
           onPressCancelAutoRenewal={onPressCancelAutoRenewal}
         />
       </View>
@@ -694,6 +696,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         eventName: 'Opened',
         properties: {
           onboarding_mode: onboardingMode?.flowName,
+          is_premium_member: availableItems?.hasPremium,
+          existing_plan_groupType: availableItems?.premiumDetails.groupType,
           nudge_type: offerType,
           is_discount_visible: isOfferActive,
           is_ai_for_profile_purchased: isAiProfileLifetime,
@@ -720,6 +724,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     referralCardData?.userVariant,
     referralCardData,
     onboardingMode?.flowName,
+    availableItems?.hasPremium,
+    availableItems?.premiumDetails.groupType,
   ]);
 
   const showDiscountOfferCard =
@@ -989,6 +995,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             endDate={otherActiveRenewable?.subscriptionEndDate}
             groupType={otherActiveRenewable?.groupType}
             subscriptionName={otherActiveRenewable?.subscriptionName}
+            validityType={otherActiveRenewable?.validityType}
             onClose={onDismissCancelAutoRenewal}
             onPressCancelAutoRenewal={onPressCancelAutoRenewal}
           />

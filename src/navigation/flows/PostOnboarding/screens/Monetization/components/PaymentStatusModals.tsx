@@ -24,6 +24,7 @@ interface Props {
   buttonLabel?: string;
   hasInitiatedPurchase?: boolean;
   premiumInfoText?: string;
+  premiumPurchaseTitle?: string;
 }
 
 export const PaymentStatusModals = ({
@@ -40,6 +41,7 @@ export const PaymentStatusModals = ({
   buttonLabel,
   hasInitiatedPurchase = true,
   premiumInfoText,
+  premiumPurchaseTitle,
 }: Props) => {
   return (
     <>
@@ -69,6 +71,7 @@ export const PaymentStatusModals = ({
         <PaymentSuccessWithInfoModal
           groupType={selectedPlanGroupType}
           premiumInfoText={premiumInfoText}
+          title={premiumPurchaseTitle}
           onPressFooterButton={onPressSuccessButton}
         />
       </Modal>

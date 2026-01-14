@@ -72,6 +72,8 @@ import {
 import { SelectedPlan } from '../../types';
 import { LoaderModal } from '../Pricing/components';
 import AnimatedLottieView from 'lottie-react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useSendAdEvents } from '../Pricing/hooks';
 
 const TICK_COLOR = '#484E36';
 const PremiumTiersScreen = ({ navigation, route }: Props) => {
@@ -127,9 +129,14 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     return templateDetails?.headerList ?? [];
   }, [templateDetails?.headerList]);
 
-  // const abExperiment = useMemo(() => {
-  //   return purchaseProducts?.abExperiment;
-  // }, [purchaseProducts?.abExperiment]);
+  const abExperiment = useMemo(() => {
+    const info =
+      purchaseProducts.filter(
+        (item) =>
+          item.productDetails[0].groupType === headerList[index]?.groupType
+      )[0] ?? null;
+    return info?.abExperiment;
+  }, [headerList, index, purchaseProducts]);
 
   // const offerEndTime = useMemo(() => {
   //   return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
@@ -150,7 +157,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   //     errorUnsubscribe.remove();
   //   };
   // }, []);
-
+  const { sendEvents } = useSendAdEvents();
   const {
     loading,
     startLoading,
@@ -165,6 +172,24 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   } = usePurchaseState({
     onSuccessCallback: () => {
       purchaseTrackerRef.current = true;
+      const item = selectedPlans[index];
+      sendEvents();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PaymentSuccessPopup,
+        eventName: 'Appeared',
+        properties: {
+          validityCount: item.validityCount,
+          validityType: item.validityType,
+          groupType: item.groupType,
+          product_sku_id: item.productSkuId,
+          base_plan_identifier: item.basePlanIdentifier,
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_name: abExperiment?.abExpName ?? '',
+          screen_ab_platform: abExperiment?.abPlatform ?? '',
+          source: route.params.source,
+          price: item?.price ?? 0,
+        },
+      });
     },
   });
 
@@ -189,9 +214,62 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
-      console.log('eventName', eventName, properties);
+      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
+      const commonProps = {
+        screen,
+        source: route.params.source,
+        // offerType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        price: selectedPlans[index]?.price ?? 0,
+        groupType: selectedPlans[index]?.groupType,
+      };
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PaymentFailedPopup,
+        eventName,
+        properties: { ...commonProps, ...(properties ?? {}) },
+      });
     },
-    []
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      index,
+      purchaseProducts,
+      route.params.source,
+      selectedPlans,
+    ]
+  );
+
+  const logPurchaseScreenEvents = useCallback(
+    (
+      eventName: string,
+      properties?: Record<string, string | number | boolean>
+    ) => {
+      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
+      const commonProps = {
+        screen,
+        source: route.params.source,
+        // offerType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+      };
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PurchaseOptionsScreen,
+        eventName,
+        properties: { ...commonProps, ...(properties ?? {}) },
+      });
+    },
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      index,
+      purchaseProducts,
+      route.params.source,
+    ]
   );
 
   useEffect(() => {
@@ -548,14 +626,36 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const hasPremiumBeforeRef = useRef<boolean | undefined>(undefined);
   if (hasPremiumBeforeRef.current === undefined && availableItems) {
-    hasPremiumBeforeRef.current = availableItems?.premiumDetails ? true : false;
+    hasPremiumBeforeRef.current = availableItems?.hasPremium;
   }
   const premiumInfoText = useMemo(() => {
     return hasPremiumBeforeRef.current &&
       selectedBasePlan?.type === 'SUBSCRIPTION'
-      ? `From next renewal the price will be ${selectedBasePlan?.price}`
+      ? `From next renewal the price will be ${
+          selectedBasePlan?.proratedPrice ?? selectedBasePlan?.price
+        }`
       : undefined;
-  }, [selectedBasePlan?.price, selectedBasePlan?.type]);
+  }, [
+    selectedBasePlan?.price,
+    selectedBasePlan?.proratedPrice,
+    selectedBasePlan?.type,
+  ]);
+
+  const planValidity =
+    selectedBasePlan?.validityType === 'LIFETIME'
+      ? 'lifetime'
+      : selectedBasePlan?.validityType === 'WEEKLY'
+      ? '7 days'
+      : '30 days';
+  const currentPlanTierType =
+    selectedBasePlan?.groupType === 'SUBSCRIPTION_VIP'
+      ? 'MAX'
+      : selectedBasePlan?.groupType === 'SUBSCRIPTION_PLUS'
+      ? 'PRO'
+      : 'LITE';
+  const premiumPurchaseTitle = useMemo(() => {
+    return `You bought PREMIUM ${currentPlanTierType} for ${planValidity}`;
+  }, [currentPlanTierType, planValidity]);
 
   const renderIncludedCell = useCallback(
     ({
@@ -660,12 +760,12 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       if (itemName === 'FROM_PREMIUM_INCLUDES') {
         openIncludedInfoSheet(
           'SUBSCRIPTION',
-          'Everything from Premium includes'
+          'Everything from Premium lite includes'
         );
       } else if (itemName === 'FROM_PREMIUM_PLUS_INCLUDES') {
         openIncludedInfoSheet(
           'SUBSCRIPTION_PLUS',
-          'Everything from Premium plus includes',
+          'Everything from Premium pro includes',
           true
         );
       } else {
@@ -742,6 +842,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const buttonLabel = useMemo(() => {
     const item = selectedPlans?.[index];
     if (!item) return '';
+    if (item?.disabledText) return item?.disabledText;
     if (item?.isDisabled) return 'Your plan is currently active';
     const label = `Get ${
       item.validityType !== 'LIFETIME' ? `${item.labelCount} ` : ''
@@ -1056,6 +1157,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         isSuccessModalVisible={successModalVisible}
         isTermsOfUseVisible={termsOfUseVisible}
         premiumInfoText={premiumInfoText}
+        premiumPurchaseTitle={premiumPurchaseTitle}
         selectedPlanGroupType={selectedBasePlan?.groupType ?? ''}
         setIsErrorModalVisible={setErrorModalVisible}
         setIsPendingModalVisible={setPendingModalVisible}

@@ -512,6 +512,7 @@ export type ProductDetailsRaw = {
   is_upgradable?: boolean;
   upgrade_text?: string;
   disabled_text?: string;
+  prorated_price?: number;
 };
 
 export type AbExperimentRaw = {

@@ -29,7 +29,6 @@ const usePremiumOfferinterventionHandler = ({
 
   const openOfferScreen = useCallback(
     async ({ isTimerOnTop }: { isTimerOnTop: boolean }) => {
-      console.log('===> ', isTimerOnTop);
       const { data } = await refetch();
       const flowDetails = data?.data?.flowDetails?.[flowName] ?? [];
       if (flowDetails.length > 0) {
@@ -50,6 +49,7 @@ const usePremiumOfferinterventionHandler = ({
           screen: 'PremiumOffers',
           params: {
             flowName,
+            isTimerOnTop,
             source: `${flow} offers screen`,
           },
         });

@@ -252,7 +252,12 @@ const FreshStartScreen = ({ navigation }: Props) => {
         onPressMainCTA={onPressReset}
         onPressTextCTA={onPressDelete}
       />
-      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPurchaseModal}
+      >
         <PurchaseInfoModal
           type={'Feedback'}
           onDismiss={() => {

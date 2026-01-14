@@ -12,6 +12,7 @@ export type Props = {
   onPressFooterButton: () => void;
   expiryMessage?: string;
   showBottomInfo?: boolean;
+  premiumPurchaseTitle?: string;
 };
 
 export type MetaInfoProps = {

@@ -23,7 +23,7 @@ import {
   PREMIUM_INCLUDES_ICON_MAP,
 } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetchSingleFlowProducts } from '@hooks';
+import { useFetchSingleFlowProducts, useInterventionQueue } from '@hooks';
 import {
   useOfferUtils,
   usePurchaseHandler,
@@ -46,9 +46,11 @@ import {
   PriceInfoCard,
 } from '../PremiumTiers/components';
 import { PurchasableGroupTypes } from '@types';
+import { useSendAdEvents } from '../Pricing/hooks';
 
 const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
+  const isTimerOnTop = route.params.isTimerOnTop;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -75,6 +77,10 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     return purchaseProducts?.abExperiment;
   }, [purchaseProducts?.abExperiment]);
 
+  const abExpVariant = useMemo(() => {
+    return abExperiment?.abExpVariant;
+  }, [abExperiment?.abExpVariant]);
+
   const { callPurchaseDropOffAPI, purchaseTrackerRef } = useDropOffTracking({
     flowName,
     index: 0,
@@ -83,6 +89,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     source: route.params.source ?? '',
   });
 
+  const { sendEvents } = useSendAdEvents();
   const {
     loading,
     startLoading,
@@ -97,9 +104,29 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   } = usePurchaseState({
     onSuccessCallback: () => {
       purchaseTrackerRef.current = true;
+      const item = selectedBasePlan;
+      if (!item) return;
+      sendEvents();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PaymentSuccessPopup,
+        eventName: 'Appeared',
+        properties: {
+          validityCount: item.validityCount,
+          validityType: item.validityType,
+          groupType: item.groupType,
+          product_sku_id: item.productSkuId,
+          base_plan_identifier: item.basePlanIdentifier,
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_name: abExperiment?.abExpName ?? '',
+          screen_ab_platform: abExperiment?.abPlatform ?? '',
+          source: route.params.source,
+          price: item?.price ?? 0,
+        },
+      });
     },
   });
-  // const { processNextIntervention } = useInterventionQueue();
+
+  const { processNextIntervention } = useInterventionQueue();
   // useEffect(() => {
   //   //TODO: check in live iOS App for check outside payment done
   //   const unsubscribe = purchaseUpdatedListener((purchase) => {
@@ -115,10 +142,10 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   // }, []);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {
-      // processNextIntervention();
+      processNextIntervention();
     });
     return listener;
-  }, [navigation]);
+  }, [navigation, processNextIntervention]);
 
   useEffect(() => {
     const navListener = navigation.addListener('beforeRemove', () => {
@@ -196,6 +223,94 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
+  const logErrorEvents = useCallback(
+    (eventName: string, properties?: Record<string, string>) => {
+      const screen = purchaseProducts?.templateDetails?.headerText ?? '';
+      const commonProps = {
+        screen,
+        source: route.params.source,
+        // offerType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        // price: selectedPlans[index]?.price ?? 0,
+        // groupType: selectedPlans[index]?.groupType,
+      };
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PaymentFailedPopup,
+        eventName,
+        properties: { ...commonProps, ...(properties ?? {}) },
+      });
+    },
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      purchaseProducts?.templateDetails?.headerText,
+      route.params.source,
+    ]
+  );
+  // grid / concise
+  const logPurchaseScreenEvents = useCallback(
+    (
+      eventName: string,
+      properties?: Record<string, string | number | boolean>
+    ) => {
+      const screen = purchaseProducts?.screenName ?? '';
+      const commonProps = {
+        screen, //subscription_tier
+        source: route.params.source, //Premium Tiers Offer
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
+        view_type: abExpVariant === 'A' ? 'grid' : 'concise',
+        // available_for_purchase: yes / no
+        // upgrade_tag_visible: yes / no
+        // is_discounted_offer: yes / no
+        // existing_plan_groupType
+        // existing_plan_tier
+        // existing_plan_base_plan_identifier
+        // existing_plan_product_sku_id
+        // existing_plan_validityType
+        // existing_plan_validityCount
+        // existing_plan_autorenewal_status: active / cancelled / NA"
+      };
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PremiumOfferScreen,
+        eventName,
+        properties: { ...commonProps, ...(properties ?? {}) },
+      });
+    },
+    [
+      abExpVariant,
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      isTimerOnTop,
+      purchaseProducts?.screenName,
+      route.params.source,
+    ]
+  );
+  const calledOpenEven = useRef(false);
+  useEffect(() => {
+    if (!calledOpenEven.current && purchaseProducts && abExperiment) {
+      calledOpenEven.current = true;
+      setTimeout(() => {
+        logPurchaseScreenEvents(
+          abExperiment?.abExpVariant === 'A'
+            ? 'Screen Opened'
+            : 'Offer Screen Opened'
+        );
+      }, 300);
+    }
+  }, [
+    abExperiment,
+    abExperiment?.abExpVariant,
+    logPurchaseScreenEvents,
+    purchaseProducts,
+  ]);
+
   // const callBuyButtonEvent = useCallback(() => {
   //   AnalyticsManager.logEvent({
   //     eventType: EventEnum.PremiumOfferScreen,
@@ -226,6 +341,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   // ]);
 
   const onPressGetPremium = () => {
+    logPurchaseScreenEvents('Offer Screen CTA Click');
     navigation.navigate('Monetization', {
       screen: 'PremiumTiers',
       params: {
@@ -234,6 +350,22 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
       },
     });
   };
+
+  const planValidity =
+    selectedBasePlan?.validityType === 'LIFETIME'
+      ? 'lifetime'
+      : selectedBasePlan?.validityType === 'WEEKLY'
+      ? '7 days'
+      : '30 days';
+  const currentPlanTierType =
+    selectedBasePlan?.groupType === 'SUBSCRIPTION_VIP'
+      ? 'MAX'
+      : selectedBasePlan?.groupType === 'SUBSCRIPTION_PLUS'
+      ? 'PRO'
+      : 'LITE';
+  const premiumPurchaseTitle = useMemo(() => {
+    return `You bought PREMIUM ${currentPlanTierType} for ${planValidity}`;
+  }, [currentPlanTierType, planValidity]);
 
   const onPressBuyButton = async () => {
     // callBuyButtonEvent();
@@ -297,28 +429,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     () => `${selectedBasePlan?.discountText ?? ''}`,
     [selectedBasePlan?.discountText]
   );
-
-  const firstTimeRef = useRef(true);
-  useEffect(() => {
-    if (firstTimeRef.current) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PremiumOfferScreen,
-        eventName: 'Screen Opened',
-        properties: {
-          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-          screen_ab_exp_name: abExperiment?.abExpName ?? '',
-          screen_ab_platform: abExperiment?.abPlatform ?? '',
-          source: flowName,
-        },
-      });
-      firstTimeRef.current = false;
-    }
-  }, [
-    abExperiment?.abExpName,
-    abExperiment?.abExpVariant,
-    abExperiment?.abPlatform,
-    flowName,
-  ]);
 
   useEffect(() => {
     if (
@@ -467,7 +577,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const bgUrl =
     purchaseProducts?.templateDetails.otherMeta?.bgUrl ??
     'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/weekend-offer-bg.webp';
-  const userType: 'A' | 'B' = 'A';
 
   const includedTitle = 'what’s included'; // headerList[index]?.titleText ?? '';
 
@@ -482,7 +591,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </View>
         </View>
-        {userType === 'A' ? (
+        {abExpVariant === 'A' ? (
           <View style={styles.insideWrap}>
             <ScrollView
               contentContainerStyle={styles.scrollView}
@@ -620,6 +729,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
         isErrorModalVisible={errorModalVisible}
         isPendingModalVisible={pendingModalVisible}
         isSuccessModalVisible={successModalVisible}
+        premiumPurchaseTitle={premiumPurchaseTitle}
         selectedPlanGroupType={selectedBasePlan?.groupType ?? ''}
         setIsErrorModalVisible={setErrorModalVisible}
         setIsPendingModalVisible={setPendingModalVisible}

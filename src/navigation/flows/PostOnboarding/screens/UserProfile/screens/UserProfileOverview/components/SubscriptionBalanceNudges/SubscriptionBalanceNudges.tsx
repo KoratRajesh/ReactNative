@@ -338,13 +338,8 @@ const SubscriptionBalanceNudges = ({
       properties: {
         clicked_on: 'chip',
         offer_type: offerType,
-        // card_index: 0, // (card no. in the carousel)
-        // product: '', //(product tier shown first on the card)
-        // available_for_purchase: '', //yes / no
-        // upgrade_tag_visible: '', //yes / no
-        // is_discounted_offer: '', //yes / no
-        // existing_plan_groupType: '', //yes / no
-        // existing_plan_tier: '', //yes / no
+        groupType: availableItems?.premiumDetails.groupType,
+        validityType: availableItems?.premiumDetails.validityType,
       },
     });
 
@@ -353,14 +348,41 @@ const SubscriptionBalanceNudges = ({
       return;
     }
     navigation.navigate('UserPurchaseDetails');
-  }, [offerType, initData?.isMonetizationEnabled, navigation]);
+  }, [
+    offerType,
+    availableItems?.premiumDetails.groupType,
+    availableItems?.premiumDetails.validityType,
+    initData?.isMonetizationEnabled,
+    navigation,
+  ]);
 
   const onPressFeatureItem = useCallback(
-    ({ groupType }: { groupType: PurchasableGroupTypes | '' }) => {
+    ({
+      groupType,
+      cardIndex,
+    }: {
+      groupType: PurchasableGroupTypes | '';
+      cardIndex?: number;
+    }) => {
+      if (cardIndex) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MyProfileScreen,
+          eventName: 'Schmooze Premium Card Click',
+          properties: {
+            clicked_on: 'chip',
+            offer_type: offerType,
+            card_index: cardIndex + 1,
+            // product (product tier shown first on the card)
+            // is_discounted_offer: yes / no
+            existing_plan_groupType: availableItems?.premiumDetails.groupType,
+            existing_plan_tier: availableItems?.premiumDetails.groupType,
+          },
+        });
+      }
       if (!groupType) return;
       navigateToPricing({ groupType });
     },
-    [navigateToPricing]
+    [availableItems?.premiumDetails.groupType, navigateToPricing, offerType]
   );
 
   const onPressBalanceChip = useCallback(
@@ -572,14 +594,17 @@ const SubscriptionBalanceNudges = ({
   ).current;
 
   const renderPremiumItem = useCallback(
-    ({ item }: { item: PremiumListItem }) => {
+    ({ item, index }: { item: PremiumListItem; index: number }) => {
       const { key, icon, bgImage, borderGradient } = item;
       return (
         <Pressable
           key={key}
           style={styles.premiumListItem}
           onPress={() =>
-            onPressFeatureItem({ groupType: item.key as PurchasableGroupTypes })
+            onPressFeatureItem({
+              groupType: item.key as PurchasableGroupTypes,
+              cardIndex: index,
+            })
           }
         >
           <LinearGradient

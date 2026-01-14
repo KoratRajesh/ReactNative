@@ -22,7 +22,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useMemo, useRef } from 'react';
 import { PremiumInfoSheet } from './components';
 import { ScrollView } from 'react-native-gesture-handler';
-import { formatSubscriptionDate } from '@utils';
+import { formatSubscriptionDate, getDaysRemaining } from '@utils';
 
 type MetaInfoProps = {
   title: string;
@@ -113,14 +113,28 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const subscriptionEndDate =
     availableItems?.premiumDetails?.subscriptionEndDate ?? '';
   const logEvent = (eventName: string) => {
+    if (!availableItems?.premiumDetails) return;
+    const {
+      groupType,
+      validityType,
+      price,
+      skuId,
+      autoRenewEnabled,
+      subscriptionEndDate,
+    } = availableItems.premiumDetails;
+    const daysRemaining = getDaysRemaining(subscriptionEndDate);
     AnalyticsManager.logEvent({
       eventType: EventEnum.PremiumScreen,
       eventName,
       properties: {
-        //groupType
-        //tier
-        //validityType
-        //days_remaining: <no. of days>"
+        groupType,
+        validityType,
+        price,
+        skuId,
+        autoRenewEnabled,
+        ...(daysRemaining !== undefined && {
+          days_remaining: daysRemaining,
+        }),
       },
     });
   };
@@ -224,10 +238,6 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 <View style={styles.consumableWrapper}>
                   {items.map((item) => {
                     const meta = metaData[item.name];
-                    const itemLimitText =
-                      item.itemLimit === 999999
-                        ? 'Unlimited'
-                        : item.itemLimit + ' per week';
                     return (
                       <View key={item.name} style={styles.consumableCard}>
                         <FastImage
@@ -243,7 +253,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                             style={styles.itemLimitText}
                             variant="b2-m"
                           >
-                            {itemLimitText}
+                            {item.itemInfo}
                           </StyledText>
                         </View>
                       </View>

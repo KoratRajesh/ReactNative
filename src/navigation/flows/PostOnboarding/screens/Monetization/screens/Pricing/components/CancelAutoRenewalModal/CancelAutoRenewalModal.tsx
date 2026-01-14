@@ -4,6 +4,9 @@ import { CrossIcon, HighlightedText, PrimaryButton } from '@components';
 import { colors, ICON_MAP } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
+import { useCallback, useEffect, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { formatSubscriptionDate, getDaysRemaining } from '@utils';
 
 const CancelAutoRenewalModal = ({
   onClose,
@@ -11,6 +14,7 @@ const CancelAutoRenewalModal = ({
   endDate = '',
   groupType = 'SUBSCRIPTION',
   subscriptionName = '',
+  validityType = '',
 }: Props) => {
   const premium =
     groupType === 'SUBSCRIPTION_VIP'
@@ -18,7 +22,37 @@ const CancelAutoRenewalModal = ({
       : groupType === 'SUBSCRIPTION_PLUS'
       ? 'Premium Pro'
       : 'Premium Lite';
-  const infoText = `You already have a ${subscriptionName?.toLocaleLowerCase()} ${premium} subscription, cancel it before ${endDate} to avoid auto-renewal`;
+  const infoText = `You already have a ${subscriptionName?.toLocaleLowerCase()} ${premium} subscription, cancel it before ${formatSubscriptionDate(
+    endDate
+  )} to avoid auto-renewal`;
+
+  const hasLogged = useRef(false);
+  const daysRemaining = getDaysRemaining(endDate);
+  const callEvent = useCallback(
+    (eventName: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AutoRenewalPopup,
+        eventName,
+        properties: {
+          validityType,
+          days_to_autorenew: daysRemaining ?? 0,
+        },
+      });
+    },
+    [daysRemaining, validityType]
+  );
+
+  const onPress = () => {
+    callEvent('Clicked');
+    onPressCancelAutoRenewal();
+  };
+
+  useEffect(() => {
+    if (hasLogged.current) return;
+    callEvent('Appeared');
+    hasLogged.current = true;
+  }, [callEvent]);
+
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
@@ -38,10 +72,7 @@ const CancelAutoRenewalModal = ({
           style={styles.message}
           text={infoText}
         />
-        <PrimaryButton
-          label={'Cancel auto-renewal'}
-          onPress={onPressCancelAutoRenewal}
-        />
+        <PrimaryButton label={'Cancel auto-renewal'} onPress={onPress} />
       </View>
     </View>
   );

@@ -220,7 +220,12 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         }
         onPressMainCTA={onPressDelete}
       />
-      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPurchaseModal}
+      >
         <PurchaseInfoModal
           type={'Found Someone'}
           onDismiss={() => {

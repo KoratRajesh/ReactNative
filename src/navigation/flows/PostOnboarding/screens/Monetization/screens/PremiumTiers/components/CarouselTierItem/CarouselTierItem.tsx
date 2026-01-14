@@ -22,7 +22,7 @@ const TIER_ORDER = {
 
 const TIER_UPGRADE_TEXT = {
   SUBSCRIPTION: undefined,
-  SUBSCRIPTION_PLUS: 'Everything from Premium',
+  SUBSCRIPTION_PLUS: 'Everything from Premium LITE',
   SUBSCRIPTION_VIP: 'Everything from Premium PRO',
 } as const;
 

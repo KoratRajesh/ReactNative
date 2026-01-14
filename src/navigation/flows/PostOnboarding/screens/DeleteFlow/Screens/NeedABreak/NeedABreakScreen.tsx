@@ -253,7 +253,12 @@ const NeedABreakScreen = ({ navigation }: Props) => {
         onPressMainCTA={onPressPause}
         onPressTextCTA={onPressDelete}
       />
-      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPurchaseModal}
+      >
         <PurchaseInfoModal
           type={type}
           onDismiss={() => {

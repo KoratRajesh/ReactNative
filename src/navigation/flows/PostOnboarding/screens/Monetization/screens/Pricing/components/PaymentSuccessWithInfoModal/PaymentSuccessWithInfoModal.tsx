@@ -18,17 +18,17 @@ import styles from './styles';
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
     images: [ICON_MAP['SUBSCRIPTION']],
-    title: `You’ve successfully upgraded to PREMIUM LITE`,
+    title: `You bought PREMIUM LITE`,
     message: ``,
   },
   SUBSCRIPTION_PLUS: {
     images: [ICON_MAP['SUBSCRIPTION_PLUS']],
-    title: `You’ve successfully upgraded to PREMIUM PRO`,
+    title: `You bought PREMIUM PRO`,
     message: ``,
   },
   SUBSCRIPTION_VIP: {
     images: [ICON_MAP['SUBSCRIPTION_VIP']],
-    title: `You’ve successfully upgraded to PREMIUM MAX`,
+    title: `You bought PREMIUM MAX`,
     message: ``,
   },
   SHORTCUT_PROFILE: {

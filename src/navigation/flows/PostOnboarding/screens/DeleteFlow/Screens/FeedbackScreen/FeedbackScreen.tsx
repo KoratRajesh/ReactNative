@@ -347,7 +347,12 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         />
       </Show>
 
-      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPurchaseModal}
+      >
         <PurchaseInfoModal
           type={'Feedback'}
           onDismiss={() => {

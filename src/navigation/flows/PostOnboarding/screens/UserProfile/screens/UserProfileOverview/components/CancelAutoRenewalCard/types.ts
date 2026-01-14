@@ -5,4 +5,5 @@ export type Props = {
   subscriptionName?: string;
   groupType?: PurchasableGroupTypes;
   onPressCancelAutoRenewal: () => void;
+  validityType?: string;
 };
