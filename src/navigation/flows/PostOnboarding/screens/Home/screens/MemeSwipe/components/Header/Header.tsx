@@ -17,6 +17,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useMemo, useState } from 'react';
 
+import { SearchWithSparkleIcon } from '@components/oasis/Icon/Search/SearchIcon';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
@@ -82,7 +83,7 @@ const Header = () => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
-
+  const { data: userData } = useUserDetailsQuery({});
   const realm = useRealm();
 
   const [hasNotifications, setHasNotifications] = useState(false);
@@ -191,12 +192,24 @@ const Header = () => {
             </Show>
           }
         >
-          <Pressable
-            style={{ justifyContent: 'center' }}
-            onPress={navigateToInsightsScreen}
-          >
-            <InsightIcon />
-          </Pressable>
+          {userData?.gender === 'Male' ? (
+            <Pressable
+              onPress={() => {
+                navigation.navigate('AISchmoozedYouSearch', {
+                  source: 'SCHMOOZED_YOU',
+                });
+              }}
+            >
+              <SearchWithSparkleIcon size={20} />
+            </Pressable>
+          ) : (
+            <Pressable
+              style={{ justifyContent: 'center' }}
+              onPress={navigateToInsightsScreen}
+            >
+              <InsightIcon />
+            </Pressable>
+          )}
         </Show>
 
         <TopNavIconButton

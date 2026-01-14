@@ -189,6 +189,7 @@ const AISearchScreen = ({ navigation, route }) => {
           isRecentMatch={false}
           item={item}
           rowIndex={index % 2}
+          shouldAnimate={false}
           shouldApplyMargin={false}
         />
       </Pressable>
@@ -337,6 +338,7 @@ const AISearchScreen = ({ navigation, route }) => {
     source === 'SCHMOOZED_YOU' ? isFetching : isGlobalSearchFetching;
   const feedbackSentRef = useRef<string[]>([]);
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
   const itemRefsMap = useRef<Map<number, View>>(new Map());
   const [clickedItemLayout, setClickedItemLayout] = useState<{
     x: number;
@@ -597,7 +599,7 @@ const AISearchScreen = ({ navigation, route }) => {
           ?.count ?? 0
       } matches`;
     }
-    return 'Search all profiles in schmooze';
+    return '';
   }, [data?.filterConfig.filters, source]);
 
   const { mutate: viewProfile } = useViewProfileMutation({});
@@ -633,6 +635,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   height: actualHeight,
                 });
                 setSelectedProfile(item);
+                setIsImageLoaded(false);
                 if (miniViewsSent.current.has(item.userId)) return;
                 viewProfile({
                   payload: {
@@ -663,15 +666,38 @@ const AISearchScreen = ({ navigation, route }) => {
                 width: ITEM_WIDTH,
                 height: ITEM_HEIGHT,
                 borderRadius: 12,
+                backgroundColor: colors.divider.dividerBlueDiv,
               }}
             />
-            <StyledText
-              numberOfLines={1}
-              style={{ marginTop: dimensions[1], maxWidth: ITEM_WIDTH }}
-              variant="c1-m"
+            <View
+              style={{
+                maxWidth: ITEM_WIDTH,
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
             >
-              {item.firstName}, {getAge(new Date(item.dob))}
-            </StyledText>
+              <StyledText
+                numberOfLines={1}
+                variant="c1-m"
+                style={{
+                  marginTop: dimensions[1],
+                  flexShrink: 1,
+                }}
+              >
+                {item.firstName}, {getAge(new Date(item.dob))}
+              </StyledText>
+              {!!item.isProfileVerified && (
+                <FastImage
+                  source={require('@images/profile-verification-screen/verified-icon.webp')}
+                  style={{
+                    width: dimensions[2.5],
+                    marginTop: dimensions[0.5],
+                    aspectRatio: 1,
+                    marginLeft: dimensions[1],
+                  }}
+                />
+              )}
+            </View>
           </Pressable>
         </View>
       );
@@ -747,7 +773,11 @@ const AISearchScreen = ({ navigation, route }) => {
       setIsUndoInfoModalVisible(true);
     }
   }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
-
+  useEffect(() => {
+    if (!selectedProfile) {
+      setIsImageLoaded(false);
+    }
+  }, [selectedProfile]);
   return (
     <ScreenFrame>
       {!!revealPendingMatchLoading && <LoadingModal />}
@@ -809,17 +839,22 @@ const AISearchScreen = ({ navigation, route }) => {
                   gap: dimensions[4],
                 }}
               >
-                <Pressable style={styles.undoIcon} onPress={onPressUndoSnooze}>
-                  <UndoIcon
-                    size={20}
-                    strokeWidth={1.6}
-                    color={
-                      undoProfile
-                        ? colors.primary.yaleBlue
-                        : colors.typography.blueDisabled
-                    }
-                  />
-                </Pressable>
+                {!!undoProfile && (
+                  <Pressable
+                    style={styles.undoIcon}
+                    onPress={onPressUndoSnooze}
+                  >
+                    <UndoIcon
+                      size={20}
+                      strokeWidth={1.6}
+                      color={
+                        undoProfile
+                          ? colors.primary.yaleBlue
+                          : colors.typography.blueDisabled
+                      }
+                    />
+                  </Pressable>
+                )}
                 {isSearchHistoryAvailable &&
                 initialSearchView &&
                 !isSearchFetching ? (
@@ -1089,30 +1124,17 @@ const AISearchScreen = ({ navigation, route }) => {
               style={{
                 backgroundColor: colors.typography.vampireBlack,
                 padding: dimensions[2],
-                borderRadius: borderRadii.lg,
+                borderRadius: borderRadii.xl,
                 opacity: opacityAnim,
                 transform: [
-                  { translateX: translateXAnim },
-                  { translateY: translateYAnim },
+                  // { translateX: translateXAnim },
+                  // { translateY: translateYAnim },
                   { scale: scaleAnim },
                 ],
               }}
             >
               <Pressable
                 onPress={async () => {
-                  setSelectedProfile(null);
-                  const data = await revealPendingMatchMutation({
-                    userId: selectedProfile.userId,
-                  });
-                  navigation.navigate('MatchSuggestion', {
-                    type: 'pending',
-                    parent: 'meme-swipe',
-                    animation: 'slide_from_bottom',
-                    globalSearchSelectedProfile: data.pendingMatch,
-                    screenType: 'U1_AI_SEARCH_REVEAL',
-                  });
-                  return;
-
                   const ifItemsAvailable = async () => {
                     setSelectedProfile(null);
                     const data = await revealPendingMatchMutation({
@@ -1148,75 +1170,94 @@ const AISearchScreen = ({ navigation, route }) => {
                   ifItemsAvailable();
                 }}
               >
-                <ImageBackground
-                  resizeMode="cover"
-                  source={{ uri: selectedProfile.profilePhotoUrl }}
-                  imageStyle={{
-                    borderRadius: 20,
-                  }}
-                  style={{
-                    width: 273,
-                    height: 300,
-                    borderRadius: 20,
-                    paddingTop: 8,
-                    paddingRight: 12,
-                    paddingBottom: 12,
-                    paddingLeft: 12,
-                  }}
-                >
-                  <LinearGradient
-                    end={{ x: 0.5, y: 0 }}
-                    locations={[0, 0.1117, 0.2098, 0.2834, 1]}
-                    start={{ x: 0.5, y: 1 }}
-                    colors={[
-                      'rgba(0,0,0,0.8)',
-                      'rgba(0,0,0,0.72)',
-                      'rgba(0,0,0,0.4)',
-                      'rgba(0,0,0,0)',
-                      'rgba(0,0,0,0)',
-                    ]}
-                    style={{
-                      position: 'absolute',
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      bottom: 0,
+                <View style={{ overflow: 'hidden' }}>
+                  <ImageBackground
+                    resizeMode="cover"
+                    source={{ uri: selectedProfile.profilePhotoUrl }}
+                    imageStyle={{
+                      borderRadius: 20,
                     }}
-                  />
-                  <View
                     style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      position: 'absolute',
-                      bottom: dimensions[3],
-                      left: dimensions[3],
+                      width: 273,
+                      height: 300,
+                      borderRadius: 20,
+                      paddingTop: 8,
+                      paddingRight: 12,
+                      paddingBottom: 12,
+                      paddingLeft: 12,
                     }}
+                    onLoad={() => setIsImageLoaded(true)}
                   >
-                    {!!selectedProfile?.firstName && (
-                      <StyledText
-                        style={{ color: colors.typography.typoWhite }}
-                        variant="h4"
-                      >
-                        {selectedProfile.firstName}
-                      </StyledText>
-                    )}
-                    {!!selectedProfile.dob && (
-                      <StyledText
-                        style={{ color: colors.typography.typoWhite }}
-                        variant="h4"
-                      >
-                        {', '}
-                        {getAge(new Date(selectedProfile.dob))}
-                      </StyledText>
-                    )}
-                    {!!selectedProfile.isProfileVerified && (
-                      <FastImage
-                        source={require('@images/profile-verification-screen/verified-icon.webp')}
-                        style={{ aspectRatio: 1, marginLeft: 4, width: 12 }}
+                    {!isImageLoaded && (
+                      <LinearGradient
+                        colors={['#03253A', '#093B5D']}
+                        end={{ x: 0, y: 0 }}
+                        start={{ x: 0, y: 1 }}
+                        style={{
+                          position: 'absolute',
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          bottom: 0,
+                          borderRadius: 20,
+                        }}
                       />
                     )}
-                  </View>
-                </ImageBackground>
+                    <LinearGradient
+                      end={{ x: 0.5, y: 0 }}
+                      locations={[0, 0.1117, 0.2098, 0.2834, 1]}
+                      start={{ x: 0.5, y: 1 }}
+                      colors={[
+                        'rgba(0,0,0,0.8)',
+                        'rgba(0,0,0,0.72)',
+                        'rgba(0,0,0,0.4)',
+                        'rgba(0,0,0,0)',
+                        'rgba(0,0,0,0)',
+                      ]}
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        top: '50%',
+                        bottom: 0,
+                        borderRadius: 20,
+                      }}
+                    />
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        position: 'absolute',
+                        bottom: dimensions[3],
+                        left: dimensions[3],
+                      }}
+                    >
+                      {!!selectedProfile?.firstName && (
+                        <StyledText
+                          style={{ color: colors.typography.typoWhite }}
+                          variant="h4"
+                        >
+                          {selectedProfile.firstName}
+                        </StyledText>
+                      )}
+                      {!!selectedProfile.dob && (
+                        <StyledText
+                          style={{ color: colors.typography.typoWhite }}
+                          variant="h4"
+                        >
+                          {', '}
+                          {getAge(new Date(selectedProfile.dob))}
+                        </StyledText>
+                      )}
+                      {!!selectedProfile.isProfileVerified && (
+                        <FastImage
+                          source={require('@images/profile-verification-screen/verified-icon.webp')}
+                          style={{ aspectRatio: 1, marginLeft: 4, width: 12 }}
+                        />
+                      )}
+                    </View>
+                  </ImageBackground>
+                </View>
                 <View
                   style={{
                     backgroundColor: colors.background.tidalGreen,

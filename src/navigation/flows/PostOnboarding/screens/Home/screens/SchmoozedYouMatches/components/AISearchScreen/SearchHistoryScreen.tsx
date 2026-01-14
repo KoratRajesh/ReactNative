@@ -22,7 +22,7 @@ const SearchHistoryScreen = () => {
 
   const { source, onSearchWithHistory, onDeleteHistory } =
     (route.params as {
-      source?: 'SCHMOOZED_YOU' | 'GLOBAL_SEARCH';
+      source?: 'SCHMOOZED_YOU' | 'GLOBAL';
       onSearchWithHistory?: (history: string) => void;
       onDeleteHistory?: (history: string) => void;
     }) || {};
@@ -141,24 +141,26 @@ const SearchHistoryScreen = () => {
       <ScrollView
         contentContainerStyle={{ gap: dimensions[4], padding: dimensions[4] }}
       >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: dimensions[2],
-            backgroundColor: colors.greenShades.gShadesGreen_10,
-            borderRadius: borderRadii.md,
-            padding: dimensions[4],
-          }}
-        >
-          <BellIcon color={colors.primary.blueShadesBlue_1} />
-          <StyledText
-            style={{ color: colors.primary.blueShadesBlue_1, flexShrink: 1 }}
-            variant="b1-m"
+        {source !== 'GLOBAL' && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: dimensions[2],
+              backgroundColor: colors.greenShades.gShadesGreen_10,
+              borderRadius: borderRadii.md,
+              padding: dimensions[4],
+            }}
           >
-            we will notify once we find someone who fits your criteria
-          </StyledText>
-        </View>
+            <BellIcon color={colors.primary.blueShadesBlue_1} />
+            <StyledText
+              style={{ color: colors.primary.blueShadesBlue_1, flexShrink: 1 }}
+              variant="b1-m"
+            >
+              we will notify once we find someone who fits your criteria
+            </StyledText>
+          </View>
+        )}
 
         {searchHistory.length > 0 && (
           <View
@@ -250,7 +252,12 @@ const SearchHistoryScreen = () => {
                 renderItem={({ item, index }) => (
                   <View
                     style={{
-                      padding: dimensions[4],
+                      paddingTop: index == 0 ? 0 : dimensions[2],
+                      padding: dimensions[2],
+                      paddingBottom:
+                        index !== apiSearchHistory.length - 1
+                          ? dimensions[4]
+                          : 0,
                       flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'space-between',

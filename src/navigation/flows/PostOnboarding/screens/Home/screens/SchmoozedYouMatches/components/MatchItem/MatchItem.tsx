@@ -25,6 +25,7 @@ const MatchItem = ({
   rowIndex,
   isLocked = false,
   shouldApplyMargin = true,
+  shouldAnimate = true,
 }: Props) => {
   const isSuperliked = item.matchUserActions.isSuperliked;
   const isPoke = Boolean(item.matchUserActions.pokeNote);
@@ -85,6 +86,10 @@ const MatchItem = ({
     }
     return <ActiveTag title={item.otherUserProfile.activityStatus} />;
   }, [isRecentMatch, item.otherUserProfile.activityStatus]);
+  const animatedWrapperStyle = [styles.animatedWrapper];
+  if (shouldAnimate) {
+    animatedWrapperStyle.push(animatedStyles);
+  }
   return (
     <View
       style={[
@@ -100,7 +105,7 @@ const MatchItem = ({
         },
       ]}
     >
-      <Animated.View style={[styles.animatedWrapper, animatedStyles]}>
+      <Animated.View style={animatedWrapperStyle}>
         <View style={styles.insideWrap}>
           <Show
             when={!isLocked}

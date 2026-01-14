@@ -50,6 +50,7 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
             isRecentMatch={false}
             item={item}
             rowIndex={Math.floor(index / NUM_COLS)}
+            shouldAnimate={false}
           />
         </Pressable>
       );
@@ -91,7 +92,6 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
-            paddingHorizontal: dimensions[3],
             paddingTop: dimensions[3],
           }}
           onEndReachedThreshold={0.5}

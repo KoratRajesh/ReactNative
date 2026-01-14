@@ -3025,7 +3025,8 @@ const Header = React.memo(
               </StyledText>
               <View style={{ flex: 1 }} />
               {!!availableItems?.itemsAvailable?.u1AiSearchReveal &&
-                availableItems?.itemsAvailable?.u1AiSearchReveal > 0 && (
+                availableItems?.itemsAvailable?.u1AiSearchReveal > 0 &&
+                from === 'U1_AI_SEARCH_REVEAL' && (
                   <View
                     style={{
                       flexDirection: 'row',
@@ -3041,7 +3042,8 @@ const Header = React.memo(
                     <SearchWithSparkleIcon size={12} />
                     <View style={{ width: dimensions[1] }} />
                     <StyledText variant="c1-m">
-                      {availableItems?.itemsAvailable?.u1AiSearchReveal} left
+                      {availableItems?.itemsAvailable?.u1AiSearchReveal || 0}{' '}
+                      left
                     </StyledText>
                   </View>
                 )}

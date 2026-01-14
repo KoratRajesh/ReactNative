@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   headerButtons: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[5],
   },
