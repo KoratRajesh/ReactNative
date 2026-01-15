@@ -4,16 +4,18 @@ import {
   useFetchInitData,
   useInitDataMutation,
   useProfileBoostQuery,
+  useRevealPendingMatchesPaginated,
   useShortcutCurrentStatus,
   useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FC, useMemo } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
 
 import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
 import { dimensions } from '@foundation';
+import { StorageKeys, primitiveStorage } from '@storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { HomeScreenRoute } from '../../types';
 import BotIcon from '../BotIcon';
@@ -39,9 +41,30 @@ const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
-  const { data: userData } = useUserDetailsQuery({});
-  if (userData?.gender != 'Male') {
-    pathIconMap['Insights'] = SearchBottomTab;
+  const [isSearchIconClicked, setIsSearchIconClicked] = useState(false);
+  const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
+    {}
+  );
+  const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
+  const totalPendingReveledHistoryCount =
+    revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
+  useEffect(() => {
+    if (!userDataLoading && userData?.gender != 'Male') {
+      setIsSearchIconClicked(
+        Boolean(primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked))
+      );
+    }
+  }, [userData?.gender, userDataLoading]);
+  if (!userDataLoading) {
+    pathIconMap['Insights'] = () => (
+      <SearchBottomTab
+        sparkleColor={
+          isSearchIconClicked || !totalPendingReveledHistoryCount
+            ? '#6A8F00'
+            : '#EA3822'
+        }
+      />
+    );
   }
   const { data } = useAIBotFeatureQuery({});
   const shortcutTabVisible = useShortcutTabVisible();
@@ -127,6 +150,8 @@ const TabBar = ({ navigation, state }: Props) => {
           navigation.navigate('AISchmoozedYouSearch', {
             source: 'GLOBAL',
           });
+          primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
+          setIsSearchIconClicked(true);
           return;
         }
         // @ts-expect-error - MemePersonalityInsights is in parent PostOnboardingFlow navigator

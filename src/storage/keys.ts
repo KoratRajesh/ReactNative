@@ -21,6 +21,7 @@ export enum StorageKeys {
   AI_BOT_CHAT_ROOMS_KEY = 'AibotChatrooms',
   OrderIds = 'OrderIds',
   OnboardingFlowName = 'OnboardingFlowName',
+  IsSearchIconClicked = 'IsSearchIconClicked',
 }
 
 export enum UserInfoStorageKeys {

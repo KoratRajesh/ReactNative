@@ -62,7 +62,9 @@ export const InvalidSearchBottomSheet = ({
         case CtaType.TRAVEL_PASS_PURCHASE_NUDGE:
           return (
             <MatchLocationCard
-              style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
+              style={{
+                backgroundColor: colors.primary.blueShadesBlue_10,
+              }}
               onPress={onPressMatchLocation}
             />
           );
@@ -70,7 +72,11 @@ export const InvalidSearchBottomSheet = ({
           return (
             <MatchLocationCard
               hideNudge
-              style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
+              style={{
+                backgroundColor: colors.primary.blueShadesBlue_10,
+                borderWidth: 1,
+                borderColor: colors.divider.dividerWhiteDiv,
+              }}
               onPress={onPressMatchLocation}
             />
           );
@@ -83,10 +89,12 @@ export const InvalidSearchBottomSheet = ({
   return (
     <View
       style={{
-        gap: 12,
+        gap: dimensions[3],
         alignContent: 'center',
         justifyContent: 'center',
         padding: 12,
+        paddingHorizontal: dimensions[5],
+        paddingTop: 0,
       }}
     >
       <FastImage
@@ -96,8 +104,8 @@ export const InvalidSearchBottomSheet = ({
             : require('@images/profile-verification-screen/warning.webp')
         }
         style={{
-          height: dimensions[7],
-          width: dimensions[7],
+          height: dimensions[10],
+          width: dimensions[10],
           alignSelf: 'center',
         }}
       />
@@ -110,7 +118,7 @@ export const InvalidSearchBottomSheet = ({
         >
           {bottomSheetMeta.title}
           {bottomSheetMeta?.type === BottomSheetMetaType.NO_RESULTS_FOUND && (
-            <StyledText style={{ color: colors.typography.onyx }} variant="h4">
+            <StyledText style={{ color: colors.typography.onyx }} variant="h3">
               {' '}
               results not found
             </StyledText>
@@ -140,14 +148,15 @@ export const InvalidSearchBottomSheet = ({
             alignItems: 'center',
             justifyContent: 'center',
             gap: dimensions[3],
+            marginTop: dimensions[2],
           }}
         >
           <StyledText style={{ textAlign: 'center' }} variant="b2-m">
             Preference saved. Set an alert, and we'll notify you when we find a
             match.
           </StyledText>
-          {/* todo amir handle notify me api once available from akshat */}
           <PrimaryButton
+            borderWidth={0}
             isDisabled={!bottomSheetMeta.notifyMeBoxMeta.ctaEnabled}
             label={'Notify me'}
             size="md"
@@ -175,6 +184,7 @@ export const InvalidSearchBottomSheet = ({
             borderRadius: borderRadii.md,
             borderWidth: 1.2,
             borderColor: colors.divider.dividerWhiteDiv,
+            marginTop: dimensions[3],
           }}
         >
           {!!bottomSheetMeta?.searchSuggestions?.heading && (
@@ -183,7 +193,7 @@ export const InvalidSearchBottomSheet = ({
             </StyledText>
           )}
           {!!bottomSheetMeta?.searchSuggestions?.suggestions?.length && (
-            <View style={{ marginTop: dimensions[4], gap: dimensions[2] }}>
+            <View style={{ marginTop: dimensions[3], gap: dimensions[3] }}>
               {bottomSheetMeta.searchSuggestions.suggestions.map(
                 (suggestion) => (
                   <View key={suggestion.title + suggestion.subtitle}>

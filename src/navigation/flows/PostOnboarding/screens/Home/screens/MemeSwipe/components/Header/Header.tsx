@@ -11,18 +11,22 @@ import {
   useAvailableNotificationCentreTopics,
   useFetchInitData,
   useNotificationCenterQuery,
+  useRevealPendingMatchesPaginated,
   useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useMemo, useState } from 'react';
 
-import { SearchWithSparkleIcon } from '@components/oasis/Icon/Search/SearchIcon';
+import {
+  SearchWithBlueSparkle,
+  SearchWithRedSparkle,
+} from '@components/oasis/Icon/Search/SearchIcon';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
 import { DBNotificationItem } from '@types';
 import { Pressable, View } from 'react-native';
 import { HeaderProfileButton } from '../../../../components';
@@ -31,8 +35,11 @@ import styles from './styles';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
+  const [isSearchCtaClicked, setIsSearchCtaClicked] = useState(false);
   const shortcutTabVisible = useShortcutTabVisible();
-
+  const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
+  const totalPendingReveledHistoryCount =
+    revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
 
@@ -83,7 +90,9 @@ const Header = () => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
-  const { data: userData } = useUserDetailsQuery({});
+  const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
+    {}
+  );
   const realm = useRealm();
 
   const [hasNotifications, setHasNotifications] = useState(false);
@@ -154,6 +163,11 @@ const Header = () => {
     });
     navigation.navigate('NotificationCenter');
   };
+  useEffect(() => {
+    setIsSearchCtaClicked(
+      Boolean(primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked))
+    );
+  }, []);
 
   return (
     <View style={styles.header}>
@@ -192,23 +206,37 @@ const Header = () => {
             </Show>
           }
         >
-          {userData?.gender === 'Male' ? (
+          {userData?.gender === 'Male' && !userDataLoading ? (
             <Pressable
               onPress={() => {
                 navigation.navigate('AISchmoozedYouSearch', {
-                  source: 'SCHMOOZED_YOU',
+                  source: 'GLOBAL',
                 });
+                setIsSearchCtaClicked(true);
+                primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
               }}
             >
-              <SearchWithSparkleIcon size={20} />
+              {isSearchCtaClicked || !totalPendingReveledHistoryCount ? (
+                <SearchWithBlueSparkle
+                  color={colors.primary.yaleBlue}
+                  size={20}
+                />
+              ) : (
+                <SearchWithRedSparkle
+                  color={colors.primary.yaleBlue}
+                  size={20}
+                />
+              )}
             </Pressable>
           ) : (
-            <Pressable
-              style={{ justifyContent: 'center' }}
-              onPress={navigateToInsightsScreen}
-            >
-              <InsightIcon />
-            </Pressable>
+            !userDataLoading && (
+              <Pressable
+                style={{ justifyContent: 'center' }}
+                onPress={navigateToInsightsScreen}
+              >
+                <InsightIcon />
+              </Pressable>
+            )
           )}
         </Show>
 

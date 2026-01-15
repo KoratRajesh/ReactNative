@@ -342,12 +342,14 @@ const toastConfig: ToastConfig = {
     </View>
   ),
   unReactedRevealToast: () => (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <SearchToastIcon />
-      <View style={{ width: dimensions[2] }} />
-      <StyledText style={styles.label} variant="b1-m">
-        {'All unreacted reveal will be saved in People finder page'}
-      </StyledText>
+    <View style={styles.wrapper}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <SearchToastIcon />
+        <View style={{ width: dimensions[2] }} />
+        <StyledText style={[styles.label, { flexShrink: 1 }]} variant="b1-m">
+          {'All unreacted reveal will be saved in People finder page'}
+        </StyledText>
+      </View>
     </View>
   ),
 };
