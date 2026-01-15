@@ -429,10 +429,11 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     return count === 'inf' ? '\u221E' : count;
   };
 
-  const offPercentage = useMemo(
-    () => `${selectedBasePlan?.discountText ?? ''}`,
-    [selectedBasePlan?.discountText]
-  );
+  const offerInfo =
+    purchaseProducts?.templateDetails?.otherMeta?.itemSelectorText ?? '';
+  const parts = offerInfo.split(' ');
+  const premiumNameInfo = useMemo(() => parts.slice(2).join(' '), [parts]);
+  const offPercentage = useMemo(() => parts.slice(0, 2).join(' '), [parts]);
 
   useEffect(() => {
     if (
@@ -605,7 +606,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                       {offPercentage}
                     </StyledText>
                     <StyledText style={styles.premiumText}>
-                      {`All Premium`}
+                      {premiumNameInfo}
                     </StyledText>
                   </View>
                 </View>
@@ -678,7 +679,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                       style={styles.premiumText}
                       variant="h-ultra-max"
                     >
-                      {`All Premium`}
+                      {premiumNameInfo}
                     </StyledText>
                   </View>
                 </View>
