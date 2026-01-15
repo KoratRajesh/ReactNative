@@ -131,7 +131,12 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
         validityType,
         price,
         skuId,
-        autoRenewEnabled,
+        autoRenewEnabled:
+          validityType === 'LIFETIME'
+            ? 'NA'
+            : autoRenewEnabled
+            ? 'active'
+            : 'cancelled',
         ...(daysRemaining !== undefined && {
           days_remaining: daysRemaining,
         }),

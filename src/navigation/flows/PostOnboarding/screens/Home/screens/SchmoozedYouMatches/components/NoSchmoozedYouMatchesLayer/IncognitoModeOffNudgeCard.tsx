@@ -93,6 +93,7 @@ const IncognitoModeOffNudgeCard = ({
       </View>
       <BottomSheet ref={incognitoModeInfoSheetRef}>
         <IncognitoModeInfoSheet
+          incognitoStatus
           showOffWarning
           source={'Schmoozed You'}
           onPress={onPressTurnOff}
