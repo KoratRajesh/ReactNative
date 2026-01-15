@@ -530,13 +530,13 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     (i: number) => {
       console.log(i);
       if (index !== i) {
-        const screen = flowData.templateDetails?.headerText ?? '';
+        const screen = flowData?.templateDetails?.headerText ?? '';
         logPurchaseScreenEvents('Scroll through Options', {
           screen,
         });
       }
     },
-    [flowData.templateDetails?.headerText, index, logPurchaseScreenEvents]
+    [flowData?.templateDetails?.headerText, index, logPurchaseScreenEvents]
   );
 
   const lastHapticIndexRef = useRef(index);
