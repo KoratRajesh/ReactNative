@@ -88,7 +88,7 @@ export const PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR: Record<
   'LITE' | 'PRO' | 'MAX',
   string
 > = {
-  LITE: '#F7FFE3',
+  LITE: '#E1F0DD',
   PRO: '#A8BBF8',
   MAX: '#CFBCF0',
 };

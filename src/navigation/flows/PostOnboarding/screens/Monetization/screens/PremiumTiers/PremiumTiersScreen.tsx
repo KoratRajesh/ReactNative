@@ -76,6 +76,12 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useSendAdEvents } from '../Pricing/hooks';
 
 const TICK_COLOR = '#484E36';
+const TIER_BG_COLORS = {
+  SUBSCRIPTION: '#FAFFEB',
+  SUBSCRIPTION_PLUS: '#243377',
+  SUBSCRIPTION_VIP: '#52397E',
+};
+
 const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const carouselRef = useRef<ICarouselInstance>(null);
   const { top } = useSafeAreaInsets();
@@ -898,7 +904,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   );
 
   const renderHeaderTile = useCallback(
-    ({ item }: { item: { headerImageUrl: string; headerBgUrl: string } }) => {
+    ({
+      item,
+    }: {
+      item: { headerImageUrl: string; headerBgUrl: string; groupType: string };
+    }) => {
       return (
         <View style={styles.carouselItem}>
           <FastImage
@@ -912,9 +922,24 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             style={styles.headerIcon}
           />
           {offerdiscountPercentage ? (
-            <View style={styles.discountTagWrap}>
+            <View
+              style={[
+                styles.discountTagWrap,
+                {
+                  backgroundColor: TIER_BG_COLORS[item.groupType],
+                },
+              ]}
+            >
               <StyledText
-                style={styles.discountTag}
+                style={[
+                  styles.discountTag,
+                  {
+                    color:
+                      item.groupType === 'SUBSCRIPTION'
+                        ? colors.common.black
+                        : colors.common.white,
+                  },
+                ]}
               >{`${offerdiscountPercentage} % off`}</StyledText>
             </View>
           ) : null}

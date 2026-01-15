@@ -156,62 +156,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     [callPurchaseDropOffAPI]
   );
 
-  const onError = useCallback(
-    (error: string, pending: boolean, errorCode: string) => {
-      if (error) {
-        debouncedDropOff(errorCode);
-        stopLoading();
-        if (pending) {
-          setPendingModalVisible(true);
-          return;
-        }
-        if (errorCode !== 'E_USER_CANCELLED') {
-          setErrorModalVisible(true);
-        } else {
-          purchaseTrackerRef.current = false;
-        }
-      }
-    },
-    [
-      debouncedDropOff,
-      stopLoading,
-      setPendingModalVisible,
-      setErrorModalVisible,
-      purchaseTrackerRef,
-    ]
-  );
-  const { initiateSubscription, initiatePurchase } = usePurchaseHandler(
-    {
-      baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
-      skuId: selectedBasePlan?.productSkuId ?? '',
-      skuType: selectedBasePlan?.type ?? '',
-    },
-    selectedBasePlan?.isOffer ? 'offer' : 'normal',
-    onSuccess,
-    onError,
-    route.params.source
-  );
-
-  useEffect(() => {
-    if (purchaseProducts) {
-      const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
-    }
-  }, [purchaseProducts]);
-
-  const offerEndTime = useMemo(() => {
-    return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
-  }, [purchaseProducts?.offerExpiresAt]);
-
-  const onPressSuccessModalActionButton = () => {
-    setSuccessModalVisible(false);
-    setTimeout(() => {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
-    }, 200);
-  };
-
   const offerType = useMemo(
     () =>
       products?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.offerType ??
@@ -289,14 +233,81 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     [commonMixPanelProperties]
   );
 
-  const logPurchaseScreenEvents = useCallback(
-    (eventName: string, properties?: Record<string, unknown>) =>
-      logEvent(EventEnum.PremiumOfferScreen, eventName, properties),
-    [logEvent]
-  );
   const logPurchaseErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, unknown>) =>
       logEvent(EventEnum.PaymentFailedPopup, eventName, properties),
+    [logEvent]
+  );
+
+  const onError = useCallback(
+    (error: string, pending: boolean, errorCode: string) => {
+      if (error) {
+        debouncedDropOff(errorCode);
+        stopLoading();
+        if (pending) {
+          setPendingModalVisible(true);
+          logPurchaseErrorEvents('Payment pending', {
+            reason: error ?? '',
+            errorCode,
+          });
+          return;
+        }
+        logPurchaseErrorEvents('Appeared', {
+          reason: error ?? '',
+          errorCode,
+        });
+        if (errorCode !== 'E_USER_CANCELLED') {
+          setErrorModalVisible(true);
+        } else {
+          purchaseTrackerRef.current = false;
+          setErrorModalVisible(false);
+        }
+      }
+    },
+    [
+      debouncedDropOff,
+      stopLoading,
+      logPurchaseErrorEvents,
+      setPendingModalVisible,
+      setErrorModalVisible,
+      purchaseTrackerRef,
+    ]
+  );
+  const { initiateSubscription, initiatePurchase } = usePurchaseHandler(
+    {
+      baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
+      skuId: selectedBasePlan?.productSkuId ?? '',
+      skuType: selectedBasePlan?.type ?? '',
+    },
+    selectedBasePlan?.isOffer ? 'offer' : 'normal',
+    onSuccess,
+    onError,
+    route.params.source
+  );
+
+  useEffect(() => {
+    if (purchaseProducts) {
+      const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
+      getProducts({ skus: uniqueSkus.consumable });
+    }
+  }, [purchaseProducts]);
+
+  const offerEndTime = useMemo(() => {
+    return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
+  }, [purchaseProducts?.offerExpiresAt]);
+
+  const onPressSuccessModalActionButton = () => {
+    setSuccessModalVisible(false);
+    setTimeout(() => {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }, 200);
+  };
+
+  const logPurchaseScreenEvents = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) =>
+      logEvent(EventEnum.PremiumOfferScreen, eventName, properties),
     [logEvent]
   );
   const calledOpenEven = useRef(false);
@@ -304,11 +315,12 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     if (!calledOpenEven.current && purchaseProducts && abExperiment) {
       calledOpenEven.current = true;
       setTimeout(() => {
-        logPurchaseScreenEvents(
-          abExperiment?.abExpVariant === 'A'
-            ? 'Screen Opened'
-            : 'Offer Screen Opened'
-        );
+        // logPurchaseScreenEvents(
+        //   abExperiment?.abExpVariant === 'A'
+        //     ? 'Screen Opened'
+        //     : 'Offer Screen Opened'
+        // );
+        logPurchaseScreenEvents('Screen Opened');
       }, 500);
     }
   }, [
@@ -396,7 +408,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     navigation.goBack();
   };
   const onTimeEnd = () => {
-    // navigation.goBack();
+    navigation.goBack();
   };
 
   // const offerExpiryPosition =
@@ -496,25 +508,10 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
       //   return newData;
       // });
       //
-      //   if (loading) return;
-      //   AnalyticsManager.logEvent({
-      //     eventType: EventEnum.PremiumOfferScreen,
-      //     eventName: 'Option Selected',
-      //     properties: {
-      //       option: plan.validityType,
-      //       screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-      //       screen_ab_exp_name: abExperiment?.abExpName ?? '',
-      //       screen_ab_platform: abExperiment?.abPlatform ?? '',
-      //       product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
-      //       product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
-      //       product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
-      //       source: flowName,
-      //       price: plan?.price ?? 0,
-      //     },
-      //   });
+      if (loading) return;
       setSelectedBasePlan(plan);
     },
-    [logPurchaseScreenEvents]
+    [loading, logPurchaseScreenEvents]
   );
 
   const renderedProducts = useMemo(
@@ -570,7 +567,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </View>
         </View>
-        {abExpVariant === 'A' ? (
+        {abExpVariant === 'A' || abExpVariant === 'B' ? (
           <View style={styles.insideWrap}>
             <ScrollView
               contentContainerStyle={styles.scrollView}

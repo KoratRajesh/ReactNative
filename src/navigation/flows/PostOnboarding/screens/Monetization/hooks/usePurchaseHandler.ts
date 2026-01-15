@@ -364,11 +364,11 @@ const usePurchaseHandler = (
       if (Platform.OS === 'android') {
         try {
           const availablePurchases = await getAvailablePurchases();
-          const activeSubscription = availablePurchases.find(
-            (p) => p.productId !== skuId && p.purchaseToken
-          );
-          if (activeSubscription) {
-            activePurchaseToken = activeSubscription.purchaseToken!;
+          // const activeSubscription = availablePurchases.find(
+          //   (p) => p.productId !== skuId && p.purchaseToken
+          // );
+          if (availablePurchases.length > 0) {
+            activePurchaseToken = availablePurchases[0].purchaseToken!;
           }
         } catch (e) {
           console.log('Error fetching available purchases', e);

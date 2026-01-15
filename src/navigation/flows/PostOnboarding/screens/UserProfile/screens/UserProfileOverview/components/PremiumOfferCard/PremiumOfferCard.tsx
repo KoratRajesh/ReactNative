@@ -16,10 +16,10 @@ const PremiumOfferCard = ({
 }: Props) => {
   const offerName =
     offerGroupType === 'SUBSCRIPTION_VIP'
-      ? 'Premium Max  '
+      ? 'Premium MAX'
       : offerGroupType === 'SUBSCRIPTION_PLUS'
-      ? 'Premium Pro'
-      : 'Premium Lite';
+      ? 'Premium PRO'
+      : 'Premium LITE';
   return (
     <View style={styles.wrapper}>
       <LinearGradient

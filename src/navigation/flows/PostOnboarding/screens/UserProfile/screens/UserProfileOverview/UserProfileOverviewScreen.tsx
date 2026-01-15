@@ -918,7 +918,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             bgUrl={offerBgUrl}
             discount={offerdiscountPercentage}
             dismissModal={dismissDiscountOffer}
-            offerGroupType="SUBSCRIPTION"
+            offerGroupType="SUBSCRIPTION_PLUS"
             subTitle={
               offerEndTime ? (
                 <Timer

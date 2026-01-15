@@ -54,12 +54,10 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   discountTag: {
-    color: colors.common.white,
     flex: 1,
   },
   discountTagWrap: {
     alignItems: 'center',
-    backgroundColor: colors.common.black,
     height: 20,
     left: -28,
     paddingLeft: 4,
