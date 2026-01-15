@@ -494,7 +494,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   ]);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {
-      if (copiedTextRef.current.length > 0) {
+      if (copiedSuggestionIdRef.current.length > 0) {
         genieActionMutate({
           suggestion_id: copiedSuggestionIdRef.current,
           request_id: copiedRequestIdRef.current,
