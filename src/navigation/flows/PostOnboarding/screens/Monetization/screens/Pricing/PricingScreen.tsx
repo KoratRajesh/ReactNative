@@ -275,7 +275,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       properties?: Record<string, string | number | boolean>,
       includeGratification: boolean = true
     ) => {
-      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
+      const screen = purchaseProducts[index]?.templateDetails?.headerText ?? '';
       const commonProps = {
         screen,
         source: route.params.source,

@@ -250,7 +250,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
       route.params.source,
     ]
   );
-  // grid / concise
   const logPurchaseScreenEvents = useCallback(
     (
       eventName: string,
@@ -465,6 +464,9 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     [flowData?.items]
   );
 
+  // console.log(flowData?.items);
+  //TODO: data not getting from backend for renderedOffering
+
   const renderedOffering = useMemo(() => {
     return flowData?.items
       ?.filter((item) => {
@@ -499,14 +501,14 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const onSelectPlan = useCallback((plan: ProductDetails) => {
     // const { validityCount, validityType } = getMetricsFromLabel(label);
     // if (selectedPlans.length > 0)
-    // logPurchaseScreenEvents('Option Selected', {
-    //   validityCount,
-    //   validityType,
-    //   groupType: selectedPlans[index]?.productDetails?.groupType,
-    //   product_sku_id: productDetails?.productSkuId,
-    //   base_plan_identifier: plan.basePlanIdentifier,
-    //   price: productDetails?.price ?? 0,
-    // });
+    logPurchaseScreenEvents('Option Selected', {
+      // validityCount,
+      // validityType,
+      // groupType: selectedPlans[index]?.productDetails?.groupType,
+      // product_sku_id: productDetails?.productSkuId,
+      // base_plan_identifier: plan.basePlanIdentifier,
+      // price: productDetails?.price ?? 0,
+    });
     // setSelectedPlans((prevData) => {
     //   const newData = [...prevData];
     //   newData[index] = plan;
@@ -534,32 +536,29 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
 
   const renderedProducts = useMemo(
     () =>
-      list
-        ?.filter((plan) => plan.groupType === 'SUBSCRIPTION_VIP')
-        .map((plan) => {
-          const priceToRender =
-            (plan?.pricePerUnit ?? 0) > 0 ? plan.pricePerUnit : plan.price;
-          return (
-            <Pressable
-              key={plan.basePlanIdentifier}
-              style={styles.planCardWrap}
-              onPress={() => onSelectPlan(plan)}
-            >
-              <PriceInfoCard
-                discountPercentage={plan.discountPercentage}
-                duration={plan.label}
-                offerPrice={priceToRender}
-                originalPrice={plan.priceBeforeDiscount}
-                suffixToRender={plan.pricePerUnitSuffix}
-                title={validateCount(plan.labelCount)}
-                isSelected={
-                  selectedBasePlan?.basePlanIdentifier ===
-                  plan.basePlanIdentifier
-                }
-              />
-            </Pressable>
-          );
-        }),
+      list.map((plan) => {
+        const priceToRender =
+          (plan?.pricePerUnit ?? 0) > 0 ? plan.pricePerUnit : plan.price;
+        return (
+          <Pressable
+            key={plan.basePlanIdentifier}
+            style={styles.planCardWrap}
+            onPress={() => onSelectPlan(plan)}
+          >
+            <PriceInfoCard
+              discountPercentage={plan.discountPercentage}
+              duration={plan.label}
+              offerPrice={priceToRender}
+              originalPrice={plan.priceBeforeDiscount}
+              suffixToRender={plan.pricePerUnitSuffix}
+              title={validateCount(plan.labelCount)}
+              isSelected={
+                selectedBasePlan?.basePlanIdentifier === plan.basePlanIdentifier
+              }
+            />
+          </Pressable>
+        );
+      }),
     [list, onSelectPlan, selectedBasePlan?.basePlanIdentifier]
   );
 
@@ -574,10 +573,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   ]);
 
   const headerText = 'WELCOME OFFER'; //purchaseProducts?.templateDetails.headerText ?? ''
-  const bgUrl =
-    purchaseProducts?.templateDetails.otherMeta?.bgUrl ??
-    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/weekend-offer-bg.webp';
-
+  const bgUrl = purchaseProducts?.templateDetails.otherMeta?.bgUrl;
   const includedTitle = 'what’s included'; // headerList[index]?.titleText ?? '';
 
   return (

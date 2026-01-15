@@ -574,6 +574,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         } as LocalIntervention);
       }
       if (undoProfile) {
+        if (data?.itemsAllocated?.undoSnooze >= 99999) return;
         setTimeout(() => {
           Toast.show({
             topOffset: top * 2,

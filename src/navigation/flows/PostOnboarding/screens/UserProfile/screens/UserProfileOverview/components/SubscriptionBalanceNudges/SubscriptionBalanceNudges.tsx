@@ -537,7 +537,7 @@ const SubscriptionBalanceNudges = ({
         const available = items[key] ?? 0;
         if (expiresAt) {
           const diffInMs = expiresAt - Date.now();
-          const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+          const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
           count = Math.max(diffInDays, 0);
         } else if (available > 0) {
           count = 99999;
