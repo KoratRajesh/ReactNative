@@ -389,7 +389,8 @@ const SubscriptionBalanceNudges = ({
     (groupType: PurchasableGroupTypes) => {
       if (
         groupType === 'AI_PROFILE_ASSISTANT' ||
-        groupType === 'AI_CALL_SECOND'
+        groupType === 'AI_CALL_SECOND' ||
+        groupType === 'INCOGNITO_MODE'
       )
         return;
       if (groupType === 'SHORTCUT_PROFILE' && !isShortcutAvailable) return;
@@ -778,7 +779,9 @@ const SubscriptionBalanceNudges = ({
           Get Schmooze premium
         </StyledText>
         <View style={styles.premiumList}>
-          {SchmoozePremiumList.map((chip) => renderPremiumItem({ item: chip }))}
+          {SchmoozePremiumList.map((chip, index) =>
+            renderPremiumItem({ item: chip, index })
+          )}
         </View>
       </View>
 
