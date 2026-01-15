@@ -1,11 +1,12 @@
-import { BottomModalRef } from '@components';
 import {
   ChatRoomUser,
   DBMessage,
   DateStampMessage,
   OtherProfile,
 } from '@types';
+
 import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
+import { BottomModalRef } from '@components';
 
 type AskAiBottomSheetProps = {
   userName?: string;
@@ -34,7 +35,13 @@ export type NewGenieViewProps = {
   otherUserData?: ChatRoomUser;
   avatarUrl?: string;
   selectedMessage?: Exclude<DBMessage, DateStampMessage>;
-  onCopyMessage?: (text: string) => void;
+  onCopyMessage?: (
+    text: string,
+    suggestionId?: string,
+    requestId?: string,
+    responseGroupId?: string,
+    groupClass?: string
+  ) => void;
   messageId?: string;
   actionType?: AIHelperCallbackEnum;
   clearAiHelperCallback?: () => void;

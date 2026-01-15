@@ -97,6 +97,7 @@ import { ForceVerificationModal, SchmoozedYouIntroduction } from './components';
 
 import {
   LocalIntervention,
+  useAiProfileFeatureStatus,
   // MemeInsightData,
   useAuth,
   useAvailableCommunitiesQuery,
@@ -686,9 +687,18 @@ const PostOnboardingFlow = () => {
   const errorModalRef = useRef<AnimatedLottieView>(null);
   const isMultipleChatrooms = useRef<boolean>(false);
   const { fetchApiFromIntervention } = useFetchApiFromIntervention();
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const downloadedModelRef = useRef(false);
   useEffect(() => {
-    AiPhotoPickerModule.downloadModel(false);
-  }, []);
+    if (aiProfileAssistantAvailable && !downloadedModelRef.current) {
+      downloadedModelRef.current = true;
+      if (Platform.OS === 'android') {
+        AiPhotoPickerModule.downloadModel(false).then(() => {
+          downloadedModelRef.current = false;
+        });
+      }
+    }
+  }, [aiProfileAssistantAvailable]);
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],

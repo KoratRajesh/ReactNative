@@ -1,6 +1,33 @@
 import * as Haptics from 'expo-haptics';
 
-import { BotType, GenieMessageModel } from '@api/v1/chat/send/types';
+import {
+  AI_THINKING_LOTTIE,
+  LOTTIE_URI,
+  RETRY_SUGESSTION_KEY,
+  SHOW_LANGUAGE_SELECTION_KEY,
+  SUGESSTION_KEY,
+} from './constants';
+import {
+  ActionType,
+  AiListHeaderProps,
+  AskAiBottomSheetProps,
+  AskAiLanguageBottomSheetProps,
+  FooterViewProps,
+  NewGenieViewProps,
+} from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  Animated,
+  Dimensions,
+  FlatList,
+  Image,
+  LayoutAnimation,
+  Platform,
+  Pressable,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from 'react-native';
 import {
   ArrowIcon,
   BaseButton,
@@ -15,11 +42,28 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { BotType, GenieMessageModel } from '@api/v1/chat/send/types';
 import {
   LeftAngleTriangle2,
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { cleanText, getMessageModel } from '@utils/utility';
+import {
+  getDynamicCopyCopilotStyles,
+  getPlatformSpecificStyles,
+  getRetryButtonStyles,
+  styles,
+} from './styles';
 import {
   useChatMessagesQuery,
   useFetchInitData,
@@ -31,66 +75,23 @@ import {
   useSendGenieMessageMutation,
   useSetGenieLanguage,
 } from '@hooks/genie';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { cleanText, getMessageModel } from '@utils/utility';
-import React, {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Animated,
-  Dimensions,
-  FlatList,
-  Image,
-  LayoutAnimation,
-  Platform,
-  Pressable,
-  TouchableOpacity,
-  UIManager,
-  View,
-} from 'react-native';
-import {
-  AI_THINKING_LOTTIE,
-  LOTTIE_URI,
-  RETRY_SUGESSTION_KEY,
-  SHOW_LANGUAGE_SELECTION_KEY,
-  SUGESSTION_KEY,
-} from './constants';
-import {
-  getDynamicCopyCopilotStyles,
-  getPlatformSpecificStyles,
-  getRetryButtonStyles,
-  styles,
-} from './styles';
-import {
-  ActionType,
-  AiListHeaderProps,
-  AskAiBottomSheetProps,
-  AskAiLanguageBottomSheetProps,
-  FooterViewProps,
-  NewGenieViewProps,
-} from './types';
 
-import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
-import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
-import MagicWand from '@components/oasis/Icon/MagicWand';
-import FastImage from '@d11/react-native-fast-image';
-import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
-import { getSessionId } from '@hooks/genie/createSingleReadQuery';
-import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import firestore from '@react-native-firebase/firestore';
-import { Message } from '@types';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
-import AnimatedLottieView from 'lottie-react-native';
-import { flushSync } from 'react-dom';
 import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
+import AnimatedLottieView from 'lottie-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BlurView } from 'expo-blur';
+import FastImage from '@d11/react-native-fast-image';
+import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
+import { LinearGradient } from 'expo-linear-gradient';
+import MagicWand from '@components/oasis/Icon/MagicWand';
+import { Message } from '@types';
+import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
+import firestore from '@react-native-firebase/firestore';
+import { flushSync } from 'react-dom';
+import { getSessionId } from '@hooks/genie/createSingleReadQuery';
+import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
+import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
+
 const THRESHOLD_MESSAGES = 50;
 // Enable LayoutAnimation on Android
 if (
@@ -545,7 +546,12 @@ const NewGenieView = forwardRef<
         text: string,
         source: 'CTA' | 'long_press',
         type?: string,
-        header?: string
+        header?: string,
+        suggestionId?: string,
+
+        requestId?: string,
+        responseGroupId?: string,
+        groupClass?: string
       ) => {
         AnalyticsManager.logEvent({
           eventType: EventEnum.DATING_COACH_V2,
@@ -554,9 +560,19 @@ const NewGenieView = forwardRef<
             source,
             flow: type,
             category: cleanText(header || ''),
+            suggestionId,
+            requestId,
+            responseGroupId,
+            groupClass,
           },
         });
-        onCopyMessage?.(text);
+        onCopyMessage?.(
+          text,
+          suggestionId,
+          requestId,
+          responseGroupId,
+          groupClass
+        );
       },
       [onCopyMessage]
     );
@@ -614,9 +630,14 @@ const NewGenieView = forwardRef<
           (item?.createdAt &&
             lastUserMessage?.createdAt &&
             item?.createdAt < lastUserMessage?.createdAt);
+        const requestId = item?.requestId;
         switch (item.messageType) {
-          case ActionType.START_CONVERSATION:
+          case ActionType.START_CONVERSATION: {
             var text = item?.content?.messages[0]?.text; //eslint-disable-line
+            const responseGroupId = item?.responseGroupId;
+            const suggestionId = item?.content?.messages[0]?.suggestionId;
+
+            const groupClass = item?.groupClass;
             if (!text) {
               return null;
             }
@@ -643,7 +664,16 @@ const NewGenieView = forwardRef<
                     ref={(ref) => (messagesRef.current[index] = ref)}
                     disabled={isCopilotView}
                     onPress={() =>
-                      copyMessageAndSendEvent(text, 'CTA', item.messageType, '')
+                      copyMessageAndSendEvent(
+                        text,
+                        'CTA',
+                        item.messageType,
+                        '',
+                        suggestionId,
+                        requestId,
+                        responseGroupId,
+                        groupClass
+                      )
                     }
                   >
                     <TouchableOpacity
@@ -653,7 +683,11 @@ const NewGenieView = forwardRef<
                           text,
                           'CTA',
                           item.messageType,
-                          ''
+                          '',
+                          suggestionId,
+                          requestId,
+                          responseGroupId,
+                          groupClass
                         )
                       }
                     >
@@ -709,9 +743,15 @@ const NewGenieView = forwardRef<
                 </View>
               </>
             );
-          case ActionType.PERSONALIZE_TEXT:
+          }
+
+          case ActionType.PERSONALIZE_TEXT: {
             var header = item?.content?.header; //eslint-disable-line
             var messages = item?.content?.messages; //eslint-disable-line
+
+            const responseGroupId = item?.responseGroupId;
+            // const requestId = item?.requestId;
+            const groupClass = item?.groupClass;
             if (!messages?.length) {
               return null;
             }
@@ -781,7 +821,11 @@ const NewGenieView = forwardRef<
                                 message.text,
                                 'CTA',
                                 item.messageType,
-                                header
+                                header,
+                                message.suggestionId,
+                                requestId,
+                                responseGroupId,
+                                groupClass
                               )
                             }
                           >
@@ -804,7 +848,11 @@ const NewGenieView = forwardRef<
                                   message.text,
                                   'CTA',
                                   item.messageType,
-                                  item.header
+                                  item.header,
+                                  message.suggestionId,
+                                  requestId,
+                                  responseGroupId,
+                                  groupClass
                                 )
                               }
                             >
@@ -876,9 +924,11 @@ const NewGenieView = forwardRef<
                 </View>
               </>
             );
-          case ActionType.EXPLAIN_MESSAGE:
+          }
+          case ActionType.EXPLAIN_MESSAGE: {
             var header = item?.content?.header; //eslint-disable-line
             var messages = item?.content?.messages; //eslint-disable-line
+
             if (!messages?.length) {
               return null;
             }
@@ -972,9 +1022,12 @@ const NewGenieView = forwardRef<
                 </View>
               </>
             );
-          case ActionType.REPLY_TO_MESSAGE:
+          }
+          case ActionType.REPLY_TO_MESSAGE: {
             var header = item?.content?.header; //eslint-disable-line
             var messages = item?.content?.messages; //eslint-disable-line
+            const responseGroupId = item?.responseGroupId;
+            const groupClass = item?.groupClass;
             if (!messages?.length) {
               return null;
             }
@@ -1049,7 +1102,11 @@ const NewGenieView = forwardRef<
                                 message.text,
                                 'CTA',
                                 item.messageType,
-                                header
+                                header,
+                                message.suggestionId,
+                                requestId,
+                                responseGroupId,
+                                groupClass
                               )
                             }
                           >
@@ -1072,7 +1129,11 @@ const NewGenieView = forwardRef<
                                   message.text,
                                   'CTA',
                                   item.messageType,
-                                  item.header
+                                  item.header,
+                                  message.suggestionId,
+                                  requestId,
+                                  responseGroupId,
+                                  groupClass
                                 )
                               }
                             >
@@ -1155,6 +1216,7 @@ const NewGenieView = forwardRef<
                 </View>
               </>
             );
+          }
           default:
             return null;
         }
@@ -1827,7 +1889,6 @@ const AskAiBottomSheet = React.memo(
                 justifyContent: 'space-between',
                 marginTop: dimensions[4],
                 width: '100%',
-                marginTop: dimensions[4],
               }}
             >
               <LinearGradient

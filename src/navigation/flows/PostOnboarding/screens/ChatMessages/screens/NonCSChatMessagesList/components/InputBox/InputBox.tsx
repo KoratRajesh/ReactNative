@@ -1,3 +1,11 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BotIcon,
+  Show,
+  StyledText,
+  TopNavIconButton,
+  Triangle,
+} from '@components';
 import {
   ChatInputBox,
   ChatInputBoxReplyTag,
@@ -16,6 +24,7 @@ import {
   createTextMessage,
 } from '@utils';
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useChatAssistantDetailsQuery,
   useChatMessagesQuery,
@@ -23,30 +32,21 @@ import {
   useSendAIBotMessageMutation,
   useSendMessageMutation,
 } from '@hooks';
-import { useCallback, useEffect, useRef, useState } from 'react';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
+import ChatProfileSctionReplyCard from '../ChatProfileSctionReplyCard';
 import { NavigationProp } from '../../types';
 import type { Props } from './types';
-import {
-  BotIcon,
-  Show,
-  StyledText,
-  TopNavIconButton,
-  Triangle,
-} from '@components';
+import { USER_CAME_COUNT } from '../Genie/constants';
 import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
+import { createProfileSectionReplyMessage } from '@utils/createProfileSectionReplyMessage';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { USER_CAME_COUNT } from '../Genie/constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ChatProfileSctionReplyCard from '../ChatProfileSctionReplyCard';
-import { createProfileSectionReplyMessage } from '@utils/createProfileSectionReplyMessage';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -59,6 +59,7 @@ const InputBox = ({
   scrollToBottom,
   isBotChatroom,
   conversationId,
+  onChangeText,
   onSendMessage,
   botType,
   onPressChatAssistant,
@@ -80,6 +81,8 @@ const InputBox = ({
   const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(
     !hideAIAssistant
   );
+
+  console.log('onChangeText 2', onChangeText);
   const [showNudge, setShowNudge] = useState(false);
   const client = useQueryClient();
   const clearReply = () => {
@@ -195,9 +198,9 @@ const InputBox = ({
           senderId: selfUserId,
           type: 'text',
         });
-
+    console.log('message.messageId', message.messageId, onSendMessage);
+    if (onSendMessage) onSendMessage(message.messageId, messageText);
     if (isBotChatroom) {
-      if (onSendMessage) onSendMessage();
       aiBotMutate({
         chatRoomId,
         message,
@@ -250,8 +253,9 @@ const InputBox = ({
           type: 'media',
           width: CHAT_BUBBLE_WIDTH,
         });
+    if (onSendMessage) onSendMessage(message.messageId);
+
     if (isBotChatroom) {
-      if (onSendMessage) onSendMessage();
       aiBotMutate({
         chatRoomId,
         message,
@@ -366,6 +370,7 @@ const InputBox = ({
             </Show>
           </View>
         }
+        onChangeText={onChangeText}
         onSend={sendMessage}
       >
         {renderedReplyTag}
