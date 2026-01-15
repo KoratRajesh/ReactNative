@@ -1608,7 +1608,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     (messageId?: string, messageText?: string) => {
       console.log('messageId', messageId);
       console.log('messageText', messageText);
-      if (messageId) {
+      if (messageId && copiedSuggestionIdRef.current.length > 0) {
         console.log('messageId', messageId);
         const wordSimilarityScore = normalizedWordSimilarity(
           messageText ?? '',
