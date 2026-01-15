@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Linking, Platform, Pressable, View } from 'react-native';
+import { Linking, Modal, Platform, Pressable, View } from 'react-native';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -33,7 +33,7 @@ import {
   usePurchaseHandler,
   useDropOffTracking,
 } from '../../hooks';
-import FastImage from '@d11/react-native-fast-image';
+import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
@@ -51,6 +51,8 @@ import {
 } from '../PremiumTiers/components';
 import { PurchasableGroupTypes } from '@types';
 import { useSendAdEvents } from '../Pricing/hooks';
+import { LoaderModal } from '../Pricing/components';
+import AnimatedLottieView from 'lottie-react-native';
 
 const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
@@ -80,10 +82,12 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const abExperiment = useMemo(() => {
     return purchaseProducts?.abExperiment;
   }, [purchaseProducts?.abExperiment]);
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const abExpVariant = useMemo(() => {
-    return abExperiment?.abExpVariant;
-  }, [abExperiment?.abExpVariant]);
+    return 'A'; //Temporary
+    // return abExperiment?.abExpVariant;
+  }, []);
 
   const { callPurchaseDropOffAPI, purchaseTrackerRef } = useDropOffTracking({
     flowName,
@@ -163,13 +167,21 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     [products?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
   );
 
+  const flowData = useMemo(() => {
+    return purchaseProducts?.templateDetails;
+  }, [purchaseProducts?.templateDetails]);
+
+  const headerList = useMemo(() => {
+    return flowData?.headerList ?? [];
+  }, [flowData?.headerList]);
+
   const { data: availableItems } = useFetchAvailableItems();
   const commonMixPanelProperties = useMemo(() => {
-    // const screen = headerList?.[index]?.headerText ?? '';
+    const screen = headerList?.[0]?.headerText ?? '';
     const item = selectedBasePlan;
     const activePlan = availableItems?.premiumDetails;
     return {
-      // screen,
+      screen,
       offerType,
       type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
       source: route.params.source,
@@ -209,6 +221,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     abExperiment?.abPlatform,
     availableItems?.hasPremium,
     availableItems?.premiumDetails,
+    headerList,
     isTimerOnTop,
     offerType,
     route.params.source,
@@ -360,8 +373,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   }, [currentPlanTierType, planValidity]);
 
   const onPressBuyButton = async () => {
-    // callBuyButtonEvent();
-
+    logPurchaseScreenEvents('Buy Button');
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
 
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
@@ -431,18 +443,19 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     }
   }, [purchaseProducts?.productDetails, selectedBasePlan]);
 
-  const flowData = useMemo(() => {
-    return purchaseProducts?.templateDetails;
-  }, [purchaseProducts?.templateDetails]);
-
   const includedInfoSheetRef = useRef<BottomSheetRef>(null);
   const [tooltipInfo, setTooltipInfo] = useState<{
     title: string;
-    description: string;
-  }>({ description: '', title: '' });
+    description?: string;
+    list?: string[];
+    source?: FastImageProps['source'];
+  }>({ title: '' });
 
   const onPressInfoIcon = useCallback(
     (itemName: string) => {
+      logPurchaseScreenEvents('Info Button', {
+        info_option: itemName,
+      });
       const templateItem = flowData?.items?.find(
         (t) => t.itemName === itemName
       );
@@ -450,39 +463,32 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
         setTooltipInfo({
           title: templateItem.tooltipInfo.title,
           description: templateItem.tooltipInfo.description,
+          source: ICON_MAP[templateItem.itemName],
         });
         includedInfoSheetRef.current?.present();
       }
     },
-    [flowData?.items]
+    [flowData?.items, logPurchaseScreenEvents]
   );
 
-  // console.log(flowData?.items);
-  //TODO: data not getting from backend for renderedOffering
-
   const renderedOffering = useMemo(() => {
-    return flowData?.items
-      ?.filter((item) => {
-        return selectedBasePlan?.items?.some(
-          (planItem) => planItem.name === item.itemName
-        );
-      })
-      ?.map((item) => {
-        const matchingItem = selectedBasePlan?.items?.find(
-          (planItem) => planItem.name === item.itemName
-        );
-        const displayInfo = matchingItem?.itemInfo ?? item.itemInfo;
+    return selectedBasePlan?.items
+      ?.map((planItem) => {
+        const item = flowData?.items?.find((t) => t.itemName === planItem.name);
+        if (!item) return null;
+        const displayInfo = planItem.itemInfo || item.itemInfo;
         return (
           <FeatureRow
-            key={item.itemName}
+            key={planItem.name}
             text={displayInfo}
             icon={
-              PREMIUM_INCLUDES_ICON_MAP[item.itemName as PurchasableGroupTypes]
+              PREMIUM_INCLUDES_ICON_MAP[planItem.name as PurchasableGroupTypes]
             }
-            onPressInfo={() => onPressInfoIcon(item.itemName)}
+            onPressInfo={() => onPressInfoIcon(planItem.name)}
           />
         );
-      });
+      })
+      .filter(Boolean);
   }, [flowData?.items, onPressInfoIcon, selectedBasePlan?.items]);
 
   const list = useMemo(
@@ -492,22 +498,13 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: ProductDetails) => {
-      // const { validityCount, validityType } = getMetricsFromLabel(label);
-      // if (selectedPlans.length > 0)
       logPurchaseScreenEvents('Option Selected', {
-        // validityCount,
-        // validityType,
-        // groupType: selectedPlans[index]?.productDetails?.groupType,
-        // product_sku_id: productDetails?.productSkuId,
-        // base_plan_identifier: plan.basePlanIdentifier,
-        // price: productDetails?.price ?? 0,
+        groupType: plan.groupType,
+        validityType: plan.validityType,
+        validityCount: plan.validityCount,
+        base_plan_identifier: plan.basePlanIdentifier,
+        product_sku_id: plan.productSkuId,
       });
-      // setSelectedPlans((prevData) => {
-      //   const newData = [...prevData];
-      //   newData[index] = plan;
-      //   return newData;
-      // });
-      //
       if (loading) return;
       setSelectedBasePlan(plan);
     },
@@ -542,19 +539,28 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     [list, onSelectPlan, selectedBasePlan?.basePlanIdentifier]
   );
 
+  const isButtonDisabled = useMemo(() => {
+    if (loading) return true;
+    return selectedBasePlan?.isDisabled ?? false;
+  }, [loading, selectedBasePlan?.isDisabled]);
+
   const buttonLabel = useMemo(() => {
-    return `Get ${
-      selectedBasePlan?.labelCount === 'inf' ? '' : selectedBasePlan?.labelCount
-    } ${selectedBasePlan?.label} for ₹${selectedBasePlan?.price}`;
-  }, [
-    selectedBasePlan?.label,
-    selectedBasePlan?.labelCount,
-    selectedBasePlan?.price,
-  ]);
+    const item = selectedBasePlan;
+    if (!item) return '';
+    if (item?.disabledText) return item?.disabledText;
+    if (item?.isDisabled) return 'Your plan is currently active';
+    const label = `Get ${
+      item.validityType !== 'LIFETIME' ? `${item.labelCount} ` : ''
+    }${item.label} ${item.groupType === 'SUBSCRIPTION' ? 'plan ' : ''}for ₹${
+      item.price
+    }`;
+    // const slicedLabel = label.split(' ').slice(0, -2).join(' ');
+    return label;
+  }, [selectedBasePlan]);
 
   const headerText = 'WELCOME OFFER'; //purchaseProducts?.templateDetails.headerText ?? ''
   const bgUrl = purchaseProducts?.templateDetails.otherMeta?.bgUrl;
-  const includedTitle = 'what’s included'; // headerList[index]?.titleText ?? '';
+  const includedTitle = headerList?.[0]?.titleText ?? '';
 
   return (
     <ScreenFrame screenName="OffersScreen">
@@ -567,7 +573,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </View>
         </View>
-        {abExpVariant === 'A' || abExpVariant === 'B' ? (
+        {abExpVariant === 'A' ? (
           <View style={styles.insideWrap}>
             <ScrollView
               contentContainerStyle={styles.scrollView}
@@ -612,6 +618,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
             </ScrollView>
             <View style={styles.bottomContainer}>
               <PrimaryButton
+                isDisabled={isButtonDisabled}
                 isLoading={loading}
                 label={buttonLabel}
                 onPress={onPressBuyButton}
@@ -696,8 +703,10 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
       </View>
       <BottomSheet ref={includedInfoSheetRef}>
         <IncludedInfoSheet
-          description={tooltipInfo?.description ?? ''}
+          description={tooltipInfo?.description}
+          list={tooltipInfo?.list}
           openFrom="settings"
+          source={tooltipInfo?.source}
           title={tooltipInfo?.title ?? ''}
         />
       </BottomSheet>
@@ -712,6 +721,16 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
         setIsSuccessModalVisible={setSuccessModalVisible}
         onPressSuccessButton={onPressSuccessModalActionButton}
       />
+      {/* loader modal */}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={loading}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <LoaderModal ref={loaderLottieRef} />
+      </Modal>
     </ScreenFrame>
   );
 };

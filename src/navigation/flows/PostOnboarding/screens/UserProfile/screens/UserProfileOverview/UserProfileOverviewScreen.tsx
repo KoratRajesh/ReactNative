@@ -183,7 +183,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   //OFFER PROFILE_LANDING_CONFIG
   const { data: purchaseFlow, refetch: refetchProducts } =
     useFetchSingleFlowProducts({
-      flowName: ProductFlow.PurchaseFlow,
+      flowName: ProductFlow.SubscriptionTiersFlow,
     });
   const premiumOfferBubbleMeta = useMemo(
     () => purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta,

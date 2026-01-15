@@ -521,22 +521,23 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           if (prev !== roundedIndex) return roundedIndex;
           return prev;
         });
+        if (lastHapticIndexRef.current !== roundedIndex) {
+          lastHapticIndexRef.current = roundedIndex;
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          logPurchaseScreenEvents('Scroll through Options');
+        }
       }
     },
-    []
+    [logPurchaseScreenEvents]
   );
 
   const onIndexChange = useCallback(
     (i: number) => {
-      console.log(i);
       if (index !== i) {
-        const screen = flowData?.templateDetails?.headerText ?? '';
-        logPurchaseScreenEvents('Scroll through Options', {
-          screen,
-        });
+        logPurchaseScreenEvents('Scroll through Options');
       }
     },
-    [flowData?.templateDetails?.headerText, index, logPurchaseScreenEvents]
+    [index, logPurchaseScreenEvents]
   );
 
   const lastHapticIndexRef = useRef(index);

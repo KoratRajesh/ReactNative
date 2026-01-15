@@ -383,17 +383,21 @@ const SubscriptionBalanceNudges = ({
           properties: {
             clicked_on: 'chip',
             offer_type: offerType,
-            card_index: cardIndex + 1,
+            card_index: cardIndex,
             // product (product tier shown first on the card)
-            // is_discounted_offer: yes / no
+            is_discounted_offer: discount ? 'yes' : 'no',
             existing_plan_groupType: availableItems?.premiumDetails.groupType,
-            existing_plan_tier: availableItems?.premiumDetails.groupType,
           },
         });
       }
       navigateToPricing({ groupType });
     },
-    [availableItems?.premiumDetails.groupType, navigateToPricing, offerType]
+    [
+      availableItems?.premiumDetails.groupType,
+      navigateToPricing,
+      offerType,
+      discount,
+    ]
   );
 
   const onPressBalanceChip = useCallback(
@@ -627,7 +631,7 @@ const SubscriptionBalanceNudges = ({
           onPress={() =>
             onPressFeatureItem({
               groupType: item.key as PurchasableGroupTypes,
-              cardIndex: index,
+              cardIndex: index + 1,
             })
           }
         >
