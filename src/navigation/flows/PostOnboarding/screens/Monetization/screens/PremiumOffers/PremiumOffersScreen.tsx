@@ -130,22 +130,21 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   //     errorUnsubscribe.remove();
   //   };
   // }, []);
-  useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', () => {
-      processNextIntervention();
-    });
-    return listener;
-  }, [navigation, processNextIntervention]);
 
   useEffect(() => {
     const navListener = navigation.addListener('beforeRemove', () => {
+      processNextIntervention();
       if (!purchaseTrackerRef.current) {
         callPurchaseDropOffAPI({ fromClose: true });
       }
     });
-
     return navListener;
-  }, [callPurchaseDropOffAPI, navigation, purchaseTrackerRef]);
+  }, [
+    callPurchaseDropOffAPI,
+    navigation,
+    processNextIntervention,
+    purchaseTrackerRef,
+  ]);
 
   const debouncedDropOff = useMemo(
     () =>
@@ -234,15 +233,16 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
       screen_ab_exp_name: abExperiment?.abExpName ?? '',
       screen_ab_platform: abExperiment?.abPlatform ?? '',
       // view_type: isGridVarient ? 'grid' : 'concise',
-      available_for_purchase: item?.isDisabled ? 'no' : 'yes',
-      upgrade_tag_visible: item?.upgradeText ? 'yes' : 'no',
-      price: item?.price ?? 0,
-      groupType: item?.groupType,
-      validityType: item?.validityType,
-      validityCount: item?.validityCount,
-      base_plan_identifier: item?.basePlanIdentifier,
-      product_sku_id: item?.productSkuId,
-
+      ...(item && {
+        available_for_purchase: item?.isDisabled ? 'no' : 'yes',
+        upgrade_tag_visible: item?.upgradeText ? 'yes' : 'no',
+        price: item?.price ?? 0,
+        groupType: item?.groupType,
+        validityType: item?.validityType,
+        validityCount: item?.validityCount,
+        base_plan_identifier: item?.basePlanIdentifier,
+        product_sku_id: item?.productSkuId,
+      }),
       // is_discounted_offer: item?.isDiscountedOffer ? 'yes' : 'no',
       ...(availableItems?.hasPremium && {
         existing_plan_groupType: activePlan?.groupType ?? '',
@@ -291,7 +291,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, unknown>) =>
-      logEvent(EventEnum.PurchaseOptionsScreen, eventName, properties),
+      logEvent(EventEnum.PremiumOfferScreen, eventName, properties),
     [logEvent]
   );
   const logPurchaseErrorEvents = useCallback(
@@ -309,7 +309,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
             ? 'Screen Opened'
             : 'Offer Screen Opened'
         );
-      }, 300);
+      }, 500);
     }
   }, [
     abExperiment,
@@ -319,6 +319,8 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   ]);
 
   const onPressGetPremium = () => {
+    purchaseTrackerRef.current = true;
+    navigation.goBack();
     logPurchaseScreenEvents('Offer Screen CTA Click');
     navigation.navigate('Monetization', {
       screen: 'PremiumTiers',
@@ -475,7 +477,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     () => purchaseProducts?.productDetails ?? [],
     [purchaseProducts?.productDetails]
   );
-  //TODO: fix this
 
   const onSelectPlan = useCallback(
     (plan: ProductDetails) => {

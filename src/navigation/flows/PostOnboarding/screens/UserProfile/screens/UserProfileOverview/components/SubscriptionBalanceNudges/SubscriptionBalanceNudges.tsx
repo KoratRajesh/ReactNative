@@ -375,6 +375,7 @@ const SubscriptionBalanceNudges = ({
       groupType: PurchasableGroupTypes | '';
       cardIndex?: number;
     }) => {
+      if (!groupType) return;
       if (cardIndex) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.MyProfileScreen,
@@ -390,7 +391,6 @@ const SubscriptionBalanceNudges = ({
           },
         });
       }
-      if (!groupType) return;
       navigateToPricing({ groupType });
     },
     [availableItems?.premiumDetails.groupType, navigateToPricing, offerType]
@@ -619,6 +619,7 @@ const SubscriptionBalanceNudges = ({
   const renderPremiumItem = useCallback(
     ({ item, index }: { item: PremiumListItem; index: number }) => {
       const { key, icon, bgImage, borderGradient } = item;
+      const discountText = discount ? `${discount}% off` : undefined;
       return (
         <Pressable
           key={key}
@@ -652,7 +653,7 @@ const SubscriptionBalanceNudges = ({
               style={styles.premiumIcon}
             />
           </View>
-          {item.discountText ? (
+          {discountText ? (
             <View
               style={[
                 styles.discountTagWrap,
@@ -660,14 +661,14 @@ const SubscriptionBalanceNudges = ({
               ]}
             >
               <StyledText style={styles.discountTag} variant="c2-m">
-                {item.discountText}
+                {discountText}
               </StyledText>
             </View>
           ) : null}
         </Pressable>
       );
     },
-    [onPressFeatureItem]
+    [discount, onPressFeatureItem]
   );
 
   const renderCoolFeatureItem = useCallback(

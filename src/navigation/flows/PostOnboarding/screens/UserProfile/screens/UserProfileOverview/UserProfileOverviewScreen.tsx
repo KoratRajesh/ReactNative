@@ -319,15 +319,25 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [isProfileBoostActive, showBoostPurchaseSuccess]);
 
   const navigateToOffers = useCallback(() => {
-    navigation.navigate('Monetization', {
-      screen: 'PremiumOffers',
-      params: {
-        flowName: ProductFlow.SubscriptionTiersFlow,
-        source: 'Profile Landing Page Offer',
-        isTimerOnTop: false,
-      },
-    });
-  }, [navigation]);
+    if (premiumOfferBubbleMeta?.offerFlowName) {
+      navigation.navigate('Monetization', {
+        screen: 'PremiumOffers',
+        params: {
+          flowName: premiumOfferBubbleMeta.offerFlowName,
+          isTimerOnTop: false,
+          source: `Profile Landing Page`,
+        },
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'PremiumTiers',
+        params: {
+          source: 'Profile Landing Page',
+          groupType: 'SUBSCRIPTION_PLUS',
+        },
+      });
+    }
+  }, [navigation, premiumOfferBubbleMeta?.offerFlowName]);
 
   const dismissDiscountOffer = useCallback(() => {
     setIsDiscountOfferVisible(false);

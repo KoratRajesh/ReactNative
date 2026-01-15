@@ -216,7 +216,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       base_plan_identifier: item?.basePlanIdentifier,
       product_sku_id: item?.productSkuId,
       // is_discounted_offer: item?.isDiscountedOffer ? 'yes' : 'no',
-
       ...(availableItems?.hasPremium && {
         existing_plan_groupType: activePlan?.groupType ?? '',
         existing_plan_base_plan_identifier:
@@ -600,12 +599,12 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     return hasPremiumBeforeRef.current &&
       selectedBasePlan?.type === 'SUBSCRIPTION'
       ? `From next renewal the price will be ${
-          selectedBasePlan?.proratedPrice ?? selectedBasePlan?.price
+          selectedBasePlan?.priceWithoutProration ?? selectedBasePlan?.price
         }`
       : undefined;
   }, [
     selectedBasePlan?.price,
-    selectedBasePlan?.proratedPrice,
+    selectedBasePlan?.priceWithoutProration,
     selectedBasePlan?.type,
   ]);
 
@@ -888,9 +887,18 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     onPressInfoIcon,
   ]);
 
+  const premiumOfferBubbleMeta = useMemo(
+    () => products?.data?.profileLandingConfig?.premiumOfferBubbleMeta,
+    [products?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
+  );
+
+  const offerdiscountPercentage = useMemo(
+    () => premiumOfferBubbleMeta?.discountPercentage,
+    [premiumOfferBubbleMeta?.discountPercentage]
+  );
+
   const renderHeaderTile = useCallback(
     ({ item }: { item: { headerImageUrl: string; headerBgUrl: string } }) => {
-      // const discount = '20% off';
       return (
         <View style={styles.carouselItem}>
           <FastImage
@@ -903,15 +911,17 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             source={{ uri: item.headerImageUrl }}
             style={styles.headerIcon}
           />
-          {/* <Show when={discount.length > 0}>
+          {offerdiscountPercentage ? (
             <View style={styles.discountTagWrap}>
-              <StyledText style={styles.discountTag}>{discount}</StyledText>
+              <StyledText
+                style={styles.discountTag}
+              >{`${offerdiscountPercentage} % off`}</StyledText>
             </View>
-          </Show> */}
+          ) : null}
         </View>
       );
     },
-    []
+    [offerdiscountPercentage]
   );
 
   const onPressUnlockMoreFeatures = useCallback(
@@ -987,18 +997,21 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     const item = selectedPlans?.[index];
     if (!item) return null;
     const activePlan = availableItems?.premiumDetails;
-    if (activePlan === undefined)
+    const isDisabled = item.isDisabled ?? false;
+    if (activePlan === undefined) {
       return 'Product quantities may vary in Lifetime plans. Check details clearly when purchasing.';
-    if (!item.isDisabled && activePlan.validityType === 'LIFETIME')
+    } else if (!item.isDisabled && activePlan.validityType === 'LIFETIME') {
       return 'Buying this ends your current plan and starts this one instantly.';
-    if (
-      (!item.isDisabled &&
-        isGridVarient &&
-        activePlan.validityType === 'WEEKLY') ||
-      activePlan.validityType === 'MONTHLY'
-    )
+    } else if (
+      !isDisabled &&
+      isGridVarient &&
+      (activePlan.validityType === 'WEEKLY' ||
+        activePlan.validityType === 'MONTHLY')
+    ) {
       return 'Buying this plan ends your current plan and starts this one instantly. Product quantities may vary in Lifetime plans. Check details clearly when purchasing.';
-    return null;
+    } else {
+      return null;
+    }
   }, [availableItems?.premiumDetails, index, isGridVarient, selectedPlans]);
 
   const includedTitle = headerList[index]?.titleText ?? '';
@@ -1009,7 +1022,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     const activePlan = availableItems?.premiumDetails;
     const isSamePlan =
       activePlan?.validityType === item.validityType &&
-      activePlan?.groupType === item.validityType;
+      activePlan?.groupType === item.groupType;
     return item.isDisabled && isSamePlan && item.type !== 'CONSUMABLE';
   }, [availableItems?.premiumDetails, index, selectedPlans]);
 

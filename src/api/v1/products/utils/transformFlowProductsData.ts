@@ -120,7 +120,7 @@ export const transformFlowDetailItems = (
         isUpgradable: product.is_upgradable,
         upgradeText: product.upgrade_text,
         disabledText: product.disabled_text,
-        proratedrice: product.prorated_price,
+        priceWithoutProration: product.price_without_proration,
         abExperiment: product.ab_experiment
           ? {
               abPlatform: product.ab_experiment.ab_platform,
@@ -151,6 +151,7 @@ const transformFlowProducts = (
             offerExpiresAt: premium_offer_bubble_meta.offer_expires_at,
             offerType: premium_offer_bubble_meta.offer_type,
             bgUrl: premium_offer_bubble_meta?.bg_url,
+            offerFlowName: premium_offer_bubble_meta?.offer_flow_name,
           }
         : undefined,
       boost1DayOfferBubbleMeta: boost_1_day_offer_bubble_meta

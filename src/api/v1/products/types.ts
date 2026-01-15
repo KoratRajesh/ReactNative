@@ -407,6 +407,7 @@ export type ProfileLandingConfigRaw = {
     offer_expires_at: number;
     offer_type: string;
     bg_url?: string;
+    offer_flow_name?: string;
   };
   boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
 };
@@ -524,7 +525,7 @@ export type ProductDetailsRaw = {
   is_upgradable?: boolean;
   upgrade_text?: string;
   disabled_text?: string;
-  prorated_price?: number;
+  price_without_proration?: number;
 };
 
 export type AbExperimentRaw = {
