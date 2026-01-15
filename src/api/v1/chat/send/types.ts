@@ -6,9 +6,9 @@ import type {
   ProfileSectionReplyMessage,
   UserSentMessage,
 } from '@types';
-import { SectionType } from '@api/v1/match-assistant';
 
 import type { EmptyObject } from 'type-fest';
+import { SectionType } from '@api/v1/match-assistant';
 
 /********************** SEND MESSAGE API **********************/
 
@@ -218,7 +218,7 @@ type GenieMessageModel = {
   content: {
     header: string;
     sectionType?: string;
-    messages: { text: string; subHeader: string }[];
+    messages: { text: string; subHeader: string; suggestionId?: string }[];
   };
   sender: number;
   parentMessageId: string;
@@ -227,13 +227,30 @@ type GenieMessageModel = {
   conversationId?: string;
   otherUserId: number;
   retryCount?: number;
+  requestId?: string;
+  responseGroupId?: string;
+  groupClass?: string;
 };
 type CreateGenieChatRoomParams = {
   matchChatRoomId: string;
 };
 type RetryMessageParams = GenieMessageModelRaw & {
   retry_message_id: string;
+  retry_for_group_id?: string;
+  request_id?: string;
 };
+
+type GenieMessageActionParams = {
+  suggestion_id: string;
+  response_group_id: string;
+  request_id: string;
+  sent_status: string;
+  sent_word_similarity_score: number;
+  sent_message_id: string;
+  match_chatroom_id: string;
+  other_user_id: number;
+};
+
 type CreateGenieChatRoomResponse = {
   success: boolean;
   data: {
@@ -246,6 +263,7 @@ type GenieMessageModelRaw = {
   message_type: BotType;
   created_at: number;
   updated_at: number;
+  request_id?: string;
   content: {
     header: string;
     section_type?: string;
@@ -253,6 +271,7 @@ type GenieMessageModelRaw = {
       {
         text: string;
         sub_header: string;
+        suggestion_id?: string;
       }
     ];
   };
@@ -260,6 +279,8 @@ type GenieMessageModelRaw = {
   parent_message_id: string;
   match_chatroom_id?: string;
   chatroom_id?: string;
+  response_group_id?: string;
+  group_class?: string;
   conversation_id?: string;
   other_user_id: number;
   retry_count?: number;
@@ -276,6 +297,7 @@ export {
   SendReactionAPIResponse,
   SendGenieMessageParams,
   CreateGenieChatRoomParams,
+  GenieMessageActionParams,
   CreateGenieChatRoomResponse,
   GenieMessageModel,
   GenieMessageModelRaw,

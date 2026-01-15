@@ -536,12 +536,16 @@ export const transformGenieMessage = (
       messages: (rawMessage.content.messages || []).map((message) => ({
         text: message.text,
         subHeader: message.sub_header,
+        suggestionId: message.suggestion_id,
       })),
     },
     sender: rawMessage.sender,
     parentMessageId: rawMessage.parent_message_id,
     otherUserId: rawMessage.other_user_id,
     retryCount: rawMessage.retry_count,
+    requestId: rawMessage.request_id,
+    responseGroupId: rawMessage.response_group_id,
+    groupClass: rawMessage.group_class,
   };
   return finalMessage;
 };
