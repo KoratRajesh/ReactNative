@@ -54,8 +54,12 @@ const SubscriptionBalanceNudges = ({
   const { data: availableItems } = useFetchAvailableItems();
   const navigation = useNavigation<NavigationProp>();
 
-  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
-    useAiProfileFeatureStatus();
+  const {
+    aiProfileAssistantAvailable,
+    isAiProfileLifetime,
+    aiProfileLifetime,
+    aiProfileInPremiumDays,
+  } = useAiProfileFeatureStatus();
   const isFreeMemeExhausted = useIsFreeMemeExhausted();
 
   const hasPremium = useMemo(() => {
@@ -71,6 +75,13 @@ const SubscriptionBalanceNudges = ({
     if (availableItems.hasPremium) return true;
     if (isAiProfileLifetime) return true;
 
+    const itemsExpireAt = availableItems.itemsExpireAt;
+    if (itemsExpireAt) {
+      const hasAnyValidExpiry = Object.values(itemsExpireAt).some(
+        (expiry) => !!expiry && expiry > Date.now()
+      );
+      if (hasAnyValidExpiry) return true;
+    }
     const keys: (keyof typeof availableItems.itemsAvailable)[] = [
       'compliment',
       'superlike',
@@ -546,7 +557,11 @@ const SubscriptionBalanceNudges = ({
           groupType === 'AI_PROFILE_ASSISTANT' &&
           isAiProfileLifetime
         ) {
-          count = 99999;
+          if (aiProfileLifetime) {
+            count = 99999;
+          } else {
+            count = aiProfileInPremiumDays ?? 0;
+          }
         }
       }
       if (count !== undefined) {
@@ -575,7 +590,14 @@ const SubscriptionBalanceNudges = ({
       });
     }
     return chips;
-  }, [availableItems, hasPremium, isAiProfileLifetime, CHIPS_CONFIG]);
+  }, [
+    availableItems,
+    CHIPS_CONFIG,
+    hasPremium,
+    isAiProfileLifetime,
+    aiProfileLifetime,
+    aiProfileInPremiumDays,
+  ]);
 
   const [scrollViewWidth, setScrollViewWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);

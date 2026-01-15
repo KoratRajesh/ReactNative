@@ -15,6 +15,6 @@ export type Props = {
   headerList: TierHeaderList[];
   visibleOfferings: { itemInfo: string; itemName: string }[];
   onPressInfoIcon: (itemName: string) => void;
-  onPressUnlockMoreFeatures: (index: number) => void;
+  onPressUnlockMoreFeatures: (index: number, nudge_type: string) => void;
   selectedPlan?: ProductDetails;
 };

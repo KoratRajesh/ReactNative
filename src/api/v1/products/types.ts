@@ -34,6 +34,8 @@ export type AvailableItemRaw = {
     advanced_filters?: number;
     incognito_mode?: number;
     unlimited_rematch?: number;
+    ai_bio_assistant?: number;
+    ai_photo_picker?: number;
   };
   items_available?: {
     superlike: number;
@@ -62,6 +64,8 @@ export type AvailableItemRaw = {
     advanced_filters?: number;
     incognito_mode?: number;
     unlimited_rematch?: number;
+    ai_bio_assistant?: number;
+    ai_photo_picker?: number;
   };
   items_expire_at?: {
     travel_pass?: number;
@@ -77,6 +81,8 @@ export type AvailableItemRaw = {
     compliment?: number;
     boost_profile?: number;
     rematch?: number;
+    ai_bio_assistant?: number;
+    ai_photo_picker?: number;
   };
   premium_details?: {
     validity_type: string;
@@ -159,6 +165,8 @@ export type AvailableItems = {
     advancedFilters: number;
     incognitoMode: number;
     unlimitedRematch: number;
+    aiBioAssistant: number;
+    aiPhotoPicker: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -187,6 +195,8 @@ export type AvailableItems = {
     advancedFilters: number;
     incognitoMode: number;
     unlimitedRematch: number;
+    aiBioAssistant: number;
+    aiPhotoPicker: number;
   };
   premiumDetails: {
     validityType: string;
@@ -249,6 +259,8 @@ export type AvailableItems = {
     compliment?: number;
     boostProfile?: number;
     rematch?: number;
+    aiBioAssistant?: number;
+    aiPhotoPicker?: number;
   };
   combos?: {
     validityType: string;

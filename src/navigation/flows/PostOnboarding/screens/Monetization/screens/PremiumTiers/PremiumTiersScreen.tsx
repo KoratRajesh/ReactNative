@@ -172,24 +172,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   } = usePurchaseState({
     onSuccessCallback: () => {
       purchaseTrackerRef.current = true;
-      const item = selectedPlans[index];
       sendEvents();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PaymentSuccessPopup,
-        eventName: 'Appeared',
-        properties: {
-          validityCount: item.validityCount,
-          validityType: item.validityType,
-          groupType: item.groupType,
-          product_sku_id: item.productSkuId,
-          base_plan_identifier: item.basePlanIdentifier,
-          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-          screen_ab_exp_name: abExperiment?.abExpName ?? '',
-          screen_ab_platform: abExperiment?.abPlatform ?? '',
-          source: route.params.source,
-          price: item?.price ?? 0,
-        },
-      });
+      logEvent(EventEnum.PaymentSuccessPopup, 'Appeared');
+    },
+    onPendingCallback: () => {
+      logPurchaseErrorEvents('Pending, okay button');
     },
   });
 
@@ -201,74 +188,91 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     source: route.params.source ?? '',
   });
 
-  const logErrorEvents = useCallback(
-    (eventName: string, properties?: Record<string, string>) => {
-      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
-      const commonProps = {
-        screen,
-        source: route.params.source,
-        // offerType,
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        price: selectedPlans[index]?.price ?? 0,
-        groupType: selectedPlans[index]?.groupType,
-      };
+  const offerType = useMemo(
+    () =>
+      products?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.offerType ??
+      '',
+    [products?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
+  );
+
+  const commonMixPanelProperties = useMemo(() => {
+    const screen = headerList?.[index]?.headerText ?? '';
+    const item = selectedPlans?.[index];
+    const activePlan = availableItems?.premiumDetails;
+    return {
+      screen,
+      offerType,
+      source: route.params.source,
+      screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+      screen_ab_exp_name: abExperiment?.abExpName ?? '',
+      screen_ab_platform: abExperiment?.abPlatform ?? '',
+      view_type: isGridVarient ? 'grid' : 'concise',
+      available_for_purchase: item?.isDisabled ? 'no' : 'yes',
+      upgrade_tag_visible: item?.upgradeText ? 'yes' : 'no',
+      price: item?.price ?? 0,
+      groupType: item?.groupType,
+      validityType: item?.validityType,
+      validityCount: item?.validityCount,
+      base_plan_identifier: item?.basePlanIdentifier,
+      product_sku_id: item?.productSkuId,
+      // is_discounted_offer: item?.isDiscountedOffer ? 'yes' : 'no',
+
+      ...(availableItems?.hasPremium && {
+        existing_plan_groupType: activePlan?.groupType ?? '',
+        existing_plan_base_plan_identifier:
+          activePlan?.basePlanIdentifier ?? '',
+        existing_plan_product_sku_id: activePlan?.skuId ?? '',
+        existing_plan_validityType: activePlan?.validityType ?? '',
+        existing_plan_validityCount: activePlan?.validityCount ?? '',
+        existing_plan_autorenewal_status:
+          activePlan?.validityType === 'LIFETIME'
+            ? 'NA'
+            : activePlan?.autoRenewEnabled
+            ? 'active'
+            : 'cancelled',
+      }),
+    };
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    availableItems?.hasPremium,
+    availableItems?.premiumDetails,
+    headerList,
+    index,
+    isGridVarient,
+    offerType,
+    route.params.source,
+    selectedPlans,
+  ]);
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
       AnalyticsManager.logEvent({
-        eventType: EventEnum.PaymentFailedPopup,
-        eventName,
-        properties: { ...commonProps, ...(properties ?? {}) },
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          ...commonMixPanelProperties,
+          ...(properties ?? {}),
+        },
       });
     },
-    [
-      abExperiment?.abExpName,
-      abExperiment?.abExpVariant,
-      abExperiment?.abPlatform,
-      index,
-      purchaseProducts,
-      route.params.source,
-      selectedPlans,
-    ]
+    [commonMixPanelProperties]
   );
 
   const logPurchaseScreenEvents = useCallback(
-    (
-      eventName: string,
-      properties?: Record<string, string | number | boolean>
-    ) => {
-      const screen = purchaseProducts?.[index]?.screenName ?? '';
-      const commonProps = {
-        screen, //subscription_tier
-        source: route.params.source, //Premium Tiers Offer
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        // view_type: abExpVariant === 'A' ? 'grid' : 'concise',
-        // available_for_purchase: yes / no
-        // upgrade_tag_visible: yes / no
-        // is_discounted_offer: yes / no
-        // existing_plan_groupType
-        // existing_plan_tier
-        // existing_plan_base_plan_identifier
-        // existing_plan_product_sku_id
-        // existing_plan_validityType
-        // existing_plan_validityCount
-        // existing_plan_autorenewal_status: active / cancelled / NA"
-      };
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PremiumOfferScreen,
-        eventName,
-        properties: { ...commonProps, ...(properties ?? {}) },
-      });
-    },
-    [
-      abExperiment?.abExpName,
-      abExperiment?.abExpVariant,
-      abExperiment?.abPlatform,
-      index,
-      purchaseProducts,
-      route.params.source,
-    ]
+    (eventName: string, properties?: Record<string, unknown>) =>
+      logEvent(EventEnum.PurchaseOptionsScreen, eventName, properties),
+    [logEvent]
+  );
+  const logPurchaseErrorEvents = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) =>
+      logEvent(EventEnum.PaymentFailedPopup, eventName, properties),
+    [logEvent]
   );
 
   useEffect(() => {
@@ -285,14 +289,12 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     if (
       !setInitialIndexRef.current &&
       purchaseProducts.length > 0 &&
-      headerList.length > 0
+      selectedPlans.length > 0
     ) {
       const ind = headerList.findIndex((item) => {
         return item?.groupType === route.params.groupType;
       });
-      if (ind >= 0) {
-        setIndex(ind);
-      }
+      if (ind >= 0) setIndex(ind);
       carouselRef.current?.scrollTo({
         index: ind >= 0 ? ind : 0,
         animated: false,
@@ -300,10 +302,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       setTimeout(() => {
         setInitialIndexRef.current = true;
       }, 150);
-      logPurchaseScreenEvents('Screen Opened');
+      logPurchaseScreenEvents('Opened');
     }
   }, [
     headerList,
+    selectedPlans,
     logPurchaseScreenEvents,
     purchaseProducts.length,
     route.params.groupType,
@@ -345,18 +348,17 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
-        // isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
           setPendingModalVisible(true);
-          logErrorEvents('Payment pending', {
+          logPurchaseErrorEvents('Payment pending', {
             reason: error ?? '',
             errorCode,
           });
           return;
         }
-        logErrorEvents('Appeared', {
+        logPurchaseErrorEvents('Appeared', {
           reason: error ?? '',
           errorCode,
         });
@@ -370,7 +372,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     },
     [
       debouncedDropOff,
-      logErrorEvents,
+      logPurchaseErrorEvents,
       stopLoading,
       setPendingModalVisible,
       setErrorModalVisible,
@@ -411,14 +413,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressBuyButton = async () => {
-    logPurchaseScreenEvents('Buy Button', {
-      // groupType: productDetails?.groupType,
-      // validityCount,
-      // validityType,
-      // product_sku_id: productSkuId,
-      // base_plan_identifier: id,
-      // price: productDetails?.price ?? 0,
-    });
+    logPurchaseScreenEvents('Buy Button');
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
     setHasInitiatedPurchase(true);
@@ -730,7 +725,9 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const onPressInfoIcon = useCallback(
     (itemName: string) => {
-      logPurchaseScreenEvents('Info Button');
+      logPurchaseScreenEvents('Info Button', {
+        info_option: itemName,
+      });
       if (itemName === 'FROM_PREMIUM_INCLUDES') {
         openIncludedInfoSheet(
           'SUBSCRIPTION',
@@ -769,7 +766,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const onSelectPlan = useCallback(
     (plan: ProductDetails, tierIndex: number) => {
       logPurchaseScreenEvents('Option Selected', {
-        // nudge_type: <subscription_tier being upsold>
+        groupType: plan.groupType,
+        validityType: plan.validityType,
+        validityCount: plan.validityCount,
+        base_plan_identifier: plan.basePlanIdentifier,
+        product_sku_id: plan.productSkuId,
       });
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
@@ -914,9 +915,9 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   );
 
   const onPressUnlockMoreFeatures = useCallback(
-    (newIndex: number) => {
+    (newIndex: number, nudge_type: string) => {
       logPurchaseScreenEvents('Upsell Nudge Clicked', {
-        // nudge_type: <subscription_tier being upsold>
+        nudge_type,
       });
       carouselRef.current?.scrollTo({
         index: newIndex,

@@ -2,10 +2,12 @@ import { useCallback, useState } from 'react';
 
 interface UsePurchaseStateProps {
   onSuccessCallback?: () => void;
+  onPendingCallback?: () => void;
 }
 
 export const usePurchaseState = ({
   onSuccessCallback,
+  onPendingCallback,
 }: UsePurchaseStateProps) => {
   const [loading, setLoading] = useState(false);
   const [pendingModalVisible, setPendingModalVisible] = useState(false);
@@ -22,10 +24,10 @@ export const usePurchaseState = ({
   );
 
   const openPendingModal = useCallback(() => setPendingModalVisible(true), []);
-  const closePendingModal = useCallback(
-    () => setPendingModalVisible(false),
-    []
-  );
+  const closePendingModal = useCallback(() => {
+    setPendingModalVisible(false);
+    onPendingCallback?.();
+  }, [onPendingCallback]);
 
   const openErrorModal = useCallback(() => setErrorModalVisible(true), []);
   const closeErrorModal = useCallback(() => setErrorModalVisible(false), []);

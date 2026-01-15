@@ -130,7 +130,10 @@ const CarouselTierItem = ({
       : '';
 
   const onPressUnlockMore = () => {
-    onPressUnlockMoreFeatures(tierType === 'SUBSCRIPTION' ? 1 : 2);
+    onPressUnlockMoreFeatures(
+      tierType === 'SUBSCRIPTION' ? 1 : 2,
+      tierType === 'SUBSCRIPTION' ? 'SUBSCRIPTION_PLUS' : 'SUBSCRIPTION_VIP'
+    );
   };
 
   const unlockText =

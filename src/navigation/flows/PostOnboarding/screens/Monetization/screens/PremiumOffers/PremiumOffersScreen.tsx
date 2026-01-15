@@ -23,7 +23,11 @@ import {
   PREMIUM_INCLUDES_ICON_MAP,
 } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetchSingleFlowProducts, useInterventionQueue } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchSingleFlowProducts,
+  useInterventionQueue,
+} from '@hooks';
 import {
   useOfferUtils,
   usePurchaseHandler,
@@ -104,25 +108,11 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   } = usePurchaseState({
     onSuccessCallback: () => {
       purchaseTrackerRef.current = true;
-      const item = selectedBasePlan;
-      if (!item) return;
       sendEvents();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PaymentSuccessPopup,
-        eventName: 'Appeared',
-        properties: {
-          validityCount: item.validityCount,
-          validityType: item.validityType,
-          groupType: item.groupType,
-          product_sku_id: item.productSkuId,
-          base_plan_identifier: item.basePlanIdentifier,
-          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-          screen_ab_exp_name: abExperiment?.abExpName ?? '',
-          screen_ab_platform: abExperiment?.abPlatform ?? '',
-          source: route.params.source,
-          price: item?.price ?? 0,
-        },
-      });
+      logEvent(EventEnum.PaymentSuccessPopup, 'Appeared');
+    },
+    onPendingCallback: () => {
+      logPurchaseErrorEvents('Pending, okay button');
     },
   });
 
@@ -223,73 +213,91 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
-  const logErrorEvents = useCallback(
-    (eventName: string, properties?: Record<string, string>) => {
-      const screen = purchaseProducts?.templateDetails?.headerText ?? '';
-      const commonProps = {
-        screen,
-        source: route.params.source,
-        // offerType,
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        // price: selectedPlans[index]?.price ?? 0,
-        // groupType: selectedPlans[index]?.groupType,
-      };
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PaymentFailedPopup,
-        eventName,
-        properties: { ...commonProps, ...(properties ?? {}) },
-      });
-    },
-    [
-      abExperiment?.abExpName,
-      abExperiment?.abExpVariant,
-      abExperiment?.abPlatform,
-      purchaseProducts?.templateDetails?.headerText,
-      route.params.source,
-    ]
+  const offerType = useMemo(
+    () =>
+      products?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.offerType ??
+      '',
+    [products?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
   );
-  const logPurchaseScreenEvents = useCallback(
+
+  const { data: availableItems } = useFetchAvailableItems();
+  const commonMixPanelProperties = useMemo(() => {
+    // const screen = headerList?.[index]?.headerText ?? '';
+    const item = selectedBasePlan;
+    const activePlan = availableItems?.premiumDetails;
+    return {
+      // screen,
+      offerType,
+      type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
+      source: route.params.source,
+      screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+      screen_ab_exp_name: abExperiment?.abExpName ?? '',
+      screen_ab_platform: abExperiment?.abPlatform ?? '',
+      // view_type: isGridVarient ? 'grid' : 'concise',
+      available_for_purchase: item?.isDisabled ? 'no' : 'yes',
+      upgrade_tag_visible: item?.upgradeText ? 'yes' : 'no',
+      price: item?.price ?? 0,
+      groupType: item?.groupType,
+      validityType: item?.validityType,
+      validityCount: item?.validityCount,
+      base_plan_identifier: item?.basePlanIdentifier,
+      product_sku_id: item?.productSkuId,
+
+      // is_discounted_offer: item?.isDiscountedOffer ? 'yes' : 'no',
+      ...(availableItems?.hasPremium && {
+        existing_plan_groupType: activePlan?.groupType ?? '',
+        existing_plan_base_plan_identifier:
+          activePlan?.basePlanIdentifier ?? '',
+        existing_plan_product_sku_id: activePlan?.skuId ?? '',
+        existing_plan_validityType: activePlan?.validityType ?? '',
+        existing_plan_validityCount: activePlan?.validityCount ?? '',
+        existing_plan_autorenewal_status:
+          activePlan?.validityType === 'LIFETIME'
+            ? 'NA'
+            : activePlan?.autoRenewEnabled
+            ? 'active'
+            : 'cancelled',
+      }),
+    };
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    availableItems?.hasPremium,
+    availableItems?.premiumDetails,
+    isTimerOnTop,
+    offerType,
+    route.params.source,
+    selectedBasePlan,
+  ]);
+
+  const logEvent = useCallback(
     (
+      eventType: EventEnum,
       eventName: string,
-      properties?: Record<string, string | number | boolean>
+      properties?: Record<string, unknown>
     ) => {
-      const screen = purchaseProducts?.screenName ?? '';
-      const commonProps = {
-        screen, //subscription_tier
-        source: route.params.source, //Premium Tiers Offer
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-        view_type: abExpVariant === 'A' ? 'grid' : 'concise',
-        // available_for_purchase: yes / no
-        // upgrade_tag_visible: yes / no
-        // is_discounted_offer: yes / no
-        // existing_plan_groupType
-        // existing_plan_tier
-        // existing_plan_base_plan_identifier
-        // existing_plan_product_sku_id
-        // existing_plan_validityType
-        // existing_plan_validityCount
-        // existing_plan_autorenewal_status: active / cancelled / NA"
-      };
       AnalyticsManager.logEvent({
-        eventType: EventEnum.PremiumOfferScreen,
-        eventName,
-        properties: { ...commonProps, ...(properties ?? {}) },
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          ...commonMixPanelProperties,
+          ...(properties ?? {}),
+        },
       });
     },
-    [
-      abExpVariant,
-      abExperiment?.abExpName,
-      abExperiment?.abExpVariant,
-      abExperiment?.abPlatform,
-      isTimerOnTop,
-      purchaseProducts?.screenName,
-      route.params.source,
-    ]
+    [commonMixPanelProperties]
+  );
+
+  const logPurchaseScreenEvents = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) =>
+      logEvent(EventEnum.PurchaseOptionsScreen, eventName, properties),
+    [logEvent]
+  );
+  const logPurchaseErrorEvents = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) =>
+      logEvent(EventEnum.PaymentFailedPopup, eventName, properties),
+    [logEvent]
   );
   const calledOpenEven = useRef(false);
   useEffect(() => {
@@ -309,35 +317,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     logPurchaseScreenEvents,
     purchaseProducts,
   ]);
-
-  // const callBuyButtonEvent = useCallback(() => {
-  //   AnalyticsManager.logEvent({
-  //     eventType: EventEnum.PremiumOfferScreen,
-  //     eventName: 'Buy Button',
-  //     properties: {
-  //       screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-  //       screen_ab_exp_name: abExperiment?.abExpName ?? '',
-  //       screen_ab_platform: abExperiment?.abPlatform ?? '',
-  //       product_ab_exp_variant:
-  //         selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-  //       option: selectedBasePlan?.validityType ?? '',
-  //       product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-  //       product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-  //       source: flowName,
-  //       price: selectedBasePlan?.price ?? 0,
-  //     },
-  //   });
-  // }, [
-  //   abExperiment?.abExpName,
-  //   abExperiment?.abExpVariant,
-  //   abExperiment?.abPlatform,
-  //   flowName,
-  //   selectedBasePlan?.abExperiment?.abExpName,
-  //   selectedBasePlan?.abExperiment?.abExpVariant,
-  //   selectedBasePlan?.abExperiment?.abPlatform,
-  //   selectedBasePlan?.validityType,
-  //   selectedBasePlan?.price,
-  // ]);
 
   const onPressGetPremium = () => {
     logPurchaseScreenEvents('Offer Screen CTA Click');
@@ -498,41 +477,44 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   );
   //TODO: fix this
 
-  const onSelectPlan = useCallback((plan: ProductDetails) => {
-    // const { validityCount, validityType } = getMetricsFromLabel(label);
-    // if (selectedPlans.length > 0)
-    logPurchaseScreenEvents('Option Selected', {
-      // validityCount,
-      // validityType,
-      // groupType: selectedPlans[index]?.productDetails?.groupType,
-      // product_sku_id: productDetails?.productSkuId,
-      // base_plan_identifier: plan.basePlanIdentifier,
-      // price: productDetails?.price ?? 0,
-    });
-    // setSelectedPlans((prevData) => {
-    //   const newData = [...prevData];
-    //   newData[index] = plan;
-    //   return newData;
-    // });
-    //
-    //   if (loading) return;
-    //   AnalyticsManager.logEvent({
-    //     eventType: EventEnum.PremiumOfferScreen,
-    //     eventName: 'Option Selected',
-    //     properties: {
-    //       option: plan.validityType,
-    //       screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-    //       screen_ab_exp_name: abExperiment?.abExpName ?? '',
-    //       screen_ab_platform: abExperiment?.abPlatform ?? '',
-    //       product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
-    //       product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
-    //       product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
-    //       source: flowName,
-    //       price: plan?.price ?? 0,
-    //     },
-    //   });
-    setSelectedBasePlan(plan);
-  }, []);
+  const onSelectPlan = useCallback(
+    (plan: ProductDetails) => {
+      // const { validityCount, validityType } = getMetricsFromLabel(label);
+      // if (selectedPlans.length > 0)
+      logPurchaseScreenEvents('Option Selected', {
+        // validityCount,
+        // validityType,
+        // groupType: selectedPlans[index]?.productDetails?.groupType,
+        // product_sku_id: productDetails?.productSkuId,
+        // base_plan_identifier: plan.basePlanIdentifier,
+        // price: productDetails?.price ?? 0,
+      });
+      // setSelectedPlans((prevData) => {
+      //   const newData = [...prevData];
+      //   newData[index] = plan;
+      //   return newData;
+      // });
+      //
+      //   if (loading) return;
+      //   AnalyticsManager.logEvent({
+      //     eventType: EventEnum.PremiumOfferScreen,
+      //     eventName: 'Option Selected',
+      //     properties: {
+      //       option: plan.validityType,
+      //       screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+      //       screen_ab_exp_name: abExperiment?.abExpName ?? '',
+      //       screen_ab_platform: abExperiment?.abPlatform ?? '',
+      //       product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
+      //       product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
+      //       product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
+      //       source: flowName,
+      //       price: plan?.price ?? 0,
+      //     },
+      //   });
+      setSelectedBasePlan(plan);
+    },
+    [logPurchaseScreenEvents]
+  );
 
   const renderedProducts = useMemo(
     () =>

@@ -32,6 +32,8 @@ const transformAvailableItemsData = (
       advancedFilters: rawData.items_allocated?.advanced_filters ?? -1,
       incognitoMode: rawData.items_allocated?.incognito_mode ?? -1,
       unlimitedRematch: rawData.items_allocated?.unlimited_rematch ?? -1,
+      aiBioAssistant: rawData.items_allocated?.ai_bio_assistant ?? -1,
+      aiPhotoPicker: rawData.items_allocated?.ai_photo_picker ?? -1,
     },
     itemsAvailable: {
       superlike: rawData.items_available?.superlike ?? -1,
@@ -60,6 +62,8 @@ const transformAvailableItemsData = (
       advancedFilters: rawData.items_available?.advanced_filters ?? -1,
       incognitoMode: rawData.items_available?.incognito_mode ?? -1,
       unlimitedRematch: rawData.items_available?.unlimited_rematch ?? -1,
+      aiBioAssistant: rawData.items_available?.ai_bio_assistant ?? -1,
+      aiPhotoPicker: rawData.items_available?.ai_photo_picker ?? -1,
     },
     premiumDetails: {
       availableOn: rawData.premium_details?.available_on ?? '',
@@ -154,6 +158,8 @@ const transformAvailableItemsData = (
       compliment: rawData.items_expire_at?.compliment,
       boostProfile: rawData.items_expire_at?.boost_profile,
       rematch: rawData.items_expire_at?.rematch,
+      aiBioAssistant: rawData.items_expire_at?.ai_bio_assistant,
+      aiPhotoPicker: rawData.items_expire_at?.ai_photo_picker,
     },
   };
   return transformedData;
