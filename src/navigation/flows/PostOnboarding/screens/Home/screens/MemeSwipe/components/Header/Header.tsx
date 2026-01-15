@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BellIcon,
   InsightIcon,
@@ -6,6 +7,8 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
   useAvailableNotificationCentreTopics,
@@ -14,19 +17,16 @@ import {
   useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useMemo, useState } from 'react';
 
-import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
-import firestore from '@react-native-firebase/firestore';
-import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { DBNotificationItem } from '@types';
-import { Pressable, View } from 'react-native';
 import { HeaderProfileButton } from '../../../../components';
 import { NavigationProp } from '../../types';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
+import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
@@ -67,6 +67,10 @@ const Header = () => {
   };
 
   const navigateToInsightsScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeScreen,
+      eventName: 'Schmooze Insights CTA',
+    });
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
       params: {
