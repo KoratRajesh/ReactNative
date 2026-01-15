@@ -1,4 +1,14 @@
+import type { ChatInputboxRef, Props } from './types';
 import { InnerShadowView, Show } from '@components';
+import {
+  NativeSyntheticEvent,
+  Platform,
+  Pressable,
+  TextInput,
+  TextInputChangeEventData,
+  TextInputFocusEventData,
+  View,
+} from 'react-native';
 import { colors, innerShadows } from '@foundation';
 import {
   forwardRef,
@@ -9,20 +19,10 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  NativeSyntheticEvent,
-  Platform,
-  Pressable,
-  TextInput,
-  TextInputChangeEventData,
-  TextInputFocusEventData,
-  View,
-} from 'react-native';
-import type { ChatInputboxRef, Props } from './types';
 
 import FastImage from '@d11/react-native-fast-image';
-import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 import styles from './styles';
+import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 
 const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
   (
@@ -78,7 +78,9 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
     const textValueRef = useRef('');
     const textChangeHandler = (text: string) => {
       textValueRef.current = text;
+      console.log('text', text);
       setIsTextEmpty(text?.trim()?.length === 0);
+      console.log('onChangeText', onChangeText);
       if (onChangeText) {
         onChangeText(text);
       }

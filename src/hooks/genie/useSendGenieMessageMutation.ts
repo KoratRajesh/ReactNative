@@ -1,20 +1,21 @@
-import { retryMessage, sendGenieMessage } from '@api';
-import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
-import { useAuth } from '@hooks';
-import { updateMessageInPages } from '@hooks/chatData/utils';
-import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import {
   InfiniteData,
   UseMutationOptions,
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
-import { Message } from '@types';
-import { QueryKeyGenerator } from '@utils';
 import {
   retryCondition,
   retryDelayCondition,
 } from '@utils/networkErrorMapping';
+import { retryMessage, sendGenieMessage } from '@api';
+
+import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
+import { Message } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
+import { updateMessageInPages } from '@hooks/chatData/utils';
+import { useAuth } from '@hooks';
 
 type MutationArgs = {
   chatRoomId: string;
@@ -24,6 +25,8 @@ type MutationArgs = {
   parentMessageId: string;
   messageId: string;
   otherUserId: number;
+  retryForGroupdId?: string;
+  requestId?: string;
 };
 
 type BotType =
@@ -54,7 +57,7 @@ export default function useSendGenieMessageMutation({
   const queryClient = useQueryClient();
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ message, isRetry }) => {
+    mutationFn: async ({ message, isRetry, retryForGroupdId, requestId }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -62,6 +65,8 @@ export default function useSendGenieMessageMutation({
         return await retryMessage({
           ...message,
           retry_message_id: message.parent_message_id,
+          retry_for_group_id: retryForGroupdId,
+          request_id: requestId,
         });
       }
       return await sendGenieMessage(message);

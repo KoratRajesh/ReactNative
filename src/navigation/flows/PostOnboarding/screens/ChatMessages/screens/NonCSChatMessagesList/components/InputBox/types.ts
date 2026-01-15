@@ -5,8 +5,8 @@ import type {
   ReplyMediaMessage,
   UserSentMessage,
 } from '@types';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import { ReactNode } from 'react';
 
 export interface Props {
@@ -17,7 +17,7 @@ export interface Props {
   conversationId?: string;
   botType?: string;
   leftIcon?: ReactNode;
-  onSendMessage?: () => void;
+  onSendMessage?: (messageId?: string, messageText?: string) => void;
   onPressChatAssistant?: () => void;
   onShowKeyboard?: () => void;
   onHideKeyboard?: () => void;
@@ -26,6 +26,7 @@ export interface Props {
   onMessageSend?: () => void;
   onClearProfileSctionReply: () => void;
   hideAIAssistant?: boolean;
+  onChangeText?: (text: string) => void;
 }
 
 export interface GifSendButtonProps extends Props {

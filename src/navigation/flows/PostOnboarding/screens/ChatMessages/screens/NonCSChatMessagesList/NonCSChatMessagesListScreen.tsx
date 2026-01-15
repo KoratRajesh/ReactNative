@@ -1,103 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
-import { BlockUserMeta } from '@api/v1/users/block/types';
-import {
-  BottomModal,
-  BottomModalRef,
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  CenterModal,
-  LoadingModal,
-  MenuHorizontalIcon,
-  ScreenFrame,
-  SettingsIcon,
-  Show,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  constants,
-  dimensions,
-} from '@foundation';
-import {
-  useAIChatAssistantMessagesQuery,
-  useActivateChatroomReadReceiptMutation,
-  useAppAssets,
-  useArchiveChatRoomMutation,
-  useAskAssistantMutation,
-  useBlockUserMutation,
-  useChatMessagesQuery,
-  useChatRoomDetailsQuery,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useHideReadReceiptContainerMutation,
-  useIgnoreCatfishMutation,
-  useInitDataMutation,
-  useOtherUserDetailsQuery,
-  useSendSwiggyValentineRewardsMessage,
-  useUpdateLastReadTimeMutation,
-  useWeMetMutation,
-} from '@hooks';
-import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  MetFeedbackSheet,
-  NotMetSheet,
-  PauseAccountSheet,
-  ReportProfileSheets,
-  WeMetQuestionSheet,
-} from '@navigation/flows/Common';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Clipboard from '@react-native-clipboard/clipboard';
-import firestore from '@react-native-firebase/firestore';
-import { StackActions } from '@react-navigation/native';
-import {
-  Message as ChatMessage,
-  ChatRoomUser,
-  PurchasableGroupTypes,
-} from '@types';
-import AnimatedLottieView from 'lottie-react-native';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Alert,
-  BackHandler,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Platform,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TabView } from 'react-native-tab-view';
-import Toast from 'react-native-toast-message';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
-import { PreferenceTypes } from '../../../Preferences/types';
-import {
-  KeyboardAdjustableFrame,
-  MessagesPageHeader,
-  TapToRevealSheet,
-} from '../../components';
-import CouponDetails from '../../components/Swiggy/CouponDetails';
-import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 import {
   AIAssistantResponseBottomSheet,
   ActivateReadReceiptsModal,
@@ -118,18 +21,117 @@ import {
   UnmatchBottomSheetContent,
   WeMetGuide,
 } from './components';
-import { NewGenieView } from './components/Genie';
+import {
+  Alert,
+  BackHandler,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Platform,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BottomModal,
+  BottomModalRef,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  CenterModal,
+  LoadingModal,
+  MenuHorizontalIcon,
+  ScreenFrame,
+  SettingsIcon,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import {
+  Message as ChatMessage,
+  ChatRoomUser,
+  PurchasableGroupTypes,
+} from '@types';
+import {
+  KeyboardAdjustableFrame,
+  MessagesPageHeader,
+  TapToRevealSheet,
+} from '../../components';
 import {
   LONG_PRESS_LOTTIE_URI,
   SHOW_COPILOT_VIEW_KEY,
   USER_CAME_COUNT,
 } from './components/Genie/constants';
+import {
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  ReportProfileSheets,
+  WeMetQuestionSheet,
+} from '@navigation/flows/Common';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  constants,
+  dimensions,
+} from '@foundation';
+import {
+  useAIChatAssistantMessagesQuery,
+  useActivateChatroomReadReceiptMutation,
+  useAppAssets,
+  useArchiveChatRoomMutation,
+  useAskAssistantMutation,
+  useBlockUserMutation,
+  useChatMessagesQuery,
+  useChatRoomDetailsQuery,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useGenieActionMutation,
+  useHideReadReceiptContainerMutation,
+  useIgnoreCatfishMutation,
+  useInitDataMutation,
+  useOtherUserDetailsQuery,
+  useSendSwiggyValentineRewardsMessage,
+  useUpdateLastReadTimeMutation,
+  useWeMetMutation,
+} from '@hooks';
+
+import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 import { ActionType } from './components/Genie/types';
-import { ReadReceiptOption } from './components/Message/types';
-import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
-import { useBothUserDetails } from './hooks';
-import styles from './styles';
+import AnimatedLottieView from 'lottie-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BlockUserMeta } from '@api/v1/users/block/types';
+import Clipboard from '@react-native-clipboard/clipboard';
+import CouponDetails from '../../components/Swiggy/CouponDetails';
+import FastImage from '@d11/react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import { NewGenieView } from './components/Genie';
+import { PreferenceTypes } from '../../../Preferences/types';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import type { Props } from './types';
+import { ReadReceiptOption } from './components/Message/types';
+import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
+import { StackActions } from '@react-navigation/native';
+import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
+import { TabView } from 'react-native-tab-view';
+import Toast from 'react-native-toast-message';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useBothUserDetails } from './hooks';
+import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -145,7 +147,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const wrapperTopStyle = {
     paddingTop: Math.max(dimensions[12], top),
   };
-
+  const copiedTextRef = useRef<string>('');
+  const copiedSuggestionIdRef = useRef<string>('');
+  const copiedRequestIdRef = useRef<string>('');
+  const copiedResponseGroupIdRef = useRef<string>('');
+  const copiedGroupClassRef = useRef<string>('');
   const [index, setIndex] = useState(route.params.selectedTab ?? 0);
   const routes = useMemo(
     () => [
@@ -216,6 +222,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { data: swiggyCampaign } = useFetchInitData({
     select: (data) => data.swiggyValentinesCampaignDetails,
   });
+  const { mutate: genieActionMutate } = useGenieActionMutation();
   const couponDetailsRef = useRef<BottomSheetRef>(null);
   const tapToRevealSheetRef = useRef<BottomSheetRef>(null);
   const isOfferActive = swiggyCampaign?.isOfferActive ?? false;
@@ -485,6 +492,28 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     navigation,
     markSeenPickupLineNudge,
   ]);
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
+      if (copiedSuggestionIdRef.current.length > 0) {
+        genieActionMutate({
+          suggestion_id: copiedSuggestionIdRef.current,
+          request_id: copiedRequestIdRef.current,
+          response_group_id: copiedResponseGroupIdRef.current,
+          sent_message_id: undefined,
+          sent_word_similarity_score: undefined,
+          sent_status: 'NOT_SENT',
+          match_chatroom_id: chatRoomId,
+          other_user_id: otherUserData?.userId ?? 0,
+        });
+        copiedSuggestionIdRef.current = '';
+        copiedRequestIdRef.current = '';
+        copiedResponseGroupIdRef.current = '';
+        copiedGroupClassRef.current = '';
+        copiedTextRef.current = '';
+      }
+    });
+    return listener;
+  }, [chatRoomId, genieActionMutate, navigation, otherUserData?.userId]);
 
   const logChatroomEvents = useCallback(
     ({
@@ -1508,11 +1537,26 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       getMessages: newGenieViewRef.current?.getMessages,
     });
   }, [chatRoomId, navigation]);
-  const onCopyMessage = useCallback((text: string) => {
-    Clipboard.setString(text);
-    setIndex(0);
-    setPrefilledInput(text);
-  }, []);
+
+  const onCopyMessage = useCallback(
+    (
+      text: string,
+      suggestionId?: string,
+      requestId?: string,
+      responseGroupId?: string,
+      groupClass?: string
+    ) => {
+      Clipboard.setString(text);
+      setIndex(0);
+      setPrefilledInput(text);
+      copiedTextRef.current = text;
+      copiedSuggestionIdRef.current = suggestionId ?? '';
+      copiedRequestIdRef.current = requestId ?? '';
+      copiedResponseGroupIdRef.current = responseGroupId ?? '';
+      copiedGroupClassRef.current = groupClass ?? '';
+    },
+    []
+  );
   const _aiHelperCallback = useCallback(
     (type: AIHelperCallbackEnum, messageId: string) => {
       AnalyticsManager.logEvent({
@@ -1534,6 +1578,93 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setActionType(undefined);
     setMessageId(undefined);
   }, []);
+  const normalizedWordSimilarity = (str1: string, str2: string): number => {
+    const normalize = (str: string) =>
+      str
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .trim();
+
+    const normalized1 = normalize(str1);
+    const normalized2 = normalize(str2);
+
+    if (normalized1 === normalized2) return 1.0;
+
+    const words1 = normalized1.split(/\s+/).filter((word) => word.length > 0);
+    const words2 = normalized2.split(/\s+/).filter((word) => word.length > 0);
+
+    if (words1.length === 0 && words2.length === 0) return 1.0;
+    if (words1.length === 0 || words2.length === 0) return 0.0;
+
+    // Calculate word-level Jaccard similarity
+    const set1 = new Set(words1);
+    const set2 = new Set(words2);
+    const intersection = new Set([...set1].filter((word) => set2.has(word)));
+    const union = new Set([...set1, ...set2]);
+
+    return Math.round((intersection.size / union.size) * 100) / 100;
+  };
+  const onSendMessage = useCallback(
+    (messageId?: string, messageText?: string) => {
+      console.log('messageId', messageId);
+      console.log('messageText', messageText);
+      if (messageId && copiedSuggestionIdRef.current.length > 0) {
+        console.log('messageId', messageId);
+        const wordSimilarityScore = normalizedWordSimilarity(
+          messageText ?? '',
+          copiedTextRef.current
+        );
+        console.log('wordSimilarityScore', wordSimilarityScore);
+        genieActionMutate({
+          suggestion_id: copiedSuggestionIdRef.current,
+          request_id: copiedRequestIdRef.current,
+          response_group_id: copiedResponseGroupIdRef.current,
+          sent_message_id: messageId,
+          sent_word_similarity_score: normalizedWordSimilarity(
+            messageText ?? '',
+            copiedTextRef.current
+          ),
+          sent_status:
+            wordSimilarityScore == 1 ? 'SENT_WITHOUT_EDIT' : 'SENT_WITH_EDIT',
+          match_chatroom_id: chatRoomId,
+          other_user_id: otherUserData?.userId ?? 0,
+        });
+        copiedSuggestionIdRef.current = '';
+        copiedRequestIdRef.current = '';
+        copiedResponseGroupIdRef.current = '';
+        copiedGroupClassRef.current = '';
+        copiedTextRef.current = '';
+      }
+    },
+    [chatRoomId, genieActionMutate, otherUserData?.userId]
+  );
+
+  const onChangeText = useCallback(
+    (text: string) => {
+      console.log('text', text);
+      console.log('copiedTextRef.current', copiedTextRef.current);
+      if (text.trim().length === 0 && copiedTextRef.current.length > 0) {
+        //COPIED BUT DELETED TEXT FROM INPUT
+        genieActionMutate({
+          suggestion_id: copiedSuggestionIdRef.current,
+          request_id: copiedRequestIdRef.current,
+          response_group_id: copiedResponseGroupIdRef.current,
+          sent_message_id: undefined,
+          sent_word_similarity_score: undefined,
+          sent_status: 'CLEARED_TEXT',
+          match_chatroom_id: chatRoomId,
+          other_user_id: otherUserData?.userId ?? 0,
+        });
+        copiedTextRef.current = '';
+        copiedSuggestionIdRef.current = '';
+        copiedRequestIdRef.current = '';
+        copiedResponseGroupIdRef.current = '';
+        copiedGroupClassRef.current = '';
+      }
+    },
+    [chatRoomId, genieActionMutate, otherUserData?.userId]
+  );
+
   useEffect(() => {
     if (index === 1) {
       setPrefilledInput('');
@@ -1551,6 +1682,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     !showReadReceiptContainer &&
     !showSecondReadReceiptNudge;
 
+  console.log('onChangeText 3', onChangeText);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1738,9 +1870,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                         profileSectionReply={profileReplyInfo}
                         scrollToBottom={scrollToBottom}
                         selfUserId={selfUserId}
+                        onChangeText={onChangeText}
                         onClearProfileSctionReply={onPressRemoveProfileReply}
                         onMessageSend={onPressRemoveProfileReply}
                         onPressChatAssistant={onPressChatAssistant}
+                        onSendMessage={onSendMessage}
                       />
                     </View>
                   </Show>
@@ -1870,8 +2004,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                                   profileSectionReply={profileReplyInfo}
                                   scrollToBottom={scrollToBottom}
                                   selfUserId={selfUserId}
+                                  onChangeText={onChangeText}
                                   onMessageSend={onPressRemoveProfileReply}
                                   onPressChatAssistant={onPressChatAssistant}
+                                  onSendMessage={onSendMessage}
                                   onClearProfileSctionReply={
                                     onPressRemoveProfileReply
                                   }
