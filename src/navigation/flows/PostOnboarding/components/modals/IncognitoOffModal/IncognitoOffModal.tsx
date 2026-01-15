@@ -13,7 +13,7 @@ const IncognitoOffModal = ({ onClose }: Props) => {
             Incognito Mode is Off
           </StyledText>
           <StyledText style={styles.subtitle}>
-            People can now discover you and Schmooze you first.
+            People can now discover your profile and Schmooze you first!
           </StyledText>
         </View>
         <PrimaryButton label="Ok, got it" size="lg" onPress={onClose} />
