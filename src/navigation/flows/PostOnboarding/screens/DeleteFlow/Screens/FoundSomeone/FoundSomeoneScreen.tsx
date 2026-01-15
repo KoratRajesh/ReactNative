@@ -113,6 +113,13 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
     );
   };
 
+  const onPressManageSubscription = () => {
+    setShowPurchaseModal(false);
+    navigation.navigate('UserProfile', {
+      screen: 'UserPurchaseManage',
+    });
+  };
+
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
@@ -228,6 +235,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
       >
         <PurchaseInfoModal
           type={'Found Someone'}
+          onPressManageSubscription={onPressManageSubscription}
           onDismiss={() => {
             setShowPurchaseModal(false);
           }}

@@ -138,6 +138,14 @@ const NeedABreakScreen = ({ navigation }: Props) => {
       }, 2200);
     }
   };
+
+  const onPressManageSubscription = () => {
+    setShowPurchaseModal(false);
+    navigation.navigate('UserProfile', {
+      screen: 'UserPurchaseManage',
+    });
+  };
+
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
@@ -261,6 +269,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
       >
         <PurchaseInfoModal
           type={type}
+          onPressManageSubscription={onPressManageSubscription}
           onDismiss={() => {
             setShowPurchaseModal(false);
           }}

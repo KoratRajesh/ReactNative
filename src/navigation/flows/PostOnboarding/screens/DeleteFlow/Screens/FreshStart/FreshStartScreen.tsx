@@ -90,6 +90,14 @@ const FreshStartScreen = ({ navigation }: Props) => {
       },
     });
   };
+
+  const onPressManageSubscription = () => {
+    setShowPurchaseModal(false);
+    navigation.navigate('UserProfile', {
+      screen: 'UserPurchaseManage',
+    });
+  };
+
   const onPressReset = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.DeleteFollowUpScreen,
@@ -260,6 +268,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
       >
         <PurchaseInfoModal
           type={'Feedback'}
+          onPressManageSubscription={onPressManageSubscription}
           onDismiss={() => {
             setShowPurchaseModal(false);
           }}

@@ -1,29 +1,52 @@
 import {
   ArrowIcon,
-  BaseButton,
+  DeleteIcon,
+  ForwardIcon,
   InfoIcon,
+  PrimaryButton,
   Show,
   StyledText,
   TextButton,
 } from '@components';
 import { colors } from '@foundation';
 import { useFetchAvailableItems } from '@hooks';
-import { convertBase100ToHex } from '@utils';
 import { Platform, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
+import { formatSubscriptionDate } from '@utils';
 
+const headerList = {
+  SUBSCRIPTION: {
+    header_bg_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/lite_bg.png',
+    header_image_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/lite.png',
+  },
+  SUBSCRIPTION_PLUS: {
+    header_bg_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/pro_bg.png',
+    header_image_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/pro.png',
+  },
+  SUBSCRIPTION_VIP: {
+    header_bg_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/max_bg.png',
+    header_image_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/max.png',
+  },
+};
 const PurchaseInfoModal = ({
   onDismiss,
   type,
   onPressButton,
   onPressText,
+  onPressManageSubscription,
 }: {
   onDismiss: () => void;
   type: string;
   onPressButton: () => void;
   onPressText?: () => void;
+  onPressManageSubscription?: () => void;
 }) => {
   let buttonLabel = '';
   if (type === 'PAUSE') {
@@ -36,51 +59,36 @@ const PurchaseInfoModal = ({
   const hasPremium = data?.hasPremium ?? false;
   const haslifetime =
     hasPremium && data?.premiumDetails.validityType === 'LIFETIME';
-  const { bottom } = useSafeAreaInsets();
+  const groupType = data?.premiumDetails.groupType ?? 'SUBSCRIPTION';
+  const premiumAssets = headerList[groupType];
 
   return (
-    <>
-      <Pressable
-        style={{
-          flex: 1,
-          backgroundColor: colors.common.black + convertBase100ToHex(50),
-        }}
-        onPress={onDismiss}
-      />
-      <View style={[styles.modalWrapper, { bottom: bottom + 20 }]}>
-        <StyledText
-          variant="h3"
-          style={{
-            color: colors.typography.vampireBlack,
-          }}
-        >
+    <View style={styles.wrapper}>
+      <Pressable style={styles.backgroundWrapper} onPress={onDismiss} />
+      <View style={styles.modalWrapper}>
+        <StyledText style={styles.headerText} variant="h3">
           {hasPremium
             ? haslifetime
               ? 'You have a lifetime subscription'
               : 'You have an active subscription'
             : 'You have unused paid features'}
         </StyledText>
-        <StyledText
-          variant="b1-m"
-          style={{
-            color: colors.typography.onyx,
-            textAlign: 'center',
-          }}
-        >
-          {type === 'PAUSE'
+        <StyledText style={styles.infoText} variant="b1-m">
+          {type == 'PAUSE'
             ? 'If you pause account, you cannot use the supervibes / compliments till you unpause. 2x memes will be available.'
             : haslifetime
             ? 'Lifetime subscription includes weekly premium feature credits that will be lost if you delete your account.'
             : 'On deleting your account, you will lose any unused features credited to you'}
         </StyledText>
         <Show when={hasPremium ? !haslifetime : false}>
-          <StyledText
-            style={{
-              color: colors.primary.yaleBlue,
-            }}
-          >{`Active until: ${
-            data?.premiumDetails.subscriptionEndDate.split(',')[0]
-          }`}</StyledText>
+          <View style={styles.activeUntilWrapper}>
+            <StyledText
+              style={styles.activeUntilText}
+              variant="b2-m"
+            >{`Active until: ${formatSubscriptionDate(
+              data?.premiumDetails?.subscriptionEndDate ?? ''
+            )}`}</StyledText>
+          </View>
         </Show>
         <Show
           when={hasPremium}
@@ -89,6 +97,7 @@ const PurchaseInfoModal = ({
               style={{
                 width: '100%',
                 gap: 12,
+                marginVertical: 12,
               }}
             >
               <Show when={(data?.itemsAvailable.compliment ?? 0) > 0}>
@@ -171,109 +180,35 @@ const PurchaseInfoModal = ({
             </View>
           }
         >
-          <View
-            style={{
-              width: '100%',
-              gap: 12,
-              marginTop: 12,
-            }}
-          >
-            <View
-              style={{
-                flexDirection: 'row',
-                gap: 12,
-              }}
-            >
-              <View
-                style={{
-                  flexDirection: 'row',
-                  padding: 8,
-                  flex: 1,
-                  borderRadius: 12,
-                  gap: 8,
-                  alignItems: 'center',
-                  backgroundColor: colors.monoVariants.chillGrey_1,
-                }}
-              >
-                <FastImage
-                  source={require('@images/user-profile/SuperlikeCircle.webp')}
-                  style={{
-                    height: 32,
-                    width: 32,
-                  }}
-                />
-                <View
-                  style={{
-                    gap: 8,
-                  }}
-                >
-                  <StyledText variant="b2-b">Supervibe</StyledText>
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: colors.typography.onyx,
-                    }}
-                  >
-                    5 per week
-                  </StyledText>
-                </View>
-              </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  padding: 8,
-                  borderRadius: 12,
-                  flex: 1,
-                  gap: 8,
-                  alignItems: 'center',
-                  backgroundColor: colors.monoVariants.chillGrey_1,
-                }}
-              >
-                <FastImage
-                  source={require('@images/user-profile/ThunderCircle.webp')}
-                  style={{
-                    height: 32,
-                    width: 32,
-                  }}
-                />
-                <View
-                  style={{
-                    gap: 8,
-                  }}
-                >
-                  <StyledText variant="b2-b">Compliment</StyledText>
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: colors.typography.onyx,
-                    }}
-                  >
-                    5 per week
-                  </StyledText>
-                </View>
-              </View>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                padding: 8,
-                flex: 1,
-                borderRadius: 12,
-                gap: 8,
-                alignItems: 'center',
-                backgroundColor: colors.monoVariants.chillGrey_1,
-              }}
-            >
+          <View style={styles.buttonWrapper}>
+            <View style={styles.carouselItem}>
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: premiumAssets.header_bg_url }}
+                style={styles.bgGradient}
+              />
               <FastImage
                 resizeMode="contain"
-                source={require('@images/match-recommendation-screen/two-x-profile.webp')}
-                style={{
-                  height: 32,
-                  width: 32,
-                }}
+                source={{ uri: premiumAssets.header_image_url }}
+                style={styles.headerIcon}
               />
-              <StyledText variant="b2-b">2x Memes everyday</StyledText>
             </View>
+            <Pressable
+              style={styles.manageSubscription}
+              onPress={onPressManageSubscription}
+            >
+              <StyledText
+                style={{ color: colors.primary.yaleBlue }}
+                variant="h4"
+              >
+                Manage subscription
+              </StyledText>
+              <ForwardIcon
+                color={colors.primary.yaleBlue}
+                size={14}
+                strokeWidth={2}
+              />
+            </Pressable>
           </View>
         </Show>
         <Show when={hasPremium}>
@@ -282,7 +217,7 @@ const PurchaseInfoModal = ({
               width: '100%',
               height: 1.2,
               backgroundColor: colors.background.arcticBlue,
-              marginVertical: 12,
+              marginBottom: 12,
             }}
           />
         </Show>
@@ -291,34 +226,31 @@ const PurchaseInfoModal = ({
             style={{
               flexDirection: 'row',
               backgroundColor:
-                haslifetime || type === 'PAUSE'
+                type === 'PAUSE'
                   ? colors.monoVariants.chillGrey_1
-                  : colors.greenShades.matchRecCard,
+                  : colors.primary.blueShadesBlue_11,
               borderRadius: 8,
               padding: 12,
               gap: 8,
               borderWidth: 1.2,
               borderColor:
-                haslifetime || type === 'PAUSE'
+                type === 'PAUSE'
                   ? colors.monoVariants.chillGrey_2
-                  : colors.greenShades.matchRecCard,
+                  : colors.divider.dividerWhiteDiv,
               marginBottom: 12,
             }}
           >
-            <InfoIcon
-              color={
-                haslifetime || type === 'PAUSE'
-                  ? colors.semantics.cinnamonRed
-                  : colors.greenShades.gShadesGreen_3
-              }
-            />
+            <View style={{ top: 2 }}>
+              <InfoIcon color={colors.semantics.cinnamonRed} />
+            </View>
             <StyledText
+              variant={type === 'PAUSE' ? 'b1-m' : 'b2-m'}
               style={{
                 flex: 1,
                 color:
-                  haslifetime || type === 'PAUSE'
+                  type === 'PAUSE'
                     ? colors.semantics.cinnamonRed
-                    : colors.greenShades.gShadesGreen_3,
+                    : colors.typography.vampireBlack,
               }}
             >
               {type === 'PAUSE'
@@ -331,19 +263,23 @@ const PurchaseInfoModal = ({
             </StyledText>
           </View>
         </Show>
-        <View
-          style={{
-            width: '100%',
-          }}
-        >
-          <BaseButton label={buttonLabel} onPress={onPressButton} />
+        <View style={styles.buttonWrapper}>
+          <PrimaryButton
+            label={buttonLabel}
+            icon={
+              type === 'PAUSE' ? null : (
+                <DeleteIcon
+                  color={colors.common.white}
+                  fillColor={colors.common.transparent}
+                  strokeWidth={2.4}
+                />
+              )
+            }
+            onPress={onPressButton}
+          />
         </View>
         {type === 'PAUSE' ? (
-          <View
-            style={{
-              alignContent: 'center',
-            }}
-          >
+          <View style={styles.textButton}>
             <TextButton
               icon={<ArrowIcon color={colors.primary.yaleBlue} />}
               label={`I don't want to pause my account`}
@@ -352,7 +288,7 @@ const PurchaseInfoModal = ({
           </View>
         ) : null}
       </View>
-    </>
+    </View>
   );
 };
 

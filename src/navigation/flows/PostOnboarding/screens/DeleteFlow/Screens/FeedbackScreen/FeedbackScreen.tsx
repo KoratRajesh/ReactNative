@@ -79,6 +79,13 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         'Please share any details that can help us understand your experience better.';
   }
 
+  const onPressManageSubscription = () => {
+    setShowPurchaseModal(false);
+    navigation.navigate('UserProfile', {
+      screen: 'UserPurchaseManage',
+    });
+  };
+
   const onPressTooltip = () => {
     if (type === 'MEMES') {
       AnalyticsManager.logEvent({
@@ -355,6 +362,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
       >
         <PurchaseInfoModal
           type={'Feedback'}
+          onPressManageSubscription={onPressManageSubscription}
           onDismiss={() => {
             setShowPurchaseModal(false);
           }}
