@@ -147,7 +147,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const wrapperTopStyle = {
     paddingTop: Math.max(dimensions[12], top),
   };
-
+  const copiedTextRef = useRef<string>('');
+  const copiedSuggestionIdRef = useRef<string>('');
+  const copiedRequestIdRef = useRef<string>('');
+  const copiedResponseGroupIdRef = useRef<string>('');
+  const copiedGroupClassRef = useRef<string>('');
   const [index, setIndex] = useState(route.params.selectedTab ?? 0);
   const routes = useMemo(
     () => [
@@ -488,6 +492,28 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     navigation,
     markSeenPickupLineNudge,
   ]);
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
+      if (copiedTextRef.current.length > 0) {
+        genieActionMutate({
+          suggestion_id: copiedSuggestionIdRef.current,
+          request_id: copiedRequestIdRef.current,
+          response_group_id: copiedResponseGroupIdRef.current,
+          sent_message_id: undefined,
+          sent_word_similarity_score: undefined,
+          sent_status: 'NOT_SENT',
+          match_chatroom_id: chatRoomId,
+          other_user_id: otherUserData?.userId ?? 0,
+        });
+        copiedSuggestionIdRef.current = '';
+        copiedRequestIdRef.current = '';
+        copiedResponseGroupIdRef.current = '';
+        copiedGroupClassRef.current = '';
+        copiedTextRef.current = '';
+      }
+    });
+    return listener;
+  }, [chatRoomId, genieActionMutate, navigation, otherUserData?.userId]);
 
   const logChatroomEvents = useCallback(
     ({
@@ -1512,12 +1538,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId, navigation]);
 
-  const copiedTextRef = useRef<string>('');
-  const copiedSuggestionIdRef = useRef<string>('');
-  const copiedRequestIdRef = useRef<string>('');
-  const copiedResponseGroupIdRef = useRef<string>('');
-  const copiedGroupClassRef = useRef<string>('');
-
   const onCopyMessage = useCallback(
     (
       text: string,
@@ -1606,7 +1626,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           ),
           sent_status:
             wordSimilarityScore == 1 ? 'SENT_WITHOUT_EDIT' : 'SENT_WITH_EDIT',
-          match_id: chatRoomId,
+          match_chatroom_id: chatRoomId,
           other_user_id: otherUserData?.userId ?? 0,
         });
         copiedSuggestionIdRef.current = '';

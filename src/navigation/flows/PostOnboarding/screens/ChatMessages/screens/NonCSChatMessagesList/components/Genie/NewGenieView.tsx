@@ -248,8 +248,11 @@ const NewGenieView = forwardRef<
         retryCount?: number,
         header?: string,
         source?: 'long_press' | 'CTA',
-        sectionType?: string
+        sectionType?: string,
+        retryForGroupId?: string,
+        requestId?: string
       ) => {
+        console.log('retryForGroupId', retryForGroupId);
         if (!type) return;
         if (header) {
           header = cleanText(header);
@@ -350,6 +353,7 @@ const NewGenieView = forwardRef<
             retryCount,
             sectionType
           );
+
           sendGenieMessageMutation({
             otherUserId: otherUserData?.userId || 0,
             message: messageWithModel,
@@ -358,6 +362,8 @@ const NewGenieView = forwardRef<
             messageId: messageWithModel.message_id,
             parentMessageId: parentMessageId,
             isRetry: isRetry,
+            retryForGroupdId: retryForGroupId,
+            requestId: requestId,
           });
           setLastMessageDetails(transformGenieMessage(messageWithModel));
           setTimeout(() => {
@@ -716,7 +722,9 @@ const NewGenieView = forwardRef<
                             item.retryCount,
                             item.header,
                             'CTA',
-                            item.content?.sectionType || ''
+                            item.content?.sectionType || '',
+                            responseGroupId,
+                            requestId
                           );
                         }}
                       >
@@ -893,7 +901,9 @@ const NewGenieView = forwardRef<
                               item.retryCount,
                               item.content?.header,
                               'CTA',
-                              item.content?.sectionType || ''
+                              item.content?.sectionType || '',
+                              responseGroupId,
+                              requestId
                             );
                           }}
                         >
@@ -1187,7 +1197,9 @@ const NewGenieView = forwardRef<
                             item.retryCount,
                             item.header,
                             'CTA',
-                            item.content?.sectionType || ''
+                            item.content?.sectionType || '',
+                            responseGroupId,
+                            requestId
                           );
                         }}
                       >

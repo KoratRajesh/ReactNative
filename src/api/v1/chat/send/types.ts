@@ -236,6 +236,8 @@ type CreateGenieChatRoomParams = {
 };
 type RetryMessageParams = GenieMessageModelRaw & {
   retry_message_id: string;
+  retry_for_group_id?: string;
+  request_id?: string;
 };
 
 type GenieMessageActionParams = {
