@@ -486,23 +486,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     }
   }, [purchaseProducts, headerList]);
 
-  // const onIndexChange = useCallback(
-  //   (i: number) => {
-  //     if (index !== i) {
-  // const screen = purchaseProducts[i].templateDetails?.headerText ?? '';
-  // callGratificationEvent(screen, purchaseProducts[i].screenName);
-  // logPurchaseScreenEvents(
-  //   'Scroll through Options',
-  //   {
-  //     screen,
-  //   },
-  //   false
-  // );
-  //     }
-  //   },
-  //   [index]
-  // );
-
   const handleSwipe = useCallback(
     (direction: 'next' | 'prev') => {
       if (direction === 'next' && index < headerList.length - 1) {
@@ -545,14 +528,15 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const onIndexChange = useCallback(
     (i: number) => {
+      console.log(i);
       if (index !== i) {
-        const screen = purchaseProducts[i].templateDetails?.headerText ?? '';
+        const screen = flowData.templateDetails?.headerText ?? '';
         logPurchaseScreenEvents('Scroll through Options', {
           screen,
         });
       }
     },
-    [index, logPurchaseScreenEvents, purchaseProducts]
+    [flowData.templateDetails?.headerText, index, logPurchaseScreenEvents]
   );
 
   const lastHapticIndexRef = useRef(index);
@@ -616,6 +600,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   if (hasPremiumBeforeRef.current === undefined && availableItems) {
     hasPremiumBeforeRef.current = availableItems?.hasPremium;
   }
+
   const premiumInfoText = useMemo(() => {
     return hasPremiumBeforeRef.current &&
       selectedBasePlan?.type === 'SUBSCRIPTION'
@@ -794,11 +779,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     },
     [logPurchaseScreenEvents]
   );
-
-  const showRecurringText = useMemo(() => {
-    const item = selectedPlans?.[index];
-    return item?.type !== 'CONSUMABLE';
-  }, [index, selectedPlans]);
 
   const renderedTierwiseProducts = useCallback(
     (plans: ProductDetails[], tierIndex: number) =>
@@ -1002,14 +982,35 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     ]
   );
 
-  const isPlanForUpgrade = useMemo(() => {
-    return selectedPlans[index]?.isUpgradable ?? false;
-  }, [index, selectedPlans]);
+  const planFooterInfo = useMemo(() => {
+    const item = selectedPlans?.[index];
+    if (!item) return null;
+    const activePlan = availableItems?.premiumDetails;
+    if (activePlan === undefined)
+      return 'Product quantities may vary in Lifetime plans. Check details clearly when purchasing.';
+    if (!item.isDisabled && activePlan.validityType === 'LIFETIME')
+      return 'Buying this ends your current plan and starts this one instantly.';
+    if (
+      (!item.isDisabled &&
+        isGridVarient &&
+        activePlan.validityType === 'WEEKLY') ||
+      activePlan.validityType === 'MONTHLY'
+    )
+      return 'Buying this plan ends your current plan and starts this one instantly. Product quantities may vary in Lifetime plans. Check details clearly when purchasing.';
+    return null;
+  }, [availableItems?.premiumDetails, index, isGridVarient, selectedPlans]);
 
-  const planEndInfo = useMemo(() => {
-    return 'Buying this ends your current plan and starts this one instantly.';
-  }, []);
   const includedTitle = headerList[index]?.titleText ?? '';
+
+  const showRecurringText = useMemo(() => {
+    const item = selectedPlans?.[index];
+    if (!item) return false;
+    const activePlan = availableItems?.premiumDetails;
+    const isSamePlan =
+      activePlan?.validityType === item.validityType &&
+      activePlan?.groupType === item.validityType;
+    return item.isDisabled && isSamePlan && item.type !== 'CONSUMABLE';
+  }, [availableItems?.premiumDetails, index, selectedPlans]);
 
   return (
     <ScreenFrame screenName="PremiumTiersScreen">
@@ -1106,11 +1107,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           </View>
         )}
         <View style={styles.buttonWrap}>
-          <Show when={isPlanForUpgrade}>
+          {planFooterInfo ? (
             <StyledText style={styles.endPlanInfo} variant="c1-m">
-              {planEndInfo}
+              {planFooterInfo}
             </StyledText>
-          </Show>
+          ) : null}
           <PrimaryButton
             isDisabled={isButtonDisabled}
             isLoading={loading}
@@ -1118,23 +1119,17 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             variant="blueDark"
             onPress={onPressBuyButton}
           />
-          <Show
-            when={isButtonDisabled}
-            fallback={
-              <Show when={showTermsOfUse}>
-                <Pressable style={styles.termsWrap} onPress={openTermsOfUse}>
-                  <StyledText style={styles.termsText} variant="c1-m">
-                    Terms of use
-                  </StyledText>
-                </Pressable>
-              </Show>
-            }
-          >
-            {showRecurringText ? (
-              <StyledText style={styles.cancelText} variant="c1-m">
-                This is a recurring subscription that you can cancel anytime
+          {showRecurringText ? (
+            <StyledText style={styles.cancelText} variant="c1-m">
+              This is a recurring subscription that you can cancel anytime
+            </StyledText>
+          ) : null}
+          <Show when={showTermsOfUse}>
+            <Pressable style={styles.termsWrap} onPress={openTermsOfUse}>
+              <StyledText style={styles.termsText} variant="c1-m">
+                Terms of use
               </StyledText>
-            ) : null}
+            </Pressable>
           </Show>
         </View>
       </View>
