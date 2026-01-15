@@ -12,7 +12,7 @@ import {
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getAIGlobalSearchResults } from '@api';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 type APIResponse = Awaited<ReturnType<typeof getAIGlobalSearchResults>>;
 type QueryData = APIResponse;
@@ -76,6 +76,12 @@ const useGlobalAISearch = <T = QueryData>({
     ...options,
   });
 
+  const [allProfilesReacted, setAllProfilesReacted] = useState(false);
+
+  useEffect(() => {
+    setAllProfilesReacted(false);
+  }, [query]);
+
   const removeProfileFromCache = useCallback(
     (userId: number) => {
       queryClient.setQueriesData<AIGlobalSearchResultsQueryData>(
@@ -94,11 +100,22 @@ const useGlobalAISearch = <T = QueryData>({
           };
         }
       );
+      const currentData =
+        queryClient.getQueryData<AIGlobalSearchResultsQueryData>(
+          QueryKeyGenerator.AIGlobalSearchResults(query)
+        );
+      if (currentData?.profiles && currentData.profiles.length === 0) {
+        setAllProfilesReacted(true);
+      }
     },
-    [queryClient]
+    [queryClient, query]
   );
 
-  return { ...fetchSessionQuery, removeProfileFromCache };
+  return {
+    ...fetchSessionQuery,
+    removeProfileFromCache,
+    allProfilesReacted,
+  };
 };
 export type AIGlobalSearchResultsQueryData = Awaited<
   ReturnType<typeof getAIGlobalSearchResults>

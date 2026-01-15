@@ -291,43 +291,46 @@ const AISearchScreen = ({ navigation, route }) => {
     };
   }, []);
   // Hook for Global AI Search
-  const { data: globalSearchData, isFetching: isGlobalSearchFetching } =
-    useGlobalAISearch({
-      query: searchTerm,
-      enabled:
-        searchTerm.length >= 3 &&
-        !initialSearchView &&
-        source !== 'SCHMOOZED_YOU',
-      onError: () => {
-        const globalResults = globalSearchData?.profiles ?? [];
-        if (globalResults?.length === 0) {
-          setTimeout(() => {
-            noSearchResultsBottomSheetRef.current?.present();
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.NoSearchResultsBottomSheet,
-              eventName: 'Appeared',
-              properties: {
-                history_cta_visible: isSearchHistoryAvailable,
-                search_query: searchTerm,
-                no_of_results: globalResults?.length ?? 0,
-              },
-            });
-          }, 1000);
+  const {
+    data: globalSearchData,
+    isFetching: isGlobalSearchFetching,
+    refetch: refetchGlobalSearch,
+    allProfilesReacted,
+  } = useGlobalAISearch({
+    query: searchTerm,
+    enabled:
+      searchTerm.length >= 3 &&
+      !initialSearchView &&
+      source !== 'SCHMOOZED_YOU',
+    onError: () => {
+      const globalResults = globalSearchData?.profiles ?? [];
+      if (globalResults?.length === 0) {
+        setTimeout(() => {
+          noSearchResultsBottomSheetRef.current?.present();
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.NoSearchResultsBottomSheet,
+            eventName: 'Appeared',
+            properties: {
+              history_cta_visible: isSearchHistoryAvailable,
+              search_query: searchTerm,
+              no_of_results: globalResults?.length ?? 0,
+            },
+          });
+        }, 1000);
+      }
+    },
+    onSuccess: (data) => {
+      if (data.bottomSheetMeta) {
+        if (
+          data.bottomSheetMeta.type === BottomSheetMetaType.NO_RESULTS_FOUND &&
+          !data.bottomSheetMeta.title
+        ) {
+          data.bottomSheetMeta.title = searchTerm;
         }
-      },
-      onSuccess: (data) => {
-        if (data.bottomSheetMeta) {
-          if (
-            data.bottomSheetMeta.type ===
-              BottomSheetMetaType.NO_RESULTS_FOUND &&
-            !data.bottomSheetMeta.title
-          ) {
-            data.bottomSheetMeta.title = searchTerm;
-          }
-          invalidSearchBottomSheetRef.current?.present();
-        }
-      },
-    });
+        invalidSearchBottomSheetRef.current?.present();
+      }
+    },
+  });
   // Determine which results and loading state to use based on source
   const aiSearchResults =
     source === 'SCHMOOZED_YOU' ? searchData?.sy_matches : undefined;
@@ -778,6 +781,47 @@ const AISearchScreen = ({ navigation, route }) => {
       setIsImageLoaded(false);
     }
   }, [selectedProfile]);
+  const renderProfilesExaustedView = useCallback(() => {
+    return (
+      <View
+        style={{
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: dimensions[3],
+          height: '100%',
+          padding: dimensions[5],
+        }}
+      >
+        <FastImage
+          source={require('@images/schmoozed-you-matches-screen/search-profiles-exausted.webp')}
+          style={{ width: 90, aspectRatio: 1 }}
+        />
+        <StyledText
+          variant="b1-m"
+          style={{
+            textAlign: 'center',
+            color: colors.typography.blueDisabled_2,
+          }}
+        >
+          All profiles are explored. Try a different search
+        </StyledText>
+        <TouchableOpacity
+          style={{
+            borderWidth: 1,
+            paddingHorizontal: dimensions[4],
+            paddingVertical: dimensions[2],
+            borderColor: colors.primary.yaleBlue,
+            borderRadius: borderRadii.lg,
+          }}
+          onPress={refetchGlobalSearch}
+        >
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+            Search again
+          </StyledText>
+        </TouchableOpacity>
+      </View>
+    );
+  }, [refetchGlobalSearch]);
   return (
     <ScreenFrame>
       {!!revealPendingMatchLoading && <LoadingModal />}
@@ -990,6 +1034,8 @@ const AISearchScreen = ({ navigation, route }) => {
                             item.otherUserProfile.userId.toString()
                           }
                         />
+                      ) : allProfilesReacted ? (
+                        renderProfilesExaustedView()
                       ) : (
                         <FlatList
                           data={globalSearchResults}
