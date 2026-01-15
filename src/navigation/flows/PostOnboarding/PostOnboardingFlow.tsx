@@ -3729,6 +3729,7 @@ const PostOnboardingFlow = () => {
         mutate({});
         try {
           notifee.setBadgeCount(0);
+          notifee.cancelDisplayedNotifications();
           notificationChannels?.channelGroups.forEach(async (group) => {
             await notifee.createChannelGroup({
               id: group.id,
