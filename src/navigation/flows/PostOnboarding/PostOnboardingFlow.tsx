@@ -620,6 +620,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.ComboOffer,
       ProductFlow.AiForProfile,
       ProductFlow.AICallSecond,
+      ProductFlow.SubscriptionTiersFlow,
       ProductFlow.TravelPass,
     ],
   });
@@ -1901,6 +1902,20 @@ const PostOnboardingFlow = () => {
             }
           );
           consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'SUBSCRIPTION_CANCELLED' &&
+          interventionData.subtype === 'CANCELLED'
+        ) {
+          refetchAvailableItems();
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (
+          interventionData.type === 'SUBSCRIPTION_EXPIRED' &&
+          interventionData.subtype === 'EXPIRED'
+        ) {
+          refetchAvailableItems();
+          consumeCurrentIntervention();
+          processNextIntervention();
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -1908,6 +1923,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [
+      refetchAvailableItems,
       addExpandMatchFilterCard,
       chatroomCreatedData.showModal,
       client,
@@ -3713,6 +3729,7 @@ const PostOnboardingFlow = () => {
         mutate({});
         try {
           notifee.setBadgeCount(0);
+          notifee.cancelDisplayedNotifications();
           notificationChannels?.channelGroups.forEach(async (group) => {
             await notifee.createChannelGroup({
               id: group.id,
@@ -3813,13 +3830,24 @@ const PostOnboardingFlow = () => {
               group_type: groupType,
             },
           });
-          navigation.navigate('Monetization', {
-            screen: 'Pricing',
-            params: {
-              groupType,
-              isSwipeable: true,
-            },
-          });
+          const isPremiumTier =
+            groupType === 'SUBSCRIPTION' ||
+            groupType === 'SUBSCRIPTION_PLUS' ||
+            groupType === 'SUBSCRIPTION_VIP';
+          if (isPremiumTier) {
+            navigation.navigate('Monetization', {
+              screen: 'PremiumTiers',
+              params: { groupType, source: 'Notification Click' },
+            });
+          } else {
+            navigation.navigate('Monetization', {
+              screen: 'Pricing',
+              params: {
+                groupType,
+                isSwipeable: true,
+              },
+            });
+          }
         }, 1000);
       } else if (type === 'poke-views') {
         refetchPokeProfiles();

@@ -74,9 +74,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   // Reference to the error animation
   // const errorLottieRef = useRef<AnimatedLottieView>(null);
 
-  // Reference to the pending animation
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
-
   // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -278,7 +275,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       properties?: Record<string, string | number | boolean>,
       includeGratification: boolean = true
     ) => {
-      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
+      const screen = purchaseProducts[index]?.templateDetails?.headerText ?? '';
       const commonProps = {
         screen,
         source: route.params.source,
@@ -1077,9 +1074,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Pending, okay button');
           setPendingModalVisivle(false);

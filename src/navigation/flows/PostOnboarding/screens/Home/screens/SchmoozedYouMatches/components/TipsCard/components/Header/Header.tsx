@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import { DashedLine, Show, StyledText } from '@components';
-import type { IconMap, Props } from './types';
+import type { IconMap } from './types';
 import { Pressable, View } from 'react-native';
 import { useCallback, useMemo } from 'react';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
@@ -16,7 +16,7 @@ import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 
-const Header = ({ onPaymentSuccess }: Props) => {
+const Header = () => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
 
   const { data: userProfile } = useUserDetailsQuery();
@@ -82,17 +82,21 @@ const Header = ({ onPaymentSuccess }: Props) => {
     if (hasPremium) {
       navigation.navigate('UserProfile', { screen: 'UserPurchaseDetails' });
     } else {
+      // navigation.navigate('Monetization', {
+      //   screen: 'Pricing',
+      //   params: {
+      //     groupType: 'ALL',
+      //     isSwipeable: true,
+      //     onSuccess: onPaymentSuccess,
+      //     source: 'Empty Schmoozed You Tab',
+      //   },
+      // });
       navigation.navigate('Monetization', {
-        screen: 'Pricing',
-        params: {
-          groupType: 'ALL',
-          isSwipeable: true,
-          onSuccess: onPaymentSuccess,
-          source: 'Empty Schmoozed You Tab',
-        },
+        screen: 'PremiumTiers',
+        params: { groupType: 'SUBSCRIPTION_PLUS', source: 'Tips Card' },
       });
     }
-  }, [hasPremium, navigation, onPaymentSuccess]);
+  }, [hasPremium, navigation]);
 
   const iconsMap: IconMap = useMemo(() => {
     if (!userProfile) return [];

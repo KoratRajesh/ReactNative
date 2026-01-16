@@ -318,7 +318,7 @@ const FeedHeaderWidget = ({
   ]);
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { gap: isAnyWidgetVisible ? 4 : 0 }]}>
       <View
         style={{
           flex: 1,

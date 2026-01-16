@@ -69,7 +69,7 @@ import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useOfferinterventionHandler } from './hooks';
+import { usePremiumOfferinterventionHandler } from './hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -250,28 +250,28 @@ const MemeSwipeScreen = () => {
   const navigation = useNavigation<NavigationProp>();
 
   const { openOfferScreen: openSinglesDayOfferScreen } =
-    useOfferinterventionHandler({
+    usePremiumOfferinterventionHandler({
       flow: 'singlesDay',
       flowName: ProductFlow.SinglesDayOffer,
       interventionKey: 'showSinglesDayOffer',
     });
 
   const { openOfferScreen: openWeekendOffersScreen } =
-    useOfferinterventionHandler({
+    usePremiumOfferinterventionHandler({
       flow: 'weekend',
       flowName: ProductFlow.WeekendOffer,
       interventionKey: 'showWeekendOffer',
     });
 
   const { openOfferScreen: openWelcomeOffersScreen } =
-    useOfferinterventionHandler({
+    usePremiumOfferinterventionHandler({
       flow: 'welcome',
       flowName: ProductFlow.WelcomeOffer,
       interventionKey: 'showWelcomeOffer',
     });
 
   const { openOfferScreen: openRenewalOffersScreen } =
-    useOfferinterventionHandler({
+    usePremiumOfferinterventionHandler({
       flow: 'renewal',
       flowName: ProductFlow.RenewalOffer,
       interventionKey: 'showRenewalOffer',

@@ -3,6 +3,10 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  cardList: {
+    gap: dimensions[7],
+    paddingTop: dimensions[7],
+  },
   cardWrapper: {
     alignItems: 'center',
     borderRadius: borderRadii.full,
@@ -65,9 +69,6 @@ const styles = StyleSheet.create({
   purchaseCardWrap: {
     // paddingHorizontal: dimensions[5],
     paddingTop: dimensions[7],
-  },
-  spacingView: {
-    height: 28,
   },
   viewHeight: {
     height: 20,

@@ -79,7 +79,7 @@ const BoostProfileWidget = ({
       style={{
         paddingHorizontal: 12,
         paddingVertical: 8,
-        backgroundColor: colors.common.white,
+        backgroundColor: colors.primary.blueShadesBlue_11,
         borderRadius: 12,
         flexDirection: 'row',
         gap: 12,

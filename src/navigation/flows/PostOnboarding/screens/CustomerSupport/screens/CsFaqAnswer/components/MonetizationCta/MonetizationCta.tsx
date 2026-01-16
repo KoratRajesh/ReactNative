@@ -22,14 +22,21 @@ const MonetizationCta = ({ type: ctaType }: Props) => {
           type,
         },
       });
-      navigation.navigate('Monetization', {
-        screen: 'Pricing',
-        params: {
-          groupType: type,
-          isSwipeable: true,
-          source: 'FAQ',
-        },
-      });
+      if (type === 'SUBSCRIPTION') {
+        navigation.navigate('Monetization', {
+          screen: 'PremiumTiers',
+          params: { groupType: type, source: 'Profile Landing Page' },
+        });
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: type,
+            isSwipeable: true,
+            source: 'FAQ',
+          },
+        });
+      }
     },
     [navigation]
   );

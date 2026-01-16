@@ -7,9 +7,11 @@ import {
   SubscriptionAndroid,
   SubscriptionOfferAndroid,
   SubscriptionPurchase,
+  getAvailablePurchases,
   getSubscriptions,
   purchaseErrorListener,
   purchaseUpdatedListener,
+  ReplacementModesAndroid,
   useIAP,
 } from 'react-native-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -44,6 +46,9 @@ const usePurchaseHandler = (
   const { refetch: refetchProducts } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
+  const { refetch: refetchTiersProducts } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.SubscriptionTiersFlow,
+  });
   const { data: config } = useFetchInitData({
     select: (data) => data.showGooglePlayPaymentModal,
   });
@@ -77,6 +82,7 @@ const usePurchaseHandler = (
         }
         if (flow === 'normal' || flow === 'offer') {
           refetchProducts();
+          refetchTiersProducts();
         }
       },
       onError: () => {
@@ -117,6 +123,7 @@ const usePurchaseHandler = (
 
       if (flow === 'normal') {
         refetchProducts();
+        refetchTiersProducts();
       }
     },
     onError: () => {
@@ -358,6 +365,20 @@ const usePurchaseHandler = (
       }
       const { deviceKey } = await getDeviceKey();
       const subscriptions = await getSubscriptions({ skus: [skuId] });
+      let activePurchaseToken = '';
+      if (Platform.OS === 'android') {
+        try {
+          const availablePurchases = await getAvailablePurchases();
+          // const activeSubscription = availablePurchases.find(
+          //   (p) => p.productId !== skuId && p.purchaseToken
+          // );
+          if (availablePurchases.length > 0) {
+            activePurchaseToken = availablePurchases[0].purchaseToken!;
+          }
+        } catch (e) {
+          console.log('Error fetching available purchases', e);
+        }
+      }
       if (Platform.OS === 'android') {
         const subscription = subscriptions[0] as SubscriptionAndroid;
         let subscriptionItem: SubscriptionOfferAndroid | undefined;
@@ -380,6 +401,10 @@ const usePurchaseHandler = (
           obfuscatedAccountIdAndroid: deviceKey,
           obfuscatedProfileIdAndroid: userUuid,
           isOfferPersonalized: true,
+          purchaseTokenAndroid: activePurchaseToken || undefined,
+          replacementModeAndroid: activePurchaseToken
+            ? ReplacementModesAndroid.CHARGE_PRORATED_PRICE
+            : undefined,
         });
       } else if (Platform.OS === 'ios') {
         const res = await requestSubscription({

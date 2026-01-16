@@ -5,6 +5,7 @@ export interface Props {
   setMatchWithGenders: React.Dispatch<
     React.SetStateAction<('Male' | 'Female' | 'Non-Binary')[]>
   >;
+  openPurchaseScreen: () => void;
 }
 
 export type PreferencePayload = {
@@ -18,4 +19,5 @@ export type PreferencePayload = {
 
 export type SettingsRef = {
   updateData: () => void;
+  openIncognitoSheet: () => void;
 };

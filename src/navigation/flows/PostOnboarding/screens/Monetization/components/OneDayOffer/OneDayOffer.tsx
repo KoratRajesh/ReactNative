@@ -110,7 +110,6 @@ const OneDayOffer = ({
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
 
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const purchaseTrackerRef = useRef(false);
@@ -498,7 +497,7 @@ const OneDayOffer = ({
               <StyledText style={styles.tdisable} variant="b2">
                 Expires in{' '}
                 <StyledText style={styles.tidalGreenColor} variant="b2">
-                  {formatTime(time.hours)}:{formatTime(time.minutes)}:
+                  {time.hours}:{formatTime(time.minutes)}:
                   {formatTime(time.seconds)}{' '}
                 </StyledText>
                 <StyledText style={styles.tdisable} variant="b2">
@@ -511,9 +510,7 @@ const OneDayOffer = ({
       </View>
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           setPendingModalVisivle(false);
         }}

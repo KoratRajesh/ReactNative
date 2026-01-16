@@ -9,3 +9,4 @@ export * from './borders';
 export * from './grid';
 export * from './shadows';
 export * from './typography';
+export * from './IconMap';

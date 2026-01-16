@@ -302,12 +302,20 @@ const DeepLinking = ({ children }: Props) => {
       });
     } else if (name?.toLowerCase() === 'pricing') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // (navigation as any).navigate('Monetization', {
+      //   screen: 'Pricing',
+      //   params: {
+      //     groupType: 'ALL',
+      //     isSwipeable: true,
+      //     ...data,
+      //   },
+      // });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (navigation as any).navigate('Monetization', {
-        screen: 'Pricing',
+        screen: 'PremiumTiers',
         params: {
-          groupType: 'ALL',
-          isSwipeable: true,
-          ...data,
+          groupType: 'SUBSCRIPTION_PLUS',
+          source: 'Widget Deeplink',
         },
       });
     }

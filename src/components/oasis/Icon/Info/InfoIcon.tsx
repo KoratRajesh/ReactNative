@@ -92,13 +92,17 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `InfoIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const InfoIcon = ({ color, size = dimensions[4] }: Props) => {
+const InfoIcon = ({
+  color,
+  size = dimensions[4],
+  strokeWidth = 1.6,
+}: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
         <G clipPath="url(#a)">
           <Show fallback={<AnimatedIconShape />} when={!!color}>
-            <IconShape color={color} />
+            <IconShape color={color} strokeWidth={strokeWidth} />
           </Show>
         </G>
         <Defs>
@@ -113,9 +117,12 @@ const InfoIcon = ({ color, size = dimensions[4] }: Props) => {
 
 const IconShape = ({
   color = colors.typography.vampireBlack,
+  strokeWidth = 1.6,
 }: {
   color?: ColorValue;
+  strokeWidth?: number;
 }) => {
+  const radius = (strokeWidth / 1.6) * 1;
   return (
     <>
       <Path
@@ -123,15 +130,15 @@ const IconShape = ({
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.6}
+        strokeWidth={strokeWidth}
       />
       <Path
         d="M8 8.6v-4"
         stroke={color}
         strokeLinecap="round"
-        strokeWidth={1.6}
+        strokeWidth={strokeWidth}
       />
-      <Circle cx={8} cy={11.2} fill={color} r={1} />
+      <Circle cx={8} cy={11.2} fill={color} r={radius} />
     </>
   );
 };

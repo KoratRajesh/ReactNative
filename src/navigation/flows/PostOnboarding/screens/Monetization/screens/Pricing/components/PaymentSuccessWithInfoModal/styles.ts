@@ -2,7 +2,6 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
-const bgColor = '#193132';
 const styles = StyleSheet.create({
   balanceInfoView: {
     backgroundColor: colors.greenShades.gShadesGreen_8,
@@ -98,19 +97,15 @@ const styles = StyleSheet.create({
     right: -12,
     zIndex: 2,
   },
-  productIcon: { height: dimensions[11], width: 59 },
+  productIcon: { height: '100%', width: '100%' },
   productIconWrap: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: bgColor,
-    borderRadius: borderRadii.full,
-    height: dimensions[25],
-    justifyContent: 'center',
+    height: dimensions[20],
   },
   rays: {
     opacity: 0.6,
     ...StyleSheet.absoluteFillObject,
-    top: -180,
   },
   textGroup: { gap: dimensions[2] },
   title: { color: colors.typography.vampireBlack, textAlign: 'center' },

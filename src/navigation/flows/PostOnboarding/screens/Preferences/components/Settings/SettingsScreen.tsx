@@ -2,10 +2,11 @@ import * as Haptics from 'expo-haptics';
 import { AppState, Modal, ScrollView, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
-import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import {
   Form,
   IncognitoTile,
+  IncognitoTileRef,
   MatchLocationCard,
   MiscSettingsCard,
   PermissionsCard,
@@ -48,6 +49,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
       setSwipeEnabled,
       setMatchWithGenders,
       onPressMatchLocation,
+      openPurchaseScreen,
     },
     ref
   ) => {
@@ -57,9 +59,6 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
     const { mutate } = useUserDetailsMutation();
     const { data: userDob } = useUserDetailsQuery({
       select: (data) => data.dob,
-    });
-    const { data: isIncognitoEnabled } = useFetchInitData({
-      select: (data) => data.isIncognitoEnabled,
     });
     const navigation = useNavigation();
 
@@ -127,9 +126,14 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
         position: 'bottom',
       });
     };
+    const incognitoTileRef = useRef<IncognitoTileRef>(null);
+    const openIncognitoSheet = () => {
+      incognitoTileRef.current?.openIncognitoSheet();
+    };
 
     useImperativeHandle(ref, () => ({
       updateData: callAPI,
+      openIncognitoSheet: openIncognitoSheet,
     }));
 
     useEffect(() => {
@@ -184,7 +188,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
     }, [introShown]);
 
     return (
-      <BottomSheetProvider>
+      <>
         <View style={{ marginTop: dimensions[4] }}>
           <ScrollView
             ref={scrollRef}
@@ -205,11 +209,12 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
                   />
                 </View>
               </Show>
-              <Show when={!!isIncognitoEnabled}>
-                <View style={{ paddingHorizontal: 20 }}>
-                  <IncognitoTile />
-                </View>
-              </Show>
+              <View style={{ paddingHorizontal: 20 }}>
+                <IncognitoTile
+                  ref={incognitoTileRef}
+                  openPurchaseScreen={openPurchaseScreen}
+                />
+              </View>
               {/* Permissions Card */}
               <View style={{ paddingHorizontal: 20 }}>
                 <PermissionsCard />
@@ -239,7 +244,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
             onPressMatchLocation={onPressMatchLocation}
           />
         </Modal>
-      </BottomSheetProvider>
+      </>
     );
   }
 );

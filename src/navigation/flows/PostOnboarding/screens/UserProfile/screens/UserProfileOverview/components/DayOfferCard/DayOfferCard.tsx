@@ -56,7 +56,6 @@ const DayOfferCard = ({
     return purchaseProducts?.abExperiment;
   }, [purchaseProducts?.abExperiment]);
 
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const [loading, setLoading] = useState(false);
@@ -440,9 +439,7 @@ const DayOfferCard = ({
       </Pressable>
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           setPendingModalVisivle(false);
         }}

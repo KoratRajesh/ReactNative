@@ -1,4 +1,5 @@
 import { AvailableItemRaw, AvailableItems } from '../types';
+import { PurchasableGroupTypes } from '@types';
 
 const transformAvailableItemsData = (
   rawData: AvailableItemRaw
@@ -26,6 +27,13 @@ const transformAvailableItemsData = (
       aiCallSecond: rawData.items_allocated?.ai_call_second ?? -1,
       travelPass: rawData.items_allocated?.travel_pass ?? -1,
       undoSnooze: rawData.items_allocated?.undo_snooze ?? -1,
+      aiProfileAssistant: rawData.items_allocated?.ai_profile_assistant ?? -1,
+      unlimitedLikes: rawData.items_allocated?.unlimited_likes ?? -1,
+      advancedFilters: rawData.items_allocated?.advanced_filters ?? -1,
+      incognitoMode: rawData.items_allocated?.incognito_mode ?? -1,
+      unlimitedRematch: rawData.items_allocated?.unlimited_rematch ?? -1,
+      aiBioAssistant: rawData.items_allocated?.ai_bio_assistant ?? -1,
+      aiPhotoPicker: rawData.items_allocated?.ai_photo_picker ?? -1,
     },
     itemsAvailable: {
       superlike: rawData.items_available?.superlike ?? -1,
@@ -49,6 +57,13 @@ const transformAvailableItemsData = (
       aiCallSecond: rawData.items_available?.ai_call_second ?? -1,
       travelPass: rawData.items_available?.travel_pass ?? -1,
       undoSnooze: rawData.items_available?.undo_snooze ?? -1,
+      aiProfileAssistant: rawData.items_available?.ai_profile_assistant ?? -1,
+      unlimitedLikes: rawData.items_available?.unlimited_likes ?? -1,
+      advancedFilters: rawData.items_available?.advanced_filters ?? -1,
+      incognitoMode: rawData.items_available?.incognito_mode ?? -1,
+      unlimitedRematch: rawData.items_available?.unlimited_rematch ?? -1,
+      aiBioAssistant: rawData.items_available?.ai_bio_assistant ?? -1,
+      aiPhotoPicker: rawData.items_available?.ai_photo_picker ?? -1,
     },
     premiumDetails: {
       availableOn: rawData.premium_details?.available_on ?? '',
@@ -65,8 +80,64 @@ const transformAvailableItemsData = (
         itemLimitType: i.item_limit_type,
         itemLimit: i.item_limit,
         name: i.name,
+        itemInfo: i.item_info,
       })),
+      validityCount: rawData.premium_details?.validity_count ?? 0,
+      price: rawData.premium_details?.price ?? 0,
+      contentGroupType: rawData.premium_details?.content_group_type ?? '',
+      groupType: (rawData.premium_details?.group_type ||
+        'SUBSCRIPTION') as PurchasableGroupTypes,
+      itemsExpiryInfo: rawData.premium_details?.items_expiry_info ?? '',
+      basePlanIdentifier: rawData.premium_details?.base_plan_identifier ?? '',
     },
+    otherActiveRenewableSubscription:
+      rawData.other_active_renewable_subscription
+        ? {
+            availableOn:
+              rawData.other_active_renewable_subscription?.available_on ?? '',
+            subscriptionEndDate:
+              rawData.other_active_renewable_subscription
+                ?.subscription_end_date ?? '',
+            subscriptionStartDate:
+              rawData.other_active_renewable_subscription
+                ?.subscription_start_date ?? '',
+            validityType:
+              rawData.other_active_renewable_subscription?.validity_type ?? '',
+            entitlementId:
+              rawData.other_active_renewable_subscription?.entitlement_id ?? 0,
+            autoRenewEnabled:
+              rawData.other_active_renewable_subscription?.auto_renew_enabled ??
+              false,
+            renewalDate:
+              rawData.other_active_renewable_subscription?.renewal_date ?? '',
+            subscriptionName:
+              rawData.other_active_renewable_subscription?.subscription_name ??
+              '',
+            skuId: rawData.other_active_renewable_subscription?.sku_id ?? '',
+            items: rawData.other_active_renewable_subscription?.items?.map(
+              (i) => ({
+                itemLimitType: i.item_limit_type,
+                itemLimit: i.item_limit,
+                name: i.name,
+                itemInfo: i.item_info,
+              })
+            ),
+            validityCount:
+              rawData.other_active_renewable_subscription?.validity_count ?? 0,
+            price: rawData.other_active_renewable_subscription?.price ?? 0,
+            contentGroupType:
+              rawData.other_active_renewable_subscription?.content_group_type ??
+              '',
+            groupType: (rawData.other_active_renewable_subscription
+              ?.group_type || 'SUBSCRIPTION') as PurchasableGroupTypes,
+            itemsExpiryInfo:
+              rawData.other_active_renewable_subscription?.items_expiry_info ??
+              '',
+            basePlanIdentifier:
+              rawData.other_active_renewable_subscription
+                ?.base_plan_identifier ?? '',
+          }
+        : undefined,
     combos: rawData.combos?.map((i) => ({
       groupType: i.group_type,
       validityCount: i.validity_count,
@@ -74,11 +145,21 @@ const transformAvailableItemsData = (
     })),
     hasPremium: rawData.premium_details ? true : false,
     itemsExpireAt: {
-      travelPass:
-        rawData.items_expire_at?.travel_pass &&
-        rawData.items_expire_at.travel_pass > 0
-          ? rawData.items_expire_at.travel_pass
-          : undefined,
+      travelPass: rawData.items_expire_at?.travel_pass,
+      unlimitedLikes: rawData.items_expire_at?.unlimited_likes,
+      advancedFilters: rawData.items_expire_at?.advanced_filters,
+      undoSnooze: rawData.items_expire_at?.undo_snooze,
+      incognitoMode: rawData.items_expire_at?.incognito_mode,
+      aiProfileAssistant: rawData.items_expire_at?.ai_profile_assistant,
+      twoXMemes: rawData.items_expire_at?.two_x_memes,
+      poke: rawData.items_expire_at?.poke,
+      readReceipt: rawData.items_expire_at?.read_receipt,
+      superlike: rawData.items_expire_at?.superlike,
+      compliment: rawData.items_expire_at?.compliment,
+      boostProfile: rawData.items_expire_at?.boost_profile,
+      rematch: rawData.items_expire_at?.rematch,
+      aiBioAssistant: rawData.items_expire_at?.ai_bio_assistant,
+      aiPhotoPicker: rawData.items_expire_at?.ai_photo_picker,
     },
   };
   return transformedData;

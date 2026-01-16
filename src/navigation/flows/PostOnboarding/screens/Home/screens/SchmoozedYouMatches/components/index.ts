@@ -1,6 +1,5 @@
 export { default as NoSchmoozedYouMatchesLayer } from './NoSchmoozedYouMatchesLayer';
 export { default as MatchItem } from './MatchItem';
-export { default as IncognitoInfoCard } from './IncognitoInfoCard';
 export { default as PauseModeContent } from './PauseModeContent';
 export { default as FirstComplimentModal } from './FirstComplimentModal';
 export { default as MatchLoadingFallback } from './MatchLoadingFallback';
@@ -15,3 +14,4 @@ export { default as EmptyDatingGoals } from './EmptyDatingGoals';
 export { default as EmptyReligiousBelief } from './EmptyReligiousBelief';
 export { default as EmptyFilterData } from './EmptyFilterData';
 export { default as SYEmptyBoostCard } from './SYEmptyBoostCard';
+export { default as IncognitoModeOffNudgeCard } from './NoSchmoozedYouMatchesLayer/IncognitoModeOffNudgeCard';

@@ -5,6 +5,26 @@ import {
 } from '../../../ProfileBoost';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  InviteConnectionsBottomSheet,
+  MemeOfficerCard,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { InitData, PurchasableGroupTypes } from '@types';
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
   Animated,
   Dimensions,
   Modal,
@@ -16,12 +36,13 @@ import {
   AppRatingCard,
   BehaviorScore,
   BoostProfileInfoCard,
+  CancelAutoRenewalCard,
   DayOfferCard,
-  DiscountOfferCard,
   FooterCard,
   Header,
   InstagramExploreCard,
   InviteYourCrushCard,
+  PremiumOfferCard,
   ProfileInfoCard,
   SubscriptionBalanceNudges,
 } from './components';
@@ -32,25 +53,6 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
-import { InitData, PurchasableGroupTypes } from '@types';
-import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import type { Props, SessionLevelInfo } from './types';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import { colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -73,8 +75,10 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { createSelector } from 'reselect';
 import styles from './styles';
+import { deepLinkToSubscriptions } from 'react-native-iap';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Props, SessionLevelInfo } from './types';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -96,6 +100,12 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
   userAppConfig: data.userAppConfig,
 }));
 
+const CancelAutoRenewalModal = lazy(() =>
+  import('../../../Monetization/screens/Pricing/components').then((module) => ({
+    default: module.CancelAutoRenewalModal,
+  }))
+);
+
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems({
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
@@ -111,6 +121,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const totalBoost = availableItems?.itemsAvailable?.boostProfile ?? 0;
   const total1DayBoost = availableItems?.itemsAvailable?.boostProfile1Day ?? 0;
+  const otherActiveRenewable = availableItems?.otherActiveRenewableSubscription;
   const queryClient = useQueryClient();
   useEffect(() => {
     if (openBoostProfile) {
@@ -127,6 +138,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             params: {
               groupType: 'BOOST_PROFILE',
               isSwipeable: true,
+              source: 'Profile Landing Page',
             },
           });
         }
@@ -153,6 +165,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[15]),
   };
 
+  const [isCancelAutoRenewalVisible, setIsCancelAutoRenewalVisible] =
+    useState(false);
   // Data fetching with optimized options
 
   const { data: user } = useFetchUgcProfile({
@@ -169,7 +183,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   //OFFER PROFILE_LANDING_CONFIG
   const { data: purchaseFlow, refetch: refetchProducts } =
     useFetchSingleFlowProducts({
-      flowName: ProductFlow.PurchaseFlow,
+      flowName: ProductFlow.SubscriptionTiersFlow,
     });
   const premiumOfferBubbleMeta = useMemo(
     () => purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta,
@@ -305,23 +319,32 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [isProfileBoostActive, showBoostPurchaseSuccess]);
 
   const navigateToOffers = useCallback(() => {
-    navigation.navigate('Monetization', {
-      screen: 'Pricing',
-      params: {
-        groupType: 'SUBSCRIPTION',
-        isSwipeable: true,
-        onSuccess: onPaymentSuccess,
-        source: 'Profile Landing Page Offer',
-      },
-    });
-  }, [navigation, onPaymentSuccess]);
+    if (premiumOfferBubbleMeta?.offerFlowName) {
+      navigation.navigate('Monetization', {
+        screen: 'PremiumOffers',
+        params: {
+          flowName: premiumOfferBubbleMeta.offerFlowName,
+          isTimerOnTop: false,
+          source: `Profile Landing Page`,
+        },
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'PremiumTiers',
+        params: {
+          source: 'Profile Landing Page',
+          groupType: 'SUBSCRIPTION_PLUS',
+        },
+      });
+    }
+  }, [navigation, premiumOfferBubbleMeta?.offerFlowName]);
 
   const dismissDiscountOffer = useCallback(() => {
     setIsDiscountOfferVisible(false);
     primitiveStorage.set(MetaInfoStorageKeys.OfferDismissTs, Date.now());
   }, []);
 
-  const onPressOffers = useCallback(() => {
+  const onPressPremiumOffers = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Schmooze Premium',
@@ -332,7 +355,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     });
     navigateToOffers();
     dismissDiscountOffer();
-  }, [offerType, navigateToOffers, dismissDiscountOffer]);
+  }, [offerType, dismissDiscountOffer, navigateToOffers]);
 
   const onDismissRatingReview = useCallback(() => {
     ratingReviewRef.current?.dismiss();
@@ -418,6 +441,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     setTimeout(() => setHighlightMoreSection(true), 500);
     setTimeout(() => setHighlightMoreSection(false), 2500);
   };
+  const onDismissCancelAutoRenewal = () => {
+    setIsCancelAutoRenewalVisible(false);
+  };
+  const onPressCancelAutoRenewal = useCallback(() => {
+    deepLinkToSubscriptions({ sku: otherActiveRenewable?.skuId });
+    setIsCancelAutoRenewalVisible(false);
+  }, [otherActiveRenewable?.skuId]);
 
   const { data: referralCardData } = useFetchReferralCard();
 
@@ -492,41 +522,44 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       </View>
     );
 
-    const spacingView = <View style={styles.spacingView} />;
-    list.push(spacingView);
+    const cancelAutoRenewalCard = (
+      <View style={styles.viewSpacing}>
+        <CancelAutoRenewalCard
+          endDate={otherActiveRenewable?.subscriptionEndDate}
+          groupType={otherActiveRenewable?.groupType}
+          subscriptionName={otherActiveRenewable?.subscriptionName}
+          validityType={otherActiveRenewable?.validityType}
+          onPressCancelAutoRenewal={onPressCancelAutoRenewal}
+        />
+      </View>
+    );
+
+    if (otherActiveRenewable && otherActiveRenewable?.autoRenewEnabled) {
+      list.push(cancelAutoRenewalCard);
+    }
     list.push(personalityInsightsCard);
-
-    list.push(spacingView);
     list.push(yourProfileRating);
-
-    list.push(spacingView);
     list.push(referralCard);
-
-    list.push(spacingView);
     list.push(<InstagramExploreCard />);
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
       if (initData?.isInviteYourCrushFlowEnabled) {
-        list.push(spacingView);
         list.push(inviteCrushCard);
       }
-      list.push(spacingView);
       list.push(ugcCard);
     } else {
       if (initData?.isInviteYourCrushFlowEnabled) {
-        list.push(spacingView);
         list.push(inviteCrushCard);
       }
-      list.push(spacingView);
       list.push(ugcCard);
     }
-
     if (initData?.showRatingCard) {
-      list.push(spacingView);
       list.push(<AppRatingCard onPressRate={onPressRate} />);
     }
 
     return list;
   }, [
+    onPressCancelAutoRenewal,
+    otherActiveRenewable,
     highlightMoreSection,
     navigateToBehaviorScore,
     initData?.isUgcEnabled,
@@ -673,6 +706,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         eventName: 'Opened',
         properties: {
           onboarding_mode: onboardingMode?.flowName,
+          is_premium_member: availableItems?.hasPremium,
+          existing_plan_groupType: availableItems?.premiumDetails.groupType,
           nudge_type: offerType,
           is_discount_visible: isOfferActive,
           is_ai_for_profile_purchased: isAiProfileLifetime,
@@ -699,6 +734,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     referralCardData?.userVariant,
     referralCardData,
     onboardingMode?.flowName,
+    availableItems?.hasPremium,
+    availableItems?.premiumDetails.groupType,
   ]);
 
   const showDiscountOfferCard =
@@ -801,10 +838,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               discount={offerdiscountPercentage}
               isOfferActive={isOfferActive}
               offerType={offerType}
+              openCancelAutoRenewal={() => setIsCancelAutoRenewalVisible(true)}
               showChip={isIosSubscriptionOffersEnabled}
               onSuccess={onPaymentSuccess}
             />
-            {cardList}
+            <View style={styles.cardList}>{cardList}</View>
             <FooterCard />
           </ScrollView>
           <Header opacity={opacity} />
@@ -843,13 +881,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       {shouldShowBoostProfileInfoCard ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
-      <Show when={showDiscountOfferCard}>
+      {/* <Show when={showDiscountOfferCard}>
         <Pressable
           style={[
             styles.offerWrapper,
             shouldShowBoostProfileInfoCard && { bottom: 100 },
           ]}
-          onPress={onPressOffers}
+          onPress={onPressPremiumOffers}
         >
           <DiscountOfferCard
             bgUrl={offerBgUrl}
@@ -860,6 +898,32 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 <Timer
                   color={colors.background.tidalGreen}
                   prefix="Ends in "
+                  timeInMs={offerEndTime - Date.now()}
+                  onTimeEnd={dismissDiscountOffer}
+                />
+              ) : null
+            }
+          />
+        </Pressable>
+      </Show> */}
+      <Show when={showDiscountOfferCard}>
+        <Pressable
+          style={[
+            styles.offerWrapper,
+            shouldShowBoostProfileInfoCard && { bottom: 100 },
+          ]}
+          onPress={onPressPremiumOffers}
+        >
+          <PremiumOfferCard
+            bgUrl={offerBgUrl}
+            discount={offerdiscountPercentage}
+            dismissModal={dismissDiscountOffer}
+            offerGroupType="SUBSCRIPTION_PLUS"
+            subTitle={
+              offerEndTime ? (
+                <Timer
+                  color={colors.background.tidalGreen}
+                  prefix="⏳"
                   timeInMs={offerEndTime - Date.now()}
                   onTimeEnd={dismissDiscountOffer}
                 />
@@ -929,6 +993,23 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             setIsBoostActivationModalVisible(true);
           }}
         />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isCancelAutoRenewalVisible}
+      >
+        <Suspense fallback={<View />}>
+          <CancelAutoRenewalModal
+            endDate={otherActiveRenewable?.subscriptionEndDate}
+            groupType={otherActiveRenewable?.groupType}
+            subscriptionName={otherActiveRenewable?.subscriptionName}
+            validityType={otherActiveRenewable?.validityType}
+            onClose={onDismissCancelAutoRenewal}
+            onPressCancelAutoRenewal={onPressCancelAutoRenewal}
+          />
+        </Suspense>
       </Modal>
     </BottomSheetProvider>
   );

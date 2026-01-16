@@ -48,23 +48,23 @@ import {
   PhotoRender,
 } from './components';
 
+import FastImage from '@d11/react-native-fast-image';
+// import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PhotoAssistantModalV2 } from './components/PhotoAssistantModal';
 import { FlowName } from '@api/v1/auth/types';
 import { Positions } from '@components/shared/SortableList/config';
-import FastImage from '@d11/react-native-fast-image';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
-import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useIsFocused } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { useCameraPermission } from 'react-native-vision-camera';
-import { PhotoAssistantModalV2 } from './components/PhotoAssistantModal';
 import UploadingOptionsModal from './components/UploadingOptionsModal';
 import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import type { Props } from './types';
@@ -176,7 +176,7 @@ const PhotoUploadScreen = ({
 
   const [isInstagramScreenVisible, setIsInstagramScreenVisible] =
     useState(false);
-  const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
+  // const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
 
   const uploadImageAndUpdate = useCallback(
     async (imagepath: string) => {
@@ -725,11 +725,11 @@ const PhotoUploadScreen = ({
     (state) => state.increaseProgress
   );
 
-  const onPressIncognitoUpload = () => {
-    setIsIncognitoModalVisible(false);
-    // bottomSheetRef.current?.present();
-    optionsBottomSheetRef.current?.present();
-  };
+  // const onPressIncognitoUpload = () => {
+  //   setIsIncognitoModalVisible(false);
+  //   // bottomSheetRef.current?.present();
+  //   optionsBottomSheetRef.current?.present();
+  // };
 
   const onSubmit = useCallback(async () => {
     const imagesArray = await getSelectedPhotosArray();
@@ -866,22 +866,22 @@ const PhotoUploadScreen = ({
   ]);
 
   useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
+    // let timeout: ReturnType<typeof setTimeout>;
     if (incognitoStatus) {
-      timeout = setTimeout(() => {
-        setIsIncognitoModalVisible(true);
-      }, 300);
+      // timeout = setTimeout(() => {
+      //   setIsIncognitoModalVisible(true);
+      // }, 300);
       removeAllPhotos();
     }
-    return () => {
-      clearTimeout(timeout);
-    };
+    // return () => {
+    //   clearTimeout(timeout);
+    // };
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incognitoStatus]);
 
   useEffect(() => {
-    let timeout: number;
+    let timeout: ReturnType<typeof setTimeout>;
     if (showPicker) {
       timeout = setTimeout(() => {
         // bottomSheetRef.current?.present();
@@ -1109,7 +1109,7 @@ const PhotoUploadScreen = ({
             }}
           />
         </Modal>
-        <Modal
+        {/* <Modal
           transparent
           animationType="fade"
           visible={isIncognitoModalVisible}
@@ -1119,7 +1119,7 @@ const PhotoUploadScreen = ({
             onClose={() => setIsIncognitoModalVisible(false)}
             onPressCTA={onPressIncognitoUpload}
           />
-        </Modal>
+        </Modal> */}
         <Modal
           transparent
           animationType="fade"

@@ -37,7 +37,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Animated from 'react-native-reanimated';
 import type { EditCardRef } from './components/Card/types';
 import FastImage from '@d11/react-native-fast-image';
-import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
@@ -67,7 +66,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const editCardRef = useRef<EditCardRef>(null);
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
-  const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
   const [showProfileCompleteModal, setShowProfileCompleteModal] =
     useState(false);
   const [showPauseModal, setShowPauseModal] = useState(false);
@@ -753,13 +751,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           onClickUploadCallback={() => {
             setIsBlockerModalVisible(false);
           }}
-        />
-      </Modal>
-      <Modal transparent animationType="fade" visible={isIncognitoModalVisible}>
-        <IncognitoOnModal
-          screen="photo"
-          onClose={() => setIsIncognitoModalVisible(false)}
-          onPressCTA={() => setIsIncognitoModalVisible(false)}
         />
       </Modal>
       <Modal

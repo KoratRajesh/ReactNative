@@ -138,6 +138,14 @@ const NeedABreakScreen = ({ navigation }: Props) => {
       }, 2200);
     }
   };
+
+  const onPressManageSubscription = () => {
+    setShowPurchaseModal(false);
+    navigation.navigate('UserProfile', {
+      screen: 'UserPurchaseManage',
+    });
+  };
+
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
@@ -253,9 +261,15 @@ const NeedABreakScreen = ({ navigation }: Props) => {
         onPressMainCTA={onPressPause}
         onPressTextCTA={onPressDelete}
       />
-      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPurchaseModal}
+      >
         <PurchaseInfoModal
           type={type}
+          onPressManageSubscription={onPressManageSubscription}
           onDismiss={() => {
             setShowPurchaseModal(false);
           }}

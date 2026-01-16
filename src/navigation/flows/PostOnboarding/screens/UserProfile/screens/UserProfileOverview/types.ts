@@ -4,6 +4,7 @@ import { CompositeScreenProps } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PurchasableGroupTypes } from '@types';
 import { UserProfileScreenStackParamList } from '../../types';
+import { ColorValue } from 'react-native';
 
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<
@@ -32,7 +33,6 @@ export type NudgeProductItem = {
 };
 
 export type PurchasedInfoItem = {
-  id: number;
   groupType: PurchasableGroupTypes;
   count: number | string;
   suffix: string;
@@ -43,4 +43,20 @@ export type PurchasedInfoItem = {
 export type SessionLevelInfo = {
   isCloseDayOffer: boolean;
   matchRecIds: number[];
+};
+
+export type CoolProductItem = {
+  key: PurchasableGroupTypes | '';
+  title: string;
+  icon?: FastImageProps['source'];
+  variant?: 'blue' | 'white';
+};
+
+export type PremiumListItem = {
+  bgImage: FastImageProps['source'];
+  key: PurchasableGroupTypes;
+  icon: FastImageProps['source'];
+  discountText?: string;
+  discountBgColor: string;
+  borderGradient: readonly [ColorValue, ColorValue, ...ColorValue[]];
 };
