@@ -11,6 +11,6 @@ export const SUBSCRIPTION_CONFIG = {
   },
   SUBSCRIPTION: {
     icon: ICON_MAP.SUBSCRIPTION,
-    title: 'Premium',
+    title: 'LITE',
   },
 } as const;
