@@ -1,4 +1,5 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MediaRaw } from '@types';
 
 export type AIChatroomRawResponse = {
   data: {
@@ -89,11 +90,12 @@ export type AIBotV2MessageSuggestionsRawResponse = {
 export type AIBotV2MessageSuggestionsResponse = CamelCasedPropertiesDeep<
   AIBotV2MessageSuggestionsRawResponse['message_suggestions']
 >;
-type ContentTypeRaw = 'text';
+type ContentTypeRaw = 'text' | 'media';
 export type AIBotV2MessageRaw = {
   chatroom_id: string;
   content: {
     text: string | null;
+    media?: MediaRaw[];
   };
   content_type: ContentTypeRaw;
   message_id: string;
@@ -101,7 +103,7 @@ export type AIBotV2MessageRaw = {
     reply: { parent_message_id: string; original_message?: AIBotV2MessageRaw };
   }>;
   meta_type?: 'text' | 'reply';
-  type: 'text' | 'reply';
+  type: 'text' | 'reply' | 'media';
   conversation_id?: string;
   persona_type?: string;
   created_at: number;
