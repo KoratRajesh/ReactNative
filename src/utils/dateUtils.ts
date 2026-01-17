@@ -1,4 +1,18 @@
 const MS_PER_DAY = 24 * 60 * 60 * 1000; // Number of milliseconds in a day
+const MONTH_NAMES_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 const isWithinLast24Hours = (date: number): boolean => {
   const now = Date.now();
@@ -73,37 +87,32 @@ const getFormattedDate = (inputDate?: Date): string => {
 
 const formatSubscriptionDate = (dateString: string): string => {
   if (!dateString) return '';
-  // Check if it matches the expected DD/MM/YYYY format
-  const [datePart] = dateString.split(', ');
-  const parts = datePart.split('/');
-  if (parts.length !== 3) {
-    return dateString;
-  }
 
-  const [day, month, year] = parts.map(Number);
-  const date = new Date(year, month - 1, day);
+  // Expected: DD/MM/YYYY, HH:mm:ss
+  const [datePart, timePart] = dateString.split(', ');
+  if (!datePart || !timePart) return dateString;
+  const [dayStr, monthStr, yearStr] = datePart.split('/');
+  const [hourStr, minuteStr, secondStr] = timePart.split(':');
 
-  // Validate if the parsed date is actually a valid date
-  if (isNaN(date.getTime())) {
+  if (!dayStr || !monthStr || !yearStr || !hourStr || !minuteStr || !secondStr)
     return dateString;
-  }
-  const monthNamesShort = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  const dayNum = date.getDate();
-  const monthName = monthNamesShort[date.getMonth()];
-  const fullYear = date.getFullYear();
+
+  const day = Number(dayStr);
+  const month = Number(monthStr);
+  const year = Number(yearStr);
+  const hour = Number(hourStr);
+  const minute = Number(minuteStr);
+  const second = Number(secondStr);
+
+  //backend date as UTC
+  const utcDate = new Date(
+    Date.UTC(year, month - 1, day, hour, minute, second)
+  );
+  if (isNaN(utcDate.getTime())) return dateString;
+
+  const dayNum = utcDate.getDate();
+  const monthName = MONTH_NAMES_SHORT[utcDate.getMonth()];
+  const fullYear = utcDate.getFullYear();
 
   return `${dayNum}${getOrdinal(dayNum)} ${monthName} ${fullYear}`;
 };
