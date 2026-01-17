@@ -304,6 +304,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           if (!isProfileBoostActive) {
             setIsActivateBoostModalVisible(true);
           }
+        } else if (groupType === 'U1_AI_SEARCH_REVEAL') {
+          setTimeout(() => {
+            navigation.navigate('AISchmoozedYouSearch', {
+              source: 'GLOBAL',
+              sourceForEvent: 'CTA',
+            });
+          }, 1000);
         }
       }
     },

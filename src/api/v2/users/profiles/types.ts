@@ -159,6 +159,7 @@ export type RegisterProfileViewPayload = {
       | 'U1_AIS_REVEAL_FULL_VIEW'
       | 'U1_AIS_PENDING_FULL_VIEW';
     other_user_ids: number[];
+    u1_ai_search_id?: string;
   };
 };
 

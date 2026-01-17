@@ -34,6 +34,7 @@ const transformAvailableItemsData = (
       unlimitedRematch: rawData.items_allocated?.unlimited_rematch ?? -1,
       aiBioAssistant: rawData.items_allocated?.ai_bio_assistant ?? -1,
       aiPhotoPicker: rawData.items_allocated?.ai_photo_picker ?? -1,
+      u1AiSearchReveal: rawData.items_allocated?.u1_ai_search_reveal ?? -1,
     },
     itemsAvailable: {
       superlike: rawData.items_available?.superlike ?? -1,
@@ -64,6 +65,7 @@ const transformAvailableItemsData = (
       unlimitedRematch: rawData.items_available?.unlimited_rematch ?? -1,
       aiBioAssistant: rawData.items_available?.ai_bio_assistant ?? -1,
       aiPhotoPicker: rawData.items_available?.ai_photo_picker ?? -1,
+      u1AiSearchReveal: rawData.items_available?.u1_ai_search_reveal ?? -1,
     },
     premiumDetails: {
       availableOn: rawData.premium_details?.available_on ?? '',

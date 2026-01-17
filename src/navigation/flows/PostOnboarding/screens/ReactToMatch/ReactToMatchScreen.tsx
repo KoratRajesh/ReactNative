@@ -93,9 +93,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   let { item: currentMatch } = route.params;
   const { data: fullViewData } = useGetProfileFullData();
   const { getDataForUserIds } = useSchmoozedYouDataHandler();
-
   const userId = currentMatch?.otherUserProfile?.userId;
-  currentMatch = fullViewData?.[currentMatch?.otherUserProfile?.userId];
+  currentMatch =
+    fullViewData?.[currentMatch?.otherUserProfile?.userId] || currentMatch;
 
   const isFromAiSearch = from === 'aiSearch';
   const isFromUndo = from === 'undo_snooze';

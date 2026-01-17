@@ -191,12 +191,21 @@ const getAIGlobalSearchResults = async ({
   return convertKeysToCamel(response.data) as GlobalSerchMiniProfiles;
 };
 
-const revealPendingMatch = async ({ userId }: { userId: number }) => {
+const revealPendingMatch = async ({
+  userId,
+  u1AiSearchId,
+}: {
+  userId: number;
+  u1AiSearchId: string;
+}) => {
   const response = await fetcher<{
     data: { pending_match: MatchRaw; purchased_item_details: AvailableItemRaw };
-  }>(`/v1/matches/pending-match/nls/reveal/${userId}`, {
-    method: 'GET',
-  });
+  }>(
+    `/v1/matches/pending-match/nls/reveal/${userId}?u1_ai_search_id=${u1AiSearchId}`,
+    {
+      method: 'GET',
+    }
+  );
 
   return {
     purchaseItemDetails: transformAvailableItemsData(
@@ -258,16 +267,18 @@ const getRevealPendingMatchesPaginated = async ({
   const response = await fetcher<{
     data: {
       pending_matches: MatchRaw[];
-      pending_matches_count_total: number;
+      pending_matches_total_count: number;
     };
   }>(url, {
     method: 'GET',
   });
+  const responseData = response.data || response;
+
   return {
-    pendingMatches: (response.data.pending_matches || []).map(
+    pendingMatches: (responseData.pending_matches || []).map(
       transformSingleMatch
     ),
-    pendingMatchesCountTotal: response.data.pending_matches_count_total,
+    pendingMatchesCountTotal: responseData.pending_matches_total_count,
   };
 };
 

@@ -16,6 +16,7 @@ type ApiReturnType = ReturnType<RevealPendingMatchApi>;
 
 type MutationArgs = {
   userId: number;
+  u1AiSearchId: string;
 };
 
 type Options = Omit<
@@ -36,8 +37,8 @@ const useRevealPendingMatchMutation = ({
   }
 
   const mutation = useMutation({
-    mutationFn: async ({ userId }: MutationArgs) => {
-      return await revealPendingMatch({ userId });
+    mutationFn: async ({ userId, u1AiSearchId }: MutationArgs) => {
+      return await revealPendingMatch({ userId, u1AiSearchId });
     },
 
     onSuccess: (data, variables, context) => {

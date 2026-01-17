@@ -6,10 +6,13 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useRevealPendingMatchesPaginated } from '@hooks';
+import {
+  useRevealPendingMatchesPaginated,
+  useViewProfileMutation,
+} from '@hooks';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { EventEnum } from '@managers';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MatchItem } from '../Home/screens/SchmoozedYouMatches/components';
@@ -24,7 +27,7 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
     hasNextPage,
     isFetchingNextPage,
   } = useRevealPendingMatchesPaginated({});
-
+  const { mutate: viewProfile } = useViewProfileMutation({});
   const profiles = useMemo(
     () =>
       revealPendingMatchesData?.pages.flatMap((page) => page.pendingMatches) ||
@@ -32,6 +35,40 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
     [revealPendingMatchesData?.pages]
   );
   const { logEvent } = useGlobalAiSearchEvents();
+
+  const viewedUserIds = useRef(new Set<number>());
+
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: 50,
+  }).current;
+
+  const onViewableItemsChanged = useCallback(
+    ({
+      viewableItems,
+    }: {
+      viewableItems: Array<{ item: MatchProfile; index: number | null }>;
+    }) => {
+      const newUserIds = viewableItems
+        .filter(
+          ({ item }) =>
+            item && !viewedUserIds.current.has(item.otherUserProfile.userId)
+        )
+        .map(({ item }) => item.otherUserProfile.userId);
+
+      if (newUserIds.length > 0) {
+        newUserIds.forEach((userId) => viewedUserIds.current.add(userId));
+
+        viewProfile({
+          payload: {
+            other_user_ids: newUserIds,
+            flow_name: 'U1_AIS_PENDING_FULL_VIEW',
+          },
+        });
+      }
+    },
+    [viewProfile]
+  );
   useEffect(() => {
     logEvent(EventEnum.UnreactedRevealedProfiles, 'Appeared', {});
   }, [logEvent]);
@@ -97,10 +134,12 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
           numColumns={NUM_COLS}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
+          viewabilityConfig={viewabilityConfig}
           contentContainerStyle={{
             paddingTop: dimensions[3],
           }}
           onEndReachedThreshold={0.5}
+          onViewableItemsChanged={onViewableItemsChanged}
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) {
               fetchNextPage();

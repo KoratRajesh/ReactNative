@@ -1189,7 +1189,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     logEvent(EventEnum.Shortcut, 'Impress nudge dismissed');
     closeShortcutModal();
   }, [logEvent]);
-
   const onSetUndoProfile = useCallback(
     (action?: MatchReaction) => {
       queryClient.setQueryData(
@@ -1198,7 +1197,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           const profile = action === 'snooze' ? localMatchData : undefined;
           if (shortcutProfile || undoFrom === 'shortcut') {
             return { ...oldData, shortcut: profile };
-          } else if (isFromGlobalSearch) {
+          } else if (undoFrom === 'global-ai-search') {
             return { ...oldData, aiSearch: profile };
           } else {
             return { ...oldData, pendingMatch: profile };
@@ -1206,7 +1205,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       );
     },
-    [isFromGlobalSearch, localMatchData, queryClient, shortcutProfile, undoFrom]
+    [localMatchData, queryClient, shortcutProfile, undoFrom]
   );
 
   const onPressSendCompliment = useCallback(() => {

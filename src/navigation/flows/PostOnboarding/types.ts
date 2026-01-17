@@ -176,7 +176,7 @@ type PostOnboardingFlowStackParamList = {
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
     undoProfile?: MatchProfile;
-    undoFrom?: 'shortcut' | 'meme-swipe';
+    undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
     animation?: 'slide_from_bottom' | 'slide_from_left';
     globalSearchSelectedProfile?: MatchProfile;
     screenType: 'U1_AI_SEARCH_REVEAL' | 'U1_AI_SEARCH_PENDING'; //add more for only these two required

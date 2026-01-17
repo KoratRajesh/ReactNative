@@ -39,6 +39,7 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useFocusEffect } from '@react-navigation/native';
 import React, {
   Suspense,
   useCallback,
@@ -105,11 +106,14 @@ const AISearchScreen = ({ navigation, route }) => {
   const { mutate: pendingNlsSearchFeedbackMutation } =
     usePendingNlsSearchFeedbackMutation({});
   const source = route.params?.source;
-  const { data: revealPendingMatchesData } = useRevealPendingMatchesPaginated({
+  const {
+    data: revealPendingMatchesData,
+    refetch: refetchRevealPendingMatchesData,
+  } = useRevealPendingMatchesPaginated({
     enabled: source === 'GLOBAL',
   });
   const revealedProfilesCount = useMemo(
-    () => revealPendingMatchesData?.pages?.[0]?.pendingMatchesCountTotal,
+    () => revealPendingMatchesData?.pages?.[0]?.pendingMatchesCountTotal ?? 0,
     [revealPendingMatchesData?.pages]
   );
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -129,7 +133,7 @@ const AISearchScreen = ({ navigation, route }) => {
   );
   const { data: searchHistoryData, refetch: refetchSearchHistory } =
     useGlobalAISearchHistory({
-      enabled: true,
+      enabled: source === 'GLOBAL',
       limit: 10,
       offset: 0,
       isPaginating: false,
@@ -446,9 +450,8 @@ const AISearchScreen = ({ navigation, route }) => {
     if (source == 'SCHMOOZED_YOU') {
       return searchHistory.length > 0;
     }
-    return (searchHistoryData?.count || 0) > 0;
-  }, [searchHistory.length, searchHistoryData?.count, source]);
-
+    return (searchHistoryData?.searchHistory?.length || 0) > 0;
+  }, [searchHistory.length, searchHistoryData?.searchHistory?.length, source]);
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
       const history =
@@ -474,6 +477,15 @@ const AISearchScreen = ({ navigation, route }) => {
       listenerHide.remove();
     };
   }, []);
+
+  // Refetch search history whenever screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      if (source === 'GLOBAL') {
+        refetchRevealPendingMatchesData();
+      }
+    }, [refetchRevealPendingMatchesData, source])
+  );
 
   const renderFooter = useCallback(() => {
     if (feedbackSentRef.current.includes(currentSearchId || '')) {
@@ -741,6 +753,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   payload: {
                     other_user_ids: [item.userId],
                     flow_name: 'U1_AIS_REVEAL_MINI_VIEW',
+                    u1_ai_search_id: globalSearchData?.queryId,
                   },
                 });
                 miniViewsSent.current.add(item.userId);
@@ -817,6 +830,8 @@ const AISearchScreen = ({ navigation, route }) => {
     },
     [
       getCommonProperties,
+      globalSearchData?.profiles?.length,
+      globalSearchData?.queryId,
       isSearchHistoryAvailable,
       logEvent,
       searchTerm,
@@ -891,10 +906,12 @@ const AISearchScreen = ({ navigation, route }) => {
           source: sourceForEvent,
         },
       });
-      navigation.navigate('ReactToMatch', {
-        from: 'undo_snooze',
-        item: undoProfile,
-        indexOfMatch: 0,
+      navigation.navigate('MatchSuggestion', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        undoFrom: 'global-ai-search',
+        undoProfile: undoProfile,
+        animation: 'slide_from_left',
       });
     } else {
       setIsUndoInfoModalVisible(true);
@@ -1138,7 +1155,7 @@ const AISearchScreen = ({ navigation, route }) => {
                           flex: 1,
                         }}
                       >
-                        {!!revealedProfilesCount && (
+                        {!!revealedProfilesCount && source === 'GLOBAL' && (
                           <TouchableOpacity
                             style={{
                               backgroundColor:
@@ -1369,6 +1386,7 @@ const AISearchScreen = ({ navigation, route }) => {
                     setSelectedProfile(null);
                     const data = await revealPendingMatchMutation({
                       userId: selectedProfile.userId,
+                      u1AiSearchId: globalSearchData?.queryId || '',
                     });
                     navigation.navigate('MatchSuggestion', {
                       type: 'pending',
@@ -1625,7 +1643,7 @@ const SearchBar = React.memo<{
   searchTerm: string;
   onChangeText: (text: string) => void;
   onSubmit: () => void;
-  source: 'SCHMOOZED_YOU' | 'GLOBAL_SEARCH';
+  source: 'SCHMOOZED_YOU' | 'GLOBAL';
 }>(({ searchTerm, onChangeText, onSubmit, source }) => {
   const { data: config } = useFetchInitData();
   const placeholders = config?.u1AiSearchPlaceholderSuggestions;
@@ -1655,12 +1673,14 @@ const SearchBar = React.memo<{
   );
   return (
     <View>
-      <StyledText
-        style={{ marginBottom: dimensions[6], textAlign: 'center' }}
-        variant="b-ultra"
-      >
-        Describe looks & vibes you’re into
-      </StyledText>
+      {source === 'GLOBAL' && (
+        <StyledText
+          style={{ marginBottom: dimensions[6], textAlign: 'center' }}
+          variant="b-ultra"
+        >
+          Describe looks & vibes you’re into
+        </StyledText>
+      )}
       <View style={styles.searchBarWrapper}>
         <TextInput
           ref={inputRef}
