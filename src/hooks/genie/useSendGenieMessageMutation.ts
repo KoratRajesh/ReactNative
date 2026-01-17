@@ -8,7 +8,7 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils/networkErrorMapping';
-import { retryMessage, sendGenieMessage } from '@api';
+import { retryMessage, sendGenieMessage, uploadImageToS3 } from '@api';
 
 import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
 import { Message } from '@types';
@@ -62,6 +62,42 @@ export default function useSendGenieMessageMutation({
     mutationFn: async ({ message, isRetry, retryForGroupdId, requestId }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
+      }
+      const uploadImage = async (localPath: string) => {
+        const data = await uploadImageToS3({
+          type: 'CHAT_IMAGE',
+          // base64: '',
+          filePath: localPath,
+        });
+        return data;
+      };
+      if (
+        message.message_type === 'IMAGE_MESSAGE' &&
+        (message.content?.media?.length ?? 0) > 0
+      ) {
+        const firstMedia = message.content?.media?.[0];
+        const imageUrl = firstMedia?.image_url;
+        const isLocalPath =
+          imageUrl &&
+          !imageUrl.startsWith('http://') &&
+          !imageUrl.startsWith('https://');
+        let finalImageUrl = imageUrl;
+        if (isLocalPath) {
+          const data = await uploadImage(imageUrl);
+          finalImageUrl = data?.url ?? '';
+        }
+        return await sendGenieMessage({
+          ...message,
+          content: {
+            ...message.content,
+            media: [
+              {
+                image_url: finalImageUrl ?? '',
+                image_caption: firstMedia?.image_caption ?? '',
+              },
+            ],
+          },
+        });
       }
       if (isRetry) {
         return await retryMessage({
