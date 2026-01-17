@@ -674,7 +674,8 @@ const PersonaSelectionScreen = () => {
             {!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
               ?.voiceEnabled &&
               !!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
-                ?.voiceAgentId && (
+                ?.voiceAgentId &&
+              initData?.aiCallStatus !== 'DISABLED' && (
                 <>
                   <View style={styles.callButtonSpacer} />
                   <PrimaryButton
