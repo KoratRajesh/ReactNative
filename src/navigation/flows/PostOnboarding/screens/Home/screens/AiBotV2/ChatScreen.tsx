@@ -621,7 +621,8 @@ const ChatScreen = () => {
   const renderCallTime = useCallback(() => {
     if (
       !selectedAgent?.voiceAgentDetails?.voiceEnabled ||
-      !selectedAgent?.voiceAgentDetails?.voiceAgentId
+      !selectedAgent?.voiceAgentDetails?.voiceAgentId ||
+      initData?.aiCallStatus === 'DISABLED'
     ) {
       return null;
     }
@@ -951,7 +952,8 @@ const ChatScreen = () => {
             suggestionList={suggestionList}
             isCallingEnabled={
               !!selectedAgent?.voiceAgentDetails?.voiceEnabled &&
-              !!selectedAgent?.voiceAgentDetails?.voiceAgentId
+              !!selectedAgent?.voiceAgentDetails?.voiceAgentId &&
+              initData?.aiCallStatus !== 'DISABLED'
             }
           />
         </ImageBackground>

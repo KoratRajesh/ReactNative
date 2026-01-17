@@ -127,9 +127,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     }
   }, [logPurchaseScreenEvents, navigation, route.params.groupType]);
 
-  // Reference to the pending animation
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
-
   // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -594,9 +591,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
 
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Pending, okay button', {
             groupType: route.params.groupType,

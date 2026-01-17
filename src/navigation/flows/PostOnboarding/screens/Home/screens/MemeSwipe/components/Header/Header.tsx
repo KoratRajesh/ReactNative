@@ -16,7 +16,9 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useEffect, useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import {
   SearchWithBlueSparkle,
@@ -27,9 +29,8 @@ import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Prefer
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+import { StorageKeys } from '@storage';
 import { DBNotificationItem } from '@types';
-import { Pressable, View } from 'react-native';
 import { HeaderProfileButton } from '../../../../components';
 import { NavigationProp } from '../../types';
 import styles from './styles';
@@ -76,6 +77,10 @@ const Header = () => {
   };
 
   const navigateToInsightsScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeScreen,
+      eventName: 'Schmooze Insights CTA',
+    });
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
       params: {

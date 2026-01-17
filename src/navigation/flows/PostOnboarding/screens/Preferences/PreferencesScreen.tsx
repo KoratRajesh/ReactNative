@@ -182,6 +182,21 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     navigation.navigate('PersonalSettings');
   };
 
+  const onPaymentSuccess = () => {
+    settingScreenRef.current?.openIncognitoSheet();
+  };
+
+  const openPurchaseScreen = () => {
+    navigation.navigate('Monetization', {
+      screen: 'PremiumTiers',
+      params: {
+        groupType: 'SUBSCRIPTION_PLUS',
+        source: 'Incognito Mode Popup',
+        onPaymentSuccess: onPaymentSuccess,
+      },
+    });
+  };
+
   const onPressMatchLocation = useCallback(() => {
     navigation.navigate('MatchLocation', {
       source: 'Preference',
@@ -194,6 +209,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         return (
           <SettingsScreen
             ref={settingScreenRef}
+            openPurchaseScreen={openPurchaseScreen}
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
             setMatchWithGenders={setMatchWithGenders}
             setSwipeEnabled={setSwipeEnabled}

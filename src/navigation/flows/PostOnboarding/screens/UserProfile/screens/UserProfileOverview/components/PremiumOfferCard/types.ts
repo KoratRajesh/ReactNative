@@ -1,0 +1,7 @@
+export type Props = {
+  offerGroupType: 'SUBSCRIPTION' | 'SUBSCRIPTION_PLUS' | 'SUBSCRIPTION_VIP';
+  bgUrl?: string;
+  dismissModal: () => void;
+  discount?: number;
+  subTitle: React.ReactNode;
+};

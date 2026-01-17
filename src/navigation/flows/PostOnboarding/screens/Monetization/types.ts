@@ -2,12 +2,13 @@ import {
   AiPurchaseFlowSourceName,
   ComboOfferFlowSourceName,
   ExhaustionFlowSourceName,
+  PremiumTiersFlowSourceName,
   PurchasableGroupTypes,
   PurchaseFlowSourceName,
   TravelPassFlowSourceName,
 } from '@types';
 
-import { IOfferFlow } from '@api/v1/products/types';
+import { IOfferFlow, ProductDetails } from '@api/v1/products/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const MonetizationFlowRoutes = ['Pricing', 'Offer'] as const;
@@ -61,6 +62,26 @@ type MonetizationFlowStackParamList = {
     groupType: PurchasableGroupTypes;
     source?: TravelPassFlowSourceName;
   };
+  PremiumTiers: {
+    groupType: PurchasableGroupTypes;
+    source?: PremiumTiersFlowSourceName;
+    onPaymentSuccess?: () => void;
+  };
+  PremiumOffers: {
+    flowName: ProductFlow;
+    isTimerOnTop: boolean;
+    source?: string;
+  };
+};
+
+export type SelectedPlan = {
+  id: string;
+  label: string;
+  productDetails: ProductDetails;
+  isDisabled: boolean;
+  price: number;
+  selectedOfferId?: string;
+  validityType?: string;
 };
 
 export { MonetizationFlowRoutes };

@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     height: dimensions[4],
     width: dimensions[4],
   },
-  innerScrollWrapper: { gap: dimensions[6] },
+  innerScrollWrapper: { gap: dimensions[5] },
   preferenceButtonText: {
     color: colors.primary.yaleBlue,
   },

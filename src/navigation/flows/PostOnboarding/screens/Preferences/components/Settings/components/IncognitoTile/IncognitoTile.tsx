@@ -1,93 +1,160 @@
-import { Modal, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import styles from './styles';
-import { StyledText, Switch } from '@components';
-import FastImage from '@d11/react-native-fast-image';
 import {
-  IncognitoOffModal,
-  IncognitoOnModal,
-} from '@navigation/flows/PostOnboarding/components';
-import { useState } from 'react';
+  BottomSheet,
+  BottomSheetRef,
+  InfoIcon,
+  StyledText,
+  Switch,
+} from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import { useQueryClient } from '@providers';
+import {
+  useFetchAvailableItems,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { colors } from '@foundation';
+import {
+  IncognitoModeInfoSheet,
+  IncognitoOffModal,
+} from '@navigation/flows/PostOnboarding/components';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors } from '@foundation';
 
-const IncognitoTile = () => {
-  const [isOffModalVisible, setIsOffModalVisible] = useState(false);
-  const [isOnModalVisible, setIsOnModalVisible] = useState(false);
+export type IncognitoTileRef = {
+  openIncognitoSheet: () => void;
+};
+
+const IncognitoTile = forwardRef<
+  IncognitoTileRef,
+  {
+    openPurchaseScreen: () => void;
+  }
+>(({ openPurchaseScreen }, ref) => {
   const { mutateAsync } = useUserDetailsMutation({});
-
   const queryClient = useQueryClient();
-  const { data: incognitoStatus } = useUserDetailsQuery({
+
+  const { data: availableItems } = useFetchAvailableItems();
+
+  const { data: incognitoStatus = false } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
-  const openModal = (isSelected: boolean) => {
-    if (isSelected) {
-      setIsOnModalVisible(true);
-    } else {
-      setIsOffModalVisible(true);
-    }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.IncognitoPrompt,
-      eventName: 'Appeared',
-      properties: { incognito_mode: isSelected ? 'on' : 'off' },
-    });
-  };
-  const onPreferenceChange = async (isSelected: boolean) => {
+  const incognitoModeInfoSheetRef = useRef<BottomSheetRef>(null);
+
+  const [incognitoSheetSource, setIncognitoSheetSource] = useState<
+    'Preferences - Toggle' | 'Preferences - Info' | 'Purchase Success'
+  >('Purchase Success');
+  const [incognitoModalState, setIncognitoModalState] = useState(false);
+
+  useImperativeHandle(ref, () => ({
+    openIncognitoSheet: () => {
+      setIncognitoSheetSource('Purchase Success');
+      incognitoModeInfoSheetRef.current?.present();
+    },
+  }));
+
+  const statusUpdate = (isSelected: boolean) => {
     queryClient.setQueryData(
       QueryKeyGenerator.SelfUser(),
-      (oldData: UserProfile) => {
-        return {
-          ...oldData,
-          incognitoStatus: isSelected,
-        };
-      }
+      (oldData: UserProfile) =>
+        oldData ? { ...oldData, incognitoStatus: isSelected } : oldData
     );
-    mutateAsync({ incognitoStatus: isSelected });
-    openModal(isSelected);
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.PreferencesScreen,
-    //   eventName: 'Incognito toggle button',
-    //   properties: { toggle_button_output: isSelected ? 'on' : 'off' },
-    // });
+    mutateAsync({ incognitoStatus: isSelected }).catch(() => {});
   };
-  const closeOnModal = () => setIsOnModalVisible(false);
+
+  const incognitoExpireAt = availableItems?.itemsExpireAt?.incognitoMode;
+  const isHaveIncognitoMode = incognitoExpireAt
+    ? incognitoExpireAt > Date.now()
+    : (availableItems?.itemsAvailable.incognitoMode ?? 0) > 0;
+
+  const onPressTurnOn = () => {
+    incognitoModeInfoSheetRef.current?.dismiss();
+    if (incognitoStatus) return;
+    if (isHaveIncognitoMode) {
+      setTimeout(() => statusUpdate(true), 300);
+    } else {
+      openPurchaseScreen();
+    }
+  };
+
+  const callEvent = (eventName: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchPreferences,
+      eventName: eventName,
+      properties: { current_state: incognitoStatus ? 'on' : 'off' },
+    });
+  };
+
+  const onPreferenceChange = () => {
+    callEvent('Incognito Mode Toggle');
+    if (incognitoStatus) {
+      statusUpdate(false);
+      setTimeout(() => {
+        setIncognitoModalState(true);
+      }, 100);
+    } else {
+      setIncognitoSheetSource('Preferences - Toggle');
+      incognitoModeInfoSheetRef.current?.present();
+    }
+  };
+
+  const onPressInfoIcon = () => {
+    callEvent('Incognito Mode Info');
+    setIncognitoSheetSource('Preferences - Info');
+    incognitoModeInfoSheetRef.current?.present();
+  };
+
   return (
     <>
       <View style={styles.wrapper}>
         <FastImage
           resizeMode={'contain'}
-          source={require('@images/incognito/incognito.webp')}
+          source={require('@images/incognito/mask.webp')}
           style={styles.image}
         />
         <View style={styles.textView}>
-          <StyledText variant="h4">Incognito mode</StyledText>
+          <View style={styles.titleWrap}>
+            <StyledText variant="h4">Incognito mode</StyledText>
+            <Pressable style={styles.infoIconWrap} onPressIn={onPressInfoIcon}>
+              <View>
+                <InfoIcon color={colors.typography.tDisabled} size={12} />
+              </View>
+            </Pressable>
+          </View>
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             Be seen only by people you like in Incognito mode
           </StyledText>
         </View>
         <View style={styles.switch}>
           <Switch
-            isSelected={!!incognitoStatus}
+            initialTransitionEnabled={incognitoStatus}
+            isSelected={incognitoStatus}
             variant="experimental"
             onChange={onPreferenceChange}
           />
         </View>
       </View>
-      <Modal transparent animationType="fade" visible={isOnModalVisible}>
-        <IncognitoOnModal
-          screen="preferences"
-          onClose={closeOnModal}
-          onPressCTA={closeOnModal}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={incognitoModalState}
+      >
+        <IncognitoOffModal onClose={() => setIncognitoModalState(false)} />
+      </Modal>
+      <BottomSheet ref={incognitoModeInfoSheetRef}>
+        <IncognitoModeInfoSheet
+          incognitoStatus={incognitoStatus}
+          incognito_bought={isHaveIncognitoMode}
+          source={incognitoSheetSource}
+          onPress={onPressTurnOn}
         />
-      </Modal>
-      <Modal transparent animationType="fade" visible={isOffModalVisible}>
-        <IncognitoOffModal onClose={() => setIsOffModalVisible(false)} />
-      </Modal>
+      </BottomSheet>
     </>
   );
-};
+});
 
 export default IncognitoTile;

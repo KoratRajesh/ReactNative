@@ -598,6 +598,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         } as LocalIntervention);
       }
       if (undoProfile) {
+        if (data?.itemsAllocated?.undoSnooze >= 99999) return;
         setTimeout(() => {
           Toast.show({
             topOffset: top * 2,
@@ -2127,17 +2128,22 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [localMatchData?.otherUserProfile.userId, queryClient]);
 
+  const { data: incognitoStatus = false } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
+
   const logOpendEvent = useCallback(
     (otherUserGender: 'Male' | 'Female' | 'Non-Binary') => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
         properties: {
+          incognito_mode: incognitoStatus ? 'on' : 'off',
           current_location: matchProfileData?.matchDetails?.locationText,
           current_match_location: matchProfileData?.otherUserProfile?.matchCity,
           used_travel_pass: matchProfileData?.matchDetails?.isUsingTravelPass,
-          is_revealed_profile: isFromGlobalSearch?'yes':'no',
-          ai_search_type: isFromGlobalSearch?'global_search':'',
+          is_revealed_profile: isFromGlobalSearch ? 'yes' : 'no',
+          ai_search_type: isFromGlobalSearch ? 'global_search' : '',
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
@@ -2148,7 +2154,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [matchProfileData?.matchDetails?.locationText, matchProfileData?.matchDetails?.isUsingTravelPass, matchProfileData?.otherUserProfile?.matchCity, isFromGlobalSearch, userType, userDetails?.gender, initData?.isAiComplimentEnabled]
+    [
+      incognitoStatus,
+      matchProfileData?.matchDetails?.locationText,
+      matchProfileData?.matchDetails?.isUsingTravelPass,
+      matchProfileData?.otherUserProfile?.matchCity,
+      userType,
+      userDetails?.gender,
+      initData?.isAiComplimentEnabled,
+      isFromGlobalSearch,
+    ]
   );
 
   const onPressPopularTag = () => {

@@ -49,7 +49,7 @@ const ShortcutWidget = ({
         paddingHorizontal: 12,
         paddingRight: 8,
         paddingVertical: 8,
-        backgroundColor: colors.common.white,
+        backgroundColor: colors.primary.blueShadesBlue_11,
         borderRadius: 12,
         flexDirection: 'row',
         gap: 12,

@@ -53,6 +53,10 @@ const styles = StyleSheet.create({
     width: 38,
     zIndex: -1,
   },
+  chipIconsWrap: {
+    flexDirection: 'row',
+    width: 42,
+  },
   chipInfo: {
     flexDirection: 'row',
     flex: 1,
@@ -83,6 +87,31 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     paddingHorizontal: dimensions[3],
   },
+  coolFeatureItem: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    overflow: 'hidden',
+    padding: dimensions[2],
+  },
+  coolProductIcon: { aspectRatio: 1, height: dimensions[5] },
+  coolProductTitle: {
+    color: colors.background.tidalGreen,
+  },
+  discountTag: {
+    color: colors.typography.vampireBlack,
+    flex: 1,
+  },
+  discountTagWrap: {
+    alignItems: 'center',
+    height: 12,
+    left: -16,
+    position: 'absolute',
+    top: 12,
+    transform: [{ rotate: '-45deg' }],
+    width: 68,
+  },
   doge: { aspectRatio: 1, height: dimensions[3], top: 4 },
   icon: {
     aspectRatio: 1,
@@ -105,9 +134,16 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingVertical: dimensions[3],
   },
+  nudgeCardText: {
+    color: colors.typography.onyx,
+    paddingHorizontal: 12,
+  },
   offerText: {
     color: colors.common.white,
     textAlign: 'center',
+  },
+  onyxText: {
+    color: colors.typography.onyx,
   },
   premiumChip: { alignItems: 'center', flexDirection: 'row', gap: 2 },
   premiumChipWrap: {
@@ -123,9 +159,35 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: dimensions[2],
   },
+  premiumIcon: {
+    aspectRatio: 1,
+    height: 68,
+    top: 2,
+  },
   premiumImage: { aspectRatio: 1, width: 16 },
+  premiumItemBg: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: borderRadii.md,
+  },
+  premiumList: {
+    flexDirection: 'row',
+    gap: 10,
+    justifyContent: 'space-evenly',
+    paddingHorizontal: dimensions[5],
+  },
+  premiumListItem: {
+    borderRadius: borderRadii.md,
+    flex: 1,
+    height: 85,
+    overflow: 'hidden',
+    padding: 1,
+  },
   premiumText: {
     color: colors.primary.yaleBlue,
+  },
+  productChip: {
+    aspectRatio: 1,
+    height: 16,
   },
   productChipWrapper: {
     alignItems: 'center',
@@ -164,6 +226,9 @@ const styles = StyleSheet.create({
   wrapper: {
     gap: dimensions[7],
     paddingTop: dimensions[6],
+  },
+  yaleBlueText: {
+    color: colors.primary.yaleBlue,
   },
 });
 

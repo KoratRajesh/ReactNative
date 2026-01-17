@@ -405,4 +405,7 @@ export enum EventEnum {
   AISearchTab = 'AI Search Tab',
   UnreactedRevealedProfilesTooltip = 'Unreacted Revealed Profiles Tooltip',
   UnreactedRevealedProfiles = 'Unreacted Revealed Profiles',
+  AutoRenewalPopup = 'Auto Renewal Popup',
+  AutoRenewalNudge = 'Auto Renewal Nudge',
+  IncognitoModePopup = 'Incognito Mode Popup',
 }

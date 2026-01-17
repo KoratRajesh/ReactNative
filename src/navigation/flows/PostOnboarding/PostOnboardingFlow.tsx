@@ -97,6 +97,7 @@ import { ForceVerificationModal, SchmoozedYouIntroduction } from './components';
 
 import {
   LocalIntervention,
+  useAiProfileFeatureStatus,
   // MemeInsightData,
   useAuth,
   useAvailableCommunitiesQuery,
@@ -624,6 +625,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.ComboOffer,
       ProductFlow.AiForProfile,
       ProductFlow.AICallSecond,
+      ProductFlow.SubscriptionTiersFlow,
       ProductFlow.TravelPass,
     ],
   });
@@ -691,9 +693,18 @@ const PostOnboardingFlow = () => {
   const errorModalRef = useRef<AnimatedLottieView>(null);
   const isMultipleChatrooms = useRef<boolean>(false);
   const { fetchApiFromIntervention } = useFetchApiFromIntervention();
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const downloadedModelRef = useRef(false);
   useEffect(() => {
-    AiPhotoPickerModule.downloadModel(false);
-  }, []);
+    if (aiProfileAssistantAvailable && !downloadedModelRef.current) {
+      downloadedModelRef.current = true;
+      if (Platform.OS === 'android') {
+        AiPhotoPickerModule.downloadModel(false).then(() => {
+          downloadedModelRef.current = false;
+        });
+      }
+    }
+  }, [aiProfileAssistantAvailable]);
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
@@ -1932,6 +1943,20 @@ const PostOnboardingFlow = () => {
             }
           );
           consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'SUBSCRIPTION_CANCELLED' &&
+          interventionData.subtype === 'CANCELLED'
+        ) {
+          refetchAvailableItems();
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (
+          interventionData.type === 'SUBSCRIPTION_EXPIRED' &&
+          interventionData.subtype === 'EXPIRED'
+        ) {
+          refetchAvailableItems();
+          consumeCurrentIntervention();
+          processNextIntervention();
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -1939,8 +1964,11 @@ const PostOnboardingFlow = () => {
       }
     },
     [
-      consumeCurrentIntervention,
+      refetchAvailableItems,
+      addExpandMatchFilterCard,
+      chatroomCreatedData.showModal,
       client,
+      consumeCurrentIntervention,
       refetch,
       logMatchLocationEvent,
       peekIntervention,
@@ -1948,7 +1976,6 @@ const PostOnboardingFlow = () => {
       consumeIntervention,
       dequeueIntervention,
       fetchApiFromIntervention,
-      chatroomCreatedData.showModal,
       processNextIntervention,
       user?.gender,
       facebookMutate,
@@ -1957,7 +1984,6 @@ const PostOnboardingFlow = () => {
       snapchatMutate,
       shortcutActivity,
       handleGlobalAiSearchMemecard,
-      addExpandMatchFilterCard,
       onFreeComplimentAdd,
       refetchAllProducts,
       renewalOfferIntevation,
@@ -3745,6 +3771,7 @@ const PostOnboardingFlow = () => {
         mutate({});
         try {
           notifee.setBadgeCount(0);
+          notifee.cancelDisplayedNotifications();
           notificationChannels?.channelGroups.forEach(async (group) => {
             await notifee.createChannelGroup({
               id: group.id,
@@ -3845,13 +3872,24 @@ const PostOnboardingFlow = () => {
               group_type: groupType,
             },
           });
-          navigation.navigate('Monetization', {
-            screen: 'Pricing',
-            params: {
-              groupType,
-              isSwipeable: true,
-            },
-          });
+          const isPremiumTier =
+            groupType === 'SUBSCRIPTION' ||
+            groupType === 'SUBSCRIPTION_PLUS' ||
+            groupType === 'SUBSCRIPTION_VIP';
+          if (isPremiumTier) {
+            navigation.navigate('Monetization', {
+              screen: 'PremiumTiers',
+              params: { groupType, source: 'Notification Click' },
+            });
+          } else {
+            navigation.navigate('Monetization', {
+              screen: 'Pricing',
+              params: {
+                groupType,
+                isSwipeable: true,
+              },
+            });
+          }
         }, 1000);
       } else if (type === 'poke-views') {
         refetchPokeProfiles();

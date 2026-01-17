@@ -74,6 +74,24 @@ const MonetizationFlow = () => {
           gestureEnabled: false,
         }}
       />
+      <MonetizationFlowStack.Screen
+        component={MonetizationScreens.PremiumTiersScreen}
+        name="PremiumTiers"
+        options={{
+          animation: 'fade_from_bottom',
+          animationDuration: 300,
+          gestureEnabled: false,
+        }}
+      />
+      <MonetizationFlowStack.Screen
+        component={MonetizationScreens.PremiumOffersScreen}
+        name="PremiumOffers"
+        options={{
+          animation: 'fade_from_bottom',
+          animationDuration: 300,
+          gestureEnabled: false,
+        }}
+      />
     </MonetizationFlowStack.Navigator>
   );
 };

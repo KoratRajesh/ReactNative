@@ -1,19 +1,3 @@
-import { fetcher, getHeaders } from '@api/utils';
-import {
-  CreateGenieChatRoomParams,
-  CreateGenieChatRoomResponse,
-  GenieMessageModelRaw,
-  RetryMessageParams,
-  SendMessageAPIPayload,
-  SendMessageAPIRawPayload,
-  SendMessageAPIResponse,
-} from '../chat/send/types';
-import {
-  getRawContentType,
-  getRawMetaType,
-  parseContent,
-  parseMeta,
-} from '../chat/send/utils';
 import {
   AIBotV2MessageRaw,
   AIBotV2MessageSuggestionsRawResponse,
@@ -29,6 +13,23 @@ import {
   SendAIBotCallFeedbackPayload,
   StartAIBotCallPayload,
 } from './types';
+import {
+  CreateGenieChatRoomParams,
+  CreateGenieChatRoomResponse,
+  GenieMessageActionParams,
+  GenieMessageModelRaw,
+  RetryMessageParams,
+  SendMessageAPIPayload,
+  SendMessageAPIRawPayload,
+  SendMessageAPIResponse,
+} from '../chat/send/types';
+import { fetcher, getHeaders } from '@api/utils';
+import {
+  getRawContentType,
+  getRawMetaType,
+  parseContent,
+  parseMeta,
+} from '../chat/send/utils';
 
 const BASE_PATH = `/ai-bot/v1`;
 const sendMessageToBot = async ({
@@ -318,6 +319,17 @@ const retryMessage = async (payload: RetryMessageParams) => {
   return data;
 };
 
+const genieMessageAction = async (payload: GenieMessageActionParams) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    '/ai-bot/v1/genie/message/action',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return success;
+};
+
 const getGeneiResponseLanguage = async () => {
   const { data } = await fetcher('/ai-bot/v1/genie/preferences', {
     method: 'GET',
@@ -444,4 +456,5 @@ export {
   sendMessageToBot,
   setGeneiResponseLanguage,
   startAIBotCall,
+  genieMessageAction,
 };

@@ -44,12 +44,35 @@ export const transformFlowDetailItems = (
         productAssetUrl: item.template_details?.other_meta?.product_asset_url,
         offerDetailsText: item.template_details?.other_meta?.offer_details_text,
         offerExpiresAt: item.template_details?.other_meta?.offer_expires_at,
-        flipAnimAssets: {
-          bgUrl: item.template_details?.other_meta?.flip_anim_assets?.bg_url,
-          giftLottie:
-            item.template_details?.other_meta?.flip_anim_assets?.gift_lottie,
-        },
+        flipAnimAssets: item.template_details?.other_meta?.flip_anim_assets
+          ? {
+              bgUrl: item.template_details.other_meta.flip_anim_assets.bg_url,
+              giftLottie:
+                item.template_details.other_meta.flip_anim_assets.gift_lottie,
+            }
+          : undefined,
       },
+      items: item.template_details?.items
+        ? item.template_details?.items.map((i) => ({
+            itemId: i.item_id,
+            itemName: i.item_name,
+            itemInfo: i.item_info,
+            tooltipInfo: {
+              title: i.tooltip_info.title,
+              description: i.tooltip_info.description,
+            },
+          }))
+        : [],
+      headerList: item.template_details?.header_list
+        ? item.template_details?.header_list.map((i) => ({
+            columnTitle: i.column_title,
+            headerText: i.header_text,
+            headerBgUrl: i.header_bg_url,
+            groupType: i.group_type,
+            headerImageUrl: i.header_image_url,
+            titleText: i.title_text,
+          }))
+        : [],
       products: item.template_details?.products
         ? item.template_details?.products.map((i) => ({
             heroAssetUrl: i.hero_asset_url,
@@ -77,6 +100,7 @@ export const transformFlowDetailItems = (
           itemLimitType: i.item_limit_type,
           itemLimit: i.item_limit,
           name: i.name,
+          itemInfo: i.item_info,
         })),
         price: product.price,
         pricePerUnit: product.price_per_unit,
@@ -93,6 +117,10 @@ export const transformFlowDetailItems = (
         offerCode: product.offer_code,
         availableOn: product.available_on,
         lastPurchasedText: product.last_purchased_text,
+        isUpgradable: product.is_upgradable,
+        upgradeText: product.upgrade_text,
+        disabledText: product.disabled_text,
+        priceWithoutProration: product.price_without_proration,
         abExperiment: product.ab_experiment
           ? {
               abPlatform: product.ab_experiment.ab_platform,
@@ -123,6 +151,7 @@ const transformFlowProducts = (
             offerExpiresAt: premium_offer_bubble_meta.offer_expires_at,
             offerType: premium_offer_bubble_meta.offer_type,
             bgUrl: premium_offer_bubble_meta?.bg_url,
+            offerFlowName: premium_offer_bubble_meta?.offer_flow_name,
           }
         : undefined,
       boost1DayOfferBubbleMeta: boost_1_day_offer_bubble_meta

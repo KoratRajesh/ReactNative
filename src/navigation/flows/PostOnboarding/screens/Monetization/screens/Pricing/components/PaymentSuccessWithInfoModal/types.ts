@@ -2,9 +2,8 @@ import { FastImageProps } from '@d11/react-native-fast-image';
 import { PurchasableGroupTypes } from '@types';
 
 export type Props = {
-  infoTitle?: string;
   buttonTitle?: string;
-  infoText?: string;
+  premiumInfoText?: string;
   title?: string;
   message?: string;
   groupType: PurchasableGroupTypes | '';
@@ -13,6 +12,7 @@ export type Props = {
   onPressFooterButton: () => void;
   expiryMessage?: string;
   showBottomInfo?: boolean;
+  premiumPurchaseTitle?: string;
 };
 
 export type MetaInfoProps = {

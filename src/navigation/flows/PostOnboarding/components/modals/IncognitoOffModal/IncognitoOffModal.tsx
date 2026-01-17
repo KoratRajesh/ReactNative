@@ -1,32 +1,22 @@
 import { View, Pressable } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
-import FastImage from '@d11/react-native-fast-image';
-import { BaseButton, StyledText } from '@components';
-import { colors } from '@foundation';
+import { PrimaryButton, StyledText } from '@components';
 
 const IncognitoOffModal = ({ onClose }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <View style={styles.modalView}>
-        <FastImage
-          resizeMode="cover"
-          source={require('@images/incognito/incognitoBlur.webp')}
-          style={styles.image}
-        />
         <View style={styles.textView}>
-          <StyledText style={styles.text} variant="h3">
-            Nice, you’re no longer Incognito!
+          <StyledText style={styles.title} variant="h3">
+            Incognito Mode is Off
           </StyledText>
-          <StyledText style={[styles.text, { color: colors.typography.onyx }]}>
-            This increases your chances of getting matches as other people can
-            also see and Schmooze you first.
+          <StyledText style={styles.subtitle}>
+            People can now discover your profile and Schmooze you first!
           </StyledText>
         </View>
-        <View style={{ paddingHorizontal: 20 }}>
-          <BaseButton label="OK, got it!" onPress={onClose} />
-        </View>
+        <PrimaryButton label="Ok, got it" size="lg" onPress={onClose} />
       </View>
     </View>
   );

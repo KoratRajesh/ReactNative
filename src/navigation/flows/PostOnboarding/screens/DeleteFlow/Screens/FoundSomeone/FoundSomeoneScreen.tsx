@@ -113,6 +113,13 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
     );
   };
 
+  const onPressManageSubscription = () => {
+    setShowPurchaseModal(false);
+    navigation.navigate('UserProfile', {
+      screen: 'UserPurchaseManage',
+    });
+  };
+
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
@@ -220,9 +227,15 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         }
         onPressMainCTA={onPressDelete}
       />
-      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPurchaseModal}
+      >
         <PurchaseInfoModal
           type={'Found Someone'}
+          onPressManageSubscription={onPressManageSubscription}
           onDismiss={() => {
             setShowPurchaseModal(false);
           }}

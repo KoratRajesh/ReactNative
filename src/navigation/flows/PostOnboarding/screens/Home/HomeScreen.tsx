@@ -834,11 +834,18 @@ const HomeScreen = ({ navigation }: Props) => {
         });
         markDeeplinkNavigated();
       } else if (tabName === 'premium' && !hasPremium) {
+        // navigation.navigate('Monetization', {
+        //   screen: 'Pricing',
+        //   params: {
+        //     groupType: 'SUBSCRIPTION',
+        //     isSwipeable: true,
+        //     source: 'Deeplink',
+        //   },
+        // });
         navigation.navigate('Monetization', {
-          screen: 'Pricing',
+          screen: 'PremiumTiers',
           params: {
             groupType: 'SUBSCRIPTION',
-            isSwipeable: true,
             source: 'Deeplink',
           },
         });

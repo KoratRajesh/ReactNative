@@ -2,21 +2,20 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { CardHeader, TipsCarousel } from './components';
 import { Pressable, View } from 'react-native';
 import { useCallback } from 'react';
-import { PurchasableGroupTypes } from '@types';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 
 const TipsCard = () => {
-  const onPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string,
-    ifDidBuySomething: boolean
-  ) => {
-    if (ifDidBuySomething) {
-      //
-    }
-  };
+  // const onPaymentSuccess = (
+  //   type: PurchasableGroupTypes | '',
+  //   label: string,
+  //   ifDidBuySomething: boolean
+  // ) => {
+  //   if (ifDidBuySomething) {
+  //     //
+  //   }
+  // };
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const openProfileEdit = useCallback(() => {
@@ -36,21 +35,28 @@ const TipsCard = () => {
       eventName: 'Premium',
     });
     navigation.navigate('Monetization', {
-      screen: 'Pricing',
+      screen: 'PremiumTiers',
       params: {
-        groupType: 'ALL',
-        isSwipeable: true,
-        onSuccess: onPaymentSuccess,
+        groupType: 'SUBSCRIPTION_PLUS',
         source: 'Empty Schmoozed You Tab',
       },
     });
+    // navigation.navigate('Monetization', {
+    //   screen: 'Pricing',
+    //   params: {
+    //     groupType: 'ALL',
+    //     isSwipeable: true,
+    //     onSuccess: onPaymentSuccess,
+    //     source: 'Empty Schmoozed You Tab',
+    //   },
+    // });
   }, [navigation]);
 
   return (
     <View style={styles.card}>
       <Pressable style={styles.cardContentWrapper}>
         <View style={styles.cardContent}>
-          <CardHeader onPaymentSuccess={onPaymentSuccess} />
+          <CardHeader />
           <View style={styles.carouselWrapper}>
             <TipsCarousel
               navigateToPremiumScreen={navigateToPremiumScreen}

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Dimensions, View } from 'react-native';
 import type { MetaInfoProps, Props } from './types';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, ICON_MAP } from '@foundation';
 import { PurchasableGroupTypes } from '@types';
 import Animated, {
   interpolate,
@@ -15,28 +15,20 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import styles from './styles';
-
-const ICON_MAP = {
-  BOOST_PROFILE: require('@images/common/boost.webp'),
-  COMPLIMENT: require('@images/common/compliment.webp'),
-  SUPERLIKE: require('@images/common/supervibe-s.webp'),
-  POKE: require('@images/common/poke.webp'),
-  SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
-  SUBSCRIPTION: require('@images/common/premium.webp'),
-  TWO_X_MEMES: require('@images/match-recommendation-screen/two-x-profile.webp'),
-  AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
-  READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
-  REMATCH: require('@images/common/re-match.webp'),
-  TRAVEL_PASS: require('@assets/images/match-location/travel-pass-green.webp'),
-  AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
-  AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
-  UNDO_SNOOZE: require('@assets/images/common/undo.webp'),
-  U1_AI_SEARCH_REVEAL: require('@images/schmoozed-you-matches-screen/ai-search-payment-success.webp'),
-};
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
     images: [ICON_MAP['SUBSCRIPTION']],
-    title: `You’ve successfully upgraded to Schmooze premium! Enjoy🎉`,
+    title: `You bought PREMIUM LITE`,
+    message: ``,
+  },
+  SUBSCRIPTION_PLUS: {
+    images: [ICON_MAP['SUBSCRIPTION_PLUS']],
+    title: `You bought PREMIUM PRO`,
+    message: ``,
+  },
+  SUBSCRIPTION_VIP: {
+    images: [ICON_MAP['SUBSCRIPTION_VIP']],
+    title: `You bought PREMIUM MAX`,
     message: ``,
   },
   SHORTCUT_PROFILE: {
@@ -119,8 +111,7 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
 //===============================================//
 const PaymentSuccessWithInfoModal = ({
   buttonTitle,
-  infoText,
-  infoTitle,
+  premiumInfoText,
   groupType,
   balance,
   footerButtonTitle = 'Continue',
@@ -130,7 +121,10 @@ const PaymentSuccessWithInfoModal = ({
   expiryMessage,
   showBottomInfo = true,
 }: Props) => {
-  const isPremiumPurchase = groupType === 'SUBSCRIPTION';
+  const isPremiumPurchase =
+    groupType === 'SUBSCRIPTION' ||
+    groupType === 'SUBSCRIPTION_PLUS' ||
+    groupType === 'SUBSCRIPTION_VIP';
   const info = groupType === '' ? undefined : metaData[groupType];
   const header = title ?? info?.title;
   const modalInfoText = message ?? info?.message;
@@ -143,13 +137,6 @@ const PaymentSuccessWithInfoModal = ({
   const [cardHeight, setCardHeight] = useState(0);
 
   const lottieRef = useRef<AnimatedLottieView>(null);
-
-  const bottomInfo =
-    infoText ??
-    'Unused Supervibes and compliments expire at the end of every week';
-
-  const infoTitleText =
-    infoTitle ?? 'You’ve successfully upgraded to Schmooze premium!';
 
   const gradientColors = isPremiumPurchase
     ? (['#0C6267', '#05252C'] as const)
@@ -224,19 +211,24 @@ const PaymentSuccessWithInfoModal = ({
             <View style={styles.bottomViewInside}>
               <FastImage
                 source={require('@images/interventions/rays.webp')}
-                style={styles.rays}
+                style={[styles.rays, { top: premiumInfoText ? -194 : -180 }]}
               />
               <View style={styles.productIconWrap}>
                 <FastImage
                   resizeMode="contain"
-                  source={require('@images/user-profile/PIP_crown.webp')}
+                  source={iconList?.[0]}
                   style={styles.productIcon}
                 />
               </View>
 
               <StyledText style={styles.whiteText} variant="h2">
-                {infoTitleText}
+                {header}
               </StyledText>
+              {premiumInfoText ? (
+                <StyledText style={styles.infoText}>
+                  {premiumInfoText}
+                </StyledText>
+              ) : null}
               <View style={styles.btnWrap}>
                 <PrimaryButton
                   label={buttonTitle ?? 'Continue'}
@@ -246,10 +238,6 @@ const PaymentSuccessWithInfoModal = ({
                 />
               </View>
             </View>
-
-            <StyledText style={styles.infoText} variant="c1-i">
-              {bottomInfo}
-            </StyledText>
           </Animated.View>
         ) : (
           <Animated.View

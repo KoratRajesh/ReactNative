@@ -71,6 +71,63 @@ const getFormattedDate = (inputDate?: Date): string => {
   return `${day}${getOrdinal(day)} ${month}`;
 };
 
+const formatSubscriptionDate = (dateString: string): string => {
+  if (!dateString) return '';
+  // Check if it matches the expected DD/MM/YYYY format
+  const [datePart] = dateString.split(', ');
+  const parts = datePart.split('/');
+  if (parts.length !== 3) {
+    return dateString;
+  }
+
+  const [day, month, year] = parts.map(Number);
+  const date = new Date(year, month - 1, day);
+
+  // Validate if the parsed date is actually a valid date
+  if (isNaN(date.getTime())) {
+    return dateString;
+  }
+  const monthNamesShort = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  const dayNum = date.getDate();
+  const monthName = monthNamesShort[date.getMonth()];
+  const fullYear = date.getFullYear();
+
+  return `${dayNum}${getOrdinal(dayNum)} ${monthName} ${fullYear}`;
+};
+
+const getDaysRemaining = (dateString: string): number | undefined => {
+  if (!dateString) return undefined;
+  // Check if it matches the expected DD/MM/YYYY format
+  const [datePart] = dateString.split(', ');
+  const parts = datePart.split('/');
+  if (parts.length !== 3) {
+    return undefined;
+  }
+
+  const [day, month, year] = parts.map(Number);
+  const date = new Date(year, month - 1, day);
+
+  if (isNaN(date.getTime())) {
+    return undefined;
+  }
+  const diffInMs = date.getTime() - Date.now();
+  const diffInDays = Math.ceil(diffInMs / MS_PER_DAY);
+  return Math.max(diffInDays, 0);
+};
+
 export {
   isWithinLast24Hours,
   isWithinLastWeek,
@@ -78,4 +135,6 @@ export {
   isWithinSameTimeFrame,
   getFormattedDate,
   formatDateVariants,
+  formatSubscriptionDate,
+  getDaysRemaining,
 };

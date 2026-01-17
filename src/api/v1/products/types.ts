@@ -31,6 +31,12 @@ export type AvailableItemRaw = {
     travel_pass?: number;
     u1_ai_search_reveal?: number;
     undo_snooze?: number;
+    unlimited_likes?: number;
+    advanced_filters?: number;
+    incognito_mode?: number;
+    unlimited_rematch?: number;
+    ai_bio_assistant?: number;
+    ai_photo_picker?: number;
   };
   items_available?: {
     superlike: number;
@@ -56,9 +62,29 @@ export type AvailableItemRaw = {
     travel_pass?: number;
     undo_snooze?: number;
     u1_ai_search_reveal?: number;
+    unlimited_likes?: number;
+    advanced_filters?: number;
+    incognito_mode?: number;
+    unlimited_rematch?: number;
+    ai_bio_assistant?: number;
+    ai_photo_picker?: number;
   };
   items_expire_at?: {
     travel_pass?: number;
+    unlimited_likes?: number;
+    advanced_filters?: number;
+    undo_snooze?: number;
+    incognito_mode?: number;
+    ai_profile_assistant?: number;
+    two_x_memes?: number;
+    poke?: number;
+    read_receipt?: number;
+    superlike?: number;
+    compliment?: number;
+    boost_profile?: number;
+    rematch?: number;
+    ai_bio_assistant?: number;
+    ai_photo_picker?: number;
   };
   premium_details?: {
     validity_type: string;
@@ -70,7 +96,41 @@ export type AvailableItemRaw = {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
-    items?: { item_limit_type: string; item_limit: number; name: string }[];
+    items?: {
+      item_limit_type: string;
+      item_limit: number;
+      name: string;
+      item_info: string;
+    }[];
+    validity_count: number;
+    price: number;
+    content_group_type: string;
+    group_type: string;
+    items_expiry_info: string;
+    base_plan_identifier: string;
+  };
+  other_active_renewable_subscription?: {
+    validity_type: string;
+    subscription_start_date: string;
+    subscription_end_date: string;
+    available_on: string;
+    sku_id: string;
+    subscription_name: string;
+    entitlement_id: number;
+    auto_renew_enabled: boolean;
+    renewal_date: string;
+    items?: {
+      item_limit_type: string;
+      item_limit: number;
+      name: string;
+      item_info: string;
+    }[];
+    validity_count: number;
+    price: number;
+    content_group_type: string;
+    group_type: string;
+    items_expiry_info: string;
+    base_plan_identifier: string;
   };
   combos?: {
     validity_type: string;
@@ -103,6 +163,13 @@ export type AvailableItems = {
     travelPass: number;
     undoSnooze: number;
     u1AiSearchReveal: number;
+    aiProfileAssistant: number;
+    unlimitedLikes: number;
+    advancedFilters: number;
+    incognitoMode: number;
+    unlimitedRematch: number;
+    aiBioAssistant: number;
+    aiPhotoPicker: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -127,6 +194,13 @@ export type AvailableItems = {
     travelPass: number;
     undoSnooze: number;
     u1AiSearchReveal: number;
+    aiProfileAssistant: number;
+    unlimitedLikes: number;
+    advancedFilters: number;
+    incognitoMode: number;
+    unlimitedRematch: number;
+    aiBioAssistant: number;
+    aiPhotoPicker: number;
   };
   premiumDetails: {
     validityType: string;
@@ -138,11 +212,59 @@ export type AvailableItems = {
     autoRenewEnabled: boolean;
     renewalDate: string;
     skuId: string;
-    items?: { itemLimitType: string; itemLimit: number; name: string }[];
+    validityCount: number;
+    price: number;
+    contentGroupType: string;
+    groupType: PurchasableGroupTypes;
+    itemsExpiryInfo: string;
+    basePlanIdentifier: string;
+    items?: {
+      itemLimitType: string;
+      itemLimit: number;
+      name: string;
+      itemInfo: string;
+    }[];
+  };
+  otherActiveRenewableSubscription?: {
+    validityType: string;
+    subscriptionStartDate: string;
+    subscriptionEndDate: string;
+    availableOn: string;
+    entitlementId: number;
+    subscriptionName: string;
+    autoRenewEnabled: boolean;
+    renewalDate: string;
+    skuId: string;
+    validityCount: number;
+    price: number;
+    contentGroupType: string;
+    groupType: PurchasableGroupTypes;
+    itemsExpiryInfo: string;
+    basePlanIdentifier: string;
+    items?: {
+      itemLimitType: string;
+      itemLimit: number;
+      name: string;
+      itemInfo: string;
+    }[];
   };
   hasPremium: boolean;
   itemsExpireAt?: {
     travelPass?: number;
+    unlimitedLikes?: number;
+    advancedFilters?: number;
+    undoSnooze?: number;
+    incognitoMode?: number;
+    aiProfileAssistant?: number;
+    twoXMemes?: number;
+    poke?: number;
+    readReceipt?: number;
+    superlike?: number;
+    compliment?: number;
+    boostProfile?: number;
+    rematch?: number;
+    aiBioAssistant?: number;
+    aiPhotoPicker?: number;
   };
   combos?: {
     validityType: string;
@@ -289,6 +411,7 @@ export type ProfileLandingConfigRaw = {
     offer_expires_at: number;
     offer_type: string;
     bg_url?: string;
+    offer_flow_name?: string;
   };
   boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
 };
@@ -337,7 +460,28 @@ export type TemplateDetailsRaw = {
       gift_lottie: string;
     };
   };
+  items?: TemplateItemsRaw[];
   products?: TemplateProductsDetailsRaw[];
+  header_list?: HeaderListRaw[];
+};
+
+export type HeaderListRaw = {
+  column_title: string;
+  header_text: string;
+  header_bg_url: string;
+  group_type: PurchasableGroupTypes;
+  header_image_url: string;
+  title_text: string;
+};
+
+export type TemplateItemsRaw = {
+  item_id?: number;
+  item_name: string;
+  item_info: string;
+  tooltip_info: {
+    title: string;
+    description: string;
+  };
 };
 
 export type TemplateProductsDetailsRaw = {
@@ -360,7 +504,12 @@ export type ProductDetailsRaw = {
   label: string;
   label_count: string;
   item_desc_url: string;
-  items: { item_limit_type: string; item_limit: number; name: string }[];
+  items: {
+    item_limit_type: string;
+    item_limit: number;
+    name: string;
+    item_info: string;
+  }[];
   price: number;
   price_per_unit: number;
   price_per_unit_suffix: string;
@@ -377,6 +526,10 @@ export type ProductDetailsRaw = {
   available_on: string;
   ab_experiment?: AbExperimentRaw;
   last_purchased_text?: string;
+  is_upgradable?: boolean;
+  upgrade_text?: string;
+  disabled_text?: string;
+  price_without_proration?: number;
 };
 
 export type AbExperimentRaw = {
@@ -393,7 +546,7 @@ export type TemplateProductsDetails =
   CamelCasedPropertiesDeep<TemplateProductsDetailsRaw>;
 export type Boost1DayOfferBubbleMeta =
   CamelCasedPropertiesDeep<Boost1DayOfferBubbleMetaRaw>;
-
+export type TierHeaderList = CamelCasedPropertiesDeep<HeaderListRaw>;
 export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
   FetchFlowProductsRawResponse['data']
 >;

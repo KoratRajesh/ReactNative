@@ -25,6 +25,7 @@ import {
   useReactToMatchMutation,
   useSchmoozedYouDataHandler,
   useUndoProfileQuery,
+  useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 import { AISearchResultsQueryData } from '@hooks/matchData/useSchmoozedYouAISearch';
@@ -750,6 +751,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
 
+  const { data: incognitoStatus = false } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
   const isUndoProfileOpen = useRef(false);
   const onPressUndoSnooze = () => {
     AnalyticsManager.logEvent({
@@ -783,6 +787,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
         properties: {
+          incognito_mode: incognitoStatus ? 'on' : 'off',
           screen: 'SchmoozedYou',
           other_user_id: undoProfile.otherUserProfile.userId,
           action,

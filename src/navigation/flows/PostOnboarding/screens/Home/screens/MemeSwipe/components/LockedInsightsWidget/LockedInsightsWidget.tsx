@@ -103,7 +103,7 @@ const LockedInsightsWidget = ({ onPress }) => {
       style={{
         justifyContent: 'center',
         borderRadius: borderRadii.sm,
-        backgroundColor: colors.common.white,
+        backgroundColor: colors.primary.blueShadesBlue_11,
         borderWidth: 1.2,
         borderColor: colors.divider.dividerBlueDiv,
         overflow: 'hidden',

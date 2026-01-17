@@ -171,9 +171,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     return purchaseProducts?.abExperiment;
   }, [purchaseProducts?.abExperiment]);
 
-  // Reference to the pending animation
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
-
   // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -985,9 +982,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       </View>
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           logScreenEvents(EventEnum.PaymentFailedPopup, 'Pending, okay button');
           setPendingModalVisivle(false);

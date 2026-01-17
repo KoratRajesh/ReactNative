@@ -63,8 +63,6 @@ const headerGradient = ['#EDF6FF', '#B8E3FF'];
 const TravelPassScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const flowName = ProductFlow.TravelPass;
-  // Reference to the pending animation
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
 
   // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
@@ -638,9 +636,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
       }
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           logPurchaseScreenEvents('Pending, okay button', {
             groupType: selectedBasePlan?.groupType ?? '',

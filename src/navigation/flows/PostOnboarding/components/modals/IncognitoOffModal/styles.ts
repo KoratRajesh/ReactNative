@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -7,27 +7,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.black,
     opacity: 0.6,
   },
-  image: {
-    aspectRatio: 1.56,
-    borderTopLeftRadius: dimensions[5],
-    borderTopRightRadius: dimensions[5],
-    width: '100%',
-  },
   modalView: {
     backgroundColor: colors.common.white,
-    borderRadius: dimensions[5],
-    gap: dimensions[6],
-    paddingBottom: dimensions[6],
+    borderRadius: borderRadii.lg,
+    gap: dimensions[5],
+    paddingBottom: dimensions[4],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[6],
   },
-  text: { textAlign: 'center' },
+  subtitle: { color: colors.typography.onyx, textAlign: 'center' },
   textView: {
     gap: dimensions[3],
-    paddingHorizontal: dimensions[4],
   },
+  title: { color: colors.typography.vampireBlack, textAlign: 'center' },
   wrapper: {
     flex: 1,
-    gap: dimensions[7],
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
     paddingHorizontal: dimensions[5],
   },
 });

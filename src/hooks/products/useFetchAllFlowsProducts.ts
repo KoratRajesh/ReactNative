@@ -30,6 +30,7 @@ interface Options<TData>
 
 //FLOW TYPE
 export enum ProductFlow {
+  SubscriptionTiersFlow = 'subscription_tiers_flow',
   PurchaseFlow = 'purchase_flow',
   RoastAiGift = 'roast_ai_gift',
   RantAiGift = 'rant_ai_gift',
@@ -82,6 +83,12 @@ export enum ProductScreenName {
   SUPERLIKE_PURCHASE_DROP_OFF_TEMPLATE = 'SUPERLIKE_PURCHASE_DROP_OFF_TEMPLATE',
   COMPLIMENT_PURCHASE_DROP_OFF_TEMPLATE = 'COMPLIMENT_PURCHASE_DROP_OFF_TEMPLATE',
   PURCHASE_FLOW__TRAVEL_PASS = 'PURCHASE_FLOW__TRAVEL_PASS',
+  SUBSCRIPTION_TIERS_TEMPLATE = 'SUBSCRIPTION_TIERS_TEMPLATE',
+}
+
+export enum ProductTemplateId {
+  SUBSCRIPTION_TIERS_CONCISE_TEMPLATE = 'SUBSCRIPTION_TIERS_CONCISE_TEMPLATE',
+  SUBSCRIPTION_TIERS_GRID_TEMPLATE = 'SUBSCRIPTION_TIERS_GRID_TEMPLATE',
 }
 
 const useFetchAllFlowsProducts = <T = QueryData>(

@@ -104,9 +104,6 @@ const AICallTemplate = ({ navigation, route }: Props) => {
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
 
-  // Reference to the pending animation
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
-
   // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -636,9 +633,7 @@ const AICallTemplate = ({ navigation, route }: Props) => {
       </View>
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           // logErrorEvents('Pending, okay button', {
           //   groupType: selectedPlans[index]?.productDetails?.groupType,
