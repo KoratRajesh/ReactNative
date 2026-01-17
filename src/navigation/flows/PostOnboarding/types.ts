@@ -318,6 +318,11 @@ type PostOnboardingFlowStackParamList = {
   };
   AISchmoozedYouSearch: {
     source: SearchEntrySource;
+    sourceForEvent:
+      | 'AISchmoozedYouSearch'
+      | 'CTA'
+      | 'Nav Bar'
+      | 'Schmoozed You';
   };
   RevealPendingMatches: undefined;
 };

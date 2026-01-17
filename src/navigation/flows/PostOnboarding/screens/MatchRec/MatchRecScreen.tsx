@@ -87,6 +87,7 @@ import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatch
 import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { useQueryClient } from '@providers';
 import remoteConfig from '@react-native-firebase/remote-config';
@@ -385,7 +386,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const undoInfo = useUndoProfileQuery({});
   const latestUndoProfile = undoInfo?.shortcut;
   const undoVariant = undoInfo?.userVariant;
-
+  const { getCommonProperties } = useGlobalAiSearchEvents();
   const onTapClose = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
@@ -400,11 +401,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           : 'disabled',
         screen: 'MatchRec Screen',
         undo_ab_exp_variant: undoVariant,
+        ...getCommonProperties(),
+        ai_search_type: isFromGlobalSearch ? 'global_search' : '',
       },
     });
     allowBackActionRef.current = true;
     navigation.goBack();
-  }, [latestUndoProfile, navigation, totalUndosLeft, undoProfile, undoVariant]);
+  }, [
+    getCommonProperties,
+    isFromGlobalSearch,
+    latestUndoProfile,
+    navigation,
+    totalUndosLeft,
+    undoProfile,
+    undoVariant,
+  ]);
 
   const common2xProfileEventProperties = useMemo(() => {
     const profileData =
@@ -1027,13 +1038,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         eventType: eventType,
         eventName: eventName,
         properties: {
+          ai_search_type: isFromGlobalSearch ? 'global_search' : '',
           ...commonMixPanelProperties,
           ...(properties ?? {}),
           time_spent,
         },
       });
     },
-    [commonMixPanelProperties, totalBackgroundTime]
+    [commonMixPanelProperties, isFromGlobalSearch, totalBackgroundTime]
   );
 
   const reportProfile = useCallback(
@@ -2124,6 +2136,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           current_location: matchProfileData?.matchDetails?.locationText,
           current_match_location: matchProfileData?.otherUserProfile?.matchCity,
           used_travel_pass: matchProfileData?.matchDetails?.isUsingTravelPass,
+          is_revealed_profile: isFromGlobalSearch?'yes':'no',
+          ai_search_type: isFromGlobalSearch?'global_search':'',
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
@@ -2134,14 +2148,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [
-      matchProfileData?.matchDetails?.locationText,
-      matchProfileData?.matchDetails?.isUsingTravelPass,
-      matchProfileData?.otherUserProfile?.matchCity,
-      userType,
-      userDetails?.gender,
-      initData?.isAiComplimentEnabled,
-    ]
+    [matchProfileData?.matchDetails?.locationText, matchProfileData?.matchDetails?.isUsingTravelPass, matchProfileData?.otherUserProfile?.matchCity, isFromGlobalSearch, userType, userDetails?.gender, initData?.isAiComplimentEnabled]
   );
 
   const onPressPopularTag = () => {

@@ -22,6 +22,7 @@ import {
   SearchWithBlueSparkle,
   SearchWithRedSparkle,
 } from '@components/oasis/Icon/Search/SearchIcon';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
@@ -168,7 +169,7 @@ const Header = () => {
       Boolean(primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked))
     );
   }, []);
-
+  const { logEvent } = useGlobalAiSearchEvents();
   return (
     <View style={styles.header}>
       <HeaderProfileButton onPress={navigateToProfileScreen} />
@@ -211,9 +212,14 @@ const Header = () => {
               onPress={() => {
                 navigation.navigate('AISchmoozedYouSearch', {
                   source: 'GLOBAL',
+                  sourceForEvent: 'Nav Bar',
                 });
                 setIsSearchCtaClicked(true);
                 primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
+                logEvent(EventEnum.TopNavBar, 'Pressed on tab', {
+                  tab: 'AI Search',
+                  screen: 'Meme Screen',
+                });
               }}
             >
               {isSearchCtaClicked || !totalPendingReveledHistoryCount ? (

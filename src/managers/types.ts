@@ -399,4 +399,10 @@ export enum EventEnum {
   ReligiousBeliefsBS = 'Religious Beliefs BS',
   EditProfileMore = 'Edit Profile - More',
   ReferralSuccessPopup = 'Referral Success Popup',
+
+  //global ai search
+  TopNavBar = 'Top Nav Bar',
+  AISearchTab = 'AI Search Tab',
+  UnreactedRevealedProfilesTooltip = 'Unreacted Revealed Profiles Tooltip',
+  UnreactedRevealedProfiles = 'Unreacted Revealed Profiles',
 }

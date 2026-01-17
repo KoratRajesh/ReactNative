@@ -1,5 +1,4 @@
 import {
-  BottomSheetMetaRaw,
   GlobalAISerchHistoryResponse,
   GlobalAISerchHistoryResponseRaw,
   GlobalSerchMiniProfiles,
@@ -185,10 +184,7 @@ const getAIGlobalSearchResults = async ({
   searchTerm: string;
 }) => {
   const response = await fetcher<{
-    data: {
-      profiles: GlobalSerchMiniProfilesRaw;
-      bottom_sheet_meta: BottomSheetMetaRaw;
-    };
+    data: GlobalSerchMiniProfilesRaw;
   }>(`/v1/matches/pending-match/nls/search-results?query_text=${searchTerm}`, {
     method: 'GET',
   });
@@ -295,6 +291,18 @@ const postAISearchFeedback = async ({
   );
   return success;
 };
+
+const requestNotifyMe = async ({ queryId }: { queryId: string }) => {
+  const { data } = await fetcher<{
+    data: {
+      success: boolean;
+    };
+  }>(`/v1/matches/pending-match/nls/notify-me/${queryId}`, {
+    method: 'GET',
+  });
+  return data;
+};
+
 const getShouldShowMatchFeedback = async ({
   authToken,
   otherUserId,
@@ -415,6 +423,27 @@ const callPokeFirstView = async ({
   return data;
 };
 
+const updateUserFeedbackOnPendingNlsSearchResult = async ({
+  authToken,
+  payload,
+}: {
+  authToken: string;
+  payload: {
+    query_id: string;
+    feedback_text: string;
+  };
+}) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/pending-match/nls/feedback`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload || '{}'),
+    }
+  );
+  return success;
+};
+
 export {
   boostProfile,
   callPokeFirstView,
@@ -433,7 +462,9 @@ export {
   inviteCrush,
   postAISearchFeedback,
   reactToMatch,
+  requestNotifyMe,
   revealPendingMatch,
   sendMatchFeedback,
   updateSyFilters,
+  updateUserFeedbackOnPendingNlsSearchResult,
 };

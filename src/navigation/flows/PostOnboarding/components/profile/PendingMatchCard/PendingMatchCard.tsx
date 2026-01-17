@@ -55,6 +55,7 @@ import {
 import type { PendingMatchRef, Props } from './types';
 
 import FastImage from '@d11/react-native-fast-image';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import {
@@ -277,7 +278,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         profileNudgePrompted,
       ]
     );
-
+    const { getCommonProperties } = useGlobalAiSearchEvents();
     const logMatchEvent = useCallback(
       (eventName: string, properties?: Record<string, unknown>) => {
         const time_spent =
@@ -290,13 +291,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,
           properties: {
+            ...getCommonProperties(),
             ...commonMixPanelProperties,
             ...(properties ?? {}),
             time_spent,
           },
         });
       },
-      [backgroundTime, commonMixPanelProperties, startTime]
+      [backgroundTime, commonMixPanelProperties, getCommonProperties, startTime]
     );
 
     const openUndoPurchase = useCallback(() => {
@@ -351,6 +353,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       (floatingButton: boolean) => {
         logMatchEvent('Schmooze Button', {
           isFloatingButton: floatingButton,
+          ...getCommonProperties(),
         });
 
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -363,7 +366,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
         onAction('schmooze');
       },
-      [hideActionModal, logMatchEvent, onAction, switchToCustomState]
+      [
+        getCommonProperties,
+        hideActionModal,
+        logMatchEvent,
+        onAction,
+        switchToCustomState,
+      ]
     );
 
     const onCloseComplimentScreen = useCallback(() => {

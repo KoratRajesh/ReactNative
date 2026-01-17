@@ -1103,6 +1103,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             onPress={() => {
               navigation.navigate('AISchmoozedYouSearch', {
                 source: 'SCHMOOZED_YOU',
+                sourceForEvent: 'Schmoozed You',
               });
               AnalyticsManager.logEvent({
                 eventType: EventEnum.SchmoozedYouScreen,
@@ -1265,6 +1266,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   setShowSearchNudge(false);
                   navigation.navigate('AISchmoozedYouSearch', {
                     source: 'SCHMOOZED_YOU',
+                    sourceForEvent: 'Schmoozed You',
                   });
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.SchmoozedYouScreen,

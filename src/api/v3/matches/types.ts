@@ -317,6 +317,7 @@ export interface WatchlistRaw {
 export type GlobalSerchMiniProfilesRaw = {
   profiles: ProfileRaw[];
   bottom_sheet_meta: BottomSheetMetaRaw;
+  query_id: string;
 };
 export type ProfileRaw = {
   user_id: number;
@@ -330,6 +331,8 @@ export type ProfileRaw = {
 };
 export type GlobalAISerchHistoryResponseRaw = {
   search_history: SearchHistoryRaw[];
+  search_after?: string;
+  count?: number;
 };
 export type SearchHistoryRaw = {
   query: string;
@@ -348,6 +351,7 @@ export type BottomSheetMetaRaw = {
   type: BottomSheetMetaType;
   title: string;
   body: string;
+  category: string;
   notify_me_box_meta?: {
     show: boolean;
 

@@ -29,6 +29,7 @@ import {
   useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { NewDivider } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories/components/Divider/HeartDivider';
 import { PopularTag } from '@navigation/flows/PostOnboarding/components/profile/ProfilePicTile/ProfilePicTile';
@@ -1167,6 +1168,14 @@ const ShortcutProfilesScreen = ({
       setShowSearchNudge(true);
     }
   }, []);
+  const ctaAppearedEventSent = useRef(false);
+  const { logEvent } = useGlobalAiSearchEvents();
+  useEffect(() => {
+    if (showSearchNudge && !ctaAppearedEventSent.current) {
+      logEvent(EventEnum.ShortcutScreen, 'AI Search CTA Appeared');
+      ctaAppearedEventSent.current = true;
+    }
+  }, [logEvent, showSearchNudge]);
   return (
     <ScreenFrame>
       <Modal transparent animationType="fade" visible={showSearchNudge}>
@@ -1181,6 +1190,7 @@ const ShortcutProfilesScreen = ({
           onPress={() => {
             setShowSearchNudge(false);
             primitiveStorage.set(MetaInfoStorageKeys.GlobalSearchKey, 'true');
+            logEvent(EventEnum.ShortcutScreen, 'AI Search CTA Clicked');
           }}
         >
           <LinearGradient
@@ -1252,7 +1262,8 @@ const ShortcutProfilesScreen = ({
                   );
                   setShowSearchNudge(false);
                   navigation.navigate('AISchmoozedYouSearch', {
-                    source: 'SCHMOOZED_YOU',
+                    source: 'GLOBAL',
+                    sourceForEvent: 'CTA',
                   });
                 }}
               >
@@ -1302,6 +1313,7 @@ const ShortcutProfilesScreen = ({
           onPress={() => {
             navigation.navigate('AISchmoozedYouSearch', {
               source: 'GLOBAL',
+              sourceForEvent: 'CTA',
             });
           }}
         >
@@ -1484,7 +1496,22 @@ const ShortcutProfilesScreen = ({
 const RenderSearchWidget = React.memo(
   React.forwardRef<View, { onLayout?: (event: LayoutChangeEvent) => void }>(
     (props, ref) => {
+      const { data: config } = useFetchInitData();
+      const placeholders = config?.u1AiSearchPlaceholderSuggestions;
+      //get random placeholder
+      const placeholder =
+        placeholders?.[Math.floor(Math.random() * placeholders.length)];
       const navigation = useNavigation();
+      const { logEvent } = useGlobalAiSearchEvents();
+      const isPlacceHolderAppearedEventSent = useRef<boolean>(false);
+      useEffect(() => {
+        if (isPlacceHolderAppearedEventSent.current) {
+          return;
+        }
+        logEvent(EventEnum.ShortcutScreen, 'AI Search Placeholder Appeared', {
+          placeholder,
+        });
+      }, [logEvent, placeholder]);
       return (
         <View
           ref={ref}
@@ -1521,8 +1548,16 @@ const RenderSearchWidget = React.memo(
             <Pressable
               style={{ flex: 1, gap: dimensions[4], alignItems: 'center' }}
               onPress={() => {
+                logEvent(
+                  EventEnum.ShortcutScreen,
+                  'AI Search Placeholder Clicked',
+                  {
+                    placeholder,
+                  }
+                );
                 navigation.navigate('AISchmoozedYouSearch', {
                   source: 'GLOBAL',
+                  sourceForEvent: 'Shortcut - Placeholder',
                 });
               }}
             >
@@ -1560,7 +1595,7 @@ const RenderSearchWidget = React.memo(
                     color: colors.typography.blueDisabled_2,
                   }}
                 >
-                  Find a girl into indie music & A24 films
+                  {placeholder}
                 </StyledText>
               </View>
             </Pressable>

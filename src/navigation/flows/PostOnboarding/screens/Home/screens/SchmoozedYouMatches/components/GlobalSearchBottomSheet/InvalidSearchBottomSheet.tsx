@@ -12,20 +12,22 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { MatchLocationCard } from '@navigation/flows/PostOnboarding/screens/Preferences/components/Settings/components';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import { useNavigation } from '@react-navigation/native';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export const InvalidSearchBottomSheet = ({
   bottomSheetMeta,
   onClose,
+  onNotifyMeClicked,
 }: {
   bottomSheetMeta?: BottomSheetMeta;
   onClose?: () => void;
+  onNotifyMeClicked: () => void;
 }) => {
   const navigation = useNavigation();
   const onPressMatchLocation = useCallback(() => {
     onClose?.();
     navigation.navigate('MatchLocation', {
-      source: 'Preference',
+      source: 'AI Search',
     });
   }, [navigation, onClose]);
 
@@ -86,6 +88,12 @@ export const InvalidSearchBottomSheet = ({
     },
     [navigation, onClose, onPressMatchLocation]
   );
+  const [isNotifyMeCtaDisabled, setIsNotifyMeCtaDisabled] = useState(false);
+  useEffect(() => {
+    if (!bottomSheetMeta?.notifyMeBoxMeta?.ctaEnabled) {
+      setIsNotifyMeCtaDisabled(true);
+    }
+  }, [bottomSheetMeta?.notifyMeBoxMeta?.ctaEnabled]);
   return (
     <View
       style={{
@@ -157,7 +165,7 @@ export const InvalidSearchBottomSheet = ({
           </StyledText>
           <PrimaryButton
             borderWidth={0}
-            isDisabled={!bottomSheetMeta.notifyMeBoxMeta.ctaEnabled}
+            isDisabled={isNotifyMeCtaDisabled}
             label={'Notify me'}
             size="md"
             icon={
@@ -172,7 +180,10 @@ export const InvalidSearchBottomSheet = ({
                 ? colors.typography.typoWhite
                 : colors.background.blueDisabled
             }
-            onPress={() => {}}
+            onPress={() => {
+              onNotifyMeClicked();
+              setIsNotifyMeCtaDisabled(true);
+            }}
           />
         </View>
       )}

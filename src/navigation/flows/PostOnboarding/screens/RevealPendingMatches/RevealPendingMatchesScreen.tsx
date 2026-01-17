@@ -7,7 +7,9 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useRevealPendingMatchesPaginated } from '@hooks';
-import { useCallback, useMemo } from 'react';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { EventEnum } from '@managers';
+import { useCallback, useEffect, useMemo } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MatchItem } from '../Home/screens/SchmoozedYouMatches/components';
@@ -29,7 +31,10 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
       [],
     [revealPendingMatchesData?.pages]
   );
-
+  const { logEvent } = useGlobalAiSearchEvents();
+  useEffect(() => {
+    logEvent(EventEnum.UnreactedRevealedProfiles, 'Appeared', {});
+  }, [logEvent]);
   const renderItem = useCallback(
     ({ item, index }: { item: MatchProfile; index: number }) => {
       return (
@@ -42,6 +47,7 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
               globalSearchSelectedProfile: item,
               screenType: 'U1_AI_SEARCH_PENDING',
             });
+            logEvent(EventEnum.UnreactedRevealedProfiles, 'Clicked', {});
           }}
         >
           <MatchItem
@@ -55,7 +61,7 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
         </Pressable>
       );
     },
-    [navigation]
+    [logEvent, navigation]
   );
   const { top, bottom } = useSafeAreaInsets();
   return (

@@ -10,11 +10,12 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FC, useEffect, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
 
 import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
 import { dimensions } from '@foundation';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { StorageKeys, primitiveStorage } from '@storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { HomeScreenRoute } from '../../types';
@@ -49,13 +50,19 @@ const TabBar = ({ navigation, state }: Props) => {
   const totalPendingReveledHistoryCount =
     revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
   useEffect(() => {
-    if (!userDataLoading && userData?.gender != 'Male') {
+    if (!userDataLoading) {
       setIsSearchIconClicked(
         Boolean(primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked))
       );
     }
   }, [userData?.gender, userDataLoading]);
-  if (!userDataLoading) {
+  const { logEvent } = useGlobalAiSearchEvents();
+  const aiSearchTabIconAppearedEventSend = useRef(false);
+  if (!userDataLoading && userData?.gender != 'Male') {
+    if (!aiSearchTabIconAppearedEventSend.current) {
+      logEvent(EventEnum.AISearchTab, 'Appeared');
+    }
+    aiSearchTabIconAppearedEventSend.current = true;
     pathIconMap['Insights'] = () => (
       <SearchBottomTab
         sparkleColor={
@@ -98,7 +105,10 @@ const TabBar = ({ navigation, state }: Props) => {
         eventType: EventEnum.TabBar,
         eventName: 'Pressed on tab',
         properties: {
-          tab: route.name,
+          tab:
+            !userDataLoading && userData?.gender != 'Male'
+              ? 'AI Search'
+              : route.name,
           ...(isShortcutTab && {
             cta: shortcutCurrentStatus,
             is_boost_active:
@@ -149,6 +159,7 @@ const TabBar = ({ navigation, state }: Props) => {
           // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
           navigation.navigate('AISchmoozedYouSearch', {
             source: 'GLOBAL',
+            sourceForEvent: 'Nav Bar',
           });
           primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
           setIsSearchIconClicked(true);
