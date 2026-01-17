@@ -2,7 +2,6 @@ import * as Haptics from 'expo-haptics';
 
 import {
   AI_THINKING_LOTTIE,
-  LOTTIE_URI,
   RETRY_SUGESSTION_KEY,
   SHOW_LANGUAGE_SELECTION_KEY,
   SUGESSTION_KEY,
@@ -30,7 +29,6 @@ import {
 } from 'react-native';
 import {
   ArrowIcon,
-  BaseButton,
   BotIcon,
   BottomModal,
   BottomModalRef,
@@ -38,6 +36,7 @@ import {
   CopyIcon,
   CrossIcon,
   LockIcon,
+  PrimaryButton,
   RefreshIcon,
   Show,
   StyledText,
@@ -1929,15 +1928,10 @@ const FooterView = React.memo(
             });
           }}
         >
-          {/* <NewBotIcon
-            color={
-              disabled ? colors.divider.dividerBlueDiv : colors.primary.yaleBlue
-            }
-          /> */}
           <FastImage
             resizeMode="contain"
             source={require('@images/chat-screen/dating-coach.webp')}
-            style={{ height: 20, aspectRatio: 1 }}
+            style={{ height: 20, aspectRatio: 1, opacity: disabled ? 0.5 : 1 }}
           />
           <View style={{ width: dimensions[1] }} />
           <StyledText
@@ -2405,16 +2399,13 @@ const AskAiLanguageBottomSheet = React.memo(
             paddingBottom: dimensions[25],
           }}
         >
-          <AnimatedLottieView
-            autoPlay
-            cacheComposition
-            loop
-            source={{ uri: LOTTIE_URI }}
+          <FastImage
+            source={require('@images/chat-screen/dating-coach.webp')}
             style={{
               position: 'absolute',
-              top: -30,
-              width: 60,
-              height: 60,
+              top: -40,
+              height: 80,
+              aspectRatio: 1,
               alignSelf: 'center',
             }}
           />
@@ -2480,13 +2471,13 @@ const AskAiLanguageBottomSheet = React.memo(
         <View
           style={{
             alignSelf: 'center',
-            bottom: dimensions[8],
+            bottom: dimensions[5],
             position: 'absolute',
-            left: dimensions[4],
-            right: dimensions[4],
+            left: dimensions[5],
+            right: dimensions[5],
           }}
         >
-          <BaseButton
+          <PrimaryButton
             iconPosition="right"
             isDisabled={isSettingLanguage || false}
             isLoading={isSettingLanguage || false}
