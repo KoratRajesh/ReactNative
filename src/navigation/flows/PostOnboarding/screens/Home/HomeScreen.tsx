@@ -855,7 +855,7 @@ const HomeScreen = ({ navigation }: Props) => {
           },
         });
         markDeeplinkNavigated();
-      } else if (tabName === 'boost' && userInfo?.gender === 'Male') {
+      } else if (tabName === 'boost') {
         navigation.navigate('Monetization', {
           screen: 'Pricing',
           params: {
@@ -871,7 +871,6 @@ const HomeScreen = ({ navigation }: Props) => {
       hasPremium,
       aiProfileAssistantAvailable,
       isAiProfileLifetime,
-      userInfo?.gender,
       markDeeplinkNavigated,
       shortcutTabVisible,
       navigateToHomeTab,

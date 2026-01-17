@@ -18,6 +18,7 @@ import { useFetchAvailableItems } from '@hooks';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect } from 'react';
+import { formatSubscriptionDate } from '@utils';
 
 const UserPurchaseManageScreen = ({ navigation }: Props) => {
   const { data, refetch } = useFetchAvailableItems();
@@ -70,7 +71,9 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
           <PurchaseDetail
             source={require('@images/user-profile/DocumentStack.webp')}
             title="Start date"
-            value={data.premiumDetails.subscriptionStartDate.split(',')[0]}
+            value={formatSubscriptionDate(
+              data.premiumDetails.subscriptionStartDate
+            )}
           />
           <Divider color={colors.divider.dividerWhiteDiv} />
           <PurchaseDetail
@@ -78,11 +81,11 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
             title={`${
               data.premiumDetails.autoRenewEnabled ? 'Renewal' : 'Expiry'
             } date`}
-            value={
+            value={formatSubscriptionDate(
               !data.premiumDetails.autoRenewEnabled
-                ? data.premiumDetails.subscriptionEndDate.split(',')[0]
-                : data.premiumDetails.renewalDate.split(',')[0]
-            }
+                ? data.premiumDetails.subscriptionEndDate
+                : data.premiumDetails.renewalDate
+            )}
           />
           <Divider color={colors.divider.dividerWhiteDiv} />
           <PurchaseDetail
