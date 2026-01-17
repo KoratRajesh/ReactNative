@@ -33,7 +33,6 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationProp } from '../../types';
 import { PurchasableGroupTypes } from '@types';
-import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { getFemaleList, getMaleList } from './helpers';
@@ -215,7 +214,6 @@ const SubscriptionBalanceNudges = ({
     commonFeatures.push({
       title: 'See all',
       variant: 'blue',
-      key: 'SUPERLIKE',
     });
     return commonFeatures;
   }, [userDetails?.gender, isShortcutAvailable]);
@@ -369,28 +367,29 @@ const SubscriptionBalanceNudges = ({
 
   const onPressFeatureItem = useCallback(
     ({
-      groupType,
+      isPremium,
       cardIndex,
+      groupType,
     }: {
-      groupType: PurchasableGroupTypes | '';
-      cardIndex?: number;
+      isPremium: boolean;
+      cardIndex: number;
+      groupType?: PurchasableGroupTypes;
     }) => {
-      if (!groupType) return;
-      if (cardIndex) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MyProfileScreen,
-          eventName: 'Schmooze Premium Card Click',
-          properties: {
-            clicked_on: 'chip',
-            offer_type: offerType,
-            card_index: cardIndex,
-            // product (product tier shown first on the card)
-            is_discounted_offer: discount ? 'yes' : 'no',
-            existing_plan_groupType: availableItems?.premiumDetails.groupType,
-          },
-        });
-      }
-      navigateToPricing({ groupType });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: isPremium
+          ? 'Schmooze Premium Card Click'
+          : 'Cool Features Click',
+        properties: {
+          clicked_on: 'chip',
+          card_name: groupType ?? 'See All',
+          offer_type: offerType,
+          card_index: cardIndex,
+          ...(isPremium && { is_discounted_offer: discount ? 'yes' : 'no' }),
+          existing_plan_groupType: availableItems?.premiumDetails.groupType,
+        },
+      });
+      navigateToPricing({ groupType: groupType ?? 'SUPERLIKE' });
     },
     [
       availableItems?.premiumDetails.groupType,
@@ -630,8 +629,9 @@ const SubscriptionBalanceNudges = ({
           style={styles.premiumListItem}
           onPress={() =>
             onPressFeatureItem({
-              groupType: item.key as PurchasableGroupTypes,
+              isPremium: true,
               cardIndex: index + 1,
+              groupType: item.key as PurchasableGroupTypes,
             })
           }
         >
@@ -676,11 +676,17 @@ const SubscriptionBalanceNudges = ({
   );
 
   const renderCoolFeatureItem = useCallback(
-    ({ item }: { item: CoolProductItem }) => (
+    ({ item, index }: { item: CoolProductItem; index: number }) => (
       <Pressable
         key={item.key}
         style={styles.coolFeatureItem}
-        onPress={() => onPressFeatureItem({ groupType: item.key })}
+        onPress={() =>
+          onPressFeatureItem({
+            isPremium: false,
+            cardIndex: index + 1,
+            groupType: item.key,
+          })
+        }
       >
         <Show
           when={item.variant === 'blue'}
@@ -733,6 +739,24 @@ const SubscriptionBalanceNudges = ({
     ]
   );
 
+  const visibleChipsData = useMemo(() => {
+    return chipsData.filter((chip) => chip.isVisible);
+  }, [chipsData]);
+
+  const renderProductChip = useCallback(
+    ({ item }: { item: PurchasedInfoItem }) => {
+      return (
+        <ProductChip
+          count={item.count}
+          label={item.suffix}
+          source={item.source}
+          onPress={() => onPressBalanceChip(item.groupType)}
+        />
+      );
+    },
+    [onPressBalanceChip]
+  );
+
   const titleChip = hasPremium ? 'YOU’RE A PREMIUM MEMBER' : 'BALANCE';
   const chipIcon = hasPremium
     ? require('@images/user-profile/PIP_crown.webp')
@@ -766,38 +790,30 @@ const SubscriptionBalanceNudges = ({
             </StyledText>
           </View>
           <View style={styles.purchasedBalanceInfoWrap}>
-            <ScrollView
+            <FlatList
               horizontal
+              data={visibleChipsData}
+              keyExtractor={(item) => item.groupType}
+              renderItem={renderProductChip}
               scrollEnabled={contentWidth > scrollViewWidth}
               showsHorizontalScrollIndicator={false}
+              ListHeaderComponent={
+                hasPremium ? (
+                  <PremiumChip
+                    premiumType={premiumType}
+                    onPress={onPressPremiumCard}
+                  />
+                ) : null
+              }
               contentContainerStyle={{
-                flexDirection: 'row',
-                gap: dimensions[2],
+                flexGrow: 1,
+                columnGap: dimensions[2],
                 justifyContent:
-                  contentWidth < scrollViewWidth ? 'center' : 'flex-start',
-                width:
-                  contentWidth < scrollViewWidth ? scrollViewWidth : undefined,
+                  contentWidth > scrollViewWidth ? 'flex-start' : 'center',
               }}
               onContentSizeChange={setContentWidth}
               onLayout={(e) => setScrollViewWidth(e.nativeEvent.layout.width)}
-            >
-              <Show when={hasPremium}>
-                <PremiumChip
-                  premiumType={premiumType}
-                  onPress={onPressPremiumCard}
-                />
-              </Show>
-              {chipsData.map((chip) => (
-                <Show key={chip.groupType} when={chip.isVisible}>
-                  <ProductChip
-                    count={chip.count}
-                    label={chip.suffix}
-                    source={chip.source}
-                    onPress={() => onPressBalanceChip(chip.groupType)}
-                  />
-                </Show>
-              ))}
-            </ScrollView>
+            />
           </View>
         </View>
       </Show>

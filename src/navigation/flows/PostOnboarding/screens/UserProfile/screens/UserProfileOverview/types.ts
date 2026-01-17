@@ -46,7 +46,7 @@ export type SessionLevelInfo = {
 };
 
 export type CoolProductItem = {
-  key: PurchasableGroupTypes | '';
+  key?: PurchasableGroupTypes;
   title: string;
   icon?: FastImageProps['source'];
   variant?: 'blue' | 'white';
