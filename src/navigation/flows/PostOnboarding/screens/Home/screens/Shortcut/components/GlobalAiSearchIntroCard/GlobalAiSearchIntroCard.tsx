@@ -11,6 +11,7 @@ import CardFrame from '../../../MemeSwipe/components/CardFrame';
 import { NavigationProp } from '../../../MemeSwipe/types';
 import styles from './styles';
 import { Props } from './types';
+import { dimensions } from '@foundation';
 
 const duration = 3000;
 
@@ -62,38 +63,38 @@ const GlobalAiSearchIntroCard = ({ isFirstCard }: Props) => {
             }
           />
           <View style={styles.infoWrap}>
-            <View style={{ gap: 2, alignItems: 'center' }}>
+            <View style={{ gap: dimensions[1], alignItems: 'center' }}>
               <StyledText style={styles.introducingText} variant={'b1'}>
                 Introducing
               </StyledText>
               <StyledText style={styles.shortCutTitle} variant={'h-bold'}>
                 PEOPLE FINDER
               </StyledText>
+              <StyledText style={styles.infoText} variant={'b-ultra'}>
+                Search people on Schmooze
+              </StyledText>
             </View>
-            <StyledText style={styles.infoText}>
-              Search people on Schmooze
-            </StyledText>
-            <PrimaryButton
-              icon={<SearchWithBlueSparkle />}
-              label="Try people finder"
-              size="lg"
-              variant="white"
-              onPress={onPressSeeProfiles}
-            />
           </View>
-          <View style={styles.progressContainer}>
-            <Animated.View
-              style={[
-                styles.progressBar,
-                {
-                  width: progressAnim.interpolate({
-                    inputRange: [0, 100],
-                    outputRange: ['0%', '100%'],
-                  }),
-                },
-              ]}
-            />
-          </View>
+          <PrimaryButton
+            icon={<SearchWithBlueSparkle />}
+            label="Try people finder"
+            size="lg"
+            variant="white"
+            onPress={onPressSeeProfiles}
+          />
+        </View>
+        <View style={styles.progressContainer}>
+          <Animated.View
+            style={[
+              styles.progressBar,
+              {
+                width: progressAnim.interpolate({
+                  inputRange: [0, 100],
+                  outputRange: ['0%', '100%'],
+                }),
+              },
+            ]}
+          />
         </View>
       </ImageBackground>
     </CardFrame>

@@ -17,6 +17,7 @@ import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MatchItem } from '../Home/screens/SchmoozedYouMatches/components';
 import type { Props } from './types';
+import { useFocusEffect } from '@react-navigation/native';
 
 const NUM_COLS = 2;
 
@@ -26,6 +27,7 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    refetch,
   } = useRevealPendingMatchesPaginated({});
   const { mutate: viewProfile } = useViewProfileMutation({});
   const profiles = useMemo(
@@ -42,7 +44,13 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 50,
   }).current;
-
+  useFocusEffect(
+    useCallback(() => {
+      setTimeout(() => {
+        refetch();
+      }, 2000);
+    }, [refetch])
+  );
   const onViewableItemsChanged = useCallback(
     ({
       viewableItems,

@@ -53,7 +53,6 @@ import {
   Dimensions,
   FlatList,
   ImageBackground,
-  Keyboard,
   Modal,
   Pressable,
   StyleSheet,
@@ -119,7 +118,7 @@ const AISearchScreen = ({ navigation, route }) => {
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [initialSearchView, setInitialSearchView] = useState(true);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [isLottieLoaded, setIsLottieLoaded] = useState(false);
   const { getCommonProperties, logEvent } = useGlobalAiSearchEvents(source);
   const sourceForEvent = route.params?.sourceForEvent;
   const { sections: syGrid } = useCalculateSyGrid();
@@ -465,19 +464,6 @@ const AISearchScreen = ({ navigation, route }) => {
     return unsubscribe;
   }, [navigation]);
 
-  useEffect(() => {
-    const listenerShow = Keyboard.addListener('keyboardDidShow', (event) =>
-      setKeyboardHeight(event.endCoordinates.height)
-    );
-    const listenerHide = Keyboard.addListener('keyboardDidHide', () =>
-      setKeyboardHeight(0)
-    );
-    return () => {
-      listenerShow.remove();
-      listenerHide.remove();
-    };
-  }, []);
-
   // Refetch search history whenever screen comes into focus
   useFocusEffect(
     useCallback(() => {
@@ -497,6 +483,7 @@ const AISearchScreen = ({ navigation, route }) => {
         style={{
           textAlign: 'center',
           color: colors.primary.yaleBlue,
+          marginTop: dimensions[5],
           marginBottom: dimensions[10],
         }}
         onPress={() => {
@@ -1018,7 +1005,7 @@ const AISearchScreen = ({ navigation, route }) => {
       >
         <KeyboardAdjustableFrame
           style={{
-            marginBottom: keyboardHeight > 0 ? 8 : 24,
+            marginBottom: 24,
           }}
         >
           <View
@@ -1281,7 +1268,9 @@ const AISearchScreen = ({ navigation, route }) => {
                     left: 0,
                     right: 0,
                     bottom: 0,
+                    opacity: isLottieLoaded ? 1 : 0,
                   }}
+                  onAnimationFinish={() => setIsLottieLoaded(true)}
                 />
               </Show>
             )}
@@ -1647,9 +1636,10 @@ const SearchBar = React.memo<{
 }>(({ searchTerm, onChangeText, onSubmit, source }) => {
   const { data: config } = useFetchInitData();
   const placeholders = config?.u1AiSearchPlaceholderSuggestions;
-  //get random placeholder
-  const placeholder =
-    placeholders?.[Math.floor(Math.random() * placeholders.length)];
+  const placeHolderRef = useRef(
+    placeholders?.[Math.floor(Math.random() * placeholders.length)]
+  );
+  const placeholder = placeHolderRef.current;
   const inputRef = useRef<TextInput>(null);
   const [inputHeight, setInputHeight] = useState(56);
   useEffect(() => {
@@ -1673,14 +1663,12 @@ const SearchBar = React.memo<{
   );
   return (
     <View>
-      {source === 'GLOBAL' && (
-        <StyledText
-          style={{ marginBottom: dimensions[6], textAlign: 'center' }}
-          variant="b-ultra"
-        >
-          Describe looks & vibes you’re into
-        </StyledText>
-      )}
+      <StyledText
+        style={{ marginBottom: dimensions[6], textAlign: 'center' }}
+        variant="b-ultra"
+      >
+        Describe looks & vibes you’re into
+      </StyledText>
       <View style={styles.searchBarWrapper}>
         <TextInput
           ref={inputRef}

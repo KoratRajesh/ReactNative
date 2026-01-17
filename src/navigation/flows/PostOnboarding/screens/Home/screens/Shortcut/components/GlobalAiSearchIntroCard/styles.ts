@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     flex: 1,
-    gap: dimensions[8],
+    gap: dimensions[10],
     justifyContent: 'center',
   },
 });

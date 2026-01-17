@@ -83,6 +83,7 @@ const TabBar = ({ navigation, state }: Props) => {
     return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
   }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
   const hideAIBotNewTag = useMemo(() => {
+    return true;
     return configData?.userAppConfig?.hideAIBotNewTag ?? false;
   }, [configData?.userAppConfig?.hideAIBotNewTag]);
   const { bottom } = useSafeAreaInsets();
