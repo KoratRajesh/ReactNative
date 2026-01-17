@@ -33,7 +33,9 @@ type BotType =
   | 'EXPLAIN_MESSAGE'
   | 'CONVERSATION_STARTER'
   | 'PERSONALISED_MESSAGE'
-  | 'REPLY_MESSAGE';
+  | 'REPLY_MESSAGE'
+  | 'IMAGE_MESSAGE'
+  | 'TEXT_MESSAGE';
 
 type SendMessageApi = typeof sendGenieMessage;
 type MutationContext = {

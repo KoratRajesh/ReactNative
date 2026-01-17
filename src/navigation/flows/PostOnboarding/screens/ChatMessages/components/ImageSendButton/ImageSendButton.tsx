@@ -130,6 +130,7 @@ const ImageSendButton = ({ onSend }: Props) => {
       </Pressable>
       <BottomSheet ref={optionsBottomSheetRef}>
         <UploadingOptionsModal
+          showAiPhotoOption={false}
           onCameraPress={cameraPress}
           onGalleryPress={galleryPress}
         />

@@ -25,6 +25,8 @@ export enum ActionType {
   PERSONALIZE_TEXT = 'PERSONALISED_MESSAGE',
   EXPLAIN_MESSAGE = 'EXPLAIN_MESSAGE',
   REPLY_TO_MESSAGE = 'REPLY_MESSAGE',
+  TEXT_MESSAGE = 'TEXT_MESSAGE',
+  IMAGE_MESSAGE = 'IMAGE_MESSAGE',
 }
 
 export type NewGenieViewProps = {
@@ -55,6 +57,7 @@ export type AiListHeaderProps = {
 export type FooterViewProps = {
   openAskAiBottomSheet: () => void;
   closeAskAiBottomSheet: () => void;
+  onSendImage: (localImagePath: string) => void;
   disabled: boolean;
   chatRoomId?: string;
 };
