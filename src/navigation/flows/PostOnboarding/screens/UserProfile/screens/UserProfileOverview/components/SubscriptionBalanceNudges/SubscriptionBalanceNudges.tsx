@@ -172,7 +172,7 @@ const SubscriptionBalanceNudges = ({
         userMedia,
       });
     }
-    return getFemaleList(params);
+    return getFemaleList({ ...params, userMedia });
   }, [
     userDetails?.gender,
     isFreeMemeExhausted,
