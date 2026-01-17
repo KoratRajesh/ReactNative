@@ -12,7 +12,7 @@ import {
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getAIGlobalSearchResults } from '@api';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 type APIResponse = Awaited<ReturnType<typeof getAIGlobalSearchResults>>;
 type QueryData = APIResponse;
@@ -76,11 +76,10 @@ const useGlobalAISearch = <T = QueryData>({
     ...options,
   });
 
-  const [allProfilesReacted, setAllProfilesReacted] = useState(false);
-
-  useEffect(() => {
-    setAllProfilesReacted(false);
-  }, [query]);
+  const allProfilesReacted = useMemo(() => {
+    const data = fetchSessionQuery.data as QueryData | undefined;
+    return data?.profiles !== undefined && data.profiles.length === 0;
+  }, [fetchSessionQuery.data]);
 
   const removeProfileFromCache = useCallback(
     (userId: number) => {
@@ -100,15 +99,8 @@ const useGlobalAISearch = <T = QueryData>({
           };
         }
       );
-      const currentData =
-        queryClient.getQueryData<AIGlobalSearchResultsQueryData>(
-          QueryKeyGenerator.AIGlobalSearchResults(query)
-        );
-      if (currentData?.profiles && currentData.profiles.length === 0) {
-        setAllProfilesReacted(true);
-      }
     },
-    [queryClient, query]
+    [queryClient]
   );
 
   return {

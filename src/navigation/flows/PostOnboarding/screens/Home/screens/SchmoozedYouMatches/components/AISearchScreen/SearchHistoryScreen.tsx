@@ -12,7 +12,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { useGlobalAISearchHistory } from '@hooks';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -28,20 +28,18 @@ const SearchHistoryScreen = () => {
     }) || {};
 
   const { top } = useSafeAreaInsets();
-  const [queryId, setQueryId] = useState<string | undefined>(undefined);
-  const [offset, setOffset] = useState<string | undefined>(undefined);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const {
     data: searchHistoryData,
     refetch,
     isFetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    deleteSearchHistory,
   } = useGlobalAISearchHistory({
     enabled: source !== 'SCHMOOZED_YOU',
-    queryId: queryId,
-    limit: 10,
-    offset: offset ? parseInt(offset, 10) : 0,
-    isPaginating: !!offset,
+    limit: 50,
   });
 
   const [localSearchHistory, setLocalSearchHistory] = useState<string[]>(() => {
@@ -56,7 +54,11 @@ const SearchHistoryScreen = () => {
     return [];
   });
 
-  const apiSearchHistory = searchHistoryData?.searchHistory || [];
+  // Flatten the paginated data
+  const apiSearchHistory = useMemo(
+    () => searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [],
+    [searchHistoryData?.pages]
+  );
 
   const searchHistory =
     source === 'SCHMOOZED_YOU'
@@ -73,7 +75,6 @@ const SearchHistoryScreen = () => {
           ) || [];
         setLocalSearchHistory(history);
       } else {
-        setOffset(undefined);
         refetch();
       }
     });
@@ -81,36 +82,28 @@ const SearchHistoryScreen = () => {
     return unsubscribe;
   }, [navigation, source, refetch]);
 
-  useEffect(() => {
-    if (queryId && source !== 'SCHMOOZED_YOU') {
-      const timer = setTimeout(() => {
-        setQueryId(undefined);
-        setOffset(undefined);
-        refetch();
-      }, 500);
-
-      return () => clearTimeout(timer);
-    }
-  }, [queryId, source, refetch]);
-
-  useEffect(() => {
-    if (!isFetching) {
-      setIsLoadingMore(false);
-    }
-  }, [isFetching]);
-
   const handleLoadMore = () => {
+    console.log(
+      '>>reached',
+      source !== 'SCHMOOZED_YOU',
+      hasNextPage,
+      !isFetching,
+      !isFetchingNextPage
+    );
     if (
       source !== 'SCHMOOZED_YOU' &&
+      hasNextPage &&
       !isFetching &&
-      !isLoadingMore &&
-      apiSearchHistory.length > 0
+      !isFetchingNextPage
     ) {
-      const lastItem = apiSearchHistory[apiSearchHistory.length - 1];
-      if (lastItem?.id) {
-        setIsLoadingMore(true);
-        setOffset(lastItem.id);
-      }
+      fetchNextPage();
+    }
+  };
+
+  const handleDelete = async (item: { id: string; query: string }) => {
+    if (source !== 'SCHMOOZED_YOU') {
+      await deleteSearchHistory(item.id);
+      onDeleteHistory?.(item.query);
     }
   };
 
@@ -303,8 +296,7 @@ const SearchHistoryScreen = () => {
                       <Pressable
                         hitSlop={16}
                         onPress={() => {
-                          setQueryId(item.id);
-                          onDeleteHistory?.(item.query);
+                          handleDelete(item);
                         }}
                       >
                         <DeleteIcon

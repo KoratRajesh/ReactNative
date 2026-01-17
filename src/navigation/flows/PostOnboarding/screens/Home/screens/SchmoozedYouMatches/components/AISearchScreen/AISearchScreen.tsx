@@ -134,12 +134,12 @@ const AISearchScreen = ({ navigation, route }) => {
     useGlobalAISearchHistory({
       enabled: source === 'GLOBAL',
       limit: 10,
-      offset: 0,
-      isPaginating: false,
     });
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
-    if (source === 'SCHMOOZED_YOU') {
-      return searchHistoryData?.searchHistory.map((item) => item.query) || [];
+    if (source === 'GLOBAL') {
+      const flattenedHistory =
+        searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [];
+      return flattenedHistory.map((item) => item.query);
     }
     return (
       JSON.parse(
@@ -449,8 +449,10 @@ const AISearchScreen = ({ navigation, route }) => {
     if (source == 'SCHMOOZED_YOU') {
       return searchHistory.length > 0;
     }
-    return (searchHistoryData?.searchHistory?.length || 0) > 0;
-  }, [searchHistory.length, searchHistoryData?.searchHistory?.length, source]);
+    const flattenedHistory =
+      searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [];
+    return flattenedHistory.length > 0;
+  }, [searchHistory.length, searchHistoryData?.pages, source]);
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
       const history =
@@ -1183,7 +1185,8 @@ const AISearchScreen = ({ navigation, route }) => {
                       !initialSearchView &&
                       (source === 'SCHMOOZED_YOU'
                         ? (aiSearchResults?.length ?? 0) > 0
-                        : (globalSearchResults?.length ?? 0) > 0)
+                        : (globalSearchResults?.length ?? 0) > 0 ||
+                          allProfilesReacted)
                     }
                   >
                     <View
