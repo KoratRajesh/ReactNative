@@ -1,17 +1,18 @@
 import { Alert, Keyboard, Linking, Pressable } from 'react-native';
-import { useCallback, useRef } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import type { CompositeNavigationProp } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import FastImage from '@d11/react-native-fast-image';
-import type { Props } from './types';
-import styles from './styles';
-import type { InternalChatMessagesScreenStackParamList } from '../../types';
-import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { BottomSheet, BottomSheetRef } from '@components';
-import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
-import { useCameraPermission } from 'react-native-vision-camera';
+import { useCallback, useRef } from 'react';
+
+import type { CompositeNavigationProp } from '@react-navigation/native';
+import FastImage from '@d11/react-native-fast-image';
+import type { InternalChatMessagesScreenStackParamList } from '../../types';
 import { Logger } from '@utils';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import type { Props } from './types';
+import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import styles from './styles';
+import { useCameraPermission } from 'react-native-vision-camera';
+import { useNavigation } from '@react-navigation/native';
 
 type NavigationProp = CompositeNavigationProp<
   NativeStackNavigationProp<InternalChatMessagesScreenStackParamList>,
