@@ -4,10 +4,10 @@ import * as Haptics from 'expo-haptics';
 import {
   AIAssistantResponseBottomSheet,
   ActivateReadReceiptsModal,
-  AskAIChatNudge,
   BottomMenuSheetContent,
   CoachBottomSheet,
   DateSafetyModal,
+  DatingCoachChatNudge,
   DeletedBottomMenuSheetContent,
   InputBox,
   InstagramFollowContainer,
@@ -132,6 +132,7 @@ import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -1066,18 +1067,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }, 1300);
   }, [chatRoomId]);
 
+  const coachButtonVariant =
+    remoteConfig().getString('dating_coach_button_variant') || 'A';
   const onPressChatAssistant = useCallback(() => {
     setIndex(1);
     // markSeenPickupLineNudge();
     // coachBottomSheetRef.current?.present();
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
-      eventName: 'Dating Coach V2 Button',
+      eventName: 'Dating Coach V3 Button',
       properties: {
         chatroomId: chatRoomId,
+        variant: coachButtonVariant,
       },
     });
-  }, [chatRoomId]);
+  }, [chatRoomId, coachButtonVariant]);
 
   const onPaymentSuccess = useCallback(
     (
@@ -1740,7 +1744,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onProfilePress={_onProfilePress}
                 />
               </View>
-              {!!showLinearGradientBg && index === 1 && (
+              {/* {!!showLinearGradientBg && index === 1 && (
                 <View
                   style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
                 >
@@ -1755,7 +1759,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     Schmooze AI can help you craft messages
                   </StyledText>
                 </View>
-              )}
+              )} */}
               {/* <Show when={showTimerHeader ? selectedTab === 0 : false}>
               <View style={styles.timeLeftInfo}>
                 <TimerIcon />
@@ -1866,6 +1870,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       </Show>
                       <InputBox
                         chatRoomId={chatRoomId}
+                        coachButtonVariant={coachButtonVariant}
                         prefilledInput={prefilledInput}
                         profileSectionReply={profileReplyInfo}
                         scrollToBottom={scrollToBottom}
@@ -1987,18 +1992,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                                   />
                                 </Show>
                                 <Show when={showGineeAi}>
-                                  <AskAIChatNudge
-                                    pronoun={getPossessivePronoun()}
-                                    onPressSuggetion={(type: ActionType) => {
-                                      newGenieViewRef.current?.onActionSelected(
-                                        type
-                                      );
-                                      setIndex(1);
-                                    }}
+                                  <DatingCoachChatNudge
+                                    onPressAskMe={() => setIndex(1)}
                                   />
                                 </Show>
                                 <InputBox
                                   chatRoomId={chatRoomId}
+                                  coachButtonVariant={coachButtonVariant}
                                   hideAIAssistant={showGineeAi}
                                   prefilledInput={prefilledInput}
                                   profileSectionReply={profileReplyInfo}

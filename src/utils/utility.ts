@@ -44,7 +44,8 @@ export const getMessageModel = (
   conversationId: string,
   otherUserId: number,
   retryCount?: number,
-  sectionType?: string
+  sectionType?: string,
+  media?: { image_url: string; image_caption: string }[]
 ) => {
   const messageWithModel: GenieMessageModelRaw = {
     message_id: Crypto.randomUUID(),
@@ -53,6 +54,7 @@ export const getMessageModel = (
     updated_at: Date.now(),
     content: {
       header: '',
+      media: media ? media : undefined,
       messages: [{ text: message, sub_header: '' }],
       section_type: sectionType,
     },

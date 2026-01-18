@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   },
   frameImageWrap: {
     alignSelf: 'center',
-    height: 174,
+    height: 144,
   },
   gradient: StyleSheet.absoluteFillObject,
   insideWrap: {
@@ -22,13 +22,13 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg,
     gap: dimensions[4],
     overflow: 'hidden',
-    paddingVertical: dimensions[5],
+    paddingVertical: dimensions[6],
   },
   profileImage: {
     alignSelf: 'center',
+    aspectRatio: 116 / 130,
     borderRadius: borderRadii.sm,
-    height: 130,
-    width: 116,
+    height: 100,
   },
   profileScreenFrameImage: {
     height: '100%',
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: dimensions[4],
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
     paddingBottom: dimensions[3],
   },
 });

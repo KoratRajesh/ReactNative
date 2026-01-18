@@ -18,8 +18,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AnimatedLottieView from 'lottie-react-native';
-import { LOTTIE_URI } from './constants';
 import {
   useCreateGenieChatRoomMutation,
   useFetchInitData,
@@ -35,6 +33,7 @@ import * as Haptics from 'expo-haptics';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import _Toast from 'react-native-toast-message';
+import FastImage from '@d11/react-native-fast-image';
 const GenieSettingsScreen = () => {
   const queryClient = useQueryClient();
   const { data: userData } = useUserDetailsQuery();
@@ -134,13 +133,18 @@ const GenieSettingsScreen = () => {
           {!!showToast && <Toast message="AI chat history cleared!" />}
         </View>
         <View style={styles.settingsMainContainer}>
-          <AnimatedLottieView
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/chat-screen/dating-coach.webp')}
+            style={{ height: 80, aspectRatio: 1, alignSelf: 'center' }}
+          />
+          {/* <AnimatedLottieView
             autoPlay
             // cacheComposition
             loop
             source={{ uri: LOTTIE_URI }}
             style={styles.settingsLottie}
-          />
+          /> */}
           <View style={styles.settingsLanguageHeader}>
             <LanguageIcon />
             <StyledText
@@ -319,7 +323,7 @@ const Header = React.memo(() => {
       />
       <View>
         <OutlinedText shadowVariant="sm" variant="h2-pro">
-          Schmooze AI settings
+          AI settings
         </OutlinedText>
       </View>
     </View>

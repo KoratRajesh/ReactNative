@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 
-import type { TextInputProps } from 'react-native';
+import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 
 export interface Props extends TextInputProps {
   children?: ReactNode;
@@ -8,6 +8,7 @@ export interface Props extends TextInputProps {
   onSend: (message: string) => void;
   value?: string;
   hideSendButton?: boolean;
+  boxContentStyle?: StyleProp<ViewStyle>;
 }
 
 export type ChatInputboxRef = {

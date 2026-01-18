@@ -27,6 +27,7 @@ export interface Props {
   onClearProfileSctionReply: () => void;
   hideAIAssistant?: boolean;
   onChangeText?: (text: string) => void;
+  coachButtonVariant?: string;
 }
 
 export interface GifSendButtonProps extends Props {
