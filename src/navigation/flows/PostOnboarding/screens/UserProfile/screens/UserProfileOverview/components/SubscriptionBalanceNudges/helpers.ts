@@ -169,12 +169,14 @@ export const getFemaleList = ({
   isAiProfileAvailable,
   isPokeProfilesAvailable,
   isOfferActive,
+  userMedia,
 }: {
   isFreeMemeExhausted: boolean;
   hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>;
   isPokeProfilesAvailable: boolean;
   isOfferActive: boolean;
   isAiProfileAvailable: boolean;
+  userMedia: string;
 }): NudgeProductItem[] => {
   const list: NudgeProductItem[] = [];
   const premiumBucket: NudgeProductItem = {
@@ -213,16 +215,26 @@ export const getFemaleList = ({
     });
   }
 
+  const secondBucketProducts: PremiumItem[] = [
+    {
+      key: 'BOOST_PROFILE',
+      title: 'Boost',
+      images: [{ uri: userMedia }, ICON_MAP['BOOST_PROFILE']],
+    },
+  ];
   if (isPokeProfilesAvailable) {
-    list.push({
-      title: 'Didn’t get a like back? Poke now.',
-      products: reorderByBalance(
-        [{ key: 'POKE', title: 'Poke', icon: ICON_MAP['POKE'] }],
-        hasBalance
-      ),
-      discountAvailable: false,
+    secondBucketProducts.push({
+      key: 'POKE',
+      title: 'Poke',
+      icon: ICON_MAP['POKE'],
     });
   }
+  const secondBucket: NudgeProductItem = {
+    title: 'Your profile deserves the front row.',
+    products: reorderByBalance(secondBucketProducts, hasBalance),
+    discountAvailable: false,
+  };
+  list.push(secondBucket);
 
   if (isFreeMemeExhausted) {
     list.unshift({

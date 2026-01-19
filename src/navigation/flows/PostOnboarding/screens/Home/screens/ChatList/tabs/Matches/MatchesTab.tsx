@@ -1,11 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  BotIcon,
-  BottomModal,
-  BottomModalRef,
-  Show,
-  StyledText,
-} from '@components';
+import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
 import {
   ConversationsSection,
   MatchesEmptyStates,
@@ -18,10 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {
-  LOTTIE_URI,
-  SHOW_LANGUAGE_SELECTION_KEY,
-} from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
+import { SHOW_LANGUAGE_SELECTION_KEY } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import React, {
   useCallback,
   useEffect,
@@ -37,7 +28,6 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 
-import AnimatedLottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
@@ -333,18 +323,15 @@ const ChatRoomSheet = React.memo(
     };
     return (
       <BottomModal ref={ref} onDismiss={() => setShowLinearGradient?.(false)}>
-        <View style={{ height: 52 }} />
-        <AnimatedLottieView
-          autoPlay
-          cacheComposition
-          loop
-          source={{ uri: LOTTIE_URI }}
+        <View style={{ height: 44 }} />
+        <FastImage
+          source={require('@images/chat-screen/dating-coach.webp')}
           style={{
-            position: 'absolute',
-            top: -30,
-            width: 60,
-            height: 60,
+            top: -40,
+            height: 80,
+            aspectRatio: 1,
             alignSelf: 'center',
+            position: 'absolute',
           }}
         />
         <View style={{ padding: dimensions[3], overflow: 'hidden' }}>
@@ -378,11 +365,15 @@ const AskAiFloatingButton = React.memo(
           borderRadius: borderRadii.lg,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: dimensions[2],
+          gap: dimensions[1],
         }}
         onPress={onPress}
       >
-        <BotIcon color={colors.common.white} size={dimensions[4]} />
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/chat-screen/dating-coach.webp')}
+          style={{ height: 16, aspectRatio: 1 }}
+        />
         <StyledText style={{ color: colors.common.white }} variant="b1-m">
           Dating coach
         </StyledText>

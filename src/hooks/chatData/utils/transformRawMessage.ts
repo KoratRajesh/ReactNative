@@ -538,6 +538,14 @@ export const transformGenieMessage = (
         subHeader: message.sub_header,
         suggestionId: message.suggestion_id,
       })),
+      media: rawMessage?.content?.media
+        ? rawMessage.content.media.map((media) => {
+            return {
+              imageCaption: media.image_caption,
+              imageUrl: media.image_url,
+            };
+          })
+        : [],
     },
     sender: rawMessage.sender,
     parentMessageId: rawMessage.parent_message_id,

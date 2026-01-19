@@ -2,7 +2,6 @@ import * as Haptics from 'expo-haptics';
 
 import {
   AI_THINKING_LOTTIE,
-  LOTTIE_URI,
   RETRY_SUGESSTION_KEY,
   SHOW_LANGUAGE_SELECTION_KEY,
   SUGESSTION_KEY,
@@ -30,7 +29,6 @@ import {
 } from 'react-native';
 import {
   ArrowIcon,
-  BaseButton,
   BotIcon,
   BottomModal,
   BottomModalRef,
@@ -38,9 +36,11 @@ import {
   CopyIcon,
   CrossIcon,
   LockIcon,
+  PrimaryButton,
   RefreshIcon,
   Show,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import { BotType, GenieMessageModel } from '@api/v1/chat/send/types';
 import {
@@ -91,6 +91,16 @@ import { flushSync } from 'react-dom';
 import { getSessionId } from '@hooks/genie/createSingleReadQuery';
 import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
+import { ImageSendButton } from '../../../../components';
+import { useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '../../types';
+import ReAnimated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
 const THRESHOLD_MESSAGES = 50;
 // Enable LayoutAnimation on Android
@@ -250,7 +260,11 @@ const NewGenieView = forwardRef<
         source?: 'long_press' | 'CTA',
         sectionType?: string,
         retryForGroupId?: string,
-        requestId?: string
+        requestId?: string,
+        media?: {
+          image_url: string;
+          image_caption: string;
+        }[]
       ) => {
         console.log('retryForGroupId', retryForGroupId);
         if (!type) return;
@@ -351,7 +365,8 @@ const NewGenieView = forwardRef<
             sessionId.current,
             otherUserData?.userId || 0,
             retryCount,
-            sectionType
+            sectionType,
+            media
           );
 
           sendGenieMessageMutation({
@@ -427,6 +442,35 @@ const NewGenieView = forwardRef<
       }
       closeAskAiBottomSheet();
     }, [actionType, closeAskAiBottomSheet, messageId, sendMessage]);
+
+    const navigation = useNavigation<NavigationProp>();
+    const onSendImage = useCallback(
+      (imagepath: string) => {
+        navigation.navigate('MediaCaption', {
+          localImage: imagepath,
+          onSubmitCaption: (newPath, caption) => {
+            sendMessage(
+              ActionType.IMAGE_MESSAGE,
+              false,
+              '',
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              [
+                {
+                  image_url: newPath,
+                  image_caption: caption,
+                },
+              ]
+            );
+          },
+        });
+      },
+      [navigation, sendMessage]
+    );
 
     const openAskAiBottomSheet = useCallback(() => {
       setShowAskAiBottomSheet(true);
@@ -1229,6 +1273,124 @@ const NewGenieView = forwardRef<
               </>
             );
           }
+          /*case ActionType.IMAGE_MESSAGE: {
+            var media = item?.content?.media; //eslint-disable-line
+            if (!media?.length) {
+              return null;
+            }
+            const imageUrl = media?.[0]?.imageUrl;
+            const imageCaption = media?.[0]?.imageCaption;
+            return (
+              <>
+                <View
+                  style={{
+                    position: 'absolute',
+                    left: 2.2,
+                    top: 11.8 / 2,
+                    zIndex: 1,
+                  }}
+                >
+                  {isCopilotView ? (
+                    <Image
+                      source={require('@assets/images/darkArrow.webp')}
+                      style={{
+                        width: dimensions[3],
+                        height: dimensions[3],
+                        marginTop: 0.2,
+                      }}
+                    />
+                  ) : (
+                    <LeftAngleTriangle2 size={dimensions[3.5]} />
+                  )}
+                </View>
+                <View
+                  style={{
+                    marginVertical: dimensions[1.5],
+                    borderWidth: 1,
+                    borderColor: colors.background.greyish,
+                    padding: dimensions[2],
+                    margin: dimensions[3],
+                    backgroundColor: colors.background.greyish,
+                    maxWidth: Dimensions.get('window').width * 0.8,
+                    alignSelf: 'flex-start',
+                    borderRadius: borderRadii.md,
+                    borderTopLeftRadius: 0,
+                  }}
+                >
+                  <View style={{ marginBottom: dimensions[2] }}>
+                    <FastImage
+                      resizeMode="cover"
+                      source={{ uri: imageUrl }}
+                      style={{
+                        width: dimensions[60],
+                        aspectRatio: 1,
+                        borderRadius: borderRadii.sm,
+                      }}
+                    />
+                    {!!imageCaption && (
+                      <StyledText
+                        variant="b2-m"
+                        style={{
+                          color: colors.primary.blueShadesBlue_0,
+                          marginTop: dimensions[1],
+                        }}
+                      >
+                        {imageCaption}
+                      </StyledText>
+                    )}
+                  </View>
+                </View>
+              </>
+            );
+          }*/
+          case ActionType.TEXT_MESSAGE: {
+            const messages = item?.content?.messages; //eslint-disable-line
+            const message = messages?.[0]?.text;
+            if (!message) {
+              return null;
+            }
+            return (
+              <>
+                <View
+                  style={{
+                    position: 'absolute',
+                    left: 2.2,
+                    top: 11.8 / 2,
+                    zIndex: 1,
+                  }}
+                >
+                  {isCopilotView ? (
+                    <Image
+                      source={require('@assets/images/darkArrow.webp')}
+                      style={{
+                        width: dimensions[3],
+                        height: dimensions[3],
+                        marginTop: 0.2,
+                      }}
+                    />
+                  ) : (
+                    <LeftAngleTriangle2 size={dimensions[3.5]} />
+                  )}
+                </View>
+                <View
+                  style={{
+                    marginVertical: dimensions[1.5],
+                    borderWidth: 1,
+                    borderColor: colors.background.greyish,
+                    padding: dimensions[2],
+                    margin: dimensions[3],
+                    backgroundColor: colors.background.greyish,
+                    maxWidth: Dimensions.get('window').width * 0.8,
+                    alignSelf: 'flex-start',
+                    borderRadius: borderRadii.md,
+                    borderTopLeftRadius: 0,
+                  }}
+                >
+                  <StyledText variant="b2-m">{message}</StyledText>
+                </View>
+              </>
+            );
+          }
           default:
             return null;
         }
@@ -1255,22 +1417,55 @@ const NewGenieView = forwardRef<
           <View style={styles.messageContainer}>
             {item.sender == selfId && <View style={styles.flexSpacer} />}
             {item.sender == selfId ? (
-              <Pressable style={styles.userMessageContainer}>
+              <Pressable
+                style={[
+                  styles.userMessageContainer,
+                  { padding: content?.media ? dimensions[2] : dimensions[3] },
+                ]}
+              >
                 <View style={styles.userMessageTriangle}>
                   <RightAngleTriangle
                     color={colors.background.white}
                     size={dimensions[3]}
                   />
                 </View>
-                {content?.messages?.map(({ text }: { text: string }) => (
-                  <StyledText
-                    key={text}
-                    style={{ color: colors.typography.vampireBlack }}
-                    variant="b2-m"
-                  >
-                    {text}
-                  </StyledText>
-                ))}
+                {content?.media?.map(
+                  (m: { imageUrl: string; imageCaption: string }) => (
+                    <View key={m.imageUrl}>
+                      <FastImage
+                        resizeMode="cover"
+                        source={{ uri: m.imageUrl }}
+                        style={{
+                          borderRadius: borderRadii.sm,
+                          width: 220,
+                          height: 306,
+                        }}
+                      />
+                      {!!m.imageCaption && (
+                        <StyledText
+                          variant="b2-m"
+                          style={{
+                            color: colors.typography.vampireBlack,
+                            marginTop: dimensions[2],
+                          }}
+                        >
+                          {m.imageCaption}
+                        </StyledText>
+                      )}
+                    </View>
+                  )
+                )}
+                {content?.messages?.map(({ text }: { text: string }) =>
+                  text.length > 0 ? (
+                    <StyledText
+                      key={text}
+                      style={{ color: colors.typography.vampireBlack }}
+                      variant="b2-m"
+                    >
+                      {text}
+                    </StyledText>
+                  ) : null
+                )}
               </Pressable>
             ) : (
               renderOtherUserMessage(item, index)
@@ -1289,6 +1484,7 @@ const NewGenieView = forwardRef<
       },
       [lastMessageDetails, renderOtherUserMessage, selfId]
     );
+
     const onLangugageSave = useCallback(async () => {
       if (
         selectedLanguages &&
@@ -1492,6 +1688,7 @@ const NewGenieView = forwardRef<
           disabled={
             !!lastMessageDetails && lastMessageDetails?.sender == selfId
           }
+          onSendImage={onSendImage}
         />
         {!!showCopyCopilot && (
           <Pressable
@@ -1691,17 +1888,25 @@ const AiListHeader = React.memo(
 );
 
 const FooterView = React.memo(
-  ({ openAskAiBottomSheet, disabled, chatRoomId }: FooterViewProps) => {
+  ({
+    openAskAiBottomSheet,
+    disabled,
+    chatRoomId,
+    onSendImage,
+  }: FooterViewProps) => {
     return (
-      <View style={{ backgroundColor: colors.background.arcticBlue }}>
+      <View style={styles.footerWrap}>
+        <View style={styles.galleryButton}>
+          <ImageSendButton onSend={onSendImage} />
+          {disabled ? <View style={styles.overlay} /> : null}
+        </View>
         <TouchableOpacity
           activeOpacity={0.8}
           disabled={disabled}
           hitSlop={dimensions[3]}
           style={{
-            marginHorizontal: dimensions[5],
-
-            padding: dimensions[4],
+            flex: 1,
+            height: 44,
             backgroundColor: colors.background.white,
             borderRadius: borderRadii.md,
             borderWidth: 2,
@@ -1711,7 +1916,6 @@ const FooterView = React.memo(
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
-            marginTop: dimensions[2],
           }}
           onPress={() => {
             openAskAiBottomSheet();
@@ -1724,10 +1928,10 @@ const FooterView = React.memo(
             });
           }}
         >
-          <NewBotIcon
-            color={
-              disabled ? colors.divider.dividerBlueDiv : colors.primary.yaleBlue
-            }
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/chat-screen/dating-coach.webp')}
+            style={{ height: 20, aspectRatio: 1, opacity: disabled ? 0.5 : 1 }}
           />
           <View style={{ width: dimensions[1] }} />
           <StyledText
@@ -1746,6 +1950,7 @@ const FooterView = React.memo(
   }
 );
 
+const ROTATION_DURATION = 16000;
 const AskAiBottomSheet = React.memo(
   ({
     notRepliedToPreviousMesssage,
@@ -1757,6 +1962,22 @@ const AskAiBottomSheet = React.memo(
     lastTextMessage,
     chatRoomId,
   }: AskAiBottomSheetProps) => {
+    const rotation = useSharedValue(0);
+    useEffect(() => {
+      rotation.value = withRepeat(
+        withTiming(360, {
+          duration: ROTATION_DURATION,
+          easing: Easing.linear,
+        }),
+        -1, // Infinite loop
+        false // No reverse
+      );
+    }, [rotation]);
+
+    const animatedStyle = useAnimatedStyle(() => ({
+      transform: [{ rotate: `${rotation.value}deg` }],
+    }));
+
     const getPossessivePronoun = useCallback(() => {
       const gender = (
         otherUserData?.otherUserProfile?.gender || ''
@@ -1786,37 +2007,79 @@ const AskAiBottomSheet = React.memo(
             position: 'absolute',
             left: dimensions[4],
             right: dimensions[4],
-            bottom: 0,
+            bottom: 20,
             backgroundColor: colors.background.white,
             borderRadius: borderRadii.md,
           }}
         >
-          <View
-            style={{ padding: dimensions[4], paddingTop: dimensions[52 / 4] }}
-          >
-            <AnimatedLottieView
-              autoPlay
-              cacheComposition
-              loop
-              source={{ uri: LOTTIE_URI }}
+          <View style={{ padding: dimensions[4] }}>
+            <View
               style={{
-                position: 'absolute',
-                top: -30,
-                width: 60,
-                height: 60,
                 alignSelf: 'center',
+                alignItems: 'center',
+                height: 198,
+                aspectRatio: 303 / 198,
+                overflow: 'hidden',
+                marginBottom: dimensions[6],
+                padding: dimensions[3],
+                gap: 10,
               }}
-            />
-            <StyledText variant="h4">
-              How can I help you talk to{' '}
-              {otherUserData?.otherUserProfile?.firstName}?
-            </StyledText>
+            >
+              <FastImage
+                resizeMode="cover"
+                source={require('@images/chat-screen/dating-coach-bg.webp')}
+                style={styles.bgWrap}
+              />
+              <ReAnimated.View
+                style={[
+                  animatedStyle,
+                  {
+                    position: 'absolute',
+                    left: -32,
+                    top: -48,
+                    height: 112,
+                    aspectRatio: 1,
+                  },
+                ]}
+              >
+                <FastImage
+                  source={require('@images/chat-screen/dc-seal.webp')}
+                  style={styles.bgWrap}
+                />
+              </ReAnimated.View>
+
+              <FastImage
+                source={require('@images/chat-screen/dating-coach.webp')}
+                style={{ height: 96, aspectRatio: 1 }}
+              />
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/chat-screen/hi-riya.webp')}
+                style={{ height: 18, width: 140 }}
+              />
+              <StyledText style={styles.text} variant="b2-m">
+                {`I can help you craft messages and connect better with ${otherUserData?.otherUserProfile.firstName}`}
+              </StyledText>
+            </View>
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+            >
+              <FastImage
+                source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+                style={styles.heartDivider}
+              />
+              <StyledText variant="h4">I can help you with</StyledText>
+              <FastImage
+                source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+                style={styles.heartDivider}
+              />
+            </View>
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginTop: dimensions[4],
+                marginTop: dimensions[6],
                 width: '100%',
               }}
             >
@@ -1834,7 +2097,7 @@ const AskAiBottomSheet = React.memo(
                     height: 130,
                     borderRadius: 15,
                     padding: dimensions[4],
-                    backgroundColor: colors.monoVariants.chillGrey_1,
+                    backgroundColor: colors.primary.blueShadesBlue_11,
                   }}
                   onPress={() =>
                     onActionSelected?.(ActionType.START_CONVERSATION)
@@ -1871,7 +2134,7 @@ const AskAiBottomSheet = React.memo(
                     height: 130,
                     borderRadius: 15,
                     padding: dimensions[4],
-                    backgroundColor: colors.monoVariants.chillGrey_1,
+                    backgroundColor: colors.primary.blueShadesBlue_11,
                   }}
                   onPress={() =>
                     onActionSelected?.(ActionType.PERSONALIZE_TEXT)
@@ -2048,7 +2311,7 @@ const AskAiBottomSheet = React.memo(
               </LinearGradient>
             </View>
           </View>
-          {!disableOverlayPress && (
+          {/* {!disableOverlayPress && (
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
@@ -2083,6 +2346,32 @@ const AskAiBottomSheet = React.memo(
                 Close
               </StyledText>
             </TouchableOpacity>
+          )} */}
+          {!disableOverlayPress && (
+            <View
+              style={{
+                position: 'absolute',
+                right: -dimensions[2],
+                top: -dimensions[2],
+              }}
+            >
+              <TopNavIconButton
+                withBackground
+                colorScheme="white"
+                icon={<CrossIcon color={colors.primary.yaleBlue} />}
+                size="sm"
+                onPress={() => {
+                  onDismiss();
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.DATING_COACH_V2,
+                    eventName: 'Close Button',
+                    properties: {
+                      chatRoomId: chatRoomId,
+                    },
+                  });
+                }}
+              />
+            </View>
           )}
         </View>
       </Pressable>
@@ -2110,16 +2399,13 @@ const AskAiLanguageBottomSheet = React.memo(
             paddingBottom: dimensions[25],
           }}
         >
-          <AnimatedLottieView
-            autoPlay
-            cacheComposition
-            loop
-            source={{ uri: LOTTIE_URI }}
+          <FastImage
+            source={require('@images/chat-screen/dating-coach.webp')}
             style={{
               position: 'absolute',
-              top: -30,
-              width: 60,
-              height: 60,
+              top: -40,
+              height: 80,
+              aspectRatio: 1,
               alignSelf: 'center',
             }}
           />
@@ -2185,13 +2471,13 @@ const AskAiLanguageBottomSheet = React.memo(
         <View
           style={{
             alignSelf: 'center',
-            bottom: dimensions[8],
+            bottom: dimensions[5],
             position: 'absolute',
-            left: dimensions[4],
-            right: dimensions[4],
+            left: dimensions[5],
+            right: dimensions[5],
           }}
         >
-          <BaseButton
+          <PrimaryButton
             iconPosition="right"
             isDisabled={isSettingLanguage || false}
             isLoading={isSettingLanguage || false}

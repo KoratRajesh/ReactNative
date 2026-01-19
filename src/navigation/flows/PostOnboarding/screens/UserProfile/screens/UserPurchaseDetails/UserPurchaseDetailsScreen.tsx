@@ -183,7 +183,6 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const onPressInfo = () => {
     infoSheetRef.current?.present();
   };
-  // Active till: 3rd Sep 2025
 
   return (
     <ScreenFrame>
