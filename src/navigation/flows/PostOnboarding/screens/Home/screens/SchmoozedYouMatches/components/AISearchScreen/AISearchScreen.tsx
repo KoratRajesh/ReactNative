@@ -1160,7 +1160,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   flexShrink: 0,
                 }}
               >
-                {!!undoProfile && (
+                {!!undoProfile && source == 'GLOBAL' && (
                   <Pressable
                     style={styles.undoIcon}
                     onPress={onPressUndoSnooze}
