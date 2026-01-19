@@ -185,9 +185,20 @@ const getAIGlobalSearchResults = async ({
 }) => {
   const response = await fetcher<{
     data: GlobalSerchMiniProfilesRaw;
-  }>(`/v1/matches/pending-match/nls/search-results?query_text=${searchTerm}`, {
-    method: 'GET',
-  });
+  }>(
+    `${PATH_PREFIX}/pending-match/nls/search-results?query_text=${searchTerm}`,
+    {
+      method: 'GET',
+    }
+  );
+  if (response.data.profiles) {
+    response.data.profiles = response.data.profiles.map((profile) => {
+      return {
+        ...profile,
+        revealed: false,
+      };
+    });
+  }
   return convertKeysToCamel(response.data) as GlobalSerchMiniProfiles;
 };
 
@@ -201,7 +212,7 @@ const revealPendingMatch = async ({
   const response = await fetcher<{
     data: { pending_match: MatchRaw; purchased_item_details: AvailableItemRaw };
   }>(
-    `/v1/matches/pending-match/nls/reveal/${userId}?u1_ai_search_id=${u1AiSearchId}`,
+    `${PATH_PREFIX}/pending-match/nls/reveal/${userId}?u1_ai_search_id=${u1AiSearchId}`,
     {
       method: 'GET',
     }
@@ -225,7 +236,7 @@ const getAIGlobalSearchHistory = async ({
   offset?: number;
 }) => {
   // Build query string for GET requests
-  let url = '/v1/matches/pending-match/nls/search-history';
+  let url = `${PATH_PREFIX}/pending-match/nls/search-history`;
 
   if (queryId) {
     // DELETE request - append queryId to path
@@ -261,7 +272,7 @@ const getRevealPendingMatchesPaginated = async ({
   if (offset !== undefined) params.append('offset', offset.toString());
   const queryString = params.toString();
 
-  const url = `/v1/matches/pending-match/nls/revealed-matches${
+  const url = `${PATH_PREFIX}/pending-match/nls/revealed-matches${
     queryString ? `?${queryString}` : ''
   }`;
 
@@ -309,7 +320,7 @@ const requestNotifyMe = async ({ queryId }: { queryId: string }) => {
     data: {
       success: boolean;
     };
-  }>(`/v1/matches/pending-match/nls/notify-me/${queryId}`, {
+  }>(`${PATH_PREFIX}/pending-match/nls/notify-me/${queryId}`, {
     method: 'GET',
   });
   return data;

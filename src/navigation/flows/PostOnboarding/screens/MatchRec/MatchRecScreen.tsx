@@ -403,7 +403,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         undo_ab_exp_variant: undoVariant,
         is_revealed_profile: isFromGlobalSearch,
         ...getCommonProperties(),
-        ai_search_type: isFromGlobalSearch ? 'global_search' : '',
+        ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
       },
     });
     allowBackActionRef.current = true;
@@ -1040,7 +1040,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         eventType: eventType,
         eventName: eventName,
         properties: {
-          ai_search_type: isFromGlobalSearch ? 'global_search' : '',
+          ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
           is_revealed_profile: isFromGlobalSearch,
           ...commonMixPanelProperties,
           ...(properties ?? {}),
@@ -2150,7 +2150,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           current_match_location: matchProfileData?.otherUserProfile?.matchCity,
           used_travel_pass: matchProfileData?.matchDetails?.isUsingTravelPass,
           is_revealed_profile: isFromGlobalSearch ? 'yes' : 'no',
-          ai_search_type: isFromGlobalSearch ? 'global_search' : '',
+          ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',

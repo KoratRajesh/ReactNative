@@ -71,7 +71,7 @@ const GlobalAiSearchIntroCard = ({ isFirstCard }: Props) => {
                 PEOPLE FINDER
               </StyledText>
               <StyledText style={styles.infoText} variant={'b-ultra'}>
-                Search people on Schmooze
+                Search by interests, photos, or anything in between
               </StyledText>
             </View>
           </View>

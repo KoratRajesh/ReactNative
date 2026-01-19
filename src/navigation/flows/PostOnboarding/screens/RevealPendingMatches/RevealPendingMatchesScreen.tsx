@@ -5,11 +5,8 @@ import {
   ScreenFrame,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useRevealPendingMatchesPaginated,
-  useViewProfileMutation,
-} from '@hooks';
+import { dimensions } from '@foundation';
+import { useRevealPendingMatchesPaginated } from '@hooks';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -29,7 +26,6 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
     isFetchingNextPage,
     refetch,
   } = useRevealPendingMatchesPaginated({});
-  const { mutate: viewProfile } = useViewProfileMutation({});
   const profiles = useMemo(
     () =>
       revealPendingMatchesData?.pages.flatMap((page) => page.pendingMatches) ||
@@ -37,8 +33,6 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
     [revealPendingMatchesData?.pages]
   );
   const { logEvent } = useGlobalAiSearchEvents();
-
-  const viewedUserIds = useRef(new Set<number>());
 
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
@@ -51,32 +45,7 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
       }, 2000);
     }, [refetch])
   );
-  const onViewableItemsChanged = useCallback(
-    ({
-      viewableItems,
-    }: {
-      viewableItems: Array<{ item: MatchProfile; index: number | null }>;
-    }) => {
-      const newUserIds = viewableItems
-        .filter(
-          ({ item }) =>
-            item && !viewedUserIds.current.has(item.otherUserProfile.userId)
-        )
-        .map(({ item }) => item.otherUserProfile.userId);
 
-      if (newUserIds.length > 0) {
-        newUserIds.forEach((userId) => viewedUserIds.current.add(userId));
-
-        viewProfile({
-          payload: {
-            other_user_ids: newUserIds,
-            flow_name: 'U1_AIS_PENDING_FULL_VIEW',
-          },
-        });
-      }
-    },
-    [viewProfile]
-  );
   const screenAppearedEventsSent = useRef(false);
   useEffect(() => {
     if (!screenAppearedEventsSent.current) {
@@ -112,23 +81,23 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
     },
     [logEvent, navigation]
   );
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   return (
     <ScreenFrame>
       <View
         style={{
           flex: 1,
-          backgroundColor: colors.background.white,
-          paddingTop: top,
-          paddingBottom: bottom,
+          paddingTop: Math.max(top, dimensions[12]),
         }}
       >
         <View
           style={{
-            flexDirection: 'row',
             alignItems: 'center',
-            padding: dimensions[4],
-            paddingBottom: 0,
+            flexDirection: 'row',
+            gap: dimensions[2],
+            paddingBottom: dimensions[3],
+            paddingHorizontal: dimensions[4],
+            width: '100%',
           }}
         >
           <TopNavIconButton
@@ -136,7 +105,7 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
             size="md"
             onPress={navigation.goBack}
           />
-          <OutlinedText style={{ marginLeft: dimensions[4] }} variant="h3">
+          <OutlinedText shadowVariant="sm" variant="h2-pro">
             Revealed profiles
           </OutlinedText>
         </View>
@@ -151,7 +120,6 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
             paddingTop: dimensions[3],
           }}
           onEndReachedThreshold={0.5}
-          onViewableItemsChanged={onViewableItemsChanged}
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) {
               fetchNextPage();

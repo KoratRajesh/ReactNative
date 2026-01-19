@@ -100,19 +100,27 @@ const useGlobalAISearch = <T = QueryData>({
 
   const removeProfileFromCache = useCallback(
     (userId: number) => {
+      const query = QueryKeyGenerator.AIGlobalSearchResults('');
+      query.pop();
       queryClient.setQueriesData<AIGlobalSearchResultsQueryData>(
         {
-          queryKey: ['ai', 'global', 'search', 'results'],
-          exact: false, // Match by prefix
+          queryKey: query,
+          exact: false,
         },
         (oldData) => {
           if (!oldData || !oldData.profiles) return oldData;
 
           return {
             ...oldData,
-            profiles: oldData.profiles.filter(
-              (profile) => profile.userId !== userId
-            ),
+            profiles: oldData.profiles.map((profile) => {
+              if (profile.userId === userId) {
+                return {
+                  ...profile,
+                  revealed: true,
+                };
+              }
+              return profile;
+            }),
           };
         }
       );

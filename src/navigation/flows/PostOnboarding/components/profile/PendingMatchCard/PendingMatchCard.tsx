@@ -289,6 +289,22 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
                 Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
               )
             : 0;
+        console.log('>>event properties', {
+          ...getCommonProperties(),
+          ...commonMixPanelProperties,
+          ...(properties ?? {}),
+          time_spent,
+          ai_search_type:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING'
+              ? 'GLOBAL_SEARCH'
+              : isFromAiSearch
+              ? 'MATCH_SEARCH'
+              : '',
+          is_revealed_profile:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING',
+        });
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,
@@ -300,9 +316,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             ai_search_type:
               screenType === 'U1_AI_SEARCH_REVEAL' ||
               screenType === 'U1_AI_SEARCH_PENDING'
-                ? 'global_search'
+                ? 'GLOBAL_SEARCH'
                 : isFromAiSearch
-                ? 'match_search'
+                ? 'MATCH_SEARCH'
                 : '',
             is_revealed_profile:
               screenType === 'U1_AI_SEARCH_REVEAL' ||
@@ -343,9 +359,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           ai_search_type:
             screenType === 'U1_AI_SEARCH_REVEAL' ||
             screenType === 'U1_AI_SEARCH_PENDING'
-              ? 'global_search'
+              ? 'GLOBAL_SEARCH'
               : isFromAiSearch
-              ? 'match_search'
+              ? 'MATCH_SEARCH'
               : '',
           is_revealed_profile:
             screenType === 'U1_AI_SEARCH_REVEAL' ||
@@ -392,9 +408,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           ai_search_type:
             screenType === 'U1_AI_SEARCH_REVEAL' ||
             screenType === 'U1_AI_SEARCH_PENDING'
-              ? 'global_search'
+              ? 'GLOBAL_SEARCH'
               : isFromAiSearch
-              ? 'match_search'
+              ? 'MATCH_SEARCH'
               : '',
           ...getCommonProperties(),
           ...globalAiSearchCommonProperties(),
@@ -481,9 +497,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         ai_search_type:
           screenType === 'U1_AI_SEARCH_REVEAL' ||
           screenType === 'U1_AI_SEARCH_PENDING'
-            ? 'global_search'
+            ? 'GLOBAL_SEARCH'
             : isFromAiSearch
-            ? 'match_search'
+            ? 'MATCH_SEARCH'
             : '',
         is_revealed_profile:
           screenType === 'U1_AI_SEARCH_REVEAL' ||

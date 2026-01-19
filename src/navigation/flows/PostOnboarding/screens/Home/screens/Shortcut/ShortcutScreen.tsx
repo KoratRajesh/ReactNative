@@ -1180,13 +1180,7 @@ const ShortcutProfilesScreen = ({
     <ScreenFrame>
       <Modal transparent animationType="fade" visible={showSearchNudge}>
         <Pressable
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0,
-          }}
+          style={styles.gradientBg}
           onPress={() => {
             setShowSearchNudge(false);
             primitiveStorage.set(MetaInfoStorageKeys.GlobalSearchKey, 'true');
@@ -1197,47 +1191,21 @@ const ShortcutProfilesScreen = ({
             end={{ x: 0, y: 1 }}
             locations={[0, 0.5, 0.7519, 1]}
             start={{ x: 0, y: 0 }}
+            style={styles.gradientBg}
             colors={[
               'rgba(102, 102, 102, 0)',
               'rgba(0, 0, 0, 0.48)',
               'rgba(0, 0, 0, 0.72)',
               'rgba(0, 0, 0, 0.8)',
             ]}
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: 0,
-            }}
           >
-            <View
-              style={{
-                position: 'absolute',
-                bottom: dimensions[20],
-                right: 0,
-              }}
-            >
-              <View
-                style={{
-                  backgroundColor: colors.greenShades.gShadesGreen_10,
-                  borderRadius: borderRadii.sm,
-                  paddingHorizontal: dimensions[3],
-                  paddingVertical: dimensions[2],
-                  marginRight: dimensions[4],
-                }}
-              >
+            <View style={styles.nudgeWrapper}>
+              <View style={styles.nudgeTextWrapper}>
                 <StyledText variant="b2-m">
                   Search people on Schmooze
                 </StyledText>
               </View>
-              <View
-                style={{
-                  alignSelf: 'flex-end',
-                  marginRight: dimensions[9],
-                  marginBottom: dimensions[4],
-                }}
-              >
+              <View style={styles.triangleWrapper}>
                 <Triangle
                   color={colors.background.white}
                   position="down"
@@ -1245,16 +1213,7 @@ const ShortcutProfilesScreen = ({
                 />
               </View>
               <Pressable
-                style={{
-                  backgroundColor: colors.background.arcticBlue,
-                  alignContent: 'center',
-                  justifyContent: 'center',
-                  borderTopLeftRadius: 12,
-                  borderBottomLeftRadius: 12,
-                  padding: dimensions[1.5],
-                  alignSelf: 'flex-end',
-                  paddingRight: dimensions[5],
-                }}
+                style={styles.nudgeCtaWrapper}
                 onPress={() => {
                   primitiveStorage.set(
                     MetaInfoStorageKeys.GlobalSearchKey,
@@ -1267,27 +1226,14 @@ const ShortcutProfilesScreen = ({
                   });
                 }}
               >
-                <View
-                  style={{
-                    height: 52,
-                    width: 52,
-                    borderTopLeftRadius: 12,
-                    borderBottomLeftRadius: 12,
-                    borderTopRightRadius: 12,
-                    borderBottomRightRadius: 12,
-                    padding: dimensions[4],
-                    backgroundColor: colors.primary.blueShadesBlue_1,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
+                <View style={styles.nudgeIconWrapper}>
                   <AnimatedLottieView
                     autoPlay
                     cacheComposition
                     loop={false}
                     resizeMode="cover"
                     source={require('@lottie/common/ai-search-icon.json')}
-                    style={{ width: dimensions[10], height: dimensions[10] }}
+                    style={styles.lottieIcon}
                   />
                 </View>
               </Pressable>
@@ -1297,19 +1243,7 @@ const ShortcutProfilesScreen = ({
       </Modal>
       <Show when={!isSearchWidgetVisible}>
         <Pressable
-          style={{
-            position: 'absolute',
-            bottom: dimensions[4],
-            right: dimensions[4],
-            backgroundColor: colors.background.arcticBlue,
-            alignContent: 'center',
-            justifyContent: 'center',
-            borderTopLeftRadius: 12,
-            borderBottomLeftRadius: 12,
-            padding: dimensions[1.5],
-            alignSelf: 'flex-end',
-            zIndex: 1,
-          }}
+          style={styles.floatingAiSearchCta}
           onPress={() => {
             navigation.navigate('AISchmoozedYouSearch', {
               source: 'GLOBAL',
@@ -1321,14 +1255,7 @@ const ShortcutProfilesScreen = ({
             colors={['#0D3B5C', '#0E5E91']}
             end={{ x: 0, y: 0 }}
             start={{ x: 0, y: 1 }}
-            style={{
-              height: 52,
-              width: 52,
-              borderRadius: 12,
-              padding: dimensions[4],
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            style={styles.floatingAiSearchGradient}
           >
             <AnimatedLottieView
               autoPlay
@@ -1336,7 +1263,7 @@ const ShortcutProfilesScreen = ({
               loop={false}
               resizeMode="cover"
               source={require('@lottie/common/ai-search-icon.json')}
-              style={{ width: dimensions[10], height: dimensions[10] }}
+              style={styles.lottieIcon}
             />
           </LinearGradient>
         </Pressable>

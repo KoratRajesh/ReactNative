@@ -70,7 +70,13 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
           });
         }
         setTimeout(() => {
-          navigation.popToTop();
+          // If coming from AI Search, go back to AI Search screen
+          // Otherwise, go to the top of the stack (home screen)
+          if (source === 'AI Search') {
+            navigation.goBack();
+          } else {
+            navigation.popToTop();
+          }
         }, 500);
       },
     });

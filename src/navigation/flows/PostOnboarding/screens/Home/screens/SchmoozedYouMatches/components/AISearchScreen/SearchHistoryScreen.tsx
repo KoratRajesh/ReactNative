@@ -83,13 +83,6 @@ const SearchHistoryScreen = () => {
   }, [navigation, source, refetch]);
 
   const handleLoadMore = () => {
-    console.log(
-      '>>reached',
-      source !== 'SCHMOOZED_YOU',
-      hasNextPage,
-      !isFetching,
-      !isFetchingNextPage
-    );
     if (
       source !== 'SCHMOOZED_YOU' &&
       hasNextPage &&

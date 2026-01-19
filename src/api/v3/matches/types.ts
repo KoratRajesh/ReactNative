@@ -328,6 +328,7 @@ export type ProfileRaw = {
   gender: Gender;
   dob: Date;
   is_profile_verified: boolean;
+  revealed: boolean;
 };
 export type GlobalAISerchHistoryResponseRaw = {
   search_history: SearchHistoryRaw[];

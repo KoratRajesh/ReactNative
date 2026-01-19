@@ -12,6 +12,7 @@ import {
   SearchIcon,
   Show,
   StyledText,
+  TickIcon,
   UndoIcon,
 } from '@components';
 import {
@@ -306,6 +307,11 @@ const AISearchScreen = ({ navigation, route }) => {
           Toast.show({
             type: 'unReactedRevealToast',
             visibilityTime: 4000,
+            props: {
+              onPress: () => {
+                navigation.navigate('RevealPendingMatches');
+              },
+            },
           });
           primitiveStorage.set(
             MetaInfoStorageKeys.UnReactedRevealToastShown,
@@ -319,7 +325,7 @@ const AISearchScreen = ({ navigation, route }) => {
         EventRegister.removeEventListener(listner);
       }
     };
-  }, []);
+  }, [navigation]);
   // Hook for Global AI Search
   const {
     data: globalSearchData,
@@ -793,16 +799,91 @@ const AISearchScreen = ({ navigation, route }) => {
               });
             }}
           >
-            <FastImage
-              resizeMode="cover"
-              source={{ uri: item.profilePhotoUrlMiniView }}
-              style={{
-                width: ITEM_WIDTH,
-                height: ITEM_HEIGHT,
-                borderRadius: 12,
-                backgroundColor: colors.divider.dividerBlueDiv,
-              }}
-            />
+            <View style={{ position: 'relative' }}>
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: item.profilePhotoUrlMiniView }}
+                style={{
+                  width: ITEM_WIDTH,
+                  height: ITEM_HEIGHT,
+                  borderRadius: 12,
+                  backgroundColor: colors.divider.dividerBlueDiv,
+                }}
+              />
+              {item.revealed ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    borderRadius: 12,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <LinearGradient
+                    locations={[0, 0.1117, 0.2098, 0.2834, 1]}
+                    colors={[
+                      'rgba(0, 0, 0, 0)',
+                      'rgba(0, 0, 0, 0)',
+                      'rgba(0, 0, 0, 0)',
+                      'rgba(0, 0, 0, 0)',
+                      'rgba(0, 0, 0, 0)',
+                    ]}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                    }}
+                  />
+                  <LinearGradient
+                    colors={['rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0.6)']}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                    }}
+                  />
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: dimensions[1],
+                      paddingRight: dimensions[2],
+                      backgroundColor: colors.greenShades.gShadesGreen_10,
+                      borderRadius: borderRadii.sm,
+                      position: 'absolute',
+                      top: dimensions[1.5],
+                      left: dimensions[1.5],
+                    }}
+                  >
+                    <TickIcon
+                      color={colors.primary.yaleBlue}
+                      size={dimensions[3]}
+                      strokeWidth={1.6}
+                    />
+                    <View style={{ width: dimensions[1] }} />
+                    <StyledText
+                      variant="c1-m"
+                      style={{
+                        color: colors.primary.yaleBlue,
+                        zIndex: 1,
+                      }}
+                    >
+                      Revealed
+                    </StyledText>
+                  </View>
+                </View>
+              ) : null}
+            </View>
             <View
               style={{
                 maxWidth: ITEM_WIDTH,
@@ -1010,6 +1091,8 @@ const AISearchScreen = ({ navigation, route }) => {
     syGrid,
     u2_pokes_count,
   ]);
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   return (
     <ScreenFrame>
       {!!revealPendingMatchLoading && <LoadingModal />}
@@ -1031,9 +1114,9 @@ const AISearchScreen = ({ navigation, route }) => {
             style={{
               flex: 1,
               paddingVertical: dimensions[4],
-              marginTop: 40,
               paddingHorizontal: dimensions[4],
               gap: 12,
+              ...wrapperStyle,
             }}
           >
             <View style={styles.headerWrapper}>
@@ -1061,7 +1144,7 @@ const AISearchScreen = ({ navigation, route }) => {
               </Pressable>
 
               <View style={styles.headingWrapper}>
-                <OutlinedText variant="h3">
+                <OutlinedText shadowVariant="sm" variant="h2-pro">
                   {initialSearchView
                     ? source === 'SCHMOOZED_YOU'
                       ? 'AI Search'
@@ -1129,7 +1212,6 @@ const AISearchScreen = ({ navigation, route }) => {
                           });
                         },
                         onDeleteHistory: (history: string) => {
-                          console.log('>>searchHistory', searchHistory);
                           AnalyticsManager.logEvent({
                             eventType: EventEnum.AISearchHistory,
                             eventName: 'Delete CTA',
@@ -1186,9 +1268,38 @@ const AISearchScreen = ({ navigation, route }) => {
                               );
                             }}
                           >
-                            <StyledText>
-                              {`Revealed profiles (${revealedProfilesCount})`}
-                            </StyledText>
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: dimensions[2],
+                              }}
+                            >
+                              {revealPendingMatchesData?.pages?.[0]?.pendingMatches
+                                ?.slice(0, 2)
+                                .map((match, index) => (
+                                  <FastImage
+                                    key={match.otherUserProfile.userId}
+                                    source={{
+                                      uri: match.otherUserProfile.userMedia[0]
+                                        ?.photoUrl,
+                                    }}
+                                    style={{
+                                      width: 28,
+                                      height: 28,
+                                      borderRadius: 28 / 2,
+                                      borderWidth: 1.2,
+                                      borderColor:
+                                        colors.greenShades.gShadesGreen_10,
+                                      marginLeft:
+                                        index === 1 ? -dimensions[4] : 0,
+                                    }}
+                                  />
+                                ))}
+                              <StyledText>
+                                {`Revealed profiles (${revealedProfilesCount})`}
+                              </StyledText>
+                            </View>
                             <ArrowIcon color={colors.primary.yaleBlue} />
                           </TouchableOpacity>
                         )}
@@ -1386,7 +1497,7 @@ const AISearchScreen = ({ navigation, route }) => {
             <Animated.View
               style={{
                 backgroundColor: colors.typography.vampireBlack,
-                padding: dimensions[2],
+                // padding: dimensions[2],
                 borderRadius: borderRadii.xl,
                 opacity: opacityAnim,
                 transform: [
@@ -1394,6 +1505,14 @@ const AISearchScreen = ({ navigation, route }) => {
                   // { translateY: translateYAnim },
                   { scale: scaleAnim },
                 ],
+                shadowColor: colors.common.black,
+                shadowOffset: {
+                  width: 0,
+                  height: 0,
+                },
+                shadowOpacity: 0.15,
+                shadowRadius: 10,
+                elevation: 5,
               }}
             >
               <Pressable
@@ -1431,7 +1550,7 @@ const AISearchScreen = ({ navigation, route }) => {
                       params: {
                         groupType: 'U1_AI_SEARCH_REVEAL',
                         isSwipeable: false,
-                        source: 'Match Chatroom',
+                        source: 'Global Ai Search',
                         // onSuccess: (ignore1, ignore2, didPurchasedAnything) => {
                         //   if (didPurchasedAnything) {
                         //     ifItemsAvailable();
@@ -1544,8 +1663,34 @@ const AISearchScreen = ({ navigation, route }) => {
                     borderBottomRightRadius: borderRadii.md,
                     marginTop: -dimensions[6],
                     zIndex: -1,
+                    overflow: 'hidden',
                   }}
                 >
+                  {/* Dark overlay - same as PrimaryButton */}
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      backgroundColor: colors.common.black,
+                      opacity: 0.12,
+                    }}
+                  />
+                  {/* Bright overlay - offset from bottom */}
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      bottom: 4,
+                      right: 0,
+                      backgroundColor: colors.background.tidalGreen,
+                      borderBottomLeftRadius: borderRadii.md,
+                      borderBottomRightRadius: borderRadii.md,
+                    }}
+                  />
                   <EyeIcon color={colors.primary.yaleBlue} />
                   <StyledText
                     variant="b1-m"
@@ -1583,7 +1728,7 @@ const styles = StyleSheet.create({
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[2],
     justifyContent: 'space-between',
     marginBottom: dimensions[2],
     width: '100%',
@@ -1700,12 +1845,17 @@ const SearchBar = React.memo<{
   );
   return (
     <View>
-      <StyledText
-        style={{ marginBottom: dimensions[6], textAlign: 'center' }}
-        variant="b-ultra"
-      >
-        Describe looks & vibes you’re into
-      </StyledText>
+      <LottieView
+        autoPlay
+        loop
+        resizeMode="cover"
+        source={require('@lottie/common/search-hint.json')}
+        style={{
+          width: Dimensions.get('window').width,
+          aspectRatio: 25 / 8,
+        }}
+      />
+
       <View style={styles.searchBarWrapper}>
         <TextInput
           ref={inputRef}

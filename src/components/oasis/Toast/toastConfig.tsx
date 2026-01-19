@@ -341,8 +341,8 @@ const toastConfig: ToastConfig = {
       </View>
     </View>
   ),
-  unReactedRevealToast: () => (
-    <View style={styles.wrapper}>
+  unReactedRevealToast: ({ props }) => (
+    <Pressable style={styles.wrapper} onPress={props?.onPress}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <SearchToastIcon />
         <View style={{ width: dimensions[2] }} />
@@ -350,7 +350,7 @@ const toastConfig: ToastConfig = {
           {'All unreacted reveal will be saved in People finder page'}
         </StyledText>
       </View>
-    </View>
+    </Pressable>
   ),
 };
 

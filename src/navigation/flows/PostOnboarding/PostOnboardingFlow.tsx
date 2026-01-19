@@ -1811,6 +1811,8 @@ const PostOnboardingFlow = () => {
         } else if (interventionData.type === 'U1_AI_SEARCH') {
           if (interventionData.subtype === 'SHOW_MEME_CARD_NUDGE') {
             handleGlobalAiSearchMemecard();
+            consumeCurrentIntervention();
+            processNextIntervention();
           }
         } else if (interventionData.type === 'MATCH_EXHAUSTED') {
           addExpandMatchFilterCard();

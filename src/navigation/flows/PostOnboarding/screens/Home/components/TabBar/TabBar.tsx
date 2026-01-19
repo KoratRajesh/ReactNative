@@ -10,7 +10,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FC, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useMemo, useRef } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
 
 import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
@@ -42,20 +42,12 @@ const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
-  const [isSearchIconClicked, setIsSearchIconClicked] = useState(false);
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
   );
   const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
   const totalPendingReveledHistoryCount =
     revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
-  useEffect(() => {
-    if (!userDataLoading) {
-      setIsSearchIconClicked(
-        Boolean(primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked))
-      );
-    }
-  }, [userData?.gender, userDataLoading]);
   const { logEvent } = useGlobalAiSearchEvents();
   const aiSearchTabIconAppearedEventSend = useRef(false);
   if (!userDataLoading && userData?.gender != 'Male') {
@@ -66,9 +58,13 @@ const TabBar = ({ navigation, state }: Props) => {
     pathIconMap['Insights'] = () => (
       <SearchBottomTab
         sparkleColor={
-          isSearchIconClicked || !totalPendingReveledHistoryCount
-            ? '#6A8F00'
-            : '#EA3822'
+          !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked) ||
+          totalPendingReveledHistoryCount !=
+            (primitiveStorage.getNumber(
+              StorageKeys.LastSeenPendingProfilesCount
+            ) ?? 0)
+            ? '#EA3822'
+            : '#6A8F00'
         }
       />
     );
@@ -163,7 +159,11 @@ const TabBar = ({ navigation, state }: Props) => {
             sourceForEvent: 'Nav Bar',
           });
           primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
-          setIsSearchIconClicked(true);
+          // Save the current pending count so we know they've seen it
+          primitiveStorage.set(
+            StorageKeys.LastSeenPendingProfilesCount,
+            totalPendingReveledHistoryCount
+          );
           return;
         }
         // @ts-expect-error - MemePersonalityInsights is in parent PostOnboardingFlow navigator

@@ -22,6 +22,7 @@ export enum StorageKeys {
   OrderIds = 'OrderIds',
   OnboardingFlowName = 'OnboardingFlowName',
   IsSearchIconClicked = 'IsSearchIconClicked',
+  LastSeenPendingProfilesCount = 'LastSeenPendingProfilesCount',
 }
 
 export enum UserInfoStorageKeys {

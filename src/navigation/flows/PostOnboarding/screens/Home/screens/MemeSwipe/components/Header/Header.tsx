@@ -37,7 +37,6 @@ import styles from './styles';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
-  const [isSearchCtaClicked, setIsSearchCtaClicked] = useState(false);
   const shortcutTabVisible = useShortcutTabVisible();
   const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
   const totalPendingReveledHistoryCount =
@@ -169,11 +168,6 @@ const Header = () => {
     });
     navigation.navigate('NotificationCenter');
   };
-  useEffect(() => {
-    setIsSearchCtaClicked(
-      Boolean(primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked))
-    );
-  }, []);
   const { logEvent } = useGlobalAiSearchEvents();
   return (
     <View style={styles.header}>
@@ -214,26 +208,40 @@ const Header = () => {
         >
           {userData?.gender === 'Male' && !userDataLoading ? (
             <Pressable
+              hitSlop={{
+                top: dimensions[4],
+                bottom: dimensions[4],
+                left: dimensions[2],
+                right: dimensions[2],
+              }}
               onPress={() => {
                 navigation.navigate('AISchmoozedYouSearch', {
                   source: 'GLOBAL',
                   sourceForEvent: 'Nav Bar',
                 });
-                setIsSearchCtaClicked(true);
                 primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
+                // Save the current pending count so we know they've seen it
+                primitiveStorage.set(
+                  StorageKeys.LastSeenPendingProfilesCount,
+                  totalPendingReveledHistoryCount
+                );
                 logEvent(EventEnum.TopNavBar, 'Pressed on tab', {
                   tab: 'AI Search',
                   screen: 'Meme Screen',
                 });
               }}
             >
-              {isSearchCtaClicked || !totalPendingReveledHistoryCount ? (
-                <SearchWithBlueSparkle
+              {!primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked) ||
+              totalPendingReveledHistoryCount !=
+                (primitiveStorage.getNumber(
+                  StorageKeys.LastSeenPendingProfilesCount
+                ) ?? 0) ? (
+                <SearchWithRedSparkle
                   color={colors.primary.yaleBlue}
                   size={20}
                 />
               ) : (
-                <SearchWithRedSparkle
+                <SearchWithBlueSparkle
                   color={colors.primary.yaleBlue}
                   size={20}
                 />
