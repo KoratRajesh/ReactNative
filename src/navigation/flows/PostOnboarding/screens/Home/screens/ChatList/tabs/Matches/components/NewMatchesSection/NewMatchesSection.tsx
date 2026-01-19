@@ -1,4 +1,4 @@
-import { BotIcon, CrossIcon, Show, StyledText } from '@components';
+import { CrossIcon, Show, StyledText } from '@components';
 import {
   sortChatRoomList,
   useFetchInitData,
@@ -433,7 +433,6 @@ const AskAINudgeTooltip = ({ onClose, onTapAsk }: AskAiTooltipProps) => {
         <Tip color={colors.common.white} size={8} tipPosition="up" />
       </View>
       <Pressable style={styles.askAIWrap} onPress={onTapAsk}>
-        <BotIcon color={colors.primary.blueShadesBlue_4} strokeWidth={1} />
         <StyledText
           style={{ color: colors.typography.vampireBlack }}
           variant="b2-m"

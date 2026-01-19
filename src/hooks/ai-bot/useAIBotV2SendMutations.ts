@@ -1,3 +1,4 @@
+import { AIBotV2Message, AIBotV2MessageRaw } from '@api/v1/ai-bot/types';
 import {
   InfiniteData,
   UseMutationOptions,
@@ -10,9 +11,8 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import { sendAIBotV2Message, uploadImageToS3 } from '@api';
 
-import { sendAIBotV2Message } from '@api';
-import { AIBotV2Message, AIBotV2MessageRaw } from '@api/v1/ai-bot/types';
 import { useAuth } from '@hooks/auth';
 
 type CreateAIBotAPI = typeof sendAIBotV2Message;
@@ -65,6 +65,42 @@ const useAICreateChatroomMutation = ({
   }
   const mutation = useMutation({
     mutationFn: async ({ message }: MutationArgs) => {
+      const uploadImage = async (localPath: string) => {
+        const data = await uploadImageToS3({
+          type: 'CHAT_IMAGE',
+          // base64: '',
+          filePath: localPath,
+        });
+        return data;
+      };
+      if (
+        message.type === 'media' &&
+        message.content?.media?.[0]?.type === 'image'
+      ) {
+        const localPath = message.content?.media?.[0]?.url;
+
+        const data = await uploadImage(localPath);
+        /**
+         * At the time of writing, sending only a single image was supported. For that
+         * reason, the image sending mechanism was designed to work for sending a single
+         * image.
+         */
+        return await sendAIBotV2Message({
+          ...message,
+          content_type: 'media',
+          content: {
+            text: null,
+            media: [
+              {
+                url: data?.url ?? '',
+                type: 'image',
+                thumbnail_url: data?.url ?? '',
+                is_deleted: false,
+              },
+            ],
+          },
+        });
+      }
       return await sendAIBotV2Message(message);
     },
     onMutate: async ({ message }) => {

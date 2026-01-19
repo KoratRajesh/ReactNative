@@ -1,6 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BotIcon,
+  PrimaryButton,
   Show,
   StyledText,
   TopNavIconButton,
@@ -47,6 +48,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FastImage from '@d11/react-native-fast-image';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -70,6 +72,7 @@ const InputBox = ({
   onClearProfileSctionReply,
   hideAIAssistant = false,
   onMessageSend,
+  coachButtonVariant = 'A',
 }: Props) => {
   const { data: chatMessages } = useChatMessagesQuery({
     chatRoomId,
@@ -345,6 +348,7 @@ const InputBox = ({
       });
     }
   }, [showNudge]);
+
   return (
     <View
       style={[
@@ -357,6 +361,7 @@ const InputBox = ({
     >
       <ChatInputBox
         ref={textInputRef}
+        boxContentStyle={{ paddingVertical: 6 }}
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
             <ImageSendButton onSend={onPressImageSend} />
@@ -385,12 +390,49 @@ const InputBox = ({
       >
         {showNudge ? (
           <View style={{ height: 24, width: 30 }} />
-        ) : (
+        ) : coachButtonVariant === 'B' ? (
           <TopNavIconButton
             withBackground
             colorScheme="blue"
-            icon={<BotIcon size={24} />}
             size="xl"
+            icon={
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/chat-screen/dating-coach.webp')}
+                style={{ height: 34, aspectRatio: 1 }}
+              />
+            }
+            onPress={onPressChatAssistant}
+          />
+        ) : (
+          <PrimaryButton
+            borderRadius={30}
+            borderWidth={0}
+            label=""
+            size="md"
+            style={{ paddingHorizontal: 5 }}
+            wrapperStyle={{ height: 44 }}
+            customChild={
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 2,
+                }}
+              >
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/chat-screen/dating-coach.webp')}
+                  style={{ height: 34, aspectRatio: 1 }}
+                />
+                <StyledText
+                  style={{ color: colors.common.white }}
+                  variant="c1-m"
+                >
+                  {`Dating \ncoach`}
+                </StyledText>
+              </View>
+            }
             onPress={onPressChatAssistant}
           />
         )}

@@ -34,6 +34,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
       onChangeText,
       onFocus,
       hideSendButton,
+      boxContentStyle,
       ...props
     },
     ref
@@ -101,7 +102,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
       : innerShadows['sm'];
 
     const textInputRef = useRef<TextInput>(null);
-    const debounceTimerRef = useRef<number | null>(null);
+    const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const sendTextMessage = useCallback(() => {
       if (debounceTimerRef.current) {
@@ -152,6 +153,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
           style={[
             styles.boxContent,
             isFocused ? styles.focusedBoxContent : null,
+            boxContentStyle,
           ]}
         >
           {/* Icebreaker button */}

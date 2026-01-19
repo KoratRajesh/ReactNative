@@ -1,9 +1,21 @@
 import { StyleSheet, Dimensions } from 'react-native';
-import { borderRadii, colors, dimensions as dims } from '@foundation';
+import {
+  borderRadii,
+  colors,
+  dimensions,
+  dimensions as dims,
+} from '@foundation';
 
 const { width: screenWidth } = Dimensions.get('window');
 
+const textColor = '#79855A';
 export const styles = StyleSheet.create({
+  bgWrap: StyleSheet.absoluteFillObject,
+  overlay: {
+    backgroundColor: colors.common.white_50,
+    borderRadius: borderRadii.full,
+    ...StyleSheet.absoluteFillObject,
+  },
   // AI message styles
   aiMessageGradient: {
     alignSelf: 'flex-start',
@@ -17,7 +29,34 @@ export const styles = StyleSheet.create({
     maxWidth: screenWidth * 0.8,
     padding: dims[3],
   },
-
+  footerWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.background.arcticBlue,
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'center',
+    marginTop: dimensions[2],
+    paddingHorizontal: dimensions[5],
+  },
+  galleryButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.6,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
+  text: {
+    color: textColor,
+    textAlign: 'center',
+  },
+  heartDivider: {
+    flex: 1,
+    height: 4,
+    opacity: 0.7,
+  },
   aiMessageTriangle: {
     left: 2.2,
     position: 'absolute',
@@ -52,7 +91,6 @@ export const styles = StyleSheet.create({
     margin: dims[3],
     marginVertical: dims[1.5],
     maxWidth: screenWidth * 0.8,
-    padding: dims[3],
   },
 
   userMessageTriangle: {
@@ -529,7 +567,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dims[2],
-    marginTop: dims[8],
+    marginTop: dims[6],
   },
 
   settingsLanguageHeaderText: {

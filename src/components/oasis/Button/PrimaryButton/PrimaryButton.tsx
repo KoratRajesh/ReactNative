@@ -26,6 +26,7 @@ const PrimaryButton = ({
   customChild,
   style = {},
   wrapperStyle,
+  borderRadius,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -111,9 +112,11 @@ const PrimaryButton = ({
       <AnimatedShadowView
         backgroundColor={animatedBackgroundColor}
         borderColor={animatedBorderColor}
-        borderRadius={isDisabled && size === 'm2' ? 0 : borderMap[size]}
         shadowOffset={animatedShadowOffset}
         style={styles[`${size}ShadowView`]}
+        borderRadius={
+          isDisabled && size === 'm2' ? 0 : borderRadius ?? borderMap[size]
+        }
       >
         {/* Button contents */}
         <Animated.View

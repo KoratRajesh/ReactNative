@@ -27,6 +27,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AnimatedView,
   ChatGestureDetector,
+  ImageSendButton,
   KeyboardAdjustableFrame,
   TimeTag,
 } from '../../../ChatMessages/components';
@@ -1315,6 +1316,52 @@ const FooterComponent = React.memo(
       setChatMessage(text);
     }, []);
 
+    const getImageMessagePayload = useCallback(
+      ({ imagePath }: { imagePath: string }) => {
+        const messagePayload: AIBotV2MessageRaw = {
+          chatroom_id: chatroomId,
+          content: {
+            text: null,
+            media: [
+              {
+                url: imagePath,
+                type: 'image',
+                thumbnail_url: imagePath,
+                is_deleted: false,
+              },
+            ],
+          },
+          content_type: 'media',
+          message_id: Crypto.randomUUID(),
+          type: 'media',
+          conversation_id: conversationIdRef.current,
+          persona_type: selectedAgent?.personalityDetails?.personaType,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          persona_id: selectedAgent?.personaId,
+          sender: userId ?? 0,
+        };
+        return messagePayload;
+      },
+      [
+        chatroomId,
+        selectedAgent?.personaId,
+        selectedAgent?.personalityDetails?.personaType,
+        userId,
+      ]
+    );
+
+    const sendImage = useCallback(
+      (imagePath: string) => {
+        const messagePayload = getImageMessagePayload({ imagePath });
+        console.log('messagePayload', messagePayload);
+        if (messagePayload) {
+          sendMessageMutation({ message: messagePayload });
+        }
+      },
+      [getImageMessagePayload, sendMessageMutation]
+    );
+
     const handleStartChatting = useCallback(() => {
       setStartChatting(true);
       setTimeout(() => {
@@ -1598,6 +1645,15 @@ const FooterComponent = React.memo(
                     onChangeText={handleChangeChatMessage}
                     onEndEditing={blurHandler}
                   />
+                  {chatMessage.length == 0 ? (
+                    <Pressable>
+                      <ImageSendButton
+                        onSend={(imagePath) => {
+                          sendImage(imagePath);
+                        }}
+                      />
+                    </Pressable>
+                  ) : null}
                   <Animated.View
                     pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
                     style={[
@@ -1761,6 +1817,13 @@ export const RenderUserMessage = React.memo(
             style={styles.userMessageBubble}
             onLongPress={handleLongPress}
           >
+            {(message.content?.media?.length ?? 0) > 0 && (
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: message.content?.media?.[0]?.url }}
+                style={{ height: 200, width: 200 }}
+              />
+            )}
             {message.type === 'reply' && (
               <View style={styles.replyPreviewContainer}>
                 <StyledText numberOfLines={2} style={styles.replyPreviewText}>

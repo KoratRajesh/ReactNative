@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingHorizontal: 12,
     paddingTop: 8,
   },
 });

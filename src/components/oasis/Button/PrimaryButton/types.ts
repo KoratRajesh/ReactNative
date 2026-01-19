@@ -27,6 +27,7 @@ interface Props extends AccessibilityProps {
   onTimerEnd?: () => void;
   style?: ViewStyle;
   wrapperStyle?: StyleProp<ViewStyle>;
+  borderRadius?: number;
 }
 
 export type { ButtonSize, Props };

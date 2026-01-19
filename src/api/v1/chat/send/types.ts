@@ -209,7 +209,9 @@ type BotType =
   | 'EXPLAIN_MESSAGE'
   | 'CONVERSATION_STARTER'
   | 'PERSONALISED_MESSAGE'
-  | 'REPLY_MESSAGE';
+  | 'REPLY_MESSAGE'
+  | 'IMAGE_MESSAGE'
+  | 'TEXT_MESSAGE';
 type GenieMessageModel = {
   messageId: string;
   messageType: BotType;
@@ -219,6 +221,10 @@ type GenieMessageModel = {
     header: string;
     sectionType?: string;
     messages: { text: string; subHeader: string; suggestionId?: string }[];
+    media?: {
+      imageUrl: string;
+      imageCaption: string;
+    }[];
   };
   sender: number;
   parentMessageId: string;
@@ -266,6 +272,10 @@ type GenieMessageModelRaw = {
   request_id?: string;
   content: {
     header: string;
+    media?: {
+      image_url: string;
+      image_caption: string;
+    }[];
     section_type?: string;
     messages: [
       {

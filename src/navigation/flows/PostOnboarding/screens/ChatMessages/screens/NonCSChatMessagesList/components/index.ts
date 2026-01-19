@@ -17,3 +17,4 @@ export { default as ActivateReadReceiptsModal } from './ActivateReadReceiptsModa
 export { default as ChatHeaderCard } from './ChatHeaderCard';
 export { default as ChatProfileSctionReplyCard } from './ChatProfileSctionReplyCard';
 export { default as AskAIChatNudge } from './AskAIChatNudge';
+export { default as DatingCoachChatNudge } from './DatingCoachChatNudge';
