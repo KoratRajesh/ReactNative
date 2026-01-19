@@ -1539,6 +1539,7 @@ const AISearchScreen = ({ navigation, route }) => {
                       animation: 'slide_from_bottom',
                       globalSearchSelectedProfile: data.pendingMatch,
                       screenType: 'U1_AI_SEARCH_REVEAL',
+                      undoFrom: 'global-ai-search',
                     });
                   };
                   if (
