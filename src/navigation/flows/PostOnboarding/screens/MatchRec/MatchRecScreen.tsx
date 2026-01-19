@@ -401,6 +401,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           : 'disabled',
         screen: 'MatchRec Screen',
         undo_ab_exp_variant: undoVariant,
+        is_revealed_profile: isFromGlobalSearch,
         ...getCommonProperties(),
         ai_search_type: isFromGlobalSearch ? 'global_search' : '',
       },
@@ -1040,13 +1041,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         eventName: eventName,
         properties: {
           ai_search_type: isFromGlobalSearch ? 'global_search' : '',
+          is_revealed_profile: isFromGlobalSearch,
           ...commonMixPanelProperties,
           ...(properties ?? {}),
           time_spent,
+          ...getCommonProperties(),
         },
       });
     },
-    [commonMixPanelProperties, isFromGlobalSearch, totalBackgroundTime]
+    [
+      commonMixPanelProperties,
+      getCommonProperties,
+      isFromGlobalSearch,
+      totalBackgroundTime,
+    ]
   );
 
   const reportProfile = useCallback(
@@ -2568,6 +2576,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               openVerifiedSheet={openVerifiedSheet}
               profileID={profileId}
               profileNudgePrompted={nudgePrompted}
+              screenType={screenType}
               show2xBlocker={show2XBlocker}
               startTime={screenStartTimeRef.current}
               undoFrom={undoFrom}

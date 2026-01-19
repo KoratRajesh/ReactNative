@@ -11,7 +11,7 @@ const useGlobalAiSearchEvents = (source?: string) => {
     enabled: source === 'GLOBAL',
   });
   const revealedProfilesCount = useMemo(
-    () => revealPendingMatchesData?.pages?.[0]?.pendingMatchesCountTotal,
+    () => revealPendingMatchesData?.pages?.[0]?.pendingMatchesCountTotal ?? 0,
     [revealPendingMatchesData?.pages]
   );
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
@@ -26,7 +26,7 @@ const useGlobalAiSearchEvents = (source?: string) => {
         (availableItems?.itemsAvailable?.u1AiSearchReveal || 0) > 0,
       ai_search_balance: availableItems?.itemsAvailable?.u1AiSearchReveal || 0,
       shortcut_profiles_present: shortcutProfiles.length > 0,
-      revealed_profiles_count: revealedProfilesCount,
+      unreacted_revealed_profiles: revealedProfilesCount,
     };
     return defaultProperties;
   }, [
@@ -46,7 +46,7 @@ const useGlobalAiSearchEvents = (source?: string) => {
         ai_search_balance:
           availableItems?.itemsAvailable?.u1AiSearchReveal || 0,
         shortcut_profiles_present: shortcutProfiles.length > 0,
-        revealed_profiles_count: revealedProfilesCount,
+        unreacted_revealed_profiles: revealedProfilesCount,
       };
 
       AnalyticsManager.logEvent({

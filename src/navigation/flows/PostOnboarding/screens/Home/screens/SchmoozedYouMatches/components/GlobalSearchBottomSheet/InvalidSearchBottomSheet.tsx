@@ -18,18 +18,21 @@ export const InvalidSearchBottomSheet = ({
   bottomSheetMeta,
   onClose,
   onNotifyMeClicked,
+  SendEventForInvalidBottomSheetEvents,
 }: {
   bottomSheetMeta?: BottomSheetMeta;
   onClose?: () => void;
   onNotifyMeClicked: () => void;
+  SendEventForInvalidBottomSheetEvents: () => void;
 }) => {
   const navigation = useNavigation();
   const onPressMatchLocation = useCallback(() => {
+    SendEventForInvalidBottomSheetEvents();
     onClose?.();
     navigation.navigate('MatchLocation', {
       source: 'AI Search',
     });
-  }, [navigation, onClose]);
+  }, [SendEventForInvalidBottomSheetEvents, navigation, onClose]);
 
   const renderCta = useCallback(
     (cta?: { type: CtaType }) => {
@@ -47,6 +50,7 @@ export const InvalidSearchBottomSheet = ({
               }}
               onPress={() => {
                 onClose?.();
+                SendEventForInvalidBottomSheetEvents();
                 navigation.navigate('Preferences', {
                   preference: PreferenceTypes.MATCH_PREFERENCE,
                 });
@@ -86,7 +90,12 @@ export const InvalidSearchBottomSheet = ({
           return null;
       }
     },
-    [navigation, onClose, onPressMatchLocation]
+    [
+      SendEventForInvalidBottomSheetEvents,
+      navigation,
+      onClose,
+      onPressMatchLocation,
+    ]
   );
   const [isNotifyMeCtaDisabled, setIsNotifyMeCtaDisabled] = useState(false);
   useEffect(() => {
@@ -183,6 +192,7 @@ export const InvalidSearchBottomSheet = ({
             onPress={() => {
               onNotifyMeClicked();
               setIsNotifyMeCtaDisabled(true);
+              SendEventForInvalidBottomSheetEvents();
             }}
           />
         </View>

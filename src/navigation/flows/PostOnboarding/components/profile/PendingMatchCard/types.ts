@@ -35,6 +35,8 @@ export interface Props {
   onClosePress?: () => void;
   onPressPopularTag?: () => void;
   undoFrom?: 'shortcut' | 'meme-swipe';
+  screenType?: 'U1_AI_SEARCH_REVEAL' | 'U1_AI_SEARCH_PENDING';
+  isFromAiSearch?: boolean;
 }
 
 export type PendingMatchRef = {

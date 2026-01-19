@@ -118,7 +118,6 @@ const AISearchScreen = ({ navigation, route }) => {
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [initialSearchView, setInitialSearchView] = useState(true);
-  const [isLottieLoaded, setIsLottieLoaded] = useState(false);
   const { getCommonProperties, logEvent } = useGlobalAiSearchEvents(source);
   const sourceForEvent = route.params?.sourceForEvent;
   const { sections: syGrid } = useCalculateSyGrid();
@@ -274,6 +273,7 @@ const AISearchScreen = ({ navigation, route }) => {
             no_of_results: data?.sy_matches?.length ?? 0,
           },
         });
+        return;
       }
       AnalyticsManager.logEvent({
         eventType: EventEnum.AISearchResult,
@@ -375,6 +375,7 @@ const AISearchScreen = ({ navigation, route }) => {
       refetchSearchHistory();
     },
   });
+
   // Determine which results and loading state to use based on source
   const aiSearchResults =
     source === 'SCHMOOZED_YOU' ? searchData?.sy_matches : undefined;
@@ -405,6 +406,33 @@ const AISearchScreen = ({ navigation, route }) => {
     setSearchTerm(text);
   };
 
+  const SendEventForInvalidBottomSheetEvents = useCallback(() => {
+    logEvent(EventEnum.NoSearchResultsBottomSheet, 'Clicked', {
+      history_cta_visible: isSearchHistoryAvailable,
+      syProfiles: syGrid.reduce(
+        (acc, curr) => acc + (curr?.data?.length || 0),
+        0
+      ),
+      pokeProfiles: pokeProfiles?.length,
+      search_query: searchTerm,
+      no_of_results: aiSearchResults?.length ?? 0,
+      ...getCommonProperties(),
+      ai_search_type: source,
+      source: sourceForEvent,
+      category: globalSearchData?.bottomSheetMeta?.category,
+    });
+  }, [
+    aiSearchResults?.length,
+    getCommonProperties,
+    globalSearchData?.bottomSheetMeta?.category,
+    isSearchHistoryAvailable,
+    logEvent,
+    pokeProfiles?.length,
+    searchTerm,
+    source,
+    sourceForEvent,
+    syGrid,
+  ]);
   const handleSubmit = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AISearchScreen,
@@ -433,6 +461,9 @@ const AISearchScreen = ({ navigation, route }) => {
   };
   const saveSearchHistory = useCallback(
     (searchTerm: string) => {
+      if (source === 'GLOBAL') {
+        return;
+      }
       const updatedHistory = [
         searchTerm,
         ...searchHistory.filter((term: string) => term !== searchTerm),
@@ -443,7 +474,7 @@ const AISearchScreen = ({ navigation, route }) => {
       );
       setSearchHistory(updatedHistory);
     },
-    [searchHistory]
+    [searchHistory, source]
   );
   const isSearchHistoryAvailable = useMemo(() => {
     if (source == 'SCHMOOZED_YOU') {
@@ -455,6 +486,9 @@ const AISearchScreen = ({ navigation, route }) => {
   }, [searchHistory.length, searchHistoryData?.pages, source]);
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
+      if (source === 'GLOBAL') {
+        return;
+      }
       const history =
         JSON.parse(
           primitiveStorage.getString(MetaInfoStorageKeys.AISearchHistory) ||
@@ -464,7 +498,7 @@ const AISearchScreen = ({ navigation, route }) => {
     });
 
     return unsubscribe;
-  }, [navigation]);
+  }, [navigation, source]);
 
   // Refetch search history whenever screen comes into focus
   useFocusEffect(
@@ -496,7 +530,10 @@ const AISearchScreen = ({ navigation, route }) => {
             properties: {
               search_query: searchTerm,
               history_cta_visible: isSearchHistoryAvailable,
-              no_of_results: aiSearchResults?.length ?? 0,
+              no_of_results:
+                source === 'GLOBAL'
+                  ? globalSearchData?.profiles.length
+                  : aiSearchResults?.length ?? 0,
               ...getCommonProperties(),
               ai_search_type: source,
               source: sourceForEvent,
@@ -511,6 +548,7 @@ const AISearchScreen = ({ navigation, route }) => {
     aiSearchResults?.length,
     currentSearchId,
     getCommonProperties,
+    globalSearchData?.profiles.length,
     isSearchHistoryAvailable,
     searchTerm,
     source,
@@ -549,7 +587,10 @@ const AISearchScreen = ({ navigation, route }) => {
         properties: {
           history_cta_visible: isSearchHistoryAvailable,
           search_query: searchTerm,
-          no_of_results: aiSearchResults?.length ?? 0,
+          no_of_results:
+            source === 'GLOBAL'
+              ? globalSearchData?.profiles.length
+              : aiSearchResults?.length ?? 0,
           ...getCommonProperties(),
           ai_search_type: source,
           source: sourceForEvent,
@@ -561,6 +602,7 @@ const AISearchScreen = ({ navigation, route }) => {
       currentSearchId,
       feedbackMutation,
       getCommonProperties,
+      globalSearchData?.profiles.length,
       isSearchHistoryAvailable,
       pendingNlsSearchFeedbackMutation,
       queryId,
@@ -708,6 +750,7 @@ const AISearchScreen = ({ navigation, route }) => {
                 index_of_match: index,
                 screen: 'AI Search',
                 search_query: searchTerm,
+                other_user_id: item.userId,
               });
               logEvent(
                 EventEnum.AISearchResult,
@@ -718,6 +761,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   index_of_match: index,
                   screen: 'AI Search',
                   search_query: searchTerm,
+                  other_user_id: item.userId,
                 }
               );
               // Measure absolute position on screen
@@ -747,31 +791,6 @@ const AISearchScreen = ({ navigation, route }) => {
                 });
                 miniViewsSent.current.add(item.userId);
               });
-
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.AISearchResult,
-                eventName: 'Profile Clicked',
-                properties: {
-                  index_of_match: index,
-                  screen: 'GlobalSearch',
-                  other_user_id: item.userId,
-                  profile_verified: item.isProfileVerified,
-                  history_cta_visible: isSearchHistoryAvailable,
-                  ...getCommonProperties(),
-                  ai_search_type: source,
-                  source: sourceForEvent,
-                },
-              });
-
-              logEvent(
-                EventEnum.AISearchResult,
-                'Profile Mini-Reveal - Clicked',
-                {
-                  history_cta_visible: isSearchHistoryAvailable,
-                  type: source,
-                  source: sourceForEvent,
-                }
-              );
             }}
           >
             <FastImage
@@ -818,10 +837,8 @@ const AISearchScreen = ({ navigation, route }) => {
       );
     },
     [
-      getCommonProperties,
       globalSearchData?.profiles?.length,
       globalSearchData?.queryId,
-      isSearchHistoryAvailable,
       logEvent,
       searchTerm,
       source,
@@ -1057,6 +1074,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: dimensions[4],
+                  flexShrink: 0,
                 }}
               >
                 {!!undoProfile && (
@@ -1075,6 +1093,7 @@ const AISearchScreen = ({ navigation, route }) => {
                     />
                   </Pressable>
                 )}
+
                 {isSearchHistoryAvailable &&
                 initialSearchView &&
                 !isSearchFetching ? (
@@ -1110,6 +1129,7 @@ const AISearchScreen = ({ navigation, route }) => {
                           });
                         },
                         onDeleteHistory: (history: string) => {
+                          console.log('>>searchHistory', searchHistory);
                           AnalyticsManager.logEvent({
                             eventType: EventEnum.AISearchHistory,
                             eventName: 'Delete CTA',
@@ -1160,7 +1180,10 @@ const AISearchScreen = ({ navigation, route }) => {
                             }}
                             onPress={() => {
                               navigation.navigate('RevealPendingMatches');
-                              logEvent(EventEnum.AISearchScreen, 'Clicked');
+                              logEvent(
+                                EventEnum.AISearchScreen,
+                                'Unreacted Revealed Profiles CTA'
+                              );
                             }}
                           >
                             <StyledText>
@@ -1271,9 +1294,7 @@ const AISearchScreen = ({ navigation, route }) => {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    opacity: isLottieLoaded ? 1 : 0,
                   }}
-                  onAnimationFinish={() => setIsLottieLoaded(true)}
                 />
               </Show>
             )}
@@ -1299,6 +1320,9 @@ const AISearchScreen = ({ navigation, route }) => {
       >
         <InvalidSearchBottomSheet
           bottomSheetMeta={globalSearchData?.bottomSheetMeta}
+          SendEventForInvalidBottomSheetEvents={
+            SendEventForInvalidBottomSheetEvents
+          }
           onClose={() => invalidSearchBottomSheetRef.current?.dismiss()}
           onNotifyMeClicked={onNotifyMeClicked}
         />
@@ -1374,6 +1398,16 @@ const AISearchScreen = ({ navigation, route }) => {
             >
               <Pressable
                 onPress={async () => {
+                  logEvent(
+                    EventEnum.AISearchResult,
+                    'Profile Mini-Reveal - Clicked',
+                    {
+                      history_cta_visible: isSearchHistoryAvailable,
+                      type: source,
+                      source: sourceForEvent,
+                      other_user_id: selectedProfile.userId,
+                    }
+                  );
                   const ifItemsAvailable = async () => {
                     setSelectedProfile(null);
                     const data = await revealPendingMatchMutation({

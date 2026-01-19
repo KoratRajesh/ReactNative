@@ -234,7 +234,8 @@ const getAIGlobalSearchHistory = async ({
     // GET request - append limit and offset as query params
     const params = new URLSearchParams();
     if (limit !== undefined) params.append('limit', limit.toString());
-    if (offset !== undefined) params.append('search_after', offset.toString());
+    if (offset !== undefined)
+      params.append('search_after', !offset ? '' : offset.toString());
     const queryString = params.toString();
     if (queryString) url += `?${queryString}`;
   }

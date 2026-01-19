@@ -77,8 +77,12 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
     },
     [viewProfile]
   );
+  const screenAppearedEventsSent = useRef(false);
   useEffect(() => {
-    logEvent(EventEnum.UnreactedRevealedProfiles, 'Appeared', {});
+    if (!screenAppearedEventsSent.current) {
+      logEvent(EventEnum.UnreactedRevealedProfiles, 'Appeared', {});
+      screenAppearedEventsSent.current = true;
+    }
   }, [logEvent]);
   const renderItem = useCallback(
     ({ item, index }: { item: MatchProfile; index: number }) => {

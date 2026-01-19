@@ -874,6 +874,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           <PendingMatchCard
             ref={pendingMatchRef}
             data={currentMatch}
+            isFromAiSearch={isFromAiSearch}
             isOnTop={false}
             isUndoProfile={isFromUndo}
             matchType="schmooze"

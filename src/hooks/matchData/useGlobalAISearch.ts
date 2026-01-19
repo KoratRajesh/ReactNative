@@ -78,8 +78,25 @@ const useGlobalAISearch = <T = QueryData>({
 
   const allProfilesReacted = useMemo(() => {
     const data = fetchSessionQuery.data as QueryData | undefined;
-    return data?.profiles !== undefined && data.profiles.length === 0;
-  }, [fetchSessionQuery.data]);
+
+    // If no data or data is empty array (no query case), return false
+    if (!data || Array.isArray(data)) {
+      return false;
+    }
+
+    // Check if we have a valid response structure with empty profiles
+    // BUT exclude the case where BE returned no results initially
+    // When BE returns no results, bottomSheetMeta.type will be 'NO_RESULTS_FOUND'
+    // When user reacts to all, profiles will be empty but bottomSheetMeta won't be 'NO_RESULTS_FOUND'
+    return (
+      fetchSessionQuery.isSuccess &&
+      'queryId' in data &&
+      data.profiles !== undefined &&
+      data.profiles.length === 0 &&
+      data.bottomSheetMeta?.type !== 'NO_RESULTS_FOUND' &&
+      data.bottomSheetMeta?.type !== 'INVALID_SEARCH'
+    );
+  }, [fetchSessionQuery.data, fetchSessionQuery.isSuccess]);
 
   const removeProfileFromCache = useCallback(
     (userId: number) => {
