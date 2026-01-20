@@ -16,9 +16,7 @@ const SYEmptyBoostCard = ({ onPressBoost }: { onPressBoost: () => void }) => {
   const boostProfileAvailable = (availableItems ?? 0) > 0;
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.title}>
-        Your profile visibility is low; boost it to reach more people.
-      </Text>
+      <Text style={styles.title}>Your profile visibility is low</Text>
       <View style={styles.insideWrap}>
         <LinearGradient
           colors={['#000000', '#020F12', '#021317', '#05323E']}

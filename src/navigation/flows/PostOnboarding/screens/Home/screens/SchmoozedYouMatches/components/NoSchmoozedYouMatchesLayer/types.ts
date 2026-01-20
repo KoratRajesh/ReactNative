@@ -6,6 +6,8 @@ export type SyEmptySectionEnum =
   | 'verify yourself'
   | 'shortcut';
 
+export type SyEmptyCard = 'boost' | 'ai-profile';
+
 export type SYCommonEmptyProps = {
   title: string;
   header: JSX.Element;
