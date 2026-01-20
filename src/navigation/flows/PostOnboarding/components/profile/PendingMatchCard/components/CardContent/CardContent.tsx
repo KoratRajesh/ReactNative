@@ -88,6 +88,7 @@ const CardContent = ({
   onClosePress,
   forUndo = false,
   undoFrom,
+  isFromAiSearch = false,
 }: Props) => {
   const {
     matchDetails,
@@ -273,6 +274,7 @@ const CardContent = ({
         flow: 'normal',
         profileID,
         userProfile: forShortcut ? data : undefined,
+        aiSearchProfile: isFromAiSearch ? data : undefined,
         undoProfile: forUndo ? data : undefined,
         onClose: onCloseComplimentScreen,
         fromAICompliment: fromAi ?? false,
@@ -302,6 +304,7 @@ const CardContent = ({
       profileNudgePrompted,
       show2xBlocker,
       startTime,
+      isFromAiSearch,
     ]
   );
   const onPressTryNowAiCompliment = () => {

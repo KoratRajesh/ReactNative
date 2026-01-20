@@ -750,6 +750,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             data={data}
             forShortcut={forShortcut}
             forUndo={isUndoProfile}
+            isFromAiSearch={isFromAiSearch}
             isPokeProfile={isPokeProfile}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}

@@ -10,4 +10,5 @@ export type Props = {
   profileID?: number;
   userProfile?: MatchProfile;
   undoProfile?: MatchProfile;
+  aiSearchProfile?: MatchProfile;
 };
