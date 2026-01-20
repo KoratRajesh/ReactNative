@@ -453,7 +453,7 @@ const NoSchmoozedYouMatchesLayer = () => {
         properties: {
           cta_shown:
             emptyNudgeCards.length > 1
-              ? emptyNudgeCards[0] === 'boost'
+              ? emptyNudgeCards[prevEmptyIndexRef.current] === 'boost'
                 ? cta_shown
                 : 'Try Now'
               : cta_shown,
