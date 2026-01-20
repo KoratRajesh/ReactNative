@@ -2569,6 +2569,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               backgroundTime={totalBackgroundTime}
               data={localMatchData}
               forShortcut={shortcutProfile !== undefined}
+              isFromAiSearch={isFromGlobalSearch}
               isPokeProfile={!!pokeProfile}
               isUndoProfile={!!undoProfile}
               matchType={route.params.type}

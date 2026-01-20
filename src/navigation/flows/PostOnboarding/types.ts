@@ -123,6 +123,7 @@ type PostOnboardingFlowStackParamList = {
     profileID?: number;
     userProfile?: MatchProfile;
     undoProfile?: MatchProfile;
+    aiSearchProfile?: MatchProfile;
     onClose?: () => void;
     fromAICompliment: boolean;
     sourceName: PurchaseFlowSourceName;
