@@ -517,17 +517,12 @@ const AISearchScreen = ({ navigation, route }) => {
 
   const renderFooter = useCallback(() => {
     if (feedbackSentRef.current.includes(currentSearchId || '')) {
-      return <View style={{ height: dimensions[10] }} />;
+      return <View style={styles.footerSpacer} />;
     }
     return (
       <StyledText
+        style={styles.feedbackText}
         variant="h4"
-        style={{
-          textAlign: 'center',
-          color: colors.primary.yaleBlue,
-          marginTop: dimensions[5],
-          marginBottom: dimensions[10],
-        }}
         onPress={() => {
           piAccuracyFeedbackSheetRef.current?.present();
           AnalyticsManager.logEvent({
@@ -745,9 +740,7 @@ const AISearchScreen = ({ navigation, route }) => {
           }}
         >
           <Pressable
-            style={{
-              padding: 8,
-            }}
+            style={styles.globalSearchItemPressable}
             onPress={() => {
               logEvent(EventEnum.AISearchResult, 'Profile Clicked', {
                 type: source,
@@ -799,33 +792,17 @@ const AISearchScreen = ({ navigation, route }) => {
               });
             }}
           >
-            <View style={{ position: 'relative' }}>
+            <View style={styles.itemRelativeContainer}>
               <FastImage
                 resizeMode="cover"
                 source={{ uri: item.profilePhotoUrlMiniView }}
-                style={{
-                  width: ITEM_WIDTH,
-                  height: ITEM_HEIGHT,
-                  borderRadius: 12,
-                  backgroundColor: colors.divider.dividerBlueDiv,
-                }}
+                style={styles.itemImage}
               />
               {item.revealed ? (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    borderRadius: 12,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    overflow: 'hidden',
-                  }}
-                >
+                <View style={styles.revealedOverlayContainer}>
                   <LinearGradient
                     locations={[0, 0.1117, 0.2098, 0.2834, 1]}
+                    style={styles.revealedGradient1}
                     colors={[
                       'rgba(0, 0, 0, 0)',
                       'rgba(0, 0, 0, 0)',
@@ -833,83 +810,37 @@ const AISearchScreen = ({ navigation, route }) => {
                       'rgba(0, 0, 0, 0)',
                       'rgba(0, 0, 0, 0)',
                     ]}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                    }}
                   />
                   <LinearGradient
                     colors={['rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0.6)']}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                    }}
+                    style={styles.revealedGradient2}
                   />
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: dimensions[1],
-                      paddingRight: dimensions[2],
-                      backgroundColor: colors.greenShades.gShadesGreen_10,
-                      borderRadius: borderRadii.sm,
-                      position: 'absolute',
-                      top: dimensions[1.5],
-                      left: dimensions[1.5],
-                    }}
-                  >
+                  <View style={styles.revealedBadge}>
                     <TickIcon
                       color={colors.primary.yaleBlue}
                       size={dimensions[3]}
                       strokeWidth={1.6}
                     />
-                    <View style={{ width: dimensions[1] }} />
-                    <StyledText
-                      variant="c1-m"
-                      style={{
-                        color: colors.primary.yaleBlue,
-                        zIndex: 1,
-                      }}
-                    >
+                    <View style={styles.revealedBadgeSpacer} />
+                    <StyledText style={styles.revealedBadgeText} variant="c1-m">
                       Revealed
                     </StyledText>
                   </View>
                 </View>
               ) : null}
             </View>
-            <View
-              style={{
-                maxWidth: ITEM_WIDTH,
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}
-            >
+            <View style={styles.itemNameContainer}>
               <StyledText
                 numberOfLines={1}
+                style={styles.itemNameText}
                 variant="c1-m"
-                style={{
-                  marginTop: dimensions[1],
-                  flexShrink: 1,
-                }}
               >
                 {item.firstName}, {getAge(new Date(item.dob))}
               </StyledText>
               {!!item.isProfileVerified && (
                 <FastImage
                   source={require('@images/profile-verification-screen/verified-icon.webp')}
-                  style={{
-                    width: dimensions[2.5],
-                    marginTop: dimensions[0.5],
-                    aspectRatio: 1,
-                    marginLeft: dimensions[1],
-                  }}
+                  style={styles.verifiedIcon}
                 />
               )}
             </View>
@@ -1019,39 +950,19 @@ const AISearchScreen = ({ navigation, route }) => {
   }, [selectedProfile]);
   const renderProfilesExaustedView = useCallback(() => {
     return (
-      <View
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          gap: dimensions[3],
-          height: '100%',
-          padding: dimensions[5],
-        }}
-      >
+      <View style={styles.profilesExhaustedContainer}>
         <FastImage
           source={require('@images/schmoozed-you-matches-screen/search-profiles-exausted.webp')}
-          style={{ width: 90, aspectRatio: 1 }}
+          style={styles.profilesExhaustedImage}
         />
-        <StyledText
-          variant="b1-m"
-          style={{
-            textAlign: 'center',
-            color: colors.typography.blueDisabled_2,
-          }}
-        >
+        <StyledText style={styles.profilesExhaustedText} variant="b1-m">
           All profiles are explored. Try a different search
         </StyledText>
         <TouchableOpacity
-          style={{
-            borderWidth: 1,
-            paddingHorizontal: dimensions[4],
-            paddingVertical: dimensions[2],
-            borderColor: colors.primary.yaleBlue,
-            borderRadius: borderRadii.lg,
-          }}
+          style={styles.profilesExhaustedButton}
           onPress={refetchGlobalSearch}
         >
-          <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+          <StyledText style={styles.profilesExhaustedButtonText} variant="b1-m">
             Search again
           </StyledText>
         </TouchableOpacity>
@@ -1098,27 +1009,15 @@ const AISearchScreen = ({ navigation, route }) => {
       {!!revealPendingMatchLoading && <LoadingModal />}
       <ImageBackground
         resizeMode="contain"
-        style={{ flex: 1 }}
+        style={styles.imageBackgroundContainer}
         source={
           isSearchFetching || !initialSearchView
             ? undefined
             : require('@images/schmoozed-you-matches-screen/ai-search-bg.webp')
         }
       >
-        <KeyboardAdjustableFrame
-          style={{
-            marginBottom: 24,
-          }}
-        >
-          <View
-            style={{
-              flex: 1,
-              paddingVertical: dimensions[4],
-              paddingHorizontal: dimensions[4],
-              gap: 12,
-              ...wrapperStyle,
-            }}
-          >
+        <KeyboardAdjustableFrame style={styles.keyboardAdjustableFrame}>
+          <View style={[styles.mainContentContainer, wrapperStyle]}>
             <View style={styles.headerWrapper}>
               <Pressable
                 onPress={() => {
@@ -1152,14 +1051,7 @@ const AISearchScreen = ({ navigation, route }) => {
                     : 'Results'}
                 </OutlinedText>
               </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: dimensions[4],
-                  flexShrink: 0,
-                }}
-              >
+              <View style={styles.headerActionsContainer}>
                 {!!undoProfile && source == 'GLOBAL' && (
                   <Pressable
                     style={styles.undoIcon}
@@ -1241,25 +1133,10 @@ const AISearchScreen = ({ navigation, route }) => {
                 fallback={
                   <Show
                     fallback={
-                      <View
-                        style={{
-                          flex: 1,
-                        }}
-                      >
+                      <View style={styles.searchResultsContainer}>
                         {!!revealedProfilesCount && source === 'GLOBAL' && (
                           <TouchableOpacity
-                            style={{
-                              backgroundColor:
-                                colors.greenShades.gShadesGreen_10,
-                              borderWidth: 1,
-                              borderColor: colors.greenShades.greenDull1,
-                              borderRadius: borderRadii.sm,
-                              paddingVertical: dimensions[3],
-                              paddingHorizontal: dimensions[3],
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                            }}
+                            style={styles.revealedProfilesButton}
                             onPress={() => {
                               navigation.navigate('RevealPendingMatches');
                               logEvent(
@@ -1268,13 +1145,7 @@ const AISearchScreen = ({ navigation, route }) => {
                               );
                             }}
                           >
-                            <View
-                              style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: dimensions[2],
-                              }}
-                            >
+                            <View style={styles.revealedProfilesLeftContent}>
                               {revealPendingMatchesData?.pages?.[0]?.pendingMatches
                                 ?.slice(0, 2)
                                 .map((match, index) => (
@@ -1284,16 +1155,11 @@ const AISearchScreen = ({ navigation, route }) => {
                                       uri: match.otherUserProfile.userMedia[0]
                                         ?.photoUrl,
                                     }}
-                                    style={{
-                                      width: 28,
-                                      height: 28,
-                                      borderRadius: 28 / 2,
-                                      borderWidth: 1.2,
-                                      borderColor:
-                                        colors.greenShades.gShadesGreen_10,
-                                      marginLeft:
-                                        index === 1 ? -dimensions[4] : 0,
-                                    }}
+                                    style={[
+                                      styles.revealedProfileAvatar,
+                                      index === 1 &&
+                                        styles.revealedProfileAvatarOverlap,
+                                    ]}
                                   />
                                 ))}
                               <StyledText>
@@ -1304,12 +1170,8 @@ const AISearchScreen = ({ navigation, route }) => {
                           </TouchableOpacity>
                         )}
                         <StyledText
+                          style={styles.placeholderText}
                           variant="b-ultra"
-                          style={{
-                            color: colors.typography.blueDisabled_2,
-                            textAlign: 'center',
-                            marginTop: dimensions[10],
-                          }}
                         >
                           {pagePlaceholder}
                         </StyledText>
@@ -1336,18 +1198,11 @@ const AISearchScreen = ({ navigation, route }) => {
                           renderItem={renderItem}
                           showsVerticalScrollIndicator={false}
                           ListHeaderComponent={
-                            <StyledText
-                              style={{
-                                marginLeft: dimensions[3],
-                                marginBottom: dimensions[2],
-                              }}
-                            >
+                            <StyledText style={styles.searchResultHeader}>
                               Search result for{' '}
                               <StyledText
+                                style={styles.searchTermHighlight}
                                 variant="b1-m"
-                                style={{
-                                  color: colors.primary.yaleBlue,
-                                }}
                               >
                                 &quot;{searchTerm}&quot;
                               </StyledText>
@@ -1368,18 +1223,11 @@ const AISearchScreen = ({ navigation, route }) => {
                           renderItem={renderGlobalSearchItem}
                           showsVerticalScrollIndicator={false}
                           ListHeaderComponent={
-                            <StyledText
-                              style={{
-                                marginLeft: dimensions[3],
-                                marginBottom: dimensions[2],
-                              }}
-                            >
+                            <StyledText style={styles.searchResultHeader}>
                               Search result for{' '}
                               <StyledText
+                                style={styles.searchTermHighlight}
                                 variant="b1-m"
-                                style={{
-                                  color: colors.primary.yaleBlue,
-                                }}
                               >
                                 &quot;{searchTerm}&quot;
                               </StyledText>
@@ -1394,18 +1242,12 @@ const AISearchScreen = ({ navigation, route }) => {
                 <LottieView
                   autoPlay
                   loop
+                  style={styles.lottieLoadingContainer}
                   source={
                     source === 'SCHMOOZED_YOU'
                       ? require('@lottie/common/ai-search-anim.json')
                       : { uri: GLOBAL_SEARCH_SEARCH_LOTTIE }
                   }
-                  style={{
-                    position: 'absolute',
-                    top: dimensions[10],
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                  }}
                 />
               </Show>
             )}
@@ -1461,22 +1303,9 @@ const AISearchScreen = ({ navigation, route }) => {
         />
       </BottomSheet>
       {!!selectedProfile && (
-        <Animated.View
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0,
-          }}
-        >
+        <Animated.View style={styles.modalOverlayContainer}>
           <Pressable
-            style={{
-              width: '100%',
-              height: '100%',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            style={styles.modalPressableContainer}
             onPress={() => {
               setSelectedProfile(null);
             }}
@@ -1484,15 +1313,8 @@ const AISearchScreen = ({ navigation, route }) => {
             <BlurView
               experimentalBlurMethod="dimezisBlurView"
               intensity={50}
+              style={styles.blurViewStyle}
               tint="light"
-              style={{
-                position: 'absolute',
-                zIndex: -1,
-                left: 0,
-                right: 0,
-                top: 0,
-                bottom: 0,
-              }}
             />
             <Animated.View
               style={{
@@ -1564,22 +1386,12 @@ const AISearchScreen = ({ navigation, route }) => {
                   ifItemsAvailable();
                 }}
               >
-                <View style={{ overflow: 'hidden' }}>
+                <View style={styles.profileImageOverflow}>
                   <ImageBackground
+                    imageStyle={styles.profileImageBorderRadius}
                     resizeMode="cover"
                     source={{ uri: selectedProfile.profilePhotoUrl }}
-                    imageStyle={{
-                      borderRadius: 20,
-                    }}
-                    style={{
-                      width: 273,
-                      height: 300,
-                      borderRadius: 20,
-                      paddingTop: 8,
-                      paddingRight: 12,
-                      paddingBottom: 12,
-                      paddingLeft: 12,
-                    }}
+                    style={styles.profileImageBackground}
                     onLoad={() => setIsImageLoaded(true)}
                   >
                     {!isImageLoaded && (
@@ -1587,20 +1399,14 @@ const AISearchScreen = ({ navigation, route }) => {
                         colors={['#03253A', '#093B5D']}
                         end={{ x: 0, y: 0 }}
                         start={{ x: 0, y: 1 }}
-                        style={{
-                          position: 'absolute',
-                          left: 0,
-                          right: 0,
-                          top: 0,
-                          bottom: 0,
-                          borderRadius: 20,
-                        }}
+                        style={styles.profileImagePlaceholder}
                       />
                     )}
                     <LinearGradient
                       end={{ x: 0.5, y: 0 }}
                       locations={[0, 0.1117, 0.2098, 0.2834, 1]}
                       start={{ x: 0.5, y: 1 }}
+                      style={styles.profileGradientOverlay}
                       colors={[
                         'rgba(0,0,0,0.8)',
                         'rgba(0,0,0,0.72)',
@@ -1608,37 +1414,15 @@ const AISearchScreen = ({ navigation, route }) => {
                         'rgba(0,0,0,0)',
                         'rgba(0,0,0,0)',
                       ]}
-                      style={{
-                        position: 'absolute',
-                        left: 0,
-                        right: 0,
-                        top: '50%',
-                        bottom: 0,
-                        borderRadius: 20,
-                      }}
                     />
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        position: 'absolute',
-                        bottom: dimensions[3],
-                        left: dimensions[3],
-                      }}
-                    >
+                    <View style={styles.profileNameContainer}>
                       {!!selectedProfile?.firstName && (
-                        <StyledText
-                          style={{ color: colors.typography.typoWhite }}
-                          variant="h4"
-                        >
+                        <StyledText style={styles.profileNameText} variant="h4">
                           {selectedProfile.firstName}
                         </StyledText>
                       )}
                       {!!selectedProfile.dob && (
-                        <StyledText
-                          style={{ color: colors.typography.typoWhite }}
-                          variant="h4"
-                        >
+                        <StyledText style={styles.profileNameText} variant="h4">
                           {', '}
                           {getAge(new Date(selectedProfile.dob))}
                         </StyledText>
@@ -1646,60 +1430,19 @@ const AISearchScreen = ({ navigation, route }) => {
                       {!!selectedProfile.isProfileVerified && (
                         <FastImage
                           source={require('@images/profile-verification-screen/verified-icon.webp')}
-                          style={{ aspectRatio: 1, marginLeft: 4, width: 12 }}
+                          style={styles.profileVerifiedIconSmall}
                         />
                       )}
                     </View>
                   </ImageBackground>
                 </View>
-                <View
-                  style={{
-                    backgroundColor: colors.background.tidalGreen,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingTop: dimensions[8],
-                    paddingBottom: dimensions[2],
-                    borderBottomLeftRadius: borderRadii.md,
-                    borderBottomRightRadius: borderRadii.md,
-                    marginTop: -dimensions[6],
-                    zIndex: -1,
-                    overflow: 'hidden',
-                  }}
-                >
+                <View style={styles.revealButtonContainer}>
                   {/* Dark overlay - same as PrimaryButton */}
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      backgroundColor: colors.common.black,
-                      opacity: 0.12,
-                    }}
-                  />
+                  <View style={styles.revealButtonDarkOverlay} />
                   {/* Bright overlay - offset from bottom */}
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      bottom: 4,
-                      right: 0,
-                      backgroundColor: colors.background.tidalGreen,
-                      borderBottomLeftRadius: borderRadii.md,
-                      borderBottomRightRadius: borderRadii.md,
-                    }}
-                  />
+                  <View style={styles.revealButtonBrightOverlay} />
                   <EyeIcon color={colors.primary.yaleBlue} />
-                  <StyledText
-                    variant="b1-m"
-                    style={{
-                      color: colors.primary.yaleBlue,
-                      marginLeft: dimensions[1],
-                    }}
-                  >
+                  <StyledText style={styles.revealButtonText} variant="b1-m">
                     Reveal profile
                   </StyledText>
                 </View>
@@ -1723,8 +1466,34 @@ const AISearchScreen = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
+  blurViewStyle: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    zIndex: -1,
+  },
   buttonWrapper: {
     alignSelf: 'flex-end',
+  },
+  feedbackText: {
+    color: colors.primary.yaleBlue,
+    marginBottom: dimensions[10],
+    marginTop: dimensions[5],
+    textAlign: 'center',
+  },
+  footerSpacer: {
+    height: dimensions[10],
+  },
+  globalSearchItemPressable: {
+    padding: 8,
+  },
+  headerActionsContainer: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexShrink: 0,
+    gap: dimensions[4],
   },
   headerWrapper: {
     alignItems: 'center',
@@ -1738,10 +1507,277 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  imageBackgroundContainer: {
+    flex: 1,
+  },
   input: {
     ...textVariants.b1,
     maxHeight: 150,
     textAlignVertical: 'top',
+  },
+  itemImage: {
+    backgroundColor: colors.divider.dividerBlueDiv,
+    borderRadius: 12,
+    height: ITEM_HEIGHT,
+    width: ITEM_WIDTH,
+  },
+  itemNameContainer: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    maxWidth: ITEM_WIDTH,
+  },
+  itemNameText: {
+    flexShrink: 1,
+    marginTop: dimensions[1],
+  },
+  itemRelativeContainer: {
+    position: 'relative',
+  },
+  keyboardAdjustableFrame: {
+    marginBottom: 24,
+  },
+  lottieLoadingContainer: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: dimensions[10],
+  },
+  mainContentContainer: {
+    flex: 1,
+    gap: 12,
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[4],
+  },
+  matchesExploredButton: {
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.md,
+    borderWidth: 1,
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+  },
+  matchesExploredButtonText: {
+    color: colors.primary.yaleBlue,
+  },
+  matchesExploredContainer: {
+    alignItems: 'center',
+    backgroundColor: colors.background.arcticBlue,
+    flex: 1,
+    justifyContent: 'center',
+  },
+  matchesExploredImage: {
+    aspectRatio: 1,
+    width: 90,
+  },
+  matchesExploredInner: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    maxWidth: '75%',
+  },
+  matchesExploredSpacer: {
+    height: dimensions[4],
+  },
+  matchesExploredText: {
+    textAlign: 'center',
+  },
+  modalOverlayContainer: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  modalPressableContainer: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  placeholderText: {
+    color: colors.typography.blueDisabled_2,
+    marginTop: dimensions[10],
+    textAlign: 'center',
+  },
+  profileGradientOverlay: {
+    borderRadius: 20,
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: '50%',
+  },
+  profileImageBackground: {
+    borderRadius: 20,
+    height: 300,
+    paddingBottom: 12,
+    paddingLeft: 12,
+    paddingRight: 12,
+    paddingTop: 8,
+    width: 273,
+  },
+  profileImageBorderRadius: {
+    borderRadius: 20,
+  },
+  profileImageOverflow: {
+    overflow: 'hidden',
+  },
+  profileImagePlaceholder: {
+    borderRadius: 20,
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  profileNameContainer: {
+    alignItems: 'center',
+    bottom: dimensions[3],
+    flexDirection: 'row',
+    left: dimensions[3],
+    position: 'absolute',
+  },
+  profileNameText: {
+    color: colors.typography.typoWhite,
+  },
+  profileVerifiedIconSmall: {
+    aspectRatio: 1,
+    marginLeft: 4,
+    width: 12,
+  },
+  profilesExhaustedButton: {
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.lg,
+    borderWidth: 1,
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[2],
+  },
+  profilesExhaustedButtonText: {
+    color: colors.primary.yaleBlue,
+  },
+  profilesExhaustedContainer: {
+    alignItems: 'center',
+    gap: dimensions[3],
+    height: '100%',
+    justifyContent: 'center',
+    padding: dimensions[5],
+  },
+  profilesExhaustedImage: {
+    aspectRatio: 1,
+    width: 90,
+  },
+  profilesExhaustedText: {
+    color: colors.typography.blueDisabled_2,
+    textAlign: 'center',
+  },
+  revealButtonBrightOverlay: {
+    backgroundColor: colors.background.tidalGreen,
+    borderBottomLeftRadius: borderRadii.md,
+    borderBottomRightRadius: borderRadii.md,
+    bottom: 4,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  revealButtonContainer: {
+    alignItems: 'center',
+    backgroundColor: colors.background.tidalGreen,
+    borderBottomLeftRadius: borderRadii.md,
+    borderBottomRightRadius: borderRadii.md,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: -dimensions[6],
+    overflow: 'hidden',
+    paddingBottom: dimensions[2],
+    paddingTop: dimensions[8],
+    zIndex: -1,
+  },
+  revealButtonDarkOverlay: {
+    backgroundColor: colors.common.black,
+    bottom: 0,
+    left: 0,
+    opacity: 0.12,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  revealButtonText: {
+    color: colors.primary.yaleBlue,
+    marginLeft: dimensions[1],
+  },
+  revealedBadge: {
+    alignItems: 'center',
+    backgroundColor: colors.greenShades.gShadesGreen_10,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    left: dimensions[1.5],
+    padding: dimensions[1],
+    paddingRight: dimensions[2],
+    position: 'absolute',
+    top: dimensions[1.5],
+  },
+  revealedBadgeSpacer: {
+    width: dimensions[1],
+  },
+  revealedBadgeText: {
+    color: colors.primary.yaleBlue,
+    zIndex: 1,
+  },
+  revealedGradient1: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  revealedGradient2: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  revealedOverlayContainer: {
+    alignItems: 'center',
+    borderRadius: 12,
+    bottom: 0,
+    justifyContent: 'center',
+    left: 0,
+    overflow: 'hidden',
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  revealedProfileAvatar: {
+    borderColor: colors.greenShades.gShadesGreen_10,
+    borderRadius: 14,
+    borderWidth: 1.2,
+    height: 28,
+    width: 28,
+  },
+  revealedProfileAvatarOverlap: {
+    marginLeft: -dimensions[4],
+  },
+  revealedProfilesButton: {
+    alignItems: 'center',
+    backgroundColor: colors.greenShades.gShadesGreen_10,
+    borderColor: colors.greenShades.greenDull1,
+    borderRadius: borderRadii.sm,
+    borderWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[3],
+  },
+  revealedProfilesLeftContent: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  searchBarLottie: {
+    aspectRatio: 25 / 8,
+    width: Dimensions.get('window').width,
   },
   searchBarWrapper: {
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -1755,9 +1791,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingTop: dimensions[2],
   },
+  searchResultHeader: {
+    marginBottom: dimensions[2],
+    marginLeft: dimensions[3],
+  },
+  searchResultsContainer: {
+    flex: 1,
+  },
+  searchTermHighlight: {
+    color: colors.primary.yaleBlue,
+  },
   undoIcon: {
     bottom: 2,
     justifyContent: 'center',
+  },
+  verifiedIcon: {
+    aspectRatio: 1,
+    marginLeft: dimensions[1],
+    marginTop: dimensions[0.5],
+    width: dimensions[2.5],
   },
 });
 
@@ -1765,44 +1817,19 @@ export default AISearchScreen;
 const MatchesExplored = React.memo(
   ({ searchAgain }: { searchAgain: () => void }) => {
     return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: colors.background.arcticBlue,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <View
-          style={{
-            maxWidth: '75%',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
+      <View style={styles.matchesExploredContainer}>
+        <View style={styles.matchesExploredInner}>
           <FastImage
             source={require('@images/explore-search.webp')}
-            style={{ width: 90, aspectRatio: 1 }}
+            style={styles.matchesExploredImage}
           />
-          <View style={{ height: dimensions[4] }} />
-          <StyledText style={{ textAlign: 'center' }} variant="b-ultra">
+          <View style={styles.matchesExploredSpacer} />
+          <StyledText style={styles.matchesExploredText} variant="b-ultra">
             All matches explored. Try a different search
           </StyledText>
-          <View style={{ height: dimensions[4] }} />
-          <Pressable
-            style={{
-              paddingVertical: dimensions[1],
-              paddingHorizontal: dimensions[2],
-              borderWidth: 1,
-              borderColor: colors.primary.yaleBlue,
-              borderRadius: borderRadii.md,
-            }}
-            onPress={searchAgain}
-          >
-            <StyledText
-              style={{ color: colors.primary.yaleBlue }}
-              variant="b1-m"
-            >
+          <View style={styles.matchesExploredSpacer} />
+          <Pressable style={styles.matchesExploredButton} onPress={searchAgain}>
+            <StyledText style={styles.matchesExploredButtonText} variant="b1-m">
               Search again
             </StyledText>
           </Pressable>
@@ -1851,10 +1878,7 @@ const SearchBar = React.memo<{
         loop
         resizeMode="cover"
         source={require('@lottie/common/search-hint.json')}
-        style={{
-          width: Dimensions.get('window').width,
-          aspectRatio: 25 / 8,
-        }}
+        style={styles.searchBarLottie}
       />
 
       <View style={styles.searchBarWrapper}>

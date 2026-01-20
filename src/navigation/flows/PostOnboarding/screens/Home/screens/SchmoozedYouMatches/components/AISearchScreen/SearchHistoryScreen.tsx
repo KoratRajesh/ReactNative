@@ -13,7 +13,13 @@ import { useGlobalAISearchHistory } from '@hooks';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SearchHistoryScreen = () => {
@@ -103,89 +109,49 @@ const SearchHistoryScreen = () => {
   return (
     <ScreenFrame>
       <View
-        style={{
-          paddingTop: Math.max(top, dimensions[12]),
-          flexDirection: 'row',
-          alignItems: 'center',
-          padding: dimensions[4],
-        }}
+        style={[styles.header, { paddingTop: Math.max(top, dimensions[12]) }]}
       >
         <TopNavIconButton
+          hitSlop={styles.hitSlop}
           icon={<BackWithShaftIcon size={dimensions[5]} />}
           size="md"
-          hitSlop={{
-            top: dimensions[2],
-            bottom: dimensions[2],
-            left: dimensions[2],
-            right: dimensions[2],
-          }}
           onPress={navigation.goBack}
         />
-        <View style={{ width: dimensions[2] }} />
+        <View style={styles.spacer} />
         <OutlinedText variant="h2-pro">Search History</OutlinedText>
       </View>
-      <ScrollView
-        contentContainerStyle={{ gap: dimensions[4], padding: dimensions[4] }}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent}>
         {source !== 'GLOBAL' && (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: dimensions[2],
-              backgroundColor: colors.greenShades.gShadesGreen_10,
-              borderRadius: borderRadii.md,
-              padding: dimensions[4],
-            }}
-          >
+          <View style={styles.notificationCard}>
             <BellIcon color={colors.primary.blueShadesBlue_1} />
-            <StyledText
-              style={{ color: colors.primary.blueShadesBlue_1, flexShrink: 1 }}
-              variant="b1-m"
-            >
+            <StyledText style={styles.notificationText} variant="b1-m">
               we will notify once we find someone who fits your criteria
             </StyledText>
           </View>
         )}
 
         {searchHistory.length > 0 && (
-          <View
-            style={{
-              backgroundColor: colors.background.white,
-              borderRadius: borderRadii.lg,
-              padding: dimensions[4],
-            }}
-          >
+          <View style={styles.historyContainer}>
             {source === 'SCHMOOZED_YOU' ? (
               <ScrollView>
                 {searchHistory.map((history, index) => {
                   return (
                     <View
                       key={history}
-                      style={{
-                        padding: dimensions[4],
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        borderBottomWidth:
-                          index === searchHistory.length - 1 ? 0 : 1,
-                        borderBottomColor: colors.divider.dividerWhiteDiv,
-                      }}
+                      style={[
+                        styles.historyItem,
+                        index === searchHistory.length - 1 &&
+                          styles.historyItemLast,
+                      ]}
                     >
                       <StyledText
                         numberOfLines={2}
-                        style={{ flexShrink: 1 }}
+                        style={styles.historyText}
                         variant="b1-m"
                       >
                         {history}
                       </StyledText>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          marginLeft: dimensions[4],
-                        }}
-                      >
+                      <View style={styles.actionsContainer}>
                         <Pressable
                           hitSlop={16}
                           onPress={() => {
@@ -198,14 +164,7 @@ const SearchHistoryScreen = () => {
                             size={dimensions[4]}
                           />
                         </Pressable>
-                        <View
-                          style={{
-                            width: 1,
-                            marginHorizontal: dimensions[4],
-                            height: dimensions[4],
-                            backgroundColor: colors.divider.dividerWhiteDiv,
-                          }}
-                        />
+                        <View style={styles.divider} />
                         <Pressable
                           hitSlop={16}
                           onPress={() => {
@@ -237,35 +196,23 @@ const SearchHistoryScreen = () => {
                 keyExtractor={(item) => item.id}
                 renderItem={({ item, index }) => (
                   <View
-                    style={{
-                      paddingTop: index == 0 ? 0 : dimensions[2],
-                      padding: dimensions[2],
-                      paddingBottom:
-                        index !== apiSearchHistory.length - 1
-                          ? dimensions[4]
-                          : 0,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      borderBottomWidth:
-                        index === apiSearchHistory.length - 1 ? 0 : 1,
-                      borderBottomColor: colors.divider.dividerWhiteDiv,
-                    }}
+                    style={[
+                      styles.flatListItem,
+                      index === 0 && styles.flatListItemFirst,
+                      index !== apiSearchHistory.length - 1 &&
+                        styles.flatListItemWithBottom,
+                      index === apiSearchHistory.length - 1 &&
+                        styles.flatListItemLast,
+                    ]}
                   >
                     <StyledText
                       numberOfLines={2}
-                      style={{ flexShrink: 1 }}
+                      style={styles.historyText}
                       variant="b1-m"
                     >
                       {item.query}
                     </StyledText>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        marginLeft: dimensions[4],
-                      }}
-                    >
+                    <View style={styles.actionsContainer}>
                       <Pressable
                         hitSlop={16}
                         onPress={() => {
@@ -278,14 +225,7 @@ const SearchHistoryScreen = () => {
                           size={dimensions[4]}
                         />
                       </Pressable>
-                      <View
-                        style={{
-                          width: 1,
-                          marginHorizontal: dimensions[4],
-                          height: dimensions[4],
-                          backgroundColor: colors.divider.dividerWhiteDiv,
-                        }}
-                      />
+                      <View style={styles.divider} />
                       <Pressable
                         hitSlop={16}
                         onPress={() => {
@@ -311,5 +251,86 @@ const SearchHistoryScreen = () => {
     </ScreenFrame>
   );
 };
+
+const styles = StyleSheet.create({
+  actionsContainer: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    marginLeft: dimensions[4],
+  },
+  divider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: dimensions[4],
+    marginHorizontal: dimensions[4],
+    width: 1,
+  },
+  flatListItem: {
+    alignItems: 'center',
+    borderBottomColor: colors.divider.dividerWhiteDiv,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: dimensions[2],
+  },
+  flatListItemFirst: {
+    paddingTop: 0,
+  },
+  flatListItemLast: {
+    borderBottomWidth: 0,
+    paddingBottom: 0,
+  },
+  flatListItemWithBottom: {
+    paddingBottom: dimensions[4],
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    padding: dimensions[4],
+  },
+  historyContainer: {
+    backgroundColor: colors.background.white,
+    borderRadius: borderRadii.lg,
+    padding: dimensions[4],
+  },
+  historyItem: {
+    alignItems: 'center',
+    borderBottomColor: colors.divider.dividerWhiteDiv,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: dimensions[4],
+  },
+  historyItemLast: {
+    borderBottomWidth: 0,
+  },
+  historyText: {
+    flexShrink: 1,
+  },
+  hitSlop: {
+    bottom: dimensions[2],
+    left: dimensions[2],
+    right: dimensions[2],
+    top: dimensions[2],
+  },
+  notificationCard: {
+    alignItems: 'center',
+    backgroundColor: colors.greenShades.gShadesGreen_10,
+    borderRadius: borderRadii.md,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    padding: dimensions[4],
+  },
+  notificationText: {
+    color: colors.primary.blueShadesBlue_1,
+    flexShrink: 1,
+  },
+  scrollContent: {
+    gap: dimensions[4],
+    padding: dimensions[4],
+  },
+  spacer: {
+    width: dimensions[2],
+  },
+});
 
 export default SearchHistoryScreen;
