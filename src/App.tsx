@@ -15,11 +15,13 @@ import {
 
 import DeepLinking from '@navigation/DeepLinking';
 import AnimatedLottieView from 'lottie-react-native';
-// import { GrowthBookProvider } from '@growthbook/growthbook-react';
 import { Show } from '@components';
+// import { GrowthBookProvider } from '@growthbook/growthbook-react';
+// import { PrimaryButton } from '@components';
 import { Navigator } from '@navigation';
 import crashlytics from '@react-native-firebase/crashlytics';
-
+// import { fetchProducts, requestPurchase } from 'react-native-iap';
+// import { getDeviceKey } from '@utils';
 // import growthbook from '@api/utils/GrowthBook';
 
 if (__DEV__) {
@@ -72,6 +74,36 @@ const App = () => {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>
+      {/* <View style={{ marginTop: 40 }}>
+        <PrimaryButton
+          label="Primary Button"
+          onPress={async () => {
+            const products = await fetchProducts({
+              skus: ['ps_subscription_lt_mini_tier_plus_v1767344715'],
+              type: 'in-app',
+            });
+            const product = products?.[0];
+            const offer = product?.oneTimePurchaseOfferDetailsAndroid?.find(
+              (item) =>
+                item.offerId ===
+                'off-20-bp-sub-ps-subscription-lt-mini-tier-plus-v1767344715'
+            );
+            const offerToken = offer?.offerToken;
+            console.log('>>product', offerToken);
+            await requestPurchase({
+              type: 'in-app',
+              request: {
+                google: {
+                  skus: ['ps_subscription_lt_mini_tier_plus_v1767344715'],
+                  offerToken: offerToken,
+                  obfuscatedAccountId: (await getDeviceKey()).deviceKey,
+                  obfuscatedProfileId: userData?.userUuid,
+                },
+              },
+            });
+          }}
+        />
+      </View> */}
       <StatusBar
         translucent
         backgroundColor={colors.common.transparent}

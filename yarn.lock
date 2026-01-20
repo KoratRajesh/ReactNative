@@ -11422,10 +11422,10 @@ react-native-hyperlink@^0.0.22:
     linkify-it "^4.0.1"
     mdurl "^1.0.1"
 
-react-native-iap@^14.7.3:
-  version "14.7.3"
-  resolved "https://registry.yarnpkg.com/react-native-iap/-/react-native-iap-14.7.3.tgz#6cb55c6e7d07c338b909ad65c5e084f4ef23a5bb"
-  integrity sha512-DyqCIcSff8jc7hpb41k6Ni8YpNaUsbXFmy88DsJzvigFtyANv3AT1rYkT5OAfq563gjoTr6ykHuQwQNrPqphww==
+react-native-iap@14.7.4:
+  version "14.7.4"
+  resolved "https://registry.yarnpkg.com/react-native-iap/-/react-native-iap-14.7.4.tgz#ce7a7c96bad5e6ac8029adcd7941fa5a4a83e0c4"
+  integrity sha512-uUH3xS+bpxa9gOm5OjF2spRP47qwcAm3Za4VMF8vIoMrnx7QIJ0JmTXiYI58dV7YnapJY3AJoUkruqLyex45nA==
 
 react-native-image-crop-picker@^0.41.2:
   version "0.41.6"

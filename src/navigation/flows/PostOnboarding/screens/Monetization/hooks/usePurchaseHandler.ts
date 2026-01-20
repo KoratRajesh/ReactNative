@@ -323,10 +323,10 @@ const usePurchaseHandler = (
         await requestPurchase({
           type: 'in-app',
           request: {
-            android: {
+            google: {
               skus: [skuId],
-              obfuscatedAccountIdAndroid: deviceKey,
-              obfuscatedProfileIdAndroid: userUuid,
+              obfuscatedAccountId: deviceKey,
+              obfuscatedProfileId: userUuid,
             },
           },
         });
@@ -415,8 +415,8 @@ const usePurchaseHandler = (
             android: {
               skus: [skuId],
               subscriptionOffers: [{ offerToken: offerToken, sku: skuId }],
-              obfuscatedAccountIdAndroid: deviceKey,
-              obfuscatedProfileIdAndroid: userUuid,
+              obfuscatedAccountId: deviceKey,
+              obfuscatedProfileId: userUuid,
               isOfferPersonalized: true,
               subscriptionProductReplacementParams: activePurchaseToken
                 ? {
