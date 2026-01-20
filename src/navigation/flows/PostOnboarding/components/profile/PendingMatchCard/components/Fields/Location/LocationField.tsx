@@ -55,9 +55,12 @@ const LocationField = ({
   const onPressTravelPass = () => {
     matchLocationBottomSheetRef.current?.present();
   };
-  const isHaveTravelPass =
-    availableItems?.itemsExpireAt?.travelPass &&
-    availableItems?.itemsExpireAt?.travelPass > 0;
+
+  // Check if user has a valid travel pass (either not expired or available)
+  const expiresAt = availableItems?.itemsExpireAt?.travelPass;
+  const available = availableItems?.itemsAvailable?.travelPass ?? 0;
+  const isHaveTravelPass = expiresAt ? expiresAt > Date.now() : available > 0;
+
   return (
     <>
       <View style={[styles.wrapper, backgroundStyles]}>
