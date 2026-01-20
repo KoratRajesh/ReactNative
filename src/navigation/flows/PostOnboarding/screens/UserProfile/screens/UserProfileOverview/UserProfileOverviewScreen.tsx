@@ -138,7 +138,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             params: {
               groupType: 'BOOST_PROFILE',
               isSwipeable: true,
-              source: 'Profile Landing Page',
+              source: route.params.source || 'Profile Landing Page',
             },
           });
         }
@@ -150,6 +150,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     openBoostProfile,
     profileBoostData,
     total1DayBoost,
+    route.params.source,
   ]);
 
   const handleSheetRef = useRef<BottomSheetRef>(null);
@@ -728,6 +729,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
           referral_ab_exp_variant: referralCardData?.userVariant ?? '',
           referral_reward_eligible: referralCardData.isEligible ?? false,
+          ...(route.params.source && { source: route.params.source }),
         },
       });
     }
@@ -743,6 +745,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     onboardingMode?.flowName,
     availableItems?.hasPremium,
     availableItems?.premiumDetails.groupType,
+    route.params.source,
   ]);
 
   const showDiscountOfferCard =

@@ -42,9 +42,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   wrapper: {
-    flex: 1,
     gap: dimensions[4],
+    height: 360,
     justifyContent: 'center',
+    marginHorizontal: dimensions[5],
     paddingBottom: dimensions[3],
   },
 });
