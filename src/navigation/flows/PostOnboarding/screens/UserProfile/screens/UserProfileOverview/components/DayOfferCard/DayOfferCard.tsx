@@ -18,7 +18,7 @@ import { debounce } from '@utils';
 import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
 import { useFocusEffect } from '@react-navigation/native';
 import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import LoaderModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/LoaderModal';
 import PaymentPendingModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentPendingModal/PaymentPendingModal';
 import PaymentFailedModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentFailedModal/PaymentFailedModal';
@@ -310,7 +310,7 @@ const DayOfferCard = ({
   useEffect(() => {
     if (purchaseProducts) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
     }
   }, [purchaseProducts]);
 

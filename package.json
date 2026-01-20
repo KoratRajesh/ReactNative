@@ -115,13 +115,14 @@
     "react-native-gesture-handler": "^2.25.0",
     "react-native-get-random-values": "~1.11.0",
     "react-native-hyperlink": "^0.0.22",
-    "react-native-iap": "^12.10.5",
+    "react-native-iap": "^14.7.3",
     "react-native-image-crop-picker": "^0.41.2",
     "react-native-in-app-review": "^4.3.3",
     "react-native-inappbrowser-reborn": "^3.7.0",
     "react-native-installer-package-name": "^1.0.0",
     "react-native-keyboard-controller": "1.16.7",
     "react-native-mmkv": "3.2.0",
+    "react-native-nitro-modules": "^0.33.2",
     "react-native-otp-verify": "^1.1.6",
     "react-native-pager-view": "^6.8.1",
     "react-native-reanimated": "^3.17.5",
@@ -182,6 +183,9 @@
     "type-fest": "^3.6.0",
     "typescript": "~5.8.3",
     "with-rn-image-crop-picker": "^0.2.0"
+  },
+  "peerDependencies": {
+    "react-native-nitro-modules": "*"
   },
   "resolutions": {
     "use-latest-callback": "0.1.9",

@@ -53,7 +53,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useFocusEffect } from '@react-navigation/native';
 import { PurchasableGroupTypes } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import { Timer } from '../OffersScreen/OffersScreen';
@@ -709,7 +709,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow(purchaseProducts);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);

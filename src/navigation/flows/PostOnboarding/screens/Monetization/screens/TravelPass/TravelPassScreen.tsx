@@ -40,7 +40,7 @@ import {
   View,
 } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { getSelectedPlanIdsForFlow } from '../../utils';
@@ -424,7 +424,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);

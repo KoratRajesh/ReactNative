@@ -41,7 +41,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -482,7 +482,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
     }
   }, [purchaseProducts]);
 

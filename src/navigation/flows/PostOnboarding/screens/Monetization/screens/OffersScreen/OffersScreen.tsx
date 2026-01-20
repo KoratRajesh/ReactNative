@@ -40,7 +40,7 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { PurchasableGroupTypes } from '@types';
 import React from 'react';
 import { debounce } from '@utils';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import { getUniqueSkusForFlow } from '../../utils';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
@@ -327,7 +327,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
     }
   }, [purchaseProducts]);
 

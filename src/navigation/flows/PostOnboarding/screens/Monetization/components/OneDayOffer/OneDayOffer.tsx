@@ -21,7 +21,7 @@ import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
 import { useFocusEffect } from '@react-navigation/native';
 import { debounce } from '@utils';
 import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 import {
   LoaderModal,
@@ -345,7 +345,7 @@ const OneDayOffer = ({
   useEffect(() => {
     if (purchaseProducts) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
     }
   }, [purchaseProducts]);
 

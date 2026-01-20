@@ -31,7 +31,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SELECTED_LANDUAGE_AI_COMPANION_KEY } from '../../../Home/screens/AiBotV2/constants';
@@ -372,7 +372,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow(purchaseProducts);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);

@@ -151,7 +151,7 @@ import {
   endConnection,
   finishTransaction,
   getAvailablePurchases,
-  getPendingPurchasesIOS,
+  getPendingTransactionsIOS,
   initConnection,
 } from 'react-native-iap';
 import {
@@ -3507,7 +3507,7 @@ const PostOnboardingFlow = () => {
 
   const handlePendingPurchases = useCallback(async () => {
     if (Platform.OS === 'ios') {
-      getPendingPurchasesIOS().then(async (purchases) => {
+      getPendingTransactionsIOS().then(async (purchases) => {
         if (purchases.length === 0) {
           return;
         }

@@ -445,7 +445,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     setIsCancelAutoRenewalVisible(false);
   };
   const onPressCancelAutoRenewal = useCallback(() => {
-    deepLinkToSubscriptions({ sku: otherActiveRenewable?.skuId });
+    deepLinkToSubscriptions({ skuAndroid: otherActiveRenewable?.skuId });
     setIsCancelAutoRenewalVisible(false);
   }, [otherActiveRenewable?.skuId]);
 
