@@ -740,6 +740,7 @@ const AISearchScreen = ({ navigation, route }) => {
           }}
         >
           <Pressable
+            disabled={item.revealed}
             style={styles.globalSearchItemPressable}
             onPress={() => {
               logEvent(EventEnum.AISearchResult, 'Profile Clicked', {
