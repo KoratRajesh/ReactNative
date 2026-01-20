@@ -21,6 +21,7 @@ import {
   SYFallbackStateProps,
   SYUpgradeNudgeProps,
   SYVerifyProfileNudgeProps,
+  SyEmptyCard,
   SyEmptySectionEnum,
 } from './types';
 import { colors, dimensions } from '@foundation';
@@ -34,6 +35,7 @@ import {
   useState,
 } from 'react';
 import {
+  useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useIsMemeExhausted,
   useShortcutConfigInfo,
@@ -42,6 +44,7 @@ import {
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import FastImage from '@d11/react-native-fast-image';
+import Carousel from 'react-native-reanimated-carousel';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { LinearGradient } from 'expo-linear-gradient';
 import SYEmptyBoostCard from '../SYEmptyBoostCard';
@@ -50,6 +53,8 @@ import { ToPoke } from '../PokeSection';
 import styles from './styles';
 import { useToPokeProfiles } from '@hooks/poke';
 import IncognitoModeOffNudgeCard from './IncognitoModeOffNudgeCard';
+import remoteConfig from '@react-native-firebase/remote-config';
+import SYEmptyAiProfileCard from '../SYEmptyAiProfileCard';
 
 const IncognitoOffModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/components').then((module) => ({
@@ -77,6 +82,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     [pokeProfilesData]
   );
   const carouselRef = useRef<ICarouselInstance>(null);
+  const emptyCarouselRef = useRef<ICarouselInstance>(null);
   const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
   const { data: hasPremium = false } = useFetchAvailableItems({
@@ -364,6 +370,88 @@ const NoSchmoozedYouMatchesLayer = () => {
     },
     [fallbackViewWrapperHeight, pokeProfilesAvailable]
   );
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: { openCompletetionModal: true },
+        });
+      }
+    },
+    [navigation]
+  );
+
+  const onPressAiProfile = () => {
+    if (isAiProfileLifetime) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          openCompletetionModal: true,
+        },
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Empty SY Screen',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  };
+
+  const renderEmptyCardItem = ({ item }: { item: SyEmptyCard }) => {
+    return item === 'boost' ? (
+      <SYEmptyBoostCard onPressBoost={onPressBoost} />
+    ) : item === 'ai-profile' ? (
+      <SYEmptyAiProfileCard onPressAiProfile={onPressAiProfile} />
+    ) : (
+      <View />
+    );
+  };
+
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const coachButtonVariant =
+    remoteConfig().getString('dating_coach_button_variant') || 'A';
+  const prevEmptyIndexRef = useRef(-1);
+  const [emptyNudgeIndex, setEmptyNudgeIndex] = useState(0);
+  const [emptyNudgeCards, setEmptyNudgeCards] = useState<SyEmptyCard[]>([]);
+  useEffect(() => {
+    if (!isAiProfileLifetime) {
+      if (coachButtonVariant === 'A') {
+        setEmptyNudgeCards(['boost', 'ai-profile']);
+      } else {
+        setEmptyNudgeCards(['ai-profile', 'boost']);
+      }
+      // isConditionsChecked.current = true; // for event
+    } else {
+      setEmptyNudgeCards(['boost']);
+    }
+  }, [coachButtonVariant, isAiProfileLifetime]);
+
+  const onEmptyCardProgressChange = (_, absoluteProgress: number) => {
+    const rawIndex = emptyCarouselRef.current?.getCurrentIndex?.();
+    if (rawIndex === undefined || emptyNudgeCards.length === 0) return;
+    const currentIndex = rawIndex % emptyNudgeCards.length;
+    if (
+      absoluteProgress > 0.5 &&
+      currentIndex !== undefined &&
+      currentIndex !== prevEmptyIndexRef.current
+    ) {
+      prevEmptyIndexRef.current = currentIndex;
+      setEmptyNudgeIndex(currentIndex);
+      // if (emptyNudgeIndex < emptyNudgeCards.length) {
+      //   const item = emptyNudgeCards[emptyNudgeIndex];
+      //   if (item === 'boost') logEmptyStateEvent('Edit profile');
+      //   if (item === 'ai-profile') logEmptyStateEvent('Upgrade to premium');
+      // }
+    }
+  };
+
   return (
     <>
       <Show
@@ -423,16 +511,49 @@ const NoSchmoozedYouMatchesLayer = () => {
         }
       >
         <View style={styles.noMatchesWrapper}>
-          <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
-            <View style={{ paddingTop: 20 }}>
-              <IncognitoModeOffNudgeCard
-                isPokeProfilesPresent={false}
-                isSyProfilesPresent={false}
-                onPressOff={() => setIncognitoOffModal(true)}
-              />
-            </View>
-          </Show>
-          <SYEmptyBoostCard onPressBoost={onPressBoost} />
+          <View style={styles.noMatchesHeaderWrapper}>
+            <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
+              <View style={{ paddingTop: 20 }}>
+                <IncognitoModeOffNudgeCard
+                  isPokeProfilesPresent={false}
+                  isSyProfilesPresent={false}
+                  onPressOff={() => setIncognitoOffModal(true)}
+                />
+              </View>
+            </Show>
+          </View>
+          <View style={styles.emptyCardWrapper}>
+            <Carousel
+              ref={emptyCarouselRef}
+              autoPlay={emptyNudgeCards.length > 1}
+              autoPlayInterval={5000}
+              data={emptyNudgeCards}
+              enabled={emptyNudgeCards.length > 1}
+              height={360}
+              renderItem={renderEmptyCardItem}
+              width={Dimensions.get('screen').width}
+              onProgressChange={onEmptyCardProgressChange}
+            />
+            {emptyNudgeCards?.length > 1 && (
+              <View style={styles.bulletsWrap}>
+                {emptyNudgeCards.map((item, i) => (
+                  <View
+                    key={item}
+                    style={[
+                      styles.bullet,
+                      {
+                        backgroundColor:
+                          i === emptyNudgeIndex
+                            ? colors.typography.blueDisabled_2
+                            : colors.divider.dividerBlueDiv,
+                        width: i === emptyNudgeIndex ? 12 : 6,
+                      },
+                    ]}
+                  />
+                ))}
+              </View>
+            )}
+          </View>
           {/* <Animated.View style={styles.cardWrapper}>
             <Carousel
               ref={carouselRef}
