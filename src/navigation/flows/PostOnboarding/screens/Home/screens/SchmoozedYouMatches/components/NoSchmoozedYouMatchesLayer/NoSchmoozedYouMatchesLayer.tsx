@@ -223,12 +223,21 @@ const NoSchmoozedYouMatchesLayer = () => {
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
+  const cta_shown =
+    (availableItems?.itemsAvailable?.boostProfile ?? 0) > 0
+      ? 'Boost now'
+      : 'Get Boost';
   const onPressBoost = () => {
-    logActionEvent('Boost profile v2 Card');
+    logActionEvent('Boost profile v2 Card', {
+      cta_shown,
+      exp_variant: coachButtonVariant,
+      cards_shown: emptyNudgeCards.length,
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
       params: {
         openBoostProfile: true,
+        source: 'Schmoozed You - Empty State',
       },
     });
   };
@@ -384,6 +393,10 @@ const NoSchmoozedYouMatchesLayer = () => {
   );
 
   const onPressAiProfile = () => {
+    logActionEvent('AI for Profile Card', {
+      exp_variant: coachButtonVariant,
+      cards_shown: emptyNudgeCards.length,
+    });
     if (isAiProfileLifetime) {
       navigation.navigate('UserProfile', {
         screen: 'UserProfileEdit',
@@ -397,7 +410,7 @@ const NoSchmoozedYouMatchesLayer = () => {
         params: {
           groupType: 'AI_PROFILE_ASSISTANT',
           isSwipeable: false,
-          source: 'Empty SY Screen',
+          source: 'Schmoozed You - Empty State',
           onSuccess: onSuccessAIPlans,
         },
       });
@@ -427,11 +440,35 @@ const NoSchmoozedYouMatchesLayer = () => {
       } else {
         setEmptyNudgeCards(['ai-profile', 'boost']);
       }
-      // isConditionsChecked.current = true; // for event
     } else {
       setEmptyNudgeCards(['boost']);
     }
   }, [coachButtonVariant, isAiProfileLifetime]);
+
+  useEffect(() => {
+    if (emptyNudgeCards.length > 0 && isFocused) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Empty state opened',
+        properties: {
+          cta_shown:
+            emptyNudgeCards.length > 1
+              ? emptyNudgeCards[0] === 'boost'
+                ? cta_shown
+                : 'Try Now'
+              : cta_shown,
+          exp_variant: coachButtonVariant,
+          cards_shown: emptyNudgeCards.length,
+        },
+      });
+    }
+  }, [
+    coachButtonVariant,
+    cta_shown,
+    emptyNudgeCards,
+    emptyNudgeCards.length,
+    isFocused,
+  ]);
 
   const onEmptyCardProgressChange = (_, absoluteProgress: number) => {
     const rawIndex = emptyCarouselRef.current?.getCurrentIndex?.();
@@ -444,11 +481,6 @@ const NoSchmoozedYouMatchesLayer = () => {
     ) {
       prevEmptyIndexRef.current = currentIndex;
       setEmptyNudgeIndex(currentIndex);
-      // if (emptyNudgeIndex < emptyNudgeCards.length) {
-      //   const item = emptyNudgeCards[emptyNudgeIndex];
-      //   if (item === 'boost') logEmptyStateEvent('Edit profile');
-      //   if (item === 'ai-profile') logEmptyStateEvent('Upgrade to premium');
-      // }
     }
   };
 
