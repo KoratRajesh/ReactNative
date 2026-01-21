@@ -1477,6 +1477,41 @@ const PostOnboardingFlow = () => {
           showTravelPassIntroRef.current = true;
           consumeCurrentIntervention();
         }
+        if (interventionData.type === 'BLIND_DATE_SURVEY') {
+          if (interventionData.subtype === 'MEME_CARD') {
+            const freeCompCard: MemeSwipeableItem = {
+              id: -16,
+              hasAudio: false,
+              meta: '',
+              score: 0,
+              type: 'image',
+              tags: [],
+              bucket: 'blind_date_survey_card',
+              thumbnailUrl: '',
+              blurhash: '',
+              contentUrl: '',
+              isLastItem: false,
+              shareThumbnailUrl: '',
+              shareUrl: '',
+              isPromo: false,
+            };
+            client.setQueryData(
+              QueryKeyGenerator.SwipeableMemes(),
+              (oldData: SwipeableContentQueryData) => {
+                if (!oldData) return oldData;
+                const updatedList = oldData.list.filter(
+                  (item) => item.bucket !== 'blind_date_survey_card'
+                );
+                return {
+                  ...oldData,
+                  list: [freeCompCard, ...updatedList],
+                };
+              }
+            );
+            consumeCurrentIntervention();
+            processNextIntervention();
+          }
+        }
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
           chatInterventionList.push(interventionData);

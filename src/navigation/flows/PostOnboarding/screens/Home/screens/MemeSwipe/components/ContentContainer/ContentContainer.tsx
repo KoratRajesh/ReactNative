@@ -1,4 +1,6 @@
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -14,23 +16,22 @@ import {
   useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
-  // useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { MemeSwipeAction, NavigationProp } from '../../types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import { MemeSwipeAction, NavigationProp } from '../../types';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-// import BoostProfileWidget from '../BoostProfileWidget';
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import Constants from 'expo-constants';
 import { AppState } from 'react-native';
 import CardStack from '../CardStack';
+import Constants from 'expo-constants';
+// import UndoSnoozeWidget from '../UndoSnoozeWidget';
+import FeedHeaderWidget from '../FeedHeaderWidget';
+// import BoostProfileWidget from '../BoostProfileWidget';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 // import LockedInsightsWidget from '../LockedInsightsWidget';
 // import MatchWidget from '../MatchWidget';
@@ -43,13 +44,11 @@ import { Props } from './types';
 // import ShortcutWidget from '../ShortcutWidget';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { useQueryClient } from '@tanstack/react-query';
 import { addScreenshotListener } from 'react-native-detector';
+import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
-// import UndoSnoozeWidget from '../UndoSnoozeWidget';
-import FeedHeaderWidget from '../FeedHeaderWidget';
+import { useQueryClient } from '@tanstack/react-query';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -482,6 +481,8 @@ const ContentContainer = ({
         //
       } else if (bucket === 'global_ai_search_card') {
         // not required for now
+      } else if (bucket === 'blind_date_survey_card') {
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),

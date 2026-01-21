@@ -35,7 +35,7 @@ const BlindDateSurveyCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
           alignItems: 'center',
           justifyContent: 'center',
           alignContent: 'center',
-          gap: 20,
+          gap: 24,
           paddingHorizontal: 20,
         }}
       >
