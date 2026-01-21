@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
   BottomSheetMeta,
@@ -43,11 +43,7 @@ export const InvalidSearchBottomSheet = ({
         case CtaType.UPDATE_MATCH_PREFERENCE:
           return (
             <Pressable
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                alignSelf: 'center',
-              }}
+              style={styles.ctaPressable}
               onPress={() => {
                 onClose?.();
                 SendEventForInvalidBottomSheetEvents();
@@ -56,10 +52,7 @@ export const InvalidSearchBottomSheet = ({
                 });
               }}
             >
-              <StyledText
-                style={{ textAlign: 'center', color: colors.primary.yaleBlue }}
-                variant="h4"
-              >
+              <StyledText style={styles.ctaText} variant="h4">
                 {'Update match preference'}
               </StyledText>
               <Arrow color={colors.primary.yaleBlue} />
@@ -68,9 +61,7 @@ export const InvalidSearchBottomSheet = ({
         case CtaType.TRAVEL_PASS_PURCHASE_NUDGE:
           return (
             <MatchLocationCard
-              style={{
-                backgroundColor: colors.primary.blueShadesBlue_10,
-              }}
+              style={styles.matchLocationCard}
               onPress={onPressMatchLocation}
             />
           );
@@ -78,11 +69,7 @@ export const InvalidSearchBottomSheet = ({
           return (
             <MatchLocationCard
               hideNudge
-              style={{
-                backgroundColor: colors.primary.blueShadesBlue_10,
-                borderWidth: 1,
-                borderColor: colors.divider.dividerWhiteDiv,
-              }}
+              style={styles.matchLocationCardWithBorder}
               onPress={onPressMatchLocation}
             />
           );
@@ -104,38 +91,20 @@ export const InvalidSearchBottomSheet = ({
     }
   }, [bottomSheetMeta?.notifyMeBoxMeta?.ctaEnabled]);
   return (
-    <View
-      style={{
-        gap: dimensions[3],
-        alignContent: 'center',
-        justifyContent: 'center',
-        padding: 12,
-        paddingHorizontal: dimensions[5],
-        paddingTop: 0,
-      }}
-    >
+    <View style={styles.container}>
       <FastImage
+        style={styles.image}
         source={
           bottomSheetMeta?.type === BottomSheetMetaType.NO_RESULTS_FOUND
             ? require('@images/schmoozed-you-matches-screen/no-results.png')
             : require('@images/profile-verification-screen/warning.webp')
         }
-        style={{
-          height: dimensions[10],
-          width: dimensions[10],
-          alignSelf: 'center',
-        }}
       />
       {!!bottomSheetMeta?.title && (
-        <StyledText
-          variant="h3"
-          style={{
-            textAlign: 'center',
-          }}
-        >
+        <StyledText style={styles.titleText} variant="h3">
           {bottomSheetMeta.title}
           {bottomSheetMeta?.type === BottomSheetMetaType.NO_RESULTS_FOUND && (
-            <StyledText style={{ color: colors.typography.onyx }} variant="h3">
+            <StyledText style={styles.resultsNotFoundText} variant="h3">
               {' '}
               results not found
             </StyledText>
@@ -143,32 +112,14 @@ export const InvalidSearchBottomSheet = ({
         </StyledText>
       )}
       {!!bottomSheetMeta?.body && (
-        <StyledText
-          variant="b2-m"
-          style={{
-            textAlign: 'center',
-            color: colors.typography.onyx,
-          }}
-        >
+        <StyledText style={styles.bodyText} variant="b2-m">
           {bottomSheetMeta.body}
         </StyledText>
       )}
 
       {!!bottomSheetMeta?.notifyMeBoxMeta?.show && (
-        <View
-          style={{
-            padding: dimensions[4],
-            borderRadius: borderRadii.md,
-            borderWidth: 1.2,
-            borderColor: colors.divider.dividerGreenDiv,
-            backgroundColor: colors.greenShades.gShadesGreen_10,
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: dimensions[3],
-            marginTop: dimensions[2],
-          }}
-        >
-          <StyledText style={{ textAlign: 'center' }} variant="b2-m">
+        <View style={styles.notifyMeBox}>
+          <StyledText style={styles.centeredText} variant="b2-m">
             Preference saved. Set an alert, and we'll notify you when we find a
             match.
           </StyledText>
@@ -198,40 +149,24 @@ export const InvalidSearchBottomSheet = ({
         </View>
       )}
       {!!bottomSheetMeta?.searchSuggestions && (
-        <View
-          style={{
-            padding: dimensions[3],
-            backgroundColor: colors.primary.blueShadesBlue_10,
-            borderRadius: borderRadii.md,
-            borderWidth: 1.2,
-            borderColor: colors.divider.dividerWhiteDiv,
-            marginTop: dimensions[3],
-          }}
-        >
+        <View style={styles.searchSuggestionsContainer}>
           {!!bottomSheetMeta?.searchSuggestions?.heading && (
             <StyledText variant="h4">
               {bottomSheetMeta.searchSuggestions.heading}
             </StyledText>
           )}
           {!!bottomSheetMeta?.searchSuggestions?.suggestions?.length && (
-            <View style={{ marginTop: dimensions[3], gap: dimensions[3] }}>
+            <View style={styles.suggestionsList}>
               {bottomSheetMeta.searchSuggestions.suggestions.map(
                 (suggestion) => (
                   <View key={suggestion.title + suggestion.subtitle}>
-                    <StyledText
-                      variant="b2-m"
-                      style={{
-                        color: colors.typography.onyx,
-                      }}
-                    >
+                    <StyledText style={styles.suggestionTitle} variant="b2-m">
                       {'• '}
                       {suggestion.title}
                     </StyledText>
                     <StyledText
+                      style={styles.suggestionSubtitle}
                       variant="c1-m"
-                      style={{
-                        color: colors.typography.typoSecondary,
-                      }}
                     >
                       {suggestion.subtitle}
                     </StyledText>
@@ -247,3 +182,78 @@ export const InvalidSearchBottomSheet = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  bodyText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  centeredText: {
+    textAlign: 'center',
+  },
+  container: {
+    alignContent: 'center',
+    gap: dimensions[3],
+    justifyContent: 'center',
+    padding: 12,
+    paddingHorizontal: dimensions[5],
+    paddingTop: 0,
+  },
+  ctaPressable: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexDirection: 'row',
+  },
+  ctaText: {
+    color: colors.primary.yaleBlue,
+    textAlign: 'center',
+  },
+  image: {
+    alignSelf: 'center',
+    height: dimensions[10],
+    width: dimensions[10],
+  },
+  matchLocationCard: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+  },
+  matchLocationCardWithBorder: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerWhiteDiv,
+    borderWidth: 1,
+  },
+  notifyMeBox: {
+    alignItems: 'center',
+    backgroundColor: colors.greenShades.gShadesGreen_10,
+    borderColor: colors.divider.dividerGreenDiv,
+    borderRadius: borderRadii.md,
+    borderWidth: 1.2,
+    gap: dimensions[3],
+    justifyContent: 'center',
+    marginTop: dimensions[2],
+    padding: dimensions[4],
+  },
+  resultsNotFoundText: {
+    color: colors.typography.onyx,
+  },
+  searchSuggestionsContainer: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerWhiteDiv,
+    borderRadius: borderRadii.md,
+    borderWidth: 1.2,
+    marginTop: dimensions[3],
+    padding: dimensions[3],
+  },
+  suggestionSubtitle: {
+    color: colors.typography.typoSecondary,
+  },
+  suggestionTitle: {
+    color: colors.typography.onyx,
+  },
+  suggestionsList: {
+    gap: dimensions[3],
+    marginTop: dimensions[3],
+  },
+  titleText: {
+    textAlign: 'center',
+  },
+});

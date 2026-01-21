@@ -10,7 +10,7 @@ import { useRevealPendingMatchesPaginated } from '@hooks';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MatchItem } from '../Home/screens/SchmoozedYouMatches/components';
 import type { Props } from './types';
@@ -85,21 +85,12 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View
-        style={{
-          flex: 1,
-          paddingTop: Math.max(top, dimensions[12]),
-        }}
+        style={[
+          styles.container,
+          { paddingTop: Math.max(top, dimensions[12]) },
+        ]}
       >
-        <View
-          style={{
-            alignItems: 'center',
-            flexDirection: 'row',
-            gap: dimensions[2],
-            paddingBottom: dimensions[3],
-            paddingHorizontal: dimensions[4],
-            width: '100%',
-          }}
-        >
+        <View style={styles.header}>
           <TopNavIconButton
             icon={<BackWithShaftIcon size={dimensions[5]} />}
             size="md"
@@ -110,15 +101,13 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
           </OutlinedText>
         </View>
         <FlatList
+          contentContainerStyle={styles.flatListContent}
           data={profiles}
           keyExtractor={(item) => item.otherUserProfile.userId.toString()}
           numColumns={NUM_COLS}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
           viewabilityConfig={viewabilityConfig}
-          contentContainerStyle={{
-            paddingTop: dimensions[3],
-          }}
           onEndReachedThreshold={0.5}
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) {
@@ -130,5 +119,22 @@ const RevealPendingMatchesScreen = ({ navigation }: Props) => {
     </ScreenFrame>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  flatListContent: {
+    paddingTop: dimensions[3],
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[4],
+    width: '100%',
+  },
+});
 
 export default RevealPendingMatchesScreen;

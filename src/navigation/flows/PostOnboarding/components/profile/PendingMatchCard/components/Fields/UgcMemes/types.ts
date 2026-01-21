@@ -21,4 +21,5 @@ export interface Props {
   isPokeProfile?: boolean;
   showReplyButton?: boolean;
   undoFrom?: 'shortcut' | 'meme-swipe';
+  aiSearchProfile?: MatchProfile;
 }

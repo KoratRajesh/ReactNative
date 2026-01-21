@@ -93,6 +93,7 @@ const SubscriptionBalanceNudges = ({
       'boostProfile1Day',
       'aiCallSecond',
       'undoSnooze',
+      'u1AiSearchReveal',
     ];
 
     const items = availableItems.itemsAvailable;

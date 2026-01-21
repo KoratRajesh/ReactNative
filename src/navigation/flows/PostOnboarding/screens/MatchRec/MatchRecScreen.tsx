@@ -1648,21 +1648,26 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             fromAICompliment: false,
             sourceName,
             undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
+            aiSearchProfile: isFromGlobalSearch
+              ? globalAisearchProfile
+              : undefined,
           });
         }, 100);
       }
     },
     [
-      undoFrom,
-      undoProfile,
       config,
       localMatchData,
+      undoProfile,
       totalUndosLeft,
       navigation,
+      totalBackgroundTime,
       nudgePrompted,
       profileId,
       shortcutProfile,
-      totalBackgroundTime,
+      undoFrom,
+      isFromGlobalSearch,
+      globalAisearchProfile,
     ]
   );
   //Free compliment
@@ -1709,18 +1714,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         sourceName:
           shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
         undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
+        aiSearchProfile: isFromGlobalSearch ? globalAisearchProfile : undefined,
       });
     }
   }, [
-    undoFrom,
-    undoProfile,
+    superLikeCount,
+    reactToMatch,
     navigation,
+    totalBackgroundTime,
     nudgePrompted,
     profileId,
-    reactToMatch,
     shortcutProfile,
-    superLikeCount,
-    totalBackgroundTime,
+    undoProfile,
+    undoFrom,
+    isFromGlobalSearch,
+    globalAisearchProfile,
   ]);
 
   const onDismissFreeComplimentModal = useCallback(() => {
@@ -1976,6 +1984,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       sourceName:
         shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
       undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
+      aiSearchProfile: isFromGlobalSearch ? globalAisearchProfile : undefined,
     });
   };
 
@@ -2043,22 +2052,27 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           sourceName:
             shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
           undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
+          aiSearchProfile: isFromGlobalSearch
+            ? globalAisearchProfile
+            : undefined,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
       }
     }, 500);
   }, [
-    totalUndosLeft,
-    undoFrom,
     undoProfile,
+    totalUndosLeft,
     complimentCount,
-    localComplimentMeta?.complimentSection,
     navigation,
-    onCloseComplimentScreen,
+    undoFrom,
+    localComplimentMeta?.complimentSection,
+    totalBackgroundTime,
     profileId,
     shortcutProfile,
-    totalBackgroundTime,
+    onCloseComplimentScreen,
+    isFromGlobalSearch,
+    globalAisearchProfile,
   ]);
 
   const getCommonItems = useCallback((arr1: Interest[], arr2: Interest[]) => {
@@ -2268,6 +2282,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             fromAICompliment: true,
             sourceName: 'Shortcut Profile',
             undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
+            aiSearchProfile: isFromGlobalSearch
+              ? globalAisearchProfile
+              : undefined,
           });
         }, 100);
       } else if (quickAction === 'schmooze') {
@@ -2296,6 +2313,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     shortcutProfile,
     superLikeCount,
     totalBackgroundTime,
+    isFromGlobalSearch,
+    globalAisearchProfile,
   ]);
 
   useEffect(() => {

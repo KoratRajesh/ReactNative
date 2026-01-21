@@ -61,6 +61,7 @@ const UgcMemesField = ({
   isPokeProfile,
   showReplyButton = false,
   undoFrom,
+  aiSearchProfile,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -286,6 +287,7 @@ const UgcMemesField = ({
       </Show>
       <BottomSheet ref={allMemesSheet} snapPoints={['90%']}>
         <AllUgcMemesSheet
+          aiSearchProfile={aiSearchProfile}
           backgroundTime={backgroundTime}
           flow={flow}
           otherUserId={otherUserId}

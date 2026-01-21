@@ -127,7 +127,7 @@ type PostOnboardingFlowStackParamList = {
     onClose?: () => void;
     fromAICompliment: boolean;
     sourceName: PurchaseFlowSourceName;
-    undoFrom?: 'shortcut' | 'meme-swipe';
+    undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -290,7 +290,8 @@ type PostOnboardingFlowStackParamList = {
     showSendMessage?: boolean;
     onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;
     sourceName?: PurchaseFlowSourceName;
-    undoFrom?: 'shortcut' | 'meme-swipe';
+    undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
+    aiSearchProfile?: MatchProfile;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   AiPhotoPickerInstructions: undefined;

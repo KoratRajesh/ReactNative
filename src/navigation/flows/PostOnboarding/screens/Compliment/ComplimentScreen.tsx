@@ -231,8 +231,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       (oldData) => {
         if (!oldData) return oldData;
         const isShortcut = userProfile !== undefined || undoFrom === 'shortcut';
+        const isAiSearch =
+          userProfile !== undefined || undoFrom === 'global-ai-search';
         if (isShortcut) {
           return { ...oldData, shortcut: undefined };
+        } else if (isAiSearch) {
+          return { ...oldData, aiSearch: undefined };
         } else {
           return { ...oldData, pendingMatch: undefined };
         }
