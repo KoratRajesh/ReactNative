@@ -128,6 +128,8 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
             source:
               route.params.undoFrom === 'shortcut'
                 ? 'Shortcut screen'
+                : route.params.undoFrom === 'global-ai-search'
+                ? 'Global AI Search'
                 : 'Meme Card',
           },
         });
@@ -146,11 +148,12 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         undoProfile: undoProfile,
         sourceName: sourceName ?? 'U1 Profile',
         undoFrom: route.params.undoFrom,
+        aiSearchProfile: route.params.aiSearchProfile,
       });
     },
     [
-      route.params.undoFrom,
       field,
+      undoProfile,
       totalUndosLeft,
       navigation,
       profileNudgePrompted,
@@ -160,7 +163,8 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
       userProfile,
       onCloseComplimentScreen,
       sourceName,
-      undoProfile,
+      route.params.undoFrom,
+      route.params.aiSearchProfile,
     ]
   );
 

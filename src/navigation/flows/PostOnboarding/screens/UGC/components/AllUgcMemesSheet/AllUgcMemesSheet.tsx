@@ -28,6 +28,7 @@ const AllUgcMemesSheet = ({
   userProfile,
   undoProfile,
   undoFrom,
+  aiSearchProfile,
 }: Props) => {
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
@@ -85,22 +86,24 @@ const AllUgcMemesSheet = ({
             ? 'Shortcut Profile'
             : 'U1 Profile',
           undoFrom: undoFrom,
+          aiSearchProfile: aiSearchProfile,
         });
       }
     },
     [
-      undoFrom,
-      undoProfile,
-      backgroundTime,
       flow,
+      variant,
       navigation,
       otherUserId,
-      userProfile,
-      profileID,
-      profileNudgePrompted,
       show2xBlocker,
+      profileNudgePrompted,
       startTime,
-      variant,
+      backgroundTime,
+      profileID,
+      userProfile,
+      undoProfile,
+      undoFrom,
+      aiSearchProfile,
     ]
   );
 

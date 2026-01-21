@@ -12,5 +12,6 @@ export type Props = {
   profileID?: number;
   userProfile?: MatchProfile;
   undoProfile?: MatchProfile;
-  undoFrom?: 'shortcut' | 'meme-swipe';
+  undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
+  aiSearchProfile?: MatchProfile;
 };

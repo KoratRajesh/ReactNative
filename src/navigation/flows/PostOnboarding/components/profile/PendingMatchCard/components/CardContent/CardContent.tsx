@@ -351,6 +351,7 @@ const CardContent = ({
         ? 'Shortcut Profile'
         : 'U1 Profile',
       undoFrom: undoFrom,
+      aiSearchProfile: isFromAiSearch ? data : undefined,
     });
   };
 
@@ -577,6 +578,7 @@ const CardContent = ({
         >
           <PaddedWrapper>
             <UgcMemesField
+              aiSearchProfile={isFromAiSearch ? data : undefined}
               backgroundTime={backgroundTime}
               data={otherUserProfile.ugcUserData.profileUgcMemes.items}
               flow="match"
