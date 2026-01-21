@@ -1,6 +1,12 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { Dimensions, View } from 'react-native';
 import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   ReactNode,
@@ -13,40 +19,35 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Dimensions, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
-
 import { useFetchReferralCard, useShortcutConfigInfo } from '@hooks';
-import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
-import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
-import { ShortcutIntroCard } from '../../../Shortcut/components';
-import GlobalAiSearchIntroCard from '../../../Shortcut/components/GlobalAiSearchIntroCard';
-import { SwipeHandlerProvider } from '../../providers';
-import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
-import type { MemeSwipeAction } from '../../types';
+
 import AICompanionIntroCard from '../AICompanionIntroCard';
 import AiProfileIntroCard from '../AiProfileIntroCard';
+import BlindDateSurveyCard from '../BlindDateSurveyCard';
 import BoostIntroCard from '../BoostIntroCard/BoostIntroCard';
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
 import FreeComplimentsCard from '../FreeComplimentsCard';
+import GlobalAiSearchIntroCard from '../../../Shortcut/components/GlobalAiSearchIntroCard';
 import LastMemeCard from '../LastMemeCard';
 import MemeCard from '../MemeCard';
 import MemeExhaustionShortcutCard from '../MemeExhaustionShortcutCard';
 import MemeOfficerHiringCard from '../MemeOfficerHiringCard';
+import type { MemeSwipeAction } from '../../types';
 import PersonalityInsightsIntroCard from '../PersonalityInsightsIntroCard';
+import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
+import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 import PromoCard from '../PromoCard';
 import PromoteReferralCard from '../PromoteReferralCard';
+import type { Props } from './types';
 import SexualWellnessCard from '../SexualWellnessCard';
+import { ShortcutIntroCard } from '../../../Shortcut/components';
+import { SwipeHandlerProvider } from '../../providers';
+import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
-import type { Props } from './types';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -399,6 +400,11 @@ const MemoizedCard = memo(
           enableAfterDelay = true;
           renderedCard = <AICompanionIntroCard isFirstCard={isFirstCard} />;
           break;
+        case 'blind_date_survey_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <BlindDateSurveyCard isFirstCard={isFirstCard} />;
+          break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';
           renderedCard = (
@@ -418,7 +424,7 @@ const MemoizedCard = memo(
               onTapHandleName={onHandleNamePress}
             />
           );
-          break;
+        // break;
       }
 
       return { enableAfterDelay, isSwipeDisabled, renderedCard };
