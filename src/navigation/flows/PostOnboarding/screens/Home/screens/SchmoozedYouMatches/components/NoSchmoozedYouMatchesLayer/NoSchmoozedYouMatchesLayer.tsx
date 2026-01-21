@@ -447,13 +447,14 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   useEffect(() => {
     if (emptyNudgeCards.length > 0 && isFocused) {
+      const ind = prevEmptyIndexRef.current < 0 ? 0 : prevEmptyIndexRef.current;
       AnalyticsManager.logEvent({
         eventType: EventEnum.SchmoozedYouScreen,
         eventName: 'Empty state opened',
         properties: {
           cta_shown:
             emptyNudgeCards.length > 1
-              ? emptyNudgeCards[prevEmptyIndexRef.current] === 'boost'
+              ? emptyNudgeCards[ind] === 'boost'
                 ? cta_shown
                 : 'Try Now'
               : cta_shown,
