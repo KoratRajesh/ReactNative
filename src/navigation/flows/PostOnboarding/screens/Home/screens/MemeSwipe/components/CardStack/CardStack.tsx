@@ -424,7 +424,7 @@ const MemoizedCard = memo(
               onTapHandleName={onHandleNamePress}
             />
           );
-        // break;
+          break;
       }
 
       return { enableAfterDelay, isSwipeDisabled, renderedCard };
