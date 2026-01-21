@@ -1,4 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { CommonCompliment, PersonalityInsightMsgCard } from './components';
 // import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import type {
   Compliment,
@@ -20,16 +21,15 @@ import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { useAuth, useLinkPreviewData } from '@hooks';
 
 import BubbleReplyTag from '../BubbleReplyTag';
-import { CommonCompliment, PersonalityInsightMsgCard } from './components';
 import FastImage from '@d11/react-native-fast-image';
 import GifComponent from '../Gif';
 import Hyperlink from 'react-native-hyperlink';
+import { Image } from 'react-native';
 import type { Props } from './types';
 import { UpdateMode } from 'realm';
 import { getGifId } from '@utils';
 import styles from './styles';
 import { useRealm } from '@realm/react';
-import { Image } from 'react-native';
 
 const aspectRatios = {
   ARTISTS: 1,
@@ -288,21 +288,18 @@ const BubbleContent = ({
     [message.messageId, realm]
   );
 
-  const onLinkClick = useCallback(
-    async (url, text) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.Chatroom,
-        eventName: 'Message link clicked',
-        properties: {
-          url,
-          text,
-        },
-      });
-      if (isCommunityChat) return;
-      await Linking.openURL(url);
-    },
-    [isCommunityChat]
-  );
+  const onLinkClick = useCallback(async (url, text) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Message link clicked',
+      properties: {
+        url,
+        text,
+      },
+    });
+    // if (isCommunityChat) return;
+    await Linking.openURL(url);
+  }, []);
   const onPressReplyPOV = useCallback(() => {
     if (message.type !== 'povReply') return;
     const povMessageId =
@@ -366,7 +363,7 @@ const BubbleContent = ({
             // linkDefault
             linkStyle={{
               color: isCommunityChat
-                ? colors.typography.vampireBlack
+                ? colors.primary.yaleBlue
                 : colors.primary.yaleBlue,
             }}
             onPress={onLinkClick}
@@ -579,7 +576,7 @@ const BubbleContent = ({
                   // linkDefault
                   linkStyle={{
                     color: isCommunityChat
-                      ? colors.typography.vampireBlack
+                      ? colors.primary.yaleBlue
                       : colors.primary.yaleBlue,
                   }}
                   onPress={onLinkClick}
@@ -743,7 +740,7 @@ const BubbleContent = ({
                           link: linkPreviewData.url ?? '',
                         },
                       });
-                      if (isCommunityChat) return;
+                      // if (isCommunityChat) return;
                       Linking.openURL(linkPreviewData?.url);
                     }
                   }}
@@ -849,7 +846,7 @@ const BubbleContent = ({
               // linkDefault
               linkStyle={{
                 color: isCommunityChat
-                  ? colors.typography.vampireBlack
+                  ? colors.primary.yaleBlue
                   : colors.primary.yaleBlue,
               }}
               onPress={onLinkClick}

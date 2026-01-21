@@ -1,5 +1,5 @@
-import { PurchasableGroupTypes } from '@types';
 import { FastImageProps } from '@d11/react-native-fast-image';
+import { PurchasableGroupTypes } from '@types';
 import { ColorValue } from 'react-native';
 
 export const ICON_MAP: Partial<
@@ -30,6 +30,7 @@ export const ICON_MAP: Partial<
   AI_PHOTO_PICKER: require('@images/common/schmooze-ai.webp'),
   SY_ADVANCED_FILTER: require('@images/common/advanced-filter.webp'),
   SY_UNLIMITED_LIKES: require('@images/common/unlimited-likes.webp'),
+  U1_AI_SEARCH_REVEAL: require('@images/schmoozed-you-matches-screen/ai-search-payment-success.webp'),
 };
 
 export const PREMIUM_ICON_MAP: Partial<

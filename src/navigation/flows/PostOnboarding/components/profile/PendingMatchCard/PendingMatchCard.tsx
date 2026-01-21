@@ -55,6 +55,7 @@ import {
 import type { PendingMatchRef, Props } from './types';
 
 import FastImage from '@d11/react-native-fast-image';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import {
@@ -95,6 +96,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       isUndoProfile,
       onClosePress,
       undoFrom,
+      isFromAiSearch,
+      screenType,
     },
     ref
   ) => {
@@ -277,7 +280,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         profileNudgePrompted,
       ]
     );
-
+    const { getCommonProperties } = useGlobalAiSearchEvents();
     const logMatchEvent = useCallback(
       (eventName: string, properties?: Record<string, unknown>) => {
         const time_spent =
@@ -286,17 +289,51 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
                 Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
               )
             : 0;
+        console.log('>>event properties', {
+          ...getCommonProperties(),
+          ...commonMixPanelProperties,
+          ...(properties ?? {}),
+          time_spent,
+          ai_search_type:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING'
+              ? 'GLOBAL_SEARCH'
+              : isFromAiSearch
+              ? 'MATCH_SEARCH'
+              : '',
+          is_revealed_profile:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING',
+        });
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,
           properties: {
+            ...getCommonProperties(),
             ...commonMixPanelProperties,
             ...(properties ?? {}),
             time_spent,
+            ai_search_type:
+              screenType === 'U1_AI_SEARCH_REVEAL' ||
+              screenType === 'U1_AI_SEARCH_PENDING'
+                ? 'GLOBAL_SEARCH'
+                : isFromAiSearch
+                ? 'MATCH_SEARCH'
+                : '',
+            is_revealed_profile:
+              screenType === 'U1_AI_SEARCH_REVEAL' ||
+              screenType === 'U1_AI_SEARCH_PENDING',
           },
         });
       },
-      [backgroundTime, commonMixPanelProperties, startTime]
+      [
+        backgroundTime,
+        commonMixPanelProperties,
+        getCommonProperties,
+        isFromAiSearch,
+        screenType,
+        startTime,
+      ]
     );
 
     const openUndoPurchase = useCallback(() => {
@@ -309,7 +346,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         },
       });
     }, [navigate, undoFrom]);
-
+    const { getCommonProperties: globalAiSearchCommonProperties } =
+      useGlobalAiSearchEvents();
     const superVibeMatch = useCallback(
       async (floatingButton: boolean) => {
         if (show2xBlocker && onSupervibePress) {
@@ -318,6 +356,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
         logMatchEvent('Superlike Button', {
           isFloatingButton: floatingButton,
+          ai_search_type:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING'
+              ? 'GLOBAL_SEARCH'
+              : isFromAiSearch
+              ? 'MATCH_SEARCH'
+              : '',
+          is_revealed_profile:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING',
+          ...globalAiSearchCommonProperties(),
           has_superlike_balance:
             purchasedItemsDetails?.itemsAvailable?.superlike ?? 0 > 0,
           fromPopularProfileNudge: profileNudgePrompted,
@@ -334,23 +383,38 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
       },
       [
-        totalUndosLeft,
-        isUndoProfile,
-        openUndoPurchase,
-        logMatchEvent,
-        navigateToPricing,
-        onAction,
-        onSupervibePress,
-        profileNudgePrompted,
-        purchasedItemsDetails?.itemsAvailable?.superlike,
         show2xBlocker,
+        onSupervibePress,
+        logMatchEvent,
+        screenType,
+        isFromAiSearch,
+        globalAiSearchCommonProperties,
+        purchasedItemsDetails?.itemsAvailable?.superlike,
+        profileNudgePrompted,
+        isUndoProfile,
+        totalUndosLeft,
+        openUndoPurchase,
+        onAction,
+        navigateToPricing,
       ]
     );
-
     const schmoozeMatch = useCallback(
       (floatingButton: boolean) => {
         logMatchEvent('Schmooze Button', {
           isFloatingButton: floatingButton,
+          is_revealed_profile:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING',
+          ai_search_type:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING'
+              ? 'GLOBAL_SEARCH'
+              : isFromAiSearch
+              ? 'MATCH_SEARCH'
+              : '',
+          ...getCommonProperties(),
+          ...globalAiSearchCommonProperties(),
+          ...getCommonProperties(),
         });
 
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -363,7 +427,16 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
         onAction('schmooze');
       },
-      [hideActionModal, logMatchEvent, onAction, switchToCustomState]
+      [
+        getCommonProperties,
+        globalAiSearchCommonProperties,
+        hideActionModal,
+        isFromAiSearch,
+        logMatchEvent,
+        onAction,
+        screenType,
+        switchToCustomState,
+      ]
     );
 
     const onCloseComplimentScreen = useCallback(() => {
@@ -421,6 +494,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const snoozeMatch = async (floatingButton: boolean) => {
       logMatchEvent('Snooze Button', {
         isFloatingButton: floatingButton,
+        ai_search_type:
+          screenType === 'U1_AI_SEARCH_REVEAL' ||
+          screenType === 'U1_AI_SEARCH_PENDING'
+            ? 'GLOBAL_SEARCH'
+            : isFromAiSearch
+            ? 'MATCH_SEARCH'
+            : '',
+        is_revealed_profile:
+          screenType === 'U1_AI_SEARCH_REVEAL' ||
+          screenType === 'U1_AI_SEARCH_PENDING',
+        ...globalAiSearchCommonProperties(),
       });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       hideActionModal();
@@ -666,6 +750,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             data={data}
             forShortcut={forShortcut}
             forUndo={isUndoProfile}
+            isFromAiSearch={isFromAiSearch}
             isPokeProfile={isPokeProfile}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}

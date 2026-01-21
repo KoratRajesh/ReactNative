@@ -78,9 +78,7 @@ const KeyboardAdjustableFrameIos = ({
       paddingBottom: Math.max(
         0,
         extraPadding ??
-          animatedKeyboardHeight.value -
-            noKeyboardBottomOffset +
-            MIN_BOTTOM_PADDING
+          keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
       ),
     };
   });

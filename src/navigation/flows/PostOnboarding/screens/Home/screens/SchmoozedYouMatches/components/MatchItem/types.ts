@@ -7,4 +7,5 @@ export type Props = {
   rowIndex: number;
   isLocked?: boolean;
   shouldApplyMargin?: boolean;
+  shouldAnimate?: boolean;
 };

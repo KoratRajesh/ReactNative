@@ -1,3 +1,15 @@
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
+import type {
+  ChatRoom,
+  DateStampMessage,
+  DropoffOffersSourceName,
+  Intervention,
+  MatchActionType,
+  Message,
+  PurchasableGroupTypes,
+  PurchaseFlowSourceName,
+} from '@types';
 import type {
   BehaviorScoreScreenStackParamList,
   ChatMessagesScreenStackParamList,
@@ -12,26 +24,14 @@ import type {
   UnderageScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
-import type {
-  ChatRoom,
-  DateStampMessage,
-  DropoffOffersSourceName,
-  Intervention,
-  MatchActionType,
-  Message,
-  PurchasableGroupTypes,
-  PurchaseFlowSourceName,
-} from '@types';
-import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 
-import { FetchFlowProductsResponse } from '@api/v1/products/types';
-import { MonetizationFlowStackParamList } from './screens/Monetization';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { NavigatorScreenParams } from '@react-navigation/native';
-import { PreferenceTypes } from './screens/Preferences/types';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import { SectionType } from '@api/v1';
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { MonetizationFlowStackParamList } from './screens/Monetization';
+import { PreferenceTypes } from './screens/Preferences/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -88,6 +88,9 @@ const PostOnboardingFlowRoutes = [
   'MediaPreviews',
   'AiPhotoPickerInstructions',
   'MatchLocation',
+  'AISchmoozedYouSearch',
+  'AISchmoozedYouSearchHistory',
+  'RevealPendingMatches',
 ] as const;
 
 type ShareableItem = {
@@ -120,6 +123,7 @@ type PostOnboardingFlowStackParamList = {
     profileID?: number;
     userProfile?: MatchProfile;
     undoProfile?: MatchProfile;
+    aiSearchProfile?: MatchProfile;
     onClose?: () => void;
     fromAICompliment: boolean;
     sourceName: PurchaseFlowSourceName;
@@ -173,8 +177,10 @@ type PostOnboardingFlowStackParamList = {
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
     undoProfile?: MatchProfile;
-    undoFrom?: 'shortcut' | 'meme-swipe';
+    undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
     animation?: 'slide_from_bottom' | 'slide_from_left';
+    globalSearchSelectedProfile?: MatchProfile;
+    screenType: 'U1_AI_SEARCH_REVEAL' | 'U1_AI_SEARCH_PENDING'; //add more for only these two required
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -305,12 +311,23 @@ type PostOnboardingFlowStackParamList = {
   AISchmoozedYouSearchHistory: {
     onSearchWithHistory: (history: string) => void;
     onDeleteHistory: (history: string) => void;
+    source: SearchEntrySource;
   };
   WebView: {
     url: string;
     showBackButton?: boolean;
   };
+  AISchmoozedYouSearch: {
+    source: SearchEntrySource;
+    sourceForEvent:
+      | 'AISchmoozedYouSearch'
+      | 'CTA'
+      | 'Nav Bar'
+      | 'Schmoozed You';
+  };
+  RevealPendingMatches: undefined;
 };
+type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 
 type ChatroomInterventionData = {
   title: string;
@@ -336,6 +353,7 @@ export type {
   ChatroomInterventionData,
   PostOnboardingFlowRoute,
   PostOnboardingFlowStackParamList,
+  SearchEntrySource,
 };
 
 export interface ChatroomInterventionProps {

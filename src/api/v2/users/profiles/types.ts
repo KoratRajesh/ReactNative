@@ -10,10 +10,10 @@ import type {
   UserProfile,
 } from '@types';
 
-import { CamelCasedPropertiesDeep } from 'type-fest';
 import { FlowName } from '@api/v1/auth/types';
-import { SaveMatchCityPayloadRaw } from '../search/types';
 import { SeedData } from '@api/v3/tags/types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
+import { SaveMatchCityPayloadRaw } from '../search/types';
 
 export type VerificationState =
   | 'NA'
@@ -154,8 +154,12 @@ export type RegisterProfileViewPayload = {
       | 'AI_SEARCH_FULL_VIEW'
       | 'AI_SEARCH_MINI_VIEW'
       | 'POKE_SUGGESTION_MINI_VIEW'
-      | 'POKE_SUGGESTION_FULL_VIEW';
+      | 'POKE_SUGGESTION_FULL_VIEW'
+      | 'U1_AIS_REVEAL_MINI_VIEW'
+      | 'U1_AIS_REVEAL_FULL_VIEW'
+      | 'U1_AIS_PENDING_FULL_VIEW';
     other_user_ids: number[];
+    u1_ai_search_id?: string;
   };
 };
 

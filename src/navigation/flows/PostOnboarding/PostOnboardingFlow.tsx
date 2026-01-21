@@ -223,6 +223,7 @@ import {
 } from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 import { TravelPassExpiredModal } from './screens/MatchLocation/components';
 import { OneDayOffer } from './screens/Monetization/components';
+import { RevealPendingMatchesScreen } from './screens/RevealPendingMatches';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -486,6 +487,10 @@ const screenConfig = [
   {
     name: 'WebView',
     component: WebViewScreen,
+  },
+  {
+    name: 'RevealPendingMatches',
+    component: RevealPendingMatchesScreen,
   },
 ] as const;
 
@@ -975,6 +980,38 @@ const PostOnboardingFlow = () => {
     },
     [client, refetchProfiles, startTrackingShortcutTooltip]
   );
+
+  const handleGlobalAiSearchMemecard = useCallback(() => {
+    const memeCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'global_ai_search_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'shortcut_intro_card'
+        );
+        return {
+          ...oldData,
+          list: [...updatedList.slice(0, 1), memeCard, ...updatedList.slice(1)],
+        };
+      }
+    );
+  }, [client]);
   //Expand match filter Logic
   const addExpandMatchFilterCard = useCallback(() => {
     const expandMatchFilterCard: MemeSwipeableItem = {
@@ -1771,6 +1808,12 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
           processNextIntervention();
           //TODO: Handle Next
+        } else if (interventionData.type === 'U1_AI_SEARCH') {
+          if (interventionData.subtype === 'SHOW_MEME_CARD_NUDGE') {
+            handleGlobalAiSearchMemecard();
+            consumeCurrentIntervention();
+            processNextIntervention();
+          }
         } else if (interventionData.type === 'MATCH_EXHAUSTED') {
           addExpandMatchFilterCard();
           consumeCurrentIntervention();
@@ -1928,27 +1971,28 @@ const PostOnboardingFlow = () => {
       chatroomCreatedData.showModal,
       client,
       consumeCurrentIntervention,
+      refetch,
+      logMatchLocationEvent,
+      peekIntervention,
+      handleChatroomIntervention,
       consumeIntervention,
       dequeueIntervention,
-      facebookMutate,
       fetchApiFromIntervention,
-      handleChatroomIntervention,
-      logMatchLocationEvent,
-      navigation,
-      onFreeComplimentAdd,
-      peekIntervention,
       processNextIntervention,
-      refetch,
-      refetchAllProducts,
+      user?.gender,
+      facebookMutate,
+      navigation,
       refetchInsights,
-      renewalOfferIntevation,
+      snapchatMutate,
       shortcutActivity,
-      shortcutDropOoffOffer,
+      handleGlobalAiSearchMemecard,
+      onFreeComplimentAdd,
+      refetchAllProducts,
+      renewalOfferIntevation,
       showBehaviourScoreToast,
+      shortcutDropOoffOffer,
       showDropoffOfferTrigger,
       showDayOfferModal,
-      snapchatMutate,
-      user?.gender,
     ]
   );
 

@@ -1099,7 +1099,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               alignSelf: 'flex-end',
             }}
             onPress={() => {
-              navigation.navigate('AISchmoozedYouSearch');
+              navigation.navigate('AISchmoozedYouSearch', {
+                source: 'SCHMOOZED_YOU',
+                sourceForEvent: 'Schmoozed You',
+              });
               AnalyticsManager.logEvent({
                 eventType: EventEnum.SchmoozedYouScreen,
                 eventName: 'Search CTA Clicked',
@@ -1260,7 +1263,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     'true'
                   );
                   setShowSearchNudge(false);
-                  navigation.navigate('AISchmoozedYouSearch');
+                  navigation.navigate('AISchmoozedYouSearch', {
+                    source: 'SCHMOOZED_YOU',
+                    sourceForEvent: 'Schmoozed You',
+                  });
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.SchmoozedYouScreen,
                     eventName: 'Search CTA Clicked',

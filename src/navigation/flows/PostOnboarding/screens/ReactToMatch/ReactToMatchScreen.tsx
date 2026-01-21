@@ -1,15 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
 import {
-  ActivityIndicator,
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  View,
-  Modal,
-} from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -18,62 +9,71 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { Header, MatchSuccessModal } from './components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
   ShortcutProfilesQueryData,
   useBlockUserMutation,
+  useFetchAvailableItems,
   useFetchInitData,
   useFetchSyBucketData,
   useGetProfileFullData,
   useInitDataMutation,
   useMatchFeedbackNudge,
   useReactToMatchMutation,
-  useUndoProfileQuery,
   useSchmoozedYouDataHandler,
-  useViewProfileMutation,
-  useFetchAvailableItems,
+  useUndoProfileQuery,
   useUserDetailsQuery,
+  useViewProfileMutation,
 } from '@hooks';
+import { AISearchResultsQueryData } from '@hooks/matchData/useSchmoozedYouAISearch';
+import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
+import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
 import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
+import { useQueryClient } from '@providers';
+import { useFocusEffect } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { MatchReaction } from '@types';
+import { QueryKeyGenerator } from '@utils';
 import {
-  lazy,
   Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import { AISearchResultsQueryData } from '@hooks/matchData/useSchmoozedYouAISearch';
-import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import {
+  ActivityIndicator,
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Modal,
+  View,
+} from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
-import FastImage from '@d11/react-native-fast-image';
-import { MatchReaction } from '@types';
-import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
-import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import { ReportProfileSheets } from '@navigation/flows/Common';
-import Toast from 'react-native-toast-message';
-import { colors } from '@foundation';
-import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
-import styles from './styles';
-import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
-import { useFocusEffect } from '@react-navigation/native';
-import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
-import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
+import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
+import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import { Header, MatchSuccessModal } from './components';
+import styles from './styles';
+import type { Props } from './types';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/screens/MatchRec/components').then(
@@ -93,9 +93,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   let { item: currentMatch } = route.params;
   const { data: fullViewData } = useGetProfileFullData();
   const { getDataForUserIds } = useSchmoozedYouDataHandler();
-
   const userId = currentMatch?.otherUserProfile?.userId;
-  currentMatch = fullViewData?.[currentMatch?.otherUserProfile?.userId];
+  currentMatch =
+    fullViewData?.[currentMatch?.otherUserProfile?.userId] || currentMatch;
 
   const isFromAiSearch = from === 'aiSearch';
   const isFromUndo = from === 'undo_snooze';
@@ -874,6 +874,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           <PendingMatchCard
             ref={pendingMatchRef}
             data={currentMatch}
+            isFromAiSearch={isFromAiSearch}
             isOnTop={false}
             isUndoProfile={isFromUndo}
             matchType="schmooze"

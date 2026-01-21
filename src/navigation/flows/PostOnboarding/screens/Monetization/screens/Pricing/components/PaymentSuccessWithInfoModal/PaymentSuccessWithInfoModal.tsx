@@ -101,6 +101,11 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: ``,
     message: `Snoozed someone by mistake? Undo to see them again!`,
   },
+  U1_AI_SEARCH_REVEAL: {
+    images: [ICON_MAP['U1_AI_SEARCH_REVEAL']],
+    title: ``,
+    message: `Now you can search and reveal profiles that match your type.`,
+  },
 };
 
 //===============================================//

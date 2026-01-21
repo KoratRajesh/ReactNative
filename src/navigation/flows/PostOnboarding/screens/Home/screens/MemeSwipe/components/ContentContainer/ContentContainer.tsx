@@ -1,6 +1,4 @@
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
-import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -19,11 +17,13 @@ import {
   // useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
-import { MemeSwipeAction, NavigationProp } from '../../types';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { MemeSwipeAction, NavigationProp } from '../../types';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 // import BoostProfileWidget from '../BoostProfileWidget';
@@ -43,11 +43,11 @@ import { Props } from './types';
 // import ShortcutWidget from '../ShortcutWidget';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { addScreenshotListener } from 'react-native-detector';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { useQueryClient } from '@tanstack/react-query';
+import { addScreenshotListener } from 'react-native-detector';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
-import { useQueryClient } from '@tanstack/react-query';
 // import UndoSnoozeWidget from '../UndoSnoozeWidget';
 import FeedHeaderWidget from '../FeedHeaderWidget';
 
@@ -480,6 +480,8 @@ const ContentContainer = ({
         });
       } else if (bucket === 'ai_companion_intro_card') {
         //
+      } else if (bucket === 'global_ai_search_card') {
+        // not required for now
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),

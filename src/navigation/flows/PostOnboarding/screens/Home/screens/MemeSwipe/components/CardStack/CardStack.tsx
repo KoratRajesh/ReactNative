@@ -24,6 +24,7 @@ import { useFetchReferralCard, useShortcutConfigInfo } from '@hooks';
 import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
 import { ShortcutIntroCard } from '../../../Shortcut/components';
+import GlobalAiSearchIntroCard from '../../../Shortcut/components/GlobalAiSearchIntroCard';
 import { SwipeHandlerProvider } from '../../providers';
 import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
 import type { MemeSwipeAction } from '../../types';
@@ -367,6 +368,11 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <ShortcutIntroCard isFirstCard={isFirstCard} />;
+          break;
+        case 'global_ai_search_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <GlobalAiSearchIntroCard isFirstCard={isFirstCard} />;
           break;
         case 'expand_match_filter_card':
           isSwipeDisabled = true;

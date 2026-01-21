@@ -95,6 +95,7 @@ export type NormalPurchasableGroupTypes =
   | 'AI_CALL_SECOND'
   | 'TRAVEL_PASS'
   | 'UNDO_SNOOZE'
+  | 'U1_AI_SEARCH_REVEAL'
   | 'SUBSCRIPTION'
   | 'SUBSCRIPTION_PLUS'
   | 'SUBSCRIPTION_VIP'

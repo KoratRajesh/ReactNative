@@ -7,7 +7,13 @@ import AnimatedLottieView from 'lottie-react-native';
 import { Dimensions, Pressable, TouchableOpacity, View } from 'react-native';
 import { ToastConfig } from 'react-native-toast-message';
 import { TextButton } from '../Button';
-import { ForwardIcon, LikeIcon, RestoreIcon, UnlikeIcon } from '../Icon';
+import {
+  ForwardIcon,
+  LikeIcon,
+  RestoreIcon,
+  SearchToastIcon,
+  UnlikeIcon,
+} from '../Icon';
 import StyledText from '../StyledText';
 import styles from './toastStyles';
 
@@ -334,6 +340,17 @@ const toastConfig: ToastConfig = {
         </TouchableOpacity>
       </View>
     </View>
+  ),
+  unReactedRevealToast: ({ props }) => (
+    <Pressable style={styles.wrapper} onPress={props?.onPress}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <SearchToastIcon />
+        <View style={{ width: dimensions[2] }} />
+        <StyledText style={[styles.label, { flexShrink: 1 }]} variant="b1-m">
+          {'All unreacted reveal will be saved in People finder page'}
+        </StyledText>
+      </View>
+    </Pressable>
   ),
 };
 

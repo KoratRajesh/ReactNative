@@ -1,48 +1,20 @@
-import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
-import { colors, dimensions } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ProductDetails } from '@api/v1/products/types';
+import { GratificationMeta, MatchProfile } from '@api/v3/matches/types';
 import {
   GradientText,
-  PrimaryButton,
-  ScreenFrame,
-  Show,
-  StyledText,
   LockIcon,
   OutlinedText,
   PlusWithBgIcon,
+  PrimaryButton,
+  ScreenFrame,
+  SearchIcon,
+  Show,
+  StyledText,
+  Triangle,
   UndoIcon,
 } from '@components';
-import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import {
-  useState,
-  useMemo,
-  useRef,
-  useCallback,
-  useEffect,
-  Suspense,
-  lazy,
-} from 'react';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
-import styles from './styles';
-import {
-  View,
-  FlatList,
-  Image,
-  Modal,
-  Pressable,
-  RefreshControl,
-} from 'react-native';
-import { getAge, openNotificationSettings } from '@utils';
-import {
-  RocketPackageGuideModal,
-  ShortcutProfileQuickAction,
-} from './components';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useAuth,
   useBoostProfileMutation,
@@ -57,8 +29,56 @@ import {
   useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { GratificationMeta, MatchProfile } from '@api/v3/matches/types';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import { NewDivider } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories/components/Divider/HeartDivider';
+import { PopularTag } from '@navigation/flows/PostOnboarding/components/profile/ProfilePicTile/ProfilePicTile';
+import remoteConfig from '@react-native-firebase/remote-config';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { getAge, openNotificationSettings } from '@utils';
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import React, {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  FlatList,
+  Image,
+  LayoutChangeEvent,
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  RefreshControl,
+  View,
+} from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+import {
+  ActivateBoostBlueView,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '../../../ProfileBoost';
+import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { TooltipUndoTips } from '../SchmoozedYouMatches/SchmoozedYouScreen';
+import {
+  RocketPackageGuideModal,
+  ShortcutProfileQuickAction,
+} from './components';
+import styles from './styles';
 import {
   GratificationViewProps,
   IntroProps,
@@ -66,18 +86,6 @@ import {
   ShortcutScreenNavigationProp,
   UserClickedNotifyMe,
 } from './types';
-import AnimatedLottieView from 'lottie-react-native';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import { ProductDetails } from '@api/v1/products/types';
-import { PopularTag } from '@navigation/flows/PostOnboarding/components/profile/ProfilePicTile/ProfilePicTile';
-import {
-  ActivateBoostBlueView,
-  ProfileBoostActivatedInfoModal,
-  ProfileBoostActivationScreen,
-} from '../../../ProfileBoost';
-import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { TooltipUndoTips } from '../SchmoozedYouMatches/SchmoozedYouScreen';
 
 const height = 20;
 const gradientColors = [
@@ -638,9 +646,51 @@ const ShortcutProfilesScreen = ({
       </>
     );
   };
+  const [isSearchWidgetVisible, setIsSearchWidgetVisible] = useState(false);
+
+  const [searchWidgetHeight, setSearchWidgetHeight] = useState<number>(0);
+  const searchWidgetRef = useRef<View>(null);
+
+  const shouldShowWidget =
+    isShortcutAvailable && totalProfiles === filteredData.length;
+
+  const handleWidgetLayout = useCallback((event: LayoutChangeEvent) => {
+    setSearchWidgetHeight(event.nativeEvent.layout.height);
+  }, []);
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (!shouldShowWidget) {
+        if (isSearchWidgetVisible) setIsSearchWidgetVisible(false);
+        return;
+      }
+
+      const { contentOffset, layoutMeasurement, contentSize } =
+        event.nativeEvent;
+      const scrollY = contentOffset.y;
+      const viewHeight = layoutMeasurement.height;
+      const contentHeight = contentSize.height;
+
+      const widgetTopY = contentHeight - searchWidgetHeight;
+      const viewportBottomY = scrollY + viewHeight;
+
+      const isVisible = viewportBottomY > widgetTopY + 10;
+
+      if (isVisible !== isSearchWidgetVisible) {
+        setIsSearchWidgetVisible(isVisible);
+      }
+    },
+    [isSearchWidgetVisible, searchWidgetHeight, shouldShowWidget]
+  );
+
+  useEffect(() => {
+    if (!shouldShowWidget) {
+      setIsSearchWidgetVisible(false);
+    }
+  }, [shouldShowWidget]);
 
   const renderFooter = () =>
-    isShortcutAvailable && totalProfiles === filteredData.length ? (
+    shouldShowWidget ? (
       <>
         <Show when={totalBoostAvailable > 0 && !isProfileBoostActive}>
           <View style={{ paddingTop: 24 }}>
@@ -664,6 +714,10 @@ const ShortcutProfilesScreen = ({
             </StyledText>
           </Pressable>
         </View>
+        <RenderSearchWidget
+          ref={searchWidgetRef}
+          onLayout={handleWidgetLayout}
+        />
       </>
     ) : null;
 
@@ -1105,9 +1159,115 @@ const ShortcutProfilesScreen = ({
       setIsUndoInfoModalVisible(true);
     }
   };
-
+  const [showSearchNudge, setShowSearchNudge] = useState(false);
+  useEffect(() => {
+    const searchKey = primitiveStorage.getString(
+      MetaInfoStorageKeys.GlobalSearchKey
+    );
+    if (!searchKey) {
+      setShowSearchNudge(true);
+    }
+  }, []);
+  const ctaAppearedEventSent = useRef(false);
+  const { logEvent } = useGlobalAiSearchEvents();
+  useEffect(() => {
+    if (showSearchNudge && !ctaAppearedEventSent.current) {
+      logEvent(EventEnum.ShortcutScreen, 'AI Search CTA Appeared');
+      ctaAppearedEventSent.current = true;
+    }
+  }, [logEvent, showSearchNudge]);
   return (
     <ScreenFrame>
+      <Modal transparent animationType="fade" visible={showSearchNudge}>
+        <Pressable
+          style={styles.gradientBg}
+          onPress={() => {
+            setShowSearchNudge(false);
+            primitiveStorage.set(MetaInfoStorageKeys.GlobalSearchKey, 'true');
+            logEvent(EventEnum.ShortcutScreen, 'AI Search CTA Clicked');
+          }}
+        >
+          <LinearGradient
+            end={{ x: 0, y: 1 }}
+            locations={[0, 0.5, 0.7519, 1]}
+            start={{ x: 0, y: 0 }}
+            style={styles.gradientBg}
+            colors={[
+              'rgba(102, 102, 102, 0)',
+              'rgba(0, 0, 0, 0.48)',
+              'rgba(0, 0, 0, 0.72)',
+              'rgba(0, 0, 0, 0.8)',
+            ]}
+          >
+            <View style={styles.nudgeWrapper}>
+              <View style={styles.nudgeTextWrapper}>
+                <StyledText variant="b2-m">
+                  Search people on Schmooze
+                </StyledText>
+              </View>
+              <View style={styles.triangleWrapper}>
+                <Triangle
+                  color={colors.background.white}
+                  position="down"
+                  size={dimensions[1.5]}
+                />
+              </View>
+              <Pressable
+                style={styles.nudgeCtaWrapper}
+                onPress={() => {
+                  primitiveStorage.set(
+                    MetaInfoStorageKeys.GlobalSearchKey,
+                    'true'
+                  );
+                  setShowSearchNudge(false);
+                  navigation.navigate('AISchmoozedYouSearch', {
+                    source: 'GLOBAL',
+                    sourceForEvent: 'CTA',
+                  });
+                }}
+              >
+                <View style={styles.nudgeIconWrapper}>
+                  <AnimatedLottieView
+                    autoPlay
+                    cacheComposition
+                    loop={false}
+                    resizeMode="cover"
+                    source={require('@lottie/common/ai-search-icon.json')}
+                    style={styles.lottieIcon}
+                  />
+                </View>
+              </Pressable>
+            </View>
+          </LinearGradient>
+        </Pressable>
+      </Modal>
+      <Show when={!isSearchWidgetVisible}>
+        <Pressable
+          style={styles.floatingAiSearchCta}
+          onPress={() => {
+            navigation.navigate('AISchmoozedYouSearch', {
+              source: 'GLOBAL',
+              sourceForEvent: 'CTA',
+            });
+          }}
+        >
+          <LinearGradient
+            colors={['#0D3B5C', '#0E5E91']}
+            end={{ x: 0, y: 0 }}
+            start={{ x: 0, y: 1 }}
+            style={styles.floatingAiSearchGradient}
+          >
+            <AnimatedLottieView
+              autoPlay
+              cacheComposition
+              loop={false}
+              resizeMode="cover"
+              source={require('@lottie/common/ai-search-icon.json')}
+              style={styles.lottieIcon}
+            />
+          </LinearGradient>
+        </Pressable>
+      </Show>
       <View style={styles.wrapper}>
         <Show when={totalProfiles > 0}>
           <View style={[styles.header, wrapperStyle]}>
@@ -1168,18 +1328,26 @@ const ShortcutProfilesScreen = ({
                   keyExtractor={(item, index) => `${item}-${index}`}
                   numColumns={2}
                   renderItem={renderImages}
+                  scrollEventThrottle={16}
                   showsVerticalScrollIndicator={false}
                   ItemSeparatorComponent={() => (
                     <View style={styles.listSeparator} />
                   )}
                   ListFooterComponent={() => (
-                    <Show when={gratificationMeta.length > 0}>
-                      <GratificationView
-                        gratificationMeta={gratificationMeta.slice(0, 3)}
-                        onPressGratification={onPressGratification}
+                    <>
+                      <Show when={gratificationMeta.length > 0}>
+                        <GratificationView
+                          gratificationMeta={gratificationMeta.slice(0, 3)}
+                          onPressGratification={onPressGratification}
+                        />
+                      </Show>
+                      <RenderSearchWidget
+                        ref={searchWidgetRef}
+                        onLayout={handleWidgetLayout}
                       />
-                    </Show>
+                    </>
                   )}
+                  onScroll={handleScroll}
                 />
                 <View style={styles.arcWrap}>
                   <Svg
@@ -1206,6 +1374,7 @@ const ShortcutProfilesScreen = ({
             data={filteredData}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={renderItem}
+            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[
               styles.listWrap,
@@ -1219,6 +1388,7 @@ const ShortcutProfilesScreen = ({
             }
             onEndReached={loadMore}
             onEndReachedThreshold={0.6}
+            onScroll={handleScroll}
           />
         </Show>
       </View>
@@ -1250,6 +1420,118 @@ const ShortcutProfilesScreen = ({
 //   );
 // };
 
+const RenderSearchWidget = React.memo(
+  React.forwardRef<View, { onLayout?: (event: LayoutChangeEvent) => void }>(
+    (props, ref) => {
+      const { data: config } = useFetchInitData();
+      const placeholders = config?.u1AiSearchPlaceholderSuggestions;
+      //get random placeholder
+      const placeholder =
+        placeholders?.[Math.floor(Math.random() * placeholders.length)];
+      const navigation = useNavigation();
+      const { logEvent } = useGlobalAiSearchEvents();
+      const isPlacceHolderAppearedEventSent = useRef<boolean>(false);
+      useEffect(() => {
+        if (isPlacceHolderAppearedEventSent.current) {
+          return;
+        }
+        logEvent(EventEnum.ShortcutScreen, 'AI Search Placeholder Appeared', {
+          placeholder,
+        });
+      }, [logEvent, placeholder]);
+      return (
+        <View
+          ref={ref}
+          style={{ width: '100%', paddingHorizontal: dimensions[5] }}
+          onLayout={props.onLayout}
+        >
+          <View
+            style={{
+              width: '100%',
+              marginVertical: dimensions[4],
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <NewDivider />
+          </View>
+          <StyledText style={{ textAlign: 'center' }} variant="h3">
+            Search people on Schmooze
+          </StyledText>
+          <LinearGradient
+            colors={['#03253A', '#093B5D']}
+            end={{ x: 0, y: 0 }}
+            start={{ x: 0, y: 1 }}
+            style={{
+              width: '100%',
+              borderRadius: 20,
+              paddingVertical: dimensions[3],
+              paddingHorizontal: dimensions[5],
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginTop: dimensions[4],
+            }}
+          >
+            <Pressable
+              style={{ flex: 1, gap: dimensions[4], alignItems: 'center' }}
+              onPress={() => {
+                logEvent(
+                  EventEnum.ShortcutScreen,
+                  'AI Search Placeholder Clicked',
+                  {
+                    placeholder,
+                  }
+                );
+                navigation.navigate('AISchmoozedYouSearch', {
+                  source: 'GLOBAL',
+                  sourceForEvent: 'Shortcut - Placeholder',
+                });
+              }}
+            >
+              <FastImage
+                source={require('@images/schmoozed-you-matches-screen/search-widget-header.webp')}
+                style={{ height: 54, aspectRatio: 3 }}
+              />
+              <StyledText
+                variant="b1"
+                style={{
+                  textAlign: 'center',
+                  color: colors.typography.blueDisabled,
+                }}
+              >
+                Describe looks and vibes you’re into
+              </StyledText>
+              <View
+                style={{
+                  borderRadius: borderRadii['2xl'],
+                  minWidth: '100%',
+                  backgroundColor: colors.background.white,
+                  paddingVertical: dimensions[2],
+                  paddingHorizontal: dimensions[4],
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  flex: 1,
+                }}
+              >
+                <SearchIcon color={colors.typography.blueDisabled_2} />
+                <StyledText
+                  numberOfLines={1}
+                  variant="b2-m"
+                  style={{
+                    marginLeft: dimensions[2],
+                    color: colors.typography.blueDisabled_2,
+                  }}
+                >
+                  {placeholder}
+                </StyledText>
+              </View>
+            </Pressable>
+          </LinearGradient>
+        </View>
+      );
+    }
+  )
+);
 const GratificationView = ({
   gratificationMeta,
   onPressGratification,
