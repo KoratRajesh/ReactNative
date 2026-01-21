@@ -44,9 +44,10 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
     });
   }, []);
   const { data: availableItems } = useFetchAvailableItems();
-  const isHaveTravelPass =
-    availableItems?.itemsExpireAt?.travelPass &&
-    availableItems?.itemsExpireAt?.travelPass > 0;
+  // Check if user has a valid travel pass (either not expired or available)
+  const expiresAt = availableItems?.itemsExpireAt?.travelPass;
+  const available = availableItems?.itemsAvailable?.travelPass ?? 0;
+  const isHaveTravelPass = expiresAt ? expiresAt > Date.now() : available > 0;
 
   const topTagTitle = isHaveTravelPass
     ? (

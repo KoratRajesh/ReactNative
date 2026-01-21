@@ -165,6 +165,12 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
     }
   }, [logMatchLocationEvent, selectedLocation, source]);
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+
+  // Check if user has a valid travel pass (either not expired or available)
+  const expiresAt = availableItems?.itemsExpireAt?.travelPass;
+  const available = availableItems?.itemsAvailable?.travelPass ?? 0;
+  const isHaveTravelPass = expiresAt ? expiresAt > Date.now() : available > 0;
+
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -328,9 +334,6 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
                 }
               );
 
-              const isHaveTravelPass =
-                availableItems?.itemsExpireAt?.travelPass &&
-                availableItems?.itemsExpireAt?.travelPass > 0;
               logMatchLocationEvent(
                 EventEnum.MatchLocationConfirmationScreen,
                 'CTA Clicked',
@@ -367,9 +370,11 @@ const TravelPass = React.memo(
   ({ onPressUseTravelPass }: { onPressUseTravelPass: () => void }) => {
     const { data: availableItems } = useFetchAvailableItems();
     const { data: userData } = useUserDetailsQuery();
-    const isHaveTravelPass =
-      availableItems?.itemsExpireAt?.travelPass &&
-      availableItems?.itemsExpireAt?.travelPass > 0;
+
+    // Check if user has a valid travel pass (either not expired or available)
+    const expiresAt = availableItems?.itemsExpireAt?.travelPass;
+    const available = availableItems?.itemsAvailable?.travelPass ?? 0;
+    const isHaveTravelPass = expiresAt ? expiresAt > Date.now() : available > 0;
 
     const topTagTitle = isHaveTravelPass
       ? formatExpiryDate(availableItems?.itemsExpireAt?.travelPass ?? 0)
