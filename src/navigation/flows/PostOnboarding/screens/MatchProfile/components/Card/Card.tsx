@@ -118,6 +118,7 @@ const CardContent = ({
       height: otherUserProfile.height,
       drinkingHabit: otherUserProfile.drinkingHabit,
       smokingHabit: otherUserProfile.smokingHabit,
+      sunsign: otherUserProfile.sunsign,
     }),
     [otherUserProfile]
   );

@@ -2,10 +2,13 @@ import { fetcher, getHeaders } from '../../../utils';
 import {
   GetOtherUserProfileAPI,
   GetUserProfileAPI,
+  InterestItem,
   NearbyRegionApiResponse,
   NearbyRegionApiResponseRaw,
   RegisterProfileViewPayload,
   SaveAltEmailApiPayload,
+  SaveInterestsApiResponse,
+  SaveInterestsPayload,
   SaveUserProfileAPI,
   SaveUserProfileAPIResponse,
   ToggleEmailNotificationStatusApiPayload,
@@ -20,6 +23,7 @@ import { mapValueToReviewState } from '@utils';
 import { convertKeysToCamel } from '@utils/utility';
 import transformOtherProfile from './utils/otherProfileTransformer';
 
+const PATH_PREFIX_V2 = '/v2/users/profiles';
 const PATH_PREFIX = '/v3/users/profiles';
 const MY_PROFILE_PREFIX = '/v4/users/profiles';
 
@@ -182,11 +186,34 @@ const getProfileReplyEnableForChat = async ({ authToken, userId }) => {
 };
 const getNearbyRegions = async () => {
   const response = await fetcher<NearbyRegionApiResponseRaw>(
-    `/v2/users/profiles/me/nearby-regions`
+    `${PATH_PREFIX_V2}/me/nearby-regions`
   );
   return convertKeysToCamel(response.data) as NearbyRegionApiResponse['data'];
 };
+
+const saveInterests = async ({
+  interests,
+  authToken,
+}: SaveInterestsPayload): Promise<{
+  success: boolean;
+  interests: InterestItem[];
+}> => {
+  const response = await fetcher<SaveInterestsApiResponse>(
+    `${PATH_PREFIX_V2}/me/interests`,
+    {
+      body: JSON.stringify({ interests }),
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return {
+    success: response?.data?.success ?? false,
+    interests: response?.data?.interests ?? [],
+  };
+};
+
 export {
+  saveInterests,
   checkHandleAvailable,
   getHandleNameSuggestions,
   getNearbyRegions,

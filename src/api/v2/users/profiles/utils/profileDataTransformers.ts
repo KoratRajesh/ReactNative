@@ -168,6 +168,14 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     matchLocationLat: data.match_location_lat,
     matchLocationLon: data.match_location_lon,
     dobTs: data.dob_ts,
+    interests:
+      data.interests?.map((interest) => ({
+        id: interest.id,
+        categoryId: interest.category_id,
+        name: interest.name,
+        displayName: interest.display_name,
+        isUserGenerated: interest.is_user_generated,
+      })) ?? [],
   };
 };
 

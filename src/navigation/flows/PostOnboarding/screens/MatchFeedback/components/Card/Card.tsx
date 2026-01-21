@@ -109,8 +109,11 @@ const CardContent = ({ userData, onSuccess }: Props) => {
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
+    religiousBelief: otherUserProfile.religiousBelief,
     height: otherUserProfile.height,
     drinkingHabit: otherUserProfile.drinkingHabit,
+    smokingHabit: otherUserProfile.smokingHabit,
+    sunsign: otherUserProfile.sunsign,
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>

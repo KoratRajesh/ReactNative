@@ -22,6 +22,7 @@ export type Props = {
   scrollTo: EditProfileSectionEnum | undefined;
   navigateToAllInsights: () => void;
   navigateToInsightsMainScreen: () => void;
+  navigateToAddYourInterests: () => void;
 };
 
 export type FieldData = {
@@ -36,6 +37,7 @@ export type EditCardRef = {
   onAddHometown: () => void;
   onAddPromt: () => void;
   onAddAboutMe: () => void;
+  onAddInterest: () => void;
 };
 
 export enum AboutMeFields {

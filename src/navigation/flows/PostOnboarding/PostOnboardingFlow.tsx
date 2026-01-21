@@ -27,6 +27,7 @@ import {
   FAQScreen,
   HiddenProfileBlocker,
   HomeScreen,
+  InterestsScreen,
   InviteYourCrush,
   MatchFeedbackScreen,
   MatchFUEScreen,
@@ -491,6 +492,13 @@ const screenConfig = [
   {
     name: 'RevealPendingMatches',
     component: RevealPendingMatchesScreen,
+  },
+  {
+    name: 'Interests',
+    component: InterestsScreen,
+    options: {
+      animation: 'slide_from_bottom',
+    },
   },
 ] as const;
 

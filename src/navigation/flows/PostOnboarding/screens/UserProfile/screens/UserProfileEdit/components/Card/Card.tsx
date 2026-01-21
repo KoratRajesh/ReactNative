@@ -10,6 +10,7 @@ import {
   GenderField,
   HeightField,
   HometownField,
+  InterestsField,
   LanguagesField,
   MemesField,
   MusicListField,
@@ -81,10 +82,12 @@ const Card = forwardRef<EditCardRef, Props>(
       scrollTo,
       navigateToAllInsights,
       navigateToInsightsMainScreen,
+      navigateToAddYourInterests,
     },
     editCardRef
   ) => {
     const personalityInsightsFieldRef = useRef<FieldRef>(null);
+    const interestsFieldRef = useRef<FieldRef>(null);
     const bingeListFieldRef = useRef<FieldRef>(null);
     const musicListFieldRef = useRef<FieldRef>(null);
     const galleryFieldRef = useRef<AddPhotoRef>(null);
@@ -551,6 +554,7 @@ const Card = forwardRef<EditCardRef, Props>(
           onAddPhotos: (flow) => galleryFieldRef.current?.onAddPhotos(flow),
           onAddAboutMe: () => openMoreAboutMeFields(),
           onAddPromt: () => promptsFieldRef.current?.onAddField(),
+          onAddInterest: () => interestsFieldRef.current?.onAddField(),
           onOpenDatingIntention: () =>
             datingIntentionFieldRef.current?.openSelectionSheet(
               DatingGoalsFlowType.notification
@@ -711,6 +715,10 @@ const Card = forwardRef<EditCardRef, Props>(
                 </>
               </Show>
               <View style={styles.sectionDivider} />
+              <InterestsField
+                ref={interestsFieldRef}
+                onAddYourInterests={navigateToAddYourInterests}
+              />
               <View
                 onLayout={(e) => {
                   setInsightsOffset({

@@ -6,6 +6,7 @@ import type {
   OtherProfile,
   Prompt,
   ReviewState,
+  UserInterestRaw,
   UserMedia,
   UserProfile,
 } from '@types';
@@ -229,6 +230,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   match_city?: string;
   match_location_lat?: number;
   match_location_lon?: number;
+  interests?: UserInterestRaw[];
 }
 
 interface SeedRaw {
@@ -394,6 +396,19 @@ export interface SaveAltEmailApiPayload extends BasePayload {
 export interface SaveAltEmailApiResponse {
   success: boolean;
 }
+
+// Interest types
+export interface SaveInterestsPayload extends BasePayload {
+  interests: UserInterestRaw[];
+}
+
+export interface SaveInterestsApiResponse {
+  data: {
+    success: boolean;
+    interests: UserInterestRaw[];
+  };
+}
+
 type NearbyRegionApiResponseRaw = {
   data: {
     nearest_regions: SaveMatchCityPayloadRaw[];

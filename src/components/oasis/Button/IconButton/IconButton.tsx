@@ -29,6 +29,7 @@ const IconButton = ({
   isDisabled = false,
   isLoading = false,
   size = 'md',
+  viewStyle,
   // wrapperStyles
   ...props
 }: Props) => {
@@ -83,6 +84,7 @@ const IconButton = ({
         gradientColors={colors['backgroundGradientColor']}
         isDisabled={isDisabled}
         size={size}
+        viewStyle={viewStyle}
       >
         <Animated.View style={contentWrapperStyle}>
           <AnimatedIconColorProvider colorValue={animatedContentColor}>
@@ -102,6 +104,7 @@ const ButtonBackground = ({
   gradientColors,
   isDisabled,
   size,
+  viewStyle,
 }: ButtonBackgroundProps) => {
   const disabledWrapperStyle = { backgroundColor: disabledColor };
 
@@ -109,12 +112,17 @@ const ButtonBackground = ({
     <Show
       when={!isDisabled}
       fallback={
-        <View style={[styles[`${size}Wrapper`], disabledWrapperStyle]}>
+        <View
+          style={[styles[`${size}Wrapper`], disabledWrapperStyle, viewStyle]}
+        >
           {children}
         </View>
       }
     >
-      <LinearGradient colors={gradientColors} style={styles[`${size}Wrapper`]}>
+      <LinearGradient
+        colors={gradientColors}
+        style={[styles[`${size}Wrapper`], viewStyle]}
+      >
         {children}
       </LinearGradient>
     </Show>

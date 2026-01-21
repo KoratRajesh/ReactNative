@@ -367,6 +367,16 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         title: 'Prompts',
       });
     }
+
+    if ((localMatch.otherUserProfile?.userInterests?.length ?? 0) > 0) {
+      sectionsMap.set('USER_INTERESTS', {
+        complimentDraft: getCompliment('USER_INTERESTS'),
+        id: 'USER_INTERESTS',
+        isSelected: selectedSection === 'USER_INTERESTS',
+        title: 'Interests',
+      });
+    }
+
     if (localMatch.otherUserProfile.userMemeInsights.length > 0) {
       sectionsMap.set('USER_MEME_INSIGHTS', {
         complimentDraft: getCompliment('USER_MEME_INSIGHTS'),

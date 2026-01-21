@@ -584,6 +584,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     performActionAfterDismiss(() => editCardRef.current?.onAddPromt());
   };
 
+  const onAddInterest = () => {
+    performActionAfterDismiss(() => editCardRef.current?.onAddInterest());
+  };
+
   const onTapAddHometown = () => {
     logPlaceholderClickedEvent('hometown');
     performActionAfterDismiss(() => editCardRef.current?.onAddHometown());
@@ -617,6 +621,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       screen: 'PersonalityInsightsHome',
       params: { forAddInsight: true },
     });
+  };
+
+  const navigateToAddYourInterests = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.EditProfile,
+    //   eventName: '',
+    // });
+    navigation.navigate('Interests');
   };
 
   const onAddAboutMe = () => {
@@ -667,6 +679,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
             <Card
               ref={editCardRef}
+              navigateToAddYourInterests={navigateToAddYourInterests}
               navigateToInsightsMainScreen={navigateToInsightsMainScreen}
               openProfileCompleteModal={showProfileCompleteModal}
               routeToProfileVerification={routeToProfileVerification}
@@ -790,6 +803,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         <ViewProfileSheet
           onAddAboutMe={onAddAboutMe}
           onAddBingeList={onAddBingeList}
+          onAddInterest={onAddInterest}
           onAddMusicList={onAddMusicList}
           onAddPhoto={openAddPhoto}
           onAddPromt={onAddPromt}

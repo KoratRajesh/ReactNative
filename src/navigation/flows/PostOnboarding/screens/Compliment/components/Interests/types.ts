@@ -1,0 +1,6 @@
+import { UserInterest } from '@types';
+
+export type Props = {
+  index: number;
+  interests: UserInterest[];
+};

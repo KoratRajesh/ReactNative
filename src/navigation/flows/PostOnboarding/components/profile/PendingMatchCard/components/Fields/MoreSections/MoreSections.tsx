@@ -28,6 +28,10 @@ const assetsMap = {
     blue: require('@images/user-profile-edit-screen/smoking.webp'),
     green: require('@images/match-recommendation-screen/smoking-green.webp'),
   },
+  sunsign: {
+    blue: require('@images/user-profile-edit-screen/smoking.webp'),
+    green: require('@images/match-recommendation-screen/smoking-green.webp'),
+  },
 };
 const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
   const sections = Object.entries(moreSections).filter(([, value]) => value);

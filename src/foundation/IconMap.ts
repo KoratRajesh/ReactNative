@@ -102,3 +102,16 @@ export const PROFILE_LANDING_PREMIUM_BORDER_GRADIENT: Record<
   PRO: ['#9AB1FE', '#3B56B5'],
   MAX: ['#B9A7DA', '#5A3E8E'],
 };
+
+export const INTERESTS_ICON_MAP = {
+  excitedDoge:
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/excited-doge.webp',
+  art: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/art.webp',
+  book: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/book.webp',
+  food: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/food.webp',
+  hiking:
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/hiking.webp',
+  music:
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/music.webp',
+  yoga: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/yoga.webp',
+};

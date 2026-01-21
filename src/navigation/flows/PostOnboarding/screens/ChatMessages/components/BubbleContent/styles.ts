@@ -8,6 +8,15 @@ const CARD_RADIUS = borderRadii['md'];
 const CARD_PADDING = dimensions[2];
 
 const styles = StyleSheet.create({
+  chipInside: {
+    borderRadius: borderRadii.xs,
+    padding: dimensions[1],
+  },
+  chipWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
   complimentAsset: {
     aspectRatio: 3 / 4,
     borderRadius: 12,
@@ -22,6 +31,13 @@ const styles = StyleSheet.create({
   highlighted: {
     color: colors.primary.blueShadesBlue_3,
     textDecorationLine: 'underline',
+  },
+  interestsWrap: {
+    borderRadius: borderRadii.sm,
+    gap: dimensions[2],
+    overflow: 'hidden',
+    padding: dimensions[2],
+    width: 236,
   },
   media: {
     aspectRatio: 1 / 1,
