@@ -401,8 +401,10 @@ const usePurchaseHandler = (
               item.basePlanIdAndroid === basePlanId && item.id === offerId
           );
         } else {
+          // When no offerId, find the base plan offer (where id matches basePlanId)
           subscriptionItem = subscription.subscriptionOffers.find(
-            (item) => item.basePlanIdAndroid === basePlanId && !item.id
+            (item) =>
+              item.basePlanIdAndroid === basePlanId && item.id === basePlanId
           );
         }
         let offerToken = '';
