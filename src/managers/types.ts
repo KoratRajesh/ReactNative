@@ -271,7 +271,7 @@ export enum EventEnum {
   CommunityChat = 'Community Chat',
   SwiggyCoupon = 'Swiggy Coupon',
   MemeOfficerDiscoveryCard = 'Meme Officer Discovery Card',
-
+  BlindDateSurveyCard = 'Blind Date Survey Card',
   //Featured Creator
   MemeSource = 'Meme source',
   FeaturedCreatorBS = 'Featured Creator BS',
