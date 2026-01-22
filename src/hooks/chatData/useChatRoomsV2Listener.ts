@@ -1,18 +1,17 @@
+import { addChatroomToRealm, deleteChatroomFromRealm } from '@db';
 import { useQueryClient } from '@providers';
-import type { ChatRoom, ChatRoomRaw, FriendChatRoom } from '@types';
-import { QueryKeyGenerator } from '@utils';
-import { useCallback, useEffect, useRef } from 'react';
 import firestore, {
   FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
-import { transformRawChatRoom } from './utils';
-import { useUserDetailsQuery } from '../userDetails';
-import { convertKeysToCamel } from '@utils/utility';
-import { addChatroomToRealm, deleteChatroomFromRealm } from '@db';
 import { useRealm } from '@realm/react';
+import type { ChatRoom, ChatRoomRaw, FriendChatRoom } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import { convertKeysToCamel } from '@utils/utility';
+import { useCallback, useEffect, useRef } from 'react';
+import { useUserDetailsQuery } from '../userDetails';
 import type { MnOChatRoom } from './useChatListQuery/types';
 import { parseMnOChatRoom } from './useChatListQuery/utils';
-import { reorderChatRoom } from './utils';
+import { reorderChatRoom, transformRawChatRoom } from './utils';
 
 // Module-level flag to ensure only one listener is active
 let isListenerActive = false;
@@ -318,6 +317,24 @@ const useChatRoomsV2Listener = () => {
           }
         );
       }
+
+      // Update MatchTypeBasedChats query cache
+      const matchTypeData = (
+        snapshot && snapshot.docs ? snapshot.docs : []
+      ).map((doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          user_ids: Array.isArray(data.user_ids) ? data.user_ids : [],
+          matchType: data.u1_match_action_type ?? 'NORMAL',
+          users: data.users ?? {},
+        };
+      });
+
+      queryClient.setQueryData(
+        QueryKeyGenerator.MatchTypeBasedChats(),
+        matchTypeData
+      );
     });
 
     return () => {

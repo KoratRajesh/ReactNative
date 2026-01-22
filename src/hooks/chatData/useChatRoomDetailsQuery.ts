@@ -1,11 +1,10 @@
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import type { ChatRoom, CustomerSupportChatRoom } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
 import Constants from 'expo-constants';
-import firestore from '@react-native-firebase/firestore';
-import { useSignInStatus } from '../auth';
 import { useChatRoomsV2Query } from '.';
+import { useSignInStatus } from '../auth';
 
 // import { useQueryClient } from '@providers';
 
@@ -33,15 +32,6 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
   const chatRoomDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.ChatRoom(roomId),
     queryFn: async () => {
-      const snapshot = await firestore()
-        .collection('chatrooms_v2')
-        .doc(roomId)
-        .get();
-
-      if (!snapshot) {
-        throw new Error('No chatroom found');
-      }
-
       const chatRoomRaw = chatroomsData?.find(
         (chatRoom) => chatRoom.chatRoomId === roomId
       );
