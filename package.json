@@ -184,9 +184,6 @@
     "typescript": "~5.8.3",
     "with-rn-image-crop-picker": "^0.2.0"
   },
-  "peerDependencies": {
-    "react-native-nitro-modules": "*"
-  },
   "resolutions": {
     "use-latest-callback": "0.1.9",
     "strip-ansi": "^6.0.1"
