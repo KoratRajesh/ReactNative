@@ -399,7 +399,6 @@ export type FetchFlowProductsRawResponse = {
     };
   };
 };
-
 export type ProfileLandingConfigRaw = {
   premium_offer_bubble_meta?: {
     show: boolean;
@@ -408,6 +407,11 @@ export type ProfileLandingConfigRaw = {
     offer_type: string;
     bg_url?: string;
     offer_flow_name?: string;
+    offer_group_type?:
+      | 'SUBSCRIPTION'
+      | 'SUBSCRIPTION_PLUS'
+      | 'SUBSCRIPTION_VIP'
+      | 'ALL';
   };
   boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
 };

@@ -814,7 +814,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     totalBoost > 0 ||
     total1DayBoost > 0 ||
     (profileBoostData && profileBoostData.profileBoostEndTs > Date.now());
-
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -906,7 +905,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </Pressable>
       </Show> */}
-      <Show when={showDiscountOfferCard}>
+      <Show when>
         <Pressable
           style={[
             styles.offerWrapper,
@@ -918,7 +917,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             bgUrl={offerBgUrl}
             discount={offerdiscountPercentage}
             dismissModal={dismissDiscountOffer}
-            offerGroupType="SUBSCRIPTION_PLUS"
+            offerGroupType={premiumOfferBubbleMeta?.offerGroupType}
             subTitle={
               offerEndTime ? (
                 <Timer

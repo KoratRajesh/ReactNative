@@ -85,10 +85,8 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const abExpVariant = useMemo(() => {
-    return 'A'; //Temporary
-    // return abExperiment?.abExpVariant;
-  }, []);
-
+    return abExperiment?.abExpVariant ?? 'B';
+  }, [abExperiment?.abExpVariant]);
   const { callPurchaseDropOffAPI, purchaseTrackerRef } = useDropOffTracking({
     flowName,
     index: 0,
@@ -325,24 +323,15 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   );
   const calledOpenEven = useRef(false);
   useEffect(() => {
-    if (!calledOpenEven.current && purchaseProducts && abExperiment) {
+    if (!calledOpenEven.current && purchaseProducts && abExpVariant) {
       calledOpenEven.current = true;
       setTimeout(() => {
-        // logPurchaseScreenEvents(
-        //   abExperiment?.abExpVariant === 'A'
-        //     ? 'Screen Opened'
-        //     : 'Offer Screen Opened'
-        // );
-        logPurchaseScreenEvents('Screen Opened');
+        logPurchaseScreenEvents(
+          abExpVariant === 'A' ? 'Screen Opened' : 'Offer Screen Opened'
+        );
       }, 500);
     }
-  }, [
-    abExperiment,
-    abExperiment?.abExpVariant,
-    logPurchaseScreenEvents,
-    purchaseProducts,
-  ]);
-
+  }, [abExpVariant, logPurchaseScreenEvents, purchaseProducts]);
   const onPressGetPremium = () => {
     purchaseTrackerRef.current = true;
     navigation.goBack();
@@ -655,21 +644,72 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                       style={styles.overlay}
                       tint="systemChromeMaterialLight"
                     />
-                    <FastImage
-                      resizeMode="contain"
-                      source={ICON_MAP['SUBSCRIPTION']}
-                      style={styles.premiumIcons}
-                    />
-                    <FastImage
-                      resizeMode="contain"
-                      source={ICON_MAP['SUBSCRIPTION_PLUS']}
-                      style={styles.premiumIcons}
-                    />
-                    <FastImage
-                      resizeMode="contain"
-                      source={ICON_MAP['SUBSCRIPTION_VIP']}
-                      style={styles.premiumIcons}
-                    />
+                    <Pressable
+                      onPress={() => {
+                        purchaseTrackerRef.current = true;
+                        navigation.goBack();
+                        logPurchaseScreenEvents('Premium Icon Click', {
+                          tier: 'LITE',
+                        });
+                        navigation.navigate('Monetization', {
+                          screen: 'PremiumTiers',
+                          params: {
+                            groupType: 'SUBSCRIPTION',
+                            source: 'Profile Landing Page',
+                          },
+                        });
+                      }}
+                    >
+                      <FastImage
+                        resizeMode="contain"
+                        source={ICON_MAP['SUBSCRIPTION']}
+                        style={styles.premiumIcons}
+                      />
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        purchaseTrackerRef.current = true;
+                        navigation.goBack();
+                        logPurchaseScreenEvents('Premium Icon Click', {
+                          tier: 'PRO',
+                        });
+                        navigation.navigate('Monetization', {
+                          screen: 'PremiumTiers',
+                          params: {
+                            groupType: 'SUBSCRIPTION_PLUS',
+                            source: 'Profile Landing Page',
+                          },
+                        });
+                      }}
+                    >
+                      <FastImage
+                        resizeMode="contain"
+                        source={ICON_MAP['SUBSCRIPTION_PLUS']}
+                        style={styles.premiumIcons}
+                      />
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        purchaseTrackerRef.current = true;
+                        navigation.goBack();
+                        logPurchaseScreenEvents('Premium Icon Click', {
+                          tier: 'MAX',
+                        });
+                        navigation.navigate('Monetization', {
+                          screen: 'PremiumTiers',
+                          params: {
+                            groupType: 'SUBSCRIPTION_VIP',
+                            source: 'Profile Landing Page',
+                          },
+                        });
+                      }}
+                    >
+                      <FastImage
+                        resizeMode="contain"
+                        source={ICON_MAP['SUBSCRIPTION_VIP']}
+                        style={styles.premiumIcons}
+                      />
+                    </Pressable>
                   </View>
                   <View>
                     <StyledText style={styles.offText} variant="h-ultra-max">
