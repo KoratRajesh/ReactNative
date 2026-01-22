@@ -61,6 +61,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
       flowName: data.flowName,
+      interests: data.interests,
     }),
   });
   const editCardRef = useRef<EditCardRef>(null);
@@ -82,6 +83,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const isFocused = useIsFocused();
+  const interestsCount = userData?.interests?.length ?? 0;
 
   useEffect(() => {
     if (!openedRef.current) {
@@ -91,6 +93,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventName: 'Opened',
         properties: {
           onboarding_mode: userData?.flowName,
+          interests_section_state: interestsCount > 0 ? 'edit' : 'add',
+          no_of_interests: interestsCount,
         },
       });
     }
@@ -116,7 +120,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         },
       });
     }
-  }, [data, isFocused, userData?.flowName]);
+  }, [data, isFocused, userData?.flowName, interestsCount]);
 
   const getChangeStatus = (oldValue?: string, newValue?: string) => {
     if (!oldValue && newValue) return 1; // Added
@@ -624,11 +628,9 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToAddYourInterests = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.EditProfile,
-    //   eventName: '',
-    // });
-    navigation.navigate('Interests');
+    navigation.navigate('Interests', {
+      mode: interestsCount > 0 ? 'edit' : 'add',
+    });
   };
 
   const onAddAboutMe = () => {

@@ -2,7 +2,6 @@ import { fetcher, getHeaders } from '../../../utils';
 import {
   GetOtherUserProfileAPI,
   GetUserProfileAPI,
-  InterestItem,
   NearbyRegionApiResponse,
   NearbyRegionApiResponseRaw,
   RegisterProfileViewPayload,
@@ -18,7 +17,7 @@ import {
 import { convertProfileDataToPayload, convertResToProfileData } from './utils';
 
 import { BasePayload } from '@api/misc/app/types';
-import { OtherProfileRaw } from '@types';
+import { OtherProfileRaw, UserInterestRaw } from '@types';
 import { mapValueToReviewState } from '@utils';
 import { convertKeysToCamel } from '@utils/utility';
 import transformOtherProfile from './utils/otherProfileTransformer';
@@ -196,7 +195,7 @@ const saveInterests = async ({
   authToken,
 }: SaveInterestsPayload): Promise<{
   success: boolean;
-  interests: InterestItem[];
+  interests: UserInterestRaw[];
 }> => {
   const response = await fetcher<SaveInterestsApiResponse>(
     `${PATH_PREFIX_V2}/me/interests`,

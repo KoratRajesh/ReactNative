@@ -9,6 +9,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[4],
   },
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.common.black,
+    opacity: 0.6,
+  },
   cardCrossButton: {
     alignItems: 'center',
     aspectRatio: 1,
@@ -90,6 +95,12 @@ const styles = StyleSheet.create({
   interestsIcon: {
     aspectRatio: 1,
   },
+  loaderWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
+  lottie: { aspectRatio: 1, height: dimensions[15] },
   title: {
     color: colors.typography.vampireBlack,
     textAlign: 'center',

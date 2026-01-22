@@ -23,9 +23,10 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { UserInterest, UserInterestCategory } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MAX_SELECTIONS = 6;
-const InterestsListScreen = ({ navigation }: Props) => {
+const InterestsListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const [selectedInterests, setSelectedInterests] = useState<UserInterest[]>(
     []
@@ -76,11 +77,25 @@ const InterestsListScreen = ({ navigation }: Props) => {
       }
     };
     fetchInterests();
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.,
-    //   eventName: 'opened interests screen',
-    // });
   }, [initData?.interestCategories, userInterests]);
+
+  const openEventRef = useRef(false);
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (!openEventRef.current) {
+        openEventRef.current = true;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MyInterestsScreen,
+          eventName: 'Appeared',
+          properties: {
+            mode: route.params.mode,
+            no_of_interests: userInterests.length,
+          },
+        });
+      }
+    }, 1000);
+    return () => clearTimeout(timeoutId);
+  }, [route.params.mode, userInterests.length]);
 
   const addYourOwnInterestSheetRef = useRef<BottomSheetRef>(null);
 
@@ -138,32 +153,57 @@ const InterestsListScreen = ({ navigation }: Props) => {
   });
 
   const onPressSave = () => {
+    const categoryNames = Array.from(
+      new Set(selectedInterests.map((interest) => interest.categoryId))
+    )
+      .map(
+        (categoryId) =>
+          categories.find((cat) => cat.categoryId === categoryId)
+            ?.categoryDisplayName ?? ''
+      )
+      .filter(Boolean);
+    const customInterests = selectedInterests.filter(
+      (interest) => interest.isUserGenerated
+    );
+    const suggestedInterests = selectedInterests.filter(
+      (interest) => !interest.isUserGenerated
+    );
     const interestsPayload = selectedInterests.map((interest) => ({
       id: interest.id ?? 0,
       category_id: interest.categoryId,
       display_name: interest.displayName,
       is_user_generated: interest.isUserGenerated ?? false,
     }));
+    //
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyInterestsScreen,
+      eventName: 'Interests Saved',
+      properties: {
+        section: categoryNames,
+        interest: selectedInterests.map((interest) => interest.displayName),
+        custom_interests_added: customInterests.length > 0,
+        no_of_custom_interests: customInterests.length,
+        no_of_suggested_interests: suggestedInterests.length,
+        mode: route.params.mode,
+        no_of_interests_saved: selectedInterests.length,
+      },
+    });
     mutate({ interests: interestsPayload });
   };
 
   const onPressSaveInterest = (interestName: string) => {
-    if (!customInterestCategoryId) {
+    setTimeout(() => {
       addYourOwnInterestSheetRef.current?.dismiss();
-      return;
-    }
+      addYourOwnInterestSheetRef.current?.snapToIndex(-1);
+    }, 100);
+    if (!customInterestCategoryId) return;
     const isDuplicate = selectedInterests.some(
       (interest) =>
         interest.displayName.toLowerCase() === interestName.toLowerCase()
     );
-    if (isDuplicate) {
-      console.warn('Interest already exists');
-      addYourOwnInterestSheetRef.current?.dismiss();
-      return;
-    }
+    if (isDuplicate) return;
     if (selectedInterests.length >= MAX_SELECTIONS) {
       showToast();
-      addYourOwnInterestSheetRef.current?.dismiss();
       return;
     }
     const newCustomInterest: UserInterest = {
@@ -184,9 +224,7 @@ const InterestsListScreen = ({ navigation }: Props) => {
         return category;
       })
     );
-
     setSelectedInterests((prev) => [...prev, newCustomInterest]);
-    addYourOwnInterestSheetRef.current?.dismiss();
   };
 
   return (

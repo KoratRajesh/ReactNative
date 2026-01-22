@@ -5,14 +5,23 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
-import { Pressable, View } from 'react-native';
-import { forwardRef, memo, useImperativeHandle } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import {
+  forwardRef,
+  memo,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { FieldRef } from '../types';
 import { InterestsIconsProps, Props } from './types';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions, INTERESTS_ICON_MAP } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useSaveInterestsMutation, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
 
 const ICON_CONFIGS: readonly InterestsIconsProps[] = [
   {
@@ -94,55 +103,94 @@ const InterestsIcons = memo<InterestsIconsProps>(
 
 const InterestsField = forwardRef<FieldRef, Props>(
   ({ onAddYourInterests }, ref) => {
-    useImperativeHandle(
-      ref,
-      () => ({
-        onAddField: onAddYourInterests,
-      }),
-      [onAddYourInterests]
-    );
-
+    const loaderLottieRef = useRef<AnimatedLottieView>(null);
+    const [isLoading, setIsLoading] = useState(false);
     const { data: userInterests = [] } = useUserDetailsQuery({
       select: (data) => data?.interests,
     });
 
-    const onPressCross = () => {
-      // onDismiss();
+    const onPressYourInterests = useCallback(() => {
       // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.DATING_COACH_V2,
-      //   eventName: 'Close Button',
+      //   eventType: EventEnum.EditProfile,
+      //   eventName: 'My Interests Card - Clicked',
       //   properties: {
-      //     chatRoomId: chatRoomId,
+      //     cta: userInterests.length ? 'Edit' : 'Add',
+      //     no_of_interests: userInterests.length,
       //   },
       // });
+      onAddYourInterests();
+    }, [onAddYourInterests]);
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        onAddField: onPressYourInterests,
+      }),
+      [onPressYourInterests]
+    );
+
+    const { mutate } = useSaveInterestsMutation({
+      onMutate: () => setIsLoading(true),
+      onSettled: () => setIsLoading(false),
+    });
+
+    const onPressAddEdit = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'My Interests Card - Clicked',
+        properties: {
+          cta: userInterests.length ? 'Edit' : 'Add',
+          no_of_interests: userInterests.length,
+        },
+      });
+      onAddYourInterests();
+    };
+
+    const onPressCross = (interest: string, id: number) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'My Interests Card - Remove',
+        properties: {
+          interest,
+          no_of_interests: userInterests.length - 1,
+          cta: userInterests.length ? 'Edit' : 'Add',
+        },
+      });
+      const interestsPayload = userInterests
+        .filter((i) => i.id !== id)
+        .map((interest) => ({
+          id: interest.id ?? 0,
+          category_id: interest.categoryId,
+          display_name: interest.displayName,
+          is_user_generated: interest.isUserGenerated ?? false,
+        }));
+      mutate({ interests: interestsPayload });
     };
 
     return (
-      <View style={styles.wrapper}>
-        <StyledText style={styles.heading} variant="h3">
-          My interests
-        </StyledText>
-        {userInterests.length > 0 ? (
-          <View style={styles.addedInterestsWrapper}>
-            <View style={styles.headerRow}>
-              <StyledText style={styles.headerTitle} variant="b2-m">
-                Your selected interests
-              </StyledText>
-              <Pressable
-                style={styles.editWrapper}
-                onPress={onAddYourInterests}
-              >
-                <StyledText style={styles.yaleBlue}>Edit</StyledText>
-                <ArrowIcon color={colors.primary.yaleBlue} />
-              </Pressable>
-            </View>
-            <View style={styles.chipsContainer}>
-              {userInterests.map((item) => (
-                <View key={item.id} style={styles.chip}>
-                  <StyledText style={styles.chipText} variant="b2-m">
-                    {item.displayName}
-                  </StyledText>
-                  {/* <View style={styles.crossIconWrapper}>
+      <>
+        <View style={styles.wrapper}>
+          <StyledText style={styles.heading} variant="h3">
+            My interests
+          </StyledText>
+          {userInterests.length > 0 ? (
+            <View style={styles.addedInterestsWrapper}>
+              <View style={styles.headerRow}>
+                <StyledText style={styles.headerTitle} variant="b2-m">
+                  Your selected interests
+                </StyledText>
+                <Pressable style={styles.editWrapper} onPress={onPressAddEdit}>
+                  <StyledText style={styles.yaleBlue}>Edit</StyledText>
+                  <ArrowIcon color={colors.primary.yaleBlue} />
+                </Pressable>
+              </View>
+              <View style={styles.chipsContainer}>
+                {userInterests.map((item) => (
+                  <View key={item.id} style={styles.chip}>
+                    <StyledText style={styles.chipText} variant="b2-m">
+                      {item.displayName}
+                    </StyledText>
+                    {/* <View style={styles.crossIconWrapper}>
                     <TopNavIconButton
                       withBackground
                       colorScheme="white"
@@ -151,48 +199,67 @@ const InterestsField = forwardRef<FieldRef, Props>(
                       onPress={onPressCross}
                     />
                   </View> */}
-                  <Pressable
-                    style={styles.cardCrossButton}
-                    onPress={onPressCross}
-                  >
-                    <CrossIcon
-                      color={colors.common.white}
-                      size={dimensions[3]}
-                    />
-                  </Pressable>
-                </View>
+                    <Pressable
+                      style={styles.cardCrossButton}
+                      onPress={() => onPressCross(item.displayName, item.id)}
+                    >
+                      <CrossIcon
+                        color={colors.common.white}
+                        size={dimensions[3]}
+                      />
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : (
+            <View style={styles.infoWrapper}>
+              {ICON_CONFIGS.map((config) => (
+                <InterestsIcons
+                  key={config.iconName}
+                  height={config.height}
+                  iconAngle={config.iconAngle}
+                  iconName={config.iconName}
+                  iconSize={config.iconSize}
+                  position={config.position}
+                  viewAngle={config.viewAngle}
+                />
               ))}
-            </View>
-          </View>
-        ) : (
-          <View style={styles.infoWrapper}>
-            {ICON_CONFIGS.map((config) => (
-              <InterestsIcons
-                key={config.iconName}
-                height={config.height}
-                iconAngle={config.iconAngle}
-                iconName={config.iconName}
-                iconSize={config.iconSize}
-                position={config.position}
-                viewAngle={config.viewAngle}
+              <View style={styles.infoTextWrapper}>
+                <StyledText style={styles.title} variant="h2">
+                  Add hobbies & flaunt your vibe
+                </StyledText>
+                <StyledText style={styles.infoText} variant="b2">
+                  Select up to 6
+                </StyledText>
+              </View>
+              <PrimaryButton
+                icon={<PlusIcon color={colors.common.white} />}
+                label="Add your interests"
+                onPress={onPressAddEdit}
               />
-            ))}
-            <View style={styles.infoTextWrapper}>
-              <StyledText style={styles.title} variant="h2">
-                Add hobbies & flaunt your vibe
-              </StyledText>
-              <StyledText style={styles.infoText} variant="b2">
-                Select up to 6
-              </StyledText>
             </View>
-            <PrimaryButton
-              icon={<PlusIcon color={colors.common.white} />}
-              label="Add your interests"
-              onPress={onAddYourInterests}
+          )}
+        </View>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isLoading}
+          onShow={() => loaderLottieRef.current?.play()}
+        >
+          <View style={styles.loaderWrapper}>
+            <View style={styles.backgroundWrapper} />
+            <AnimatedLottieView
+              ref={loaderLottieRef}
+              cacheComposition
+              loop
+              source={require('@lottie/common/loader.json')}
+              style={styles.lottie}
             />
           </View>
-        )}
-      </View>
+        </Modal>
+      </>
     );
   }
 );

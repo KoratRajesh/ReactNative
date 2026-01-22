@@ -2155,6 +2155,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const logOpendEvent = useCallback(
     (otherUserGender: 'Male' | 'Female' | 'Non-Binary') => {
+      const noOfInterests =
+        matchProfileData?.otherUserProfile?.userInterests?.length ?? 0;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
@@ -2166,6 +2168,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           is_revealed_profile: isFromGlobalSearch ? 'yes' : 'no',
           ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
           screen_ab_exp_variant: userType,
+          interest_section_present: noOfInterests > 0,
+          no_of_interests: noOfInterests,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
           eligible_for_ai_compliment:
@@ -2176,6 +2180,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
     },
     [
+      matchProfileData?.otherUserProfile?.userInterests?.length,
       incognitoStatus,
       matchProfileData?.matchDetails?.locationText,
       matchProfileData?.matchDetails?.isUsingTravelPass,
