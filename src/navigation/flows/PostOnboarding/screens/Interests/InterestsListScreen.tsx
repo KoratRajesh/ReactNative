@@ -99,9 +99,10 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
 
   const addYourOwnInterestSheetRef = useRef<BottomSheetRef>(null);
 
-  const [customInterestCategoryId, setCustomInterestCategoryId] = useState<
-    number | null
-  >(null);
+  const [customInterestCategoryId, setCustomInterestCategoryId] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
 
   const showToast = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -132,8 +133,18 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
     [showToast]
   );
 
-  const handleAddCustom = (id: number) => {
-    setCustomInterestCategoryId(id);
+  const handleAddCustom = (id: number, name) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomInterestsBottomSheet,
+      eventName: 'Appeared',
+      properties: {
+        section: name,
+        interest: selectedInterests.map((interest) => interest.displayName),
+        mode: route.params.mode,
+        no_of_interests_saved: selectedInterests.length,
+      },
+    });
+    setCustomInterestCategoryId({ id, name });
     addYourOwnInterestSheetRef.current?.present();
   };
 
@@ -174,7 +185,6 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
       display_name: interest.displayName,
       is_user_generated: interest.isUserGenerated ?? false,
     }));
-    //
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyInterestsScreen,
       eventName: 'Interests Saved',
@@ -206,16 +216,26 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
       showToast();
       return;
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomInterestsBottomSheet,
+      eventName: 'Interest Saved',
+      properties: {
+        section: customInterestCategoryId.name,
+        interest: interestName,
+        mode: route.params.mode,
+        no_of_interests_saved: selectedInterests.length,
+      },
+    });
     const newCustomInterest: UserInterest = {
       id: 0,
       name: interestName,
       displayName: interestName,
       isUserGenerated: true,
-      categoryId: customInterestCategoryId,
+      categoryId: customInterestCategoryId.id,
     };
     setCategories((prevCategories) =>
       prevCategories.map((category) => {
-        if (category.categoryId === customInterestCategoryId) {
+        if (category.categoryId === customInterestCategoryId.id) {
           return {
             ...category,
             interests: [...category.interests, newCustomInterest],
@@ -274,6 +294,7 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
               renderItem={({ item }) => (
                 <InterestCategorySection
                   categoryId={item.categoryId}
+                  categoryName={item.categoryDisplayName}
                   items={item.interests}
                   selectedItems={selectedInterests}
                   showAddCustom={selectedInterests.length < MAX_SELECTIONS}

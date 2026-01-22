@@ -231,6 +231,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   match_location_lat?: number;
   match_location_lon?: number;
   interests?: UserInterestRaw[];
+  sunsign?: string;
 }
 
 interface SeedRaw {

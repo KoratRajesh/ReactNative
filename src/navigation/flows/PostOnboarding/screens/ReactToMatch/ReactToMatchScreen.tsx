@@ -754,6 +754,8 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { data: incognitoStatus = false } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
+  const { data: userDetails } = useUserDetailsQuery({});
+
   const isUndoProfileOpen = useRef(false);
   const onPressUndoSnooze = () => {
     AnalyticsManager.logEvent({
@@ -783,6 +785,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           : undoProfile.matchUserActions.pokeNote
           ? 'Poked'
           : 'Liked';
+      const noOfInterests =
+        undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const myZodiac = userDetails?.sunsign;
+      const u2Zodiac = undoProfile?.otherUserProfile?.sunsign;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -808,6 +814,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             : undoProfile
             ? 'enabled'
             : 'disabled',
+          interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          no_of_interests: noOfInterests,
+          user_zodiac: myZodiac,
+          other_user_zodiac: u2Zodiac,
+          are_zodiacs_same: myZodiac === u2Zodiac ? 'yes' : 'no',
         },
       });
       isUndoProfileOpen.current = true;

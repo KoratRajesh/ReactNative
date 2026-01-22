@@ -6,6 +6,7 @@ import { colors } from '@foundation';
 
 const InterestCategorySection = ({
   categoryId,
+  categoryName,
   title,
   items,
   selectedItems = [],
@@ -42,7 +43,7 @@ const InterestCategorySection = ({
         {showAddCustom ? (
           <Pressable
             style={styles.chipAddCustom}
-            onPress={() => onAddCustom(categoryId)}
+            onPress={() => onAddCustom(categoryId, categoryName)}
           >
             <PlusIcon color={colors.primary.blueShadesBlue_4} size={16} />
             <StyledText style={styles.chipAddCustomText} variant="b2-m">

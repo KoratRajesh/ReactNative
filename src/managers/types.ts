@@ -410,4 +410,5 @@ export enum EventEnum {
   IncognitoModePopup = 'Incognito Mode Popup',
 
   MyInterestsScreen = 'My Interests Screen',
+  CustomInterestsBottomSheet = 'Custom Interests Bottom Sheet',
 }

@@ -115,6 +115,7 @@ interface UserProfile extends BaseProfile {
   flowName?: FlowName;
   dobTs?: string;
   interests?: UserInterest[];
+  sunsign?: string;
 }
 
 export type { MatchProfile, UserProfile };

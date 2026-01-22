@@ -176,6 +176,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
         displayName: interest.display_name,
         isUserGenerated: interest.is_user_generated,
       })) ?? [],
+    sunsign: data.sunsign,
   };
 };
 
