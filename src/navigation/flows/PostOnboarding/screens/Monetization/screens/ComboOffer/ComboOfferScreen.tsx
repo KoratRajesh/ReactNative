@@ -426,7 +426,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedOfferId ?? undefined);
     }
   }, [
     index,

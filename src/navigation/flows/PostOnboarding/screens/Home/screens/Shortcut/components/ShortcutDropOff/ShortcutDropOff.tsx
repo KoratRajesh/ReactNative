@@ -361,7 +361,7 @@ const ShortcutDropOff = ({ onTapClose, screenDetails, source }: Props) => {
       // }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedBasePlan?.offerIdentifier);
     }
   };
 

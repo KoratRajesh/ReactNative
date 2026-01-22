@@ -551,7 +551,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         }
       } else {
         startLoading();
-        initiatePurchase(productSkuId);
+        initiatePurchase(productSkuId, offerIdentifier);
       }
     } catch (e) {
       console.log('>>e', e);

@@ -386,7 +386,7 @@ const OneDayOffer = ({
       //TODO: ADD SUBSCRIPTION FLOW IF NEEDED
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedBasePlan?.offerIdentifier);
     }
   };
 

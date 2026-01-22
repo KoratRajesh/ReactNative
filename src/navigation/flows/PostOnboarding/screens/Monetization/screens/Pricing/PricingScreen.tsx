@@ -804,7 +804,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedOfferId ?? undefined);
     }
   }, [
     selectedPlans,
