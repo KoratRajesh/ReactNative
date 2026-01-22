@@ -416,7 +416,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedBasePlan?.offerIdentifier);
     }
   };
 

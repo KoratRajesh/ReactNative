@@ -310,7 +310,8 @@ const usePurchaseHandler = (
     };
   }, [flow, handlePayment, handlePaymentError]);
 
-  const initiatePurchase = async (skuId: string) => {
+  const initiatePurchase = async (skuId: string, offerId?: string) => {
+    console.log('>>offerId', offerId);
     if (Platform.OS === 'android' && config) {
       Alert.alert(
         'Caution!',
@@ -321,6 +322,16 @@ const usePurchaseHandler = (
     }
 
     const { deviceKey } = await getDeviceKey();
+    const products = await fetchProducts({
+      skus: [skuId],
+      type: 'in-app',
+    });
+    const product = products?.[0];
+    console.log('>>product', product);
+    const offer = (product as ProductSubscriptionAndroid)?.discountOffers?.find(
+      (item) => item.id === offerId ?? ''
+    );
+    console.log('>>offer', offer);
     if (Platform.OS === 'android') {
       try {
         await requestPurchase({
@@ -330,6 +341,7 @@ const usePurchaseHandler = (
               skus: [skuId],
               obfuscatedAccountId: deviceKey,
               obfuscatedProfileId: userUuid,
+              offerToken: offer?.offerTokenAndroid || undefined,
             },
           },
         });

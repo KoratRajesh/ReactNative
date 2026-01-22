@@ -82,7 +82,7 @@ const AIPurchaseSheet = ({
       onPurchaseStart();
       setCurrentPlan(plan);
       setTimeout(() => {
-        initiatePurchase(plan.productSkuId);
+        initiatePurchase(plan.productSkuId, plan.offerIdentifier);
       }, 100);
     },
     [currentPersona, initiatePurchase, onPurchaseStart]
