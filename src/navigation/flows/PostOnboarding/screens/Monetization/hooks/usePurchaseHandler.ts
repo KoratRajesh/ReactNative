@@ -448,6 +448,23 @@ const usePurchaseHandler = (
             replacementMode:
               'charge-prorated-price' as SubscriptionReplacementModeAndroid,
           };
+
+          // Track subscription replacement event
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.Purchase,
+            eventName: 'subscription initiated',
+            properties: {
+              source: source,
+              oldProductId: activeProductId,
+              newProductId: skuId,
+              basePlanId: basePlanId,
+              offerId: offerId,
+              replacementMode: 'charge-prorated-price',
+              googleRequest,
+              activePurchaseToken,
+              activeProductId,
+            },
+          });
         }
 
         console.log('>>payload', googleRequest);
