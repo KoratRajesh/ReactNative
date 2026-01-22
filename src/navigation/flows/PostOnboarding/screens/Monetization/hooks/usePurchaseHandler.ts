@@ -12,6 +12,8 @@ import {
   useIAP,
   SubscriptionOffer,
   EventSubscription,
+  SubscriptionReplacementModeAndroid,
+  SubscriptionProductReplacementParamsAndroid,
 } from 'react-native-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -257,6 +259,7 @@ const usePurchaseHandler = (
   );
   const handlePaymentError = useCallback(
     (error: PurchaseError) => {
+      console.log('>>error', error.message);
       if (onError) {
         onError(
           errorMessages[(error.code || ErrorCode.Unknown) as string],
@@ -411,22 +414,35 @@ const usePurchaseHandler = (
         if (subscriptionItem) {
           offerToken = subscriptionItem.offerTokenAndroid ?? '';
         }
+        const googleRequest: {
+          skus: string[];
+          subscriptionOffers: Array<{ offerToken: string; sku: string }>;
+          obfuscatedAccountId: string;
+          obfuscatedProfileId: string | undefined;
+          isOfferPersonalized: boolean;
+          subscriptionProductReplacementParams?: SubscriptionProductReplacementParamsAndroid;
+        } = {
+          skus: [skuId],
+          subscriptionOffers: [{ offerToken: offerToken, sku: skuId }],
+          obfuscatedAccountId: deviceKey,
+          obfuscatedProfileId: userUuid,
+          isOfferPersonalized: true,
+        };
+
+        // Only add replacement params if there's an active subscription to replace
+        if (activePurchaseToken && activeProductId) {
+          googleRequest.subscriptionProductReplacementParams = {
+            oldProductId: activeProductId,
+            replacementMode:
+              'charge-prorated-price' as SubscriptionReplacementModeAndroid,
+          };
+        }
+
+        console.log('>>payload', googleRequest);
         await requestPurchase({
           type: 'subs',
           request: {
-            android: {
-              skus: [skuId],
-              subscriptionOffers: [{ offerToken: offerToken, sku: skuId }],
-              obfuscatedAccountId: deviceKey,
-              obfuscatedProfileId: userUuid,
-              isOfferPersonalized: true,
-              subscriptionProductReplacementParams: activePurchaseToken
-                ? {
-                    oldProductId: activeProductId,
-                    replacementMode: 'charge-prorated-price',
-                  }
-                : undefined,
-            },
+            google: googleRequest,
           },
         });
       } else if (Platform.OS === 'ios') {
