@@ -167,7 +167,7 @@ import {
 import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
-import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
+
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { constants } from '@foundation';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
@@ -2701,8 +2701,6 @@ const PostOnboardingFlow = () => {
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
     useAvailableCommunitiesQuery({ enabled: false });
 
-  const devcycleClient = useDevCycleClient();
-
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
@@ -2710,10 +2708,9 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
 
-      devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
       setUserIdentifier((user?.userId ?? 0).toString());
     }
-  }, [devcycleClient, user?.obfuscatedReferrerId, user?.userId]);
+  }, [user?.obfuscatedReferrerId, user?.userId]);
 
   useEffect(() => {
     checkInstalledApps();
