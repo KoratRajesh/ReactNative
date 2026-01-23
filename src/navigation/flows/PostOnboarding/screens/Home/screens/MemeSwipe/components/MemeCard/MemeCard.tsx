@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import {
   ForwardIcon,
@@ -18,24 +19,24 @@ import {
 } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Blurhash } from 'react-native-blurhash';
+import BookmarkPopupView from '../BookmarkPopupView';
 import CardContent from '../CardContent';
 import CardContentOverlay from '../CardContentOverlay';
 import CardFrame from '../CardFrame';
 import FastImage from '@d11/react-native-fast-image';
 import MemeActionBar from '../MemeActionBar';
+// import MemeReplayAction from '../MemeReplayAction';
+import MemeReactionsBar from '../MemeReactionsBar';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import ReAnimated from 'react-native-reanimated';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoRef } from 'react-native-video';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { VideoRef } from 'react-native-video';
 import { styles } from './styles';
 import { useCardOffset } from '../../providers';
 import { useQueryClient } from '@providers';
-// import MemeReplayAction from '../MemeReplayAction';
-import MemeReactionsBar from '../MemeReactionsBar';
-import { Blurhash } from 'react-native-blurhash';
-import BookmarkPopupView from '../BookmarkPopupView';
 
 const ANIMATION_CUTOFF = 10;
 
@@ -65,6 +66,8 @@ const MemeCard = ({
   const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
   const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
+
+  const hideBookmarkPopup = useCallback(() => setShowBookmarkAdded(false), []);
 
   const buttonOverlayStyles = useAnimatedStyle(() => {
     const opacityY = interpolate(
@@ -370,7 +373,7 @@ const MemeCard = ({
       </Show>
       <BookmarkPopupView
         isVisible={showBookmarkAdded}
-        onHide={() => setShowBookmarkAdded(false)}
+        onHide={hideBookmarkPopup}
       />
       <Show when={!!data.handleName && isFirst}>
         <ReAnimated.View

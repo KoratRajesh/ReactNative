@@ -9,7 +9,7 @@ import {
 } from '@components';
 import { ResizeMode, VideoRef } from 'react-native-video';
 import { dimensions, gradients } from '@foundation';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -26,59 +26,61 @@ const OVERLAY = [
   'rgba(0, 0, 0, 0.04)',
   'rgba(0, 0, 0, 0.76)',
   'rgba(0, 0, 0, 0.92)',
-];
+] as const;
 
 const FUEScreen = ({ navigation }: Props) => {
   const videoRef = useRef<VideoRef>(null);
   const realm = useRealm();
   useWelcomeApiQuery();
   const { top, bottom } = useSafeAreaInsets();
-  const wrapperStyles = {
-    paddingTop: Math.max(top, dimensions[20]),
-  };
-  const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
-  const onContinue = () => {
+  const client = useQueryClient();
+
+  const wrapperStyles = useMemo(
+    () => ({ paddingTop: Math.max(top, dimensions[20]) }),
+    [top]
+  );
+  const bottomMenuStyle = useMemo(
+    () => ({ paddingBottom: Math.max(bottom, dimensions[8]) }),
+    [bottom]
+  );
+
+  const onContinue = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PreLogin,
       eventName: 'Get started button',
     });
     navigation.navigate('PhoneNumber');
-  };
-  const client = useQueryClient();
+  }, [navigation]);
 
-  const resetDatabase = async () => {
-    client.removeQueries();
-    realm.write(() => {
-      realm.deleteAll();
+  const onTermsPress = useCallback(() => {
+    navigation.navigate('WebView', {
+      url: 'https://terms-of-use.schmooze.tech/',
+      showBackButton: true,
     });
-  };
+  }, [navigation]);
+
+  const onPrivacyPress = useCallback(() => {
+    navigation.navigate('WebView', {
+      url: 'https://privacy-policy.schmooze.tech',
+      showBackButton: true,
+    });
+  }, [navigation]);
 
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PreLogin,
       eventName: 'App opened',
     });
-    resetDatabase();
+    client.removeQueries();
+    realm.write(() => {
+      realm.deleteAll();
+    });
     primitiveStorage.set(
       MetaInfoStorageKeys.SessionStartTime,
       new Date().getTime()
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const onTermsPress = () => {
-    navigation.navigate('WebView', {
-      url: 'https://terms-of-use.schmooze.tech/',
-      showBackButton: true,
-    });
-  };
-
-  const onPrivacyPress = () => {
-    navigation.navigate('WebView', {
-      url: 'https://privacy-policy.schmooze.tech',
-      showBackButton: true,
-    });
-  };
   return (
     <ScreenFrame colors={gradients.primaryBlack} screenName="Landing Page">
       <View style={styles.wrapper}>
