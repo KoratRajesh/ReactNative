@@ -15,3 +15,4 @@ export { default as EmptyReligiousBelief } from './EmptyReligiousBelief';
 export { default as EmptyFilterData } from './EmptyFilterData';
 export { default as SYEmptyBoostCard } from './SYEmptyBoostCard';
 export { default as IncognitoModeOffNudgeCard } from './NoSchmoozedYouMatchesLayer/IncognitoModeOffNudgeCard';
+export { default as ComplimentSection } from './ComplimentSection';

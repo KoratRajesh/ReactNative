@@ -57,7 +57,7 @@ const ComplimentSection = ({
   const translateY = useRef(new Animated.Value(0)).current;
   const sentences = [`Compliment ${textMap[section]}`, `Use free compliments`];
 
-  const timeoutRef = useRef<number | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isScrollIdle = useRef(false);
 
   const { data: config } = useFetchInitData();

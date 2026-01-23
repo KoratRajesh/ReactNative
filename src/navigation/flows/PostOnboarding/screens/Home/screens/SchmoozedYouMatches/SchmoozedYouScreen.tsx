@@ -1,10 +1,11 @@
 import {
   BottomSheet,
   BottomSheetRef,
+  FilterIcon,
   FlashIcon,
   HeartIcon,
   OutlinedText,
-  PreferenceIcon,
+  // PreferenceIcon,
   ScreenFrame,
   Show,
   StyledText,
@@ -13,6 +14,7 @@ import {
   UndoIcon,
 } from '@components';
 import {
+  ComplimentSection,
   EmptyDatingGoals,
   EmptyFilterData,
   EmptyHometown,
@@ -71,7 +73,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import AnimatedLottieView from 'lottie-react-native';
+// import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '../../components';
 import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
@@ -83,9 +85,10 @@ import { QueryKeyGenerator } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { PreferenceTypes } from '../../../Preferences/types';
+// import { PreferenceTypes } from '../../../Preferences/types';
 import styles from './styles';
 import type { Props } from './types';
+import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('../../../MatchRec/components').then((module) => ({
@@ -375,23 +378,31 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     });
   }, [navigation]);
 
-  const goToSettingsScreen = useCallback(() => {
-    navigation.navigate('Preferences', {
-      preference: PreferenceTypes.MATCH_PREFERENCE,
-      scrollToPauseAccount: false,
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'Preferences screen',
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Preferences,
-      eventName: 'Preferences CTA Clicked',
-      properties: {
-        screen: 'schmoozed_you',
-      },
-    });
+  const goToFilterScreen = useCallback(() => {
+    navigation.navigate('AdvancedFilters');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.SchmoozedYouScreen,
+    //   eventName: 'Preferences screen',
+    // });
   }, [navigation]);
+
+  // const goToSettingsScreen = useCallback(() => {
+  //   navigation.navigate('Preferences', {
+  //     preference: PreferenceTypes.MATCH_PREFERENCE,
+  //     scrollToPauseAccount: false,
+  //   });
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.SchmoozedYouScreen,
+  //     eventName: 'Preferences screen',
+  //   });
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.Preferences,
+  //     eventName: 'Preferences CTA Clicked',
+  //     properties: {
+  //       screen: 'schmoozed_you',
+  //     },
+  //   });
+  // }, [navigation]);
 
   const checkIfIsRecentMatch = useCallback(
     (match: MatchProfile) => {
@@ -513,6 +524,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       const items: JSX.Element[] = [];
       if (section.title == 'Poked you' && selectedChip !== 'only_with_pokes') {
         return null;
+      } else if (
+        section.title == 'Complimented you' &&
+        selectedChip !== 'only_with_compliments'
+      ) {
+        return null;
       } else {
         if (index % NUM_COLS !== 0) return null;
 
@@ -572,6 +588,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       section: { title: string; data: MatchProfile[]; startIndex?: number };
     }) => {
       if (section.title === 'Poked you' && selectedChip !== 'only_with_pokes') {
+        return null;
+      }
+      if (
+        section.title === 'Complimented you' &&
+        selectedChip !== 'only_with_compliments'
+      ) {
         return null;
       }
       return (
@@ -963,12 +985,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   right: dimensions[2],
                 }}
                 icon={
-                  <PreferenceIcon
-                    color={colors.primary.yaleBlue}
-                    size={dimensions[5]}
-                  />
+                  <FilterIcon />
+                  // <PreferenceIcon
+                  //   color={colors.primary.yaleBlue}
+                  //   size={dimensions[5]}
+                  // />
                 }
-                onPress={goToSettingsScreen}
+                onPress={goToFilterScreen}
+                // onPress={goToSettingsScreen}
               />
             </View>
             <Show when={hasMatches}>
@@ -1062,6 +1086,23 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                             />
                           </>
                         ) : null}
+                        {syGrid?.findIndex(
+                          (item) =>
+                            item.title == 'Complimented you' &&
+                            selectedChip !== 'only_with_compliments' &&
+                            item.data?.length > 0
+                        ) !== -1 ? (
+                          <ComplimentSection
+                            navigateToMatchScreen={navigateToMatchScreen}
+                            seeAllPokedYou={seeAllPokedYou}
+                            title={'Complimented you'}
+                            data={
+                              syGrid?.find(
+                                (item) => item.title == 'Complimented you'
+                              )?.data
+                            }
+                          />
+                        ) : null}
                       </>
                     }
                     keyExtractor={(item) =>
@@ -1089,20 +1130,22 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             style={{
               position: 'absolute',
               bottom: dimensions[4],
-              right: dimensions[4],
+              // right: dimensions[4],
               backgroundColor: colors.background.arcticBlue,
               alignContent: 'center',
               justifyContent: 'center',
               borderTopLeftRadius: 12,
               borderBottomLeftRadius: 12,
               padding: dimensions[1.5],
+              paddingRight: dimensions[3],
               alignSelf: 'flex-end',
             }}
             onPress={() => {
-              navigation.navigate('AISchmoozedYouSearch', {
-                source: 'SCHMOOZED_YOU',
-                sourceForEvent: 'Schmoozed You',
-              });
+              navigation.navigate('AdvancedFiltersScreen');
+              // navigation.navigate('AISchmoozedYouSearch', {
+              //   source: 'SCHMOOZED_YOU',
+              //   sourceForEvent: 'Schmoozed You',
+              // });
               AnalyticsManager.logEvent({
                 eventType: EventEnum.SchmoozedYouScreen,
                 eventName: 'Search CTA Clicked',
@@ -1121,24 +1164,22 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               style={{
                 height: 52,
                 width: 52,
-                borderTopLeftRadius: 12,
-                borderBottomLeftRadius: 12,
-                borderTopRightRadius: 12,
-                borderBottomRightRadius: 12,
+                borderRadius: 12,
                 padding: dimensions[4],
                 backgroundColor: colors.primary.blueShadesBlue_1,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <AnimatedLottieView
+              <FilterWhiteIcon />
+              {/* <AnimatedLottieView
                 autoPlay
                 cacheComposition
                 loop={false}
                 resizeMode="cover"
                 source={require('@lottie/common/ai-search-icon.json')}
                 style={{ width: dimensions[10], height: dimensions[10] }}
-              />
+              /> */}
             </View>
           </Pressable>
         </Show>
@@ -1230,7 +1271,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 }}
               >
                 <StyledText variant="b2-m">
-                  Search all your matches instantly
+                  Filter your matches instantly
                 </StyledText>
               </View>
               <View
@@ -1255,7 +1296,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   borderBottomLeftRadius: 12,
                   padding: dimensions[1.5],
                   alignSelf: 'flex-end',
-                  paddingRight: dimensions[5],
+                  paddingRight: dimensions[3],
                 }}
                 onPress={() => {
                   primitiveStorage.set(
@@ -1263,10 +1304,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     'true'
                   );
                   setShowSearchNudge(false);
-                  navigation.navigate('AISchmoozedYouSearch', {
-                    source: 'SCHMOOZED_YOU',
-                    sourceForEvent: 'Schmoozed You',
-                  });
+                  navigation.navigate('AdvancedFiltersScreen');
+                  // navigation.navigate('AISchmoozedYouSearch', {
+                  //   source: 'SCHMOOZED_YOU',
+                  //   sourceForEvent: 'Schmoozed You',
+                  // });
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.SchmoozedYouScreen,
                     eventName: 'Search CTA Clicked',
@@ -1285,24 +1327,22 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   style={{
                     height: 52,
                     width: 52,
-                    borderTopLeftRadius: 12,
-                    borderBottomLeftRadius: 12,
-                    borderTopRightRadius: 12,
-                    borderBottomRightRadius: 12,
+                    borderRadius: 12,
                     padding: dimensions[4],
                     backgroundColor: colors.primary.blueShadesBlue_1,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <AnimatedLottieView
+                  <FilterWhiteIcon />
+                  {/* <AnimatedLottieView
                     autoPlay
                     cacheComposition
                     loop={false}
                     resizeMode="cover"
                     source={require('@lottie/common/ai-search-icon.json')}
                     style={{ width: dimensions[10], height: dimensions[10] }}
-                  />
+                  /> */}
                 </View>
               </Pressable>
             </View>

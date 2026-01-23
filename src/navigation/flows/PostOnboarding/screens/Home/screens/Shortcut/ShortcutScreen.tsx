@@ -86,6 +86,7 @@ import {
   ShortcutScreenNavigationProp,
   UserClickedNotifyMe,
 } from './types';
+import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
 
 const height = 20;
 const gradientColors = [
@@ -1227,14 +1228,15 @@ const ShortcutProfilesScreen = ({
                 }}
               >
                 <View style={styles.nudgeIconWrapper}>
-                  <AnimatedLottieView
+                  <FilterWhiteIcon />
+                  {/* <AnimatedLottieView
                     autoPlay
                     cacheComposition
                     loop={false}
                     resizeMode="cover"
                     source={require('@lottie/common/ai-search-icon.json')}
                     style={styles.lottieIcon}
-                  />
+                  /> */}
                 </View>
               </Pressable>
             </View>
@@ -1257,14 +1259,15 @@ const ShortcutProfilesScreen = ({
             start={{ x: 0, y: 1 }}
             style={styles.floatingAiSearchGradient}
           >
-            <AnimatedLottieView
+            <FilterWhiteIcon />
+            {/* <AnimatedLottieView
               autoPlay
               cacheComposition
               loop={false}
               resizeMode="cover"
               source={require('@lottie/common/ai-search-icon.json')}
               style={styles.lottieIcon}
-            />
+            /> */}
           </LinearGradient>
         </Pressable>
       </Show>
