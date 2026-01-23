@@ -5,8 +5,8 @@ const styles = StyleSheet.create({
   chipInside: {
     borderRadius: borderRadii.full,
     borderWidth: 1.2,
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1.5],
   },
   chipWrap: {
     flexDirection: 'row',
@@ -30,9 +30,9 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderWidth: 1.2,
     flexDirection: 'row',
-    gap: dimensions[1],
-    paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[2],
+    gap: dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1.5],
   },
   headerWrap: {
     alignItems: 'center',

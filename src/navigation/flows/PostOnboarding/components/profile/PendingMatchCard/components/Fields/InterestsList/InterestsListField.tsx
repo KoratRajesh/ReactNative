@@ -108,7 +108,7 @@ const InterestsListField = ({
                 >
                   <IconButton
                     icon={<PlusIcon size={dimensions[3]} />}
-                    viewStyle={{ height: 20 }}
+                    viewStyle={{ height: 16 }}
                     onPress={onAddItem}
                   />
                   <StyledText

@@ -1,12 +1,19 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  addInterestText: {
+    color: colors.primary.yaleBlue,
+    fontWeight: '600',
+  },
+  addInterestWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
   addedInterestsWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.sm,
-    gap: dimensions[4],
-    paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[4],
   },
   backgroundWrapper: {
@@ -14,35 +21,30 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.black,
     opacity: 0.6,
   },
-  cardCrossButton: {
-    alignItems: 'center',
-    aspectRatio: 1,
-    backgroundColor: colors.primary.yaleBlue,
-    borderColor: colors.common.white,
-    borderRadius: borderRadii.full,
-    borderWidth: borderWidths.normal,
-    justifyContent: 'center',
-    marginRight: dimensions[2],
-    position: 'absolute',
-    right: -dimensions[4],
-    top: -dimensions[2],
-    width: dimensions[5],
-  },
   chip: {
-    backgroundColor: colors.primary.blueShadesBlue_11,
-    borderColor: colors.divider.dividerWhiteDiv,
+    alignItems: 'center',
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.greenShades.greenDull1,
     borderRadius: borderRadii.full,
     borderWidth: 1.2,
-    padding: dimensions[2],
+    flexDirection: 'row',
+    // gap: 4,
+    padding: dimensions[1],
+    paddingLeft: dimensions[1.5],
   },
   chipText: {
-    color: colors.typography.onyx,
+    color: colors.typography.vampireBlack,
   },
   chipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: dimensions[3],
+    paddingHorizontal: dimensions[3],
+    paddingTop: dimensions[3],
     rowGap: dimensions[3],
+  },
+  crossIcon: {
+    padding: 4,
   },
   crossIconWrapper: {
     position: 'absolute',
@@ -58,9 +60,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
+    paddingBottom: dimensions[2.5],
+    paddingHorizontal: dimensions[3],
   },
   headerTitle: {
-    color: colors.common.black,
+    color: colors.typography.onyx,
     flex: 1,
   },
   heading: {
@@ -73,7 +77,6 @@ const styles = StyleSheet.create({
     borderColor: colors.common.white,
     borderRadius: borderRadii.xs,
     borderWidth: 1.2,
-    height: dimensions[11],
     justifyContent: 'center',
     position: 'absolute',
   },

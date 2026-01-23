@@ -1,6 +1,7 @@
 import {
   ArrowIcon,
   CrossIcon,
+  Divider,
   PlusIcon,
   PrimaryButton,
   StyledText,
@@ -53,11 +54,11 @@ const ICON_CONFIGS: readonly InterestsIconsProps[] = [
   },
   {
     iconName: 'music',
-    position: { left: 57, top: 98 },
-    viewAngle: 36,
+    position: { left: 55, top: 98 },
+    viewAngle: 10,
     iconSize: 34,
   },
-  { iconName: 'hiking', position: { right: 60, top: 104 }, viewAngle: -12 },
+  { iconName: 'hiking', position: { right: 56, top: 102 }, viewAngle: -12 },
 ] as const;
 
 const DEFAULT_ICON_SIZE = 36;
@@ -81,7 +82,7 @@ const InterestsIcons = memo<InterestsIconsProps>(
             right: position.right,
             bottom: position.bottom,
             transform: [{ rotate: `${viewAngle}deg` }],
-            height,
+            height: height ?? 44,
           },
         ]}
       >
@@ -184,32 +185,34 @@ const InterestsField = forwardRef<FieldRef, Props>(
                   <ArrowIcon color={colors.primary.yaleBlue} />
                 </Pressable>
               </View>
+              <Divider color={colors.divider.dividerWhiteDiv} />
               <View style={styles.chipsContainer}>
                 {userInterests.map((item) => (
                   <View key={item.id} style={styles.chip}>
                     <StyledText style={styles.chipText} variant="b2-m">
                       {item.displayName}
                     </StyledText>
-                    {/* <View style={styles.crossIconWrapper}>
-                    <TopNavIconButton
-                      withBackground
-                      colorScheme="white"
-                      icon={<CrossIcon color={colors.primary.yaleBlue} />}
-                      size="sm"
-                      onPress={onPressCross}
-                    />
-                  </View> */}
                     <Pressable
-                      style={styles.cardCrossButton}
+                      style={styles.crossIcon}
                       onPress={() => onPressCross(item.displayName, item.id)}
                     >
                       <CrossIcon
-                        color={colors.common.white}
-                        size={dimensions[3]}
+                        color={colors.greenShades.gShadesGreen_4}
+                        size={dimensions[4]}
                       />
                     </Pressable>
                   </View>
                 ))}
+                {userInterests.length < 6 && (
+                  <PrimaryButton
+                    borderWidth={0}
+                    icon={<PlusIcon color={colors.common.white} />}
+                    iconPosition="right"
+                    label="Add interests"
+                    size="md"
+                    onPress={onPressAddEdit}
+                  />
+                )}
               </View>
             </View>
           ) : (

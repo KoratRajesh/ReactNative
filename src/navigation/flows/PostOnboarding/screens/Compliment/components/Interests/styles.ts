@@ -7,7 +7,8 @@ const styles = StyleSheet.create({
     borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: borderRadii.full,
     borderWidth: 1.2,
-    padding: dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1.5],
   },
   chipText: {
     color: colors.typography.blueDivText,

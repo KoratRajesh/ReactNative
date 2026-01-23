@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { Compliment } from '@types';
 import { useUpdateComplimentData } from '../../hooks';
 
-const Interests = ({ interests }: Props) => {
+const Interests = ({ interests, gender }: Props) => {
   const { updateComplimentData } = useUpdateComplimentData();
   const firstTimeRef = useRef(true);
   const setComplimentData = useCallback(() => {
@@ -36,10 +36,17 @@ const Interests = ({ interests }: Props) => {
     }
   }, [interests.length, setComplimentData]);
 
+  const title =
+    gender === 'Non-Binary'
+      ? 'Their interests!'
+      : gender === 'Female'
+      ? 'Her interests!'
+      : 'His interests!';
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.insideWrap}>
-        <StyledText variant="h4">Things she likes!</StyledText>
+        <StyledText variant="h4">{title}</StyledText>
         <View style={styles.chipWrap}>
           {interests.map((item) => (
             <View key={item.id} style={styles.chipInside}>

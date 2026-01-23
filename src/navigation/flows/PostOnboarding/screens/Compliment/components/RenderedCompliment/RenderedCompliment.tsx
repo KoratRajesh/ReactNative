@@ -152,6 +152,7 @@ const RenderedComponent = ({
     case 'USER_INTERESTS':
       return (
         <Interests
+          gender={localMatch?.otherUserProfile?.gender}
           index={section === 'USER_INTERESTS' ? index : 0}
           interests={localMatch?.otherUserProfile?.userInterests ?? []}
         />

@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   insideWrapper: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
     marginLeft: dimensions[13],
@@ -74,8 +75,12 @@ const styles = StyleSheet.create({
   },
   letsGetWrap: {
     flex: 1,
-    marginTop: 10,
+    top: -8,
     zIndex: 3,
+  },
+  selectedCount: {
+    color: colors.typography.typoSecondary,
+    textAlign: 'center',
   },
   wrapper: {
     flex: 1,

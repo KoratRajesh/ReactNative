@@ -15,10 +15,10 @@ const styles = StyleSheet.create({
   },
   chip: {
     backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: borderRadii.full,
     borderWidth: 1.2,
-    padding: dimensions[2],
+    padding: dimensions[1.5],
   },
   chipAddCustom: {
     alignItems: 'center',
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
     flexDirection: 'row',
     gap: dimensions[1],
-    padding: dimensions[2],
+    padding: dimensions[1.5],
   },
   chipAddCustomText: {
     color: colors.primary.blueShadesBlue_4,
@@ -46,9 +46,9 @@ const styles = StyleSheet.create({
   chipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: dimensions[3],
+    gap: dimensions[2],
     padding: dimensions[3],
-    rowGap: dimensions[3],
+    rowGap: dimensions[2],
   },
 });
 

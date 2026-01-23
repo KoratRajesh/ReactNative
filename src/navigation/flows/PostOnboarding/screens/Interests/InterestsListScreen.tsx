@@ -305,7 +305,7 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
               )}
             />
             <View style={styles.buttonWrapper}>
-              <StyledText style={{ textAlign: 'center' }} variant="b2-m">
+              <StyledText style={styles.selectedCount} variant="b2-m">
                 Selected {selectedInterests.length}/{MAX_SELECTIONS}
               </StyledText>
               <PrimaryButton
