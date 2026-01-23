@@ -1,9 +1,9 @@
-import { View, Pressable } from 'react-native';
-import { Props } from './types';
-import styles from './styles';
-import { Show } from '@components';
-import { useVariableValue } from '@devcycle/react-native-client-sdk';
+import { Pressable, View } from 'react-native';
+
 import FastImage from '@d11/react-native-fast-image';
+import { Props } from './types';
+import { Show } from '@components';
+import styles from './styles';
 
 const MemeActionBar = ({
   isBookmarked,
@@ -12,8 +12,8 @@ const MemeActionBar = ({
   onMenuPress,
   showButtons,
 }: Props) => {
-  const showShareTextValue = useVariableValue('show-share-txt', false);
-  const showBlackBgShare = useVariableValue('show-black-bg-share', false);
+  const showShareTextValue = true;
+  const showBlackBgShare = false;
   const onShare = () => onSharePress(showShareTextValue, showBlackBgShare);
 
   return (

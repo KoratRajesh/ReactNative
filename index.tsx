@@ -5,13 +5,13 @@ import {
   Message,
   NotificationItem,
 } from '@db/realm';
-import { DevCycleProvider, QueryProvider } from '@providers';
 
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Limelight } from '@getlimelight/sdk';
 import { PortalProvider } from '@gorhom/portal';
+import { QueryProvider } from '@providers';
 import { RealmProvider } from '@realm/react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StrictMode } from 'react';
@@ -37,7 +37,11 @@ if (!__DEV__) {
   console.dir = () => {};
 }
 if (__DEV__) {
-  Limelight.connect({ enabled: __DEV__, enableNetworkInspector: __DEV__ });
+  Limelight.connect({
+    enabled: __DEV__,
+    enableNetworkInspector: __DEV__,
+    serverUrl: 'ws://localhost:8484/limelight',
+  });
 }
 const onMessageReceived = async () => {
   //
@@ -85,30 +89,28 @@ const AppWithProviders = () => {
   //   : undefined;
 
   return (
-    <DevCycleProvider>
-      <QueryProvider>
-        <RealmProvider
-          closeOnUnmount={false}
-          deleteRealmIfMigrationNeeded={__DEV__}
-          // path={realmPath}
-          schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
-          schemaVersion={3}
-        >
-          <SafeAreaProvider>
-            <KeyboardProvider statusBarTranslucent>
-              <PortalProvider>
-                <GestureHandlerRootView style={{ flex: 1 }}>
-                  <StrictMode>
-                    <App />
-                    <Toast config={toastConfig} />
-                  </StrictMode>
-                </GestureHandlerRootView>
-              </PortalProvider>
-            </KeyboardProvider>
-          </SafeAreaProvider>
-        </RealmProvider>
-      </QueryProvider>
-    </DevCycleProvider>
+    <QueryProvider>
+      <RealmProvider
+        closeOnUnmount={false}
+        deleteRealmIfMigrationNeeded={__DEV__}
+        // path={realmPath}
+        schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
+        schemaVersion={3}
+      >
+        <SafeAreaProvider>
+          <KeyboardProvider statusBarTranslucent>
+            <PortalProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <StrictMode>
+                  <App />
+                  <Toast config={toastConfig} />
+                </StrictMode>
+              </GestureHandlerRootView>
+            </PortalProvider>
+          </KeyboardProvider>
+        </SafeAreaProvider>
+      </RealmProvider>
+    </QueryProvider>
   );
 };
 

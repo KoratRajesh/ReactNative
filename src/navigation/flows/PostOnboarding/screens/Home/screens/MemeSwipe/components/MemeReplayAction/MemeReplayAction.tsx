@@ -1,12 +1,12 @@
-import { View, Pressable } from 'react-native';
-import { Props } from './types';
-import styles from './styles';
-import { ReplayIcon } from '@components';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { useVariableValue } from '@devcycle/react-native-client-sdk';
+
+import { Props } from './types';
+import { ReplayIcon } from '@components';
+import styles from './styles';
 
 const MemeReplayAction = ({ onReplayPress }: Props) => {
-  const showBlackBgShare = useVariableValue('show-black-bg-share', false);
+  const showBlackBgShare = false;
   const blackBgStyles = showBlackBgShare
     ? { backgroundColor: colors.common.black }
     : null;
