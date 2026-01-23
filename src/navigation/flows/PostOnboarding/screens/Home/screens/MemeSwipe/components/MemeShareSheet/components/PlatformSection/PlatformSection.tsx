@@ -1,23 +1,21 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
-
-import PlatformTile from './PlatformTile';
-import { Show } from '@components';
-
+import { AnalyticsManager, EventEnum } from '@managers';
+import type { PlatformList, Props } from './types';
 import {
   SHAREABLE_PLATFORM_LIST,
   useDownloadMemeMutation,
   useShareMemeMutation,
 } from '@hooks';
+import { useEffect, useState } from 'react';
 
+import { ActivityIndicator } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+import PlatformTile from './PlatformTile';
+import { Show } from '@components';
+import Toast from 'react-native-toast-message';
 import { checkIsAppInstalled } from '@utils';
-
 import styles from './styles';
 
-import type { PlatformList, Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import Toast from 'react-native-toast-message';
+let INITIALISED_PLATFORM_LIST = false;
 
 const PlatformSection = ({
   contentId,
@@ -85,21 +83,22 @@ const PlatformSection = ({
       }
 
       setInstalledPlatformsData((data) => {
-        // installedPlatformList.push(...data.list);
-        installedPlatformList.splice(
-          installedPlatformList.length - 1,
-          0,
-          ...data.list
-        );
+        const list = [
+          ...installedPlatformList.slice(0, -1),
+          ...data.list,
+          installedPlatformList[installedPlatformList.length - 1],
+        ];
         return {
           isInitialized: true,
-          list: installedPlatformList,
+          list,
         };
       });
     };
-
-    checkAllPlatforms();
-  }, [contentType]);
+    if (!INITIALISED_PLATFORM_LIST) {
+      checkAllPlatforms();
+      INITIALISED_PLATFORM_LIST = true;
+    }
+  }, [contentType, installedPlatformsData.isInitialized]);
 
   return (
     <Show

@@ -81,14 +81,14 @@ const MemeSwipeScreen = () => {
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const wrapperStyle = useMemo(
+    () => ({ paddingTop: Math.max(top, dimensions[12]) }),
+    [top]
+  );
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-  const { data: hasSignedUpViaEmail = false } = useFetchInitData({
-    select: (data) => data.hasSignedUpViaEmail,
-  });
+  const { data: appconfig } = useFetchInitData();
+  const config = appconfig?.userAppConfig;
+  const hasSignedUpViaEmail = appconfig?.hasSignedUpViaEmail ?? false;
 
   const { processNextIntervention, addIntervention } = useInterventionQueue();
 
@@ -96,6 +96,7 @@ const MemeSwipeScreen = () => {
   const trackingTime = useRef(new Date());
 
   const isFocused = useIsFocused();
+  const navigation = useNavigation<NavigationProp>();
 
   useEffect(() => {
     if (isFocused) {
@@ -110,8 +111,6 @@ const MemeSwipeScreen = () => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
-
-  const client = useQueryClient();
 
   /**
    * Handle interventions
@@ -204,17 +203,17 @@ const MemeSwipeScreen = () => {
     highlightedWords: string[];
   }>({ title: '', info: '', highlightedWords: [] });
   const [oldScore, setOldScore] = useState(0);
-  const openHowToUseSchmooze = () => {
+  const openHowToUseSchmooze = useCallback(() => {
     setIsUniDirectionalSwipeDetected(false);
     navigation.navigate('BehaviorScore', { screen: 'HowToUseSchmooze' });
-  };
-  const openBehaviorScore = () => {
+  }, [navigation]);
+  const openBehaviorScore = useCallback(() => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
-  };
+  }, [navigation]);
 
   const [showNudgeShortcut, setShowNudgeShortcut] = useState(false);
   const [shortcutNudgeTimerSecond, setShortcutNudgeTimerSecond] = useState(0);
-  const onCloseRushSwipeModal = () => {
+  const onCloseRushSwipeModal = useCallback(() => {
     setIsRushedSwipesDetected(false);
     setTimeout(() => {
       if (interventionData?.showRushedSwipesDetected?.showShortcutNudge) {
@@ -234,8 +233,11 @@ const MemeSwipeScreen = () => {
         );
       }
     }, 500);
-  };
-  const openShortcutScreen = () => {
+  }, [
+    interventionData?.showRushedSwipesDetected?.showShortcutNudge,
+    queryClient,
+  ]);
+  const openShortcutScreen = useCallback(() => {
     setShowNudgeShortcut(false);
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
@@ -245,9 +247,7 @@ const MemeSwipeScreen = () => {
       screen: 'Shortcut',
       params: {},
     });
-  };
-
-  const navigation = useNavigation<NavigationProp>();
+  }, [navigation]);
 
   const { openOfferScreen: openSinglesDayOfferScreen } =
     usePremiumOfferinterventionHandler({
@@ -447,42 +447,45 @@ const MemeSwipeScreen = () => {
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
 
-  const logFeaturedCreatorEvent = (screen: string) => {
+  const logFeaturedCreatorEvent = useCallback((screen: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.FeaturedCreatorBS,
       eventName: 'Appeared',
       properties: { screen },
     });
-  };
-  const onPressCreatorInfo = () => {
+  }, []);
+  const onPressCreatorInfo = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeBottomSheet,
       eventName: 'Know more about Featured Creator',
     });
     logFeaturedCreatorEvent('Meme Bottom Sheet');
     memeCreatorInfoSheetRef.current?.present();
-  };
-  const onTapHandleName = useCallback((item: MemeSwipeableItem) => {
-    if (item.isPromo) {
-      return;
-    }
-    setCurrentMeme(item);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MemeSource,
-      eventName: 'Meme card',
-      properties: {
-        source_type: item.platformName ?? '',
-        handle_name: item.handleName,
-      },
-    });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (item.creatorDetails) {
-      logFeaturedCreatorEvent('Meme source');
-      memeCreatorInfoSheetRef.current?.present();
-    } else {
-      memeSourceInfoSheetRef.current?.present();
-    }
-  }, []);
+  }, [logFeaturedCreatorEvent]);
+  const onTapHandleName = useCallback(
+    (item: MemeSwipeableItem) => {
+      if (item.isPromo) {
+        return;
+      }
+      setCurrentMeme(item);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeSource,
+        eventName: 'Meme card',
+        properties: {
+          source_type: item.platformName ?? '',
+          handle_name: item.handleName,
+        },
+      });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      if (item.creatorDetails) {
+        logFeaturedCreatorEvent('Meme source');
+        memeCreatorInfoSheetRef.current?.present();
+      } else {
+        memeSourceInfoSheetRef.current?.present();
+      }
+    },
+    [logFeaturedCreatorEvent]
+  );
 
   const onLongPressMeme = useCallback((item: MemeSwipeableItem) => {
     if (item.isPromo) {
@@ -519,13 +522,13 @@ const MemeSwipeScreen = () => {
     }, 600);
   }, [currentMeme?.id, queryClient]);
 
-  const openMemeInsights = () => {
+  const openMemeInsights = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
       params: {},
     });
-  };
+  }, [navigation]);
 
   //Match Feedback logic start
   const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
@@ -541,7 +544,7 @@ const MemeSwipeScreen = () => {
   });
   const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
 
-  const onPressHelpUsKnowType = async () => {
+  const onPressHelpUsKnowType = useCallback(async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
     const currentId = matchFeedbackNudgeData?.profile?.userId ?? selectedUserId;
     if (currentId) {
@@ -552,7 +555,7 @@ const MemeSwipeScreen = () => {
         });
       }, 100);
     }
-  };
+  }, [matchFeedbackNudgeData?.profile?.userId, selectedUserId, navigation]);
 
   const checkShouldShowModal = useCallback(async () => {
     const response = await checkMatch();
@@ -606,7 +609,7 @@ const MemeSwipeScreen = () => {
     }
   }, [config?.shownInsightTabIntro, initData, insightIntroKey, queryClient]);
 
-  const onPressInsightIcon = () => {
+  const onPressInsightIcon = useCallback(() => {
     setShowInsightIntroduction(false);
     Toast.hide();
     navigation.navigate('MemePersonalityInsights', {
@@ -615,13 +618,7 @@ const MemeSwipeScreen = () => {
         section: 'All',
       },
     });
-  };
-
-  const onPressInsightTab = () => {
-    setShowInsightIntroduction(false);
-    Toast.hide();
-    navigateToInsight();
-  };
+  }, [navigation]);
 
   const navigateToInsight = useCallback(() => {
     navigation.navigate('Home', {
@@ -629,7 +626,12 @@ const MemeSwipeScreen = () => {
     });
   }, [navigation]);
 
-  const { data: appconfig } = useFetchInitData();
+  const onPressInsightTab = useCallback(() => {
+    setShowInsightIntroduction(false);
+    Toast.hide();
+    navigateToInsight();
+  }, [navigateToInsight]);
+
   const addBehaviorScoreCard = useCallback(() => {
     const bsData = appconfig?.userAppConfig?.behaviorScore;
     if (!bsData) return;
@@ -658,7 +660,7 @@ const MemeSwipeScreen = () => {
       shareUrl: '',
       isPromo: false,
     };
-    client.setQueryData(
+    queryClient.setQueryData(
       QueryKeyGenerator.SwipeableMemes(),
       (oldData: SwipeableContentQueryData) => {
         if (!oldData?.list) return oldData;
@@ -683,7 +685,7 @@ const MemeSwipeScreen = () => {
         cardShownCount: cardShownCount + 1,
       },
     });
-  }, [appconfig?.userAppConfig?.behaviorScore, client, initData]);
+  }, [appconfig?.userAppConfig?.behaviorScore, queryClient, initData]);
 
   useEffect(() => {
     addBehaviorScoreCard();
@@ -714,7 +716,7 @@ const MemeSwipeScreen = () => {
         shareUrl: '',
         isPromo: false,
       };
-      client.setQueryData(
+      queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
         (oldData: SwipeableContentQueryData) => {
           if (!oldData?.list) return oldData;
@@ -734,7 +736,12 @@ const MemeSwipeScreen = () => {
         }
       );
     }
-  }, [aiProfileAssistantAvailable, client, appconfig, isAiProfileLifetime]);
+  }, [
+    aiProfileAssistantAvailable,
+    queryClient,
+    appconfig,
+    isAiProfileLifetime,
+  ]);
 
   useEffect(() => {
     addAiForProfileIntroCard();
@@ -748,7 +755,7 @@ const MemeSwipeScreen = () => {
     useState(false);
   const triggeredShortcutIntro = useRef(false);
 
-  const onPressShortcutTab = () => {
+  const onPressShortcutTab = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeFeed,
       eventName: 'SC Tooltip clicked',
@@ -758,7 +765,7 @@ const MemeSwipeScreen = () => {
       screen: 'Shortcut',
       params: {},
     });
-  };
+  }, [navigation]);
 
   useEffect(() => {
     if (
@@ -782,13 +789,8 @@ const MemeSwipeScreen = () => {
     memeOptionsSheetRef.current?.dismiss();
   }, []);
 
-  const showInsightIntroToolTip = useMemo(() => {
-    return shortcutTabVisible && showInsightIntroduction;
-  }, [shortcutTabVisible, showInsightIntroduction]);
-
-  const showInsightIntroView = useMemo(() => {
-    return !shortcutTabVisible && showInsightIntroduction;
-  }, [shortcutTabVisible, showInsightIntroduction]);
+  const showInsightIntroToolTip = shortcutTabVisible && showInsightIntroduction;
+  const showInsightIntroView = !shortcutTabVisible && showInsightIntroduction;
   const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
 
   // Religious Belief Logic
@@ -838,7 +840,7 @@ const MemeSwipeScreen = () => {
         });
       },
     });
-  const updateQueryData = () => {
+  const updateQueryData = useCallback(() => {
     queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
       QueryKeyGenerator.SchmoozedYouFilterField(),
       (prev: SchmoozedYouFilterFieldFlags) => {
@@ -848,10 +850,101 @@ const MemeSwipeScreen = () => {
         };
       }
     );
-  };
-  const onSaveBelief = (label: string) => {
-    mutateAsync({ religiousBelief: label });
-  };
+  }, [queryClient]);
+  const onSaveBelief = useCallback(
+    (label: string) => {
+      mutateAsync({ religiousBelief: label });
+    },
+    [mutateAsync]
+  );
+
+  const hideBookmark = useCallback(() => setShowBookmarkAdded(false), []);
+  const showBookmark = useCallback(() => setShowBookmarkAdded(true), []);
+  const onPressShare = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    memeOptionsSheetRef.current?.dismiss();
+  }, []);
+  const onPressMemeReason = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    memeOptionsSheetRef.current?.dismiss();
+    memeReasonSheetRef.current?.present();
+  }, []);
+  const onReportSheetDismiss = useCallback(() => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => {
+        return {
+          ...prev,
+          playVideo: true,
+        };
+      }
+    );
+  }, [queryClient]);
+  const closeReportSheet = useCallback(
+    () => reportOptionsSheetRef.current?.dismiss(),
+    []
+  );
+  const onReportMeme = useCallback(
+    (reason: string) => {
+      setTimeout(() => {
+        setTimeout(() => {
+          memeOptionsSheetRef.current?.dismiss();
+        }, 500);
+        reportOptionsSheetRef.current?.dismiss();
+      }, 500);
+      const time =
+        residualTime.current +
+        (new Date().getTime() - trackingTime.current.getTime());
+      const timeInSec = time / 1000;
+      residualTime.current = 0;
+      trackingTime.current = new Date();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeBottomSheet,
+        eventName: 'Report meme reason?',
+        properties: {
+          memeId: currentMeme?.id ?? -1,
+          reason_of_report: reason,
+        },
+      });
+      if (!currentMeme) return;
+      mutate({
+        action: 'report',
+        bucket: currentMeme?.bucket,
+        isPromoItem: currentMeme?.isPromo,
+        memeId: currentMeme?.id,
+        meta: currentMeme?.meta,
+        screenTime: timeInSec,
+        tags: currentMeme?.tags,
+        reportReason: reason,
+      });
+    },
+    [currentMeme, mutate]
+  );
+  const closeInsightIntroduction = useCallback(
+    () => setShowInsightIntroduction(false),
+    []
+  );
+  const closeShortcutIntroduction = useCallback(
+    () => setShowShortcutIntroduction(false),
+    []
+  );
+  const closeUniDirectional = useCallback(
+    () => setIsUniDirectionalSwipeDetected(false),
+    []
+  );
+  const onPressUniDirectionalProgress = useCallback(() => {
+    setIsUniDirectionalSwipeDetected(false);
+    openBehaviorScore();
+  }, [openBehaviorScore]);
+  const onPressRushedProgress = useCallback(() => {
+    setIsRushedSwipesDetected(false);
+    openBehaviorScore();
+  }, [openBehaviorScore]);
+  const closeNudgeShortcut = useCallback(() => setShowNudgeShortcut(false), []);
+  const onDismissTwoXModal = useCallback(() => {
+    setShowTwoXMemeModal(false);
+    processNextIntervention();
+  }, [processNextIntervention]);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -870,25 +963,18 @@ const MemeSwipeScreen = () => {
         </View>
         <BookmarkPopupView
           isVisible={showBookmarkAdded}
-          onHide={() => setShowBookmarkAdded(false)}
+          onHide={hideBookmark}
         />
       </ScreenFrame>
       <BottomSheet ref={memeOptionsSheetRef}>
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
             item={currentMeme}
-            onAddBookmark={() => setShowBookmarkAdded(true)}
+            onAddBookmark={showBookmark}
+            onPresShare={onPressShare}
             onPressCreatorInfo={onPressCreatorInfo}
+            onPressMemeReason={onPressMemeReason}
             onPressReport={onPressReport}
-            onPresShare={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              memeOptionsSheetRef.current?.dismiss();
-            }}
-            onPressMemeReason={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              memeOptionsSheetRef.current?.dismiss();
-              memeReasonSheetRef.current?.present();
-            }}
           />
         </MemeShareSheetProvider>
       </BottomSheet>
@@ -916,56 +1002,11 @@ const MemeSwipeScreen = () => {
           platformInfo={currentMeme?.platformInfo ?? ''}
         />
       </BottomSheet>
-      <BottomSheet
-        ref={reportOptionsSheetRef}
-        onDismiss={() => {
-          queryClient.setQueryData(
-            QueryKeyGenerator.MemeVideoPlay(),
-            (prev: VideoPlayQueryData) => {
-              return {
-                ...prev,
-                playVideo: true,
-              };
-            }
-          );
-        }}
-      >
+      <BottomSheet ref={reportOptionsSheetRef} onDismiss={onReportSheetDismiss}>
         <ReportPostBottomSheet
-          closeSheet={() => reportOptionsSheetRef.current?.dismiss()}
+          closeSheet={closeReportSheet}
           memeTags={currentMeme?.tags}
-          onReport={(reason) => {
-            setTimeout(() => {
-              setTimeout(() => {
-                memeOptionsSheetRef.current?.dismiss();
-              }, 500);
-              reportOptionsSheetRef.current?.dismiss();
-            }, 500);
-            const time =
-              residualTime.current +
-              (new Date().getTime() - trackingTime.current.getTime());
-            const timeInSec = time / 1000;
-            residualTime.current = 0;
-            trackingTime.current = new Date();
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.MemeBottomSheet,
-              eventName: 'Report meme reason?',
-              properties: {
-                memeId: currentMeme?.id ?? -1,
-                reason_of_report: reason,
-              },
-            });
-            if (!currentMeme) return;
-            mutate({
-              action: 'report',
-              bucket: currentMeme?.bucket,
-              isPromoItem: currentMeme?.isPromo,
-              memeId: currentMeme?.id,
-              meta: currentMeme?.meta,
-              screenTime: timeInSec,
-              tags: currentMeme?.tags,
-              reportReason: reason,
-            });
-          }}
+          onReport={onReportMeme}
         />
       </BottomSheet>
       <BottomSheet ref={memeReasonSheetRef}>
@@ -983,7 +1024,7 @@ const MemeSwipeScreen = () => {
       <InsightTooltip />
       <Show when={showInsightIntroToolTip}>
         <InsightIntroTooltip
-          onClose={() => setShowInsightIntroduction(false)}
+          onClose={closeInsightIntroduction}
           onPressInsightTab={onPressInsightIcon}
         />
       </Show>
@@ -994,7 +1035,7 @@ const MemeSwipeScreen = () => {
         visible={showInsightIntroView}
       >
         <InsightIntroduction
-          onClose={() => setShowInsightIntroduction(false)}
+          onClose={closeInsightIntroduction}
           onPressInsightTab={onPressInsightTab}
         />
       </Modal>
@@ -1005,7 +1046,7 @@ const MemeSwipeScreen = () => {
         visible={showShortcutIntroduction ? isFocused : false}
       >
         <ShortcutIntroduction
-          onClose={() => setShowShortcutIntroduction(false)}
+          onClose={closeShortcutIntroduction}
           onPressShortcutTab={onPressShortcutTab}
         />
       </Modal>
@@ -1020,14 +1061,9 @@ const MemeSwipeScreen = () => {
           info={unidirectionalInfo.info}
           oldScore={oldScore}
           title={unidirectionalInfo.title}
+          onClose={closeUniDirectional}
           onPressHowToUse={openHowToUseSchmooze}
-          onClose={() => {
-            setIsUniDirectionalSwipeDetected(false);
-          }}
-          onPressProgress={() => {
-            setIsUniDirectionalSwipeDetected(false);
-            openBehaviorScore();
-          }}
+          onPressProgress={onPressUniDirectionalProgress}
         />
       </Modal>
       <Modal
@@ -1039,10 +1075,7 @@ const MemeSwipeScreen = () => {
         <RushedSwipesDetected
           oldScore={oldScore}
           onClose={onCloseRushSwipeModal}
-          onPressProgress={() => {
-            setIsRushedSwipesDetected(false);
-            openBehaviorScore();
-          }}
+          onPressProgress={onPressRushedProgress}
         />
       </Modal>
       <Modal
@@ -1054,9 +1087,7 @@ const MemeSwipeScreen = () => {
         <ShortcutNudgeModal
           timerSeconds={shortcutNudgeTimerSecond}
           onClickTakeShortcut={openShortcutScreen}
-          onClose={() => {
-            setShowNudgeShortcut(false);
-          }}
+          onClose={closeNudgeShortcut}
         />
       </Modal>
       <Modal
@@ -1065,12 +1096,7 @@ const MemeSwipeScreen = () => {
         animationType="fade"
         visible={showTwoXMemeModal}
       >
-        <TwoxProfilesActivatedModal
-          onDismiss={() => {
-            setShowTwoXMemeModal(false);
-            processNextIntervention();
-          }}
-        />
+        <TwoxProfilesActivatedModal onDismiss={onDismissTwoXModal} />
       </Modal>
       <BottomSheet ref={religiousBeliefSheetRef} name="religionSheet">
         <MoreSectionSheet
