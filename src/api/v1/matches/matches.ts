@@ -30,6 +30,7 @@ import type {
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
+  SetAdvancedFiltersPayload,
   UpdateSyFiltersPayload,
 } from './types';
 import {
@@ -467,6 +468,16 @@ const updateUserFeedbackOnPendingNlsSearchResult = async ({
   return success;
 };
 
+const setAdvancedFilters = async ({ payload }: SetAdvancedFiltersPayload) => {
+  return await fetcher<BaseAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you/advanced-filters`,
+    {
+      body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+
 export {
   boostProfile,
   callPokeFirstView,
@@ -490,4 +501,5 @@ export {
   sendMatchFeedback,
   updateSyFilters,
   updateUserFeedbackOnPendingNlsSearchResult,
+  setAdvancedFilters,
 };

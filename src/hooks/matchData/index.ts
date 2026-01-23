@@ -47,3 +47,4 @@ export { default as useSubmitAiSearchFeedbackMutation } from './useSubmitAiSearc
 export { default as useTwoXMemePendingMatches } from './useTwoXMemePendingMatches';
 export { default as useUndoProfileQuery } from './useUndoProfileQuery';
 export { default as useUpdateSYFilters } from './useUpdateSYFilters';
+export { default as useSYSetAdvancedFiltersMutation } from './useSYAdvancedFiltersMutation';

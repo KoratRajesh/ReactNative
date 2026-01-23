@@ -14,6 +14,7 @@ import {
 import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
 
 import {
+  AdvancedFiltersScreen,
   AllChatsScreen,
   ArchivedChatsScreen,
   BehaviorScoreScreen,
@@ -491,6 +492,10 @@ const screenConfig = [
   {
     name: 'RevealPendingMatches',
     component: RevealPendingMatchesScreen,
+  },
+  {
+    name: 'AdvancedFilters',
+    component: AdvancedFiltersScreen,
   },
 ] as const;
 

@@ -136,3 +136,4 @@ export { default as RatingStar5Icon } from './RatingStar5Icon';
 export { default as FlightIcon } from './Flight';
 export { default as GiftIcon } from './Gift';
 export { default as UndoIcon } from './Undo';
+export { default as FilterIcon } from './Filter';

@@ -466,6 +466,29 @@ const transformInitData = (rawData: Init_Raw) => {
     },
     isAiComplimentEnabled: rawData.is_ai_compliment_enabled ?? false,
     newMatchExpiryTimeHours: rawData.new_match_expiry_time_hours,
+    syAdvancedFilterConfig: {
+      ageRange: {
+        min: rawData.sy_advanced_filter_config.age_range.min,
+        max: rawData.sy_advanced_filter_config.age_range.max,
+      },
+      heightRangeCm: {
+        min: rawData.sy_advanced_filter_config.height_range_cm.min,
+        max: rawData.sy_advanced_filter_config.height_range_cm.max,
+      },
+      distanceRangeKm: {
+        min: rawData.sy_advanced_filter_config.distance_range_km.min,
+        max: rawData.sy_advanced_filter_config.distance_range_km.max,
+      },
+      datingIntentionsChoices:
+        rawData.sy_advanced_filter_config.dating_intentions_choices,
+      smokingHabitChoices:
+        rawData.sy_advanced_filter_config.smoking_habit_choices,
+      drinkingHabitChoices:
+        rawData.sy_advanced_filter_config.drinking_habit_choices,
+      languagesChoices: rawData.sy_advanced_filter_config.languages_choices,
+      religiousBeliefChoices:
+        rawData.sy_advanced_filter_config.religious_belief_choices,
+    },
   };
   return transformedData;
 };
