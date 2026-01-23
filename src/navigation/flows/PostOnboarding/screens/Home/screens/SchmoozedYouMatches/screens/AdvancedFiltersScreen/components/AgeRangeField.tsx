@@ -11,27 +11,21 @@ const thumbShadowOffset = {
 };
 
 const AgeRangeField = ({
+  initialValue = [18, 45],
   onChange,
 }: {
+  initialValue?: [number, number];
   onChange: (value: [number, number]) => void;
 }) => {
-  const [ageRange, setAgeRange] = useState<[number, number]>([18, 45]);
+  const [ageRange, setAgeRange] = useState<[number, number]>(initialValue);
+  const isSameAge = ageRange[0] === ageRange[1];
   return (
-    <View>
-      <View>
-        <StyledText>What’s their age? </StyledText>
-      </View>
-      <StyledText
-        variant="b2-m"
-        style={{
-          color: colors.typography.onyx,
-        }}
-      >
-        {ageRange[0] === ageRange[1] ? 'Only ' : 'Between '}
-        <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
-          {ageRange[0] === ageRange[1]
-            ? ageRange[0]
-            : `${ageRange[0]} & ${ageRange[1]}`}
+    <View style={styles.wrapper}>
+      <StyledText>What’s their age? </StyledText>
+      <StyledText style={styles.ageRangeText} variant="b2-m">
+        {isSameAge ? 'Only ' : 'Between '}
+        <StyledText style={styles.ageRangeTextBlue} variant="b2-m">
+          {isSameAge ? ageRange[0] : `${ageRange[0]} & ${ageRange[1]}`}
         </StyledText>
       </StyledText>
       <MultiSlider
@@ -39,11 +33,13 @@ const AgeRangeField = ({
         enabledOne
         enabledTwo
         isMarkersSeparated
-        containerStyle={{ height: 40 }}
+        containerStyle={styles.containerStyle}
         markerOffsetY={4}
         max={45}
         min={18}
+        selectedStyle={styles.selectedStyle}
         sliderLength={Dimensions.get('screen').width - 80}
+        trackStyle={styles.trackStyle}
         values={[ageRange[0], ageRange[1]]}
         customLabel={(props) => {
           const {
@@ -55,7 +51,7 @@ const AgeRangeField = ({
 
           const width = 40;
           return (
-            <View style={{ position: 'relative' }}>
+            <View style={styles.sliderWrap}>
               {Number.isFinite(oneMarkerLeftPosition) &&
                 Number.isFinite(oneMarkerValue) && (
                   <View
@@ -94,31 +90,27 @@ const AgeRangeField = ({
         }}
         customMarkerLeft={() => {
           return (
-            <InnerShadowView
-              shadowOffset={thumbShadowOffset}
-              style={styles.customMarker}
-            />
+            <View style={{ marginRight: isSameAge ? 6 : 0 }}>
+              <InnerShadowView
+                shadowOffset={thumbShadowOffset}
+                style={styles.customMarker}
+              />
+            </View>
           );
         }}
         customMarkerRight={() => {
           return (
-            <InnerShadowView
-              shadowOffset={thumbShadowOffset}
-              style={styles.customMarker}
-            />
+            <View style={{ marginLeft: isSameAge ? 6 : 0 }}>
+              <InnerShadowView
+                shadowOffset={thumbShadowOffset}
+                style={styles.customMarker}
+              />
+            </View>
           );
         }}
         minMarkerOverlapDistance={
           ageRange[0] === 18 || ageRange[1] === 45 ? 50 : 50
         }
-        selectedStyle={{
-          backgroundColor: colors.primary.yaleBlue,
-        }}
-        trackStyle={{
-          height: 8,
-          backgroundColor: colors.monoVariants.chillGrey_2,
-          borderRadius: borderRadii['lg'],
-        }}
         onValuesChange={(values) => {
           setAgeRange(() => [values[0], values[1]]);
           onChange([values[0], values[1]]);
@@ -133,6 +125,15 @@ const AgeRangeField = ({
 };
 
 const styles = StyleSheet.create({
+  ageRangeText: {
+    color: colors.typography.onyx,
+  },
+  ageRangeTextBlue: {
+    color: colors.primary.yaleBlue,
+  },
+  containerStyle: {
+    height: 40,
+  },
   customMarker: {
     aspectRatio: 1,
     backgroundColor: colors.monoVariants.chillGrey_1,
@@ -140,6 +141,9 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['full'],
     borderWidth: 2,
     height: 24,
+  },
+  selectedStyle: {
+    backgroundColor: colors.primary.yaleBlue,
   },
   sliderLabel: {
     alignItems: 'center',
@@ -159,6 +163,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontStyle: 'normal',
     textAlign: 'center',
+  },
+  sliderWrap: {
+    position: 'relative',
+  },
+  trackStyle: {
+    backgroundColor: colors.monoVariants.chillGrey_2,
+    borderRadius: borderRadii['lg'],
+    height: 8,
+  },
+  wrapper: {
+    gap: 8,
   },
 });
 

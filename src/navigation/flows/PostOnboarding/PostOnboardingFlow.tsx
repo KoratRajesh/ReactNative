@@ -26,6 +26,7 @@ import {
   DeleteScreen,
   DropoffOffersScreen,
   FAQScreen,
+  FilteredAllProfilesScreen,
   HiddenProfileBlocker,
   HomeScreen,
   InviteYourCrush,
@@ -496,6 +497,10 @@ const screenConfig = [
   {
     name: 'AdvancedFilters',
     component: AdvancedFiltersScreen,
+  },
+  {
+    name: 'FilteredAllProfiles',
+    component: FilteredAllProfilesScreen,
   },
 ] as const;
 

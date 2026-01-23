@@ -15,32 +15,31 @@ const thumbShadowOffset = {
 
 const HeightField = ({
   onChange,
+  initialValue = [150, 190],
 }: {
   onChange: (value: [number, number]) => void;
+  initialValue?: [number, number];
 }) => {
-  const [heightRange, setHeightRange] = useState<[number, number]>([150, 190]);
+  const [heightRange, setHeightRange] =
+    useState<[number, number]>(initialValue);
 
   const heightLowLabel = centimetersToFeetAndInches(heightRange[0]);
   const heightHighLabel = centimetersToFeetAndInches(heightRange[1]);
+  const isSameHeight = heightLowLabel === heightHighLabel;
 
   return (
-    <View style={{ gap: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    <View style={styles.wrapper}>
+      <View style={styles.header}>
         <FastImage
           source={require('@images/user-profile-edit-screen/height.webp')}
-          style={{ width: 16, height: 16 }}
+          style={styles.headerIcon}
         />
         <StyledText>What&apos;s their height</StyledText>
       </View>
-      <StyledText
-        variant="b2-m"
-        style={{
-          color: colors.typography.onyx,
-        }}
-      >
-        {heightLowLabel === heightHighLabel ? 'Only ' : 'Between '}
-        <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
-          {heightLowLabel === heightHighLabel
+      <StyledText style={styles.heightRangeText} variant="b2-m">
+        {isSameHeight ? 'Only ' : 'Between '}
+        <StyledText style={styles.heightRangeTextBlue} variant="b2-m">
+          {isSameHeight
             ? heightLowLabel
             : `${heightLowLabel} & ${heightHighLabel}`}
         </StyledText>
@@ -50,38 +49,36 @@ const HeightField = ({
         enabledOne
         enabledTwo
         isMarkersSeparated
-        containerStyle={{ height: 40 }}
+        containerStyle={styles.containerStyle}
         markerOffsetY={4}
         max={213.5} // 7ft
         min={91.75} // 3ft
+        selectedStyle={styles.selectedStyle}
+        trackStyle={styles.trackStyle}
         values={heightRange}
         customMarkerLeft={() => {
           return (
-            <InnerShadowView
-              shadowOffset={thumbShadowOffset}
-              style={styles.customMarker}
-            />
+            <View style={{ marginRight: isSameHeight ? 6 : 0 }}>
+              <InnerShadowView
+                shadowOffset={thumbShadowOffset}
+                style={styles.customMarker}
+              />
+            </View>
           );
         }}
         customMarkerRight={() => {
           return (
-            <InnerShadowView
-              shadowOffset={thumbShadowOffset}
-              style={styles.customMarker}
-            />
+            <View style={{ marginLeft: isSameHeight ? 6 : 0 }}>
+              <InnerShadowView
+                shadowOffset={thumbShadowOffset}
+                style={styles.customMarker}
+              />
+            </View>
           );
         }}
         minMarkerOverlapDistance={
           heightRange[0] === 150 || heightRange[1] === 190 ? 50 : 50
         }
-        selectedStyle={{
-          backgroundColor: colors.primary.yaleBlue,
-        }}
-        trackStyle={{
-          height: 8,
-          backgroundColor: colors.monoVariants.chillGrey_2,
-          borderRadius: borderRadii['lg'],
-        }}
         onValuesChange={(values) => {
           setHeightRange(values as [number, number]);
           onChange([values[0], values[1]]);
@@ -100,6 +97,9 @@ const HeightField = ({
 };
 
 const styles = StyleSheet.create({
+  containerStyle: {
+    height: 40,
+  },
   customMarker: {
     aspectRatio: 1,
     backgroundColor: colors.monoVariants.chillGrey_1,
@@ -107,6 +107,32 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['full'],
     borderWidth: 2,
     height: 24,
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  headerIcon: {
+    height: 16,
+    width: 16,
+  },
+  heightRangeText: {
+    color: colors.typography.onyx,
+  },
+  heightRangeTextBlue: {
+    color: colors.primary.yaleBlue,
+  },
+  selectedStyle: {
+    backgroundColor: colors.primary.yaleBlue,
+  },
+  trackStyle: {
+    backgroundColor: colors.monoVariants.chillGrey_2,
+    borderRadius: borderRadii['lg'],
+    height: 8,
+  },
+  wrapper: {
+    gap: 8,
   },
 });
 

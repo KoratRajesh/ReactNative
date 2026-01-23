@@ -6,3 +6,4 @@ export { default as SmokingField } from './SmokingField';
 export { default as DrinkingField } from './DrinkingField';
 export { default as LanguageField } from './LanguageField';
 export { default as ReligionField } from './ReligionField';
+export { default as SaveYourChangesModal } from './SaveYourChangesModal';

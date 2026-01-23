@@ -7,16 +7,11 @@ import { SearchWithBlueSparkle } from '@components/oasis/Icon/Search/SearchIcon'
 const AISearchField = ({ onPressSearch }: { onPressSearch: () => void }) => {
   return (
     <View style={styles.container}>
-      <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>
+      <View style={styles.insideWrap}>
         <SearchWithBlueSparkle color={colors.primary.yaleBlue} size={20} />
-        <View style={{ flex: 1, gap: 4 }}>
+        <View style={styles.titleWrap}>
           <StyledText>AI search</StyledText>
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: colors.typography.onyx,
-            }}
-          >
+          <StyledText style={styles.infoText} variant="c1-m">
             Find your type in one search
           </StyledText>
         </View>
@@ -37,6 +32,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flex: 1,
     gap: 8,
+  },
+  infoText: {
+    color: colors.typography.onyx,
+  },
+  insideWrap: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  titleWrap: {
+    flex: 1,
+    gap: 4,
   },
 });
 export default AISearchField;

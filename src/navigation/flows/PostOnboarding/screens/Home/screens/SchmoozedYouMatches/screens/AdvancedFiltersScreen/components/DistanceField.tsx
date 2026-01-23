@@ -1,29 +1,30 @@
 import { Slider, StyledText } from '@components';
 
 import FastImage from '@d11/react-native-fast-image';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors } from '@foundation';
 import { useState } from 'react';
 
-const DistanceField = ({ onChange }: { onChange: (value: number) => void }) => {
-  const [distance, setDistance] = useState<number>(100);
+const DistanceField = ({
+  onChange,
+  initialValue = 100,
+}: {
+  onChange: (value: number) => void;
+  initialValue?: number;
+}) => {
+  const [distance, setDistance] = useState<number>(initialValue);
   return (
-    <View style={{ gap: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    <View style={styles.wrapper}>
+      <View style={styles.header}>
         <FastImage
           source={require('@images/match-recommendation-screen/location-blue.webp')}
-          style={{ width: 16, height: 16 }}
+          style={styles.headerImage}
         />
         <StyledText>Set a distance range</StyledText>
       </View>
-      <StyledText
-        variant="b2-m"
-        style={{
-          color: colors.typography.onyx,
-        }}
-      >
+      <StyledText style={styles.distanceText} variant="b2-m">
         Up to{' '}
-        <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
+        <StyledText style={styles.distanceTextBlue} variant="b2-m">
           {distance}
         </StyledText>{' '}
         Km away
@@ -41,5 +42,20 @@ const DistanceField = ({ onChange }: { onChange: (value: number) => void }) => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  distanceText: { color: colors.typography.onyx },
+  distanceTextBlue: { color: colors.primary.yaleBlue },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  headerImage: {
+    height: 16,
+    width: 16,
+  },
+  wrapper: { gap: 8 },
+});
 
 export default DistanceField;

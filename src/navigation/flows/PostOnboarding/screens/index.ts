@@ -45,6 +45,7 @@ export { default as BehaviorScoreScreen } from './BehaviorScore';
 export { default as PokeComplimentScreen } from './PokeCompliment';
 export { default as DropoffOffersScreen } from './DropoffOffers';
 export { default as AdvancedFiltersScreen } from './Home/screens/SchmoozedYouMatches/screens/AdvancedFiltersScreen';
+export { default as FilteredAllProfilesScreen } from './Home/screens/SchmoozedYouMatches/screens/FilteredAllProfiles';
 
 export * from './AllChats';
 export * from './ArchivedChats';
