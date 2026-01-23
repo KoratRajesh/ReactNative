@@ -12,7 +12,7 @@ import {
   useIAP,
   SubscriptionOffer,
   EventSubscription,
-  SubscriptionReplacementModeAndroid,
+  // SubscriptionReplacementModeAndroid,
   SubscriptionProductReplacementParamsAndroid,
 } from 'react-native-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -392,13 +392,13 @@ const usePurchaseHandler = (
         type: 'subs',
       });
       let activePurchaseToken = '';
-      let activeProductId = '';
+      // let activeProductId = '';
       if (Platform.OS === 'android') {
         try {
           const availablePurchases = await getAvailablePurchases();
           if (availablePurchases.length > 0) {
             activePurchaseToken = availablePurchases[0].purchaseToken!;
-            activeProductId = availablePurchases[0].productId;
+            // activeProductId = availablePurchases[0].productId;
           }
         } catch (e) {
           console.log('Error fetching available purchases', e);
@@ -433,39 +433,43 @@ const usePurchaseHandler = (
           obfuscatedProfileId: string | undefined;
           isOfferPersonalized: boolean;
           subscriptionProductReplacementParams?: SubscriptionProductReplacementParamsAndroid;
+          purchaseToken?: string;
+          replacementMode?: number;
         } = {
           skus: [skuId],
           subscriptionOffers: [{ offerToken: offerToken, sku: skuId }],
           obfuscatedAccountId: deviceKey,
           obfuscatedProfileId: userUuid,
           isOfferPersonalized: true,
+          purchaseToken: activePurchaseToken || undefined,
+          replacementMode: activePurchaseToken ? 2 : undefined,
         };
 
         // Only add replacement params if there's an active subscription to replace
-        if (activePurchaseToken && activeProductId) {
-          googleRequest.subscriptionProductReplacementParams = {
-            oldProductId: activeProductId,
-            replacementMode:
-              'charge-prorated-price' as SubscriptionReplacementModeAndroid,
-          };
+        // if (activePurchaseToken && activeProductId) {
+        //   googleRequest.subscriptionProductReplacementParams = {
+        //     oldProductId: activeProductId,
+        //     replacementMode:
+        //       'charge-prorated-price' as SubscriptionReplacementModeAndroid,
+        //   };
 
-          // Track subscription replacement event
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.Purchase,
-            eventName: 'subscription initiated',
-            properties: {
-              source: source,
-              oldProductId: activeProductId,
-              newProductId: skuId,
-              basePlanId: basePlanId,
-              offerId: offerId,
-              replacementMode: 'charge-prorated-price',
-              googleRequest,
-              activePurchaseToken,
-              activeProductId,
-            },
-          });
-        }
+        //   // Track subscription replacement event
+        //   AnalyticsManager.logEvent({
+        //     eventType: EventEnum.Purchase,
+        //     eventName: 'subscription initiated',
+        //     properties: {
+        //       source: source,
+        //       oldProductId: activeProductId,
+        //       newProductId: skuId,
+        //       basePlanId: basePlanId,
+        //       offerId: offerId,
+        //       replacementMode: 'charge-prorated-price',
+        //       googleRequest,
+        //       activePurchaseToken,
+        //       activeProductId,
+        //     },
+        //   });
+        // }
 
         console.log('>>payload', googleRequest);
         await requestPurchase({
