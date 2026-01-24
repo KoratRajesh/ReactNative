@@ -956,7 +956,7 @@ const BubbleContent = ({
                 compliment.meta?.userInterests?.interests ?? [];
               const chipBg =
                 message.senderId === selfId
-                  ? colors.divider.dividerWhiteDiv
+                  ? colors.common.white
                   : colors.greenShades.gShadesGreen_9;
 
               const chipTextColor =
@@ -976,12 +976,11 @@ const BubbleContent = ({
                     {
                       backgroundColor:
                         message.senderId === selfId
-                          ? colors.monoVariants.chillGrey_1
+                          ? colors.divider.dividerWhiteDiv
                           : colors.greenShades.matchRecCard,
                     },
                   ]}
                 >
-                  <StyledText variant="b2-m">Things she likes!</StyledText>
                   <View style={styles.chipWrap}>
                     {interestsList.map((item) => (
                       <View

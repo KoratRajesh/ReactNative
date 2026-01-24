@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     gap: dimensions[2],
     overflow: 'hidden',
-    padding: dimensions[2],
+    padding: dimensions[3],
     width: 236,
   },
   media: {
