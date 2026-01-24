@@ -1,25 +1,25 @@
-import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import {
   ChatMessageMedia,
   Chatroom,
   Message,
   NotificationItem,
 } from '@db/realm';
+import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 
-import App from './src/App';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Limelight } from '@getlimelight/sdk';
 import { PortalProvider } from '@gorhom/portal';
 import { QueryProvider } from '@providers';
-import { RealmProvider } from '@realm/react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StrictMode } from 'react';
-import Toast from 'react-native-toast-message';
-import { enableScreens } from 'react-native-screens';
-import { getDeviceKey } from '@utils';
 import messaging from '@react-native-firebase/messaging';
+import { RealmProvider } from '@realm/react';
+import { getDeviceKey } from '@utils';
 import { registerRootComponent } from 'expo';
+import { StrictMode } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { enableScreens } from 'react-native-screens';
+import Toast from 'react-native-toast-message';
+import App from './src/App';
 // import { documentDirectory } from 'expo-file-system';
 import { toastConfig } from '@components';
 import { withIAPContext } from 'react-native-iap';
@@ -40,7 +40,7 @@ if (__DEV__) {
   Limelight.connect({
     enabled: __DEV__,
     enableNetworkInspector: __DEV__,
-    serverUrl: 'ws://10.20.1.85:8484/limelight',
+    serverUrl: 'ws://192.168.1.2:8081/limelight',
   });
 }
 const onMessageReceived = async () => {

@@ -30,6 +30,7 @@ import { FetchFlowProductsResponse } from '@api/v1/products/types';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { AIBotFlowStackParamList } from './screens/Home/screens/AIBotFlow/types';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { PreferenceTypes } from './screens/Preferences/types';
 
@@ -91,6 +92,7 @@ const PostOnboardingFlowRoutes = [
   'AISchmoozedYouSearch',
   'AISchmoozedYouSearchHistory',
   'RevealPendingMatches',
+  'PremiumInterventionOffer',
 ] as const;
 
 type ShareableItem = {
@@ -327,6 +329,10 @@ type PostOnboardingFlowStackParamList = {
       | 'Schmoozed You';
   };
   RevealPendingMatches: undefined;
+  PremiumInterventionOffer: undefined;
+  FullGalleryAccess: undefined;
+  GenieSettings: undefined;
+  AIBot: NavigatorScreenParams<AIBotFlowStackParamList>;
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

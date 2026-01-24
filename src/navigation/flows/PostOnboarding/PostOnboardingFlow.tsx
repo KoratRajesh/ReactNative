@@ -39,6 +39,7 @@ import {
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
   PokeComplimentScreen,
+  PremiumInterventionOffer,
   ProfileVerificationScreen,
   ReactToMatchScreen,
   RejectedPhotoBlocker,
@@ -492,6 +493,11 @@ const screenConfig = [
     name: 'RevealPendingMatches',
     component: RevealPendingMatchesScreen,
   },
+  {
+    name: 'PremiumInterventionOffer',
+    component: PremiumInterventionOffer,
+    options: { animation: 'slide_from_bottom' },
+  },
 ] as const;
 
 const dropoffConfig: Record<
@@ -695,6 +701,9 @@ const PostOnboardingFlow = () => {
   const { fetchApiFromIntervention } = useFetchApiFromIntervention();
   const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const downloadedModelRef = useRef(false);
+  useEffect(() => {
+    navigation.navigate('PremiumInterventionOffer');
+  }, [navigation]);
   useEffect(() => {
     if (aiProfileAssistantAvailable && !downloadedModelRef.current) {
       downloadedModelRef.current = true;
