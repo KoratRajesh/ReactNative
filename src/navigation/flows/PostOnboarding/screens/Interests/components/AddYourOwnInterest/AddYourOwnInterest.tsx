@@ -1,38 +1,43 @@
-import { PrimaryButton, StyledText, TextInput } from '@components';
-import { Keyboard, View } from 'react-native';
+import { InfoIcon, PrimaryButton, StyledText, TextInput } from '@components';
+import { Keyboard, View, TextInput as RNTextInput } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { colors } from '@foundation';
 
-const MAX_LENGTH: number = 30;
+const MAX_LENGTH: number = 20;
 const MIN_LENGTH: number = 3;
 
 const AddYourOwnInterest = ({ onPressSave }: Props) => {
   const [interest, setInterest] = useState<string>('');
+  const [emoji, setEmoji] = useState<string>('✍🏻');
+  const inputRef = useRef<RNTextInput>(null);
   const isInterestBelowRange = interest.trim().length < MIN_LENGTH;
-
-  //   useEffect(() => {
-  //     AnalyticsManager.logEvent({
-  //       eventType: EventEnum.,
-  //       eventName: 'sheet appear',
-  //     });
-  //   }, []);
+  const [showWarning, setShowWarning] = useState(false);
 
   const onPress = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.,
-    //   eventName: 'save',
-    //   properties: { from },
-    // });
     Keyboard.dismiss();
-    onPressSave(interest.trim());
+    onPressSave(`${emoji} ${interest.trim()}`);
   };
 
   const onChangeText = (text: string) => {
-    // Prevent double spaces by replacing multiple consecutive spaces with a single space
     const sanitizedText = text.replace(/  +/g, ' ');
-    setInterest(sanitizedText);
+    if (sanitizedText.length > MAX_LENGTH) {
+      setShowWarning(true);
+    } else {
+      setInterest(sanitizedText);
+      setShowWarning(sanitizedText.length === MAX_LENGTH);
+    }
+  };
+
+  const onEmojiInputChange = (text: string) => {
+    const characters = [...text];
+    const lastChar = characters.pop() || '';
+    if (lastChar && /\p{Extended_Pictographic}/u.test(lastChar)) {
+      setEmoji(lastChar);
+      inputRef.current?.focus();
+    }
   };
 
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
@@ -46,25 +51,63 @@ const AddYourOwnInterest = ({ onPressSave }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="h4">Add your own interest</StyledText>
+      <StyledText variant="h4">Add a custom interest</StyledText>
       <View style={styles.insideContent}>
-        <TextInput
-          autoFocus
-          maxLength={MAX_LENGTH}
-          numberOfLines={1}
-          placeholder={'window Shopping '}
-          value={interest}
-          onBlur={blurHandler}
-          onChangeText={onChangeText}
-          onFocus={focusHandler}
-        />
+        <View style={styles.inputRow}>
+          <View style={styles.emojiButton}>
+            <TextInput
+              style={styles.emojiInput}
+              value={emoji}
+              onChangeText={onEmojiInputChange}
+            />
+          </View>
+          <View style={styles.inputContainer}>
+            <TextInput
+              ref={inputRef}
+              autoFocus
+              maxLength={MAX_LENGTH}
+              numberOfLines={1}
+              placeholder={'window Shopping '}
+              style={styles.textInput}
+              value={interest}
+              onBlur={blurHandler}
+              onChangeText={onChangeText}
+              onFocus={focusHandler}
+            />
+            <View
+              style={[
+                styles.warningContainer,
+                { opacity: showWarning ? 1 : 0 },
+              ]}
+            >
+              <View style={styles.infoIcon}>
+                <InfoIcon color={colors.semantics.cinnamonRed} size={16} />
+              </View>
+              <StyledText style={styles.warningText} variant="b2-m">
+                Keep it under {MAX_LENGTH} characters
+              </StyledText>
+            </View>
+          </View>
+        </View>
       </View>
       <View style={styles.buttonContainer}>
         <PrimaryButton
           borderWidth={0}
-          isDisabled={isInterestBelowRange} //isLoading || isInterestBelowRange
-          label={'save'}
+          isDisabled={isInterestBelowRange}
+          label={''}
           size="md"
+          customChild={
+            <StyledText
+              style={{
+                top: -1,
+                color: isInterestBelowRange
+                  ? colors.typography.blueDisabled
+                  : colors.common.white,
+              }}
+            >
+              Save
+            </StyledText>
+          }
           onPress={onPress}
         />
       </View>

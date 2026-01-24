@@ -589,6 +589,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   };
 
   const onAddInterest = () => {
+    logPlaceholderClickedEvent('interests');
     performActionAfterDismiss(() => editCardRef.current?.onAddInterest());
   };
 
@@ -627,9 +628,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const navigateToAddYourInterests = () => {
+  const navigateToAddYourInterests = (
+    source: 'My Profile' | 'Profile Preview'
+  ) => {
     navigation.navigate('Interests', {
       mode: interestsCount > 0 ? 'edit' : 'add',
+      source,
     });
   };
 

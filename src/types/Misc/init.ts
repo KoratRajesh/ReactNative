@@ -260,6 +260,7 @@ interface UserInterestRaw {
   display_name: string;
   is_user_generated: boolean;
   category_id: number;
+  is_nsfw?: boolean;
 }
 interface UgcPublishSection {
   id: number;

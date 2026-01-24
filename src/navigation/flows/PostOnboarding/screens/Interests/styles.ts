@@ -15,6 +15,11 @@ const styles = StyleSheet.create({
     width: dimensions[8],
     zIndex: 2,
   },
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.common.black,
+    opacity: 0.6,
+  },
   buttonWrapper: {
     backgroundColor: colors.background.white,
     elevation: 4,
@@ -78,6 +83,12 @@ const styles = StyleSheet.create({
     top: -8,
     zIndex: 3,
   },
+  loaderWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
+  lottie: { aspectRatio: 1, height: dimensions[15] },
   selectedCount: {
     color: colors.typography.typoSecondary,
     textAlign: 'center',

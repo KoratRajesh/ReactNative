@@ -22,7 +22,9 @@ export type Props = {
   scrollTo: EditProfileSectionEnum | undefined;
   navigateToAllInsights: () => void;
   navigateToInsightsMainScreen: () => void;
-  navigateToAddYourInterests: () => void;
+  navigateToAddYourInterests: (
+    source: 'My Profile' | 'Profile Preview'
+  ) => void;
 };
 
 export type FieldData = {

@@ -7,15 +7,25 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import type { Props } from './types';
-import { FlatList, Pressable, View } from 'react-native';
-import { colors, dimensions, gradients, INTERESTS_ICON_MAP } from '@foundation';
+import type { Props, SaveInterestsError } from './types';
+import { FlatList, Modal, Pressable, View } from 'react-native';
+import {
+  colors,
+  constants,
+  dimensions,
+  gradients,
+  INTERESTS_ICON_MAP,
+} from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 import Svg, { Polygon } from 'react-native-svg';
-import { AddYourOwnInterest, InterestCategorySection } from './components';
+import {
+  AddYourOwnInterest,
+  InterestCategorySection,
+  InterestNotAllowedSheet,
+} from './components';
 import Toast from 'react-native-toast-message';
 import {
   useFetchInitData,
@@ -24,8 +34,8 @@ import {
 } from '@hooks';
 import { UserInterest, UserInterestCategory } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
 
-const MAX_SELECTIONS = 6;
 const InterestsListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const [selectedInterests, setSelectedInterests] = useState<UserInterest[]>(
@@ -88,6 +98,7 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
           eventType: EventEnum.MyInterestsScreen,
           eventName: 'Appeared',
           properties: {
+            source: route.params.source,
             mode: route.params.mode,
             no_of_interests: userInterests.length,
           },
@@ -95,9 +106,10 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
       }
     }, 1000);
     return () => clearTimeout(timeoutId);
-  }, [route.params.mode, userInterests.length]);
+  }, [route.params.mode, route.params.source, userInterests.length]);
 
   const addYourOwnInterestSheetRef = useRef<BottomSheetRef>(null);
+  const interestNotAllowedSheetRef = useRef<BottomSheetRef>(null);
 
   const [customInterestCategoryId, setCustomInterestCategoryId] = useState<{
     id: number;
@@ -123,7 +135,7 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
         if (prev.some((prevItem) => prevItem.id === item.id)) {
           return prev.filter((prevItem) => prevItem.id !== item.id);
         }
-        if (prev.length >= MAX_SELECTIONS) {
+        if (prev.length >= constants.MAX_INTEREST_SELECTIONS) {
           showToast();
           return prev;
         }
@@ -135,9 +147,10 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
 
   const handleAddCustom = (id: number, name) => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.CustomInterestsBottomSheet,
+      eventType: EventEnum.MyInterestsScreen,
       eventName: 'Appeared',
       properties: {
+        source: route.params.source,
         section: name,
         interest: selectedInterests.map((interest) => interest.displayName),
         mode: route.params.mode,
@@ -153,13 +166,91 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+  const [isLoading, setIsLoading] = useState(false);
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+  const showNsfwErrorRef = useRef<boolean>(false);
 
+  const [nsfwErrorList, setNsfwErrorList] = useState<string[] | null>(null);
   const { mutate } = useSaveInterestsMutation({
+    onMutate: () => {
+      setIsLoading(true);
+    },
+    onSettled: () => {
+      setIsLoading(false);
+    },
     onSuccess: () => {
       navigateToPrevScreen();
     },
-    onError: (error) => {
-      console.error('Failed to save interests:', error);
+    onError: (error: SaveInterestsError) => {
+      console.log('==>error', JSON.stringify(error));
+      const status = error.response?.status;
+
+      try {
+        const errorData = error?.response?.data || error?.data;
+        const rawInterests = errorData?.data?.interests;
+
+        if (
+          (status === 400 || error.code === 'ERR_BAD_REQUEST') &&
+          rawInterests
+        ) {
+          const nsfwInterests: string[] = [];
+          const nsfwNamesSet = new Set<string>();
+
+          // Single pass to collect names and populate the exclusion set
+          rawInterests.forEach((item) => {
+            if (item.is_nsfw) {
+              const name = item.display_name;
+              nsfwInterests.push(name);
+              nsfwNamesSet.add(name.toLowerCase());
+            }
+          });
+
+          if (nsfwInterests.length > 0) {
+            setNsfwErrorList(nsfwInterests);
+
+            // Remove NSFW interests from selection
+            setSelectedInterests((prev) =>
+              prev.filter(
+                (interest) =>
+                  !nsfwNamesSet.has(interest.displayName.toLowerCase())
+              )
+            );
+
+            // Remove NSFW interests from categories list (custom tags)
+            setCategories((prevCategories) =>
+              prevCategories.map((category) => {
+                const filtered = category.interests.filter(
+                  (interest) =>
+                    !nsfwNamesSet.has(interest.displayName.toLowerCase())
+                );
+                return filtered.length === category.interests.length
+                  ? category
+                  : { ...category, interests: filtered };
+              })
+            );
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MyInterestsScreen,
+              eventName: 'Error Appeared',
+              properties: {
+                source: route.params.source,
+                mode: route.params.mode,
+                error_state: 'nsfw',
+                // interest: '',
+                // section: <section name>
+                // interest: <selected options>
+                // no_of_interests: <count>
+                no_of_interests_saved: selectedInterests.length,
+                prev_error_state: showNsfwErrorRef.current,
+              },
+            });
+
+            showNsfwErrorRef.current = true;
+            interestNotAllowedSheetRef.current?.present();
+          }
+        }
+      } catch (parseError) {
+        console.error('Error parsing NSFW response:', parseError);
+      }
     },
   });
 
@@ -179,16 +270,65 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
     const suggestedInterests = selectedInterests.filter(
       (interest) => !interest.isUserGenerated
     );
-    const interestsPayload = selectedInterests.map((interest) => ({
-      id: interest.id ?? 0,
-      category_id: interest.categoryId,
-      display_name: interest.displayName,
-      is_user_generated: interest.isUserGenerated ?? false,
-    }));
+    const interestsPayload = selectedInterests
+      .map((interest) => ({
+        id: interest.isUserGenerated ? 0 : interest.id ?? 0,
+        category_id: interest.categoryId,
+        display_name: interest.displayName,
+        is_user_generated: interest.isUserGenerated ?? false,
+      }))
+      .sort((a, b) => {
+        if (a.category_id !== b.category_id) {
+          return a.category_id - b.category_id;
+        }
+        return a.id - b.id;
+      });
+
+    const hasChanges = (() => {
+      if (selectedInterests.length !== userInterests.length) {
+        return true;
+      }
+      const sortedSelected = [...selectedInterests].sort((a, b) => {
+        if (a.categoryId !== b.categoryId) {
+          return a.categoryId - b.categoryId;
+        }
+        return (a.id ?? 0) - (b.id ?? 0);
+      });
+      const sortedOriginal = [...userInterests].sort((a, b) => {
+        if (a.categoryId !== b.categoryId) {
+          return a.categoryId - b.categoryId;
+        }
+        return (a.id ?? 0) - (b.id ?? 0);
+      });
+
+      for (let i = 0; i < sortedSelected.length; i++) {
+        const selected = sortedSelected[i];
+        const original = sortedOriginal[i];
+        if (
+          selected.id !== original.id ||
+          selected.categoryId !== original.categoryId ||
+          selected.displayName !== original.displayName ||
+          selected.isUserGenerated !== original.isUserGenerated
+        ) {
+          return true;
+        }
+      }
+      return false;
+    })();
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyInterestsScreen,
-      eventName: 'Interests Saved',
+      eventName: 'Save Button',
       properties: {
+        //"source: My Profile / Profile Preview
+        // mode: add / edit
+        // no_of_interests_saved: <count>
+        // section: <section name>
+        // interest: <selected options>
+        // custom_interests_added: yes / no
+        // no_of_custom_interests: <count>
+        // no_of_suggested_interests: <count>"
+        has_changes: hasChanges,
         section: categoryNames,
         interest: selectedInterests.map((interest) => interest.displayName),
         custom_interests_added: customInterests.length > 0,
@@ -198,21 +338,32 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
         no_of_interests_saved: selectedInterests.length,
       },
     });
+    if (!hasChanges) {
+      console.log('==> No changes detected, skipping API call');
+      navigateToPrevScreen();
+      return;
+    }
+    console.log('==> Interests payload:', interestsPayload);
     mutate({ interests: interestsPayload });
+  };
+
+  const onPressGotIt = () => {
+    interestNotAllowedSheetRef.current?.dismiss();
+    setNsfwErrorList(null);
   };
 
   const onPressSaveInterest = (interestName: string) => {
     setTimeout(() => {
       addYourOwnInterestSheetRef.current?.dismiss();
       addYourOwnInterestSheetRef.current?.snapToIndex(-1);
-    }, 100);
+    }, 10);
     if (!customInterestCategoryId) return;
     const isDuplicate = selectedInterests.some(
       (interest) =>
         interest.displayName.toLowerCase() === interestName.toLowerCase()
     );
     if (isDuplicate) return;
-    if (selectedInterests.length >= MAX_SELECTIONS) {
+    if (selectedInterests.length >= constants.MAX_INTEREST_SELECTIONS) {
       showToast();
       return;
     }
@@ -226,8 +377,9 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
         no_of_interests_saved: selectedInterests.length,
       },
     });
+    const randomId = Math.floor(Math.random() * 100);
     const newCustomInterest: UserInterest = {
-      id: 0,
+      id: randomId,
       name: interestName,
       displayName: interestName,
       isUserGenerated: true,
@@ -266,7 +418,7 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
               <View style={styles.letsGetTextWrap}>
                 <Triangle size={8} />
                 <StyledText style={styles.letsGetText} variant="b2-m">
-                  Let’s get to know your interests!
+                  Let’s get to know you better!
                 </StyledText>
               </View>
             </View>
@@ -297,8 +449,10 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
                   categoryName={item.categoryDisplayName}
                   items={item.interests}
                   selectedItems={selectedInterests}
-                  showAddCustom={selectedInterests.length < MAX_SELECTIONS}
                   title={item.categoryDisplayName}
+                  showAddCustom={
+                    selectedInterests.length < constants.MAX_INTEREST_SELECTIONS
+                  }
                   onAddCustom={handleAddCustom}
                   onToggleItem={handleToggleInterest}
                 />
@@ -306,7 +460,8 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
             />
             <View style={styles.buttonWrapper}>
               <StyledText style={styles.selectedCount} variant="b2-m">
-                Selected {selectedInterests.length}/{MAX_SELECTIONS}
+                Selected {selectedInterests.length}/
+                {constants.MAX_INTEREST_SELECTIONS}
               </StyledText>
               <PrimaryButton
                 isDisabled={selectedInterests.length === 0}
@@ -320,6 +475,30 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
       <BottomSheet ref={addYourOwnInterestSheetRef}>
         <AddYourOwnInterest onPressSave={onPressSaveInterest} />
       </BottomSheet>
+      <BottomSheet ref={interestNotAllowedSheetRef}>
+        <InterestNotAllowedSheet
+          nsfwInterests={nsfwErrorList ?? []}
+          onPressGotIt={onPressGotIt}
+        />
+      </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <View style={styles.loaderWrapper}>
+          <View style={styles.backgroundWrapper} />
+          <AnimatedLottieView
+            ref={loaderLottieRef}
+            cacheComposition
+            loop
+            source={require('@lottie/common/loader.json')}
+            style={styles.lottie}
+          />
+        </View>
+      </Modal>
     </>
   );
 };

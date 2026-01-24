@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     overflow: 'hidden',
     padding: dimensions[3],
-    width: 236,
+    width: '100%',
   },
   media: {
     aspectRatio: 1 / 1,

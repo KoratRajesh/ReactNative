@@ -1,5 +1,5 @@
 export type Props = {
-  onAddYourInterests: () => void;
+  onAddYourInterests: (source: 'My Profile' | 'Profile Preview') => void;
 };
 
 export type InterestsIconsProps = {

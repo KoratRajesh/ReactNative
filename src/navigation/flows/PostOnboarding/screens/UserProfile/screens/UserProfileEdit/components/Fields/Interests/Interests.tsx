@@ -19,7 +19,7 @@ import { FieldRef } from '../types';
 import { InterestsIconsProps, Props } from './types';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions, INTERESTS_ICON_MAP } from '@foundation';
+import { colors, constants, dimensions, INTERESTS_ICON_MAP } from '@foundation';
 import { useSaveInterestsMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
@@ -111,16 +111,17 @@ const InterestsField = forwardRef<FieldRef, Props>(
     });
 
     const onPressYourInterests = useCallback(() => {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.EditProfile,
-      //   eventName: 'My Interests Card - Clicked',
-      //   properties: {
-      //     cta: userInterests.length ? 'Edit' : 'Add',
-      //     no_of_interests: userInterests.length,
-      //   },
-      // });
-      onAddYourInterests();
-    }, [onAddYourInterests]);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'My Interests Card - Add Interest',
+        properties: {
+          source: 'Profile Preview',
+          cta: userInterests.length ? 'Edit' : 'Add',
+          no_of_interests: userInterests.length,
+        },
+      });
+      onAddYourInterests('Profile Preview');
+    }, [onAddYourInterests, userInterests.length]);
 
     useImperativeHandle(
       ref,
@@ -135,16 +136,28 @@ const InterestsField = forwardRef<FieldRef, Props>(
       onSettled: () => setIsLoading(false),
     });
 
-    const onPressAddEdit = () => {
+    const onPressAddYourInterests = () => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,
-        eventName: 'My Interests Card - Clicked',
+        eventName: 'My Interests Card - Add Interest',
         properties: {
-          cta: userInterests.length ? 'Edit' : 'Add',
+          source: 'My Profile',
+          state: userInterests.length > 0 ? 'Edit' : 'Add',
           no_of_interests: userInterests.length,
         },
       });
-      onAddYourInterests();
+      onAddYourInterests('My Profile');
+    };
+
+    const onPressAddEdit = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'My Interests Card - Edit Interest',
+        properties: {
+          no_of_interests: userInterests.length,
+        },
+      });
+      onAddYourInterests('My Profile');
     };
 
     const onPressCross = (interest: string, id: number) => {
@@ -153,6 +166,7 @@ const InterestsField = forwardRef<FieldRef, Props>(
         eventName: 'My Interests Card - Remove',
         properties: {
           interest,
+          source: 'My Profile', // Profile Preview
           no_of_interests: userInterests.length - 1,
           cta: userInterests.length ? 'Edit' : 'Add',
         },
@@ -203,14 +217,14 @@ const InterestsField = forwardRef<FieldRef, Props>(
                     </Pressable>
                   </View>
                 ))}
-                {userInterests.length < 6 && (
+                {userInterests.length < constants.MAX_INTEREST_SELECTIONS && (
                   <PrimaryButton
                     borderWidth={0}
                     icon={<PlusIcon color={colors.common.white} />}
                     iconPosition="right"
                     label="Add interests"
                     size="md"
-                    onPress={onPressAddEdit}
+                    onPress={onPressAddYourInterests}
                   />
                 )}
               </View>
@@ -239,7 +253,7 @@ const InterestsField = forwardRef<FieldRef, Props>(
               <PrimaryButton
                 icon={<PlusIcon color={colors.common.white} />}
                 label="Add your interests"
-                onPress={onPressAddEdit}
+                onPress={onPressAddYourInterests}
               />
             </View>
           )}
