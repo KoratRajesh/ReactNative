@@ -152,7 +152,7 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
       properties: {
         source: route.params.source,
         section: name,
-        interest: selectedInterests.map((interest) => interest.displayName),
+        interest: selectedInterests.map((interest) => interest.name),
         mode: route.params.mode,
         no_of_interests_saved: selectedInterests.length,
       },
@@ -377,9 +377,9 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
         no_of_interests_saved: selectedInterests.length,
       },
     });
-    const randomId = Math.floor(Math.random() * 100);
+    const uniqueId = Date.now();
     const newCustomInterest: UserInterest = {
-      id: randomId,
+      id: uniqueId,
       name: interestName,
       displayName: interestName,
       isUserGenerated: true,
