@@ -9,7 +9,7 @@ import { colors } from '@foundation';
 const MAX_LENGTH: number = 20;
 const MIN_LENGTH: number = 3;
 
-const AddYourOwnInterest = ({ onPressSave }: Props) => {
+const AddYourOwnInterest = ({ onPressSave, onError }: Props) => {
   const [interest, setInterest] = useState<string>('');
   const [emoji, setEmoji] = useState<string>('✍🏻');
   const inputRef = useRef<RNTextInput>(null);
@@ -25,6 +25,7 @@ const AddYourOwnInterest = ({ onPressSave }: Props) => {
     const sanitizedText = text.replace(/  +/g, ' ');
     if (sanitizedText.length > MAX_LENGTH) {
       setShowWarning(true);
+      onError(`max_characters`);
     } else {
       setInterest(sanitizedText);
       setShowWarning(sanitizedText.length === MAX_LENGTH);

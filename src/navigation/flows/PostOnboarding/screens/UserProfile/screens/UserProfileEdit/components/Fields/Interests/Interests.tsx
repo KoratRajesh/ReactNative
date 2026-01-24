@@ -166,7 +166,7 @@ const InterestsField = forwardRef<FieldRef, Props>(
         eventName: 'My Interests Card - Remove',
         properties: {
           interest,
-          source: 'My Profile', // Profile Preview
+          source: 'My Profile',
           no_of_interests: userInterests.length - 1,
           cta: userInterests.length ? 'Edit' : 'Add',
         },
@@ -208,7 +208,7 @@ const InterestsField = forwardRef<FieldRef, Props>(
                     </StyledText>
                     <Pressable
                       style={styles.crossIcon}
-                      onPress={() => onPressCross(item.displayName, item.id)}
+                      onPress={() => onPressCross(item.name ?? '', item.id)}
                     >
                       <CrossIcon
                         color={colors.greenShades.gShadesGreen_4}
