@@ -6,15 +6,19 @@ import { EventEnum } from '@managers/types';
 import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import styles from './styles';
 
 const MatchLocationCard = ({
   onPress,
   isBorderVisible = false,
+  style,
+  hideNudge = false,
 }: {
   onPress: () => void;
   isBorderVisible?: boolean;
+  style?: StyleProp<ViewStyle>;
+  hideNudge?: boolean;
 }) => {
   const { data: userDetails } = useUserDetailsQuery();
   const logMatchLocationEvent = useLogMatchLocationEvent();
@@ -37,24 +41,26 @@ const MatchLocationCard = ({
         );
       }}
     >
-      <View style={styles.nudgeWrapper}>
-        <LinearGradient
-          colors={['#093B5D', '#03253A']}
-          style={styles.gradientBg}
-        />
-        <View style={styles.nudgeTextWrap}>
-          <FlightIcon />
-          <StyledText style={styles.nudgeText} variant="c1-m">
-            USE TRAVEL PASS
-          </StyledText>
-          <ArrowIcon
-            color={colors.background.tidalGreen}
-            size={12}
-            strokeWidth={2}
+      {!hideNudge && (
+        <View style={styles.nudgeWrapper}>
+          <LinearGradient
+            colors={['#093B5D', '#03253A']}
+            style={styles.gradientBg}
           />
+          <View style={styles.nudgeTextWrap}>
+            <FlightIcon />
+            <StyledText style={styles.nudgeText} variant="c1-m">
+              USE TRAVEL PASS
+            </StyledText>
+            <ArrowIcon
+              color={colors.background.tidalGreen}
+              size={12}
+              strokeWidth={2}
+            />
+          </View>
         </View>
-      </View>
-      <View style={styles.insideWrap}>
+      )}
+      <View style={[styles.insideWrap, style || {}]}>
         <View style={styles.headerInfo}>
           <View style={styles.matchLocationHeader}>
             <FastImage

@@ -1,3 +1,18 @@
+import {
+  GlobalAISerchHistoryResponse,
+  GlobalAISerchHistoryResponseRaw,
+  GlobalSerchMiniProfiles,
+  GlobalSerchMiniProfilesRaw,
+  MatchProfile,
+  MatchRaw,
+  SyMiniViewRaw,
+  WidgetDetailsRaw,
+} from '@api/v3/matches/types';
+import {
+  transformSingleMatch,
+  transformWidgetState,
+} from '@api/v3/matches/utils';
+import { fetcher, getHeaders } from '../../utils';
 import type {
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
@@ -18,24 +33,15 @@ import type {
   UpdateSyFiltersPayload,
 } from './types';
 import {
-  MatchProfile,
-  MatchRaw,
-  SyMiniViewRaw,
-  WidgetDetailsRaw,
-} from '@api/v3/matches/types';
-import {
   crushDataTransformer,
   transformMatchReactionData,
   transformSyFilters,
 } from './utils';
-import { fetcher, getHeaders } from '../../utils';
-import {
-  transformSingleMatch,
-  transformWidgetState,
-} from '@api/v3/matches/utils';
 
-import { transformAvailableItemsData } from '../products/utils';
 import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
+import { convertKeysToCamel } from '@utils/utility';
+import { AvailableItemRaw } from '../products/types';
+import { transformAvailableItemsData } from '../products/utils';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -172,6 +178,122 @@ const getAISearchResults = async ({ searchTerm }: { searchTerm: string }) => {
     search_id: response?.data?.search_id ?? '',
   };
 };
+const getAIGlobalSearchResults = async ({
+  searchTerm,
+}: {
+  searchTerm: string;
+}) => {
+  const response = await fetcher<{
+    data: GlobalSerchMiniProfilesRaw;
+  }>(
+    `${PATH_PREFIX}/pending-match/nls/search-results?query_text=${searchTerm}`,
+    {
+      method: 'GET',
+    }
+  );
+  if (response.data.profiles) {
+    response.data.profiles = response.data.profiles.map((profile) => {
+      return {
+        ...profile,
+        revealed: false,
+      };
+    });
+  }
+  return convertKeysToCamel(response.data) as GlobalSerchMiniProfiles;
+};
+
+const revealPendingMatch = async ({
+  userId,
+  u1AiSearchId,
+}: {
+  userId: number;
+  u1AiSearchId: string;
+}) => {
+  const response = await fetcher<{
+    data: { pending_match: MatchRaw; purchased_item_details: AvailableItemRaw };
+  }>(
+    `${PATH_PREFIX}/pending-match/nls/reveal/${userId}?u1_ai_search_id=${u1AiSearchId}`,
+    {
+      method: 'GET',
+    }
+  );
+
+  return {
+    purchaseItemDetails: transformAvailableItemsData(
+      response.data.purchased_item_details
+    ),
+    pendingMatch: transformSingleMatch(response.data.pending_match),
+  };
+};
+
+const getAIGlobalSearchHistory = async ({
+  queryId,
+  limit,
+  offset,
+}: {
+  queryId?: string;
+  limit?: number;
+  offset?: number;
+}) => {
+  // Build query string for GET requests
+  let url = `${PATH_PREFIX}/pending-match/nls/search-history`;
+
+  if (queryId) {
+    // DELETE request - append queryId to path
+    url += `/${queryId}`;
+  } else {
+    // GET request - append limit and offset as query params
+    const params = new URLSearchParams();
+    if (limit !== undefined) params.append('limit', limit.toString());
+    if (offset !== undefined)
+      params.append('search_after', !offset ? '' : offset.toString());
+    const queryString = params.toString();
+    if (queryString) url += `?${queryString}`;
+  }
+
+  const response = await fetcher<{
+    data: GlobalAISerchHistoryResponseRaw;
+  }>(url, {
+    method: queryId ? 'DELETE' : 'GET',
+  });
+  return convertKeysToCamel(response.data) as GlobalAISerchHistoryResponse;
+};
+
+const getRevealPendingMatchesPaginated = async ({
+  limit,
+  offset,
+}: {
+  limit?: number;
+  offset?: number;
+}) => {
+  // Build query string for pagination
+  const params = new URLSearchParams();
+  if (limit !== undefined) params.append('limit', limit.toString());
+  if (offset !== undefined) params.append('offset', offset.toString());
+  const queryString = params.toString();
+
+  const url = `${PATH_PREFIX}/pending-match/nls/revealed-matches${
+    queryString ? `?${queryString}` : ''
+  }`;
+
+  const response = await fetcher<{
+    data: {
+      pending_matches: MatchRaw[];
+      pending_matches_total_count: number;
+    };
+  }>(url, {
+    method: 'GET',
+  });
+  const responseData = response.data || response;
+
+  return {
+    pendingMatches: (responseData.pending_matches || []).map(
+      transformSingleMatch
+    ),
+    pendingMatchesCountTotal: responseData.pending_matches_total_count,
+  };
+};
+
 const postAISearchFeedback = async ({
   authToken,
   payload,
@@ -192,6 +314,18 @@ const postAISearchFeedback = async ({
   );
   return success;
 };
+
+const requestNotifyMe = async ({ queryId }: { queryId: string }) => {
+  const { data } = await fetcher<{
+    data: {
+      success: boolean;
+    };
+  }>(`${PATH_PREFIX}/pending-match/nls/notify-me/${queryId}`, {
+    method: 'GET',
+  });
+  return data;
+};
+
 const getShouldShowMatchFeedback = async ({
   authToken,
   otherUserId,
@@ -255,6 +389,7 @@ const getUndoSnoozeProfiles = async ({
     schmoozedYou: format(data.profiles.SCHMOOZED_YOU),
     pendingMatch: format(data.profiles.PENDING_MATCH),
     shortcut: format(data.profiles.SHORTCUT),
+    aiSearch: format(data.profiles.U1_AI_SEARCH_REVEAL),
   };
 };
 
@@ -311,21 +446,48 @@ const callPokeFirstView = async ({
   return data;
 };
 
+const updateUserFeedbackOnPendingNlsSearchResult = async ({
+  authToken,
+  payload,
+}: {
+  authToken: string;
+  payload: {
+    query_id: string;
+    feedback_text: string;
+  };
+}) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/pending-match/nls/feedback`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload || '{}'),
+    }
+  );
+  return success;
+};
+
 export {
-  getUndoSnoozeProfiles,
   boostProfile,
+  callPokeFirstView,
+  getAIGlobalSearchHistory,
+  getAIGlobalSearchResults,
   getAISearchResults,
+  getFullViewForUserIds,
   getInvitedCrushes,
   getMatchEquation,
+  getRevealPendingMatchesPaginated,
   getShouldShowMatchFeedback,
   getSingleSchmoozedYouMatch,
   getSyFilters,
+  getUndoSnoozeProfiles,
+  getWidget,
   inviteCrush,
   postAISearchFeedback,
   reactToMatch,
-  getWidget,
+  requestNotifyMe,
+  revealPendingMatch,
   sendMatchFeedback,
   updateSyFilters,
-  getFullViewForUserIds,
-  callPokeFirstView,
+  updateUserFeedbackOnPendingNlsSearchResult,
 };

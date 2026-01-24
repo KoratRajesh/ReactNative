@@ -64,6 +64,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     profileID,
     userProfile,
     undoProfile,
+    aiSearchProfile,
     fromAICompliment,
     sourceName,
   } = route.params;
@@ -98,6 +99,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const localMatch = useMemo(() => {
     if (undoProfile) {
       return undoProfile;
+    } else if (aiSearchProfile) {
+      return aiSearchProfile;
     } else if (userProfile) {
       return userProfile;
     } else if (profileID) {
@@ -114,7 +117,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return matchList[0];
     }
     return null;
-  }, [undoProfile, matchList, userProfile, profileID, queryClient]);
+  }, [
+    undoProfile,
+    aiSearchProfile,
+    matchList,
+    userProfile,
+    profileID,
+    queryClient,
+  ]);
 
   const isOpenPurchaseScreen = useRef(false);
   const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
@@ -221,8 +231,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       (oldData) => {
         if (!oldData) return oldData;
         const isShortcut = userProfile !== undefined || undoFrom === 'shortcut';
+        const isAiSearch =
+          userProfile !== undefined || undoFrom === 'global-ai-search';
         if (isShortcut) {
           return { ...oldData, shortcut: undefined };
+        } else if (isAiSearch) {
+          return { ...oldData, aiSearch: undefined };
         } else {
           return { ...oldData, pendingMatch: undefined };
         }
@@ -486,7 +500,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const onPressSwipeMemes = () => {
     primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
     primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
-    navigation.dispatch(StackActions.popToTop());
+    if (aiSearchProfile) {
+      successSheetRef.current?.dismiss();
+      navigation.goBack();
+      navigation.goBack();
+    } else {
+      navigation.dispatch(StackActions.popToTop());
+    }
   };
 
   const reactToMatch = useCallback(
@@ -561,7 +581,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             setTimeout(() => {
               primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
               primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
-              navigation.dispatch(StackActions.popToTop());
+              if (aiSearchProfile) {
+                successSheetRef.current?.dismiss();
+                navigation.goBack();
+                navigation.goBack();
+              } else {
+                navigation.dispatch(StackActions.popToTop());
+              }
             }, 2500);
           }
           setCompliments(compliments);
@@ -569,6 +595,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      aiSearchProfile,
       availableItems,
       eligible_for_ai_compliment,
       localMatch?.otherUserProfile?.gender,
@@ -811,7 +838,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, []);
 
   if (!localMatch) {
-    return;
+    return null;
   }
 
   return (
@@ -844,6 +871,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             }}
           >
             <RenderedCompliment
+              aiSearchProfile={aiSearchProfile}
               profileID={profileID}
               undoProfile={undoProfile}
               userProfile={userProfile}

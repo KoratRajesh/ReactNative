@@ -35,6 +35,7 @@ export type UserProfileScreenStackParamList = {
     initialCard?: PurchasableGroupTypes;
     openBoostProfile?: boolean;
     showBoostPurchaseSuccess?: boolean;
+    source?: string;
   };
   UserProfileBookmarks: undefined;
   CreateHandle: undefined;

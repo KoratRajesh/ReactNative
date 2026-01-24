@@ -86,6 +86,10 @@ const syncBatchListener = () => {
               newData.shortcut = undefined;
               changed = true;
             }
+            if (newData.aiSearch?.otherUserProfile?.userId === userId) {
+              newData.aiSearch = undefined;
+              changed = true;
+            }
 
             return changed ? newData : oldData;
           }

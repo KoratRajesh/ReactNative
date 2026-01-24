@@ -1,4 +1,5 @@
-import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
+import React from 'react';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 const HeartDivider = (props) => {
   return (
@@ -39,3 +40,30 @@ const HeartDivider = (props) => {
 };
 
 export default HeartDivider;
+
+export const NewDivider = React.memo(() => {
+  return (
+    <Svg fill="none" height="8" viewBox="0 0 204 8" width="204">
+      <Path
+        d="M120.489 3.20471C120.369 3.20471 120.231 3.15747 120.128 3.06299L117.837 2.16661C117.294 1.89545 116.724 1.992 116.793 2.79509C116.844 3.36197 116.518 3.20471 116.105 3.20471H104.51C103.142 3.20471 100.789 3.20471 99.421 3.20471H88.0416C87.629 3.20471 87.3367 3.36195 87.3883 2.79507C87.457 2.0156 86.8869 1.85026 86.3051 2.12153L84.0184 3.06299C83.9152 3.15747 83.7949 3.20471 83.6573 3.20471C77.9711 3.20471 35.4116 3.43952 22 4.00779C35.4399 4.52003 78.0026 4.81088 83.6917 4.81088C83.8121 4.81088 83.9496 4.85812 84.0528 4.9526L86.3439 5.87406C86.8525 6.14533 87.457 6.00365 87.3883 5.20056C87.3367 4.63368 87.6634 4.81088 88.076 4.81088H99.4554C100.824 4.81088 103.176 4.81088 104.545 4.81088H116.139C116.552 4.81088 116.879 4.67408 116.827 5.24096C116.758 6.02042 117.333 6.0097 117.837 5.82885L120.163 4.9526C120.266 4.85812 120.386 4.81088 120.524 4.81088C126.195 4.81088 161.745 4.81088 182 4.00779C161.632 3.06299 126.204 3.20471 120.489 3.20471Z"
+        fill="url(#paint0_linear_7728_11424)"
+      />
+      <Defs>
+        <LinearGradient
+          gradientUnits="userSpaceOnUse"
+          id="paint0_linear_7728_11424"
+          x1="182.957"
+          x2="21.4347"
+          y1="5.58291"
+          y2="4.94354"
+        >
+          <Stop stopColor="#7DAECE" stopOpacity="0.58" />
+          <Stop offset="0.256494" stopColor="#7DAECE" stopOpacity="0.44" />
+          <Stop offset="0.501139" stopColor="#7DAECE" stopOpacity="0.944875" />
+          <Stop offset="0.745031" stopColor="#7DAECE" stopOpacity="0.44" />
+          <Stop offset="1" stopColor="#7DAECE" stopOpacity="0.6" />
+        </LinearGradient>
+      </Defs>
+    </Svg>
+  );
+});

@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
   matchLocationHeader: {
     flexDirection: 'row',
     gap: dimensions[2],
+    marginRight: dimensions[3],
   },
   nudgeText: {
     color: colors.background.tidalGreen,

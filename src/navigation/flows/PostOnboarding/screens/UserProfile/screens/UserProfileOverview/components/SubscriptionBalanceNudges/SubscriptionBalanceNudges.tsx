@@ -93,6 +93,7 @@ const SubscriptionBalanceNudges = ({
       'boostProfile1Day',
       'aiCallSecond',
       'undoSnooze',
+      'u1AiSearchReveal',
     ];
 
     const items = availableItems.itemsAvailable;
@@ -187,6 +188,11 @@ const SubscriptionBalanceNudges = ({
 
   const coolFeaturesList = useMemo<CoolProductItem[]>(() => {
     const commonFeatures: CoolProductItem[] = [
+      {
+        title: 'People finder',
+        icon: ICON_MAP['U1_AI_SEARCH_REVEAL'],
+        key: 'U1_AI_SEARCH_REVEAL',
+      },
       { title: 'Poke', icon: ICON_MAP['POKE'], key: 'POKE' },
       {
         title: 'Compliments',
@@ -513,6 +519,12 @@ const SubscriptionBalanceNudges = ({
         suffix: 'Unlimited Likes',
         logic: 'expires_at',
         key: 'unlimitedLikes',
+      },
+      {
+        groupType: 'U1_AI_SEARCH_REVEAL',
+        suffix: 'People finder',
+        logic: 'allocated_vs_available',
+        key: 'u1AiSearchReveal',
       },
     ],
     []

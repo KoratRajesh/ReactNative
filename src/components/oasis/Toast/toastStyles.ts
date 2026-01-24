@@ -140,6 +140,7 @@ const styles = StyleSheet.create({
 
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.sm,
+    elevation: 10,
     flexDirection: 'row',
     gap: dimensions[3],
     marginHorizontal: dimensions[4],

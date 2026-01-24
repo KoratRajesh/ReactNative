@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BellIcon,
   InsightIcon,
@@ -7,31 +6,41 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
   useAvailableNotificationCentreTopics,
   useFetchInitData,
   useNotificationCenterQuery,
+  useRevealPendingMatchesPaginated,
   useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useEffect, useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
+import {
+  SearchWithBlueSparkle,
+  SearchWithRedSparkle,
+} from '@components/oasis/Icon/Search/SearchIcon';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
+import firestore from '@react-native-firebase/firestore';
+import { useNavigation } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
+import { StorageKeys } from '@storage';
 import { DBNotificationItem } from '@types';
 import { HeaderProfileButton } from '../../../../components';
 import { NavigationProp } from '../../types';
-import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
-import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
   const shortcutTabVisible = useShortcutTabVisible();
-
+  const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
+  const totalPendingReveledHistoryCount =
+    revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
 
@@ -86,7 +95,9 @@ const Header = () => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
-
+  const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
+    {}
+  );
   const realm = useRealm();
 
   const [hasNotifications, setHasNotifications] = useState(false);
@@ -157,7 +168,7 @@ const Header = () => {
     });
     navigation.navigate('NotificationCenter');
   };
-
+  const { logEvent } = useGlobalAiSearchEvents();
   return (
     <View style={styles.header}>
       <HeaderProfileButton onPress={navigateToProfileScreen} />
@@ -195,12 +206,57 @@ const Header = () => {
             </Show>
           }
         >
-          <Pressable
-            style={{ justifyContent: 'center' }}
-            onPress={navigateToInsightsScreen}
-          >
-            <InsightIcon />
-          </Pressable>
+          {userData?.gender === 'Male' && !userDataLoading ? (
+            <Pressable
+              hitSlop={{
+                top: dimensions[4],
+                bottom: dimensions[4],
+                left: dimensions[2],
+                right: dimensions[2],
+              }}
+              onPress={() => {
+                navigation.navigate('AISchmoozedYouSearch', {
+                  source: 'GLOBAL',
+                  sourceForEvent: 'Nav Bar',
+                });
+                primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
+                // Save the current pending count so we know they've seen it
+                primitiveStorage.set(
+                  StorageKeys.LastSeenPendingProfilesCount,
+                  totalPendingReveledHistoryCount
+                );
+                logEvent(EventEnum.TopNavBar, 'Pressed on tab', {
+                  tab: 'AI Search',
+                  screen: 'Meme Screen',
+                });
+              }}
+            >
+              {!primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked) ||
+              totalPendingReveledHistoryCount !=
+                (primitiveStorage.getNumber(
+                  StorageKeys.LastSeenPendingProfilesCount
+                ) ?? 0) ? (
+                <SearchWithRedSparkle
+                  color={colors.primary.yaleBlue}
+                  size={20}
+                />
+              ) : (
+                <SearchWithBlueSparkle
+                  color={colors.primary.yaleBlue}
+                  size={20}
+                />
+              )}
+            </Pressable>
+          ) : (
+            !userDataLoading && (
+              <Pressable
+                style={{ justifyContent: 'center' }}
+                onPress={navigateToInsightsScreen}
+              >
+                <InsightIcon />
+              </Pressable>
+            )
+          )}
         </Show>
 
         <TopNavIconButton

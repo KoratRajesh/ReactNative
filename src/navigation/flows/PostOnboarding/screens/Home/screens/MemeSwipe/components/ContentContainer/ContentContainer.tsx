@@ -16,7 +16,6 @@ import {
   useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
-  // useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
 import { MemeSwipeAction, NavigationProp } from '../../types';
@@ -26,11 +25,13 @@ import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-// import BoostProfileWidget from '../BoostProfileWidget';
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import Constants from 'expo-constants';
 import { AppState } from 'react-native';
 import CardStack from '../CardStack';
+import Constants from 'expo-constants';
+// import UndoSnoozeWidget from '../UndoSnoozeWidget';
+import FeedHeaderWidget from '../FeedHeaderWidget';
+// import BoostProfileWidget from '../BoostProfileWidget';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 // import LockedInsightsWidget from '../LockedInsightsWidget';
 // import MatchWidget from '../MatchWidget';
@@ -48,8 +49,6 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
-// import UndoSnoozeWidget from '../UndoSnoozeWidget';
-import FeedHeaderWidget from '../FeedHeaderWidget';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -479,6 +478,10 @@ const ContentContainer = ({
           aiForProfileIntroCardShown: true,
         });
       } else if (bucket === 'ai_companion_intro_card') {
+        //
+      } else if (bucket === 'global_ai_search_card') {
+        // not required for now
+      } else if (bucket === 'blind_date_survey_card') {
         //
       }
       queryClient.setQueryData(

@@ -3,13 +3,12 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  bullet: { aspectRatio: 1, borderRadius: 5, overflow: 'hidden' },
+  bullet: { borderRadius: 6, height: 6, overflow: 'hidden' },
   bulletsWrap: {
-    alignContent: 'center',
-    alignItems: 'center',
     flexDirection: 'row',
     gap: 4,
     justifyContent: 'center',
+    top: -6,
   },
   cardWrapper: {
     flex: 1,
@@ -34,6 +33,12 @@ const styles = StyleSheet.create({
     marginHorizontal: dimensions[5],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[5],
+  },
+  emptyCardWrapper: {
+    flex: 1,
+    gap: dimensions[4],
+    justifyContent: 'flex-end',
+    paddingBottom: dimensions[7],
   },
   fallbackIcon: {
     alignSelf: 'center',
@@ -86,9 +91,11 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[5],
   },
+  noMatchesHeaderWrapper: {
+    paddingHorizontal: dimensions[5],
+  },
   noMatchesWrapper: {
     flex: 1,
-    paddingHorizontal: dimensions[5],
   },
   nudgeImage: {
     height: dimensions[40],

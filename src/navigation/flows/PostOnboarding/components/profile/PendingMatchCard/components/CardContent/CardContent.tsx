@@ -88,6 +88,7 @@ const CardContent = ({
   onClosePress,
   forUndo = false,
   undoFrom,
+  isFromAiSearch = false,
 }: Props) => {
   const {
     matchDetails,
@@ -273,6 +274,7 @@ const CardContent = ({
         flow: 'normal',
         profileID,
         userProfile: forShortcut ? data : undefined,
+        aiSearchProfile: isFromAiSearch ? data : undefined,
         undoProfile: forUndo ? data : undefined,
         onClose: onCloseComplimentScreen,
         fromAICompliment: fromAi ?? false,
@@ -302,6 +304,7 @@ const CardContent = ({
       profileNudgePrompted,
       show2xBlocker,
       startTime,
+      isFromAiSearch,
     ]
   );
   const onPressTryNowAiCompliment = () => {
@@ -348,6 +351,7 @@ const CardContent = ({
         ? 'Shortcut Profile'
         : 'U1 Profile',
       undoFrom: undoFrom,
+      aiSearchProfile: isFromAiSearch ? data : undefined,
     });
   };
 
@@ -574,6 +578,7 @@ const CardContent = ({
         >
           <PaddedWrapper>
             <UgcMemesField
+              aiSearchProfile={isFromAiSearch ? data : undefined}
               backgroundTime={backgroundTime}
               data={otherUserProfile.ugcUserData.profileUgcMemes.items}
               flow="match"

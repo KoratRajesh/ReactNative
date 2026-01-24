@@ -1,6 +1,6 @@
-import { PurchasableGroupTypes } from '@types';
-import { FastImageProps } from '@d11/react-native-fast-image';
 import { ColorValue } from 'react-native';
+import { FastImageProps } from '@d11/react-native-fast-image';
+import { PurchasableGroupTypes } from '@types';
 
 export const ICON_MAP: Partial<
   Record<
@@ -31,6 +31,7 @@ export const ICON_MAP: Partial<
   SY_ADVANCED_FILTER: require('@images/common/advanced-filter.webp'),
   SY_UNLIMITED_LIKES: require('@images/common/unlimited-likes.webp'),
   ALL: require('@images/common/premium.webp'),
+  U1_AI_SEARCH_REVEAL: require('@images/schmoozed-you-matches-screen/ai-search-payment-success.webp'),
 };
 
 export const PREMIUM_ICON_MAP: Partial<

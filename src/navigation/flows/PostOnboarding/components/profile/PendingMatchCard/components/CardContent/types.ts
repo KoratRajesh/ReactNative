@@ -29,4 +29,5 @@ export interface Props {
   onClosePress?: () => void;
   forUndo?: boolean;
   undoFrom?: 'shortcut' | 'meme-swipe';
+  isFromAiSearch?: boolean;
 }

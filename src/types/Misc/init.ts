@@ -1,6 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-import { MsUploadSources } from '../Profile';
 import { NormalPurchasableGroupTypes } from '../Product';
+import { MsUploadSources } from '../Profile';
 interface Init_Raw {
   ugc_creator_faq_data: {
     guidelines: string;
@@ -171,6 +171,7 @@ interface Init_Raw {
   };
   show_rating_card: boolean;
   show_distance_slider: boolean;
+  u1_ai_search_placeholder_suggestions: string[];
   all_ugc_related_configs: {
     generate_blurhash: boolean;
     ugc_publish_sections: UgcPublishSection[];
@@ -481,11 +482,11 @@ type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;
 
 export {
   CloudinaryConfig,
-  Init_Raw,
   InitData,
   InitDataPublic,
   InitDataPublicRaw,
   InitWatchlist,
   InitWatchlistRaw,
+  Init_Raw,
   UserAppConfig,
 };

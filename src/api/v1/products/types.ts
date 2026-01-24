@@ -29,6 +29,7 @@ export type AvailableItemRaw = {
     boost_profile_1_day: number;
     ai_call_second?: number;
     travel_pass?: number;
+    u1_ai_search_reveal?: number;
     undo_snooze?: number;
     unlimited_likes?: number;
     advanced_filters?: number;
@@ -60,6 +61,7 @@ export type AvailableItemRaw = {
     ai_call_second?: number;
     travel_pass?: number;
     undo_snooze?: number;
+    u1_ai_search_reveal?: number;
     unlimited_likes?: number;
     advanced_filters?: number;
     incognito_mode?: number;
@@ -160,6 +162,7 @@ export type AvailableItems = {
     aiCallSecond: number;
     travelPass: number;
     undoSnooze: number;
+    u1AiSearchReveal: number;
     aiProfileAssistant: number;
     unlimitedLikes: number;
     advancedFilters: number;
@@ -190,6 +193,7 @@ export type AvailableItems = {
     aiCallSecond: number;
     travelPass: number;
     undoSnooze: number;
+    u1AiSearchReveal: number;
     aiProfileAssistant: number;
     unlimitedLikes: number;
     advancedFilters: number;

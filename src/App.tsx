@@ -1,9 +1,6 @@
 import * as Updates from 'expo-updates';
 
-import { colors, dimensions } from '@foundation';
-import { useInit } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import React, { useEffect } from 'react';
 import {
   LogBox,
   Platform,
@@ -12,12 +9,15 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import React, { useEffect } from 'react';
+import { colors, dimensions } from '@foundation';
 
-import DeepLinking from '@navigation/DeepLinking';
 import AnimatedLottieView from 'lottie-react-native';
-import { Show } from '@components';
+import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
+import { Show } from '@components';
 import crashlytics from '@react-native-firebase/crashlytics';
+import { useInit } from '@hooks';
 
 if (__DEV__) {
   import('../reactotron.config');
