@@ -107,6 +107,7 @@ const useUserDetailsMutation = ({
             maxMatchDistance:
               userData.maxMatchDistance ?? prevData.maxMatchDistance,
             pauseStatus: userData.pauseStatus ?? prevData.pauseStatus,
+            sunsign: userData.sunsign ?? prevData.sunsign,
           };
         }
       );

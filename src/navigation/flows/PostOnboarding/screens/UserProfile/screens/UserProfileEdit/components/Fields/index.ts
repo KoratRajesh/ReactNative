@@ -19,6 +19,7 @@ export { default as DatingIntentionField } from './DatingIntention';
 export { default as PromptsField } from './Prompts';
 export { default as PersonalityInsightsField } from './PersonalityInsights';
 export { default as InterestsField } from './Interests';
+export { default as ZodiacSignField } from './ZodiacSign';
 
 export { FieldRef } from './types';
 export { DatingIntentionFieldRef } from './DatingIntention/types';

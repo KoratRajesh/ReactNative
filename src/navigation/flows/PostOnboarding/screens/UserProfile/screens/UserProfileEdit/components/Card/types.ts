@@ -47,6 +47,7 @@ export enum AboutMeFields {
   height,
   drinkingHabit,
   smokingHabit,
+  zodiacSign,
 }
 
 export enum BasicDetailsFields {

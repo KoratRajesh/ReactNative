@@ -6,8 +6,9 @@ import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
 import { FlatList } from 'react-native-gesture-handler';
 import { Props } from './types';
-import { colors } from '@foundation';
+import { colors, getZodiacIcon } from '@foundation';
 import styles from './styles';
+import FastImage from '@d11/react-native-fast-image';
 
 export const titleMap = {
   Religion: 'What are your religious beliefs?',
@@ -15,7 +16,23 @@ export const titleMap = {
   Smoke: 'Do you smoke?',
   DatingIntention: 'What do you want from your dates?',
   Gender: 'Select your gender',
+  ZodiacSign: 'What’s your zodiac sign?',
 };
+
+const zodiacSignMap = [
+  { title: 'Aries', iconUrl: getZodiacIcon('aries', 'blue') },
+  { title: 'Taurus', iconUrl: getZodiacIcon('taurus', 'blue') },
+  { title: 'Gemini', iconUrl: getZodiacIcon('gemini', 'blue') },
+  { title: 'Cancer', iconUrl: getZodiacIcon('cancer', 'blue') },
+  { title: 'Leo', iconUrl: getZodiacIcon('leo', 'blue') },
+  { title: 'Virgo', iconUrl: getZodiacIcon('virgo', 'blue') },
+  { title: 'Libra', iconUrl: getZodiacIcon('libra', 'blue') },
+  { title: 'Scorpio', iconUrl: getZodiacIcon('scorpio', 'blue') },
+  { title: 'Sagittarius', iconUrl: getZodiacIcon('sagittarius', 'blue') },
+  { title: 'Capricorn', iconUrl: getZodiacIcon('capricorn', 'blue') },
+  { title: 'Aquarius', iconUrl: getZodiacIcon('aquarius', 'blue') },
+  { title: 'Pisces', iconUrl: getZodiacIcon('pisces', 'blue') },
+];
 
 const MoreSectionSheet = ({
   field,
@@ -100,6 +117,7 @@ const MoreSectionSheet = ({
       </Pressable>
     );
   };
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
@@ -113,12 +131,52 @@ const MoreSectionSheet = ({
           </StyledText>
         ) : null}
       </View>
-      <FlatList
-        contentContainerStyle={styles.listWrapper}
-        data={optionsMap[field] ?? []}
-        renderItem={renderItem}
-        showsVerticalScrollIndicator={false}
-      />
+      {field === 'ZodiacSign' ? (
+        <View style={styles.chipWrap}>
+          {zodiacSignMap.map((item) => (
+            <Pressable
+              key={item.title}
+              style={[
+                styles.chipInside,
+                {
+                  backgroundColor:
+                    selectedItem == item.title
+                      ? colors.background.tidalGreen
+                      : colors.primary.blueShadesBlue_11,
+                  borderColor:
+                    selectedItem == item.title
+                      ? colors.greenShades.greenDull2
+                      : colors.divider.dividerWhiteDiv,
+                },
+              ]}
+              onPress={() => setSelectedItem(item.title)}
+            >
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: item.iconUrl }}
+                style={styles.icon}
+              />
+              <StyledText
+                style={{
+                  color:
+                    selectedItem == item.title
+                      ? colors.typography.vampireBlack
+                      : colors.typography.onyx,
+                }}
+              >
+                {item.title}
+              </StyledText>
+            </Pressable>
+          ))}
+        </View>
+      ) : (
+        <FlatList
+          contentContainerStyle={styles.listWrapper}
+          data={optionsMap[field] ?? []}
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
       <PrimaryButton
         isDisabled={!selectedItem || isLoading}
         isLoading={isLoading}

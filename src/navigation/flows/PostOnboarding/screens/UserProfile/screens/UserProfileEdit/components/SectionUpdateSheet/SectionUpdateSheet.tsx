@@ -11,6 +11,7 @@ export const titleMap = {
   Hometown: 'Update hometown',
   Languages: 'Change languages',
   personality: 'Rearrange',
+  ZodiacSign: 'Edit zodiac sign',
 };
 const SectionUpdateSheet = ({
   updateCTA,

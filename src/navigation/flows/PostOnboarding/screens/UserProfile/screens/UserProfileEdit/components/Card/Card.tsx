@@ -22,6 +22,7 @@ import {
   SchoolField,
   SmokingField,
   WorkField,
+  ZodiacSignField,
 } from '../Fields';
 import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
 import { InitData, UserProfile } from '@types';
@@ -103,6 +104,7 @@ const Card = forwardRef<EditCardRef, Props>(
     const heightFieldRef = useRef<FieldRef>(null);
     const drinkingFieldRef = useRef<FieldRef>(null);
     const smokingFieldRef = useRef<FieldRef>(null);
+    const zodiacSignFieldRef = useRef<FieldRef>(null);
 
     const moreSectionViewRef = useRef<View>(null);
     const promptViewRef = useRef<View>(null);
@@ -496,6 +498,7 @@ const Card = forwardRef<EditCardRef, Props>(
           AboutMeFields.height,
           AboutMeFields.drinkingHabit,
           AboutMeFields.smokingHabit,
+          AboutMeFields.zodiacSign,
         ];
         const handleFieldAction = (field: AboutMeFields) => {
           switch (field) {
@@ -510,6 +513,9 @@ const Card = forwardRef<EditCardRef, Props>(
               break;
             case AboutMeFields.smokingHabit:
               if (!user?.smokingHabit?.length) return smokingFieldRef;
+              break;
+            case AboutMeFields.zodiacSign:
+              if (!user?.sunsign?.length) return zodiacSignFieldRef;
               break;
           }
         };
@@ -533,6 +539,7 @@ const Card = forwardRef<EditCardRef, Props>(
         user?.height,
         user?.drinkingHabit,
         user?.smokingHabit,
+        user?.sunsign,
       ]
     );
 
@@ -709,6 +716,11 @@ const Card = forwardRef<EditCardRef, Props>(
                         onSave={() =>
                           openMoreAboutMe(AboutMeFields.smokingHabit)
                         }
+                      />
+                      <View style={styles.divider} />
+                      <ZodiacSignField
+                        ref={zodiacSignFieldRef}
+                        onSave={() => openMoreAboutMe(AboutMeFields.zodiacSign)}
                       />
                     </View>
                   </View>

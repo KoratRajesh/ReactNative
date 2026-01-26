@@ -282,6 +282,7 @@ type UserProfilePayloadData = Partial<{
   incognito_status: boolean;
   pause_status: boolean;
   has_enabled_read_receipts: boolean;
+  sunsign: string;
 }>;
 
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
@@ -346,6 +347,7 @@ type SaveUserProfileAPIInputData = Nullable<
     work: string;
     pauseStatus: boolean;
     hasEnabledReadReceipts: boolean;
+    sunsign: string;
   }>
 >;
 

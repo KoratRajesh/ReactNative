@@ -5,13 +5,13 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Divider, Show, StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, GTMaruFont } from '@foundation';
 import { useHeaderAnimation, useIconAnimation } from './hooks';
 
-import AnimatedLottieView from 'lottie-react-native';
+// import AnimatedLottieView from 'lottie-react-native';
 import { ComplimentCard } from '../PendingMatchCard/components';
 import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
@@ -46,12 +46,11 @@ const AnimatedPicTileHeader = ({
 
     const minHeight =
       compliment.section === 'WATCHLIST' || compliment.section === 'ARTISTS'
-        ? 100
-        : 72;
+        ? 80
+        : 52;
 
     const lines = Math.ceil(charCount / charPerLine);
-    return Math.max(minHeight, 28 + lines * 20);
-    // return 160;
+    return Math.max(minHeight, 20 + lines * 20);
   }, [compliment?.message, compliment?.section, isComplimented, pokeNote]);
 
   const topSectionHeight = useSharedValue(0);
@@ -61,7 +60,7 @@ const AnimatedPicTileHeader = ({
   const contentOpacity = useSharedValue(0);
   const iconScale = useSharedValue(1);
 
-  const isDividerVisible = isExpanded;
+  // const isDividerVisible = isExpanded;
 
   // const setOnScrollDragFn = useContext(ScrollHandlerProviderSetterContext);
 
@@ -149,7 +148,7 @@ const AnimatedPicTileHeader = ({
     <View>
       <Show when={!!pokeNote || isComplimented}>
         <>
-          <Show when={isDividerVisible}>
+          {/* <Show when={isDividerVisible}>
             <Divider
               color={
                 variant === 'green'
@@ -157,7 +156,7 @@ const AnimatedPicTileHeader = ({
                   : colors.divider.dividerWhiteDiv
               }
             />
-          </Show>
+          </Show> */}
           <Animated.View
             style={[styles.complimentView, borderStyle, animatedStyle]}
           >
@@ -170,7 +169,7 @@ const AnimatedPicTileHeader = ({
               />
             )}
           </Animated.View>
-          <Show when={isDividerVisible}>
+          {/* <Show when={isDividerVisible}>
             <FastImage
               style={styles.heartDivider}
               source={
@@ -179,7 +178,7 @@ const AnimatedPicTileHeader = ({
                   : require('@images/match-recommendation-screen/heart-divider-green.webp')
               }
             />
-          </Show>
+          </Show> */}
         </>
       </Show>
     </View>
@@ -195,12 +194,34 @@ export const AnimatedPicTileStickyHeader = ({
   onPressHeader,
   pokeNote,
   onToggleExpand,
-  isExpanded,
-}: Props & { onToggleExpand: () => void; isExpanded: boolean }) => {
+}: // isExpanded,
+Props & { onToggleExpand: () => void; isExpanded: boolean }) => {
   const isComplimented = useMemo(() => !!compliment, [compliment]);
   const isPoked = useMemo(() => !!pokeNote, [pokeNote]);
 
   const iconScale = useSharedValue(1);
+  const sectionName = useMemo(() => {
+    switch (compliment?.section) {
+      case 'POV_MEMES':
+        return 'common memes';
+      case 'PHOTO_DUMP':
+        return 'photo';
+      case 'PROMPTS':
+        return 'prompt';
+      case 'WATCHLIST':
+        return 'binge list';
+      case 'UGC_MEMES':
+        return 'memes';
+      case 'ARTISTS':
+        return 'playlist';
+      case 'USER_INTERESTS':
+        return 'interests';
+      case 'USER_MEME_INSIGHTS':
+        return 'personality';
+      default:
+        return '';
+    }
+  }, [compliment?.section]);
 
   const rootElementData = useMemo(() => {
     if (pokeNote) {
@@ -218,7 +239,7 @@ export const AnimatedPicTileStickyHeader = ({
     } else if (compliment) {
       return {
         icon: require('@images/match-recommendation-screen/blueThunder.webp'),
-        text: `${name} complimented you!`,
+        text: `${name} complimented on ${sectionName}!`,
         isLottie: false,
       };
     } else {
@@ -228,7 +249,7 @@ export const AnimatedPicTileStickyHeader = ({
         isLottie: true,
       };
     }
-  }, [compliment, isSuperliked, name, pokeNote]);
+  }, [compliment, isSuperliked, name, pokeNote, sectionName]);
 
   const onPress = useCallback(() => {
     if (onPressHeader) {
@@ -267,14 +288,23 @@ export const AnimatedPicTileStickyHeader = ({
       style={[
         styles.actionWrapper,
         borderStyle,
-        { borderBottomWidth: isExpanded ? 0 : 1.2 },
+        // { borderBottomWidth: isExpanded ? 0 : 1.2 },
       ]}
       onPress={onPress}
     >
       <Animated.View style={[styles.innerActionRow, iconScaleStyle]}>
+        {isComplimented ? (
+          <FastImage
+            resizeMode="cover"
+            source={require('@images/schmoozed-you-matches-screen/iceBreaker.webp')}
+            style={styles.iceBreaker}
+          />
+        ) : null}
         <StyledText
           variant="b2-b"
           style={{
+            paddingHorizontal: dimensions[4],
+            fontFamily: GTMaruFont.ItalicBold,
             color:
               variant === 'green'
                 ? colors.greenShades.gShadesGreen_3
@@ -283,7 +313,7 @@ export const AnimatedPicTileStickyHeader = ({
         >
           {rootElementData.text}
         </StyledText>
-        <Show
+        {/* <Show
           when={!rootElementData.isLottie}
           fallback={
             <AnimatedLottieView
@@ -300,7 +330,7 @@ export const AnimatedPicTileStickyHeader = ({
             source={rootElementData.icon}
             style={styles.actionIcon}
           />
-        </Show>
+        </Show> */}
       </Animated.View>
     </Pressable>
   );
