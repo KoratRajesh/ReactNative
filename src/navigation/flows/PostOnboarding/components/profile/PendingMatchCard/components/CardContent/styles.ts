@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     height: dimensions[4],
   },
   wrapper: {
-    gap: dimensions[9],
+    gap: dimensions[7],
     marginTop: 16,
   },
 });

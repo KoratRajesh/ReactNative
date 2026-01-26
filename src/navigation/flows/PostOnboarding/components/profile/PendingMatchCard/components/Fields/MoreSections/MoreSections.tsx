@@ -86,7 +86,7 @@ const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
         flexWrap: 'wrap',
         flex: 1,
         flexDirection: 'row',
-        gap: 12,
+        gap: 16,
       }}
     >
       {sections.map((section) => {

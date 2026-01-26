@@ -68,7 +68,7 @@ const AddYourOwnInterest = ({ onPressSave, onError }: Props) => {
               autoFocus
               maxLength={MAX_LENGTH}
               numberOfLines={1}
-              placeholder={'window Shopping '}
+              placeholder={'Calligraphy'}
               style={styles.textInput}
               value={interest}
               onBlur={blurHandler}
