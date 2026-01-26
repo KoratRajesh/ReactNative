@@ -66,13 +66,17 @@ const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
         </View>
       );
     }
-    const icon =
-      item[0] === 'sunsign'
-        ? getZodiacIcon(item[1], variant)
-        : assetsMap[item[0]][variant];
+
+    const isZodiac = item[0] === 'sunsign';
+    const iconUrl = getZodiacIcon(item[1], variant);
+    const icon = assetsMap[item[0]][variant];
+
     return (
       <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>
-        <FastImage source={icon} style={styles.icon} />
+        <FastImage
+          source={isZodiac ? { uri: iconUrl } : icon}
+          style={styles.icon}
+        />
         <StyledText>{item[1]}</StyledText>
         <Show when={!!likeSectionButton}>
           <View>{likeSectionButton?.(item[0], true)}</View>
