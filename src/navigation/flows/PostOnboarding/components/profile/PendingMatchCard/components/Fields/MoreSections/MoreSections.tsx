@@ -1,8 +1,6 @@
 import { View } from 'react-native';
-// import { FlatList } from 'react-native-gesture-handler';
-
 import { Props } from './types';
-import { colors } from '@foundation';
+import { colors, ZODIAC_ICON_MAP } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { Show, StyledText } from '@components';
@@ -68,9 +66,13 @@ const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
         </View>
       );
     }
+    const icon =
+      item[0] === 'sunsign'
+        ? ZODIAC_ICON_MAP[item[1]][variant]
+        : assetsMap[item[0]][variant];
     return (
       <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>
-        <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
+        <FastImage source={icon} style={styles.icon} />
         <StyledText>{item[1]}</StyledText>
         <Show when={!!likeSectionButton}>
           <View>{likeSectionButton?.(item[0], true)}</View>

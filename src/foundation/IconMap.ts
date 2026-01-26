@@ -115,3 +115,46 @@ export const INTERESTS_ICON_MAP = {
     'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/music.webp',
   yoga: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/yoga.webp',
 };
+
+export const ZODIAC_ICON_MAP = {
+  cancer: {
+    blue: require('@images/zodiac/cancer-b.webp'),
+    green: require('@images/zodiac/cancer-g.webp'),
+  },
+  leo: {
+    blue: require('@images/zodiac/leo-b.webp'),
+    green: require('@images/zodiac/leo-g.webp'),
+  },
+  aquarius: {
+    blue: require('@images/zodiac/aquarius-b.webp'),
+    green: require('@images/zodiac/aquarius-g.webp'),
+  },
+  gemini: {
+    blue: require('@images/zodiac/gemini-b.webp'),
+    green: require('@images/zodiac/gemini-g.webp'),
+  },
+  libra: {
+    blue: require('@images/zodiac/libra-b.webp'),
+    green: require('@images/zodiac/libra-g.webp'),
+  },
+  pisces: {
+    blue: require('@images/zodiac/pisces-b.webp'),
+    green: require('@images/zodiac/pisces-g.webp'),
+  },
+  sagittarius: {
+    blue: require('@images/zodiac/sagittarius-b.webp'),
+    green: require('@images/zodiac/sagittarius-g.webp'),
+  },
+  scorpio: {
+    blue: require('@images/zodiac/scorpio-b.webp'),
+    green: require('@images/zodiac/scorpio-g.webp'),
+  },
+  taurus: {
+    blue: require('@images/zodiac/taurus-b.webp'),
+    green: require('@images/zodiac/taurus-g.webp'),
+  },
+  virgo: {
+    blue: require('@images/zodiac/virgo-b.webp'),
+    green: require('@images/zodiac/virgo-g.webp'),
+  },
+};
