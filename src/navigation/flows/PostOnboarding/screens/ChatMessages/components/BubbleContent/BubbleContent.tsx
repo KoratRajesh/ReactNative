@@ -554,6 +554,61 @@ const BubbleContent = ({
                 />
               );
               break;
+            case 'USER_INTERESTS':
+              {
+                const interestsList = meta?.userInterests?.interests ?? [];
+                const chipBg =
+                  message.senderId === selfId
+                    ? colors.common.white
+                    : colors.greenShades.gShadesGreen_9;
+
+                const chipTextColor =
+                  message.senderId === selfId
+                    ? colors.divider.dividerDark
+                    : colors.greenShades.gShadesGreen_3;
+
+                const chipBorderColor =
+                  message.senderId === selfId
+                    ? colors.greenShades.greenDull2
+                    : colors.divider.dividerWhiteDiv;
+
+                renderedMedia = (
+                  <View
+                    style={[
+                      styles.interestsWrap,
+                      {
+                        backgroundColor:
+                          message.senderId === selfId
+                            ? colors.divider.dividerWhiteDiv
+                            : colors.greenShades.matchRecCard,
+                      },
+                    ]}
+                  >
+                    <View style={styles.chipWrap}>
+                      {interestsList.map((item) => (
+                        <View
+                          key={item.id}
+                          style={[
+                            styles.chipInside,
+                            {
+                              backgroundColor: chipBg,
+                              borderColor: chipBorderColor,
+                            },
+                          ]}
+                        >
+                          <StyledText
+                            style={{ color: chipTextColor }}
+                            variant="c1-m"
+                          >
+                            {item.displayName}
+                          </StyledText>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                );
+              }
+              break;
             default:
               break;
           }

@@ -11,6 +11,7 @@ import {
 import {
   BingeListField,
   HumorMatchCard,
+  InterestsListField,
   LocationField,
   MoreSectionsField,
   MusicListField,
@@ -400,6 +401,16 @@ const CardContent = ({
               nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               showPromtNudge={showNudge}
+              showReplyButton={showReplyButton}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
+        {(otherUserProfile?.userInterests?.length ?? 0) > 0 ? (
+          <PaddedWrapper>
+            <InterestsListField
+              interests={otherUserProfile.userInterests}
+              matchType={'schmooze'}
               showReplyButton={showReplyButton}
               variant={variant}
             />

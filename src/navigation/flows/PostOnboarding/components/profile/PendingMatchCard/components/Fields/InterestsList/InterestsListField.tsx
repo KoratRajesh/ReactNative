@@ -58,11 +58,18 @@ const InterestsListField = ({
 
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
     if (!interests?.length) return undefined;
-    // const { externalId: id, thumbnailUrl, name } = interests[0];
     return {
-      complimentedOnAsset: { id: -1, url: 'thumbnailUrl' },
+      complimentedOnAsset: { id: 0 },
       section: 'USER_INTERESTS',
-      // meta: { watchlist: { id, url: thumbnailUrl, name } },
+      meta: {
+        userInterests: {
+          interests: interests.map((item) => ({
+            id: item.id,
+            displayName: item.displayName,
+            categoryId: item.categoryId,
+          })),
+        },
+      },
     };
   }, [interests]);
 
