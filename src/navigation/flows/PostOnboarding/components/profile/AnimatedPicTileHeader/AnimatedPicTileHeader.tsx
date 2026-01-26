@@ -354,13 +354,18 @@ const PokeCard = React.memo(
           {
             flexDirection: 'row',
             paddingHorizontal: dimensions[5],
-            paddingVertical: dimensions[3],
+            paddingVertical: dimensions[2],
             alignItems: 'center',
           },
           opacityStyles,
         ]}
       >
-        <StyledText variant="b2-b">{note}</StyledText>
+        <StyledText
+          style={{ color: colors.typography.onyx, textAlign: 'center' }}
+          variant="b2-m"
+        >
+          {note}
+        </StyledText>
       </Animated.View>
     );
   }
