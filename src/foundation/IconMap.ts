@@ -181,6 +181,8 @@ export const ZODIAC_ICON_MAP: Record<string, { blue: string; green: string }> =
   };
 
 export const getZodiacIcon = (sign: string, variant: 'blue' | 'green') => {
-  const normalizedSign = sign?.toLowerCase().trim();
-  return ZODIAC_ICON_MAP[normalizedSign]?.[variant] || undefined;
+  const normalizedSign = sign?.toLowerCase()?.trim();
+  return normalizedSign
+    ? ZODIAC_ICON_MAP[normalizedSign]?.[variant]
+    : undefined;
 };
