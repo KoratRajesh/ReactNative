@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { Props } from './types';
-import { colors, ZODIAC_ICON_MAP } from '@foundation';
+import { colors, getZodiacIcon } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { Show, StyledText } from '@components';
@@ -68,7 +68,7 @@ const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
     }
     const icon =
       item[0] === 'sunsign'
-        ? ZODIAC_ICON_MAP[item[1]][variant]
+        ? getZodiacIcon(item[1], variant)
         : assetsMap[item[0]][variant];
     return (
       <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>
