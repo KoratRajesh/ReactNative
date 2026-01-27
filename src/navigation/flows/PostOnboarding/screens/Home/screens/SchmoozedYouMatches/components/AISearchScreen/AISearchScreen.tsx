@@ -905,8 +905,14 @@ const AISearchScreen = ({ navigation, route }) => {
           : 'Liked';
       const noOfInterests =
         undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
-      const myZodiac = user?.sunsign;
-      const u2Zodiac = undoProfile?.otherUserProfile?.sunsign;
+      const myZodiac = user?.sunsign ?? '';
+      const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -932,9 +938,9 @@ const AISearchScreen = ({ navigation, route }) => {
           source: sourceForEvent,
           interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
           no_of_interests: noOfInterests,
-          user_zodiac: myZodiac,
-          other_user_zodiac: u2Zodiac,
-          are_zodiacs_same: myZodiac === u2Zodiac ? 'yes' : 'no',
+          user_zodiac: myZodiac || 'not visible',
+          other_user_zodiac: u2Zodiac || 'not visible',
+          are_zodiacs_same: areZodiacsSame,
         },
       });
       navigation.navigate('MatchSuggestion', {

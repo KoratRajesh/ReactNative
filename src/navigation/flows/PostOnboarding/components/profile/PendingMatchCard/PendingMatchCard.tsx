@@ -159,8 +159,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       );
       const profileData = data?.otherUserProfile;
       if (!profileData) return {};
-      const myZodiac = userDetails?.sunsign;
-      const u2Zodiac = profileData?.sunsign;
+      const myZodiac = userDetails?.sunsign ?? '';
+      const u2Zodiac = profileData?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
       return {
         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
         profile_completion: profileData?.profileCompletionPercentage ?? 0,
@@ -201,9 +207,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           ? 'enabled'
           : 'disabled',
         undo_ab_exp_variant: undoVariant,
-        user_zodiac: myZodiac,
-        other_user_zodiac: u2Zodiac,
-        are_zodiacs_same: myZodiac === u2Zodiac ? 'yes' : 'no',
+        user_zodiac: myZodiac || 'not visible',
+        other_user_zodiac: u2Zodiac || 'not visible',
+        are_zodiacs_same: areZodiacsSame,
       };
     }, [
       isUndoProfile,

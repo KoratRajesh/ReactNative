@@ -498,7 +498,6 @@ const Card = forwardRef<EditCardRef, Props>(
           AboutMeFields.height,
           AboutMeFields.drinkingHabit,
           AboutMeFields.smokingHabit,
-          AboutMeFields.zodiacSign,
         ];
         const handleFieldAction = (field: AboutMeFields) => {
           switch (field) {
@@ -513,9 +512,6 @@ const Card = forwardRef<EditCardRef, Props>(
               break;
             case AboutMeFields.smokingHabit:
               if (!user?.smokingHabit?.length) return smokingFieldRef;
-              break;
-            case AboutMeFields.zodiacSign:
-              if (!user?.sunsign?.length) return zodiacSignFieldRef;
               break;
           }
         };
@@ -539,7 +535,6 @@ const Card = forwardRef<EditCardRef, Props>(
         user?.height,
         user?.drinkingHabit,
         user?.smokingHabit,
-        user?.sunsign,
       ]
     );
 

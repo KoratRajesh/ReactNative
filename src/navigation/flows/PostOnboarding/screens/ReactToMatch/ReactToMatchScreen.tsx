@@ -787,8 +787,14 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           : 'Liked';
       const noOfInterests =
         undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
-      const myZodiac = userDetails?.sunsign;
-      const u2Zodiac = undoProfile?.otherUserProfile?.sunsign;
+      const myZodiac = userDetails?.sunsign ?? '';
+      const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -816,9 +822,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             : 'disabled',
           interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
           no_of_interests: noOfInterests,
-          user_zodiac: myZodiac,
-          other_user_zodiac: u2Zodiac,
-          are_zodiacs_same: myZodiac === u2Zodiac ? 'yes' : 'no',
+          user_zodiac: myZodiac || 'not visible',
+          other_user_zodiac: u2Zodiac || 'not visible',
+          are_zodiacs_same: areZodiacsSame,
         },
       });
       isUndoProfileOpen.current = true;

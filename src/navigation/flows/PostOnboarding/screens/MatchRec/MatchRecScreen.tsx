@@ -973,8 +973,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const commonMixPanelProperties = useMemo(() => {
     const profileData = localMatchData?.otherUserProfile;
     if (!profileData) return {};
-    const myZodiac = userDetails?.sunsign;
-    const u2Zodiac = profileData?.sunsign;
+    const myZodiac = userDetails?.sunsign ?? '';
+    const u2Zodiac = profileData?.sunsign ?? '';
+    const areZodiacsSame =
+      myZodiac && u2Zodiac
+        ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+          ? 'yes'
+          : 'no'
+        : 'NA';
     return {
       screen: 'MatchRec Screen',
       myUserId: userDetails?.userId ?? -1,
@@ -1007,9 +1013,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         ? 'enabled'
         : 'disabled',
       undo_ab_exp_variant: undoVariant,
-      user_zodiac: myZodiac,
-      other_user_zodiac: u2Zodiac,
-      are_zodiacs_same: myZodiac === u2Zodiac ? 'yes' : 'no',
+      user_zodiac: myZodiac || 'not visible',
+      other_user_zodiac: u2Zodiac || 'not visible',
+      are_zodiacs_same: areZodiacsSame,
     };
   }, [
     complimentCount,
@@ -2163,8 +2169,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     (matchProfile: MatchProfile, eventName?: string) => {
       const noOfInterests =
         matchProfile?.otherUserProfile?.userInterests?.length ?? 0;
-      const myZodiac = userDetails?.sunsign;
-      const u2Zodiac = matchProfile?.otherUserProfile?.sunsign;
+      const myZodiac = userDetails?.sunsign ?? '';
+      const u2Zodiac = matchProfile?.otherUserProfile?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: eventName ?? 'Profile Opened',
@@ -2178,9 +2190,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_variant: userType,
           interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
           no_of_interests: noOfInterests,
-          user_zodiac: myZodiac,
-          other_user_zodiac: u2Zodiac,
-          are_zodiacs_same: myZodiac === u2Zodiac ? 'yes' : 'no',
+          user_zodiac: myZodiac || 'not visible',
+          other_user_zodiac: u2Zodiac || 'not visible',
+          are_zodiacs_same: areZodiacsSame,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
           eligible_for_ai_compliment:
