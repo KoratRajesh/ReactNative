@@ -307,7 +307,6 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
       if (messages?.length && !isFlashListScrolled.current) {
         if (listRef && typeof listRef !== 'function' && listRef.current) {
           listRef.current.scrollToOffset({ offset: 100, animated: true });
-          console.log('>>scrolling');
           setTimeout(() => {
             if (listRef && typeof listRef !== 'function' && listRef.current) {
               listRef.current.scrollToOffset({ offset: 0, animated: true });

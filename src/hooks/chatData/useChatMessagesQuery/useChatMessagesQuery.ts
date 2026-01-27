@@ -36,12 +36,26 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
               chatMessage: JSON.stringify(m),
               jsonMessage: m,
               chatroomId: chatRoomId,
-              createdAt: m.type === 'dateStamp' ? m?.time : m?.createdAt,
+              createdAt:
+                m.type === 'dateStamp' && 'time' in m
+                  ? m.time
+                  : 'createdAt' in m
+                  ? m.createdAt
+                  : 0,
               messageId:
-                m?.type === 'dateStamp' ? m?.time?.toString() : m?.messageId,
+                m.type === 'dateStamp' && 'time' in m
+                  ? m.time?.toString()
+                  : 'messageId' in m
+                  ? m.messageId
+                  : '',
               status: 'sent',
-              type: m?.type,
-              updatedAt: m?.type === 'dateStamp' ? m?.time : m?.updatedAt,
+              type: m.type,
+              updatedAt:
+                m.type === 'dateStamp' && 'time' in m
+                  ? m.time
+                  : 'updatedAt' in m
+                  ? m.updatedAt
+                  : 0,
               isNewDay: false,
             } as DBMessageV2;
           }),
@@ -115,12 +129,26 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
           chatMessage: JSON.stringify(m),
           jsonMessage: m,
           chatroomId: chatRoomId,
-          createdAt: m.type === 'dateStamp' ? m?.time : m?.createdAt,
+          createdAt:
+            m.type === 'dateStamp' && 'time' in m
+              ? m.time
+              : 'createdAt' in m
+              ? m.createdAt
+              : 0,
           messageId:
-            m?.type === 'dateStamp' ? m?.time?.toString() : m?.messageId,
+            m.type === 'dateStamp' && 'time' in m
+              ? m.time?.toString()
+              : 'messageId' in m
+              ? m.messageId
+              : '',
           status: 'sent',
-          type: m?.type,
-          updatedAt: m?.type === 'dateStamp' ? m?.time : m?.updatedAt,
+          type: m.type,
+          updatedAt:
+            m.type === 'dateStamp' && 'time' in m
+              ? m.time
+              : 'updatedAt' in m
+              ? m.updatedAt
+              : 0,
         } as DBMessage;
       });
     },

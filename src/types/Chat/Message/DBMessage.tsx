@@ -7,6 +7,7 @@ export type DBMessage = {
   createdAt: number;
   updatedAt: number;
   type: string;
+  jsonMessage: ChatMessage;
 };
 
 export type DBMessageV2 = DBMessage & {

@@ -5,13 +5,15 @@ import {
   updateMessageInPages,
 } from '../utils';
 import { saveLast20Messages } from './persistence';
-import type { Message, MessageRaw } from '@types';
+import type { DBMessage, Message, MessageRaw } from '@types';
 import { InfiniteData } from '@tanstack/react-query';
 import { QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
 import { useQueryClient } from '@providers';
 import { useSignInStatus } from '../../auth';
-
+import Constants from 'expo-constants';
+const MESSAGES_BATCH_SIZE: number =
+  Constants.expoConfig?.extra?.chatMessagesBatchSize;
 /**
  * @description
  * Attaches listener to Firestore changes and updates the query cache on every Firestore
@@ -48,6 +50,9 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
             });
 
             if (messageUpdate) {
+              const latestMessage = updatedPages[0][0];
+              let dbMessage: DBMessage | null = null;
+              // Delete message if update (`messageUpdate`) has `isDeleted` flag as true.
               if (
                 ('isDeleted' in messageUpdate && messageUpdate.isDeleted) ||
                 changedSnapshot.type === 'removed'
@@ -57,23 +62,89 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   updatedPages
                 );
                 updatedPages = updatedPagesList;
-              } else {
+              }
+
+              // Add to page if message is new.
+              else if (
+                latestMessage.type !== 'dateStamp' &&
+                changedSnapshot.type === 'added'
+              ) {
                 updatedPages = updateMessageInPages(
                   messageUpdate,
                   updatedPages
                 );
+                dbMessage = {
+                  chatMessage: JSON.stringify(messageUpdate),
+                  chatroomId: chatRoomId,
+                  createdAt: messageUpdate.createdAt,
+                  messageId: messageUpdate.messageId,
+                  status: 'sent',
+                  type: messageUpdate.type || '',
+                  updatedAt: messageUpdate.updatedAt,
+                  jsonMessage: messageUpdate,
+                };
+              }
+              // Otherwise, update the message in query cache.
+              else {
+                updatedPages = updateMessageInPages(
+                  messageUpdate,
+                  updatedPages
+                );
+                dbMessage = {
+                  chatMessage: JSON.stringify(messageUpdate),
+                  chatroomId: chatRoomId,
+                  createdAt: messageUpdate.createdAt,
+                  messageId: messageUpdate.messageId,
+                  status: 'sent',
+                  type: messageUpdate.type || '',
+                  updatedAt: messageUpdate.updatedAt,
+                  jsonMessage: messageUpdate,
+                };
+              }
+              if (dbMessage) {
+                for (let i = 0; i < updatedPages.length; i++) {
+                  const page = updatedPages[i];
+                  let isUpdated = false;
+                  for (let j = 0; j < page.length; j++) {
+                    if (page[j].messageId === dbMessage.messageId) {
+                      page[j] = dbMessage;
+                      isUpdated = true;
+                      break;
+                    }
+                  }
+                  if (isUpdated) {
+                    updatedPages[i] = page;
+                    break;
+                  }
+                }
               }
             }
           }
         }
-
         queryClient.setQueryData(queryKey, {
           ...currentQueryData,
           pages: updatedPages,
         });
-
-        if (updatedPages[0]) {
-          saveLast20Messages(chatRoomId, updatedPages[0]);
+        const parsedMessages: Message[] = [];
+        for (
+          let i = 0;
+          i < updatedPages.length &&
+          parsedMessages.length < MESSAGES_BATCH_SIZE;
+          i++
+        ) {
+          const page = updatedPages[i];
+          for (
+            let j = 0;
+            j < page.length && parsedMessages.length < MESSAGES_BATCH_SIZE;
+            j++
+          ) {
+            if (page?.[j]?.jsonMessage) {
+              parsedMessages.push(page[j].jsonMessage!);
+            }
+          }
+        }
+        if (parsedMessages.length) {
+          saveLast20Messages(chatRoomId, parsedMessages);
         }
       });
 

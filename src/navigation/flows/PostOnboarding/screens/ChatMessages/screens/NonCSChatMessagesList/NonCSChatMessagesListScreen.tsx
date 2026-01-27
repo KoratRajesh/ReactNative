@@ -572,7 +572,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const listRef = useRef(null);
 
   const scrollToBottom = useCallback(() => {
-    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+    setTimeout(() => {
+      listRef.current?.scrollToOffset({ offset: 0, animated: true });
+    }, 500);
   }, []);
 
   const onPressArchive = useCallback(
