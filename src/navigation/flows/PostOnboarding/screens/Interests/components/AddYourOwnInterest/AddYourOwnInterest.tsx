@@ -22,7 +22,8 @@ const AddYourOwnInterest = ({ onPressSave, onError }: Props) => {
   };
 
   const onChangeText = (text: string) => {
-    const sanitizedText = text.replace(/  +/g, ' ');
+    const filteredText = text.replace(/[^A-Za-z0-9 ]/g, '');
+    const sanitizedText = filteredText.replace(/  +/g, ' ');
     if (sanitizedText.length > MAX_LENGTH) {
       setShowWarning(true);
       onError(`max_characters`);
