@@ -29,4 +29,5 @@ export type MatchFeedbackData = {
   work: string;
   dating_intentions: string;
   movies: boolean;
+  user_interest_ids: number[];
 };

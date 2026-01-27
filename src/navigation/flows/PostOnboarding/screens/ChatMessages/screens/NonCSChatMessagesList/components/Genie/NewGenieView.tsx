@@ -448,6 +448,13 @@ const NewGenieView = forwardRef<
         navigation.navigate('MediaCaption', {
           localImage: imagepath,
           onSubmitCaption: (newPath, caption) => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.DATING_COACH_V2,
+              eventName: 'Image Send',
+              properties: {
+                caption,
+              },
+            });
             sendMessage(
               ActionType.IMAGE_MESSAGE,
               false,
@@ -1522,6 +1529,13 @@ const NewGenieView = forwardRef<
       [lastMessageDetails, renderOtherUserMessage, selfId]
     );
 
+    const onPressImageUpload = useCallback(() => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Image Upload',
+      });
+    }, []);
+
     const onLangugageSave = useCallback(async () => {
       if (
         selectedLanguages &&
@@ -1725,6 +1739,7 @@ const NewGenieView = forwardRef<
           disabled={
             !!lastMessageDetails && lastMessageDetails?.sender == selfId
           }
+          onPressImageUpload={onPressImageUpload}
           onSendImage={onSendImage}
         />
         {!!showCopyCopilot && (
@@ -1930,11 +1945,12 @@ const FooterView = React.memo(
     disabled,
     chatRoomId,
     onSendImage,
+    onPressImageUpload,
   }: FooterViewProps) => {
     return (
       <View style={styles.footerWrap}>
         <View style={styles.galleryButton}>
-          <ImageSendButton onSend={onSendImage} />
+          <ImageSendButton onPress={onPressImageUpload} onSend={onSendImage} />
           {disabled ? <View style={styles.overlay} /> : null}
         </View>
         <TouchableOpacity

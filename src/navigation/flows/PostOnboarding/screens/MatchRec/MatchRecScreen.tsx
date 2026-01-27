@@ -973,6 +973,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const commonMixPanelProperties = useMemo(() => {
     const profileData = localMatchData?.otherUserProfile;
     if (!profileData) return {};
+    const myZodiac = userDetails?.sunsign ?? '';
+    const u2Zodiac = profileData?.sunsign ?? '';
+    const areZodiacsSame =
+      myZodiac && u2Zodiac
+        ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+          ? 'yes'
+          : 'no'
+        : 'NA';
     return {
       screen: 'MatchRec Screen',
       myUserId: userDetails?.userId ?? -1,
@@ -1005,6 +1013,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         ? 'enabled'
         : 'disabled',
       undo_ab_exp_variant: undoVariant,
+      user_zodiac: myZodiac || 'not visible',
+      other_user_zodiac: u2Zodiac || 'not visible',
+      are_zodiacs_same: areZodiacsSame,
     };
   }, [
     complimentCount,
@@ -1017,6 +1028,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     latestUndoProfile,
     undoProfile,
     undoVariant,
+    userDetails?.sunsign,
     userDetails?.gender,
     userDetails?.userId,
   ]);
@@ -2154,22 +2166,37 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const logOpendEvent = useCallback(
-    (otherUserGender: 'Male' | 'Female' | 'Non-Binary') => {
+    (matchProfile: MatchProfile, eventName?: string) => {
+      const noOfInterests =
+        matchProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const myZodiac = userDetails?.sunsign ?? '';
+      const u2Zodiac = matchProfile?.otherUserProfile?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
-        eventName: 'Opened Pending Match Card',
+        eventName: eventName ?? 'Profile Opened',
         properties: {
           incognito_mode: incognitoStatus ? 'on' : 'off',
-          current_location: matchProfileData?.matchDetails?.locationText,
-          current_match_location: matchProfileData?.otherUserProfile?.matchCity,
-          used_travel_pass: matchProfileData?.matchDetails?.isUsingTravelPass,
+          current_location: matchProfile?.matchDetails?.locationText,
+          current_match_location: matchProfile?.otherUserProfile?.matchCity,
+          used_travel_pass: matchProfile?.matchDetails?.isUsingTravelPass,
           is_revealed_profile: isFromGlobalSearch ? 'yes' : 'no',
           ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
           screen_ab_exp_variant: userType,
+          interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          no_of_interests: noOfInterests,
+          user_zodiac: myZodiac || 'not visible',
+          other_user_zodiac: u2Zodiac || 'not visible',
+          are_zodiacs_same: areZodiacsSame,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
           eligible_for_ai_compliment:
-            otherUserGender === 'Female' &&
+            matchProfile?.otherUserProfile?.gender === 'Female' &&
             userDetails?.gender === 'Male' &&
             (initData?.isAiComplimentEnabled ?? false),
         },
@@ -2177,9 +2204,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
     [
       incognitoStatus,
-      matchProfileData?.matchDetails?.locationText,
-      matchProfileData?.matchDetails?.isUsingTravelPass,
-      matchProfileData?.otherUserProfile?.matchCity,
+      userDetails?.sunsign,
       userType,
       userDetails?.gender,
       initData?.isAiComplimentEnabled,
@@ -2327,18 +2352,24 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (undoProfile) {
+      logOpendEvent(undoProfile);
       setLocalMatchData(undoProfile);
     } else if (pokeProfile) {
+      logOpendEvent(pokeProfile);
       setLocalMatchData(pokeProfile);
       setAction('poke');
     } else if (profileId && twoXMemeProfile) {
+      logOpendEvent(twoXMemeProfile);
       setLocalMatchData(twoXMemeProfile);
     } else if (shortcutProfile) {
+      logOpendEvent(shortcutProfile);
       setLocalMatchData(shortcutProfile);
     } else if (globalAisearchProfile) {
+      logOpendEvent(globalAisearchProfile);
       setLocalMatchData(globalAisearchProfile);
     } else if (matchProfileData) {
-      logOpendEvent(matchProfileData.otherUserProfile.gender);
+      logOpendEvent(matchProfileData);
+      logOpendEvent(matchProfileData, 'Opened Pending Match Card');
       setLocalMatchData(matchProfileData);
       isNormalMatchRecRef.current = true;
     }

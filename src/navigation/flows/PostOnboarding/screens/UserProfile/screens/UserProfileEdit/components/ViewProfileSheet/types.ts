@@ -5,4 +5,5 @@ export interface Props {
   onTapAddHometown: () => void;
   onAddPromt: () => void;
   onAddAboutMe: () => void;
+  onAddInterest: () => void;
 }

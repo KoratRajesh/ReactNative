@@ -102,3 +102,87 @@ export const PROFILE_LANDING_PREMIUM_BORDER_GRADIENT: Record<
   PRO: ['#9AB1FE', '#3B56B5'],
   MAX: ['#B9A7DA', '#5A3E8E'],
 };
+
+export const INTERESTS_ICON_MAP = {
+  excitedDoge:
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/excited-doge.webp',
+  art: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/art.webp',
+  book: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/book.webp',
+  food: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/food.webp',
+  hiking:
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/hiking.webp',
+  music:
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/music.webp',
+  yoga: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/yoga.webp',
+};
+
+export const ZODIAC_ICON_MAP: Record<string, { blue: string; green: string }> =
+  {
+    aries: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/aries-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/aries-g.webp',
+    },
+    taurus: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/taurus-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/taurus-g.webp',
+    },
+    gemini: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/gemini-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/gemini-g.webp',
+    },
+    cancer: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/cancer-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/cancer-g.webp',
+    },
+    leo: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/leo-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/leo-g.webp',
+    },
+    virgo: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/virgo-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/virgo-g.webp',
+    },
+    libra: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/libra-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/libra-g.webp',
+    },
+    scorpio: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/scorpio-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/scorpio-g.webp',
+    },
+    sagittarius: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/sagittarius-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/sagittarius-g.webp',
+    },
+    capricorn: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/capricorn-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/capricorn-g.webp',
+    },
+    aquarius: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/aquarius-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/aquarius-g.webp',
+    },
+    pisces: {
+      blue: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/pisces-b.webp',
+      green:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/pisces-g.webp',
+    },
+  };
+
+export const getZodiacIcon = (sign: string, variant: 'blue' | 'green') => {
+  const normalizedSign = sign?.toLowerCase()?.trim();
+  return normalizedSign
+    ? ZODIAC_ICON_MAP[normalizedSign]?.[variant]
+    : undefined;
+};

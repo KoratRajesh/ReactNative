@@ -61,3 +61,4 @@ export * from './useAIPromptCache';
 export { default as useGetNearbyRegion } from './useGetNerbyRegion';
 export { default as useSaveMatchCityMutation } from './useSaveMatchCityMutation';
 export { default as useSerchMatchCitiesMutation } from './useSerchMatchCitiesMutation';
+export { default as useSaveInterestsMutation } from './useSaveInterestsMutation';

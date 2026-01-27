@@ -168,6 +168,15 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     matchLocationLat: data.match_location_lat,
     matchLocationLon: data.match_location_lon,
     dobTs: data.dob_ts,
+    interests:
+      data.interests?.map((interest) => ({
+        id: interest.id,
+        categoryId: interest.category_id,
+        name: interest.name,
+        displayName: interest.display_name,
+        isUserGenerated: interest.is_user_generated,
+      })) ?? [],
+    sunsign: data.sunsign,
   };
 };
 
@@ -261,6 +270,7 @@ const convertProfileDataToPayload = (
     should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
     has_enabled_read_receipts: userData.hasEnabledReadReceipts,
+    sunsign: userData.sunsign,
   };
 
   const artists = userData.artists
