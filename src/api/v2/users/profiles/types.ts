@@ -6,6 +6,7 @@ import type {
   OtherProfile,
   Prompt,
   ReviewState,
+  UserInterestRaw,
   UserMedia,
   UserProfile,
 } from '@types';
@@ -229,6 +230,8 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   match_city?: string;
   match_location_lat?: number;
   match_location_lon?: number;
+  interests?: UserInterestRaw[];
+  sunsign?: string;
 }
 
 interface SeedRaw {
@@ -279,6 +282,7 @@ type UserProfilePayloadData = Partial<{
   incognito_status: boolean;
   pause_status: boolean;
   has_enabled_read_receipts: boolean;
+  sunsign: string;
 }>;
 
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
@@ -343,6 +347,7 @@ type SaveUserProfileAPIInputData = Nullable<
     work: string;
     pauseStatus: boolean;
     hasEnabledReadReceipts: boolean;
+    sunsign: string;
   }>
 >;
 
@@ -394,6 +399,19 @@ export interface SaveAltEmailApiPayload extends BasePayload {
 export interface SaveAltEmailApiResponse {
   success: boolean;
 }
+
+// Interest types
+export interface SaveInterestsPayload extends BasePayload {
+  interests: UserInterestRaw[];
+}
+
+export interface SaveInterestsApiResponse {
+  data: {
+    success: boolean;
+    interests: UserInterestRaw[];
+  };
+}
+
 type NearbyRegionApiResponseRaw = {
   data: {
     nearest_regions: SaveMatchCityPayloadRaw[];

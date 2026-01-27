@@ -61,6 +61,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
       flowName: data.flowName,
+      interests: data.interests,
     }),
   });
   const editCardRef = useRef<EditCardRef>(null);
@@ -82,6 +83,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const isFocused = useIsFocused();
+  const interestsCount = userData?.interests?.length ?? 0;
 
   useEffect(() => {
     if (!openedRef.current) {
@@ -91,6 +93,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventName: 'Opened',
         properties: {
           onboarding_mode: userData?.flowName,
+          interests_section_state: interestsCount > 0 ? 'edit' : 'add',
+          no_of_interests: interestsCount,
         },
       });
     }
@@ -116,7 +120,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         },
       });
     }
-  }, [data, isFocused, userData?.flowName]);
+  }, [data, isFocused, userData?.flowName, interestsCount]);
 
   const getChangeStatus = (oldValue?: string, newValue?: string) => {
     if (!oldValue && newValue) return 1; // Added
@@ -584,6 +588,11 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     performActionAfterDismiss(() => editCardRef.current?.onAddPromt());
   };
 
+  const onAddInterest = () => {
+    logPlaceholderClickedEvent('interests');
+    performActionAfterDismiss(() => editCardRef.current?.onAddInterest());
+  };
+
   const onTapAddHometown = () => {
     logPlaceholderClickedEvent('hometown');
     performActionAfterDismiss(() => editCardRef.current?.onAddHometown());
@@ -616,6 +625,15 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
       params: { forAddInsight: true },
+    });
+  };
+
+  const navigateToAddYourInterests = (
+    source: 'My Profile' | 'Profile Preview'
+  ) => {
+    navigation.navigate('Interests', {
+      mode: interestsCount > 0 ? 'edit' : 'add',
+      source,
     });
   };
 
@@ -667,6 +685,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
             <Card
               ref={editCardRef}
+              navigateToAddYourInterests={navigateToAddYourInterests}
               navigateToInsightsMainScreen={navigateToInsightsMainScreen}
               openProfileCompleteModal={showProfileCompleteModal}
               routeToProfileVerification={routeToProfileVerification}
@@ -790,6 +809,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         <ViewProfileSheet
           onAddAboutMe={onAddAboutMe}
           onAddBingeList={onAddBingeList}
+          onAddInterest={onAddInterest}
           onAddMusicList={onAddMusicList}
           onAddPhoto={openAddPhoto}
           onAddPromt={onAddPromt}

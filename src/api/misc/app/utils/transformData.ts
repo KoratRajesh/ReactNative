@@ -466,6 +466,21 @@ const transformInitData = (rawData: Init_Raw) => {
     },
     isAiComplimentEnabled: rawData.is_ai_compliment_enabled ?? false,
     newMatchExpiryTimeHours: rawData.new_match_expiry_time_hours,
+    interestCategories: rawData.interest_categories
+      ? rawData.interest_categories.map((category) => {
+          return {
+            categoryId: category.category_id,
+            categoryDisplayName: category.category_display_name,
+            interests: category.interests.map((interest) => ({
+              id: interest.id,
+              name: interest.name,
+              displayName: interest.display_name,
+              isUserGenerated: interest.is_user_generated,
+              categoryId: category.category_id,
+            })),
+          };
+        })
+      : [],
   };
   return transformedData;
 };

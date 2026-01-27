@@ -128,11 +128,11 @@ import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/Susp
 import { TabView } from 'react-native-tab-view';
 import Toast from 'react-native-toast-message';
 import firestore from '@react-native-firebase/firestore';
+import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import remoteConfig from '@react-native-firebase/remote-config';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -187,6 +187,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
   const [showLinearGradientBg, setShowLinearGradientBg] = useState(false);
+
+  console.log(showLinearGradientBg);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
@@ -1281,17 +1283,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       ? allowed[data.u1MatchActionType as keyof typeof allowed]
       : null;
 
+  const openEventRef = useRef(false);
   useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ChatsScreen,
-      eventName: 'Chatroom Opened',
-      properties: {
-        chatRoomId,
-        is_poke: gratification_type == 'poke',
-        gratification_visible: gratification_type !== null,
-        gratification_type,
-      },
-    });
+    const timeoutId = setTimeout(() => {
+      if (!openEventRef.current) {
+        openEventRef.current = true;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.ChatsScreen,
+          eventName: 'Chatroom Opened',
+          properties: {
+            chatRoomId,
+            is_poke: gratification_type == 'poke',
+            gratification_visible: gratification_type !== null,
+            gratification_type,
+            is_complimented: gratification_type == 'compliment',
+          },
+        });
+      }
+    }, 1500);
+    return () => clearTimeout(timeoutId);
   }, [chatRoomId, gratification_type]);
 
   const { data: icon } = useAppAssets({

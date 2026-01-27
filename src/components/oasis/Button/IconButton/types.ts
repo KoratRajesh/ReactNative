@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AccessibilityProps } from 'react-native';
+import type { AccessibilityProps, ViewStyle } from 'react-native';
 
 import type colorSchemes from './scheme';
 
@@ -15,6 +15,7 @@ interface Props extends AccessibilityProps {
   testID?: string;
   onPress?: () => void;
   showShadow?: boolean;
+  viewStyle?: ViewStyle;
 }
 
 export type ButtonBackgroundProps = {
@@ -23,6 +24,7 @@ export type ButtonBackgroundProps = {
   disabledColor: string;
   isDisabled: boolean;
   size: ButtonSize;
+  viewStyle?: ViewStyle;
 };
 
 export type { Props, ButtonSize };

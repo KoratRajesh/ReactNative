@@ -1,3 +1,15 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  Animated,
+  Dimensions,
+  FlatList,
+  ImageBackground,
+  Modal,
+  Pressable,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   ArrowIcon,
   BottomSheet,
@@ -15,6 +27,20 @@ import {
   TickIcon,
   UndoIcon,
 } from '@components';
+import {
+  BottomSheetMetaType,
+  Profile,
+  SyMiniViewProfile,
+} from '@api/v3/matches/types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   borderRadii,
   borderWidths,
@@ -36,53 +62,29 @@ import {
   useSubmitAiSearchFeedbackMutation,
   useToPokeProfiles,
   useUndoProfileQuery,
+  useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { useFocusEffect } from '@react-navigation/native';
-import React, {
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Animated,
-  Dimensions,
-  FlatList,
-  ImageBackground,
-  Modal,
-  Pressable,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
 
-import {
-  BottomSheetMetaType,
-  Profile,
-  SyMiniViewProfile,
-} from '@api/v3/matches/types';
-import FastImage from '@d11/react-native-fast-image';
-import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
-import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
-import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
-import { getAge } from '@utils';
 import { BlurView } from 'expo-blur';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import { InvalidSearchBottomSheet } from '../GlobalSearchBottomSheet';
+import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { default as LottieView } from 'lottie-react-native';
-import { EventRegister } from 'react-native-event-listeners';
-import { TextInput } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
-import { useCalculateSyGrid } from '../../hooks';
-import { InvalidSearchBottomSheet } from '../GlobalSearchBottomSheet';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
+import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import { TextInput } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
+import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
+import { getAge } from '@utils';
+import { useCalculateSyGrid } from '../../hooks';
+import { useFocusEffect } from '@react-navigation/native';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-loading.json';
 
@@ -327,6 +329,16 @@ const AISearchScreen = ({ navigation, route }) => {
     };
   }, [navigation]);
   // Hook for Global AI Search
+
+  const isSearchHistoryAvailable = useMemo(() => {
+    if (source == 'SCHMOOZED_YOU') {
+      return searchHistory.length > 0;
+    }
+    const flattenedHistory =
+      searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [];
+    return flattenedHistory.length > 0;
+  }, [searchHistory.length, searchHistoryData?.pages, source]);
+
   const {
     data: globalSearchData,
     isFetching: isGlobalSearchFetching,
@@ -482,14 +494,7 @@ const AISearchScreen = ({ navigation, route }) => {
     },
     [searchHistory, source]
   );
-  const isSearchHistoryAvailable = useMemo(() => {
-    if (source == 'SCHMOOZED_YOU') {
-      return searchHistory.length > 0;
-    }
-    const flattenedHistory =
-      searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [];
-    return flattenedHistory.length > 0;
-  }, [searchHistory.length, searchHistoryData?.pages, source]);
+
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
       if (source === 'GLOBAL') {
@@ -867,6 +872,8 @@ const AISearchScreen = ({ navigation, route }) => {
   const undoProfile = undoInfo?.aiSearch;
   const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const undoVariant = undoInfo?.userVariant;
+  const { data: user } = useUserDetailsQuery();
+
   const onPressUndoSnooze = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
@@ -900,6 +907,16 @@ const AISearchScreen = ({ navigation, route }) => {
           : undoProfile.matchUserActions.pokeNote
           ? 'Poked'
           : 'Liked';
+      const noOfInterests =
+        undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const myZodiac = user?.sunsign ?? '';
+      const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -923,6 +940,11 @@ const AISearchScreen = ({ navigation, route }) => {
           ...getCommonProperties(),
           ai_search_type: source,
           source: sourceForEvent,
+          interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          no_of_interests: noOfInterests,
+          user_zodiac: myZodiac || 'not visible',
+          other_user_zodiac: u2Zodiac || 'not visible',
+          are_zodiacs_same: areZodiacsSame,
         },
       });
       navigation.navigate('MatchSuggestion', {
@@ -936,6 +958,7 @@ const AISearchScreen = ({ navigation, route }) => {
       setIsUndoInfoModalVisible(true);
     }
   }, [
+    user?.sunsign,
     getCommonProperties,
     navigation,
     source,

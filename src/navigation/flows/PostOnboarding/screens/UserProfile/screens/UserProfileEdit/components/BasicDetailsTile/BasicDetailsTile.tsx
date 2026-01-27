@@ -5,7 +5,7 @@ import { ArrowIcon, StyledText } from '@components';
 
 import styles from './styles';
 import { Props } from './types';
-import { colors } from '@foundation';
+import { colors, getZodiacIcon } from '@foundation';
 
 const assetMapping = {
   Gender: require('@assets/images/common/gender.webp'),
@@ -31,12 +31,19 @@ const BasicDetailsTile = ({
   const isValidValue = value != null && value.length > 0;
   const displayValue = isValidValue ? value : 'Add';
   const valueStyle = isValidValue ? styles.text : styles.placeholderText;
+
+  const asset = assetMapping[field];
+  const isZodiac = field === 'Zodiac sign';
+  const iconUrl = value
+    ? getZodiacIcon(value, 'blue')
+    : 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/zodiac-signs/libra-b.webp';
+
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <View style={styles.header}>
         <FastImage
           resizeMode="contain"
-          source={assetMapping[field]}
+          source={isZodiac ? { uri: iconUrl } : asset}
           style={styles.icon}
         />
         <StyledText style={styles.headingText}>{field}</StyledText>

@@ -105,6 +105,9 @@ const Compliment = ({
     const insight_text = complimentData?.meta?.userMemeInsights?.insightText;
     const watchlistTitle = complimentData?.meta?.watchlist?.name;
     const artistsName = complimentData?.meta?.artists?.name;
+    const interestsList = complimentData?.meta?.userInterests?.interests?.map(
+      (interest) => interest.displayName
+    );
     const { url, meta, id } = selectedAsset;
 
     callApiForNewData(section, {
@@ -115,6 +118,7 @@ const Compliment = ({
       ...(artistsName && { name: artistsName }),
       ...(meta?.prompt && { prompt: meta.prompt }),
       ...(meta?.bio && { response: meta.bio }),
+      ...(interestsList && { user_interests: interestsList }),
     });
   }, [callApiForNewData, localComplimentData]);
 

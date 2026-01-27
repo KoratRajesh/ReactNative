@@ -38,7 +38,6 @@ import { ReportProfileSheets } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { useRealm } from '@realm/react';
 import React from 'react';
-import { PickupLineIntervention } from '../AIDatingCoach';
 import Message from '../Message';
 import styles from './styles';
 import type { Props } from './types';
@@ -593,7 +592,6 @@ const MessageItem = React.memo(
     index,
     selfId,
     _aiHelperCallback,
-    showAiPickupline,
     avatarUrl,
     chatRoomId,
     otherUserName,
@@ -608,7 +606,6 @@ const MessageItem = React.memo(
     isDeleted,
     onClickAppAction,
     openReportSheets,
-    openPickupLineSheet,
     showReceiptNudgeOnLastMsg,
     showTimerHeader = false,
     isEmptyChat,
@@ -813,9 +810,6 @@ const MessageItem = React.memo(
             onPressReply={pressReply}
             onReportProfile={openReportSheets}
           />
-          {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
-            <PickupLineIntervention onPress={openPickupLineSheet} />
-          ) : null}
           <Show
             when={
               'showDelivered' in jsonMessage &&
@@ -904,9 +898,6 @@ const MessageItem = React.memo(
           onPressReply={pressReply}
           onReportProfile={openReportSheets}
         />
-        {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
-          <PickupLineIntervention onPress={openPickupLineSheet} />
-        ) : null}
         <Show
           when={
             'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)

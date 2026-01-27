@@ -1,4 +1,4 @@
-import { ComplimentRaw, Gender, Prompt } from '@types';
+import { ComplimentRaw, Gender, Prompt, UserInterestRaw } from '@types';
 
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
@@ -264,6 +264,8 @@ export interface OtherUserProfileRaw {
   match_action_on_user_count?: number;
   best_match_text?: string;
   match_city: string;
+  sunsign: string;
+  user_interests: UserInterestRaw[];
 }
 
 export interface ArtistRaw {

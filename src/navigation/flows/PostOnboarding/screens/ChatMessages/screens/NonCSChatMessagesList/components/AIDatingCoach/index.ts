@@ -6,4 +6,3 @@ export { default as DatingCoachResponseBottomSheet } from './DatingCoachResponse
 export { default as PickupLineBottomSheetWrapper } from './PickupLineBottomSheetWrapper';
 export { default as AIAssistantResponseBottomSheet } from './AIAssistantResponseBottomSheet';
 export { default as GenieTooltip } from './GenieTooltip';
-export { default as PickupLineIntervention } from './PickupLineIntervention';

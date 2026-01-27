@@ -17,3 +17,4 @@ export { default as EmptyAboutMe } from './EmptyAboutMe';
 export { default as DatingIntentionsField } from './DatingIntentions';
 export { default as PersonalityInsightsField } from './PersonalityInsights';
 export { default as FeaturedCreatorField } from './FeaturedCreator';
+export { default as InterestsListField } from './InterestsList';
