@@ -336,7 +336,11 @@ const ChatRoomSheet = React.memo(
         />
         <View style={{ padding: dimensions[3], overflow: 'hidden' }}>
           <StyledText style={{ marginBottom: dimensions[3] }} variant="h4">
-            Select which match needs AI’s help
+            Our{' '}
+            <StyledText style={{ color: colors.primary.yaleBlue }} variant="h4">
+              Dating Coach
+            </StyledText>{' '}
+            can help you chat. Select a match & get started
           </StyledText>
           <FlatList
             horizontal
