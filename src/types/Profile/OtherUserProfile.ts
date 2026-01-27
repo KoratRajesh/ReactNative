@@ -3,6 +3,7 @@ import { Gender } from './Gender';
 import { MatchUgcMemesRaw } from '@api/v3/matches/types';
 import { Prompt } from './Prompt';
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
+import { UserInterestRaw } from '@types';
 
 interface MatchCompatibilityRaw {
   pov: PovRaw[];
@@ -79,6 +80,8 @@ interface OtherUserProfileRaw {
   user_meme_insights: MemeInsightRaw[];
   likeability_percentage?: number;
   match_action_on_user_count?: number;
+  sunsign: string;
+  user_interests: UserInterestRaw[];
 }
 
 interface ArtistRaw {

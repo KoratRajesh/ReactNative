@@ -7,7 +7,8 @@ export type SectionType =
   | 'WATCHLIST'
   | 'ARTISTS'
   | 'UGC_MEMES'
-  | 'USER_MEME_INSIGHTS';
+  | 'USER_MEME_INSIGHTS'
+  | 'USER_INTERESTS';
 
 export type AiComplimentForMatchV3Raw = {
   data: AiComplimentForMatchDataRaw;

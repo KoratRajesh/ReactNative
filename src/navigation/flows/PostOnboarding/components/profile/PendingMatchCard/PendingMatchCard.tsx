@@ -159,6 +159,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       );
       const profileData = data?.otherUserProfile;
       if (!profileData) return {};
+      const myZodiac = userDetails?.sunsign ?? '';
+      const u2Zodiac = profileData?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
       return {
         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
         profile_completion: profileData?.profileCompletionPercentage ?? 0,
@@ -199,6 +207,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           ? 'enabled'
           : 'disabled',
         undo_ab_exp_variant: undoVariant,
+        user_zodiac: myZodiac || 'not visible',
+        other_user_zodiac: u2Zodiac || 'not visible',
+        are_zodiacs_same: areZodiacsSame,
       };
     }, [
       isUndoProfile,
@@ -207,6 +218,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       data?.matchUserActions?.isSuperliked,
       data?.matchUserActions?.compliments?.length,
       variant,
+      userDetails?.sunsign,
       userDetails?.userId,
       userDetails?.gender,
       profileNudgePrompted,
@@ -289,22 +301,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
                 Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
               )
             : 0;
-        console.log('>>event properties', {
-          ...getCommonProperties(),
-          ...commonMixPanelProperties,
-          ...(properties ?? {}),
-          time_spent,
-          ai_search_type:
-            screenType === 'U1_AI_SEARCH_REVEAL' ||
-            screenType === 'U1_AI_SEARCH_PENDING'
-              ? 'GLOBAL_SEARCH'
-              : isFromAiSearch
-              ? 'MATCH_SEARCH'
-              : '',
-          is_revealed_profile:
-            screenType === 'U1_AI_SEARCH_REVEAL' ||
-            screenType === 'U1_AI_SEARCH_PENDING',
-        });
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,

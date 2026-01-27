@@ -196,6 +196,15 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       matchActionOnUserCount: other_user_profile?.match_action_on_user_count,
       bestMatchText: other_user_profile?.best_match_text,
       matchCity: other_user_profile.match_city,
+      sunsign: other_user_profile.sunsign,
+      userInterests:
+        other_user_profile.user_interests?.map((interest) => ({
+          id: interest.id,
+          name: interest.name,
+          displayName: interest.display_name,
+          isUserGenerated: interest.is_user_generated,
+          categoryId: interest.id,
+        })) ?? [],
     },
     matchUserActions: match_user_actions
       ? {
@@ -237,6 +246,16 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
                 isMothersDayInsight:
                   compliment.meta?.user_meme_insights?.is_mothers_day_insight ??
                   false,
+              },
+              userInterests: {
+                interests:
+                  compliment.meta?.user_interests?.interests.map(
+                    (interest) => ({
+                      id: interest.id,
+                      displayName: interest.display_name,
+                      categoryId: interest.category_id,
+                    })
+                  ) ?? [],
               },
             },
           })),

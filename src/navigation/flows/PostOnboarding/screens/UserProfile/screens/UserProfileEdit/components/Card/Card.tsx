@@ -10,6 +10,7 @@ import {
   GenderField,
   HeightField,
   HometownField,
+  InterestsField,
   LanguagesField,
   MemesField,
   MusicListField,
@@ -21,6 +22,7 @@ import {
   SchoolField,
   SmokingField,
   WorkField,
+  ZodiacSignField,
 } from '../Fields';
 import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
 import { InitData, UserProfile } from '@types';
@@ -81,10 +83,12 @@ const Card = forwardRef<EditCardRef, Props>(
       scrollTo,
       navigateToAllInsights,
       navigateToInsightsMainScreen,
+      navigateToAddYourInterests,
     },
     editCardRef
   ) => {
     const personalityInsightsFieldRef = useRef<FieldRef>(null);
+    const interestsFieldRef = useRef<FieldRef>(null);
     const bingeListFieldRef = useRef<FieldRef>(null);
     const musicListFieldRef = useRef<FieldRef>(null);
     const galleryFieldRef = useRef<AddPhotoRef>(null);
@@ -100,6 +104,7 @@ const Card = forwardRef<EditCardRef, Props>(
     const heightFieldRef = useRef<FieldRef>(null);
     const drinkingFieldRef = useRef<FieldRef>(null);
     const smokingFieldRef = useRef<FieldRef>(null);
+    const zodiacSignFieldRef = useRef<FieldRef>(null);
 
     const moreSectionViewRef = useRef<View>(null);
     const promptViewRef = useRef<View>(null);
@@ -551,6 +556,7 @@ const Card = forwardRef<EditCardRef, Props>(
           onAddPhotos: (flow) => galleryFieldRef.current?.onAddPhotos(flow),
           onAddAboutMe: () => openMoreAboutMeFields(),
           onAddPromt: () => promptsFieldRef.current?.onAddField(),
+          onAddInterest: () => interestsFieldRef.current?.onAddField(),
           onOpenDatingIntention: () =>
             datingIntentionFieldRef.current?.openSelectionSheet(
               DatingGoalsFlowType.notification
@@ -706,11 +712,20 @@ const Card = forwardRef<EditCardRef, Props>(
                           openMoreAboutMe(AboutMeFields.smokingHabit)
                         }
                       />
+                      <View style={styles.divider} />
+                      <ZodiacSignField
+                        ref={zodiacSignFieldRef}
+                        onSave={() => openMoreAboutMe(AboutMeFields.zodiacSign)}
+                      />
                     </View>
                   </View>
                 </>
               </Show>
               <View style={styles.sectionDivider} />
+              <InterestsField
+                ref={interestsFieldRef}
+                onAddYourInterests={navigateToAddYourInterests}
+              />
               <View
                 onLayout={(e) => {
                   setInsightsOffset({

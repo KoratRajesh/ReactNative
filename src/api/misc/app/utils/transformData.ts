@@ -489,6 +489,21 @@ const transformInitData = (rawData: Init_Raw) => {
       religiousBeliefChoices:
         rawData.sy_advanced_filter_config.religious_belief_choices,
     },
+    interestCategories: rawData.interest_categories
+      ? rawData.interest_categories.map((category) => {
+          return {
+            categoryId: category.category_id,
+            categoryDisplayName: category.category_display_name,
+            interests: category.interests.map((interest) => ({
+              id: interest.id,
+              name: interest.name,
+              displayName: interest.display_name,
+              isUserGenerated: interest.is_user_generated,
+              categoryId: category.category_id,
+            })),
+          };
+        })
+      : [],
   };
   return transformedData;
 };

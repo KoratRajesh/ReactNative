@@ -255,8 +255,23 @@ interface Init_Raw {
     languages_choices: { label: string; value: string }[];
     religious_belief_choices: { label: string; value: string }[];
   };
+  interest_categories: UserInterestCategoryRaw[];
 }
 
+interface UserInterestCategoryRaw {
+  category_id: number;
+  category_display_name: string;
+  interests: UserInterestRaw[];
+}
+
+interface UserInterestRaw {
+  id: number;
+  name?: string;
+  display_name: string;
+  is_user_generated: boolean;
+  category_id: number;
+  is_nsfw?: boolean;
+}
 interface UgcPublishSection {
   id: number;
   name: string;
@@ -487,10 +502,15 @@ type InitData = CamelCasedPropertiesDeep<
   Omit<Init_Raw, 'purchase_screen_offers_map'>
 >;
 type InitDataPublic = CamelCasedPropertiesDeep<InitDataPublicRaw>;
+type UserInterestCategory = CamelCasedPropertiesDeep<UserInterestCategoryRaw>;
+type UserInterest = CamelCasedPropertiesDeep<UserInterestRaw>;
 type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
 type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;
 
 export {
+  UserInterestRaw,
+  UserInterest,
+  UserInterestCategory,
   CloudinaryConfig,
   InitData,
   InitDataPublic,

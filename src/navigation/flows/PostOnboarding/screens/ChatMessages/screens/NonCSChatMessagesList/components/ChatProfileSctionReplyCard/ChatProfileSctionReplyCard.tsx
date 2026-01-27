@@ -16,6 +16,7 @@ export const textMap = {
   ARTISTS: 'Playlist',
   UGC_MEMES: 'Life in memes',
   USER_MEME_INSIGHTS: 'Schmooze personality',
+  USER_INTERESTS: 'Interests',
 };
 
 const ChatProfileSctionReplyCard = ({

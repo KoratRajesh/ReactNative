@@ -74,6 +74,13 @@ export interface ComplimentRaw {
       is_mothers_day_insight?: boolean;
       prompt_id?: number;
     };
+    user_interests?: {
+      interests: {
+        category_id: number;
+        id: number;
+        display_name: string;
+      }[];
+    };
   };
 }
 
@@ -86,6 +93,7 @@ export type ComplimentSections =
   | 'WATCHLIST'
   | 'UGC_MEMES'
   | 'ARTISTS'
+  | 'USER_INTERESTS'
   | 'USER_MEME_INSIGHTS';
 export interface ComplimentedOnAsset {
   id: number;

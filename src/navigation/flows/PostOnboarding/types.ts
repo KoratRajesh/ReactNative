@@ -329,6 +329,7 @@ type PostOnboardingFlowStackParamList = {
   RevealPendingMatches: undefined;
   AdvancedFilters: undefined;
   FilteredAllProfiles: undefined;
+  Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

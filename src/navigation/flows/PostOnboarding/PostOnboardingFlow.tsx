@@ -29,6 +29,7 @@ import {
   FilteredAllProfilesScreen,
   HiddenProfileBlocker,
   HomeScreen,
+  InterestsScreen,
   InviteYourCrush,
   MatchFeedbackScreen,
   MatchFUEScreen,
@@ -501,6 +502,13 @@ const screenConfig = [
   {
     name: 'FilteredAllProfiles',
     component: FilteredAllProfilesScreen,
+  },
+  {
+    name: 'Interests',
+    component: InterestsScreen,
+    options: {
+      animation: 'slide_from_bottom',
+    },
   },
 ] as const;
 

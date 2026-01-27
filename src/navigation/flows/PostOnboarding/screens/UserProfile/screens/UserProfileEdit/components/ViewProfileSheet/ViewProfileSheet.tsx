@@ -14,6 +14,7 @@ import {
   ProfessionField,
   PromptAnswerField,
   UgcMemesField,
+  InterestsListField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import {
   IconButton,
@@ -36,12 +37,13 @@ import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { getAge } from '@utils';
 import styles from './styles';
-import { useMemo } from 'react';
+import { JSX, useMemo } from 'react';
 import { PersonalityInsightsField } from '../Fields';
 
 type WatchList = Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
 
 const ViewProfileSheet = ({
+  onAddInterest,
   onAddBingeList,
   onAddMusicList,
   onAddPhoto,
@@ -153,7 +155,7 @@ const ViewProfileSheet = ({
                   My photo dump
                 </StyledText>
                 <Pressable onPress={onAddPhoto}>
-                  <PhotoDumpEmptyCard />
+                  <PhotoDumpEmptyCard onPress={onAddPhoto} />
                 </Pressable>
               </View>
             </PaddedWrapper>
@@ -230,6 +232,14 @@ const ViewProfileSheet = ({
           </PaddedWrapper>
         </Show>
         <PaddedWrapper>
+          <InterestsListField
+            showEmptyState
+            interests={data.interests ?? []}
+            variant={'green'}
+            onAddItem={onAddInterest}
+          />
+        </PaddedWrapper>
+        <PaddedWrapper>
           <BingeListField
             data={data.watchlist as WatchList}
             ownerName={data.firstName}
@@ -273,11 +283,15 @@ const ViewProfileSheet = ({
 
 export default ViewProfileSheet;
 
-const PhotoDumpEmptyCard = () => {
+const PhotoDumpEmptyCard = ({ onPress }: { onPress: () => void }) => {
   return (
     <View style={styles.photoDumpEmptyCard}>
       <View style={styles.photoPlaceholderWrap}>
-        <IconButton icon={<PlusIcon size={dimensions[4]} />} size="lg" />
+        <IconButton
+          icon={<PlusIcon size={dimensions[4]} />}
+          size="lg"
+          onPress={onPress}
+        />
         {/* <View style={styles.photoHint}>
           <StyledText style={styles.photoEmptyPlaceholder} variant="b2-m">
             e.g. Your favorite outfit

@@ -100,6 +100,7 @@ const MoreSectionSheet = ({
       </Pressable>
     );
   };
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
