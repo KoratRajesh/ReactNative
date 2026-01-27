@@ -76,6 +76,7 @@ const InputBox = ({
 }: Props) => {
   const { data: chatMessages } = useChatMessagesQuery({
     chatRoomId,
+    enabled: false,
   });
   const { bottom } = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();

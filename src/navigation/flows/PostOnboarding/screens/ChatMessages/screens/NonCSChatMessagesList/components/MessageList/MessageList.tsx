@@ -11,8 +11,9 @@ import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { Message as ChatMessage, DBMessage, DBMessageV2 } from '@types';
-import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { Message as ChatMessage, DBMessageV2 } from '@types';
+import { useUpdateLastReadTimeMutation } from '@hooks';
+import { convertBase100ToHex } from '@utils';
 import {
   forwardRef,
   useCallback,
@@ -26,24 +27,22 @@ import {
   Animated,
   AppState,
   AppStateStatus,
-  FlatList,
   Pressable,
   View,
 } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { useUpdateLastReadTimeMutation } from '@hooks';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import { useRealm } from '@realm/react';
 import React from 'react';
 import { PickupLineIntervention } from '../AIDatingCoach';
 import Message from '../Message';
 import styles from './styles';
 import type { Props } from './types';
 
-const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
+const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
   (
     {
       chatRoomId,
@@ -69,72 +68,22 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     },
     listRef
   ) => {
-    const { data, fetchNextPage, isFetching, hasNextPage, isLoading } =
+    const { data, fetchNextPage, isFetching, hasNextPage } =
       useChatMessagesQuery({
         chatRoomId,
       });
     const reportProfileRef = useRef<ReportSheetRef>(null);
+    const [currMessageId, setCurrMessageId] = useState('');
+    const seenMutationtimeout = useRef<number | null>(null);
+    const [highlightIndex, setHighlightIndex] = useState(-1);
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();
-    const [highlightIndex, setHighlightIndex] = useState(-1);
-    const realm = useRealm();
 
-    const [messages, setMessages] = useState([] as DBMessage[]);
-    const [currMessageId, setCurrMessageId] = useState('');
-    const messageSnapshotCache = useRef<Map<string, any>>(new Map()); // eslint-disable-line
-    const createStableSnapshot = (realmMessages: DBMessage[]) => {
-      const newCache = new Map();
-      const snapshot = realmMessages.map((msg, index) => {
-        const current = `${msg.messageId}-${msg.updatedAt}`;
-        const prev = `${realmMessages?.[index - 1]?.messageId || ''}-${
-          realmMessages?.[index - 1]?.updatedAt || ''
-        }`;
-        const next = `${realmMessages?.[index + 1]?.messageId || ''}-${
-          realmMessages?.[index + 1]?.updatedAt || ''
-        }`;
-        const cacheKey = `${current}_${prev}_${next}`; //`${msg.messageId}-${msg.updatedAt}`;
-        const cached = messageSnapshotCache.current.get(cacheKey);
+    const messages = useMemo(() => {
+      return data?.pages.flat() || [];
+    }, [data?.pages]);
 
-        if (cached) {
-          newCache.set(cacheKey, cached);
-          return cached;
-        }
-        const jsonMessage = JSON.parse(msg.chatMessage || '{}') as ChatMessage;
-        const isDateStamp = msg.type === 'dateStamp';
-        const isNewDay =
-          msg.type === 'matchCompatibility' ||
-          (index < realmMessages.length &&
-            !isDateStamp &&
-            !getIsOnSameDay(
-              msg.createdAt,
-              realmMessages[index + 1]?.createdAt ?? 0
-            ));
-        const newSnapshot = {
-          ...msg,
-          chatMessage: msg.chatMessage,
-          updatedAt: msg.updatedAt,
-          isNewDay,
-          jsonMessage,
-        };
-        newCache.set(cacheKey, newSnapshot);
-        return newSnapshot;
-      });
-
-      messageSnapshotCache.current = newCache;
-      return snapshot;
-    };
     useEffect(() => {
-      const messageList = Array.from(messages);
-      messageList[0] = { ...messageList[0] };
-      messageList[1] = { ...messageList[1] };
-      setMessages(messageList);
-    }, [lastReadTime]); // eslint-disable-line
-    const seenMutationtimeout = useRef<number | null>(null);
-    useEffect(() => {
-      const messageObject = realm.objects('Message');
-      const filteredObjects = messageObject
-        .filtered('chatroomId == $0', chatRoomId)
-        .sorted('createdAt', true);
       if (appState === 'active') {
         if (seenMutationtimeout.current) {
           clearTimeout(seenMutationtimeout.current);
@@ -146,31 +95,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           });
         }, 500);
       }
-      setMessages(
-        createStableSnapshot(
-          Array.from(filteredObjects) as unknown as DBMessage[]
-        )
-      );
-      filteredObjects.addListener((collection) => {
-        const snapshot = createStableSnapshot(
-          Array.from(collection) as unknown as DBMessage[]
-        );
-        setMessages(snapshot);
-        if (appState === 'active') {
-          if (seenMutationtimeout.current) {
-            clearTimeout(seenMutationtimeout.current);
-          }
-          seenMutationtimeout.current = setTimeout(() => {
-            mutate({
-              chatRoomId: chatRoomId,
-              isCustomerSupport: false,
-            });
-          }, 500);
-        }
-      });
-      return () => filteredObjects.removeAllListeners();
-    }, [appState, chatRoomId, mutate, realm]);
-    const messagesList = data?.pages.flat(1) ?? [];
+    }, [appState, chatRoomId, mutate]);
     const bottomSheetRef = useRef<BottomSheetRef>(null);
 
     const onClickAppAction = useCallback((action: string) => {
@@ -192,7 +117,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       );
     }, []);
 
-    const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
+    const isLastMessageVisible = messages.length === 0 && !!lastMessage;
     const isDeleted =
       (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
       false;
@@ -201,48 +126,11 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const lastMyMessageId = useMemo(() => {
       if (!showReceiptNudgeOnLastMsg || !messageKey) return null;
       const lastMsg = messages[0];
-      if (!lastMsg?.chatMessage) return null;
-
-      try {
-        const json = JSON.parse(lastMsg.chatMessage) as ChatMessage;
-        return json?.senderId === selfId ? lastMsg.messageId ?? null : null;
-      } catch {
-        return null;
-      }
+      // Cast to any to access senderId which might not exist on all Message types (e.g. DateStamp)
+      return lastMsg?.jsonMessage?.senderId === selfId
+        ? lastMsg.messageId ?? null
+        : null;
     }, [messageKey, messages, selfId, showReceiptNudgeOnLastMsg]);
-
-    /*const readReceiptNudgeView = useMemo(() => {
-      if (!showReceiptNudgeOnLastMsg) return undefined;
-      return (
-        <Pressable
-          style={styles.readReceiptNudgeView}
-          onPress={() => readReceiptOption?.onPress('msg')}
-        >
-          <FastImage
-            source={require('@images/common/read-receipt-icon.webp')}
-            style={styles.readReceiptIcon}
-          />
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: readReceiptOption?.isPurchased
-                ? colors.primary.yaleBlue
-                : colors.typography.blueDisabled_2,
-            }}
-          >
-            {readReceiptOption?.belowMsgTitle ?? ''}
-          </StyledText>
-          <ArrowIcon
-            size={10}
-            color={
-              readReceiptOption?.isPurchased
-                ? colors.primary.yaleBlue
-                : colors.typography.blueDisabled_2
-            }
-          />
-        </Pressable>
-      );
-    }, [readReceiptOption, showReceiptNudgeOnLastMsg]);*/
 
     const onPressReply = useCallback(
       (parentMessageId: string) => {
@@ -262,33 +150,36 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const renderItem = useCallback(
       ({ item, index }: { item: DBMessageV2; index: number }) => {
         return (
-          <MessageItem
-            _aiHelperCallback={_aiHelperCallback}
-            avatarUrl={avatarUrl}
-            chatRoomId={chatRoomId}
-            highlightIndex={highlightIndex}
-            hoursLeft={hoursLeft}
-            index={index}
-            isDeleted={isDeleted}
-            isEmptyChat={isEmptyChat}
-            isReadReceiptEnabled={isReadReceiptEnabled}
-            item={item}
-            lastMyMessageId={lastMyMessageId}
-            lastReadTime={lastReadTime}
-            openPickupLineSheet={openPickupLineSheet}
-            openReportSheets={openReportSheets}
-            otherUserId={otherUserId}
-            otherUserName={otherUserName}
-            readReceiptOption={readReceiptOption}
-            rematchInfo={rematchInfo}
-            selfId={selfId}
-            showAiPickupline={showAiPickupline}
-            showReceiptNudgeOnLastMsg={showReceiptNudgeOnLastMsg}
-            showTimerHeader={showTimerHeader}
-            usermatchType={usermatchType}
-            onClickAppAction={onClickAppAction}
-            onPressReply={onPressReply}
-          />
+          <View style={{ transform: [{ scaleY: -1 }] }}>
+            <MessageItem
+              _aiHelperCallback={_aiHelperCallback}
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              highlightIndex={highlightIndex}
+              hoursLeft={hoursLeft}
+              index={index}
+              isDeleted={isDeleted}
+              isEmptyChat={isEmptyChat}
+              isReadReceiptEnabled={isReadReceiptEnabled}
+              item={item}
+              lastMyMessageId={lastMyMessageId}
+              lastReadTime={lastReadTime}
+              openPickupLineSheet={openPickupLineSheet}
+              openReportSheets={openReportSheets}
+              otherUserId={otherUserId}
+              otherUserName={otherUserName}
+              readReceiptOption={readReceiptOption}
+              rematchInfo={rematchInfo}
+              scrollToIndexOrOffset={scrollToIndexOrOffset}
+              selfId={selfId}
+              showAiPickupline={showAiPickupline}
+              showReceiptNudgeOnLastMsg={showReceiptNudgeOnLastMsg}
+              showTimerHeader={showTimerHeader}
+              usermatchType={usermatchType}
+              onClickAppAction={onClickAppAction}
+              onPressReply={onPressReply}
+            />
+          </View>
         );
       },
       [
@@ -309,6 +200,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         otherUserName,
         readReceiptOption,
         rematchInfo,
+        scrollToIndexOrOffset,
         selfId,
         showAiPickupline,
         showReceiptNudgeOnLastMsg,
@@ -330,7 +222,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       (data: ReportFnProps) => {
         const message = messages.find((msg) => msg.messageId === currMessageId);
         if (!message || !currMessageId) return;
-        const jsonMessage = JSON.parse(message.chatMessage) as ChatMessage;
+        const jsonMessage = message.jsonMessage;
         if (onReportProfile && jsonMessage) {
           let content: string = '';
           switch (jsonMessage.type) {
@@ -360,37 +252,22 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [currMessageId, messages, onReportProfile]
     );
-    const _onScroll = useCallback(
-      (event) => {
-        if (
-          isclosetobottom({
-            contentoffset: event.nativeEvent.contentOffset,
-            contentsize: event.nativeEvent.contentSize,
-            layoutmeasurement: event.nativeEvent.layoutMeasurement,
-          })
-        ) {
-          if (!isFetching && hasNextPage) {
-            fetchNextPage();
-          }
-        }
-      },
-      [fetchNextPage, hasNextPage, isFetching]
-    );
-    const _onScrollToIndexFailed = useCallback(
-      (info) => {
-        scrollToIndexOrOffset({
-          offset: info.averageItemLength * info.index,
-        });
-        setTimeout(() => {
-          if (messages.length !== 0 && listRef !== null) {
-            scrollToIndexOrOffset({
-              index: info.index,
-            });
-          }
-        }, 100);
-      },
-      [listRef, messages.length, scrollToIndexOrOffset]
-    );
+
+    const [isPaginationFetching, setIsPaginationFetching] = useState(false);
+
+    const _onEndReached = useCallback(() => {
+      if (!isFetching && hasNextPage) {
+        setIsPaginationFetching(true);
+        fetchNextPage();
+      }
+    }, [fetchNextPage, hasNextPage, isFetching]);
+
+    // Reset pagination fetching when fetch completes
+    useEffect(() => {
+      if (!isFetching && isPaginationFetching) {
+        setIsPaginationFetching(false);
+      }
+    }, [isFetching, isPaginationFetching]);
     const _onViewableItemsChanged = useCallback(
       ({ viewableItems }) => {
         if (viewableItems.map((i) => i.index).includes(highlightIndex)) {
@@ -425,51 +302,23 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         }, 500);
       }
     }, [appState, chatRoomId, mutate]);
-
-    if (!messages) {
-      return (
-        <View
-          style={{
-            flex: 1,
-          }}
-        >
-          <View
-            style={{
-              position: 'absolute',
-              bottom: 20,
-              left: '48%',
-            }}
-          >
-            <ActivityIndicator
-              color={colors.typography.vampireBlack}
-              style={styles.spinnerWrapper}
-            />
-          </View>
-        </View>
-      );
-    }
-    const isclosetobottom = ({
-      layoutmeasurement,
-      contentoffset,
-      contentsize,
-    }) => {
-      const paddingtobottom = 180; //distance from the bottom you want it to trigger.
-
-      return (
-        layoutmeasurement.height + contentoffset.y >=
-        contentsize.height - paddingtobottom
-      );
-    };
-    if (isLoading) {
-      return (
-        <View style={{ flex: 1 }}>
-          <ActivityIndicator
-            color={colors.typography.vampireBlack}
-            style={styles.spinnerWrapper}
-          />
-        </View>
-      );
-    }
+    const isFlashListScrolled = useRef<boolean>(false);
+    useEffect(() => {
+      if (messages?.length && !isFlashListScrolled.current) {
+        if (listRef && typeof listRef !== 'function' && listRef.current) {
+          listRef.current.scrollToOffset({ offset: 100, animated: true });
+          console.log('>>scrolling');
+          setTimeout(() => {
+            if (listRef && typeof listRef !== 'function' && listRef.current) {
+              listRef.current.scrollToOffset({ offset: 0, animated: true });
+            }
+          }, 50);
+          isFlashListScrolled.current = true;
+        }
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [messages]);
+    console.log('>>messages', messages);
     return (
       <>
         <Show
@@ -477,22 +326,20 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           when={messages.length > 0}
         >
           <>
-            <FlatList
+            <FlashList
               ref={listRef}
-              inverted
               contentContainerStyle={styles.list}
               data={messages}
               keyExtractor={keyExtractor}
               keyboardShouldPersistTaps="handled"
-              maxToRenderPerBatch={30}
               renderItem={renderItem}
-              scrollEventThrottle={16}
               showsVerticalScrollIndicator={false}
-              onScroll={_onScroll}
-              onScrollToIndexFailed={_onScrollToIndexFailed}
+              style={{ flex: 1, transform: [{ scaleY: -1 }] }}
+              onEndReached={_onEndReached}
+              onEndReachedThreshold={0.5}
               onViewableItemsChanged={_onViewableItemsChanged}
             />
-            <Show when={isFetching}>
+            <Show when={isPaginationFetching}>
               <View
                 style={{
                   position: 'absolute',
@@ -519,6 +366,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     selfUserId={selfId}
                     showTimerHeader={showTimerHeader}
                     usermatchType={usermatchType}
+                    onPressReply={() => onPressReply('')}
                     onReportProfile={openReportSheets}
                   />
                 </Show>
@@ -621,7 +469,8 @@ const MessageItem = React.memo(
     // Clone the message to avoid mutating the cached object
     const jsonMessage = { ...item.jsonMessage } as ChatMessage;
     const parentMessageId =
-      jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply'
+      'type' in jsonMessage &&
+      (jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply')
         ? jsonMessage.reply.messageId
         : '';
     const isLastMessage = index === 0;

@@ -1,17 +1,15 @@
-import type { Message, MessageRaw } from '@types';
-import { addOrUpdateMessageToRealm, deleteMessageFromRealm } from '@db';
+import { useEffect } from 'react';
 import {
   deleteMessageFromPages,
   transformRawMessage,
   updateMessageInPages,
 } from '../utils';
-
+import { saveLast20Messages } from './persistence';
+import type { Message, MessageRaw } from '@types';
 import { InfiniteData } from '@tanstack/react-query';
 import { QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
-import { useEffect } from 'react';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 import { useSignInStatus } from '../../auth';
 
 /**
@@ -23,7 +21,7 @@ const time = Date.now();
 const useRoomMessageSubscription = (chatRoomId: string) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
-  const realm = useRealm();
+
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
@@ -32,7 +30,6 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
         .collection('chats')
         .where('updated_at', '>', time);
 
-      // Listens to changes in Firestore document and updates query cache.
       const unsubscribe = query.onSnapshot(async (snapshot) => {
         const queryKey = QueryKeyGenerator.ChatMessages(chatRoomId);
         const currentQueryData =
@@ -42,7 +39,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
         }
 
         let updatedPages = currentQueryData.pages;
-        if (snapshot)
+        if (snapshot) {
           for (const changedSnapshot of snapshot.docChanges()) {
             const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
 
@@ -51,79 +48,40 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
             });
 
             if (messageUpdate) {
-              const latestMessage = updatedPages[0][0];
-
-              // Delete message if update (`messageUpdate`) has `isDeleted` flag as true.
               if (
-                messageUpdate.isDeleted ||
+                ('isDeleted' in messageUpdate && messageUpdate.isDeleted) ||
                 changedSnapshot.type === 'removed'
               ) {
                 const { pages: updatedPagesList } = deleteMessageFromPages(
                   messageUpdate.messageId,
                   updatedPages
                 );
-                deleteMessageFromRealm({
-                  realm,
-                  messageId: messageUpdate.messageId,
-                });
                 updatedPages = updatedPagesList;
-              }
-
-              // Add to page if message is new.
-              else if (
-                latestMessage.type !== 'dateStamp' &&
-                changedSnapshot.type === 'added'
-              ) {
+              } else {
                 updatedPages = updateMessageInPages(
                   messageUpdate,
                   updatedPages
                 );
-                const dbMessage = {
-                  chatMessage: JSON.stringify(messageUpdate),
-                  chatroomId: chatRoomId,
-                  createdAt: messageUpdate.createdAt,
-                  messageId: messageUpdate.messageId,
-                  status: 'sent',
-                  type: messageUpdate.type,
-                  updatedAt: messageUpdate.updatedAt,
-                };
-                addOrUpdateMessageToRealm({ realm, message: dbMessage });
               }
-              // Otherwise, update the message in query cache.
-              else {
-                updatedPages = updateMessageInPages(
-                  messageUpdate,
-                  updatedPages
-                );
-                const dbMessage = {
-                  chatMessage: JSON.stringify(messageUpdate),
-                  chatroomId: chatRoomId,
-                  createdAt: messageUpdate.createdAt,
-                  messageId: messageUpdate.messageId,
-                  status: 'sent',
-                  type: messageUpdate.type,
-                  updatedAt: messageUpdate.updatedAt,
-                };
-                addOrUpdateMessageToRealm({ realm, message: dbMessage });
-              }
-              // Otherwise, update the message in query cache.
-              // else {
-              //   updatedPages = updateMessageInPages(messageUpdate, updatedPages);
-              // }
             }
           }
+        }
 
         queryClient.setQueryData(queryKey, {
           ...currentQueryData,
           pages: updatedPages,
         });
+
+        if (updatedPages[0]) {
+          saveLast20Messages(chatRoomId, updatedPages[0]);
+        }
       });
 
       return () => {
         unsubscribe();
       };
     }
-  }, [chatRoomId, isSignedIn, queryClient, realm]);
+  }, [chatRoomId, isSignedIn, queryClient]);
 };
 
 export default useRoomMessageSubscription;

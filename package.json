@@ -38,7 +38,6 @@
     "@aws-sdk/lib-storage": "^3.540.0",
     "@aws-sdk/s3-request-presigner": "^3.556.0",
     "@d11/react-native-fast-image": "^8.9.2",
-
     "@elevenlabs/react-native": "^0.5.2",
     "@embrace-io/react-native": "^6.0.2",
     "@embrace-io/react-native-navigation": "^6.0.2",
@@ -70,7 +69,7 @@
     "@react-navigation/native": "^7.1.8",
     "@react-navigation/native-stack": "^7.3.12",
     "@realm/react": "^0.6.2",
-    "@shopify/flash-list": "1.7.6",
+    "@shopify/flash-list": "2.2.0",
     "@tanstack/react-query": "^4.16.1",
     "axios": "^1.7.7",
     "crypto-js": "^4.2.0",

@@ -47,7 +47,6 @@ export type NewGenieViewProps = {
   messageId?: string;
   actionType?: AIHelperCallbackEnum;
   clearAiHelperCallback?: () => void;
-  setShowLinearGradientBg?: (show: boolean) => void;
 };
 
 export type AiListHeaderProps = {

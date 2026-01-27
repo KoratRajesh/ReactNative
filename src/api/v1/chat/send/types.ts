@@ -236,6 +236,8 @@ type GenieMessageModel = {
   requestId?: string;
   responseGroupId?: string;
   groupClass?: string;
+  type?: string;
+  time?: number;
 };
 type CreateGenieChatRoomParams = {
   matchChatRoomId: string;

@@ -47,11 +47,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import {
-  Message as ChatMessage,
-  ChatRoomUser,
-  PurchasableGroupTypes,
-} from '@types';
+import { ChatRoomUser, PurchasableGroupTypes } from '@types';
 import {
   KeyboardAdjustableFrame,
   MessagesPageHeader,
@@ -116,7 +112,6 @@ import { BlockUserMeta } from '@api/v1/users/block/types';
 import Clipboard from '@react-native-clipboard/clipboard';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
 import { NewGenieView } from './components/Genie';
 import { PreferenceTypes } from '../../../Preferences/types';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
@@ -186,7 +181,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
-  const [showLinearGradientBg, setShowLinearGradientBg] = useState(false);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
@@ -575,7 +569,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const shownWeMet = useRef(false);
 
-  const listRef = useRef<FlatList<ChatMessage> | null>(null);
+  const listRef = useRef(null);
 
   const scrollToBottom = useCallback(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
@@ -1744,33 +1738,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onProfilePress={_onProfilePress}
                 />
               </View>
-              {/* {!!showLinearGradientBg && index === 1 && (
-                <View
-                  style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
-                >
-                  <StyledText
-                    variant="c1-m"
-                    style={{
-                      textAlign: 'center',
-                      marginVertical: dimensions[3],
-                      marginHorizontal: dimensions[4],
-                    }}
-                  >
-                    Schmooze AI can help you craft messages
-                  </StyledText>
-                </View>
-              )} */}
-              {/* <Show when={showTimerHeader ? selectedTab === 0 : false}>
-              <View style={styles.timeLeftInfo}>
-                <TimerIcon />
-                <StyledText style={styles.timeHrInfo} variant="c1-m">
-                  {`Only ${hoursLeft} Hrs left!`}
-                  <StyledText style={styles.timeInfo} variant="c1-m">
-                    {` Text them first to break the ice!`}
-                  </StyledText>
-                </StyledText>
-              </View>
-            </Show> */}
             </View>
 
             {isDeleted ||
@@ -2029,7 +1996,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                           otherUserData={otherUserData}
                           selectedTab={index}
                           selfId={selfUserId}
-                          setShowLinearGradientBg={setShowLinearGradientBg}
                           avatarUrl={
                             isDeleted
                               ? icon ?? ''
@@ -2358,6 +2324,7 @@ const LongPressCopilotView = React.memo(
   ({ chatRoomId }: { chatRoomId: string }) => {
     const { data: chatMessages } = useChatMessagesQuery({
       chatRoomId,
+      enabled: false,
     });
     const messages = useMemo(
       () => chatMessages?.pages?.flat() ?? [],
