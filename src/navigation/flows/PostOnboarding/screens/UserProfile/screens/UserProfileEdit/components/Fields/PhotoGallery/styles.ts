@@ -40,6 +40,7 @@ const styles = StyleSheet.create({
 
     marginHorizontal: dimensions[5],
   },
+  heading: { color: colors.typography.vampireBlack },
   innerWrapper: {
     flexDirection: 'column',
     gap: dimensions[6],
@@ -58,6 +59,7 @@ const styles = StyleSheet.create({
     width: Dimensions.get('window').width - 40,
   },
   previewWrap: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+  subHeading: { color: colors.typography.onyx },
   tagline: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
@@ -82,6 +84,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   titleHeaderWrapper: {
+    gap: dimensions[1],
     paddingHorizontal: 20,
   },
 });

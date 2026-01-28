@@ -8,6 +8,7 @@ import {
   BottomSheet,
   BottomSheetRef,
   LoadingModal,
+  StyledText,
 } from '@components';
 import {
   InstagramMediaItem,
@@ -61,7 +62,6 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { useCameraPermission } from 'react-native-vision-camera';
-import SectionHeader from '../../SectionHeader';
 import { styles } from './styles';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
@@ -846,13 +846,13 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     <View>
       <View style={styles.contentWrapper}>
         <View style={styles.titleHeaderWrapper}>
-          <SectionHeader
-            field="photo-gallery"
-            heading="Add your photos"
-            subHeading={'Hold and drag to reorder the photos'}
-          />
+          <StyledText style={styles.heading} variant="h3">
+            Add your photos
+          </StyledText>
+          <StyledText style={styles.subHeading} variant="b2-m">
+            Hold and drag to reorder the photos
+          </StyledText>
         </View>
-
         <UserMediaGrid
           isLoading={isLoading || isRearranging}
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}
