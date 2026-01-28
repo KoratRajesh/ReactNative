@@ -39,8 +39,8 @@ import {
   useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useFocusEffect } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   Suspense,
   useCallback,
@@ -54,6 +54,7 @@ import {
   Dimensions,
   FlatList,
   ImageBackground,
+  Keyboard,
   Modal,
   Pressable,
   StyleSheet,
@@ -459,6 +460,7 @@ const AISearchScreen = ({ navigation, route }) => {
         ),
       },
     });
+    Keyboard.dismiss();
     primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, searchTerm);
     setInitialSearchView(false);
     if (source === 'SCHMOOZED_YOU') {
@@ -1017,7 +1019,11 @@ const AISearchScreen = ({ navigation, route }) => {
             : require('@images/schmoozed-you-matches-screen/ai-search-bg.webp')
         }
       >
-        <KeyboardAdjustableFrame style={styles.keyboardAdjustableFrame}>
+        <KeyboardAdjustableFrame
+          key={initialSearchView ? 'initial' : 'search_results'}
+          extraPadding={!initialSearchView ? 0 : undefined}
+          style={styles.keyboardAdjustableFrame}
+        >
           <View style={[styles.mainContentContainer, wrapperStyle]}>
             <View style={styles.headerWrapper}>
               <Pressable
@@ -1038,6 +1044,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   setSearchTerm('');
                   setInitialSearchView(true);
                   setMatchExplored(false);
+                  EventRegister.emit('open_keyboard');
                 }}
               >
                 <CrossIcon color={colors.primary.yaleBlue} size={20} />
@@ -1907,7 +1914,10 @@ const SearchBar = React.memo<{
           ]}
           onChangeText={onChangeText}
           onContentSizeChange={handleContentSizeChange}
-          onSubmitEditing={onSubmit}
+          onSubmitEditing={() => {
+            inputRef.current?.blur();
+            onSubmit();
+          }}
         />
         <View style={styles.buttonWrapper}>
           <PrimaryButton
