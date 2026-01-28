@@ -31,6 +31,7 @@ interface MessageBase extends BaseAttributes {
     | 'povReply'
     | 'csQueryInitiation'
     | 'paywall'
+    | 'lastReadInfo'
     | 'profileSectionReply';
   senderMeta?: {
     handle: string;

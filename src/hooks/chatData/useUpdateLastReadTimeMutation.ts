@@ -10,7 +10,7 @@ import { useUserDetailsQuery } from '../userDetails';
 import { Logger } from '@utils';
 
 import type { ChatRoom } from '@types';
-
+import * as Crypto from 'expo-crypto';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
@@ -32,8 +32,12 @@ const useUpdateLastReadTimeMutation = ({
   const authToken = useAuth((auth) => auth.token);
   const isProcessingRef = useRef(false);
 
-  const { data: userId = -1 } = useUserDetailsQuery({
-    select: (data) => data.userId,
+  const { data: userDetails } = useUserDetailsQuery({
+    select: (data) => ({
+      userId: data.userId,
+      firstName: data.firstName,
+      profilePhotoUrl: data.profilePhotoUrl,
+    }),
     notifyOnChangeProps: ['data'],
   });
 
@@ -42,6 +46,12 @@ const useUpdateLastReadTimeMutation = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+
+      if (!userDetails) {
+        return;
+      }
+
+      const { userId, firstName, profilePhotoUrl } = userDetails;
 
       if (isProcessingRef.current) {
         return;
@@ -78,13 +88,41 @@ const useUpdateLastReadTimeMutation = ({
             );
           }
 
+          const lastReadTime = Date.now();
           const updatedUser = {
             ...users[userIndex],
-            last_read_time: Date.now(),
+            last_read_time: lastReadTime,
           };
           users[userIndex] = updatedUser;
 
           transaction.update(chatRoomQuery, { users });
+          if (!isCustomerSupport) {
+            const lastReadMessageRef = chatRoomQuery
+              .collection('chats')
+              .doc(`last_read_info_${userId}`);
+
+            const lastReadMessageSnap = await transaction.get(
+              lastReadMessageRef
+            );
+            const existingMessageId = lastReadMessageSnap.data()?.message_id;
+
+            transaction.set(
+              lastReadMessageRef,
+              {
+                type: 'last_read_info',
+                first_name: firstName,
+                profile_pic_data: profilePhotoUrl,
+                user_id: userId,
+                created_at: lastReadTime,
+                updated_at: lastReadTime,
+                sender: null,
+                text: null,
+                message_id: existingMessageId || Crypto.randomUUID(),
+              },
+              { merge: true }
+            );
+          }
+
           return;
         });
       } finally {
@@ -94,58 +132,11 @@ const useUpdateLastReadTimeMutation = ({
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
     onMutate: async ({ chatRoomId, isCustomerSupport }) => {
-      //   const queryKey = QueryKeyGenerator.ChatRoomList(chatRoomType, 'nonEmpty');
-      //   await archiveChatroomInDB({
-      //     archive: chatRoomType !== 'archived',
-      //     chatroomId: chatRoomId,
-      //     database,
-      //   });
-      //   let deletedChatRoom: ChatRoom | null = null;
-      //   queryClient.setQueryData<ChatRoom[]>(queryKey, (chatRoomList) => {
-      //     const filteredChatRooms = chatRoomList?.filter((chatRoom) => {
-      //       const isNotTargetChatRoom = chatRoom.chatRoomId !== chatRoomId;
-
-      //       if (!isNotTargetChatRoom) {
-      //         deletedChatRoom = chatRoom;
-      //       }
-
-      //       return isNotTargetChatRoom;
-      //     });
-
-      //     if (chatRoomList?.length !== filteredChatRooms?.length) {
-      //       writeChatroomsToDb({
-      //         database,
-      //         chatrooms: filteredChatRooms ?? [],
-      //         chatListType: chatRoomType,
-      //         queryType: 'nonEmpty',
-      //         userId: userId,
-      //       });
-
-      //       return filteredChatRooms;
-      //     }
-      //   });
-
       if (onMutate) {
         onMutate({ chatRoomId, isCustomerSupport });
       }
     },
     onError: (error, args, deletedChatRoom) => {
-      // if (deletedChatRoom) {
-      //   const queryKey = QueryKeyGenerator.ChatRoomList(
-      //     args.chatRoomType,
-      //     'nonEmpty'
-      //   );
-      //   queryClient.setQueryData<ChatRoom[]>(queryKey, (chatRoomList) => {
-      //     if (chatRoomList) {
-      //       const originalChatList = reorderChatRoom(
-      //         deletedChatRoom!,
-      //         chatRoomList
-      //       );
-      //       return originalChatList;
-      //     }
-      //   });
-      // }
-
       Logger.error({ error: error as Error });
       if (onError) {
         onError(error, args, deletedChatRoom);

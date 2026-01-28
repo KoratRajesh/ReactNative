@@ -9,6 +9,7 @@ import type {
   BFFMessage,
   HumorMatchMessage,
   IceBreakerMessage,
+  LastReadInfoMessage,
   MatchCompatibilityMessage,
   MemeDropMessage,
   PaywallMessage,
@@ -33,6 +34,7 @@ export type Message = (
   | PaywallMessage
   | GenieMessageModel
   | DBMessage
+  | LastReadInfoMessage
 ) & {
   jsonMessage?: Message;
 };

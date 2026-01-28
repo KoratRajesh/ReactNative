@@ -325,6 +325,15 @@ const transformRawMessage = ({
           ? transformReactions(rawMessage.meta.reactions)
           : [],
       };
+    case 'last_read_info':
+      return {
+        ...parsedCommonData,
+        type: 'lastReadInfo',
+        firstName: rawMessage.first_name,
+        profilePicData: rawMessage.profile_pic_data,
+        userId: rawMessage.user_id,
+        senderId: rawMessage.user_id,
+      };
     default:
       return null;
   }

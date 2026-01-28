@@ -209,6 +209,7 @@ interface MatchUserActionMessageRaw extends MessageBaseRaw {
     match_user_actions: MatchUserActionsRaw;
   };
 }
+
 interface ProfileSectionReplyRaw extends MessageBaseRaw {
   type: 'profile_section_reply';
   meta: {
@@ -268,6 +269,14 @@ interface CsQueryInitiationMessageRaw extends MessageBaseRaw {
   sender: number;
 }
 
+interface LastReadInfoMessageRaw extends MessageBaseRaw {
+  type: 'last_read_info';
+  first_name: string;
+  profile_pic_data: string;
+  user_id: number;
+  message_id: string;
+}
+
 type MessageRaw =
   | HumorMatchMessageRaw
   | PromptMessageRaw
@@ -283,6 +292,7 @@ type MessageRaw =
   | POVReplyMessageRaw
   | CsQueryInitiationMessageRaw
   | GenieMessageModelRaw
+  | LastReadInfoMessageRaw
   | ProfileSectionReplyRaw;
 
 export type { MessageRaw };

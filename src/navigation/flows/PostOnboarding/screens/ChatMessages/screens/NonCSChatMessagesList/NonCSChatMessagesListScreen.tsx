@@ -570,12 +570,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const shownWeMet = useRef(false);
 
   const listRef = useRef(null);
-
   const scrollToBottom = useCallback(() => {
     setTimeout(() => {
       listRef.current?.scrollToOffset({ offset: 0, animated: true });
+      lastReadMutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: false,
+      });
     }, 500);
-  }, []);
+  }, [chatRoomId, lastReadMutate]);
 
   const onPressArchive = useCallback(
     (from?: 'Bottom Sheet' | 'Top bar') => {
@@ -1664,7 +1667,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     },
     [chatRoomId, genieActionMutate, otherUserData?.userId]
   );
-
+  console.log('>>chatroomId', chatRoomId);
   useEffect(() => {
     if (index === 1) {
       setPrefilledInput('');
@@ -1682,7 +1685,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     !showReadReceiptContainer &&
     !showSecondReadReceiptNudge;
 
-  console.log('onChangeText 3', onChangeText);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>

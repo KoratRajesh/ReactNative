@@ -48,7 +48,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
             const messageUpdate = transformRawMessage({
               rawMessage: messageUpdateRaw,
             });
-
+            console.log('>>messageUpdate', messageUpdate);
             if (messageUpdate) {
               const latestMessage = updatedPages[0][0];
               let dbMessage: DBMessage | null = null;
@@ -62,11 +62,50 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   updatedPages
                 );
                 updatedPages = updatedPagesList;
-              }
+              } else if (messageUpdate.type === 'lastReadInfo') {
+                const { pages: pagesWithoutUpdate } = deleteMessageFromPages(
+                  messageUpdate.messageId,
+                  updatedPages
+                );
 
+                const newDbMessage: DBMessage = {
+                  chatMessage: JSON.stringify(messageUpdate),
+                  chatroomId: chatRoomId,
+                  createdAt: messageUpdate.createdAt,
+                  messageId: messageUpdate.messageId,
+                  status: 'sent',
+                  type: messageUpdate.type || '',
+                  updatedAt: messageUpdate.updatedAt,
+                  jsonMessage: messageUpdate,
+                };
+
+                let inserted = false;
+                const newPages = pagesWithoutUpdate.map((page) => [...page]);
+
+                for (let i = 0; i < newPages.length; i++) {
+                  for (let j = 0; j < newPages[i].length; j++) {
+                    const currentMsg = newPages[i][j];
+                    if (
+                      currentMsg &&
+                      currentMsg.createdAt <= messageUpdate.createdAt
+                    ) {
+                      newPages[i].splice(j, 0, newDbMessage);
+                      inserted = true;
+                      break;
+                    }
+                  }
+                  if (inserted) break;
+                }
+
+                if (!inserted && newPages.length > 0) {
+                  newPages[newPages.length - 1].push(newDbMessage);
+                }
+
+                updatedPages = newPages;
+              }
               // Add to page if message is new.
               else if (
-                latestMessage.type !== 'dateStamp' &&
+                latestMessage?.type !== 'dateStamp' &&
                 changedSnapshot.type === 'added'
               ) {
                 updatedPages = updateMessageInPages(
