@@ -143,6 +143,7 @@ const ReactionContent = ({
       >
         <BlurView
           intensity={100}
+          tint="dark"
           style={{
             position: 'absolute',
             top: 0,
@@ -151,7 +152,6 @@ const ReactionContent = ({
             bottom: 0,
             zIndex: -1,
           }}
-          tint="dark"
         />
         {defaultEmojis.map((a) => {
           return (

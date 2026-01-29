@@ -33,6 +33,7 @@ export const EMPTY_AI_DATA: AiComplimentForMatchDataRaw = {
   ARTISTS: {},
   UGC_MEMES: {},
   USER_MEME_INSIGHTS: {},
+  USER_INTERESTS: {},
 };
 
 const mergeComplimentData = (
@@ -54,13 +55,20 @@ const mergeComplimentData = (
             retryCount: newRaw.retryCount ?? 0,
             updatedList: newRaw.updatedList ?? [],
           };
-      const uniqueCompliments = Array.from(
-        new Set([
-          ...(oldItem?.compliments ?? []),
-          ...(newItem.compliments ?? []),
-        ])
+
+      // Create a map to deduplicate by suggestion_id
+      const complimentsMap = new Map();
+      [...(oldItem?.compliments ?? []), ...(newItem.compliments ?? [])].forEach(
+        (item) => {
+          const id = typeof item === 'string' ? item : item.suggestion_id;
+          if (!complimentsMap.has(id)) {
+            complimentsMap.set(id, item);
+          }
+        }
       );
-      let mergedUpdatedList: string[];
+      const uniqueCompliments = Array.from(complimentsMap.values());
+
+      let mergedUpdatedList;
       const firstApiArrival =
         (oldItem?.compliments?.length ?? 0) === 0 &&
         newItem.compliments.length > 0 &&
@@ -69,13 +77,19 @@ const mergeComplimentData = (
       if (firstApiArrival) {
         mergedUpdatedList = [];
       } else {
-        mergedUpdatedList = Array.from(
-          new Set([
-            ...(oldItem?.updatedList ?? []),
-            ...(newItem.updatedList ?? []),
-          ])
-        );
+        const updatedMap = new Map();
+        [
+          ...(oldItem?.updatedList ?? []),
+          ...(newItem.updatedList ?? []),
+        ].forEach((item) => {
+          const id = typeof item === 'string' ? item : item.suggestion_id;
+          if (!updatedMap.has(id)) {
+            updatedMap.set(id, item);
+          }
+        });
+        mergedUpdatedList = Array.from(updatedMap.values());
       }
+
       merged[sectionKey]![itemId] = {
         compliments: uniqueCompliments,
         retryCount: oldItem?.retryCount ?? newItem.retryCount ?? 0,
@@ -94,6 +108,7 @@ const useGetAIComplimentQuery = <T = QueryData>(
     otherUserId,
     section,
     meta,
+    forPoke,
     enabled,
     onError,
     ...options
@@ -102,6 +117,7 @@ const useGetAIComplimentQuery = <T = QueryData>(
     enabled: boolean;
     section?: SectionType;
     meta?: AiComplimentMeta;
+    forPoke?: boolean;
   } = {
     otherUserId: 0,
     enabled: false,
@@ -117,6 +133,7 @@ const useGetAIComplimentQuery = <T = QueryData>(
   const queryFn = async (params?: {
     section?: SectionType;
     meta?: AiComplimentMeta;
+    forPoke?: boolean;
   }) => {
     if (!authToken) throw new Error('User not authenticated!');
     if (otherUserId === 0) return {} as QueryData;
@@ -125,6 +142,7 @@ const useGetAIComplimentQuery = <T = QueryData>(
       otherUserId,
       section: params?.section ?? section,
       meta: params?.meta ?? meta,
+      forPoke: params?.forPoke ?? forPoke,
     });
   };
 
