@@ -41,6 +41,7 @@ import { PickupLineIntervention } from '../AIDatingCoach';
 import Message from '../Message';
 import styles from './styles';
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
   (
@@ -306,6 +307,22 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [messages]);
+    const renderStartTime = useRef(Date.now());
+    const initialRenderDone = useRef<boolean>(false);
+    useEffect(() => {
+      if (messages?.length && !initialRenderDone.current) {
+        const renderTime = Date.now() - renderStartTime.current;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Chatroom,
+          eventName: 'Chatroom Open to Render Complete',
+          properties: {
+            chatRoomId,
+            renderTime,
+          },
+        });
+        initialRenderDone.current = true;
+      }
+    }, [chatRoomId, messages]);
     return (
       <>
         <Show

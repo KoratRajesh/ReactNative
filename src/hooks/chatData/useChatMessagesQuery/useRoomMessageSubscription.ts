@@ -11,7 +11,9 @@ import { QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
 import { useQueryClient } from '@providers';
 import { useSignInStatus } from '../../auth';
+import { AnalyticsManager, EventEnum } from '@managers';
 import Constants from 'expo-constants';
+import { useUserDetailsQuery } from '@hooks';
 const MESSAGES_BATCH_SIZE: number =
   Constants.expoConfig?.extra?.chatMessagesBatchSize;
 /**
@@ -22,6 +24,7 @@ const MESSAGES_BATCH_SIZE: number =
 const time = Date.now();
 const useRoomMessageSubscription = (chatRoomId: string) => {
   const { isSignedIn } = useSignInStatus();
+  const { data: userData } = useUserDetailsQuery();
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -48,7 +51,24 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
             const messageUpdate = transformRawMessage({
               rawMessage: messageUpdateRaw,
             });
-            console.log('>>messageUpdate', messageUpdate);
+            if (messageUpdate) {
+              const rtt = Date.now() - messageUpdate.createdAt;
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.Chatroom,
+                eventName: 'Send to Receive RTT',
+                properties: {
+                  chatRoomId,
+                  messageId: messageUpdate.messageId,
+                  rtt,
+                  type: 'receive',
+                  receiveType:
+                    userData?.userId === messageUpdate.sender
+                      ? 'self_render'
+                      : 'other_user_render',
+                },
+              });
+            }
+
             if (messageUpdate) {
               const latestMessage = updatedPages[0][0];
               let dbMessage: DBMessage | null = null;
@@ -191,7 +211,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
         unsubscribe();
       };
     }
-  }, [chatRoomId, isSignedIn, queryClient]);
+  }, [chatRoomId, isSignedIn, queryClient, userData?.userId]);
 };
 
 export default useRoomMessageSubscription;

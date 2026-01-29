@@ -12,6 +12,7 @@ import Constants from 'expo-constants';
 import { transformRawMessage } from '../utils';
 import type { Args } from './types';
 import { createSingleReadQuery } from './utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useRef, useCallback } from 'react';
 import { useSignInStatus } from '../../auth';
 import useRoomMessageSubscription from './useRoomMessageSubscription';
@@ -205,6 +206,14 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
 
     onError: (error) => {
       console.log(error);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Firestore Read Failure',
+        properties: {
+          chatRoomId,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      });
       Logger.error({
         error: new Error(
           `Failed to fetch chat room messages for ${chatRoomId}`

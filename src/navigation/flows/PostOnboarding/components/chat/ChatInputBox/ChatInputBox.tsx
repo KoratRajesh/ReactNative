@@ -192,7 +192,11 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
             <View />
           ) : (
             <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
-              <Pressable style={styles.sendButton} onPress={sendTextMessage}>
+              <Pressable
+                hitSlop={{ top: 16, bottom: 16, left: 10, right: 10 }}
+                style={styles.sendButton}
+                onPress={sendTextMessage}
+              >
                 <FastImage
                   source={require('@images/chat-screen/sendbutton.webp')}
                   style={{

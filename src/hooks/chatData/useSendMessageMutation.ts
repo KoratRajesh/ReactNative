@@ -24,6 +24,7 @@ import { useQueryClient } from '@providers';
 import { useRef } from 'react';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../auth';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 // import { forceAddMessageToDB } from './useChatListQuery';
 
@@ -304,6 +305,16 @@ const useSendMessageMutation = ({
               });
               return { ...data, pages: updatedPages };
             });
+
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.Chatroom,
+              eventName: 'Retry Option Visible',
+              properties: {
+                chatRoomId,
+                messageId: message.messageId,
+                reason: 'timeout',
+              },
+            });
           }
         }
         messageTimeouts.current.delete(message.messageId);
@@ -323,6 +334,18 @@ const useSendMessageMutation = ({
         clearTimeout(timeoutId);
         messageTimeouts.current.delete(message.messageId);
       }
+
+      const rtt = Date.now() - message.createdAt;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Send to Firestore RTT',
+        properties: {
+          chatRoomId,
+          messageId: message.messageId,
+          rtt,
+          type: 'send',
+        },
+      });
 
       if (!data) return;
       if (data.msg_failure_reason !== 'PARENT_DOCUMENT_MISSING') return;
@@ -428,6 +451,16 @@ const useSendMessageMutation = ({
         });
 
         return { ...data, pages: updatedPages };
+      });
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Send Failure',
+        properties: {
+          chatRoomId,
+          messageId: message.messageId,
+          error: error instanceof Error ? error.message : String(error),
+        },
       });
 
       Logger.error({ error: error as Error });
