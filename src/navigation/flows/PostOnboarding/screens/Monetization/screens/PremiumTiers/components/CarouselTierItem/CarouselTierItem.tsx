@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -141,15 +141,20 @@ const CarouselTierItem = ({
       ? `🔓 Unlock ${unlockMoreList.length} more features with ultimate dating package`
       : `🔓 Unlock ${unlockMoreList.length} more features for best value`;
 
+  const horizontalMargins = useMemo(() => {
+    if (Platform.OS === 'ios') return {};
+    return {
+      marginLeft: -dimensions[5],
+      marginRight: dimensions[5],
+    };
+  }, []);
+
   return (
     <View style={{ flex: 1, gap: 32 }}>
       <View style={{ height: 64 }}>{renderHeaderTile({ item })}</View>
       <Animated.View style={[{ flex: 1 }, animatedStyle]}>
         <ScrollView
-          contentContainerStyle={[
-            styles.scrollView,
-            { marginLeft: -dimensions[5], marginRight: dimensions[5] },
-          ]}
+          contentContainerStyle={[styles.scrollView, horizontalMargins]}
         >
           <View style={styles.plansWrap}>
             {renderedTierwiseProducts(plans, tierIndex)}
