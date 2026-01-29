@@ -110,14 +110,13 @@ export const styles = StyleSheet.create({
   listHeaderContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    margin: dimensions[4],
-    padding: dimensions[4],
   },
   listHeaderSubtitle: {
     textAlign: 'center',
   },
   listHeaderTextContainer: {
     marginTop: dimensions[4],
+    gap: dimensions[1],
   },
   listHeaderTitle: {
     color: colors.primary.yaleBlue,
@@ -275,7 +274,7 @@ export const styles = StyleSheet.create({
   },
   headerGradientInner: {
     alignItems: 'center',
-    paddingTop: WINDOW_HEIGHT * 0.1,
+
     width: '100%',
   },
   avatarSectionContainer: {
