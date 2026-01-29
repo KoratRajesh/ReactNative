@@ -1,18 +1,29 @@
-import { Slider, StyledText } from '@components';
-
+import { Slider, StyledText, Switch } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '@foundation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const DistanceField = ({
   onChange,
-  initialValue = 100,
+  initialValue,
+  maxDistance,
+  minDistance,
+  onAllowBeyondMaxDistance,
+  isAllowBeyondMaxDistance,
 }: {
   onChange: (value: number) => void;
-  initialValue?: number;
+  initialValue: number;
+  maxDistance: number;
+  minDistance: number;
+  onAllowBeyondMaxDistance: (value: boolean) => void;
+  isAllowBeyondMaxDistance: boolean;
 }) => {
   const [distance, setDistance] = useState<number>(initialValue);
+  useEffect(() => {
+    setDistance(initialValue);
+  }, [initialValue]);
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
@@ -32,13 +43,22 @@ const DistanceField = ({
       <Slider
         liveUpdate
         initialValue={distance}
-        max={100}
-        min={5}
+        max={maxDistance}
+        min={minDistance}
         onChange={(value) => {
           setDistance(value);
           onChange(value);
         }}
       />
+      <View style={styles.furtherAwayWrap}>
+        <StyledText style={styles.furtherAway} variant="b2-m">
+          See people slightly further away if I ran out
+        </StyledText>
+        <Switch
+          isSelected={isAllowBeyondMaxDistance}
+          onChange={onAllowBeyondMaxDistance}
+        />
+      </View>
     </View>
   );
 };
@@ -46,6 +66,13 @@ const DistanceField = ({
 const styles = StyleSheet.create({
   distanceText: { color: colors.typography.onyx },
   distanceTextBlue: { color: colors.primary.yaleBlue },
+  furtherAway: { color: colors.typography.typoSecondary, flex: 1 },
+  furtherAwayWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 20,
+    paddingTop: 16,
+  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',

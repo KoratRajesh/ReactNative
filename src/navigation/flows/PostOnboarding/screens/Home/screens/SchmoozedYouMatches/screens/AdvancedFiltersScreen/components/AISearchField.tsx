@@ -1,7 +1,7 @@
-import { ForwardIcon, StyledText, TextButton } from '@components';
-import { StyleSheet, View } from 'react-native';
+import { StyledText } from '@components';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors } from '@foundation';
+import { borderRadii, colors } from '@foundation';
 import { SearchWithBlueSparkle } from '@components/oasis/Icon/Search/SearchIcon';
 
 const AISearchField = ({ onPressSearch }: { onPressSearch: () => void }) => {
@@ -10,28 +10,26 @@ const AISearchField = ({ onPressSearch }: { onPressSearch: () => void }) => {
       <View style={styles.insideWrap}>
         <SearchWithBlueSparkle color={colors.primary.yaleBlue} size={20} />
         <View style={styles.titleWrap}>
-          <StyledText>AI search</StyledText>
-          <StyledText style={styles.infoText} variant="c1-m">
+          <StyledText>Match search</StyledText>
+          <StyledText style={styles.infoText} variant="b2-m">
             Find your type in one search
           </StyledText>
         </View>
       </View>
-      <TextButton
-        icon={<ForwardIcon color={colors.primary.yaleBlue} />}
-        iconPosition="right"
-        label="Search"
-        onPress={onPressSearch}
-      />
+      <Pressable style={styles.searchButton} onPress={onPressSearch}>
+        <SearchWithBlueSparkle color={colors.primary.yaleBlue} size={20} />
+        <StyledText style={styles.searchText} variant="b2-m">
+          Search
+        </StyledText>
+      </Pressable>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
-    flexDirection: 'row',
     flex: 1,
-    gap: 8,
+    gap: 16,
   },
   infoText: {
     color: colors.typography.onyx,
@@ -40,6 +38,21 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 8,
+  },
+  searchButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.2,
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    paddingVertical: 10,
+  },
+  searchText: {
+    color: colors.primary.blueShadesBlue_3,
   },
   titleWrap: {
     flex: 1,

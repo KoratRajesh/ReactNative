@@ -3,17 +3,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const SaveYourChangesModal = ({
-  onClose,
   onPressNo,
   onPressYes,
 }: {
-  onClose: () => void;
   onPressNo: () => void;
   onPressYes: () => void;
 }) => {
   return (
     <View style={styles.wrapper}>
-      <Pressable style={styles.bgWrapper} onPress={onClose} />
+      <Pressable style={styles.bgWrapper} />
       <View style={styles.innerWrapper}>
         <StyledText style={styles.title} variant="h3">
           Save your changes?
@@ -58,8 +56,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
     gap: dimensions[2],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[5],
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[6],
   },
   noButton: {
     backgroundColor: colors.primary.blueShadesBlue_11,
@@ -80,7 +78,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[10],
   },
   yesButton: {
     flex: 1,
