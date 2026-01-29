@@ -8,6 +8,7 @@ export const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: 5,
   },
+  bgGradient: StyleSheet.absoluteFillObject,
   blurView: {
     alignItems: 'center',
     bottom: 0,
@@ -39,10 +40,9 @@ export const styles = StyleSheet.create({
   blurViewText: {
     color: colors.background.white,
   },
-  complimentYouContainer: {
-    paddingVertical: dimensions[3],
-  },
   complimentYouHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingHorizontal: dimensions[5],
   },
   complimentYouImageBackground: {
@@ -74,9 +74,6 @@ export const styles = StyleSheet.create({
   complimentYouScrollContent: {
     paddingHorizontal: dimensions[5],
   },
-  complimentYouSpacer: {
-    height: dimensions[3],
-  },
   complimentYouTagItemBlack: {
     backgroundColor: colors.common.black_rgba,
   },
@@ -85,8 +82,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1],
   },
-  complimentYouTitleText: {
-    color: colors.primary.blueShadesBlue_2,
+  complimentYouWrap: {
+    gap: dimensions[3],
+    paddingVertical: dimensions[3],
   },
   imageSpacer: {
     flex: 1,
@@ -119,9 +117,20 @@ export const styles = StyleSheet.create({
   tagsScrollContent: {
     paddingHorizontal: dimensions[2],
   },
+  titleText: {
+    color: colors.typography.vampireBlack,
+  },
   verifiedIcon: {
     aspectRatio: 1,
     height: dimensions[4],
+  },
+  viewAllText: {
+    color: colors.primary.yaleBlue,
+  },
+  viewAllWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
   },
 });
 

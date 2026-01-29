@@ -1,5 +1,5 @@
-import { BottomModal, BottomModalRef, Chip } from '@components';
-import { FlatList, View } from 'react-native';
+import { BottomModal, BottomModalRef, StyledText } from '@components';
+import { FlatList, Pressable, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { SchmoozedYouFilterFieldFlags, useSchmoozedYouMatchesV2 } from '@hooks';
 import { useCallback, useEffect } from 'react';
@@ -14,6 +14,7 @@ import { useFetchSyBucketData } from '@hooks';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
 import { useUserDetailsQuery } from '@hooks';
+import { colors } from '@foundation';
 
 const FilterList = ({
   setOneTimeRef,
@@ -103,59 +104,72 @@ const FilterList = ({
 
   const renderItem = useCallback(
     ({ item }) => {
+      const onPress = () => {
+        if (item.key === selectedChip) return;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.SchmoozedYouScreen,
+          eventName: 'Filter Clicked',
+          properties: {
+            filter: item.mixpanelKey,
+          },
+        });
+        if (item.key == 'only_verified_profiles') {
+          onPressCheckbox();
+        } else {
+          setSelectedChip(item.key);
+          if (!isEmptyField(item.key)) {
+            toggleFilter(item.key);
+          }
+        }
+      };
+
       const getDisplayCount = (count, threshold = 500) =>
         count > threshold ? `${threshold}+` : count.toString();
+
       const showCount = shouldShowCount(item.key);
+
       const title = showCount
         ? `${item.labelName} (${getDisplayCount(
             item.count,
             item.countDisplayThreshold
           )})`
         : item.labelName;
+
       return (
-        <View style={{ marginRight: 8 }}>
-          <Chip
-            iconPosition="left"
-            isSelected={selectedChip === item.key}
-            label={title}
-            size="md"
-            icon={
-              item.selectedIconUrl && item.unselectedIconUrl ? (
-                <FastImage
-                  source={{
-                    uri:
-                      selectedChip === item.key
-                        ? item.selectedIconUrl
-                        : item.unselectedIconUrl,
-                  }}
-                  style={{
-                    width: 16,
-                    height: 16,
-                  }}
-                />
-              ) : (
-                <View />
-              )
-            }
-            onPress={() => {
-              if (item.key === selectedChip) return;
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.SchmoozedYouScreen,
-                eventName: 'Filter Clicked',
-                properties: {
-                  filter: item.mixpanelKey,
-                },
-              });
-              if (item.key == 'only_verified_profiles') {
-                onPressCheckbox();
-              } else {
-                setSelectedChip(item.key);
-                if (!isEmptyField(item.key)) {
-                  toggleFilter(item.key);
-                }
-              }
-            }}
-          />
+        <View style={styles.chipContainer}>
+          <Pressable
+            key={item.key}
+            style={[
+              styles.chipWrap,
+              selectedChip === item.key
+                ? styles.selectedChipWrap
+                : styles.deSelectedChipWrap,
+            ]}
+            onPress={onPress}
+          >
+            {item.selectedIconUrl && item.unselectedIconUrl ? (
+              <FastImage
+                style={styles.icon}
+                source={{
+                  uri:
+                    selectedChip === item.key
+                      ? item.selectedIconUrl
+                      : item.unselectedIconUrl,
+                }}
+              />
+            ) : null}
+            <StyledText
+              variant="b2-m"
+              style={{
+                color:
+                  selectedChip === item.key
+                    ? colors.typography.vampireBlack
+                    : colors.typography.onyx,
+              }}
+            >
+              {title}
+            </StyledText>
+          </Pressable>
         </View>
       );
     },

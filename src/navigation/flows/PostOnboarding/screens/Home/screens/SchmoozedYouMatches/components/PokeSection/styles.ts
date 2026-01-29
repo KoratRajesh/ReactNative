@@ -1,33 +1,18 @@
-import {
-  GTMaruFont,
-  borderRadii,
-  colors,
-  dimensions,
-  textVariants,
-} from '@foundation';
-
+import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions } from 'react-native';
-/* eslint-disable react-native/sort-styles */
 import { StyleSheet } from 'react-native';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 const TEXT_COLOR = '#95A4B2';
-const BORDER_COLOR = '#202528';
 const COLOR = '#093B5D';
 export const styles = StyleSheet.create({
-  activeIndicator: {
-    alignItems: 'center',
-    backgroundColor: colors.semantics.aquaGreenGreen_2,
-    borderRadius: borderRadii.full,
-    justifyContent: 'center',
-    padding: 3,
-  },
   activeIndicatorDot: {
     aspectRatio: 1,
     backgroundColor: colors.semantics.aquaGreen,
     borderRadius: borderRadii.full,
     height: 5,
   },
+  bgGradient: StyleSheet.absoluteFillObject,
   blurView: {
     alignItems: 'center',
     bottom: 0,
@@ -38,7 +23,6 @@ export const styles = StyleSheet.create({
     top: 0,
     zIndex: 1,
   },
-
   blurViewButton: {
     alignItems: 'center',
     alignSelf: 'center',
@@ -52,98 +36,59 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
-
   blurViewButtonText: {
     color: colors.primary.yaleBlue,
     marginRight: dimensions[1],
   },
-
-  blurViewContainer: {
-    // Container for blur view content
-  },
-
   blurViewText: {
     color: colors.background.white,
   },
-
   buttonContainer: {
-    padding: dimensions[3],
-    paddingTop: 0,
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',
-    alignItems: 'center',
+    padding: dimensions[3],
+    paddingTop: 0,
     width: '100%',
   },
-
   cardContainer: {
     borderRadius: borderRadii.md,
+    flex: 1,
     marginRight: dimensions[6],
     overflow: 'hidden',
-    flex: 1,
   },
-
-  container: {
-    // Main container - no specific styles needed
-  },
-
   footerSection: {
     backgroundColor: colors.common.black,
     borderBottomLeftRadius: borderRadii.md,
     borderBottomRightRadius: borderRadii.md,
   },
-
   gradientContainer: {
     marginTop: -1,
     paddingTop: dimensions[1],
     width: WINDOW_WIDTH,
   },
-
   headerSection: {
     flexDirection: 'row',
   },
-
-  dismissButton: {
-    padding: 4,
-    borderRadius: borderRadii.full,
-    borderColor: BORDER_COLOR,
-    borderWidth: 1.35,
-    height: 40,
-    width: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
   headerText: {
     color: TEXT_COLOR,
     marginLeft: dimensions[2],
   },
-
-  horizontalScrollContent: {
-    paddingHorizontal: dimensions[5],
+  headerTitleText: {
+    color: colors.typography.vampireBlack,
   },
-
-  centerSingleItem: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    minWidth: WINDOW_WIDTH,
-    padding: 0,
-  },
-
   imageBackground: {
     height: 300,
   },
-
   imageGradient: {
     flex: 1,
     padding: dimensions[3],
     paddingBottom: dimensions[1],
   },
-
   imageSpacer: {
     flex: 1,
   },
-
   knowMoreButton: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -151,223 +96,110 @@ export const styles = StyleSheet.create({
     paddingVertical: dimensions[4],
     width: '100%',
   },
-
   knowMoreText: {
     color: colors.primary.yaleBlue,
   },
-
-  nameSection: {
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-
   nameText: {
     color: colors.common.white,
   },
-
   pokeIcon: {
     height: dimensions[4],
     width: dimensions[4],
   },
-
-  // PokedYou Component Styles
-  pokedYouContainer: {
-    paddingVertical: dimensions[3],
-  },
-
   pokedYouHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingHorizontal: dimensions[5],
   },
-
   pokedYouIcon: {
-    height: dimensions[5],
-    marginRight: dimensions[1],
-    width: dimensions[5],
+    aspectRatio: 1,
+    height: dimensions[4],
   },
-
   pokedYouImageBackground: {
     borderRadius: borderRadii.md,
     height: 300,
     overflow: 'hidden',
     width: 247,
   },
-
   pokedYouImageGradient: {
     flex: 1,
   },
-
   pokedYouImageStyle: {
     borderRadius: borderRadii.md,
   },
-
   pokedYouMessageContainer: {
     backgroundColor: colors.primary.blueShadesBlue_11,
     borderRadius: borderRadii.sm,
-    margin: dimensions[2],
-    padding: dimensions[2],
-    minHeight: 52,
     justifyContent: 'center',
+    margin: dimensions[2],
+    minHeight: 52,
+    padding: dimensions[2],
   },
-
   pokedYouNameContainer: {
     padding: dimensions[2],
   },
-
   pokedYouScrollContent: {
     paddingHorizontal: dimensions[5],
   },
-
-  pokedYouSpacer: {
-    height: dimensions[3],
-  },
-
   pokedYouTagItemBlack: {
     backgroundColor: colors.common.black_rgba,
   },
-
   pokedYouTitleRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    marginBottom: dimensions[1],
+    gap: dimensions[1],
   },
-
-  pokedYouTitleText: {
-    color: colors.primary.blueShadesBlue_2,
+  pokedYouWrap: {
+    gap: dimensions[3],
+    paddingVertical: dimensions[3],
   },
-
   spacer: {
     height: dimensions[6],
   },
-
   tagItem: {
     alignItems: 'center',
     backgroundColor: colors.common.white_11,
     borderRadius: borderRadii.md,
     flexDirection: 'row',
-    // height: 32,
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1.5],
   },
-
   tagItemFirst: {
     marginLeft: 0,
   },
-
   tagItemNotFirst: {
     marginLeft: dimensions[2],
   },
-
   tagText: {
     color: colors.common.white,
     marginLeft: dimensions[1],
   },
-
   tagsScrollContent: {
     paddingHorizontal: dimensions[2],
   },
-
+  timerButton: {
+    alignItems: 'center',
+    backgroundColor: COLOR,
+    borderColor: colors.background.tidalGreen,
+    borderRadius: borderRadii.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: dimensions[0.5],
+    paddingHorizontal: dimensions[1],
+    paddingVertical: dimensions[1],
+  },
   titleText: {
     marginHorizontal: dimensions[5],
-    textAlign: 'center',
     marginTop: dimensions[3],
+    textAlign: 'center',
   },
-
-  // PokeMessage Component Styles
-  pokeMessageContainer: {
-    //@es-lint-disable-line
-    flex: 1,
+  viewAllText: {
+    color: colors.primary.yaleBlue,
   },
-
-  pokeMessageContent: {
-    // Main content wrapper
-  },
-
-  pokeMessageGradient: {
-    borderTopLeftRadius: borderRadii.lg,
-    borderTopRightRadius: borderRadii.lg,
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[3],
-  },
-
-  pokeMessageHeader: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  pokeMessageHeaderText: {
-    color: colors.greenShades.gShadesGreen_10,
-  },
-
-  pokeMessageTextInput: {
-    backgroundColor: colors.primary.blueShadesBlue_9,
-    borderRadius: borderRadii.md,
-    fontFamily: GTMaruFont.Medium,
-    fontSize: 14,
-    letterSpacing: 0,
-    lineHeight: 19,
-
-    // marginTop: dimensions[2],
-    minHeight: 90,
-    padding: dimensions[3],
-    paddingTop: dimensions[2],
-    textAlignVertical: 'top',
-  },
-  input: {
-    color: colors.typography.vampireBlack,
-    ...textVariants['b1-m'],
-    flex: 1,
-  },
-  inputWrap: {
-    backgroundColor: colors.primary.blueShadesBlue_9,
-    borderRadius: borderRadii.sm,
-    gap: dimensions[3],
-    height: 80,
-    padding: dimensions[3],
-    width: Dimensions.get('screen').width - dimensions[12],
-  },
-  pokeMessageFooter: {
-    alignItems: 'center',
-    backgroundColor: colors.greenShades.neonGreen,
-    borderBottomLeftRadius: borderRadii.lg,
-    borderBottomRightRadius: borderRadii.lg,
-    borderTopColor: colors.primary.blueShades_12,
-    borderTopWidth: 1,
-    flexDirection: 'row',
-    padding: dimensions[3],
-    width: '100%',
-  },
-
-  pokeMessageFooterSpacer: {
-    flex: 1,
-  },
-
-  pokeMessageRetrySection: {
+  viewAllWrap: {
     alignItems: 'center',
     flexDirection: 'row',
-  },
-
-  pokeMessageRetryText: {
-    color: colors.background.tidalGreen,
-    marginRight: dimensions[2],
-  },
-
-  pokeMessageButtonSpacer: {
-    width: dimensions[5],
-  },
-  shimmerLottie: {
-    flex: 1,
-    width: '100%',
-  },
-  timerButton: {
-    paddingVertical: dimensions[1],
-    paddingHorizontal: dimensions[1],
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: dimensions[0.5],
-    backgroundColor: COLOR,
-    borderRadius: borderRadii.md,
-    borderColor: colors.background.tidalGreen,
-    borderWidth: 1,
+    gap: dimensions[1],
   },
 });
 

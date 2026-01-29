@@ -17,6 +17,9 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[6],
   },
   scrollView: { marginHorizontal: dimensions[4] },
+  sectionContainer: {
+    flexDirection: 'row',
+  },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'row',

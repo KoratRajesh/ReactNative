@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useSchmoozedYouMatchesV2, useUserDetailsQuery } from '@hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
-import { StyledText } from '@components';
+import { PrimaryButton, StyledText } from '@components';
 import { View } from 'react-native';
 import { colors } from '@foundation';
 import styles from './styles';
@@ -99,17 +99,19 @@ const MoreMatchesSheet = () => {
         speed={0.75}
         style={styles.lottie}
       />
-      <View style={{ alignSelf: 'center', paddingHorizontal: 20 }}>
-        <StyledText
-          style={[styles.text, { color: colors.primary.yaleBlue }]}
-          variant="b-ultra"
-        >
-          {count > countDisplayThreshold ? countDisplayThreshold + '+' : count}{' '}
-          new matches are waiting!
-        </StyledText>
-        <StyledText style={styles.text} variant="b-ultra">
-          {description}
-        </StyledText>
+      <View style={{ gap: 20 }}>
+        <View style={{ alignSelf: 'center', paddingHorizontal: 20 }}>
+          <StyledText style={[styles.text, { color: colors.primary.yaleBlue }]}>
+            {count > countDisplayThreshold
+              ? countDisplayThreshold + '+'
+              : count}{' '}
+            new matches are waiting!{' '}
+            <StyledText style={styles.text}>{description}</StyledText>
+          </StyledText>
+        </View>
+        <View style={{ paddingHorizontal: 20 }}>
+          <PrimaryButton label={'See who likes you'} size="lg" />
+        </View>
       </View>
     </View>
   );

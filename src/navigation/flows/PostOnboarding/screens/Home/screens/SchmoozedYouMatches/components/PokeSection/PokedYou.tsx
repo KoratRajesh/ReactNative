@@ -17,36 +17,45 @@ import React from 'react';
 import { getAge } from '@utils';
 
 const PokedYou = ({
+  title,
   data,
   seeAllPokedYou,
   navigateToMatchScreen,
 }: {
+  title: string;
   data: SyMiniViewProfile[];
   seeAllPokedYou: () => void;
   navigateToMatchScreen: (index: number, item?: MatchProfile) => void;
 }) => {
   if (!data?.length) return null;
   return (
-    <LinearGradient
-      colors={gradientColors.pokedYou}
-      {...gradientProps.pokedYou}
-      style={styles.pokedYouContainer}
-    >
+    <View style={styles.pokedYouWrap}>
+      <LinearGradient
+        colors={gradientColors.pokedYou}
+        {...gradientProps.pokedYou}
+        style={styles.bgGradient}
+      />
       <View style={styles.pokedYouHeader}>
         <View style={styles.pokedYouTitleRow}>
           <FastImage
-            source={require('@images/poke/poke.webp')}
+            source={require('@images/poke/disbled-poke.webp')}
             style={styles.pokedYouIcon}
           />
-          <StyledText style={styles.pokedYouTitleText} variant="h2">
-            Poked you
+          <StyledText style={styles.headerTitleText} variant="h4">
+            {title}
           </StyledText>
         </View>
-        <StyledText variant="b2-i">
-          Schmooze if they match your vibe!
-        </StyledText>
+        <Pressable style={styles.viewAllWrap} onPress={seeAllPokedYou}>
+          <StyledText style={styles.viewAllText} variant="b2-m">
+            View All
+          </StyledText>
+          <ArrowIcon
+            color={colors.primary.yaleBlue}
+            size={12}
+            strokeWidth={2}
+          />
+        </Pressable>
       </View>
-      <View style={styles.pokedYouSpacer} />
       <ScrollView
         horizontal
         contentContainerStyle={styles.pokedYouScrollContent}
@@ -165,7 +174,7 @@ const PokedYou = ({
           );
         })}
       </ScrollView>
-    </LinearGradient>
+    </View>
   );
 };
 
@@ -184,7 +193,7 @@ const ItemBlurView = ({
       style={styles.blurView}
       tint="dark"
     >
-      <View style={styles.blurViewContainer}>
+      <View>
         <StyledText style={styles.blurViewText} variant="b2-m">
           View all who poked you!
         </StyledText>

@@ -247,13 +247,14 @@ interface Init_Raw {
   new_match_expiry_time_hours: number;
   sy_advanced_filter_config: {
     age_range: { min: number; max: number };
-    height_range_cm: { min: number; max: number };
-    distance_range_km: { min: number; max: number };
+    height_range_inch: { min: number; max: number };
+    distance_range_km: { max: number };
     dating_intentions_choices: { label: string; value: string }[];
     smoking_habit_choices: { label: string; value: string }[];
     drinking_habit_choices: { label: string; value: string }[];
     languages_choices: { label: string; value: string }[];
     religious_belief_choices: { label: string; value: string }[];
+    allow_beyond_max_distance: boolean;
   };
   interest_categories: UserInterestCategoryRaw[];
 }

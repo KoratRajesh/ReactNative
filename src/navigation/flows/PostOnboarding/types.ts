@@ -1,4 +1,8 @@
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+import {
+  MatchProfile,
+  MatchUgcMemes,
+  SyMiniViewProfile,
+} from '@api/v3/matches/types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 import type {
   ChatRoom,
@@ -328,7 +332,9 @@ type PostOnboardingFlowStackParamList = {
   };
   RevealPendingMatches: undefined;
   AdvancedFilters: undefined;
-  FilteredAllProfiles: undefined;
+  FilteredAllProfiles: {
+    profiles: SyMiniViewProfile[];
+  };
   Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';

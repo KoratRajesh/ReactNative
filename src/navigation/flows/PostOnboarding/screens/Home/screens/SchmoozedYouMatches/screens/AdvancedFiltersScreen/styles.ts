@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   buttonWrap: {
     backgroundColor: colors.background.arcticBlue,
-    paddingBottom: dimensions[8],
+    paddingBottom: dimensions[6],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[3],
   },
@@ -15,6 +15,14 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
+  },
+  resetButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 'auto',
+  },
+  resetButtonText: {
+    color: colors.typography.blueDisabled,
   },
   scrollView: { marginHorizontal: dimensions[4] },
   wrapper: {

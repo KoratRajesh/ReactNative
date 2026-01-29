@@ -29,30 +29,40 @@ const ComplimentSection = ({
 }) => {
   if (!data?.length) return null;
   return (
-    <LinearGradient
-      colors={gradientColors.complimentYou}
-      {...gradientProps.complimentYou}
-      style={styles.complimentYouContainer}
-    >
+    <View style={styles.complimentYouWrap}>
+      <LinearGradient
+        colors={gradientColors.complimentYou}
+        {...gradientProps.complimentYou}
+        style={styles.bgGradient}
+      />
       <View style={styles.complimentYouHeader}>
         <View style={styles.complimentYouTitleRow}>
           <FlashIcon />
-          <StyledText style={styles.complimentYouTitleText} variant="h3">
+          <StyledText style={styles.titleText} variant="h4">
             {title}
           </StyledText>
         </View>
+        <Pressable style={styles.viewAllWrap} onPress={seeAllComplimentYou}>
+          <StyledText style={styles.viewAllText} variant="b2-m">
+            View All
+          </StyledText>
+          <ArrowIcon
+            color={colors.primary.yaleBlue}
+            size={12}
+            strokeWidth={2}
+          />
+        </Pressable>
       </View>
-      <View style={styles.complimentYouSpacer} />
       <ScrollView
         horizontal
         contentContainerStyle={styles.complimentYouScrollContent}
         showsHorizontalScrollIndicator={false}
       >
-        {data.slice(0, 5).map((item, index) => {
+        {data.slice(0, 3).map((item, index) => {
           const formatted = parseFloat(
             item.matchDetails.humorMatchPercentage.toString()
           ).toFixed(1);
-          const shouldRenderBlurView = index >= 4;
+          const shouldRenderBlurView = index >= 2;
           return (
             <React.Fragment
               key={item.otherUserProfile.userId + index.toString()}
@@ -154,7 +164,6 @@ const ComplimentSection = ({
                         )}
                       </ScrollView> */}
                     </View>
-
                     <View style={styles.complimentYouMessageContainer}>
                       <StyledText
                         numberOfLines={3}
@@ -171,7 +180,7 @@ const ComplimentSection = ({
           );
         })}
       </ScrollView>
-    </LinearGradient>
+    </View>
   );
 };
 

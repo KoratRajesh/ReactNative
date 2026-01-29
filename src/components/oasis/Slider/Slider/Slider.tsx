@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -34,19 +34,25 @@ const RangeSlider = ({
   };
 
   const thumbTranslationX = useSharedValue(
-    (initialValue ?? min) + THUMB_SIZE / 2
+    convertValueToOffset({
+      max,
+      min,
+      width: gridSystem.nestedGrid.getWidthByColumns(6),
+      thumbWidth: THUMB_SIZE,
+      value: initialValue ?? min,
+    })
   );
-  const initialValueRef = useRef(initialValue ?? min);
+
   useEffect(() => {
-    const initialTranslation = convertValueToOffset({
+    const newTranslation = convertValueToOffset({
       max,
       min,
       width,
       thumbWidth: THUMB_SIZE,
-      value: initialValueRef.current,
+      value: initialValue ?? min,
     });
-    thumbTranslationX.value = withTiming(initialTranslation);
-  }, [thumbTranslationX, width, max, min]);
+    thumbTranslationX.value = withTiming(newTranslation);
+  }, [initialValue, thumbTranslationX, width, max, min]);
 
   const selectedTrackStyle = useAnimatedStyle(() => {
     return {

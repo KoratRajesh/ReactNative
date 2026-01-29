@@ -203,15 +203,15 @@ interface SetAdvancedFiltersPayload {
   payload: {
     min_age?: number;
     max_age?: number;
-    min_height_cm?: number;
-    max_height_cm?: number;
-    min_distance_km?: number;
+    min_height_inches?: number;
+    max_height_inches?: number;
     max_distance_km?: number;
     dating_intentions?: string[];
     smoking_habit?: string[];
     drinking_habit?: string[];
     languages?: string[];
     religious_belief?: string[];
+    allow_beyond_max_distance?: boolean;
   };
 }
 

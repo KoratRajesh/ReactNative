@@ -471,12 +471,11 @@ const transformInitData = (rawData: Init_Raw) => {
         min: rawData.sy_advanced_filter_config.age_range.min,
         max: rawData.sy_advanced_filter_config.age_range.max,
       },
-      heightRangeCm: {
-        min: rawData.sy_advanced_filter_config.height_range_cm.min,
-        max: rawData.sy_advanced_filter_config.height_range_cm.max,
+      heightRangeInch: {
+        min: rawData.sy_advanced_filter_config.height_range_inch.min,
+        max: rawData.sy_advanced_filter_config.height_range_inch.max,
       },
       distanceRangeKm: {
-        min: rawData.sy_advanced_filter_config.distance_range_km.min,
         max: rawData.sy_advanced_filter_config.distance_range_km.max,
       },
       datingIntentionsChoices:
@@ -488,6 +487,8 @@ const transformInitData = (rawData: Init_Raw) => {
       languagesChoices: rawData.sy_advanced_filter_config.languages_choices,
       religiousBeliefChoices:
         rawData.sy_advanced_filter_config.religious_belief_choices,
+      allowBeyondMaxDistance:
+        rawData.sy_advanced_filter_config.allow_beyond_max_distance,
     },
     interestCategories: rawData.interest_categories
       ? rawData.interest_categories.map((category) => {

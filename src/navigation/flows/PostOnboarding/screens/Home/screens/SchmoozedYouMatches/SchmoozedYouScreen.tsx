@@ -5,7 +5,6 @@ import {
   FlashIcon,
   HeartIcon,
   OutlinedText,
-  // PreferenceIcon,
   ScreenFrame,
   Show,
   StyledText,
@@ -860,14 +859,29 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       viewPosition: 0,
     });
   }, [syGrid]);
-  const seeAllPokedYou = useCallback(() => {
-    setSelectedChip('only_with_pokes');
-    toggleFilter('only_with_pokes');
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'See all poked you',
+
+  const seeAllComplimentedYou = useCallback(() => {
+    navigation.navigate('FilteredAllProfiles', {
+      profiles:
+        syGrid?.find((item) => item.title == 'Complimented you')?.data ?? [],
     });
-  }, [toggleFilter]);
+  }, [navigation, syGrid]);
+
+  const seeAllPokedYou = useCallback(() => {
+    navigation.navigate('FilteredAllProfiles', {
+      profiles: syGrid?.find((item) => item.title == 'Poked you')?.data ?? [],
+    });
+  }, [navigation, syGrid]);
+
+  // const seeAllPokedYou1 = useCallback(() => {
+  //   setSelectedChip('only_with_pokes');
+  //   toggleFilter('only_with_pokes');
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.SchmoozedYouScreen,
+  //     eventName: 'See all poked you',
+  //   });
+  // }, [toggleFilter]);
+
   const toastShown = useRef(false);
   useEffect(() => {
     setTimeout(() => {
@@ -1115,6 +1129,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                             <PokedYou
                               navigateToMatchScreen={navigateToMatchScreen}
                               seeAllPokedYou={seeAllPokedYou}
+                              title={'Poked you'}
                               data={
                                 syGrid?.find(
                                   (item) => item.title == 'Poked you'
@@ -1131,7 +1146,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                         ) !== -1 ? (
                           <ComplimentSection
                             navigateToMatchScreen={navigateToMatchScreen}
-                            seeAllPokedYou={seeAllPokedYou}
+                            seeAllComplimentYou={seeAllComplimentedYou}
                             title={'Complimented you'}
                             data={
                               syGrid?.find(
