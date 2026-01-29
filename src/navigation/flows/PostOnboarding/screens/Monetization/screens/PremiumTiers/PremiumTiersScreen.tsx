@@ -421,6 +421,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     logPurchaseScreenEvents('Buy Button');
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const psSubReplacementMode = selectedBasePlan?.psSubReplacementMode;
     setHasInitiatedPurchase(true);
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
@@ -444,7 +445,8 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -453,7 +455,8 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           productSkuId,
           basePlanIdentifier,
           offerIdentifier,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {

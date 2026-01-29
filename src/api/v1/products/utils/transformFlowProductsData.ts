@@ -121,6 +121,7 @@ export const transformFlowDetailItems = (
         upgradeText: product.upgrade_text,
         disabledText: product.disabled_text,
         priceWithoutProration: product.price_without_proration,
+        psSubReplacementMode: product.ps_sub_replacement_mode,
         abExperiment: product.ab_experiment
           ? {
               abPlatform: product.ab_experiment.ab_platform,

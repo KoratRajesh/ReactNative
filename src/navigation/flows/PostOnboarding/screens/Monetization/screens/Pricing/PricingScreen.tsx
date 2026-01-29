@@ -757,6 +757,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     setHasInitiatedPurchase(true);
     const { validityCount, validityType } = getMetricsFromLabel(label);
     const productSkuId = productDetails?.productSkuId ?? '';
+    const psSubReplacementMode = productDetails?.psSubReplacementMode;
 
     setCurrentGroupType(productDetails?.groupType);
     logPurchaseScreenEvents('Buy Button', {
@@ -790,7 +791,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
             productSkuId,
             id,
             selectedOfferId ?? undefined,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -799,7 +801,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
           productSkuId,
           id,
           selectedOfferId ?? undefined,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {

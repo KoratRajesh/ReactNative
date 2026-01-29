@@ -433,7 +433,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
     // callBuyButtonEvent();
     logPurchaseScreenEvents('Buy Button');
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
-    console.log('====>>>', productSkuId);
+    const psSubReplacementMode = selectedBasePlan?.psSubReplacementMode;
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
       const offerIdentifier = selectedBasePlan?.offerIdentifier;
@@ -456,7 +456,8 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -465,7 +466,8 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
           productSkuId,
           basePlanIdentifier,
           offerIdentifier,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {

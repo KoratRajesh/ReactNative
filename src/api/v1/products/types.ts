@@ -534,6 +534,7 @@ export type ProductDetailsRaw = {
   upgrade_text?: string;
   disabled_text?: string;
   price_without_proration?: number;
+  ps_sub_replacement_mode?: number;
 };
 
 export type AbExperimentRaw = {

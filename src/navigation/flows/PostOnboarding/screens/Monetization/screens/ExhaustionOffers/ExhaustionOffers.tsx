@@ -477,6 +477,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     setHasInitiatedPurchase(true);
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const psSubReplacementMode = selectedBasePlan?.psSubReplacementMode;
     const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
 
     logPurchaseScreenEvents('Buy Button', {
@@ -507,7 +508,8 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -516,7 +518,8 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
           productSkuId,
           basePlanIdentifier,
           offerIdentifier,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
@@ -528,6 +531,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     selectedBasePlan?.offerIdentifier,
     selectedBasePlan?.productSkuId,
     selectedBasePlan?.basePlanIdentifier,
+    selectedBasePlan?.psSubReplacementMode,
     selectedBasePlan?.isOffer,
     selectedBasePlan?.offerCode,
     selectedBasePlan?.offerType,

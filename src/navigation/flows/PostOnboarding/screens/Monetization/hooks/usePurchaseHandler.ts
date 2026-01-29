@@ -374,7 +374,8 @@ const usePurchaseHandler = (
     skuId: string,
     basePlanId: string,
     offerId?: string,
-    iosOfferDetails?: OfferSignature
+    iosOfferDetails?: OfferSignature,
+    psSubReplacementMode?: number
   ) => {
     try {
       if (Platform.OS === 'android' && config) {
@@ -442,7 +443,7 @@ const usePurchaseHandler = (
           obfuscatedProfileId: userUuid,
           isOfferPersonalized: true,
           purchaseToken: activePurchaseToken || undefined,
-          replacementMode: activePurchaseToken ? 2 : undefined,
+          replacementMode: psSubReplacementMode ?? undefined,
         };
 
         // Only add replacement params if there's an active subscription to replace
