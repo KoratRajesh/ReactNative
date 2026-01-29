@@ -41,21 +41,24 @@ const HeaderProfileButton = ({ onPress }: Props) => {
       <Icon />
     </Suspense>
   );
+  const profileCompletion = data?.profileCompletionPercentage ?? 0;
 
   return (
     <Pressable
-      style={styles.wrapper}
       hitSlop={{
         top: dimensions[2],
         bottom: dimensions[2],
         left: dimensions[2],
         right: dimensions[2],
       }}
+      style={[
+        styles.wrapper,
+        { paddingBottom: profileCompletion == 100 ? 0 : 6 },
+      ]}
       onPress={onPress}
     >
       {renderedIcon}
-      {data?.profileCompletionPercentage &&
-      data?.profileCompletionPercentage == 100 ? null : (
+      {profileCompletion == 100 ? null : (
         <Animated.View
           style={[
             styles.percentWrapper,
