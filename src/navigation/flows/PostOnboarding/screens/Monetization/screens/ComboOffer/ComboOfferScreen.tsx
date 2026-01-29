@@ -380,6 +380,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     setHasInitiatedPurchase(true);
     const { validityCount, validityType } = getMetricsFromLabel(label);
     const productSkuId = productDetails?.productSkuId ?? '';
+    const psSubReplacementMode = productDetails?.psSubReplacementMode;
 
     setCurrentGroupType(productDetails?.groupType);
     logScreenEvents(EventEnum.PurchaseOptionsScreen, 'Buy Button', {
@@ -412,7 +413,8 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
             productSkuId,
             id,
             selectedOfferId ?? undefined,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -421,7 +423,8 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
           productSkuId,
           id,
           selectedOfferId ?? undefined,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
