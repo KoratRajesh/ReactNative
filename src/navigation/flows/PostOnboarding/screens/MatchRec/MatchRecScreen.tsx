@@ -103,6 +103,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { getPronoun } from '@utils/utility';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
+import { ulid } from 'ulid';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
@@ -189,6 +190,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       schmoozedYouRef.current?.present();
     },
   });
+
+  useEffect(() => {
+    primitiveStorage.set(
+      MetaInfoStorageKeys.MatchSessionId,
+      ulid(Date.now()).toString()
+    );
+  }, []);
 
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -2452,7 +2460,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           };
         }
       );
-
+      console.log('deleting sessionId');
+      primitiveStorage.delete(MetaInfoStorageKeys.MatchSessionId);
       onDismissSchmoozedYouSheet();
       // Prompt the user before leaving the screen
     });

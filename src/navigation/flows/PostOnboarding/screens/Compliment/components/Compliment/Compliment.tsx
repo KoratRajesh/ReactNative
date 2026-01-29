@@ -1,11 +1,4 @@
 import {
-  ComplimentItemData,
-  LocalComplimentData,
-  useFetchAvailableItems,
-  useGetAIComplimentQuery,
-  useLocalComplimentData,
-} from '@hooks';
-import {
   ActiveComplimentIcon,
   BotIcon,
   ForwardIcon,
@@ -15,29 +8,35 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { FlatList, Keyboard, Pressable, TextInput, View } from 'react-native';
-import { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { Props } from './types';
-import { colors, dimensions } from '@foundation';
-import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSharedValue } from 'react-native-reanimated';
 import { AiComplimentMeta, SectionType } from '@api/v1';
 import {
   AiComplimentModel,
   EMPTY_AI_DATA,
 } from '@hooks/matchData/useGetAIComplimentQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { QueryKeyGenerator, debounce } from '@utils';
+import {
+  ComplimentItemData,
+  LocalComplimentData,
+  useAiComplimentActionMutation,
+  useFetchAvailableItems,
+  useGetAIComplimentQuery,
+  useLocalComplimentData,
+} from '@hooks';
+import { FlatList, Keyboard, Pressable, TextInput, View } from 'react-native';
+import { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { QueryKeyGenerator, debounce, normalizedWordSimilarity } from '@utils';
+import { colors, dimensions } from '@foundation';
 
 import AnimatedLottieView from 'lottie-react-native';
-import remoteConfig from '@react-native-firebase/remote-config';
 import FastImage from '@d11/react-native-fast-image';
+import { Props } from './types';
+import remoteConfig from '@react-native-firebase/remote-config';
+import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
+import { useQueryClient } from '@providers';
+import { useSharedValue } from 'react-native-reanimated';
 
 const COMPLIMENT_MAX_LENGTH = 180;
-// const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
 
 const Compliment = ({
   onPressSend,
@@ -56,9 +55,15 @@ const Compliment = ({
   const callInitialAPI = useRef(false);
   const aiSetKeyRef = useRef<string | null>(null);
   const typingKeyRef = useRef<string | null>(null);
+  const viewedSuggestionsRef = useRef<Set<string>>(new Set());
+  const complimentListRef = useRef<{ suggestion_id: string; text: string }[]>([
+    { suggestion_id: '', text: '' },
+  ]);
 
   const [showAiData, setShowAiData] = useState(fromAICompliment);
-  const [complimentList, setComplimentList] = useState<string[]>(['']);
+  const [complimentList, setComplimentList] = useState<
+    { suggestion_id: string; text: string }[]
+  >([{ suggestion_id: '', text: '' }]);
   const sharedActiveIndex = useSharedValue(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [retryCount, setRetryCount] = useState(0);
@@ -76,6 +81,12 @@ const Compliment = ({
   } = useGetAIComplimentQuery({
     otherUserId: matchUserId,
     enabled: showAICompliment && fromAICompliment,
+    forPoke: forPoke,
+  });
+  const { mutate: aiComplimentActionMutation } = useAiComplimentActionMutation({
+    onError: (error) => {
+      console.log('error', error);
+    },
   });
 
   const handleContentSizeChange = (index: number, height: number) => {
@@ -185,7 +196,7 @@ const Compliment = ({
       prevKeyRef.current = currentKey;
       setRetryCount(0);
       setCurrentIndex(0);
-      setComplimentList(['']);
+      setComplimentList([{ suggestion_id: '', text: '' }]);
       return;
     }
     prevKeyRef.current = currentKey;
@@ -203,9 +214,9 @@ const Compliment = ({
       const finalList = Array.from({
         length: Math.max(slicedApi.length, updatedList.length),
       }).map((_, i) =>
-        updatedList[i] && updatedList[i].trim() !== ''
+        updatedList[i] && updatedList[i].text.trim() !== ''
           ? updatedList[i]
-          : slicedApi[i] ?? ''
+          : slicedApi[i] ?? { suggestion_id: '', text: '' }
       );
 
       const sliced = apiData.slice(0, totalRetry + 1);
@@ -213,7 +224,7 @@ const Compliment = ({
         JSON.stringify(prev) !== JSON.stringify(finalList)
           ? finalList.length > 0
             ? finalList
-            : ['']
+            : [{ suggestion_id: '', text: '' }]
           : prev
       );
       const initialHeights: Record<number, number> = {};
@@ -226,10 +237,25 @@ const Compliment = ({
       if (aiSetKeyRef.current !== currentIndexKey) {
         aiSetKeyRef.current = currentIndexKey;
         setAiTextInCurrentCompliment({
-          aiText: sliced[currentIndex] ?? '',
+          aiText: sliced[currentIndex]?.text ?? '',
           item_index: currentIndex,
           option_index: currentIndex,
         });
+
+        // Track initial view of the suggestion
+        const initialViewItem = sliced[currentIndex];
+        if (
+          initialViewItem?.suggestion_id &&
+          !viewedSuggestionsRef.current.has(initialViewItem.suggestion_id)
+        ) {
+          viewedSuggestionsRef.current.add(initialViewItem.suggestion_id);
+          aiComplimentActionMutation({
+            action: 'VIEWED_SUGGESTION',
+            suggestionId: initialViewItem.suggestion_id,
+            otherUserId: matchUserId,
+            sent_similarity_score: null,
+          });
+        }
       }
     }
 
@@ -242,6 +268,7 @@ const Compliment = ({
       getComplimentData();
     }
   }, [
+    aiComplimentActionMutation,
     aiGeneratedData,
     complimentList,
     currentIndex,
@@ -249,6 +276,7 @@ const Compliment = ({
     getComplimentData,
     isFetching,
     localComplimentData,
+    matchUserId,
     retryCount,
     setAiTextInCurrentCompliment,
   ]);
@@ -298,9 +326,9 @@ const Compliment = ({
 
         const updatedList = Array.from(
           { length: Math.max(item.updatedList?.length ?? 0, currentIndex + 1) },
-          (_, i) => item.updatedList?.[i] ?? ''
+          (_, i) => item.updatedList?.[i] ?? { suggestion_id: '', text: '' }
         );
-        updatedList[currentIndex] = text;
+        updatedList[currentIndex] = { suggestion_id: '', text: text };
 
         return {
           ...safePrev,
@@ -327,7 +355,9 @@ const Compliment = ({
     setTimeout(() => {
       if (complimentList.length > currentIndex) {
         setUseAiButtonTitle(
-          complimentList[currentIndex].length > 0 ? 'Make it better' : 'Use AI'
+          complimentList[currentIndex].text.length > 0
+            ? 'Make it better'
+            : 'Use AI'
         );
       }
     }, 800);
@@ -397,6 +427,7 @@ const Compliment = ({
     if (!selectedAsset) return;
     const apiData =
       aiGeneratedData?.[section]?.[selectedAsset.id]?.compliments ?? [];
+    console.log('apiData', apiData);
     if (apiData.length === count) return;
 
     if (forPoke) {
@@ -456,6 +487,11 @@ const Compliment = ({
     }, 500);
   };
 
+  // Keep ref in sync with complimentList for use in onViewableItemsChanged
+  useEffect(() => {
+    complimentListRef.current = complimentList;
+  }, [complimentList]);
+
   useEffect(() => {
     if (complimentList.length > 0 && showAICompliment) {
       requestAnimationFrame(() => {
@@ -474,13 +510,41 @@ const Compliment = ({
   }, [currentIndex, complimentList.length, showAICompliment]);
 
   const handleEditMessage = (index: number, newMessage: string) => {
+    const previousText = complimentList[index]?.text ?? '';
+    const suggestionId = complimentList[index]?.suggestion_id ?? '';
+
     setComplimentList((prev) =>
-      prev.map((item, i) => (i === index ? newMessage : item))
+      prev.map((item, i) =>
+        i === index
+          ? { suggestion_id: item.suggestion_id, text: newMessage }
+          : item
+      )
     );
+
+    // Call mutation when AI-generated compliment is fully cleared
+    if (
+      previousText.trim().length > 0 &&
+      newMessage.trim().length === 0 &&
+      suggestionId
+    ) {
+      aiComplimentActionMutation({
+        action: 'CLEARED_TEXT',
+        suggestionId: suggestionId,
+        otherUserId: matchUserId,
+        sent_similarity_score: 0,
+      });
+    }
+
     debouncedSetCompliment(newMessage);
   };
 
-  const renderItem = ({ item, index }: { item: string; index: number }) => {
+  const renderItem = ({
+    item,
+    index,
+  }: {
+    item: { suggestion_id: string; text: string };
+    index: number;
+  }) => {
     const dynamicHeight = inputHeights[index] ?? 44;
     return (
       <View style={styles.textInputWrapper}>
@@ -494,7 +558,7 @@ const Compliment = ({
           placeholder={`Say something nice :)`}
           placeholderTextColor={colors.typography.tDisabled}
           textAlignVertical="top"
-          value={item}
+          value={item.text}
           style={[
             styles.input,
             {
@@ -522,7 +586,7 @@ const Compliment = ({
   };
 
   const { messageLength, showLimitText } = useMemo(() => {
-    const length = complimentList[currentIndex]?.length ?? 0;
+    const length = complimentList[currentIndex]?.text.length ?? 0;
     return {
       messageLength: length,
       showLimitText: length >= COMPLIMENT_MAX_LENGTH - 50,
@@ -541,6 +605,37 @@ const Compliment = ({
 
   const callSendMessage = () => {
     Keyboard.dismiss();
+    const currentText = complimentList[currentIndex]?.text ?? '';
+    const suggestionId = complimentList[currentIndex]?.suggestion_id ?? '';
+
+    // Don't send mutation if text is completely empty
+    if (currentText.trim().length > 0 && suggestionId && localComplimentData) {
+      const { id: section, complimentData } =
+        localComplimentData.currentCompliment;
+      const selectedAsset = complimentData?.complimentedOnAsset;
+
+      if (selectedAsset) {
+        const itemId = selectedAsset.id;
+        const originalCompliments =
+          aiGeneratedData?.[section]?.[itemId]?.compliments ?? [];
+        const originalText = originalCompliments[currentIndex]?.text ?? '';
+
+        // Calculate similarity score and determine action
+        const isUnedited = originalText.trim() === currentText.trim();
+        const similarityScore = isUnedited
+          ? 1
+          : normalizedWordSimilarity(originalText, currentText);
+        const action = isUnedited ? 'SENT_WITHOUT_EDIT' : 'SENT_WITH_EDIT';
+
+        aiComplimentActionMutation({
+          action,
+          suggestionId,
+          otherUserId: matchUserId,
+          sent_similarity_score: similarityScore,
+        });
+      }
+    }
+
     if (forPoke) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
@@ -557,7 +652,8 @@ const Compliment = ({
         },
       });
     }
-    onPressSend(complimentList[currentIndex]);
+    console.log('currentText', currentText);
+    onPressSend(currentText);
   };
 
   const viewabilityConfig = { viewAreaCoveragePercentThreshold: 88 };
@@ -567,6 +663,23 @@ const Compliment = ({
       sharedActiveIndex.value = index;
       if (index !== currentIndex) {
         setCurrentIndex(index);
+      }
+
+      // Track viewed suggestions and call mutation for first-time views
+      const viewedItem = complimentListRef.current[index];
+      if (
+        viewedItem?.suggestion_id &&
+        !viewedSuggestionsRef.current.has(viewedItem.suggestion_id)
+      ) {
+        viewedSuggestionsRef.current.add(viewedItem.suggestion_id);
+
+        // Call the mutation with VIEWED_SUGGESTION action
+        aiComplimentActionMutation({
+          action: 'VIEWED_SUGGESTION',
+          suggestionId: viewedItem.suggestion_id,
+          otherUserId: matchUserId,
+          sent_similarity_score: null,
+        });
       }
     }
   }).current;
