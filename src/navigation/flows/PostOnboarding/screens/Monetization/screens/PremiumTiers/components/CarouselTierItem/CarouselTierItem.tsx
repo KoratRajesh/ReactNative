@@ -142,7 +142,11 @@ const CarouselTierItem = ({
       : `🔓 Unlock ${unlockMoreList.length} more features for best value`;
 
   const horizontalMargins = useMemo(() => {
-    if (Platform.OS === 'ios') return {};
+    if (Platform.OS === 'ios')
+      return {
+        marginLeft: -8,
+        marginRight: dimensions[5],
+      };
     return {
       marginLeft: -dimensions[5],
       marginRight: dimensions[5],
