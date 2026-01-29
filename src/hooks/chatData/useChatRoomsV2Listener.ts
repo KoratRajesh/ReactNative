@@ -26,7 +26,6 @@ const useChatRoomsV2Listener = () => {
   const { data: userData } = useUserDetailsQuery();
   const realm = useRealm();
   const isFirstSnapshot = useRef(true);
-
   /**
    * Handles Realm synchronization and updates all relevant query caches
    * for different chat list types (archived, friends, matchesAndOutreach, deleted)
@@ -89,137 +88,141 @@ const useChatRoomsV2Listener = () => {
           }
         }
 
-        // Update all relevant query caches
-        const chatListTypes = [
-          'archived',
-          'friends',
-          'matchesAndOutreach',
-          'deleted',
-        ] as const;
-        const chatRoomTypes = ['both', 'empty', 'nonEmpty'] as const;
+        let chatListType:
+            | 'archived'
+            | 'matchesAndOutreach'
+            | 'friends'
+            | 'deleted',
+          chatRoomType: 'both' | 'empty' | 'nonEmpty';
+        if (isArchiveRoom) {
+          chatListType = 'archived';
+        } else if (updatedRoomRaw.is_closed) {
+          chatListType = 'deleted';
+        } else if (updatedRoomRaw.doc_type === 'BFF_MATCH') {
+          chatListType = 'friends';
+        } else {
+          chatListType = 'matchesAndOutreach';
+        }
 
-        chatListTypes.forEach((chatListType) => {
-          chatRoomTypes.forEach((chatRoomType) => {
-            const queryKey = QueryKeyGenerator.ChatRoomList(
-              chatListType,
-              chatRoomType
-            );
+        if (updatedRoomRaw.is_empty) {
+          chatRoomType = 'empty';
+        } else {
+          chatRoomType = 'nonEmpty';
+        }
+        const queryKey = QueryKeyGenerator.ChatRoomList(
+          chatListType,
+          chatRoomType
+        );
 
-            if (changedSnapshot.type === 'removed') {
-              queryClient.setQueryData<Array<FriendChatRoom | MnOChatRoom>>(
-                queryKey,
-                (chatlist) => {
-                  return chatlist?.filter(
-                    (chatroom) =>
-                      chatroom.chatRoomId !== updatedRoomRaw.chatroom_id
-                  );
-                }
+        if (changedSnapshot.type === 'removed') {
+          queryClient.setQueryData<Array<FriendChatRoom | MnOChatRoom>>(
+            queryKey,
+            (chatlist) => {
+              return chatlist?.filter(
+                (chatroom) => chatroom.chatRoomId !== updatedRoomRaw.chatroom_id
               );
-            } else {
-              // Update based on chat list type
-              switch (chatListType) {
-                case 'archived': {
-                  if (isArchiveRoom) {
-                    const queryData =
-                      queryClient.getQueryData<
-                        Array<FriendChatRoom | MnOChatRoom>
-                      >(queryKey);
-
-                    const updatedRoom =
-                      updatedRoomRaw.doc_type === 'BFF_MATCH'
-                        ? transformRawChatRoom(updatedRoomRaw, 'FRIEND')
-                        : parseMnOChatRoom(updatedRoomRaw);
-
-                    const reorderedList = reorderChatRoom(
-                      updatedRoom,
-                      queryData ?? []
-                    );
-
-                    queryClient.setQueryData<
-                      Array<FriendChatRoom | MnOChatRoom>
-                    >(queryKey, (chatList) => {
-                      if (!chatList) {
-                        return;
-                      }
-                      return reorderedList;
-                    });
-                  }
-                  break;
-                }
-                case 'friends': {
-                  if (
-                    !isArchiveRoom &&
-                    updatedRoomRaw.doc_type === 'BFF_MATCH'
-                  ) {
-                    const queryData =
-                      queryClient.getQueryData<FriendChatRoom[]>(queryKey);
-
-                    const updatedRoom = transformRawChatRoom(
-                      updatedRoomRaw,
-                      'FRIEND'
-                    );
-
-                    const reorderedList = reorderChatRoom(
-                      updatedRoom,
-                      queryData ?? []
-                    );
-
-                    queryClient.setQueryData<FriendChatRoom[]>(queryKey, () => {
-                      return reorderedList;
-                    });
-                  }
-                  break;
-                }
-                case 'matchesAndOutreach': {
-                  if (
-                    !isArchiveRoom &&
-                    [
-                      'MATCH',
-                      'OUTREACH',
-                      'EXTERNAL',
-                      'GOLDEN_MATCH',
-                      'REWARDS',
-                    ].includes(updatedRoomRaw.doc_type)
-                  ) {
-                    const queryData =
-                      queryClient.getQueryData<MnOChatRoom[]>(queryKey);
-
-                    const updatedRoom = parseMnOChatRoom(updatedRoomRaw);
-                    const reorderedList = reorderChatRoom(
-                      updatedRoom,
-                      queryData ?? []
-                    );
-
-                    queryClient.setQueryData<MnOChatRoom[]>(queryKey, () => {
-                      return reorderedList;
-                    });
-                  }
-                  break;
-                }
-                case 'deleted': {
-                  const isDeleted =
-                    updatedRoomRaw.invisible_to_user_ids?.includes(userId) ??
-                    false;
-                  if (isDeleted) {
-                    const queryData =
-                      queryClient.getQueryData<MnOChatRoom[]>(queryKey);
-
-                    const updatedRoom = parseMnOChatRoom(updatedRoomRaw);
-                    const reorderedList = reorderChatRoom(
-                      updatedRoom,
-                      queryData ?? []
-                    );
-
-                    queryClient.setQueryData<MnOChatRoom[]>(queryKey, () => {
-                      return reorderedList;
-                    });
-                  }
-                  break;
-                }
-              }
             }
-          });
-        });
+          );
+        } else {
+          // Update based on chat list type
+          switch (chatListType) {
+            case 'archived': {
+              if (isArchiveRoom) {
+                const queryData =
+                  queryClient.getQueryData<Array<FriendChatRoom | MnOChatRoom>>(
+                    queryKey
+                  );
+
+                const updatedRoom =
+                  updatedRoomRaw.doc_type === 'BFF_MATCH'
+                    ? transformRawChatRoom(updatedRoomRaw, 'FRIEND')
+                    : parseMnOChatRoom(updatedRoomRaw);
+
+                const reorderedList = reorderChatRoom(
+                  updatedRoom,
+                  queryData ?? []
+                );
+
+                queryClient.setQueryData<Array<FriendChatRoom | MnOChatRoom>>(
+                  queryKey,
+                  (chatList) => {
+                    if (!chatList) {
+                      return;
+                    }
+                    return reorderedList;
+                  }
+                );
+              }
+              break;
+            }
+            case 'friends': {
+              if (!isArchiveRoom && updatedRoomRaw.doc_type === 'BFF_MATCH') {
+                const queryData =
+                  queryClient.getQueryData<FriendChatRoom[]>(queryKey);
+
+                const updatedRoom = transformRawChatRoom(
+                  updatedRoomRaw,
+                  'FRIEND'
+                );
+
+                const reorderedList = reorderChatRoom(
+                  updatedRoom,
+                  queryData ?? []
+                );
+
+                queryClient.setQueryData<FriendChatRoom[]>(queryKey, () => {
+                  return reorderedList;
+                });
+              }
+              break;
+            }
+            case 'matchesAndOutreach': {
+              if (
+                !isArchiveRoom &&
+                [
+                  'MATCH',
+                  'OUTREACH',
+                  'EXTERNAL',
+                  'GOLDEN_MATCH',
+                  'REWARDS',
+                ].includes(updatedRoomRaw.doc_type)
+              ) {
+                const queryData =
+                  queryClient.getQueryData<MnOChatRoom[]>(queryKey);
+
+                const updatedRoom = parseMnOChatRoom(updatedRoomRaw);
+                const reorderedList = reorderChatRoom(
+                  updatedRoom,
+                  queryData ?? []
+                );
+
+                queryClient.setQueryData<MnOChatRoom[]>(queryKey, () => {
+                  return reorderedList;
+                });
+              }
+              break;
+            }
+            case 'deleted': {
+              const isDeleted =
+                updatedRoomRaw.invisible_to_user_ids?.includes(userId) ?? false;
+              if (isDeleted) {
+                const queryData =
+                  queryClient.getQueryData<MnOChatRoom[]>(queryKey);
+
+                const updatedRoom = parseMnOChatRoom(updatedRoomRaw);
+                const reorderedList = reorderChatRoom(
+                  updatedRoom,
+                  queryData ?? []
+                );
+
+                queryClient.setQueryData<MnOChatRoom[]>(queryKey, () => {
+                  return reorderedList;
+                });
+              }
+              break;
+            }
+          }
+        }
       });
     },
     [queryClient, realm, userData?.userId]
