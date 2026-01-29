@@ -73,40 +73,43 @@ const MessageList = ({
       }}
     >
       <FlashList
-        inverted
         contentContainerStyle={styles.list}
         data={messagesList}
-        estimatedItemSize={40}
         getItemType={getCSMessageType}
         initialScrollIndex={0}
         showsVerticalScrollIndicator={false}
+        style={{ flex: 1, transform: [{ scaleY: -1 }] }}
         keyExtractor={(item) => {
-          if (item.type === 'dateStamp') {
-            return item.time.toString();
-          } else {
-            return item.messageId;
-          }
+          if (!item) return '';
+          return (
+            item.messageId +
+            (item.updateAt?.toString() || '') +
+            (item.createAt?.toString() || '')
+          );
         }}
         renderItem={({ item }) => {
+          let content;
           switch (item.type) {
             case 'csQueryInitiation':
-              return (
+              content = (
                 <View style={styles.csQueryInitiationWrapper}>
                   <StyledText variant="b2-m">{item.content.text}</StyledText>
                 </View>
               );
+              break;
             case 'dateStamp':
-              return (
+              content = (
                 <View style={styles.dateWrapper}>
                   <TimeTag timestamp={item.time} />
                 </View>
               );
+              break;
             case 'media':
             case 'mediaReply':
             case 'text':
             case 'textReply':
             case 'clickableLink':
-              return (
+              content = (
                 <UserSentMessageWithGesture
                   data={item}
                   otherUserName="Schmooze Boo"
@@ -118,8 +121,9 @@ const MessageList = ({
               );
               break;
             default:
-              return <View />;
+              content = <View />;
           }
+          return <View style={{ transform: [{ scaleY: -1 }] }}>{content}</View>;
         }}
         onEndReached={fetchNextPage}
       />
