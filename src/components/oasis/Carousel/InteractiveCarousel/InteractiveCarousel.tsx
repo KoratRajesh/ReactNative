@@ -3,8 +3,6 @@ import * as React from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BotIcon,
-  FullScreenIcon,
-  IconButton,
   PrimaryButton,
   QuestionmarkIcon,
   Show,
@@ -27,7 +25,6 @@ import Carousel from 'react-native-reanimated-carousel';
 import FastImage from '@d11/react-native-fast-image';
 import type { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { LinearGradient } from 'expo-linear-gradient';
-import Pagination from '../Pagination';
 import type { Props } from './types';
 import { styles } from './styles';
 import { useSharedValue } from 'react-native-reanimated';
@@ -40,7 +37,6 @@ const InteractiveCarousel = ({
   imageWidth,
   loop = false,
   modalTitle,
-  paginationEnabled = true,
   variant = 'normal',
   onSnapToIndex,
   showComplimentSection = false,
@@ -70,20 +66,9 @@ const InteractiveCarousel = ({
     ? [...data, { photoId: -1, uri: '', contentBlurhash: '' }]
     : data;
 
-  const showPagerHeader = paginationEnabled && allPhotos.length > 1;
   const ref = React.useRef<ICarouselInstance>(null);
 
-  const onPressNext = (index: number) => {
-    if (analyticsFn) {
-      analyticsFn(index);
-    }
-    ref.current?.scrollTo({ count: 1, animated: true });
-  };
-  const onPressPrev = () => {
-    ref.current?.scrollTo({ count: -1, animated: true });
-  };
   const progressValue = useSharedValue<number>(0);
-
   const containerStyles = {
     width: imageWidth,
     height: imageHeight,
@@ -162,45 +147,12 @@ const InteractiveCarousel = ({
                   />
                 </View>
               </Show>
-              <Pressable style={styles.previousButton} onPress={onPressPrev} />
-              <Pressable
-                style={styles.nextButton}
-                onPress={() => onPressNext(index)}
-              />
-              <Show
-                when={!!likeSectionButton}
-                fallback={
-                  <View style={styles.fullScreenIcon}>
-                    <IconButton
-                      colorScheme="white"
-                      size="md"
-                      icon={
-                        <FullScreenIcon
-                          color={colors.common.black}
-                          size={dimensions[5]}
-                        />
-                      }
-                      onPress={showModal}
-                    />
-                  </View>
-                }
-              >
+              <Pressable style={styles.fullWrap} onPress={showModal} />
+              <Show when={!!likeSectionButton}>
                 <View style={styles.likeThumbIconWrap}>
                   {likeSectionButton?.(item.photoId ?? 0)}
                 </View>
               </Show>
-              <LinearGradient
-                end={[0, 1]}
-                locations={[0, 0.0727, 0.1197, 0.1627]}
-                start={[0, 0]}
-                style={{ ...StyleSheet.absoluteFillObject, borderRadius: 16 }}
-                colors={[
-                  'rgba(0, 0, 0, 0.40)',
-                  'rgba(0, 0, 0, 0.08)',
-                  'rgba(0, 0, 0, 0.02)',
-                  'rgba(0, 0, 0, 0.00)',
-                ]}
-              />
             </View>
           );
         }}
@@ -217,20 +169,6 @@ const InteractiveCarousel = ({
           (progressValue.value = absoluteProgress)
         }
       />
-      <Show when={showPagerHeader}>
-        <View style={styles.paginationContainer}>
-          {allPhotos.map((img, index) => {
-            return (
-              <Pagination
-                key={img.uri}
-                animValue={progressValue}
-                index={index}
-                length={allPhotos.length}
-              />
-            );
-          })}
-        </View>
-      </Show>
       <ImageListModal
         isVisible={isModalOpen}
         title={modalTitle ?? ''}

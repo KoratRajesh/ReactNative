@@ -1,4 +1,3 @@
-import { MARGIN } from '@components/shared/SortableList/config';
 import {
   borderRadii,
   borderWidths,
@@ -29,22 +28,23 @@ const styles = StyleSheet.create({
     right: 0,
   },
   card: {
+    backgroundColor: colors.common.white,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
-    borderStyle: 'solid',
+    borderStyle: 'dashed',
+    borderWidth: borderWidths.normal,
     flex: 1,
     justifyContent: 'center',
+    marginTop: 4,
   },
   cardBgWrap: {
-    backgroundColor: colors.divider.dividerWhiteDiv,
-    borderRadius: borderRadii.sm,
     flex: 1,
   },
-  cardWrap: { flex: 1, margin: MARGIN },
+  cardWrap: { flex: 1 },
   crossButton: {
     position: 'absolute',
-    right: -3,
-    top: -4,
+    right: -2.4,
+    top: -2.4,
   },
   gradientBg: StyleSheet.absoluteFillObject,
   image: {
@@ -65,18 +65,14 @@ const styles = StyleSheet.create({
   },
   newEditButton: {
     alignItems: 'center',
-    backgroundColor: colors.primary.yaleBlue,
-    borderRadius: dimensions[2],
-    height: dimensions[4],
+    aspectRatio: 1,
+    backgroundColor: colors.background.arcticBlue,
+    borderRadius: 10,
+    height: 14,
     justifyContent: 'center',
     position: 'absolute',
     right: -4,
     top: -4,
-    width: dimensions[4],
-  },
-  nonEmptyCard: {
-    backgroundColor: colors.common.white,
-    borderWidth: borderWidths.normal,
   },
   plusButton: {
     alignSelf: 'center',

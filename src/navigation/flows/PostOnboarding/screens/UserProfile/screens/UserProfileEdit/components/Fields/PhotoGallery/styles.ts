@@ -1,5 +1,6 @@
 import {
   borderRadii,
+  borderWidths,
   colors,
   dimensions,
   gridSystem,
@@ -7,6 +8,8 @@ import {
 } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
+
+const TILE_ASPECT_RATIO = 203 / 280;
 const styles = StyleSheet.create({
   blackBg: {
     ...StyleSheet.absoluteFillObject,
@@ -28,6 +31,31 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  carouselAddCardWrapper: {
+    alignItems: 'center',
+    aspectRatio: TILE_ASPECT_RATIO,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.lg,
+    borderWidth: borderWidths.normal,
+    justifyContent: 'center',
+    paddingTop: dimensions[2],
+    width: 203,
+  },
+  carouselCard: {
+    flex: 1,
+  },
+  carouselCardWrapper: {
+    aspectRatio: TILE_ASPECT_RATIO,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.lg,
+    borderWidth: borderWidths.normal,
+    flex: 1,
+    overflow: 'hidden',
+    width: 203,
+  },
+  carouselContentCardName: { color: colors.typography.vampireBlack },
   contentWrapper: {
     flex: 1,
     flexDirection: 'column',
@@ -41,9 +69,19 @@ const styles = StyleSheet.create({
     marginHorizontal: dimensions[5],
   },
   heading: { color: colors.typography.vampireBlack },
+  imageWrap: StyleSheet.absoluteFillObject,
   innerWrapper: {
     flexDirection: 'column',
     gap: dimensions[6],
+  },
+  listContent: {
+    gap: 17,
+    paddingHorizontal: dimensions[5],
+  },
+  mainTag: {
+    left: 8,
+    position: 'absolute',
+    top: 8,
   },
   metaText: {
     gap: dimensions[2],

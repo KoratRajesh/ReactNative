@@ -91,6 +91,7 @@ const PostOnboardingFlowRoutes = [
   'AISchmoozedYouSearch',
   'AISchmoozedYouSearchHistory',
   'RevealPendingMatches',
+  'PhotoCaption',
 ] as const;
 
 type ShareableItem = {
@@ -328,6 +329,10 @@ type PostOnboardingFlowStackParamList = {
   };
   RevealPendingMatches: undefined;
   Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
+  PhotoCaption: {
+    photos: string[];
+    onSave: (photos: { uri: string; caption: string }[]) => void;
+  };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

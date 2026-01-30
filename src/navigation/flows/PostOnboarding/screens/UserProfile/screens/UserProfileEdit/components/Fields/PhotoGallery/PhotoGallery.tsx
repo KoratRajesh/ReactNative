@@ -8,7 +8,10 @@ import {
   BottomSheet,
   BottomSheetRef,
   LoadingModal,
+  PlusIcon,
+  Show,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import {
   InstagramMediaItem,
@@ -35,23 +38,38 @@ import {
 } from '@utils';
 import {
   forwardRef,
+  ReactNode,
   useCallback,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react';
-import { Alert, Linking, Modal, Platform, Pressable, View } from 'react-native';
 import {
+  Alert,
+  Dimensions,
+  FlatList,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import {
+  CaptionView,
   ClearPhotoSheet,
   InvalidPhotoModal,
   PhotoMenuSheet,
   UserMediaGrid,
-} from './components';
+} from './Components';
 import { AddPhotoRef, Props, SubmitProps } from './types';
 
 import { Positions } from '@components/shared/SortableList/config';
 import { navigate } from '@navigation/NavigationService';
-import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import {
+  MainPhotoTag,
+  UploadingOptionsModal,
+} from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
@@ -63,6 +81,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { styles } from './styles';
+import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -130,6 +150,18 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const [isVisible, setIsVisible] = useState(false);
 
   const [previewVisible, setPreviewVisible] = useState(false);
+  const flatListRef = useRef<FlatList>(null);
+  const { width: screenWidth } = Dimensions.get('window');
+  const ITEM_WIDTH = 203;
+  const ITEM_GAP = 17;
+
+  const onCardPress = useCallback((index: number) => {
+    flatListRef.current?.scrollToIndex({
+      index,
+      animated: true,
+      viewPosition: 0.5,
+    });
+  }, []);
 
   const {
     data: photoData,
@@ -144,7 +176,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   //   if (!photoData) return new Map<string, TransformedData>();
   //   return photoData.selectedPhotos;
   // }, [photoData]);
-  const selectedPhotos = photoData?.selectedPhotos || new Map();
+  const selectedPhotos = useMemo(
+    () => photoData?.selectedPhotos || new Map(),
+    [photoData?.selectedPhotos]
+  );
   console.log('selectedPhotos', selectedPhotos);
   const postUpdateTask = useCallback(
     async (res) => {
@@ -176,9 +211,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         }
       }, 500);
       // setSelectedPhotos(userMedia);
-      client.removeQueries(QueryKeyGenerator.PhotoGallery(), {
-        exact: true,
-      });
+      client.invalidateQueries({ queryKey: QueryKeyGenerator.PhotoGallery() });
     },
     [client]
   );
@@ -197,6 +230,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           publicId: item.publicId,
           externalId: item.externalId,
           externalSource: item.externalSource,
+          caption: item.caption,
         };
       }) as UserMedia[];
       const updateImageMap = imagesArray.map((item) => {
@@ -211,6 +245,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           externalId: item.externalId,
 
           externalSource: item.externalSource,
+          caption: item.caption,
         };
       }) as UserMedia[];
       setIsLoading(true);
@@ -275,7 +310,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   );
 
   const updatePhotoFromPicker = useCallback(
-    async (image: string) => {
+    async (image: string, caption?: string) => {
       let uuid = selectedPhoto?.uuid ?? '';
       if (isVerificationFlow) {
         const firstPhoto = getSelectedPhotosArray()[0];
@@ -283,6 +318,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         uuid = firstPhoto.uuid ?? '';
       }
       updatePhoto({
+        caption,
         local: image,
         status: 'loading',
         uuid,
@@ -297,9 +333,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           return;
         }
         updatePhoto({
+          caption,
+          cloudinary: data.url,
           local: image,
           status: 'success',
-          cloudinary: data.url,
           uuid: selectedPhoto ? selectedPhoto.uuid : '',
         });
         onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -746,32 +783,45 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [getSelectedPhotosArray]
   );
-  const onPressAddQuickly = () => {
-    onAiPhotoPress('nudge');
-  };
 
-  const onPressEditButton = (data) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'Change Button',
-      properties: {
-        onboarding_mode: userData?.onboardingMode,
-      },
-    });
-    setSelectedPhoto(data);
-    setOperation('UPDATE');
-    const photos = getSelectedPhotosArray();
-    setTimeout(() => {
-      const isFirstPhoto = photos[0]?.id === data?.id;
-      setShowRemove(!isFirstPhoto);
-      menuSheetRef.current?.present();
-    }, 0);
-  };
+  const onPressEditButton = useCallback(
+    (data) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfilePictures,
+        eventName: 'Change Button',
+        properties: {
+          onboarding_mode: userData?.onboardingMode,
+        },
+      });
+      setSelectedPhoto(data);
+      setOperation('UPDATE');
+      const photos = getSelectedPhotosArray();
+      setTimeout(() => {
+        const isFirstPhoto = photos[0]?.id === data?.id;
+        setShowRemove(!isFirstPhoto);
+        menuSheetRef.current?.present();
+      }, 0);
+    },
+    [getSelectedPhotosArray, userData?.onboardingMode]
+  );
 
   const updatePhotoCTA = () => {
     menuSheetRef.current?.dismiss();
     setOperation('UPDATE');
     optionsBottomSheetRef.current?.present();
+  };
+
+  const captionState = 'UPDATE';
+  const captionCTA = () => {
+    menuSheetRef.current?.dismiss();
+    navigation.navigate('PhotoCaption', {
+      photos: [''],
+      onSave: async (
+        photosWithCaptions: { uri: string; caption: string }[]
+      ) => {
+        console.log('photosWithCaptions', photosWithCaptions);
+      },
+    });
   };
 
   const previewCTA = () => {
@@ -812,19 +862,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       if (!userAppConfig?.hasRearrangedPhotos) {
         initMutation({ hasRearrangedPhotos: true });
       }
-      const updatedUserMediaIds: Set<string> = new Set();
+      const updatedUserMedia = Object.keys(newPositions)
+        .filter((key) => !key.includes('placeholder-'))
+        .sort((a, b) => newPositions[a] - newPositions[b])
+        .map((key) =>
+          userMedia.find((item) => item.userMediaId === parseInt(key))
+        )
+        .filter((item): item is UserMedia => !!item);
 
-      const updatedUserMedia: UserMedia[] = [];
-      for (const key in newPositions) {
-        const newIndex = newPositions[key];
-        const photo = userMedia.find(
-          (item) => item.userMediaId === parseInt(key)
-        );
-        if (photo && !updatedUserMediaIds.has(photo.userMediaId.toString())) {
-          updatedUserMedia[newIndex] = photo;
-        }
-        updatedUserMediaIds.add(key);
-      }
       const res = await mutateAsync({
         userMedia: updatedUserMedia,
         isOnboarding: false,
@@ -842,6 +887,100 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   );
 
   const debouncedShuffle = debounce('rearrange-media', shuffleImages, 1500);
+
+  const renderedTiles = useMemo(
+    () =>
+      Array.from(selectedPhotos.values()).map((photoData, index) => (
+        <Pressable
+          key={photoData.uuid}
+          style={styles.carouselCardWrapper}
+          onPress={() => onCardPress(index)}
+        >
+          <FastImage
+            resizeMode="cover"
+            style={styles.imageWrap}
+            source={{
+              uri: photoData.local ?? photoData.cloudinary,
+              cache: 'web',
+            }}
+          />
+          <CaptionView
+            caption={'Just enjoying this moment and letting it be simple ✨'}
+            onPress={() => {
+              onPressEditButton(photoData);
+              onCardPress(index);
+            }}
+          />
+          <Show when={index === 0 && !isLoading}>
+            <View style={styles.mainTag}>
+              <MainPhotoTag />
+            </View>
+          </Show>
+        </Pressable>
+      )),
+    [isLoading, onCardPress, onPressEditButton, selectedPhotos]
+  );
+
+  const emptyCardsCount = Math.max(0, MAX_PHOTOS - selectedPhotos.size);
+  const emptyCards = useMemo(
+    () =>
+      Array.from({ length: emptyCardsCount }, (_, index) => {
+        const cardIndex = selectedPhotos.size + index;
+        return (
+          <Pressable
+            key={`empty-card-${index}`}
+            style={styles.carouselAddCardWrapper}
+            onPress={() => {
+              onPressPlusButton('normal');
+              onCardPress(cardIndex);
+            }}
+          >
+            <TopNavIconButton
+              hideBorder
+              withBackground
+              colorScheme="blue"
+              icon={<PlusIcon color={colors.common.white} size={12} />}
+              size="sm"
+              onPress={() => {
+                onPressPlusButton('normal');
+                onCardPress(cardIndex);
+              }}
+            />
+            <CaptionView
+              isEmpty
+              onPress={() => {
+                onPressPlusButton('normal');
+                onCardPress(cardIndex);
+              }}
+            />
+          </Pressable>
+        );
+      }),
+    [emptyCardsCount, onCardPress, onPressPlusButton, selectedPhotos.size]
+  );
+
+  const renderedCards: ReactNode[] = useMemo(
+    () => [...renderedTiles, ...emptyCards],
+    [emptyCards, renderedTiles]
+  );
+
+  const snapOffsets = useMemo(() => {
+    return (renderedCards ?? []).map((_, index) => {
+      // 20 is the paddingHorizontal from styles.listContent (dimensions[5])
+      const centerOffset =
+        index * (ITEM_WIDTH + ITEM_GAP) + 20 - (screenWidth - ITEM_WIDTH) / 2;
+      return Math.max(0, centerOffset);
+    });
+  }, [renderedCards, screenWidth]);
+
+  const renderPhotoCards = ({ item: index }) => {
+    return (
+      <View style={index === MAX_PHOTOS - 1 ? { marginRight: 8 } : null}>
+        {renderedCards[index]}
+      </View>
+    );
+  };
+
   return (
     <View>
       <View style={styles.contentWrapper}>
@@ -858,7 +997,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
-          onPressAddQuickly={onPressAddQuickly}
           onShuffleImages={debouncedShuffle}
           onPressPlusBotton={() => {
             if (Platform.OS == 'android') {
@@ -868,6 +1006,23 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               onPressPlusButton('normal');
             }
           }}
+        />
+        <FlatList
+          ref={flatListRef}
+          disableIntervalMomentum
+          horizontal
+          contentContainerStyle={styles.listContent}
+          data={renderedCards?.map((_, index) => index) ?? []}
+          decelerationRate="fast"
+          renderItem={renderPhotoCards}
+          showsHorizontalScrollIndicator={false}
+          snapToAlignment="center"
+          snapToOffsets={snapOffsets}
+          getItemLayout={(data, index) => ({
+            index,
+            length: ITEM_WIDTH + ITEM_GAP,
+            offset: (ITEM_WIDTH + ITEM_GAP) * index,
+          })}
         />
       </View>
       <BottomSheet ref={optionsBottomSheetRef}>
@@ -882,6 +1037,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
         <PhotoMenuSheet
+          captionCTA={captionCTA}
+          captionState={captionState}
           previewCTA={previewCTA}
           removeCTA={removePhotoCTA}
           showRemove={showRemove}

@@ -1,0 +1,171 @@
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
+
+const borderColor = '#494D51';
+const bgColor = '#282D33';
+
+const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
+export default StyleSheet.create({
+  actionButtons: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+  },
+  captionContainer: {
+    backgroundColor: bgColor,
+    borderColor: borderColor,
+    borderRadius: borderRadii.xs,
+    borderWidth: borderWidths.normal,
+    height: dimensions[23],
+    padding: dimensions[2],
+  },
+  checkCircle: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_6,
+    borderRadius: 14,
+    height: 28,
+    justifyContent: 'center',
+    width: 28,
+  },
+  chevron: {
+    padding: dimensions[1],
+  },
+  closeButton: {
+    backgroundColor: colors.common.black,
+    borderColor: colors.primary.blueShadesBlue_1,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    padding: dimensions[2],
+  },
+  container: {
+    backgroundColor: colors.common.black,
+    flex: 1,
+  },
+  controlsRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: dimensions[4],
+  },
+  deleteBadge: {
+    alignItems: 'center',
+    backgroundColor: colors.background.arcticBlue,
+    bottom: 0,
+    justifyContent: 'center',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[4],
+    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
+  },
+  headerText: {
+    color: colors.typography.tDisabled,
+    flex: 1,
+  },
+  input: {
+    color: colors.common.white,
+  },
+  leftArrow: {
+    padding: 4,
+    paddingHorizontal: 6,
+    transform: [{ rotate: '180deg' }],
+  },
+  pageIndicator: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+  },
+  pageInfoInside: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderColor: colors.primary.blueShadesBlue_8,
+    borderRadius: borderRadii.full,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: dimensions[1],
+  },
+  pageInfoWrap: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'space-between',
+  },
+  previewContainer: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[4],
+  },
+  previewImage: {
+    borderRadius: 12,
+    height: '100%',
+    width: '100%',
+  },
+  remainingCount: {
+    color: colors.typography.blueDisabled_2,
+    position: 'absolute',
+    right: dimensions[3],
+    textAlign: 'center',
+    top: dimensions[2],
+    width: 24,
+  },
+  retryButton: {
+    backgroundColor: colors.common.black,
+    borderColor: colors.red,
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  rightArrow: {
+    padding: 4,
+    paddingHorizontal: 6,
+  },
+  saveButton: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+  },
+  saveText: { color: colors.background.tidalGreen },
+  selectedThumbnail: {
+    borderColor: colors.background.tidalGreen,
+  },
+  shimmerLottie: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  textInputWrapper: {
+    flexDirection: 'row',
+    flex: 1,
+    gap: dimensions[2],
+    width: ITEM_WIDTH,
+  },
+  thumbnail: {
+    borderColor: colors.common.transparent,
+    borderRadius: 8,
+    borderWidth: 2,
+    height: '100%',
+    width: '100%',
+  },
+  thumbnailList: {
+    gap: dimensions[2],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[4],
+  },
+  thumbnailWrapper: {
+    borderRadius: 8,
+    height: 60,
+    overflow: 'hidden',
+    position: 'relative',
+    width: 60,
+  },
+});

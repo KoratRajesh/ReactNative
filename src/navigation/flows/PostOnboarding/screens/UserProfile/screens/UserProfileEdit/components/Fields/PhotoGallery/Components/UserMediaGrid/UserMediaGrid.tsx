@@ -7,13 +7,7 @@ import {
   Props,
   RenderCardProps,
 } from './types';
-import {
-  PlusIcon,
-  Show,
-  SortableList,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
+import { PlusIcon, Show, SortableList } from '@components';
 import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { borderWidths, colors } from '@foundation';
@@ -24,11 +18,8 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { useCallback, useEffect, useRef } from 'react';
-
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { MainPhotoTag } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { Positions } from '@components/shared/SortableList/config';
 import { UserMedia } from '@types';
 import { areObjectsEqual } from '@utils';
@@ -42,7 +33,6 @@ const UserMediaGrid = ({
   isLoading,
   onShuffleImages,
   presentUnclearPhotoSheet,
-  onPressAddQuickly,
 }: Props) => {
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
@@ -147,18 +137,6 @@ const UserMediaGrid = ({
   );
   const profileVerified = userData?.verificationState === 'VERIFIED';
 
-  const onAddQuicklyPressed = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'Add Quickly',
-      properties: {
-        is_profile_verified: profileVerified,
-        is_ai_for_profile_purchased: isAiProfileLifetime,
-      },
-    });
-    onPressAddQuickly();
-  };
-
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
     return (
@@ -178,34 +156,46 @@ const UserMediaGrid = ({
         showAiMode={
           photoData.uuid.includes('placeholder-') && aiProfileAssistantAvailable
         }
-        onPressAddQuickly={onAddQuicklyPressed}
         onPressPlusBotton={onPressPlusBotton}
       />
     );
   });
 
-  useEffect(() => {
-    positions.value = Object.assign(
+  // Synchronous sync to avoid layout jumps during render
+  const currentKeys = finalSetOfImages.map((img) => img.uuid).join(',');
+  const lastKeysRef = useRef(currentKeys);
+
+  if (lastKeysRef.current !== currentKeys && !isLoading) {
+    const newPositions = Object.assign(
       {},
       ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
     );
-  }, [finalSetOfImages, positions]);
+    // Use Object.assign to update the existing shared value object to avoid losing references
+    positions.value = newPositions;
+    initialPositionRef.current = newPositions;
+    lastKeysRef.current = currentKeys;
+  }
+
+  useEffect(() => {
+    if (isLoading) return;
+    lastKeysRef.current = finalSetOfImages.map((img) => img.uuid).join(',');
+  }, [finalSetOfImages, isLoading]);
 
   return (
-    <View style={{ marginLeft: 10 }}>
-      <SortableList
-        cardAspectRatio={3 / 4}
-        cardInRow={3}
-        isEditingEnabled={!isLoading}
-        positions={positions}
-        onDragEnd={shuffleImages}
-        onActivated={() =>
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-        }
-      >
-        {renderCards}
-      </SortableList>
-    </View>
+    <SortableList
+      cardAspectRatio={1}
+      cardInRow={6}
+      gap={8}
+      horizontalPadding={20}
+      isEditingEnabled={!isLoading}
+      positions={positions}
+      onDragEnd={shuffleImages}
+      onActivated={() =>
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+      }
+    >
+      {renderCards}
+    </SortableList>
   );
 };
 
@@ -213,11 +203,11 @@ const RenderCard = ({
   photoData,
   onPressPlusBotton,
   editPhoto,
-  isLoading,
-  index,
-  isMainTagVisible,
-  showAiMode,
-  onPressAddQuickly,
+  // isLoading,
+  // index,
+  // isMainTagVisible,
+  // showAiMode,
+  // onPressAddQuickly,
   is_profile_verified,
   is_ai_for_profile_purchased,
 }: RenderCardProps) => {
@@ -236,67 +226,32 @@ const RenderCard = ({
     });
     onPressPlusBotton();
   };
-  const onClick = photoData.status === 'success' ? editImage : onPressPlus;
+  const onClick = status === 'success' ? editImage : onPressPlus;
   return (
     <Pressable style={styles.cardWrap} onPress={onClick}>
-      <Show when={showAiMode}>
-        <Pressable style={styles.aiPickerWrap} onPress={onPressAddQuickly}>
-          <LinearGradient
-            colors={['#03253A', '#093B5D']}
-            style={styles.gradientBg}
-          />
-          <StyledText style={styles.aiPickerTetx}>ADD QUICKLY</StyledText>
-        </Pressable>
-      </Show>
       <View
         style={[
-          styles.cardBgWrap,
+          styles.card,
           {
-            marginBottom: showAiMode ? 22 : 0,
-            paddingBottom: showAiMode ? 2 : 0,
+            borderWidth:
+              status === 'success' ? borderWidths.zero : borderWidths.normal,
           },
         ]}
       >
-        <View
-          style={[
-            styles.card,
-            styles.nonEmptyCard,
-            {
-              borderWidth:
-                status === 'initial' ? borderWidths.zero : borderWidths.normal,
-            },
-          ]}
-        >
-          <FastImage
-            resizeMode="cover"
-            style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
-            source={{
-              uri: photoData.local ?? photoData.cloudinary,
-              cache: 'web',
-            }}
-          />
-          <Show when={photoData.status === 'loading'}>
-            <View style={[styles.image, styles.scrim]} />
-          </Show>
-          <Show when={photoData?.status === 'success'}>
-            <EditButton onPress={editImage} />
-          </Show>
-          <Show when={photoData?.status !== 'success'}>
-            <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
-          </Show>
-          {/* <Show
-        when={
-          photoData?.status !== 'loading' && photoData?.status !== 'success'
-        }
-      >
-        <PhotoPlaceHolder placeholderText={placeholderText} />
-      </Show> */}
-          <Show when={index === 0 && !isLoading && isMainTagVisible}>
-            <View style={styles.mainTag}>
-              <MainPhotoTag />
-            </View>
-          </Show>
-        </View>
+        <FastImage
+          resizeMode="cover"
+          style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
+          source={{
+            uri: photoData.local ?? photoData.cloudinary,
+            cache: 'web',
+          }}
+        />
+        <Show when={status === 'success'}>
+          <EditButton onPress={editImage} />
+        </Show>
+        <Show when={status !== 'success'}>
+          <PlusButton picState={photoData} />
+        </Show>
       </View>
     </Pressable>
   );
@@ -308,7 +263,7 @@ const EditButton = ({ onPress }: EditButtonProps) => {
       <Svg fill="none" height="8" viewBox="0 0 8 8" width="8">
         <Path
           d="M5.61685 1.17653C5.7044 1.08898 5.80833 1.01954 5.92272 0.972158C6.0371 0.924777 6.1597 0.900391 6.28351 0.900391C6.40733 0.900391 6.52992 0.924777 6.64431 0.972158C6.7587 1.01954 6.86263 1.08898 6.95018 1.17653C7.03773 1.26408 7.10718 1.36801 7.15456 1.4824C7.20194 1.59679 7.22632 1.71939 7.22632 1.8432C7.22632 1.96701 7.20194 2.08961 7.15456 2.204C7.10718 2.31838 7.03773 2.42232 6.95018 2.50986L3.03353 6.42652L1.2002 6.92652L1.70019 5.09318L5.61685 1.17653Z"
-          stroke="white"
+          stroke={colors.primary.blueShadesBlue_3}
           stroke-linecap="round"
           stroke-linejoin="round"
           stroke-width="1.2"
@@ -317,20 +272,23 @@ const EditButton = ({ onPress }: EditButtonProps) => {
     </TouchableOpacity>
   );
 };
-const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
+const PlusButton = ({ picState }: PlusButtonProps) => {
   return (
     <View style={styles.plusButton}>
       <Show
         when={picState.status === 'loading'}
         fallback={
-          <TopNavIconButton
-            hideBorder
-            withBackground
-            colorScheme="blue"
-            icon={<PlusIcon color={colors.common.white} size={12} />}
-            size="sm"
-            onPress={onPressPlusBotton}
-          />
+          <View
+            style={{
+              padding: 2,
+              backgroundColor: colors.primary.yaleBlue,
+              borderRadius: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <PlusIcon color={colors.common.white} size={8} />
+          </View>
         }
       >
         <AnimatedLottieView

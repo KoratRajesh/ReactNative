@@ -50,6 +50,7 @@ import {
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
+  PhotoCaptionScreen,
 } from './screens';
 
 import {
@@ -499,6 +500,10 @@ const screenConfig = [
     options: {
       animation: 'slide_from_bottom',
     },
+  },
+  {
+    name: 'PhotoCaption',
+    component: PhotoCaptionScreen,
   },
 ] as const;
 

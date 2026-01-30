@@ -93,7 +93,6 @@ const PhotoDumpField = ({
         <StyledText variant="h4">My photo dump</StyledText>
         <InteractiveCarousel
           loop
-          paginationEnabled
           analyticsFn={analyticsFn}
           data={photos}
           imageHeight={(imageWidth * 4) / 3}
@@ -125,6 +124,16 @@ const PhotoDumpField = ({
           section="PHOTO_DUMP"
           variant={variant}
         />
+      </Show>
+      <Show when={photos.length > 1}>
+        <View style={styles.paginationBWrap}>
+          {photos.map((item, i) => (
+            <View
+              key={item.photoId}
+              style={currentIndex === i ? styles.dotActive : styles.dot}
+            />
+          ))}
+        </View>
       </Show>
     </View>
   );
