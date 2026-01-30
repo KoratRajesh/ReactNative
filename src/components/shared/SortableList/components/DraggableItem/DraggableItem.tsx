@@ -38,27 +38,57 @@ const Item = ({
   onActivated,
   cardAspectRatio = 1,
   cardInRow = 2,
+  horizontalPadding = 0,
+  gap = MARGIN,
+  width,
 }: Props) => {
   const inset = useSafeAreaInsets();
   const containerHeight =
     Dimensions.get('window').height - inset.top - inset.bottom;
 
-  const SIZE = Dimensions.get('window').width / cardInRow - MARGIN;
+  const screenWidth = width ?? Dimensions.get('window').width;
+  const availableWidth =
+    screenWidth - horizontalPadding * 2 - gap * (cardInRow - 1);
+  const SIZE = availableWidth / cardInRow;
+  const cardHeight = SIZE / cardAspectRatio;
+
   const contentHeight =
-    (Object.keys(positions.value).length / cardInRow) * SIZE;
+    (Object.keys(positions.value).length / cardInRow) * (cardHeight + gap);
   const isGestureActive = useSharedValue(false);
   const isScaleActive = useSharedValue(false);
 
   const position = useMemo(() => {
-    return getPosition(positions.value[id]!, cardAspectRatio, cardInRow);
-  }, [cardAspectRatio, cardInRow, id, positions.value]);
+    return getPosition(
+      positions.value[id]!,
+      cardAspectRatio,
+      cardInRow,
+      horizontalPadding,
+      gap,
+      width
+    );
+  }, [
+    cardAspectRatio,
+    cardInRow,
+    horizontalPadding,
+    gap,
+    id,
+    positions.value,
+    width,
+  ]);
   const translateX = useSharedValue(position.x);
   const translateY = useSharedValue(position.y);
 
   useAnimatedReaction(
     () => positions.value[id]!,
     (newIndex) => {
-      const pos = getPosition(newIndex, cardAspectRatio, cardInRow);
+      const pos = getPosition(
+        newIndex,
+        cardAspectRatio,
+        cardInRow,
+        horizontalPadding,
+        gap,
+        width
+      );
       translateX.value = withTiming(pos.x, animationConfig);
       translateY.value = withTiming(pos.y, animationConfig);
     }
@@ -92,7 +122,11 @@ const Item = ({
           translateX.value,
           translateY.value,
           totalPositions,
-          cardInRow
+          cardInRow,
+          horizontalPadding,
+          gap,
+          cardAspectRatio,
+          width
         );
 
         // 2. We swap the positions
@@ -114,7 +148,7 @@ const Item = ({
 
         // 3. Scroll up and down if necessary
         const lowerBound = scrollY.value;
-        const upperBound = lowerBound + containerHeight - SIZE;
+        const upperBound = lowerBound + containerHeight - cardHeight;
         const maxScroll = contentHeight - containerHeight;
         const leftToScrollDown = maxScroll - scrollY.value;
         if (translateY.value < lowerBound) {
@@ -140,7 +174,10 @@ const Item = ({
       const newPosition = getPosition(
         positions.value[id]!,
         cardAspectRatio,
-        cardInRow
+        cardInRow,
+        horizontalPadding,
+        gap,
+        width
       );
       runOnJS(onDragEnd)(positions.value);
       isGestureActive.value = false;

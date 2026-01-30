@@ -17,6 +17,9 @@ const List = ({
   onActivated,
   cardAspectRatio = 1,
   cardInRow = 2,
+  horizontalPadding = 0,
+  gap = MARGIN,
+  width,
 }: Props) => {
   const scrollY = useSharedValue(0);
   const scrollView = useAnimatedRef<Animated.ScrollView>();
@@ -27,9 +30,13 @@ const List = ({
     },
   });
 
-  const SIZE = Dimensions.get('window').width / cardInRow - MARGIN;
+  const screenWidth = width ?? Dimensions.get('window').width;
+  const availableWidth =
+    screenWidth - horizontalPadding * 2 - gap * (cardInRow - 1);
+  const SIZE = availableWidth / cardInRow;
   const cardHeight = SIZE / cardAspectRatio;
-  const totalHeight = Math.ceil(children.length / cardInRow) * cardHeight;
+  const rows = Math.ceil(children.length / cardInRow);
+  const totalHeight = rows * cardHeight + (rows - 1) * gap;
 
   return (
     <Animated.ScrollView
@@ -43,22 +50,21 @@ const List = ({
       onScroll={onScroll}
     >
       {children.map((child) => {
+        const isItemEditingEnabled =
+          isEditingEnabled && !child.props.id?.includes('placeholder-');
         return (
           <DraggableItem
             key={child.props.id}
             cardAspectRatio={cardAspectRatio}
             cardInRow={cardInRow}
+            gap={gap}
+            horizontalPadding={horizontalPadding}
             id={child.props.id}
+            isEditingEnabled={isItemEditingEnabled}
             positions={positions}
             scrollView={scrollView}
             scrollY={scrollY}
-            isEditingEnabled={
-              isEditingEnabled
-                ? child.props.id?.includes('placeholder-')
-                  ? false
-                  : true
-                : false
-            }
+            width={width}
             onActivated={onActivated}
             onDragEnd={onDragEnd}
           >
