@@ -133,12 +133,28 @@ const ProfilePicTile = ({
     };
   }, [mediaDetails]);
 
+  const caption = `Just enjoying this moment and letting it be simple ✨`;
   return (
     <View>
+      <View style={styles.captionView}>
+        <StyledText
+          style={{
+            color:
+              variant === 'green'
+                ? colors.greenShades.gShadesGreen_3
+                : colors.primary.blueShadesBlue_3,
+          }}
+        >
+          {caption}
+        </StyledText>
+      </View>
       <View
         style={[
           styles.wrapper,
-          { marginBottom: isSuperLiked || showMatchRecNudge ? 36 : 0 },
+          {
+            marginBottom: isSuperLiked || showMatchRecNudge ? 36 : 0,
+            marginTop: caption.length > 0 ? -28 : 0,
+          },
         ]}
       >
         <Show when={showUGCBadge}>
