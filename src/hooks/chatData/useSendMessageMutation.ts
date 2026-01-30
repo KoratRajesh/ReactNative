@@ -315,6 +315,11 @@ const useSendMessageMutation = ({
                 reason: 'timeout',
               },
             });
+            AnalyticsManager.logEmbraceMessage(`RETRY_OPTION_VISIBLE`, 'info', {
+              chatRoomId,
+              messageId: message.messageId,
+              reason: 'timeout',
+            });
           }
         }
         messageTimeouts.current.delete(message.messageId);
@@ -345,6 +350,12 @@ const useSendMessageMutation = ({
           rtt,
           type: 'send',
         },
+      });
+      AnalyticsManager.logEmbraceMessage(`SEND_RTT`, 'info', {
+        chatRoomId,
+        messageId: message.messageId,
+        rtt: rtt.toString(),
+        type: 'send',
       });
 
       if (!data) return;
@@ -461,6 +472,11 @@ const useSendMessageMutation = ({
           messageId: message.messageId,
           error: error instanceof Error ? error.message : String(error),
         },
+      });
+      AnalyticsManager.logEmbraceMessage(`SEND_FAILURE`, 'error', {
+        chatRoomId,
+        messageId: message.messageId,
+        error: error instanceof Error ? error.message : String(error),
       });
 
       Logger.error({ error: error as Error });

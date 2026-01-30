@@ -158,14 +158,15 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
               _aiHelperCallback={_aiHelperCallback}
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
-              highlightIndex={highlightIndex}
               hoursLeft={hoursLeft}
-              index={index}
               isDeleted={isDeleted}
+              isEligibleForDeliveredTag={index === 1}
               isEmptyChat={isEmptyChat}
+              isHighlighted={index === highlightIndex}
+              isLastMessage={index === 0}
+              isMyLastMsg={item.messageId === lastMyMessageId}
               isReadReceiptEnabled={isReadReceiptEnabled}
               item={item}
-              lastMyMessageId={lastMyMessageId}
               lastReadTime={lastReadTime}
               openPickupLineSheet={openPickupLineSheet}
               openReportSheets={openReportSheets}
@@ -430,19 +431,19 @@ export default MessageList;
 
 type MessageItemProps = Props & {
   item: DBMessageV2;
-  index: number;
   onPressReply: (parentMessageId: string) => void;
-  lastMyMessageId: string | null;
-  highlightIndex: number;
   isDeleted: boolean;
   onClickAppAction: (action: string) => void;
   openReportSheets: (messageId: string) => void;
+  isLastMessage: boolean;
+  isMyLastMsg: boolean;
+  isHighlighted: boolean;
+  isEligibleForDeliveredTag: boolean;
 };
 
 const MessageItem = React.memo(
   ({
     item,
-    index,
     selfId,
     _aiHelperCallback,
     showAiPickupline,
@@ -454,8 +455,6 @@ const MessageItem = React.memo(
     usermatchType,
     isReadReceiptEnabled,
     onPressReply,
-    lastMyMessageId,
-    highlightIndex,
     isDeleted,
     onClickAppAction,
     openReportSheets,
@@ -465,26 +464,24 @@ const MessageItem = React.memo(
     isEmptyChat,
     hoursLeft = 0,
     otherUserId,
+    isLastMessage,
+    isMyLastMsg,
+    isHighlighted,
+    isEligibleForDeliveredTag,
   }: MessageItemProps) => {
+    console.log('>>something');
     // Clone the message to avoid mutating the cached object
     const jsonMessage = { ...item.jsonMessage } as ChatMessage;
-    if (jsonMessage.type === 'lastReadInfo') {
-      console.log('>>lastReadInfo', jsonMessage);
-    }
-    console.log('>>message', jsonMessage);
     const parentMessageId =
       'type' in jsonMessage &&
       (jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply')
         ? jsonMessage.reply.messageId
         : '';
-    const isLastMessage = index === 0;
-    const isMyLastMsg = item.messageId === lastMyMessageId;
     const messageWrapperStyle = {
       width: '100%',
-      backgroundColor:
-        index === highlightIndex
-          ? colors.common.black + convertBase100ToHex(16)
-          : colors.common.transparent,
+      backgroundColor: isHighlighted
+        ? colors.common.black + convertBase100ToHex(16)
+        : colors.common.transparent,
       paddingLeft: ![
         'askAQuestion',
         'matchCompatibility',
@@ -744,10 +741,11 @@ const MessageItem = React.memo(
         </Show>
         <Show
           when={
-            index === 1 &&
+            isEligibleForDeliveredTag &&
             jsonMessage.sendStatus === 'sent' &&
-            jsonMessage.senderId === selfId &&
-            isReadReceiptEnabled
+            jsonMessage.senderId === selfId
+              ? isReadReceiptEnabled
+              : null
           }
         >
           <View

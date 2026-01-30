@@ -214,6 +214,10 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
           error: error instanceof Error ? error.message : String(error),
         },
       });
+      AnalyticsManager.logEmbraceMessage(`FIRESTORE_READ_FAILURE`, 'error', {
+        chatRoomId,
+        error: error instanceof Error ? error.message : String(error),
+      });
       Logger.error({
         error: new Error(
           `Failed to fetch chat room messages for ${chatRoomId}`
