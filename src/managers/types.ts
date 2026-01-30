@@ -408,4 +408,7 @@ export enum EventEnum {
   AutoRenewalPopup = 'Auto Renewal Popup',
   AutoRenewalNudge = 'Auto Renewal Nudge',
   IncognitoModePopup = 'Incognito Mode Popup',
+
+  MyInterestsScreen = 'My Interests Screen',
+  CustomInterestsBottomSheet = 'Custom Interests Bottom Sheet',
 }

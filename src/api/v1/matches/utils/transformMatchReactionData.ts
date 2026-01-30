@@ -114,6 +114,21 @@ const transformData = (data: ReactToMatchData) => {
                     prompt_id: compliment.meta?.userMemeInsights?.promptId ?? 1,
                   }
                 : undefined,
+            user_interests:
+              compliment.section === 'USER_INTERESTS'
+                ? {
+                    interests:
+                      compliment.meta?.userInterests?.interests?.map(
+                        (interest) => {
+                          return {
+                            id: interest.id,
+                            category_id: interest.categoryId,
+                            display_name: interest.displayName,
+                          };
+                        }
+                      ) ?? [],
+                  }
+                : undefined,
           },
           section: compliment.section,
         };

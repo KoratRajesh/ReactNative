@@ -57,6 +57,7 @@ export type AiListHeaderProps = {
 export type FooterViewProps = {
   openAskAiBottomSheet: () => void;
   closeAskAiBottomSheet: () => void;
+  onPressImageUpload: () => void;
   onSendImage: (localImagePath: string) => void;
   disabled: boolean;
   chatRoomId?: string;

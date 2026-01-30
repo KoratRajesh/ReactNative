@@ -364,6 +364,15 @@ const profileSectionReplyTransformer = (
           compliment.meta?.user_meme_insights?.is_mothers_day_insight ?? false,
         promptId: compliment.meta?.user_meme_insights?.prompt_id ?? 1,
       },
+      userInterests: {
+        interests: (compliment.meta?.user_interests?.interests ?? []).map(
+          (interest) => ({
+            categoryId: interest.category_id,
+            id: interest.id,
+            displayName: interest.display_name,
+          })
+        ),
+      },
     },
   };
   return transformedCompliment;
@@ -515,6 +524,14 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
         isMothersDayInsight:
           compliment.meta?.user_meme_insights?.is_mothers_day_insight ?? false,
         promptId: compliment.meta?.user_meme_insights?.prompt_id ?? 1,
+      },
+      userInterests: {
+        interests:
+          compliment.meta?.user_interests?.interests?.map((interest) => ({
+            id: interest.id,
+            displayName: interest.display_name,
+            categoryId: interest.category_id,
+          })) ?? [],
       },
     },
   };

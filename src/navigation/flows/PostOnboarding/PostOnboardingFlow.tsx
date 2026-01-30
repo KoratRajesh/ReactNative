@@ -27,6 +27,7 @@ import {
   FAQScreen,
   HiddenProfileBlocker,
   HomeScreen,
+  InterestsScreen,
   InviteYourCrush,
   MatchFeedbackScreen,
   MatchFUEScreen,
@@ -63,7 +64,6 @@ import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 
 import {
   ChatRoom,
-  ChatRoomRaw,
   ChatRoomUser,
   InitData,
   Intervention,
@@ -102,6 +102,7 @@ import {
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
+  useChatRoomsV2Listener,
   useCurrentIntervention,
   useFetchAllFlowsProducts,
   useFetchAvailableItems,
@@ -131,6 +132,7 @@ import {
   useVerifyPendingPurchasesMutation,
   useWeMetMutation,
   type InterventionQueryData,
+  useChatRoomsV2Query,
 } from '@hooks';
 
 import {
@@ -166,10 +168,9 @@ import {
 import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
-import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
+
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { constants } from '@foundation';
-import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
@@ -492,6 +493,13 @@ const screenConfig = [
     name: 'RevealPendingMatches',
     component: RevealPendingMatchesScreen,
   },
+  {
+    name: 'Interests',
+    component: InterestsScreen,
+    options: {
+      animation: 'slide_from_bottom',
+    },
+  },
 ] as const;
 
 const dropoffConfig: Record<
@@ -758,23 +766,7 @@ const PostOnboardingFlow = () => {
     },
     [resetRenewalMutate]
   );
-
-  const getChatroomData = async (
-    chatroomId: string,
-    type: 'FRIEND' | 'MATCH'
-  ) => {
-    const snapshot = await firestore()
-      .collection('chatrooms_v2')
-      .doc(chatroomId)
-      .get();
-
-    if (!snapshot) {
-      throw new Error('No chatroom found');
-    }
-
-    const chatroom = snapshot.data() as ChatRoomRaw;
-    return transformRawChatRoom(chatroom, type);
-  };
+  const { data: chatroomsData } = useChatRoomsV2Query();
   const shouldShowChatroom = (
     chatroomData: ChatRoom | null,
     selfUser: ChatRoomUser | undefined,
@@ -852,10 +844,8 @@ const PostOnboardingFlow = () => {
           handleFirstChatroom(config, chatroomId, initMutate);
         }
 
-        const chatroomData = await getChatroomData(
-          chatroomId,
-          type === 'BFF' ? 'FRIEND' : 'MATCH'
-        );
+        const chatroomData =
+          chatroomsData?.find((room) => room.chatRoomId === chatroomId) || null;
         const selfUser = chatroomData?.userList.find(
           (user) => user.userId === user?.userId
         );
@@ -901,9 +891,10 @@ const PostOnboardingFlow = () => {
       }, 500);
     },
     [
+      chatroomsData,
+      user?.userId,
       config,
       initMutate,
-      user?.userId,
       chatroomCreatedData.showModal,
       processNextIntervention,
     ]
@@ -2693,8 +2684,6 @@ const PostOnboardingFlow = () => {
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
     useAvailableCommunitiesQuery({ enabled: false });
 
-  const devcycleClient = useDevCycleClient();
-
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
@@ -2702,10 +2691,9 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
 
-      devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
       setUserIdentifier((user?.userId ?? 0).toString());
     }
-  }, [devcycleClient, user?.obfuscatedReferrerId, user?.userId]);
+  }, [user?.obfuscatedReferrerId, user?.userId]);
 
   useEffect(() => {
     checkInstalledApps();
@@ -2994,7 +2982,8 @@ const PostOnboardingFlow = () => {
     async (data, checkForOpenChatroom) => {
       const chatRoomId = data['chatroomId'];
       if (data['campaign_code'] === 'match_expiry_timer') {
-        const chatroomData = await getChatroomData(chatRoomId, 'MATCH');
+        const chatroomData =
+          chatroomsData?.find((room) => room.chatRoomId === chatRoomId) || null;
         const msLeft =
           (chatroomData?.expireAfter ??
             (chatroomData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
@@ -3032,7 +3021,7 @@ const PostOnboardingFlow = () => {
         });
       }
     },
-    [navigation]
+    [chatroomsData, navigation]
   );
 
   const handleCommunityChatRouting = useCallback(
@@ -4050,6 +4039,8 @@ const PostOnboardingFlow = () => {
     });
     navigation.navigate('Home', { screen: 'SchmoozedYou' });
   };
+  // Initialize chatrooms_v2 listener (singleton pattern ensures only one listener)
+  useChatRoomsV2Listener();
 
   return (
     <BehaviorScoreToastProvider>

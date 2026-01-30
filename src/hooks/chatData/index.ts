@@ -27,6 +27,8 @@ export { default as useCsChatRoomDetailsQuery } from './useCsChatRoomDetailsQuer
 export { default as useRechargeAIMessageMutation } from './useRechargeAIMessageMutation';
 export { default as useRematchMutation } from './useRematchMutation';
 export { default as useHideRematchMutation } from './useHideRematchMutation';
+export { default as useChatRoomsV2Query } from './useChatRoomsV2Query';
+export { default as useChatRoomsV2Listener } from './useChatRoomsV2Listener';
 
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';

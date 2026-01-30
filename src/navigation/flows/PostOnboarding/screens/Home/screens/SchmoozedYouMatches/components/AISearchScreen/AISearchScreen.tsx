@@ -36,6 +36,7 @@ import {
   useSubmitAiSearchFeedbackMutation,
   useToPokeProfiles,
   useUndoProfileQuery,
+  useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -869,6 +870,8 @@ const AISearchScreen = ({ navigation, route }) => {
   const undoProfile = undoInfo?.aiSearch;
   const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const undoVariant = undoInfo?.userVariant;
+  const { data: user } = useUserDetailsQuery();
+
   const onPressUndoSnooze = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
@@ -902,6 +905,16 @@ const AISearchScreen = ({ navigation, route }) => {
           : undoProfile.matchUserActions.pokeNote
           ? 'Poked'
           : 'Liked';
+      const noOfInterests =
+        undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const myZodiac = user?.sunsign ?? '';
+      const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -925,6 +938,11 @@ const AISearchScreen = ({ navigation, route }) => {
           ...getCommonProperties(),
           ai_search_type: source,
           source: sourceForEvent,
+          interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          no_of_interests: noOfInterests,
+          user_zodiac: myZodiac || 'not visible',
+          other_user_zodiac: u2Zodiac || 'not visible',
+          are_zodiacs_same: areZodiacsSame,
         },
       });
       navigation.navigate('MatchSuggestion', {
@@ -938,6 +956,7 @@ const AISearchScreen = ({ navigation, route }) => {
       setIsUndoInfoModalVisible(true);
     }
   }, [
+    user?.sunsign,
     getCommonProperties,
     navigation,
     source,

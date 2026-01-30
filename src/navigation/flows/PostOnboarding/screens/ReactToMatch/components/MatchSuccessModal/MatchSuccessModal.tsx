@@ -1,5 +1,4 @@
 import FastImage from '@d11/react-native-fast-image';
-import firestore from '@react-native-firebase/firestore';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -20,6 +19,7 @@ import {
 } from '@components';
 
 import {
+  useChatRoomsV2Query,
   useFetchAvailableItems,
   useFetchInitData,
   useUserDetailsQuery,
@@ -116,26 +116,23 @@ const MatchSuccessModal = ({
     navigateToShortcutNextProfile,
   ]);
 
+  const { data: chatRooms } = useChatRoomsV2Query();
+
   useEffect(() => {
-    // Check chatroom existence
-    const unsubscribe = firestore()
-      .collection('chatrooms_v2')
-      .doc(chatRoomId)
-      .onSnapshot((doc) => {
-        if (doc && doc.exists()) {
-          setChatRoomExists(true);
+    // Check if chatroom exists in the query data
+    const chatRoomExists = chatRooms?.some(
+      (room) => room.chatRoomId === chatRoomId
+    );
 
-          // If progress is already complete, navigate immediately
-          if (progress.value === 100) {
-            navigateToChatScreen();
-          }
-        }
-      });
+    if (chatRoomExists) {
+      setChatRoomExists(true);
 
-    return () => {
-      unsubscribe();
-    };
-  }, [chatRoomId, progress, navigateToChatScreen]);
+      // If progress is already complete, navigate immediately
+      if (progress.value === 100) {
+        navigateToChatScreen();
+      }
+    }
+  }, [chatRooms, chatRoomId, progress, navigateToChatScreen]);
   const clockDir =
     routeParams.variant === 'blue'
       ? require('@images/common/alarm-clock.webp')

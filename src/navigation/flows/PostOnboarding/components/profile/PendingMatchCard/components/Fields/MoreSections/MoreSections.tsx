@@ -1,8 +1,6 @@
 import { View } from 'react-native';
-// import { FlatList } from 'react-native-gesture-handler';
-
 import { Props } from './types';
-import { colors } from '@foundation';
+import { colors, getZodiacIcon } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { Show, StyledText } from '@components';
@@ -25,6 +23,10 @@ const assetsMap = {
     green: require('@images/match-recommendation-screen/drinking-green.webp'),
   },
   smokingHabit: {
+    blue: require('@images/user-profile-edit-screen/smoking.webp'),
+    green: require('@images/match-recommendation-screen/smoking-green.webp'),
+  },
+  sunsign: {
     blue: require('@images/user-profile-edit-screen/smoking.webp'),
     green: require('@images/match-recommendation-screen/smoking-green.webp'),
   },
@@ -64,9 +66,17 @@ const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
         </View>
       );
     }
+
+    const isZodiac = item[0] === 'sunsign';
+    const iconUrl = getZodiacIcon(item[1], variant);
+    const icon = assetsMap[item[0]][variant];
+
     return (
       <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>
-        <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
+        <FastImage
+          source={isZodiac ? { uri: iconUrl } : icon}
+          style={styles.icon}
+        />
         <StyledText>{item[1]}</StyledText>
         <Show when={!!likeSectionButton}>
           <View>{likeSectionButton?.(item[0], true)}</View>
@@ -80,7 +90,7 @@ const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
         flexWrap: 'wrap',
         flex: 1,
         flexDirection: 'row',
-        gap: 12,
+        gap: 16,
       }}
     >
       {sections.map((section) => {

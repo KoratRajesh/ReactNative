@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 
 import {
   ActiveTagIcon,
+  ArrowDivider,
   ChatIcon,
   OutlinedText,
   PrimaryButton,
@@ -58,6 +59,7 @@ import firestore from '@react-native-firebase/firestore';
 import { primitiveStorage } from '@storage';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -89,6 +91,7 @@ const HEADER_LINEAR_GRADIENT_PROPS = {
 } as LinearGradientProps;
 const PersonaSelectionScreen = () => {
   const botLanguageRef = useRef<string>('');
+  const { top } = useSafeAreaInsets();
   const { data: userData } = useUserDetailsQuery();
   const { data: personaScreenData = [], isLoading: isLoadingPersonas } =
     useAIBotV2Personas({});
@@ -526,8 +529,31 @@ const PersonaSelectionScreen = () => {
   return (
     <View style={styles.personaScreenContainer}>
       <LinearGradient {...HEADER_LINEAR_GRADIENT_PROPS}>
-        <View style={styles.headerGradientInner}>
+        <View
+          style={{
+            ...styles.headerGradientInner,
+            paddingTop: top + dimensions[6],
+          }}
+        >
           <OutlinedText variant="h2-pro">Choose your AI companion</OutlinedText>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: dimensions[2],
+              justifyContent: 'center',
+              marginTop: dimensions[2],
+            }}
+          >
+            <ArrowDivider />
+            <StyledText
+              style={{ color: colors.typography.blueDisabled_2 }}
+              variant="b2-i"
+            >
+              No judgement zone
+            </StyledText>
+            <ArrowDivider />
+          </View>
         </View>
         <View style={styles.avatarSectionContainer}>
           <View style={styles.avatarListContainer}>

@@ -123,6 +123,15 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
       work: other_user_profile.work,
       likeabilityPercentage: other_user_profile?.likeability_percentage,
       matchActionOnUserCount: other_user_profile?.match_action_on_user_count,
+      sunsign: other_user_profile?.sunsign,
+      userInterests:
+        other_user_profile.user_interests?.map((interest) => ({
+          id: interest.id,
+          name: interest.name,
+          displayName: interest.display_name,
+          isUserGenerated: interest.is_user_generated,
+          categoryId: interest.id,
+        })) ?? [],
     },
   };
 };

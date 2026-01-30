@@ -22,6 +22,9 @@ export type Props = {
   scrollTo: EditProfileSectionEnum | undefined;
   navigateToAllInsights: () => void;
   navigateToInsightsMainScreen: () => void;
+  navigateToAddYourInterests: (
+    source: 'My Profile' | 'Profile Preview'
+  ) => void;
 };
 
 export type FieldData = {
@@ -36,6 +39,7 @@ export type EditCardRef = {
   onAddHometown: () => void;
   onAddPromt: () => void;
   onAddAboutMe: () => void;
+  onAddInterest: () => void;
 };
 
 export enum AboutMeFields {
@@ -43,6 +47,7 @@ export enum AboutMeFields {
   height,
   drinkingHabit,
   smokingHabit,
+  zodiacSign,
 }
 
 export enum BasicDetailsFields {

@@ -12,6 +12,7 @@ import {
 import {
   BingeListField,
   HumorMatchCard,
+  InterestsListField,
   LocationField,
   MoreSectionsField,
   MusicListField,
@@ -109,8 +110,11 @@ const CardContent = ({ userData, onSuccess }: Props) => {
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
+    religiousBelief: otherUserProfile.religiousBelief,
     height: otherUserProfile.height,
     drinkingHabit: otherUserProfile.drinkingHabit,
+    smokingHabit: otherUserProfile.smokingHabit,
+    sunsign: otherUserProfile.sunsign,
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
@@ -206,6 +210,19 @@ const CardContent = ({ userData, onSuccess }: Props) => {
           }
           return updated;
         }
+        // Interests
+        if (key === 'user_interest_ids' && Array.isArray(value)) {
+          const exists =
+            !!current && Array.isArray(current) && current.length > 0;
+          const updated = { ...prev };
+          if (exists) {
+            delete updated[key];
+          } else {
+            updated[key] = value as MatchFeedbackData[K];
+            onSelect();
+          }
+          return updated;
+        }
         // Movie toggle
         if (key === 'movies') {
           if (current) {
@@ -260,6 +277,10 @@ const CardContent = ({ userData, onSuccess }: Props) => {
         const item = value[0] as Prompt;
         const currentArray = (current as Prompt[]) ?? [];
         return currentArray.some((v) => v.prompt === item.prompt);
+      }
+      if (key === 'user_interest_ids') {
+        const currentArray = (current as number[]) ?? [];
+        return currentArray.length > 0;
       }
       return JSON.stringify(matchFeedbackData[key]) === JSON.stringify(value);
     },
@@ -625,6 +646,36 @@ const CardContent = ({ userData, onSuccess }: Props) => {
             />
           </PaddedWrapper>
         ) : null}
+
+        {(otherUserProfile?.userInterests?.length ?? 0) > 0 ? (
+          <PaddedWrapper>
+            <InterestsListField
+              interests={otherUserProfile.userInterests}
+              matchType={'schmooze'}
+              variant={variant}
+              likeSectionButton={
+                <LikeThumbButton
+                  isActive={isSelected(
+                    'user_interest_ids',
+                    otherUserProfile.userInterests.map(
+                      (interest) => interest.id
+                    )
+                  )}
+                  onTapLike={() => {
+                    toggle(
+                      'user_interest_ids',
+                      otherUserProfile.userInterests.map(
+                        (interest) => interest.id
+                      ),
+                      () => callEvent('Interests')
+                    );
+                  }}
+                />
+              }
+            />
+          </PaddedWrapper>
+        ) : null}
+
         {/* Watchlist */}
         <Show when={otherUserProfile.watchlist.length > 0}>
           <PaddedWrapper>

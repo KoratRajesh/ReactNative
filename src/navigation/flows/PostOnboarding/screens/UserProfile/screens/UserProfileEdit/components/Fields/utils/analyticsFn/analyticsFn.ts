@@ -12,6 +12,7 @@ export const fields = {
   'Dating Intention': 'Dating Intention',
   School: 'School',
   Work: 'Work',
+  'Zodiac sign': 'Zodiac sign',
 };
 const editTile = (field: Field, hasData: boolean, flowName: string) => {
   AnalyticsManager.logEvent({

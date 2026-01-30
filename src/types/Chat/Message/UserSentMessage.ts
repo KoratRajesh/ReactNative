@@ -184,6 +184,13 @@ interface ProfileSectionMeta {
     isMothersDayInsight?: boolean;
     promptId?: number;
   };
+  userInterests?: {
+    interests: {
+      categoryId: number;
+      id: number;
+      displayName: string;
+    }[];
+  };
 }
 
 type UserSentMessage =

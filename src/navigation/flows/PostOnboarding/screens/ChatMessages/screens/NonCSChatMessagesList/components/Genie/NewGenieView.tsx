@@ -47,6 +47,13 @@ import {
   LeftAngleTriangle2,
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
+import ReAnimated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import React, {
   forwardRef,
   useCallback,
@@ -82,25 +89,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BlurView } from 'expo-blur';
 import FastImage from '@d11/react-native-fast-image';
 import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
+import { ImageSendButton } from '../../../../components';
 import { LinearGradient } from 'expo-linear-gradient';
 import MagicWand from '@components/oasis/Icon/MagicWand';
 import { Message } from '@types';
-import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
+import { NavigationProp } from '../../types';
 import firestore from '@react-native-firebase/firestore';
 import { flushSync } from 'react-dom';
 import { getSessionId } from '@hooks/genie/createSingleReadQuery';
 import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
-import { ImageSendButton } from '../../../../components';
 import { useNavigation } from '@react-navigation/native';
-import { NavigationProp } from '../../types';
-import ReAnimated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
 
 const THRESHOLD_MESSAGES = 50;
 // Enable LayoutAnimation on Android
@@ -449,6 +448,13 @@ const NewGenieView = forwardRef<
         navigation.navigate('MediaCaption', {
           localImage: imagepath,
           onSubmitCaption: (newPath, caption) => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.DATING_COACH_V2,
+              eventName: 'Image Send',
+              properties: {
+                caption,
+              },
+            });
             sendMessage(
               ActionType.IMAGE_MESSAGE,
               false,
@@ -683,9 +689,10 @@ const NewGenieView = forwardRef<
         const requestId = item?.requestId;
         switch (item.messageType) {
           case ActionType.START_CONVERSATION: {
+            const messages = item?.content?.messages;
+            const header = item?.content?.header;
             var text = item?.content?.messages[0]?.text; //eslint-disable-line
             const responseGroupId = item?.responseGroupId;
-            const suggestionId = item?.content?.messages[0]?.suggestionId;
 
             const groupClass = item?.groupClass;
             if (!text) {
@@ -710,48 +717,85 @@ const NewGenieView = forwardRef<
                 <View
                   style={getPlatformSpecificStyles(Platform).aiMessageGradient}
                 >
+                  {!!header && (
+                    <StyledText
+                      variant="b2-m"
+                      style={{
+                        color: colors.primary.blueShadesBlue_1,
+                        marginVertical: dimensions[2],
+                      }}
+                    >
+                      {header}
+                    </StyledText>
+                  )}
                   <Pressable
                     ref={(ref) => (messagesRef.current[index] = ref)}
                     disabled={isCopilotView}
-                    onPress={() =>
-                      copyMessageAndSendEvent(
-                        text,
-                        'CTA',
-                        item.messageType,
-                        '',
-                        suggestionId,
-                        requestId,
-                        responseGroupId,
-                        groupClass
-                      )
-                    }
+                    // onPress={() =>
+                    //   copyMessageAndSendEvent(
+                    //     text,
+                    //     'CTA',
+                    //     item.messageType,
+                    //     '',
+                    //     suggestionId,
+                    //     requestId,
+                    //     responseGroupId,
+                    //     groupClass
+                    //   )
+                    // }
                   >
-                    <TouchableOpacity
-                      style={styles.copyButton}
-                      onPress={() =>
-                        copyMessageAndSendEvent(
-                          text,
-                          'CTA',
-                          item.messageType,
-                          '',
-                          suggestionId,
-                          requestId,
-                          responseGroupId,
-                          groupClass
-                        )
-                      }
-                    >
-                      <CopyIcon
-                        color={colors.primary.yaleBlue}
-                        size={dimensions[3]}
-                      />
-                    </TouchableOpacity>
+                    {messages.map((message, index) => {
+                      return (
+                        <Pressable
+                          key={`${message.text} || ''
+                        
+                        }`}
+                          style={{ marginTop: index ? dimensions[3] : 0 }}
+                          onPress={() =>
+                            copyMessageAndSendEvent(
+                              message.text,
+                              'CTA',
+                              item.messageType,
+                              '',
+                              message.suggestionId,
+                              requestId,
+                              responseGroupId,
+                              groupClass
+                            )
+                          }
+                        >
+                          <TouchableOpacity
+                            style={styles.copyButton}
+                            onPress={() =>
+                              copyMessageAndSendEvent(
+                                message.text,
+                                'CTA',
+                                item.messageType,
+                                '',
+                                message.suggestionId,
+                                requestId,
+                                responseGroupId,
+                                groupClass
+                              )
+                            }
+                          >
+                            <CopyIcon
+                              color={colors.primary.yaleBlue}
+                              size={dimensions[3]}
+                            />
+                          </TouchableOpacity>
 
-                    <View style={styles.messageContent}>
-                      <StyledText style={styles.messageText} variant="b2-m">
-                        {text}
-                      </StyledText>
-                    </View>
+                          <View style={styles.messageContent}>
+                            <StyledText
+                              style={styles.messageText}
+                              variant="b2-m"
+                            >
+                              {message.text}
+                            </StyledText>
+                          </View>
+                        </Pressable>
+                      );
+                    })}
                     <View style={{ marginTop: dimensions[3] }}>
                       <TouchableOpacity
                         disabled={isRetryDisabled}
@@ -1485,6 +1529,13 @@ const NewGenieView = forwardRef<
       [lastMessageDetails, renderOtherUserMessage, selfId]
     );
 
+    const onPressImageUpload = useCallback(() => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Image Upload',
+      });
+    }, []);
+
     const onLangugageSave = useCallback(async () => {
       if (
         selectedLanguages &&
@@ -1688,6 +1739,7 @@ const NewGenieView = forwardRef<
           disabled={
             !!lastMessageDetails && lastMessageDetails?.sender == selfId
           }
+          onPressImageUpload={onPressImageUpload}
           onSendImage={onSendImage}
         />
         {!!showCopyCopilot && (
@@ -1893,11 +1945,12 @@ const FooterView = React.memo(
     disabled,
     chatRoomId,
     onSendImage,
+    onPressImageUpload,
   }: FooterViewProps) => {
     return (
       <View style={styles.footerWrap}>
         <View style={styles.galleryButton}>
-          <ImageSendButton onSend={onSendImage} />
+          <ImageSendButton onPress={onPressImageUpload} onSend={onSendImage} />
           {disabled ? <View style={styles.overlay} /> : null}
         </View>
         <TouchableOpacity
