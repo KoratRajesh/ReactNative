@@ -37,4 +37,6 @@ export type Message = (
   | LastReadInfoMessage
 ) & {
   jsonMessage?: Message;
+  appsideTimestamp?: number;
+  senderSeqNumber?: number;
 };

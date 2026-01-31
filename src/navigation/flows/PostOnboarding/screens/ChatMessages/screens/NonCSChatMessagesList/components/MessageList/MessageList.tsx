@@ -324,6 +324,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
         initialRenderDone.current = true;
       }
     }, [chatRoomId, messages]);
+    console.log('>>messages', messages);
     return (
       <>
         <Show

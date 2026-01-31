@@ -32,6 +32,8 @@ interface MessageBaseRaw {
 
   /** @description Epoch timestamp at which the message was updated by the user. */
   updated_at: number;
+  appside_timestamp?: number;
+  sender_seq_number?: number;
   conversation_id?: string;
   sender_meta?: {
     handle: string;
