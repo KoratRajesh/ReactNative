@@ -777,7 +777,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
           userMediaId: id,
           publicId: item.publicId,
           externalId: item.externalId,
-
+          caption: item.caption,
           externalSource: item.externalSource,
         };
       }) as UserMedia[];
@@ -811,6 +811,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
           publicId: image.publicId ?? '',
           externalId: image.externalId,
           externalSource: image.externalSource,
+          caption: image.caption,
         };
       }) as UserMedia[];
       mutateAsync({
