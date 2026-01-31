@@ -15,6 +15,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import Constants from 'expo-constants';
 import { useUserDetailsQuery } from '@hooks';
 import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 const MESSAGES_BATCH_SIZE: number =
   Constants.expoConfig?.extra?.chatMessagesBatchSize;
 /**
@@ -108,7 +109,14 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                 rawMessage: messageUpdateRaw,
               });
               if (messageUpdate) {
-                const rtt = Date.now() - messageUpdate.createdAt;
+                const serverTimestampDelta =
+                  primitiveStorage.getNumber(
+                    MetaInfoStorageKeys.ServerTimestampDelta
+                  ) ?? 0;
+                const rtt =
+                  Date.now() +
+                  serverTimestampDelta -
+                  (messageUpdate.appsideTimestamp || 0);
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.Chatroom,
                   eventName: 'Send to Receive RTT',
