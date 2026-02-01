@@ -3,20 +3,24 @@ import { Keyboard, View } from 'react-native';
 
 import { BaseButton, SendIcon, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useSearchCsFaq } from '@hooks';
+import { useKeyboardInsets, useSearchCsFaq } from '@hooks';
 import TextArea from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/TextArea';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import styles from './styles';
 import { Props } from './types';
 
 const SearchFaqSheet = ({ onSubmitSearch }: Props) => {
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const { height } = useKeyboardInsets();
+  const animatedPaddingStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, height.value),
+  }));
+
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // Manual padding handles shifting
   };
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // Manual padding handles shifting
   };
 
   const [search, setSearch] = useState('');
@@ -39,7 +43,7 @@ const SearchFaqSheet = ({ onSubmitSearch }: Props) => {
   const isDisabled = search.length < 4;
 
   return (
-    <View style={styles.wrapper}>
+    <Animated.View style={[styles.wrapper, animatedPaddingStyle]}>
       <StyledText style={styles.header} variant="h4">
         How can we help you?
       </StyledText>
@@ -75,7 +79,7 @@ const SearchFaqSheet = ({ onSubmitSearch }: Props) => {
           onPress={onSearchFaq}
         />
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

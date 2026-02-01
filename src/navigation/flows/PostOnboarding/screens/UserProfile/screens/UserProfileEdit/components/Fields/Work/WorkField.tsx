@@ -7,22 +7,26 @@ import {
   StyledText,
   TextField,
 } from '@components';
-import type { BottomSheetContentProps, Props } from './types';
+import {
+  useKeyboardInsets,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import {
   deleteButtonAnalyticsFn,
   editTileAnalyticsFn,
   saveButtonAnalyticsFn,
   updateButtonAnalyticsFn,
 } from '../utils';
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import type { BottomSheetContentProps, Props } from './types';
 
+import Toast from 'react-native-toast-message';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import type { FieldRef } from '../types';
-import Toast from 'react-native-toast-message';
 import styles from './styles';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
@@ -94,7 +98,12 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   return (
     <View collapsable={false}>
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
-      <BottomSheet ref={bottomSheetRef} name="workSheet">
+      <BottomSheet
+        ref={bottomSheetRef}
+        android_keyboardInputMode="adjustResize"
+        keyboardBehavior="extend"
+        name="workSheet"
+      >
         <BottomSheetContent
           initialValue={workplace}
           isForUpdate={isForUpdate}
@@ -137,16 +146,20 @@ const BottomSheetContent = ({
     // onClose();
     onSave(workplace);
   };
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const { height } = useKeyboardInsets();
+  const animatedPaddingStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, height.value),
+  }));
+
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // Manual padding handles shifting
   };
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // Manual padding handles shifting
   };
 
   return (
-    <View style={styles.bottomSheet}>
+    <Animated.View style={[styles.bottomSheet, animatedPaddingStyle]}>
       <View style={styles.bottomSheetContent}>
         <StyledText variant="h3">
           {isForUpdate ? 'Update your work' : 'Add your work'}
@@ -174,7 +187,7 @@ const BottomSheetContent = ({
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

@@ -209,7 +209,6 @@ const UserSentMessage = forwardRef<View, Props>(
         setIsResending(false);
       }
     }, [isResending, onRetry]);
-
     return (
       <Pressable
         ref={ref}

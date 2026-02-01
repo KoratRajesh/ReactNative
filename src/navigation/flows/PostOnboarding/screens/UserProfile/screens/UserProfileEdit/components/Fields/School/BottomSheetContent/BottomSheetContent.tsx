@@ -1,6 +1,7 @@
+import { useKeyboardInsets } from '@hooks';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { BaseButton, StyledText, TextField } from '@components';
 
@@ -22,20 +23,20 @@ const BottomSheetContent = ({
     onSave(college);
   };
 
-  /**
-   * Based on Bottom sheet keyboard handling guide for custom text inputs.
-   * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
-   */
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const { height } = useKeyboardInsets();
+  const animatedPaddingStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, height.value),
+  }));
+
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // Manual padding handles shifting
   };
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // Manual padding handles shifting
   };
 
   return (
-    <View style={styles.bottomSheet}>
+    <Animated.View style={[styles.bottomSheet, animatedPaddingStyle]}>
       <View style={styles.bottomSheetContent}>
         <StyledText variant="h3">
           {isForUpdate ? 'Update your college' : 'Add your college'}
@@ -63,7 +64,7 @@ const BottomSheetContent = ({
           onPress={saveCollegeAndCloseSheet}
         />
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

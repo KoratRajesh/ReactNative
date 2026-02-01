@@ -1,9 +1,9 @@
+import FastImage from '@d11/react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRef } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
 
 import { CustomerSupportFaq } from '@api';
 import {
@@ -16,12 +16,12 @@ import {
 } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
 
-import { CsFaqNavigationProp } from '../../types';
-import SearchFaqSheet from '../SearchFaqSheet';
-import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { CsFaqNavigationProp } from '../../types';
+import SearchFaqSheet from '../SearchFaqSheet';
+import styles from './styles';
 
 const Header = () => {
   const navigation = useNavigation<CsFaqNavigationProp>();
