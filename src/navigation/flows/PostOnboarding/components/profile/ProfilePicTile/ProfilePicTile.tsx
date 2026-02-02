@@ -133,10 +133,15 @@ const ProfilePicTile = ({
     };
   }, [mediaDetails]);
 
-  const caption = `Just enjoying this moment and letting it be simple ✨`;
+  const caption = `Just enjoying this moment and letting it be simple ✨ `;
   return (
     <View>
-      <View style={styles.captionView}>
+      <View
+        style={[
+          styles.captionView,
+          { borderWidth: variant === 'green' ? 1.2 : 0 },
+        ]}
+      >
         <StyledText
           style={{
             color:

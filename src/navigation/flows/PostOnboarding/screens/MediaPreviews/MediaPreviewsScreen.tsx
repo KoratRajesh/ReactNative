@@ -390,6 +390,20 @@ const RenderedFieldList = ({
 }: RenderedComponentProps) => {
   let componentToRender: ReactNode = null;
 
+  const photos = data?.otherUserProfile.userMedia.map((pic, index) => ({
+    photoUrl: pic.photoUrl,
+    contentBlurhash: pic.contentBlurhash,
+    userMediaId: pic.userMediaId,
+    mediaType: pic.mediaType,
+    thumbnailUrl: pic.thumbnailUrl,
+    caption:
+      index % 3 === 0
+        ? ``
+        : index % 2 === 0
+        ? `Life is better when you're laughing 🍀`
+        : `Just enjoying this moment and letting it be simple ✨`,
+  }));
+
   switch (section) {
     case 'WATCHLIST':
       componentToRender = (
@@ -436,7 +450,8 @@ const RenderedFieldList = ({
       componentToRender = (
         <PhotoDump
           index={index}
-          photos={data?.otherUserProfile.userMedia}
+          // photos={data?.otherUserProfile.userMedia}
+          photos={photos}
           showCompliment={showCompliment}
           showSendMessage={showSendMessage}
           onTapClose={onTapClose}

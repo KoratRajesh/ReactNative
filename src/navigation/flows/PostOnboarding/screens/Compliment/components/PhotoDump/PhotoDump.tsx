@@ -9,9 +9,9 @@ import styles from './styles';
 import { OtherUserMedia } from '@api/v3/matches/types';
 import { useUpdateComplimentData } from '../../hooks';
 import { Compliment } from '@types';
+import { StyledText } from '@components';
 
 const { width } = Dimensions.get('window');
-
 const smallW = (width - 159) / 8;
 const gutter = 17;
 const itemWidth = 6 * smallW + 5 * gutter;
@@ -67,7 +67,7 @@ const PhotoDump = ({ photos, index }: Props) => {
   );
 
   useEffect(() => {
-    let timeout: number;
+    let timeout: NodeJS.Timeout;
     if (index > 0) {
       timeout = setTimeout(() => {
         flatlistRef.current?.scrollToOffset({
@@ -88,17 +88,18 @@ const PhotoDump = ({ photos, index }: Props) => {
     }
   }, [photos, index, setComplimentData]);
 
+  const caption2 =
+    'Soft light, cool breeze, and a calm sky made this moment feel slow, peaceful, and perfectly in sync with everything';
   const renderTile = ({ item }) => (
     <View style={styles.item}>
-      <FastImage
-        source={{ uri: item.photoUrl }}
-        style={[
-          styles.imageWrap,
-          {
-            width: itemWidth,
-          },
-        ]}
-      />
+      <FastImage source={{ uri: item.photoUrl }} style={styles.imageWrap} />
+      {caption2 ? (
+        <View style={styles.captionWrap}>
+          <StyledText style={styles.caption} variant="b2-m">
+            {caption2}
+          </StyledText>
+        </View>
+      ) : null}
     </View>
   );
 
@@ -106,7 +107,7 @@ const PhotoDump = ({ photos, index }: Props) => {
     <View style={{ gap: 12, flex: 1 }}>
       <Animated.FlatList
         ref={flatlistRef}
-        disableIntervalMomentum // to scroll items one by one [VIMP]
+        disableIntervalMomentum
         horizontal
         pagingEnabled
         bounces={false}

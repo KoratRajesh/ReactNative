@@ -3,10 +3,16 @@
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { Props } from './types';
-import { Image } from 'react-native';
-import { Show } from '@components';
+import { Image, View } from 'react-native';
+import { Show, StyledText } from '@components';
 
-const CommonCompliment = ({ assetAspectRatio, url, isVideo }: Props) => {
+const CommonCompliment = ({
+  assetAspectRatio,
+  caption,
+  url,
+  isVideo,
+}: Props) => {
+  const hasCaption = (caption ?? '').length > 0;
   return (
     <>
       <Image
@@ -20,16 +26,30 @@ const CommonCompliment = ({ assetAspectRatio, url, isVideo }: Props) => {
       />
       <FastImage
         resizeMode="contain"
-        style={[styles.complimentAsset, { aspectRatio: assetAspectRatio }]}
         source={{
           uri: url,
         }}
+        style={[
+          styles.complimentAsset,
+          { aspectRatio: assetAspectRatio },
+          hasCaption && {
+            borderBottomLeftRadius: 0,
+            borderBottomRightRadius: 0,
+          },
+        ]}
       />
       <Show when={isVideo}>
         <FastImage
           source={require('@images/UGCFlow/MemePreview.webp')}
           style={styles.playIcon}
         />
+      </Show>
+      <Show when={hasCaption}>
+        <View style={styles.captionView}>
+          <StyledText style={styles.captionText} variant="b2-m">
+            {caption}
+          </StyledText>
+        </View>
       </Show>
     </>
   );

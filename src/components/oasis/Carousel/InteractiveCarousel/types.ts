@@ -7,6 +7,7 @@ export type Props = {
     photoId?: number;
     uri: string;
     contentBlurhash: string;
+    caption?: string;
   }[];
   modalTitle?: string;
   variant?: 'shadow' | 'normal';
@@ -17,4 +18,5 @@ export type Props = {
   onPressPhoto?: (index: number) => void;
   otherUserName?: string;
   onAddPhotosQuickly?: () => void;
+  flowVariant?: 'blue' | 'green';
 };

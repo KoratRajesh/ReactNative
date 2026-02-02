@@ -57,7 +57,11 @@ const getComplimentUrl = (
       case 'WATCHLIST':
         return { url: compliment.meta?.watchlist?.url ?? '', isVideo: false };
       case 'PHOTO_DUMP':
-        return { url: compliment.meta?.photoDump?.url ?? '', isVideo: false };
+        return {
+          url: compliment.meta?.photoDump?.url ?? '',
+          isVideo: false,
+          caption: 'Just enjoying this moment and letting it be simple ✨',
+        };
       case 'UGC_MEMES':
         return {
           url: compliment.meta?.ugcMemes?.thumbnailUrl ?? '',
@@ -998,7 +1002,7 @@ const BubbleContent = ({
         const compliment = message.meta.matchUserActions.compliments[0];
         let renderedMedia: ReactNode = null;
         // let renderedFooter: ReactNode = null;
-        const { url, isVideo } = getComplimentUrl(
+        const { url, isVideo, caption } = getComplimentUrl(
           compliment.version ?? 0,
           compliment,
           compliment.section
@@ -1111,6 +1115,7 @@ const BubbleContent = ({
             renderedMedia = (
               <CommonCompliment
                 assetAspectRatio={aspectRatios[compliment.section]}
+                caption={caption}
                 isVideo={isVideo}
                 url={url}
               />

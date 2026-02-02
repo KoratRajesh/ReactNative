@@ -16,7 +16,6 @@ export default StyleSheet.create({
     borderColor: borderColor,
     borderRadius: borderRadii.xs,
     borderWidth: borderWidths.normal,
-    height: dimensions[23],
     padding: dimensions[2],
   },
   checkCircle: {
@@ -49,7 +48,6 @@ export default StyleSheet.create({
   },
   deleteBadge: {
     alignItems: 'center',
-    backgroundColor: colors.background.arcticBlue,
     bottom: 0,
     justifyContent: 'center',
     left: 0,
@@ -76,10 +74,18 @@ export default StyleSheet.create({
     paddingHorizontal: 6,
     transform: [{ rotate: '180deg' }],
   },
+  miniView: {
+    paddingVertical: dimensions[2],
+  },
   pageIndicator: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
+  },
+  pageIndicatorText: {
+    color: colors.typography.onyx,
+    fontSize: 12,
+    fontWeight: '500',
   },
   pageInfoInside: {
     alignItems: 'center',
@@ -100,6 +106,7 @@ export default StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
+    paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[4],
   },
   previewImage: {
@@ -135,6 +142,7 @@ export default StyleSheet.create({
   saveText: { color: colors.background.tidalGreen },
   selectedThumbnail: {
     borderColor: colors.background.tidalGreen,
+    borderWidth: 0.82,
   },
   shimmerLottie: {
     bottom: 0,
@@ -150,9 +158,7 @@ export default StyleSheet.create({
     width: ITEM_WIDTH,
   },
   thumbnail: {
-    borderColor: colors.common.transparent,
     borderRadius: 8,
-    borderWidth: 2,
     height: '100%',
     width: '100%',
   },
@@ -163,9 +169,6 @@ export default StyleSheet.create({
   },
   thumbnailWrapper: {
     borderRadius: 8,
-    height: 60,
-    overflow: 'hidden',
-    position: 'relative',
-    width: 60,
+    flex: 1,
   },
 });

@@ -330,7 +330,7 @@ type PostOnboardingFlowStackParamList = {
   RevealPendingMatches: undefined;
   Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
   PhotoCaption: {
-    photos: string[];
+    photos: { uri: string; caption: string }[];
     onSave: (photos: { uri: string; caption: string }[]) => void;
   };
 };

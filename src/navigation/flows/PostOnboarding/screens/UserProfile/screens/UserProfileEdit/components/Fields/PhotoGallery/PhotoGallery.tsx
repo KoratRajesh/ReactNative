@@ -1,6 +1,5 @@
 import * as Crypto from 'expo-crypto';
 import * as MediaLibrary from 'expo-media-library';
-
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import {
   BottomModal,
@@ -63,7 +62,6 @@ import {
   UserMediaGrid,
 } from './Components';
 import { AddPhotoRef, Props, SubmitProps } from './types';
-
 import { Positions } from '@components/shared/SortableList/config';
 import { navigate } from '@navigation/NavigationService';
 import {
@@ -76,7 +74,7 @@ import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { useQueryClient } from '@providers';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { useCameraPermission } from 'react-native-vision-camera';
@@ -85,7 +83,6 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
-
 type NavigationProp = NavProps['navigation'];
 
 const MAX_PHOTOS = 6;
@@ -154,6 +151,12 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const { width: screenWidth } = Dimensions.get('window');
   const ITEM_WIDTH = 203;
   const ITEM_GAP = 17;
+
+  // store temporarily for navigation to caption screen
+  const pendingPhotosRef = useRef<{
+    photos: string[];
+    isUpdate: boolean;
+  } | null>(null);
 
   const onCardPress = useCallback((index: number) => {
     flatListRef.current?.scrollToIndex({
@@ -243,9 +246,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           userMediaId: id,
           publicId: item.publicId,
           externalId: item.externalId,
-
           externalSource: item.externalSource,
-          caption: item.caption,
+          caption: item.caption ?? 'Hello testing...',
         };
       }) as UserMedia[];
       setIsLoading(true);
@@ -285,6 +287,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           status: 'success',
           cloudinary: data.url,
           uuid,
+          caption: selectedPhoto?.caption,
         });
         onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
       } catch (error) {
@@ -305,6 +308,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       onSubmit,
       selectedPhoto?.id,
       selectedPhoto?.uuid,
+      selectedPhoto?.caption,
       updatePhoto,
     ]
   );
@@ -318,7 +322,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         uuid = firstPhoto.uuid ?? '';
       }
       updatePhoto({
-        caption,
+        caption: caption ?? selectedPhoto?.caption,
         local: image,
         status: 'loading',
         uuid,
@@ -333,7 +337,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           return;
         }
         updatePhoto({
-          caption,
+          caption: caption ?? selectedPhoto?.caption,
           cloudinary: data.url,
           local: image,
           status: 'success',
@@ -369,39 +373,82 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         });
       } else {
         navigation.navigate('CameraCapture', {
-          callback: async (image: string) => {
-            const uuid = Crypto.randomUUID();
-            addPhoto(
-              {
-                local: image,
-                status: 'loading',
-                cloudinary: '',
-                uuid,
+          callback: (image: string) => {
+            const existingPhotos = userMedia.map((photo) => ({
+              uri: photo.photoUrl || '',
+              caption: photo.caption || '',
+            }));
+            navigation.navigate('PhotoCaption', {
+              photos: [...existingPhotos, { uri: image, caption: '' }],
+              onSave: async (
+                updatedPhotos: { uri: string; caption: string }[]
+              ) => {
+                setIsLoading(true);
+                const newPhotoIndex = updatedPhotos.length - 1;
+                const capturedImage = updatedPhotos[newPhotoIndex].uri;
+                const caption = updatedPhotos[newPhotoIndex].caption;
+
+                const photosArray = getSelectedPhotosArray();
+                for (let i = 0; i < existingPhotos.length; i++) {
+                  const updatedCaption = updatedPhotos[i].caption;
+                  const photoToUpdate = photosArray[i];
+                  if (
+                    photoToUpdate &&
+                    photoToUpdate.caption !== updatedCaption
+                  ) {
+                    updatePhoto({
+                      ...photoToUpdate,
+                      caption: updatedCaption,
+                    });
+                  }
+                }
+
+                const uuid = Crypto.randomUUID();
+                addPhoto(
+                  {
+                    local: capturedImage,
+                    status: 'loading',
+                    cloudinary: '',
+                    uuid,
+                  },
+                  isVerificationFlow
+                );
+                const item = await uploadImageToS3({
+                  filePath: capturedImage,
+                  type: 'USER_PIC',
+                });
+
+                const data = {
+                  local: item?.url || capturedImage,
+                  status: 'success',
+                  cloudinary: item?.url,
+                  uuid,
+                  caption,
+                } as TransformedData;
+
+                addPhoto(data, isVerificationFlow);
+
+                setTimeout(() => {
+                  onSubmit({ isUpdate: false });
+                }, 1000);
+                setIsLoading(false);
               },
-              isVerificationFlow
-            );
-            const item = await uploadImageToS3({
-              filePath: image,
-              type: 'USER_PIC',
             });
-
-            const data = {
-              local: item?.url,
-              status: 'success',
-              cloudinary: item?.url,
-              uuid,
-            } as TransformedData;
-
-            addPhoto(data, isVerificationFlow);
-
-            setTimeout(() => {
-              onSubmit({ isUpdate: false });
-            }, 1000);
           },
         });
       }
     },
-    [addPhoto, isVerificationFlow, navigation, onSubmit, updatePhotoFromPicker]
+    [
+      addPhoto,
+      getSelectedPhotosArray,
+      isVerificationFlow,
+      navigation,
+      onSubmit,
+      setIsLoading,
+      updatePhoto,
+      updatePhotoFromPicker,
+      userMedia,
+    ]
   );
 
   const openMediaPicker = useCallback(
@@ -411,10 +458,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           isOnboarding: false,
           maxLimit: 1,
           onSelectPhotos: async (photos: string[]) => {
-            setIsLoading(true);
-            const image = photos[0];
-            await updatePhotoFromPicker(image);
-            setIsLoading(false);
+            //store photos for navigation after MediaPicker closes
+            pendingPhotosRef.current = { photos, isUpdate: true };
           },
         });
       } else {
@@ -422,56 +467,13 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           isOnboarding: false,
           maxLimit: MAX_PHOTOS - userMedia.length,
           onSelectPhotos: async (photos: string[]) => {
-            setIsLoading(true);
-            const idMap: Map<string, string> = new Map();
-            addMultiplePhotos(
-              photos.map((item) => {
-                const uuid = Crypto.randomUUID();
-                idMap.set(item, uuid);
-                return {
-                  local: item,
-                  status: 'loading',
-                  cloudinary: '',
-                  uuid,
-                };
-              }),
-              isVerificationFlow
-            );
-            const requests = photos.map((item) => {
-              return uploadImageToS3({
-                filePath: item,
-                type: 'USER_PIC',
-              });
-            });
-
-            const results = await Promise.all(requests);
-            const data = results.map((item) => {
-              const uuid = idMap.get(item?.filePath ?? '') ?? '';
-              return {
-                local: item?.url,
-                status: 'success',
-                cloudinary: item?.url,
-                uuid,
-              } as TransformedData;
-            });
-
-            addMultiplePhotos(data, isVerificationFlow);
-
-            setTimeout(() => {
-              onSubmit({ isUpdate: false });
-            }, 1000);
+            //store photos for navigation after MediaPicker closes
+            pendingPhotosRef.current = { photos, isUpdate: false };
           },
         });
       }
     },
-    [
-      addMultiplePhotos,
-      isVerificationFlow,
-      navigation,
-      onSubmit,
-      updatePhotoFromPicker,
-      userMedia.length,
-    ]
+    [navigation, userMedia.length]
   );
 
   const saveImageUriAndUpload = useCallback(
@@ -499,6 +501,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             status: 'success',
             cloudinary: data.url,
             uuid,
+            caption: 'Just enjoying this moment and letting it be simple', //TODO: remove this
           },
           isVerificationFlow
         );
@@ -815,11 +818,22 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const captionCTA = () => {
     menuSheetRef.current?.dismiss();
     navigation.navigate('PhotoCaption', {
-      photos: [''],
+      photos: [
+        {
+          uri: selectedPhoto?.local ?? selectedPhoto?.cloudinary ?? '',
+          caption: selectedPhoto?.caption ?? '',
+        },
+      ],
       onSave: async (
         photosWithCaptions: { uri: string; caption: string }[]
       ) => {
-        console.log('photosWithCaptions', photosWithCaptions);
+        if (photosWithCaptions.length > 0 && selectedPhoto) {
+          updatePhoto({
+            ...selectedPhoto,
+            caption: photosWithCaptions[0].caption,
+          });
+          onSubmit({ isUpdate: true, originalID: selectedPhoto.id });
+        }
       },
     });
   };
@@ -905,7 +919,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             }}
           />
           <CaptionView
-            caption={'Just enjoying this moment and letting it be simple ✨'}
+            caption={photoData.caption}
             onPress={() => {
               onPressEditButton(photoData);
               onCardPress(index);
@@ -966,7 +980,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const snapOffsets = useMemo(() => {
     return (renderedCards ?? []).map((_, index) => {
-      // 20 is the paddingHorizontal from styles.listContent (dimensions[5])
       const centerOffset =
         index * (ITEM_WIDTH + ITEM_GAP) + 20 - (screenWidth - ITEM_WIDTH) / 2;
       return Math.max(0, centerOffset);
@@ -980,6 +993,126 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       </View>
     );
   };
+
+  //navigate to PhotoCaption when MediaPicker returns with photos
+  useFocusEffect(
+    useCallback(() => {
+      if (pendingPhotosRef.current) {
+        const { photos, isUpdate } = pendingPhotosRef.current;
+        pendingPhotosRef.current = null;
+
+        //setTimeout to ensure navigation happens after screen is fully focused
+        setTimeout(() => {
+          if (isUpdate) {
+            navigation.navigate('PhotoCaption', {
+              photos: photos.map((uri) => ({
+                uri,
+                caption: selectedPhoto?.caption ?? '',
+              })),
+              onSave: async (
+                updatedPhotos: { uri: string; caption: string }[]
+              ) => {
+                setIsLoading(true);
+                const image = updatedPhotos[0].uri;
+                const caption = updatedPhotos[0].caption;
+                await updatePhotoFromPicker(image, caption);
+                setIsLoading(false);
+              },
+            });
+          } else {
+            // Get existing photos for new photo flow
+            const existingPhotos = userMedia.map((photo) => ({
+              uri: photo.photoUrl || '',
+              caption: photo.caption || '',
+            }));
+
+            navigation.navigate('PhotoCaption', {
+              photos: [
+                ...existingPhotos,
+                ...photos.map((uri) => ({ uri, caption: '' })), // New photos at the end
+              ],
+              onSave: async (
+                updatedPhotos: { uri: string; caption: string }[]
+              ) => {
+                setIsLoading(true);
+
+                // Update captions for existing photos
+                const photosArray = getSelectedPhotosArray();
+                for (let i = 0; i < existingPhotos.length; i++) {
+                  const updatedCaption = updatedPhotos[i].caption;
+                  const photoToUpdate = photosArray[i];
+                  if (
+                    photoToUpdate &&
+                    photoToUpdate.caption !== updatedCaption
+                  ) {
+                    updatePhoto({
+                      ...photoToUpdate,
+                      caption: updatedCaption,
+                    });
+                  }
+                }
+
+                // Process new photos (starting after existing photos)
+                const newPhotosStartIndex = existingPhotos.length;
+                const newPhotos = updatedPhotos.slice(newPhotosStartIndex);
+
+                const idMap: Map<string, string> = new Map();
+                addMultiplePhotos(
+                  newPhotos.map((item) => {
+                    const uuid = Crypto.randomUUID();
+                    idMap.set(item.uri, uuid);
+                    return {
+                      local: item.uri,
+                      status: 'loading',
+                      cloudinary: '',
+                      uuid,
+                    };
+                  }),
+                  isVerificationFlow
+                );
+                const requests = newPhotos.map((item) => {
+                  return uploadImageToS3({
+                    filePath: item.uri,
+                    type: 'USER_PIC',
+                  });
+                });
+
+                const results = await Promise.all(requests);
+                const data = results.map((item, index) => {
+                  const uri = newPhotos[index].uri;
+                  const uuid = idMap.get(item?.filePath ?? uri) ?? '';
+                  return {
+                    local: item?.url || uri,
+                    status: 'success',
+                    cloudinary: item?.url,
+                    uuid,
+                    caption: newPhotos[index].caption,
+                  } as TransformedData;
+                });
+
+                addMultiplePhotos(data, isVerificationFlow);
+
+                setTimeout(() => {
+                  onSubmit({ isUpdate: false });
+                }, 1000);
+                setIsLoading(false);
+              },
+            });
+          }
+        }, 100);
+      }
+    }, [
+      navigation,
+      selectedPhoto?.caption,
+      updatePhotoFromPicker,
+      addMultiplePhotos,
+      isVerificationFlow,
+      onSubmit,
+      getSelectedPhotosArray,
+      updatePhoto,
+      userMedia,
+    ])
+  );
 
   return (
     <View>
@@ -1009,7 +1142,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         />
         <FlatList
           ref={flatListRef}
-          disableIntervalMomentum
           horizontal
           contentContainerStyle={styles.listContent}
           data={renderedCards?.map((_, index) => index) ?? []}

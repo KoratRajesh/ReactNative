@@ -25,10 +25,16 @@ const PhotoDumpField = ({
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
-  const photos = data.map((pic) => ({
+  const photos = data.map((pic, index) => ({
     uri: pic.photoUrl,
     contentBlurhash: pic.contentBlurhash,
     photoId: pic.photoId,
+    caption:
+      index % 3 === 0
+        ? `Just enjoying this moment and letting it be simple ✨`
+        : index % 2 === 0
+        ? `Life is better when you're laughing 🍀`
+        : `Just enjoying this moment and letting it be simple ✨ Just enjoying this moment and letting it be simple ✨`,
   }));
 
   const showComplimentSection =
@@ -95,6 +101,7 @@ const PhotoDumpField = ({
           loop
           analyticsFn={analyticsFn}
           data={photos}
+          flowVariant={variant}
           imageHeight={(imageWidth * 4) / 3}
           imageWidth={imageWidth}
           likeSectionButton={likeSectionButton}

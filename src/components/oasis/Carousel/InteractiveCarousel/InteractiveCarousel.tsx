@@ -44,6 +44,7 @@ const InteractiveCarousel = ({
   onPressPhoto,
   otherUserName = '',
   onAddPhotosQuickly,
+  flowVariant,
 }: Props) => {
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
@@ -63,19 +64,19 @@ const InteractiveCarousel = ({
     !hasPhotos;
 
   const allPhotos = showAiPhotoNudge
-    ? [...data, { photoId: -1, uri: '', contentBlurhash: '' }]
+    ? [...data, { photoId: -1, uri: '', contentBlurhash: '', caption: '' }]
     : data;
 
+  const hasAnyCaption = allPhotos.some(
+    (p) => !!p.caption && p.caption.length > 0
+  );
+  const carouselHeight = hasAnyCaption ? imageHeight + 71 : imageHeight;
+
+  const roundedWidth = Math.round(imageWidth);
+  const roundedHeight = Math.round(carouselHeight);
   const ref = React.useRef<ICarouselInstance>(null);
 
   const progressValue = useSharedValue<number>(0);
-  const containerStyles = {
-    width: imageWidth,
-    height: imageHeight,
-    borderBottomLeftRadius: !showComplimentSection ? 16 : 0,
-    borderBottomRightRadius: !showComplimentSection ? 16 : 0,
-  };
-
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
 
@@ -85,15 +86,17 @@ const InteractiveCarousel = ({
     }
   };
   return (
-    <View style={[styles.container, containerStyles]}>
+    <View style={styles.container}>
       <Carousel
         ref={ref}
         pagingEnabled
         data={allPhotos}
+        height={roundedHeight}
         loop={allPhotos.length > 1 && loop}
         testID={'xxx'}
-        width={imageWidth}
+        width={roundedWidth}
         renderItem={({ item, index }) => {
+          const hasCaption = !!item.caption && item.caption.length > 0;
           const showModal = () => {
             if (analyticsFn) {
               analyticsFn(index, true);
@@ -112,54 +115,91 @@ const InteractiveCarousel = ({
               onPress={onAddPhotosQuickly}
             />
           ) : (
-            <View key={item.uri} style={styles.renderItemContainer}>
-              <Show
-                when={variant === 'normal'}
-                fallback={
-                  <>
-                    <Image
-                      blurRadius={50}
-                      resizeMode="cover"
-                      style={[containerStyles, styles.coverImage]}
-                      source={{
-                        uri: item.uri,
-                      }}
-                    />
-                    <ImageWithSkeleton
-                      resizeMode="contain"
-                      source={{ uri: item.uri }}
-                      style={containerStyles}
-                    />
-                  </>
-                }
+            <View
+              key={item.uri}
+              style={[
+                styles.renderItemContainer,
+                { width: roundedWidth, overflow: 'hidden' },
+              ]}
+            >
+              <Show when={hasCaption}>
+                <View
+                  style={[
+                    styles.captionView,
+                    {
+                      borderWidth: flowVariant === 'green' ? 1.2 : 0,
+                    },
+                  ]}
+                >
+                  <StyledText style={styles.captionText}>
+                    {item.caption}
+                  </StyledText>
+                </View>
+              </Show>
+              <View
+                style={{
+                  flex: 1,
+                  marginTop: hasCaption ? -28 : 0,
+                  width: roundedWidth,
+                  overflow: 'hidden',
+                  borderBottomLeftRadius: !showComplimentSection ? 16 : 0,
+                  borderBottomRightRadius: !showComplimentSection ? 16 : 0,
+                }}
               >
-                <View style={[containerStyles, { overflow: 'hidden' }]}>
-                  <Blurhash
-                    blurhash={item.contentBlurhash}
-                    style={StyleSheet.absoluteFillObject}
-                  />
-                  <FastImage
-                    resizeMode="cover"
-                    style={containerStyles}
-                    source={{
-                      uri: item.uri ?? '',
+                <Show
+                  when={variant === 'normal'}
+                  fallback={
+                    <>
+                      <Image
+                        blurRadius={50}
+                        resizeMode="cover"
+                        source={{ uri: item.uri }}
+                        style={styles.coverImage}
+                      />
+                      <ImageWithSkeleton
+                        resizeMode="contain"
+                        source={{ uri: item.uri }}
+                        style={{ flex: 1, width: roundedWidth }}
+                      />
+                    </>
+                  }
+                >
+                  <View
+                    style={{
+                      flex: 1,
+                      overflow: 'hidden',
+                      borderTopLeftRadius: 16,
+                      borderTopRightRadius: 16,
+                      width: roundedWidth,
                     }}
-                  />
-                </View>
-              </Show>
-              <Pressable style={styles.fullWrap} onPress={showModal} />
-              <Show when={!!likeSectionButton}>
-                <View style={styles.likeThumbIconWrap}>
-                  {likeSectionButton?.(item.photoId ?? 0)}
-                </View>
-              </Show>
+                  >
+                    <Blurhash
+                      blurhash={item.contentBlurhash}
+                      style={StyleSheet.absoluteFillObject}
+                    />
+                    <FastImage
+                      resizeMode="cover"
+                      source={{ uri: item.uri ?? '' }}
+                      style={{ flex: 1, width: roundedWidth }}
+                    />
+                  </View>
+                </Show>
+                <Pressable style={styles.fullWrap} onPress={showModal} />
+                <Show when={!!likeSectionButton}>
+                  <View style={styles.likeThumbIconWrap}>
+                    {likeSectionButton?.(item.photoId ?? 0)}
+                  </View>
+                </Show>
+              </View>
             </View>
           );
         }}
         style={{
-          width: '100%',
+          width: roundedWidth,
+          height: roundedHeight,
           borderTopLeftRadius: 16,
           borderTopRightRadius: 16,
+          overflow: 'hidden',
         }}
         onSnapToItem={onSnapToItem}
         onConfigurePanGesture={(gesture) =>

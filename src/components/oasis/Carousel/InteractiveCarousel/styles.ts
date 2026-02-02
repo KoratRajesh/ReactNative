@@ -13,6 +13,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: 184,
   },
+  captionText: {
+    color: colors.typography.onyx,
+    paddingBottom: 28,
+  },
+  captionView: {
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.lg,
+    justifyContent: 'center',
+    padding: dimensions[3],
+  },
   container: {
     alignSelf: 'center',
   },
