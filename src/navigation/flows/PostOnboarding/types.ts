@@ -330,8 +330,21 @@ type PostOnboardingFlowStackParamList = {
   RevealPendingMatches: undefined;
   Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
   PhotoCaption: {
-    photos: { uri: string; caption: string }[];
-    onSave: (photos: { uri: string; caption: string }[]) => void;
+    photos: {
+      uri: string;
+      caption: string;
+      userMediaId?: number;
+      uuid: string;
+    }[];
+    onSave: (
+      photos: {
+        uri: string;
+        caption: string;
+        userMediaId?: number;
+        uuid: string;
+      }[]
+    ) => void;
+    selectedIndex?: number;
   };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';

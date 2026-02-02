@@ -10,12 +10,14 @@ export default StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
+    marginLeft: 'auto',
   },
   captionContainer: {
     backgroundColor: bgColor,
     borderColor: borderColor,
     borderRadius: borderRadii.xs,
     borderWidth: borderWidths.normal,
+    marginHorizontal: dimensions[3],
     padding: dimensions[2],
   },
   checkCircle: {
@@ -25,9 +27,6 @@ export default StyleSheet.create({
     height: 28,
     justifyContent: 'center',
     width: 28,
-  },
-  chevron: {
-    padding: dimensions[1],
   },
   closeButton: {
     backgroundColor: colors.common.black,
@@ -55,6 +54,12 @@ export default StyleSheet.create({
     right: 0,
     top: 0,
   },
+  divider: {
+    alignSelf: 'center',
+    backgroundColor: colors.divider.dividerBlueDiv,
+    height: dimensions[4],
+    width: 1.6,
+  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -68,6 +73,7 @@ export default StyleSheet.create({
   },
   input: {
     color: colors.common.white,
+    flex: 1,
   },
   leftArrow: {
     padding: 4,
@@ -101,6 +107,9 @@ export default StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'space-between',
+  },
+  prevNextWrap: {
+    padding: dimensions[1],
   },
   previewContainer: {
     alignItems: 'center',

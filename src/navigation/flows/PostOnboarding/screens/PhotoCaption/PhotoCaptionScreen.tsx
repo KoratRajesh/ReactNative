@@ -20,16 +20,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { Props } from './types';
 import { KeyboardAdjustableFrame } from '../ChatMessages/components';
-import { useGetAIComplimentQuery } from '@hooks';
 import { useSharedValue } from 'react-native-reanimated';
-import AnimatedLottieView from 'lottie-react-native';
+// import AnimatedLottieView from 'lottie-react-native';
 import { areObjectsEqual, debounce } from '@utils';
 import { Positions } from '@components/shared/SortableList/config';
 
 const CAPTION_MAX_LENGTH = 120;
 
 const PhotoCaptionScreen = ({ navigation, route }: Props) => {
-  const { photos: initialPhotos, onSave } = route.params;
+  const {
+    photos: initialPhotos,
+    onSave,
+    selectedIndex: initialSelectedIndex,
+  } = route.params;
 
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -37,62 +40,63 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   };
 
   const [selectedPhotos, setSelectedPhotos] = useState<
-    { uuid: string; uri: string; caption: string }[]
+    { uuid: string; uri: string; caption: string; userMediaId?: number }[]
   >(
     initialPhotos.map(
-      (item: { uri: string; caption: string }, index: number) => ({
-        uuid: `photo-${index}`,
+      (item: {
+        uri: string;
+        caption: string;
+        userMediaId?: number;
+        uuid: string;
+      }) => ({
+        uuid: item.uuid, // Use the passed uuid
         uri: item.uri,
         caption: item.caption,
+        userMediaId: item.userMediaId,
       })
     )
   );
 
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [aiEnabled, setAiEnabled] = useState(true);
+  const [selectedIndex, setSelectedIndex] = useState(initialSelectedIndex ?? 0);
+  const [aiEnabled, setAiEnabled] = useState(false);
   const currentPhoto = selectedPhotos[selectedIndex];
 
+  //TODO: remove this
   useEffect(() => {
-    setAiEnabled(true);
+    setAiEnabled(false);
   }, []);
 
-  const [photoCaptions, setPhotoCaptions] = useState<
-    Map<string, { suggestion_id: string; text: string }[]>
-  >(new Map());
-
-  const [photoRetryCount, setPhotoRetryCount] = useState<Map<string, number>>(
+  const [photoCaptions, setPhotoCaptions] = useState<Map<string, string[]>>(
     new Map()
   );
-  const [currentCaptionIndex, setCurrentCaptionIndex] = useState<
+
+  const [captionRetryCount, setCaptionRetryCount] = useState<
+    Map<string, number>
+  >(new Map());
+
+  const [currentPhotoCaptionIndex, setCurrentPhotoCaptionIndex] = useState<
     Map<string, number>
   >(new Map());
 
   const sharedActiveIndex = useSharedValue(0);
 
   useEffect(() => {
-    const initialCaptions = new Map<
-      string,
-      { suggestion_id: string; text: string }[]
-    >();
+    const initialCaptions = new Map<string, string[]>();
     const initialIndices = new Map<string, number>();
     selectedPhotos.forEach((photo) => {
-      initialCaptions.set(photo.uuid, [
-        { suggestion_id: '', text: photo.caption || '' },
-      ]);
+      initialCaptions.set(photo.uuid, [photo.caption || '']);
       initialIndices.set(photo.uuid, 0);
     });
     setPhotoCaptions(initialCaptions);
-    setCurrentCaptionIndex(initialIndices);
+    setCurrentPhotoCaptionIndex(initialIndices);
   }, [selectedPhotos]);
 
-  // Update caption list when photo changes or when new captions are added
+  // update caption list when photo changes or when new captions are added
   useEffect(() => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
-    const captions = photoCaptions.get(currentPhoto.uuid) || [
-      { suggestion_id: '', text: '' },
-    ];
+    const captions = photoCaptions.get(currentPhoto.uuid) || [''];
 
     setCaptionList(captions);
   }, [photoCaptions, selectedIndex, selectedPhotos]);
@@ -102,7 +106,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
-    const captionIdx = currentCaptionIndex.get(currentPhoto.uuid) || 0;
+    const captionIdx = currentPhotoCaptionIndex.get(currentPhoto.uuid) || 0;
     sharedActiveIndex.value = captionIdx;
 
     // Scroll to the correct caption index for this photo
@@ -116,17 +120,31 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   }, [selectedIndex, selectedPhotos]);
 
   const handleSave = useCallback(() => {
-    onSave(selectedPhotos.map(({ uri, caption }) => ({ uri, caption })));
+    onSave(
+      selectedPhotos.map(({ uri, caption, userMediaId, uuid }) => ({
+        uri,
+        caption,
+        userMediaId,
+        uuid,
+      }))
+    );
     navigation.goBack();
   }, [navigation, onSave, selectedPhotos]);
 
   const handleUpdateCaption = useCallback(
     (text: string) => {
-      const newPhotos = [...selectedPhotos];
-      newPhotos[selectedIndex].caption = text;
-      setSelectedPhotos(newPhotos);
+      setSelectedPhotos((prev) => {
+        const newPhotos = [...prev];
+        if (newPhotos[selectedIndex]) {
+          newPhotos[selectedIndex] = {
+            ...newPhotos[selectedIndex],
+            caption: text,
+          };
+        }
+        return newPhotos;
+      });
     },
-    [selectedPhotos, selectedIndex]
+    [selectedIndex]
   );
 
   const handleDeletePhoto = useCallback(
@@ -170,70 +188,90 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
-    const retryCount = photoRetryCount.get(currentPhoto.uuid) || 0;
+    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
     const captions = photoCaptions.get(currentPhoto.uuid) || [];
 
     // Max 3 retries (0, 1, 2)
     if (retryCount >= 2 || captions.length >= 3) return;
 
     const newRetryCount = retryCount + 1;
-    setPhotoRetryCount((prev) => {
+    setCaptionRetryCount((prev) => {
       const newMap = new Map(prev);
       newMap.set(currentPhoto.uuid, newRetryCount);
       return newMap;
     });
 
     // Add a new AI-generated caption (for now, placeholder)
-    const newCaption = {
-      suggestion_id: `ai-${currentPhoto.uuid}-${newRetryCount}`,
-      text: `AI generated caption ${newRetryCount + 1} for this photo`, // TODO: Replace with actual AI API call
-    };
+    // const newCaption =   `AI generated caption ${newRetryCount + 1} for this photo`, // TODO: Replace with actual AI API cal;
 
-    setPhotoCaptions((prev) => {
-      const newMap = new Map(prev);
-      const existingCaptions = newMap.get(currentPhoto.uuid) || [];
-      newMap.set(currentPhoto.uuid, [...existingCaptions, newCaption]);
-      return newMap;
-    });
+    // setPhotoCaptions((prev) => {
+    //   newMap.set(currentPhoto.uuid, [...prev, newCaption]);
+    //   return newMap;
+    // });
 
     // Update current caption index to show the new caption
-    setCurrentCaptionIndex((prev) => {
-      const newMap = new Map(prev);
-      newMap.set(currentPhoto.uuid, newRetryCount);
-      return newMap;
-    });
+    // setCurrentPhotoCaptionIndex((prev) => {
+    //   const newMap = new Map(prev);
+    //   newMap.set(currentPhoto.uuid, newRetryCount);
+    //   return newMap;
+    // });
 
     // Scroll to the new caption
-    setTimeout(() => {
-      flatListRef.current?.scrollToIndex({
-        index: newRetryCount,
-        animated: true,
-      });
-    }, 100);
-  }, [selectedPhotos, selectedIndex, photoRetryCount, photoCaptions]);
+    // setTimeout(() => {
+    //   flatListRef.current?.scrollToIndex({
+    //     index: newRetryCount,
+    //     animated: true,
+    //   });
+    // }, 100);
+  }, [captionRetryCount, photoCaptions, selectedIndex, selectedPhotos]);
 
-  const handleTickPress = useCallback(() => {}, []);
+  const handleTickPress = useCallback(() => {
+    // Move to next photo if available
+    if (selectedIndex < selectedPhotos.length - 1) {
+      setSelectedIndex(selectedIndex + 1);
+    } else {
+      // If it's the last photo, save changes
+      handleSave();
+    }
+  }, [handleSave, selectedIndex, selectedPhotos.length]);
 
-  const {
-    // data: aiGeneratedData,
-    isFetching,
-    // refetchWithParams,
-  } = useGetAIComplimentQuery({
-    otherUserId: -1,
-    enabled: true,
-    // enabled: showAICompliment && fromAICompliment,
-  });
+  // const {
+  //   // data: aiGeneratedData,
+  //   isFetching,
+  //   // refetchWithParams,
+  // } = useGetAIComplimentQuery({
+  //   otherUserId: -1,
+  //   enabled: true,
+  //   // enabled: showAICompliment && fromAICompliment,
+  // });
   const flatListRef = useRef<FlatList>(null);
-  const [captionList, setCaptionList] = useState<
-    { suggestion_id: string; text: string }[]
-  >([{ suggestion_id: '', text: initialPhotos[0]?.caption ?? '' }]);
+  const [captionList, setCaptionList] = useState<string[]>([
+    initialPhotos[0]?.caption ?? '',
+  ]);
+
+  const inputRefs = useRef<Array<TextInput | null>>([]);
+  // Store current text values in ref to avoid re-renders
+  const currentTextValues = useRef<Map<string, string>>(new Map());
+
+  // Sync TextInput values via ref to avoid remounting on photo change
+  useEffect(() => {
+    inputRefs.current.forEach((ref, index) => {
+      if (ref && selectedPhotos[selectedIndex]) {
+        const photo = selectedPhotos[selectedIndex];
+        const photoKey = `${photo.uuid}-${index}`;
+        const text =
+          currentTextValues.current.get(photoKey) ?? captionList[index] ?? '';
+        ref.setNativeProps({ text });
+      }
+    });
+  }, [selectedIndex, captionList, selectedPhotos]);
 
   const changeIndex = useCallback(
     (index: number) => {
       const currentPhoto = selectedPhotos[selectedIndex];
       if (!currentPhoto) return;
 
-      setCurrentCaptionIndex((prev) => {
+      setCurrentPhotoCaptionIndex((prev) => {
         const newMap = new Map(prev);
         newMap.set(currentPhoto.uuid, index);
         return newMap;
@@ -284,9 +322,9 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       const currentPhoto = selectedPhotos[selectedIndex];
       if (!currentPhoto) return;
 
-      const currentIdx = currentCaptionIndex.get(currentPhoto.uuid) || 0;
+      const currentIdx = currentPhotoCaptionIndex.get(currentPhoto.uuid) || 0;
       if (index !== currentIdx) {
-        setCurrentCaptionIndex((prev) => {
+        setCurrentPhotoCaptionIndex((prev) => {
           const newMap = new Map(prev);
           newMap.set(currentPhoto.uuid, index);
           return newMap;
@@ -299,23 +337,23 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return { messageLength: 0, showLimitText: false };
 
-    const currentIdx = currentCaptionIndex.get(currentPhoto.uuid) || 0;
-    const length = captionList[currentIdx]?.text?.length ?? 0;
+    const currentIdx = currentPhotoCaptionIndex.get(currentPhoto.uuid) || 0;
+    const length = captionList[currentIdx]?.length ?? 0;
     return {
       messageLength: length,
       showLimitText: length >= CAPTION_MAX_LENGTH - 50,
     };
-  }, [captionList, currentCaptionIndex, selectedIndex, selectedPhotos]);
+  }, [captionList, currentPhotoCaptionIndex, selectedIndex, selectedPhotos]);
 
   const shouldShowRetry = useMemo(() => {
     if (!aiEnabled) return false;
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return false;
-    const retryCount = photoRetryCount.get(currentPhoto.uuid) || 0;
-    return retryCount < 2 && !isFetching;
-  }, [aiEnabled, selectedPhotos, selectedIndex, photoRetryCount, isFetching]);
+    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
+    // return retryCount < 2 && !isFetching;
+    return retryCount < 2;
+  }, [aiEnabled, captionRetryCount, selectedIndex, selectedPhotos]);
 
-  const inputRefs = useRef<Array<TextInput | null>>([]);
   const [inputHeights, setInputHeights] = useState<Record<number, number>>({});
 
   const debouncedSetCompliment = debounce(
@@ -335,53 +373,43 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
-    // Update the caption in the photoCaptions map
-    setPhotoCaptions((prev) => {
-      const newMap = new Map(prev);
-      const captions = newMap.get(currentPhoto.uuid) || [];
-      const updatedCaptions = captions.map((item, i) =>
-        i === index ? { ...item, text: newMessage } : item
-      );
-      newMap.set(currentPhoto.uuid, updatedCaptions);
-      return newMap;
-    });
+    // Store in ref for immediate access without re-render
+    const key = `${currentPhoto.uuid}-${index}`;
+    currentTextValues.current.set(key, newMessage);
 
-    // Update complimentList for UI
-    setCaptionList((prev) =>
-      prev.map((item, i) =>
-        i === index ? { ...item, text: newMessage } : item
-      )
-    );
-
-    // Update the selected photo's caption
-    const updatedPhotos = [...selectedPhotos];
-    updatedPhotos[selectedIndex].caption = newMessage;
-    setSelectedPhotos(updatedPhotos);
-
+    // Debounce the actual state update to prevent flickering
     debouncedSetCompliment(newMessage);
+  };
+
+  const setInputRef = (index: number) => (ref: TextInput | null) => {
+    inputRefs.current[index] = ref;
   };
 
   const renderItem = ({ item, index }: { item: string; index: number }) => {
     const dynamicHeight = inputHeights[index] ?? 44;
+    const stableKey = `caption-input-${index}`;
+    const currentValue =
+      currentTextValues.current.get(`${currentPhoto?.uuid}-${index}`) ?? item;
+
     return (
       <View style={styles.textInputWrapper}>
         <TextInput
-          ref={(ref) => {
-            inputRefs.current[index] = ref;
-          }}
+          key={stableKey}
+          ref={setInputRef(index)}
           multiline
-          maxLength={isFetching ? 0 : CAPTION_MAX_LENGTH}
+          autoFocus={selectedIndex === 0 && index === 0} // Only autofocus on initial load if needed
+          defaultValue={currentValue}
+          maxLength={CAPTION_MAX_LENGTH}
           numberOfLines={8}
           placeholder={`Caption this photo`}
           placeholderTextColor={colors.typography.onyx}
           textAlignVertical="top"
-          value={item}
           style={[
             styles.input,
             {
               paddingRight: showLimitText ? 34 : 0,
-              minHeight: isFetching ? 46 : dynamicHeight,
-              opacity: isFetching ? 0 : 1,
+              minHeight: dynamicHeight,
+              opacity: 1,
             },
           ]}
           onChangeText={(text) => handleEditMessage(index, text)}
@@ -389,7 +417,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
             handleContentSizeChange(index, e.nativeEvent.contentSize.height)
           }
         />
-        <Show when={isFetching}>
+        {/* <Show when={isFetching}>
           <AnimatedLottieView
             autoPlay
             cacheComposition
@@ -397,7 +425,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
             source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
             style={styles.shimmerLottie}
           />
-        </Show>
+        </Show> */}
       </View>
     );
   };
@@ -460,19 +488,17 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
 
   const isLoading = false;
 
-  // Synchronous sync to avoid layout jumps during render
-  const currentKeys = finalSetOfImages.map((img) => img.uuid).join(',');
-  const lastKeysRef = useRef(currentKeys);
-
-  if (lastKeysRef.current !== currentKeys && !isLoading) {
+  // Use useEffect instead of synchronous sync to avoid race conditions
+  useEffect(() => {
+    if (isLoading) return;
     const newPositions = Object.assign(
       {},
       ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
     );
+    // Use Object.assign to update the existing shared value object to avoid losing references
     positions.value = newPositions;
     initialPositionRef.current = newPositions;
-    lastKeysRef.current = currentKeys;
-  }
+  }, [finalSetOfImages, isLoading, positions]);
 
   const renderCards = finalSetOfImages.map((photo, index) => {
     const isPlaceholder = photo.uri === '';
@@ -559,7 +585,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
             horizontal
             pagingEnabled
             data={captionList}
-            extraData={currentCaptionIndex}
+            extraData={currentPhotoCaptionIndex}
             keyExtractor={(_, index) => index.toString()}
             renderItem={renderItem}
             showsHorizontalScrollIndicator={false}
@@ -578,15 +604,16 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                   <ForwardIcon
                     size={14}
                     color={
-                      (currentCaptionIndex.get(currentPhoto?.uuid || '') || 0) >
-                      0
+                      (currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ||
+                        0) > 0
                         ? colors.primary.yaleBlue
                         : colors.divider.dividerBlueDiv
                     }
                   />
                 </Pressable>
                 <StyledText variant="b2-m">{`${
-                  (currentCaptionIndex.get(currentPhoto?.uuid || '') || 0) + 1
+                  (currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ||
+                    0) + 1
                 }/${captionList.length}`}</StyledText>
                 <Pressable
                   style={styles.rightArrow}
@@ -595,7 +622,8 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                   <ForwardIcon
                     size={14}
                     color={
-                      (currentCaptionIndex.get(currentPhoto?.uuid || '') || 0) <
+                      (currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ||
+                        0) <
                       captionList.length - 1
                         ? colors.primary.yaleBlue
                         : colors.divider.dividerBlueDiv
@@ -606,41 +634,53 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
             </Show>
           </View>
           <View style={styles.controlsRow}>
-            <View style={styles.pageIndicator}>
-              <Pressable
-                disabled={selectedIndex === 0 || selectedPhotos.length === 0}
-                style={styles.chevron}
-                onPress={handlePrev}
-              >
-                <BackIcon
-                  size={12}
-                  color={
-                    selectedIndex === 0
-                      ? colors.typography.onyx
-                      : colors.common.white
+            <Show when={aiEnabled}>
+              <View style={styles.pageIndicator}>
+                <Pressable
+                  style={styles.prevNextWrap}
+                  disabled={
+                    currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
+                      0 || selectedPhotos.length === 0
                   }
-                />
-              </Pressable>
-              <StyledText style={styles.pageIndicatorText} variant="b2-m">
-                {selectedIndex + 1}/{selectedPhotos.length}
-              </StyledText>
-              <Pressable
-                disabled={selectedIndex === selectedPhotos.length - 1}
-                style={styles.chevron}
-                onPress={handleNext}
-              >
-                <ForwardIcon
-                  size={12}
-                  color={
-                    selectedIndex === selectedPhotos.length - 1
-                      ? colors.typography.onyx
-                      : colors.common.white
+                  onPress={handlePrev}
+                >
+                  <BackIcon
+                    size={12}
+                    color={
+                      currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
+                      0
+                        ? colors.typography.onyx
+                        : colors.common.white
+                    }
+                  />
+                </Pressable>
+                <StyledText style={styles.pageIndicatorText} variant="b2-m">
+                  {(currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ??
+                    0) + 1}
+                  /{captionList.length}
+                </StyledText>
+                <Pressable
+                  style={styles.prevNextWrap}
+                  disabled={
+                    currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
+                      captionList.length - 1 || selectedPhotos.length === 0
                   }
-                />
-              </Pressable>
-            </View>
-            <Show when={shouldShowRetry}>
-              <View style={styles.actionButtons}>
+                  onPress={handleNext}
+                >
+                  <ForwardIcon
+                    size={12}
+                    color={
+                      currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
+                      captionList.length - 1
+                        ? colors.typography.onyx
+                        : colors.common.white
+                    }
+                  />
+                </Pressable>
+              </View>
+            </Show>
+            <View style={styles.actionButtons}>
+              <Show when={shouldShowRetry}>
                 <Pressable
                   style={styles.retryButton}
                   onPress={handleRetryPress}
@@ -661,23 +701,26 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                     </StyledText>
                   </View>
                 </Pressable>
-                <TopNavIconButton
-                  withBackground
-                  size="sm"
-                  icon={
-                    <TickIcon
-                      size={12}
-                      color={
-                        currentPhoto.caption.length > 3
-                          ? colors.primary.blueShadesBlue_3
-                          : colors.typography.blueDisabled
-                      }
-                    />
-                  }
-                  onPress={handleTickPress}
-                />
-              </View>
-            </Show>
+                {/* <Show when={!isFetching}>
+                  <View style={styles.divider} />
+                </Show> */}
+              </Show>
+              <TopNavIconButton
+                withBackground
+                size="sm"
+                icon={
+                  <TickIcon
+                    size={12}
+                    color={
+                      currentPhoto.caption.length > 3
+                        ? colors.primary.blueShadesBlue_3
+                        : colors.typography.blueDisabled
+                    }
+                  />
+                }
+                onPress={handleTickPress}
+              />
+            </View>
           </View>
         </View>
       </KeyboardAdjustableFrame>

@@ -1,5 +1,11 @@
 import { Pressable, View } from 'react-native';
-import { BotIcon, PlusIcon, StyledText, TopNavIconButton } from '@components';
+import {
+  BotIcon,
+  EditIcon,
+  PlusIcon,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import styles from './styles';
 import { colors } from '@foundation';
 
@@ -33,8 +39,14 @@ const CaptionView = ({ onPress, isEmpty = false, caption }: Props) => {
             hideBorder
             withBackground
             colorScheme="blue"
-            icon={<PlusIcon color={colors.common.white} size={12} />}
             size="sm"
+            icon={
+              caption ? (
+                <EditIcon color={colors.common.white} size={10} />
+              ) : (
+                <PlusIcon color={colors.common.white} size={12} />
+              )
+            }
             onPress={onPress}
           />
         </View>
