@@ -5,6 +5,7 @@ const QueryKeyGenerator = {
   CSChatRoomId: () => ['chatMeta', 'customerSupport'],
   PokeProfiles: () => ['poke-profiles'],
   ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
+  ChatRoomsV2: () => ['chatRooms', 'v2'],
   CsChatRoom: () => ['cs', 'chatRoom', 'support'],
   NotificationCenterTopics: () => ['notification', 'center', 'topics'],
   CommunityMessageReactions: (chatroomId, messageId) => [

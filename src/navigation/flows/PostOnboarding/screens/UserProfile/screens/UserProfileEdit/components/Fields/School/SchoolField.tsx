@@ -5,21 +5,21 @@ import {
   BottomSheetRef,
   StyledText,
 } from '@components';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import {
   deleteButtonAnalyticsFn,
   saveButtonAnalyticsFn,
   updateButtonAnalyticsFn,
 } from '../utils';
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
-import { BasicDetailsTile } from '../../BasicDetailsTile';
-import BottomSheetContent from './BottomSheetContent';
-import type { FieldRef } from '../types';
-import { Props } from './types';
 import Toast from 'react-native-toast-message';
+import { BasicDetailsTile } from '../../BasicDetailsTile';
+import type { FieldRef } from '../types';
+import BottomSheetContent from './BottomSheetContent';
 import styles from './styles';
+import { Props } from './types';
 
 const SchoolField = forwardRef<FieldRef, Props>(
   ({ isUnderAge, onSave }, ref) => {
@@ -92,7 +92,12 @@ const SchoolField = forwardRef<FieldRef, Props>(
             }
           }}
         />
-        <BottomSheet ref={bottomSheetRef} name="schoolSheet">
+        <BottomSheet
+          ref={bottomSheetRef}
+          android_keyboardInputMode="adjustResize"
+          keyboardBehavior="extend"
+          name="schoolSheet"
+        >
           <BottomSheetContent
             initialValue={school}
             isForUpdate={isForUpdate}

@@ -96,58 +96,54 @@ const KeyboardAdjustableFrameAndroid = ({
   extraPadding,
 }: Props) => {
   const { height } = useKeyboardInsets();
-  const [keyboardHeight, setKeyboardHeight] = useState(height.value);
-  const [isEmojiKeyboard, setIsEmojiKeyboard] = useState(false);
+  const { bottom } = useSafeAreaInsets();
+  const noKeyboardBottomOffset = Math.max(MIN_BOTTOM_PADDING, bottom);
 
   useEffect(() => {
+    // Track keyboard visibility for analytics
     const keyboardShowListener = Keyboard.addListener(
       'keyboardDidShow',
       (event) => {
-        const { height: keyboardHeight } = event.endCoordinates;
-        setKeyboardHeight(keyboardHeight);
-        setIsEmojiKeyboard(keyboardHeight > 300);
+        const keyboardHeight = event.endCoordinates.height;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.KEYBOARD_VISIBILITY,
+          eventName: 'Keyboard Show',
+          properties: {
+            keyboard_height: keyboardHeight,
+            extraPadding,
+            metadata:
+              keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING,
+          },
+        });
       }
     );
     const keyboardHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardHeight(0);
-      setIsEmojiKeyboard(false);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.KEYBOARD_VISIBILITY,
+        eventName: 'Keyboard Hide',
+        properties: {
+          keyboard_height: 0,
+          extraPadding,
+          metadata: 0,
+        },
+      });
     });
+
     return () => {
       keyboardShowListener.remove();
       keyboardHideListener.remove();
     };
-  }, []);
-  const { bottom } = useSafeAreaInsets();
-  const noKeyboardBottomOffset = Math.max(MIN_BOTTOM_PADDING, bottom);
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.KEYBOARD_VISIBILITY,
-      eventName: 'Keyboard Show',
-      properties: {
-        keyboard_height: keyboardHeight,
-        extraPadding,
-        isEmojiKeyboard,
-        metadata: isEmojiKeyboard
-          ? keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
-          : height.value - noKeyboardBottomOffset + MIN_BOTTOM_PADDING,
-      },
-    });
-  }, [
-    extraPadding,
-    height.value,
-    isEmojiKeyboard,
-    keyboardHeight,
-    noKeyboardBottomOffset,
-  ]);
+  }, [extraPadding, noKeyboardBottomOffset]);
+
   const wrapperStyle = useAnimatedStyle(() => {
+    const keyboardHeight = height.value;
+
     return {
       flex: 1,
       paddingBottom: Math.max(
         0,
         extraPadding ??
-          (isEmojiKeyboard
-            ? keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
-            : height.value - noKeyboardBottomOffset + MIN_BOTTOM_PADDING)
+          keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
       ),
     };
   });

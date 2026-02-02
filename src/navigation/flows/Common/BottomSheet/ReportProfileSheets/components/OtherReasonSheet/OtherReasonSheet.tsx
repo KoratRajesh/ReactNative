@@ -1,5 +1,3 @@
-import { ActivityIndicator, View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -9,22 +7,29 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
+import { useKeyboardInsets } from '@hooks';
+import TextArea from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/TextArea';
+import React, { useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import styles from './styles';
 import type { Props } from './types';
-import React, { useState } from 'react';
-import TextArea from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/TextArea';
 
 const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   const [reason, setReason] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+
+  const { height } = useKeyboardInsets();
+  const animatedPaddingStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, height.value),
+  }));
 
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // Manual padding handles shifting
   };
 
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // Manual padding handles shifting
   };
   const submitHandler = async () => {
     setIsDeleting(true);
@@ -36,7 +41,7 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   };
 
   return (
-    <View style={styles.bottomSheetWrapper}>
+    <Animated.View style={[styles.bottomSheetWrapper, animatedPaddingStyle]}>
       <View style={styles.titleWrapper}>
         <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[3]} />}
@@ -71,7 +76,7 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
         }
         onPress={submitHandler}
       />
-    </View>
+    </Animated.View>
   );
 };
 
