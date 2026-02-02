@@ -11,10 +11,11 @@ const CommonCompliment = ({
   caption,
   url,
   isVideo,
+  isSelfMessage = false,
 }: Props) => {
   const hasCaption = (caption ?? '').length > 0;
   return (
-    <>
+    <View>
       <Image
         blurRadius={50}
         resizeMode="cover"
@@ -45,13 +46,15 @@ const CommonCompliment = ({
         />
       </Show>
       <Show when={hasCaption}>
-        <View style={styles.captionView}>
+        <View
+          style={[styles.captionView, isSelfMessage && styles.selfCaptionView]}
+        >
           <StyledText style={styles.captionText} variant="b2-m">
             {caption}
           </StyledText>
         </View>
       </Show>
-    </>
+    </View>
   );
 };
 

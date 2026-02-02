@@ -89,6 +89,7 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
           photoUrl: media.photo_url,
           userMediaId: media.user_media_id,
           contentBlurhash: media.content_blurhash,
+          caption: media.caption,
         };
       }),
       watchlist: other_user_profile.watchlist?.map((watchlistRaw) => {

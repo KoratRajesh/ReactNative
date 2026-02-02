@@ -49,7 +49,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         userMediaId?: number;
         uuid: string;
       }) => ({
-        uuid: item.uuid, // Use the passed uuid
+        uuid: item.uuid,
         uri: item.uri,
         caption: item.caption,
         userMediaId: item.userMediaId,
@@ -123,7 +123,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     onSave(
       selectedPhotos.map(({ uri, caption, userMediaId, uuid }) => ({
         uri,
-        caption,
+        caption: caption.trim(),
         userMediaId,
         uuid,
       }))
@@ -712,7 +712,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                   <TickIcon
                     size={12}
                     color={
-                      currentPhoto.caption.length > 3
+                      currentPhoto.caption.trim().length > 3
                         ? colors.primary.blueShadesBlue_3
                         : colors.typography.blueDisabled
                     }

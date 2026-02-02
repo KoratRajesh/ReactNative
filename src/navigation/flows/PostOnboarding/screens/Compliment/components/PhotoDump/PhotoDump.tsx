@@ -43,6 +43,7 @@ const PhotoDump = ({ photos, index }: Props) => {
             id: userMediaId ?? 0,
             url: photoUrl ?? '',
             thumbnailUrl: thumbnailUrl ?? '',
+            caption: currentItem?.caption,
           },
         },
       };
@@ -88,15 +89,13 @@ const PhotoDump = ({ photos, index }: Props) => {
     }
   }, [photos, index, setComplimentData]);
 
-  const caption2 =
-    'Soft light, cool breeze, and a calm sky made this moment feel slow, peaceful, and perfectly in sync with everything';
   const renderTile = ({ item }) => (
     <View style={styles.item}>
       <FastImage source={{ uri: item.photoUrl }} style={styles.imageWrap} />
-      {caption2 ? (
+      {item?.caption ? (
         <View style={styles.captionWrap}>
           <StyledText style={styles.caption} variant="b2-m">
-            {caption2}
+            {item?.caption ?? ''}
           </StyledText>
         </View>
       ) : null}

@@ -60,7 +60,7 @@ const getComplimentUrl = (
         return {
           url: compliment.meta?.photoDump?.url ?? '',
           isVideo: false,
-          caption: 'Just enjoying this moment and letting it be simple ✨',
+          caption: compliment.meta?.photoDump?.caption ?? '',
         };
       case 'UGC_MEMES':
         return {
@@ -443,8 +443,20 @@ const BubbleContent = ({
                 );
               }
               break;
+            case 'PHOTO_DUMP': {
+              const caption = meta?.photoDump?.caption ?? '';
+              renderedMedia = (
+                <CommonCompliment
+                  assetAspectRatio={aspectRatios[section]}
+                  caption={caption}
+                  isSelfMessage={message.senderId === selfId}
+                  isVideo={false}
+                  url={complimentedOnAsset.url ?? ''}
+                />
+              );
+              break;
+            }
             case 'WATCHLIST':
-            case 'PHOTO_DUMP':
             case 'UGC_MEMES':
               renderedMedia = (
                 <CommonCompliment
@@ -1002,7 +1014,7 @@ const BubbleContent = ({
         const compliment = message.meta.matchUserActions.compliments[0];
         let renderedMedia: ReactNode = null;
         // let renderedFooter: ReactNode = null;
-        const { url, isVideo, caption } = getComplimentUrl(
+        const { url, isVideo } = getComplimentUrl(
           compliment.version ?? 0,
           compliment,
           compliment.section
@@ -1109,13 +1121,24 @@ const BubbleContent = ({
               );
             }
             break;
-          case 'WATCHLIST':
-          case 'PHOTO_DUMP':
-          case 'UGC_MEMES':
+          case 'PHOTO_DUMP': {
+            const caption = compliment.meta?.photoDump?.caption ?? '';
             renderedMedia = (
               <CommonCompliment
                 assetAspectRatio={aspectRatios[compliment.section]}
                 caption={caption}
+                isSelfMessage={message.senderId === selfId}
+                isVideo={isVideo}
+                url={url}
+              />
+            );
+            break;
+          }
+          case 'WATCHLIST':
+          case 'UGC_MEMES':
+            renderedMedia = (
+              <CommonCompliment
+                assetAspectRatio={aspectRatios[compliment.section]}
                 isVideo={isVideo}
                 url={url}
               />

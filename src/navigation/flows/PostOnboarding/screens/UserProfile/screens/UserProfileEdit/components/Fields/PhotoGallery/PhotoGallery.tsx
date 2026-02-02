@@ -226,7 +226,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           publicId: item.publicId,
           externalId: item.externalId,
           externalSource: item.externalSource,
-          caption: item.caption,
+          caption: item.caption || null,
         };
       }) as UserMedia[];
       const updateImageMap = imagesArray.map((item) => {
@@ -240,7 +240,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           publicId: item.publicId,
           externalId: item.externalId,
           externalSource: item.externalSource,
-          caption: item.caption,
+          caption: item.caption || null,
         };
       }) as UserMedia[];
       setIsLoading(true);
@@ -1020,7 +1020,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         .filter((item): item is UserMedia => !!item);
 
       const res = await mutateAsync({
-        userMedia: updatedUserMedia,
+        userMedia: updatedUserMedia.map((item) => ({
+          ...item,
+          caption: item.caption || null,
+        })),
         isOnboarding: false,
       });
       setIsRearranging(false);

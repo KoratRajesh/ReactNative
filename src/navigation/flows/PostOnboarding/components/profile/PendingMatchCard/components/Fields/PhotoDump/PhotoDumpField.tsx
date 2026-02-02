@@ -25,16 +25,11 @@ const PhotoDumpField = ({
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
-  const photos = data.map((pic, index) => ({
+  const photos = data.map((pic) => ({
     uri: pic.photoUrl,
     contentBlurhash: pic.contentBlurhash,
     photoId: pic.photoId,
-    caption:
-      index % 3 === 0
-        ? `Just enjoying this moment and letting it be simple ✨`
-        : index % 2 === 0
-        ? `Life is better when you're laughing 🍀`
-        : `Just enjoying this moment and letting it be simple ✨ Just enjoying this moment and letting it be simple ✨`,
+    caption: pic.caption,
   }));
 
   const showComplimentSection =
@@ -77,7 +72,7 @@ const PhotoDumpField = ({
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
     if (photos.length === 0) return undefined;
     const itemIndex = photos.length > currentIndex ? currentIndex : 0;
-    const { uri, photoId } = photos[itemIndex];
+    const { uri, photoId, caption } = photos[itemIndex];
     return {
       complimentedOnAsset: {
         id: photoId ?? 0,
@@ -88,6 +83,7 @@ const PhotoDumpField = ({
         photoDump: {
           id: photoId ?? 0,
           url: uri ?? '',
+          caption: caption ?? '',
         },
       },
     };
@@ -137,7 +133,15 @@ const PhotoDumpField = ({
           {photos.map((item, i) => (
             <View
               key={item.photoId}
-              style={currentIndex === i ? styles.dotActive : styles.dot}
+              style={
+                currentIndex === i
+                  ? variant === 'blue'
+                    ? styles.bDotActive
+                    : styles.gDotActive
+                  : variant === 'blue'
+                  ? styles.bDot
+                  : styles.gDot
+              }
             />
           ))}
         </View>

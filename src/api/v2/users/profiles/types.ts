@@ -54,7 +54,7 @@ interface UserMediaRawData {
   human_face_review_state: HumanFaceReviewState;
   is_verified: boolean;
   verification_state: VerificationState;
-  caption?: string;
+  caption?: string | null;
 }
 
 interface ArtistsPayloadData {

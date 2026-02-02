@@ -50,7 +50,7 @@ const uploadUserMedia = async ({
           cloudinary_public_id: item.publicId,
           external_id: item.externalId,
           external_source: item.externalSource,
-          caption: item.caption,
+          caption: item.caption || null,
         };
       }),
     }),

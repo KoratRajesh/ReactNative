@@ -9,7 +9,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.greenShades.matchRecCard,
     borderBottomLeftRadius: borderRadii.sm,
     borderBottomRightRadius: borderRadii.sm,
-    borderColor: colors.divider.dividerBlueDiv,
     justifyContent: 'center',
     padding: dimensions[2],
   },
@@ -24,6 +23,9 @@ const styles = StyleSheet.create({
     left: '40%',
     position: 'absolute',
     top: '35%',
+  },
+  selfCaptionView: {
+    backgroundColor: colors.monoVariants.chillGrey_1,
   },
 });
 

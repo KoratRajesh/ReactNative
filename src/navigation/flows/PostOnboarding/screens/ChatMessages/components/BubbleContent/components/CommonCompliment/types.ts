@@ -3,4 +3,5 @@ export type Props = {
   url: string;
   isVideo: boolean;
   caption?: string;
+  isSelfMessage?: boolean;
 };

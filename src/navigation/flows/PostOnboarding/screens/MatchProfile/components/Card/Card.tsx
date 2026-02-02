@@ -290,6 +290,7 @@ const CardContent = ({
               url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
               photoId: otherUserProfile.userMedia[0].userMediaId,
+              caption: otherUserProfile.userMedia[0].caption,
             }}
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
@@ -349,6 +350,7 @@ const CardContent = ({
                 contentBlurhash: item.contentBlurhash,
                 photoUrl: item.photoUrl,
                 photoId: item.userMediaId,
+                caption: item.caption,
               }))}
               onPressPhoto={(index) => onTapPhotos(index + 1)}
             />
