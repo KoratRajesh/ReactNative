@@ -1,5 +1,6 @@
 import {
   BellIcon,
+  BotIcon,
   InsightIcon,
   OutlinedText,
   PreferenceIcon,
@@ -8,11 +9,12 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
+  // useAIBotFeatureQuery,
   useAvailableNotificationCentreTopics,
+  // useFetchAvailableItems,
   useFetchInitData,
   useNotificationCenterQuery,
-  useRevealPendingMatchesPaginated,
-  useShortcutTabVisible,
+  // useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -20,27 +22,18 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import {
-  SearchWithBlueSparkle,
-  SearchWithRedSparkle,
-} from '@components/oasis/Icon/Search/SearchIcon';
-import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { HeaderProfileButton } from '../../../../components';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { StorageKeys } from '@storage';
 import { DBNotificationItem } from '@types';
-import { HeaderProfileButton } from '../../../../components';
 import { NavigationProp } from '../../types';
 import styles from './styles';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
-  const shortcutTabVisible = useShortcutTabVisible();
-  const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
-  const totalPendingReveledHistoryCount =
-    revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
+  // const shortcutTabVisible = useShortcutTabVisible();
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
 
@@ -98,7 +91,37 @@ const Header = () => {
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
   );
+  // const { refetch: refetchAvailableItems } = useFetchAvailableItems();
+  // const { data: aiBotData } = useAIBotFeatureQuery({});
   const realm = useRealm();
+
+  // const navigateToAIBot = () => {
+  //   refetchAvailableItems();
+  //   const type = aiBotData?.chatroomDetails.chatroomType ?? '';
+  //   if (type === 'cupid') {
+  //     if (aiBotData?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+  //       // @ts-expect-error - AIBot nested screen params from parent navigator
+  //       navigation.navigate('AIBot', {
+  //         screen: 'AIChatScreen',
+  //         params: {
+  //           chatroomId:
+  //             aiBotData?.chatroomDetails.chatroomMeta[type].chatroomId,
+  //         },
+  //       });
+  //     } else {
+  //       navigation.navigate('AIBot');
+  //     }
+  //   } else if (
+  //     aiBotData?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
+  //   ) {
+  //     // @ts-expect-error - AIBot nested screen from parent navigator
+  //     navigation.navigate('AIBot', {
+  //       screen: 'PersonaSelectionScreen',
+  //     });
+  //   } else {
+  //     navigation.navigate('AIBot');
+  //   }
+  // };
 
   const [hasNotifications, setHasNotifications] = useState(false);
 
@@ -119,9 +142,12 @@ const Header = () => {
       )
       .sorted('updatedAt', true);
 
-    const filteredEnabledTopics = filteredObjects.filter((notification) =>
-      enabledTopics.includes(JSON.parse(notification.notification).topic)
-    );
+    const filteredEnabledTopics = filteredObjects.filter((notification) => {
+      const parsed = JSON.parse(notification.notification as string) as {
+        topic: string;
+      };
+      return enabledTopics.includes(parsed.topic);
+    });
 
     setHasNotifications(filteredEnabledTopics.length > 0);
     if (filteredEnabledTopics.length > 0) {
@@ -130,9 +156,12 @@ const Header = () => {
       );
     }
     filteredObjects.addListener((collection) => {
-      const filteredEnabledTopics = collection.filter((notification) =>
-        enabledTopics.includes(JSON.parse(notification.notification).topic)
-      );
+      const filteredEnabledTopics = collection.filter((notification) => {
+        const parsed = JSON.parse(notification.notification as string) as {
+          topic: string;
+        };
+        return enabledTopics.includes(parsed.topic);
+      });
       setHasNotifications(filteredEnabledTopics.length > 0);
       if (filteredEnabledTopics.length > 0) {
         setLatestNotification(
@@ -168,7 +197,6 @@ const Header = () => {
     });
     navigation.navigate('NotificationCenter');
   };
-  const { logEvent } = useGlobalAiSearchEvents();
   return (
     <View style={styles.header}>
       <HeaderProfileButton onPress={navigateToProfileScreen} />
@@ -179,7 +207,7 @@ const Header = () => {
       </View>
       <View style={styles.headerButtons}>
         <Show
-          when={shortcutTabVisible}
+          when
           fallback={
             <Show
               when={
@@ -208,44 +236,14 @@ const Header = () => {
         >
           {userData?.gender === 'Male' && !userDataLoading ? (
             <Pressable
-              hitSlop={{
-                top: dimensions[4],
-                bottom: dimensions[4],
-                left: dimensions[2],
-                right: dimensions[2],
-              }}
               onPress={() => {
-                navigation.navigate('AISchmoozedYouSearch', {
-                  source: 'GLOBAL',
-                  sourceForEvent: 'Nav Bar',
-                });
-                primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
-                // Save the current pending count so we know they've seen it
-                primitiveStorage.set(
-                  StorageKeys.LastSeenPendingProfilesCount,
-                  totalPendingReveledHistoryCount
-                );
-                logEvent(EventEnum.TopNavBar, 'Pressed on tab', {
-                  tab: 'AI Search',
-                  screen: 'Meme Screen',
+                // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
+                navigation.navigate('AIBot', {
+                  screen: 'PersonaSelectionScreen',
                 });
               }}
             >
-              {!primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked) ||
-              totalPendingReveledHistoryCount !=
-                (primitiveStorage.getNumber(
-                  StorageKeys.LastSeenPendingProfilesCount
-                ) ?? 0) ? (
-                <SearchWithRedSparkle
-                  color={colors.primary.yaleBlue}
-                  size={20}
-                />
-              ) : (
-                <SearchWithBlueSparkle
-                  color={colors.primary.yaleBlue}
-                  size={20}
-                />
-              )}
+              <BotIcon color={colors.primary.yaleBlue} size={24} />
             </Pressable>
           ) : (
             !userDataLoading && (

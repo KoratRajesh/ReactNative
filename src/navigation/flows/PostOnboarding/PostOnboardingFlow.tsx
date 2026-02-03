@@ -220,6 +220,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import { CurrentLocationModal } from './screens/Home/screens/MemeSwipe/components';
 import {
   AISearchScreen,
+  NewAiProfileRevealView,
   SearchHistoryScreen,
 } from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 import { TravelPassExpiredModal } from './screens/MatchLocation/components';
@@ -484,6 +485,10 @@ const screenConfig = [
   {
     name: 'AISchmoozedYouSearchHistory',
     component: SearchHistoryScreen,
+  },
+  {
+    name: 'NewAiProfileRevealView',
+    component: NewAiProfileRevealView,
   },
   {
     name: 'WebView',
