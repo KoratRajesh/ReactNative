@@ -1,5 +1,3 @@
-import { View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -7,25 +5,31 @@ import {
   TopNavIconButton,
 } from '@components';
 import { dimensions } from '@foundation';
+import { useKeyboardInsets } from '@hooks';
+import { useState } from 'react';
+import { View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import TextArea from '../../../UserProfileEdit/components/TextArea';
 import styles from './styles';
 import type { Props } from './types';
-import { useState } from 'react';
-import TextArea from '../../../UserProfileEdit/components/TextArea';
 
 const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   const [reason, setReason] = useState('');
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const { height } = useKeyboardInsets();
+  const animatedPaddingStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, height.value),
+  }));
 
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // Manual padding handles shifting
   };
 
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // Manual padding handles shifting
   };
 
   return (
-    <View style={styles.bottomSheetWrapper}>
+    <Animated.View style={[styles.bottomSheetWrapper, animatedPaddingStyle]}>
       <View style={styles.titleWrapper}>
         <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[4]} />}
@@ -46,7 +50,7 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
         label="Cancel Subscription"
         onPress={() => onPressSubmit(reason)}
       />
-    </View>
+    </Animated.View>
   );
 };
 

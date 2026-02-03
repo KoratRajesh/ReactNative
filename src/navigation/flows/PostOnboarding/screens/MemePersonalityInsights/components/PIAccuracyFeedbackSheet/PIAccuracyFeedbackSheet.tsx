@@ -5,9 +5,10 @@ import {
   TopNavIconButton,
 } from '@components';
 import { Keyboard, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { colors, dimensions } from '@foundation';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { useKeyboardInsets } from '@hooks';
 import { useState } from 'react';
 import TextArea from '../TextArea';
 import styles from './styles';
@@ -30,13 +31,16 @@ const PIAccuracyFeedbackSheet = ({
   const [feedback, setFeedback] = useState<string>('');
   const isFeedbackBelowTen = feedback.trim().length < FEEDBACK_MIN_LENGTH;
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const { height } = useKeyboardInsets();
+  const animatedPaddingStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, height.value),
+  }));
 
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // Manual padding handles shifting
   };
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // Manual padding handles shifting
   };
 
   const saveFeedbackAndCloseSheet = () => {
@@ -45,7 +49,7 @@ const PIAccuracyFeedbackSheet = ({
   };
 
   return (
-    <View style={styles.bottomSheet}>
+    <Animated.View style={[styles.bottomSheet, animatedPaddingStyle]}>
       <View style={styles.bottomSheetContent}>
         <View style={styles.headerWrap}>
           <View
@@ -96,7 +100,7 @@ const PIAccuracyFeedbackSheet = ({
           onPress={saveFeedbackAndCloseSheet}
         />
       </View>
-    </View>
+    </Animated.View>
   );
 };
 
