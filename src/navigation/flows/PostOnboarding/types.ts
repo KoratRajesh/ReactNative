@@ -330,6 +330,7 @@ type PostOnboardingFlowStackParamList = {
   RevealPendingMatches: undefined;
   Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
   PhotoCaption: {
+    isUpdate: boolean;
     flow: 'gallery' | 'camera' | 'ai_photo_picker';
     photos: {
       uri: string;
@@ -343,7 +344,8 @@ type PostOnboardingFlowStackParamList = {
         caption: string;
         userMediaId?: number;
         uuid: string;
-      }[]
+      }[],
+      options?: { openAddImage?: boolean }
     ) => void;
     selectedIndex?: number;
   };

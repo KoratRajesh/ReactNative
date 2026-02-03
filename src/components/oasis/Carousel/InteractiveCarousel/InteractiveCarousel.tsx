@@ -3,6 +3,8 @@ import * as React from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BotIcon,
+  FullScreenIcon,
+  IconButton,
   PrimaryButton,
   QuestionmarkIcon,
   Show,
@@ -68,7 +70,7 @@ const InteractiveCarousel = ({
     : data;
 
   const hasAnyCaption = allPhotos.some(
-    (p) => !!p.caption && p.caption.length > 0
+    (p) => !!p.caption && p.caption?.length > 0
   );
   const carouselHeight = hasAnyCaption ? imageHeight + 71 : imageHeight;
 
@@ -76,6 +78,15 @@ const InteractiveCarousel = ({
   const roundedHeight = Math.round(carouselHeight);
   const ref = React.useRef<ICarouselInstance>(null);
 
+  const onPressNext = (index: number) => {
+    if (analyticsFn) {
+      analyticsFn(index);
+    }
+    ref.current?.scrollTo({ count: 1, animated: true });
+  };
+  const onPressPrev = () => {
+    ref.current?.scrollTo({ count: -1, animated: true });
+  };
   const progressValue = useSharedValue<number>(0);
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
@@ -184,8 +195,32 @@ const InteractiveCarousel = ({
                     />
                   </View>
                 </Show>
-                <Pressable style={styles.fullWrap} onPress={showModal} />
-                <Show when={!!likeSectionButton}>
+                <Pressable
+                  style={styles.previousButton}
+                  onPress={onPressPrev}
+                />
+                <Pressable
+                  style={styles.nextButton}
+                  onPress={() => onPressNext(index)}
+                />
+                <Show
+                  when={!!likeSectionButton}
+                  fallback={
+                    <View style={styles.fullScreenIcon}>
+                      <IconButton
+                        colorScheme="white"
+                        size="md"
+                        icon={
+                          <FullScreenIcon
+                            color={colors.common.black}
+                            size={dimensions[5]}
+                          />
+                        }
+                        onPress={showModal}
+                      />
+                    </View>
+                  }
+                >
                   <View style={styles.likeThumbIconWrap}>
                     {likeSectionButton?.(item.photoId ?? 0)}
                   </View>

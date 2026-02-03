@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   text: { color: colors.greenShades.gShadesGreen_3, flex: 1 },
   wrapper: {
     backgroundColor: colors.greenShades.gShadesGreen_9,
-    borderRadius: borderRadii.lg,
+    borderRadius: borderRadii.md,
     bottom: 6,
     gap: 6,
     left: 6,

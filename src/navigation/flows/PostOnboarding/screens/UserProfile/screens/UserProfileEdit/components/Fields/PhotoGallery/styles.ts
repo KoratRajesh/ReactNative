@@ -31,6 +31,18 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  captionText: {
+    color: colors.monoVariants.chillGrey_3,
+    paddingBottom: 28,
+  },
+  captionView: {
+    backgroundColor: colors.common.black,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.lg,
+    justifyContent: 'center',
+    padding: dimensions[3],
+    width: Dimensions.get('window').width - 40,
+  },
   carouselAddCardWrapper: {
     alignItems: 'center',
     aspectRatio: TILE_ASPECT_RATIO,
@@ -92,8 +104,8 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[5],
   },
   previewImage: {
-    borderRadius: borderRadii.lg,
-    height: 437,
+    borderRadius: borderRadii.md,
+    flex: 1,
     width: Dimensions.get('window').width - 40,
   },
   previewWrap: { alignItems: 'center', flex: 1, justifyContent: 'center' },

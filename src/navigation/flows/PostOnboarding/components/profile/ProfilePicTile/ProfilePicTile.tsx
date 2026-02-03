@@ -144,14 +144,7 @@ const ProfilePicTile = ({
             { borderWidth: variant === 'green' ? 1.2 : 0 },
           ]}
         >
-          <StyledText
-            style={{
-              color:
-                variant === 'green'
-                  ? colors.greenShades.gShadesGreen_3
-                  : colors.primary.blueShadesBlue_3,
-            }}
-          >
+          <StyledText style={{ color: colors.typography.onyx }}>
             {caption}
           </StyledText>
         </View>

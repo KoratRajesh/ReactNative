@@ -113,6 +113,7 @@ const CardRender = ({
     <View style={[styles.wrapper, wrapperStyle]}>
       <SortableList
         cardAspectRatio={0.85}
+        horizontalPadding={10}
         isEditingEnabled={!isLoading}
         positions={positions}
         onDragEnd={shuffleImages}

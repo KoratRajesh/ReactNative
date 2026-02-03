@@ -1,4 +1,4 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -21,15 +21,14 @@ const styles = StyleSheet.create({
   },
   compliment: { paddingHorizontal: dimensions[5] },
   imageWrap: {
-    borderColor: colors.monoVariants.chillGrey_2,
-    borderWidth: borderWidths.thin,
-    height: 267,
+    flex: 1,
   },
   item: {
     backgroundColor: colors.common.transparent,
     borderColor: colors.monoVariants.chillGrey_2,
     borderRadius: borderRadii.lg,
     borderWidth: 0.8,
+    height: 267,
     marginRight: gap,
     overflow: 'hidden',
     width: itemWidth,

@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   captionText: { color: colors.greenShades.gShadesGreen_3 },
   captionView: {
     backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerGreenDiv,
     borderRadius: borderRadii.lg,
     padding: dimensions[3],
     paddingBottom: dimensions[10],

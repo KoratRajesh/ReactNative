@@ -23,14 +23,14 @@ const PhotoMenuSheet = ({
       <View style={styles.divider} />
       <Pressable style={styles.optionWrapper} onPress={updateCTA}>
         <StyledText style={styles.option} variant="b1-m">
-          Update photo
+          Change photo
         </StyledText>
       </Pressable>
       <Show when={captionState !== 'NONE'}>
         <View style={styles.divider} />
         <Pressable style={styles.optionWrapper} onPress={captionCTA}>
           <StyledText style={styles.option} variant="b1-m">
-            {captionState === 'ADD' ? 'Add caption' : 'Update caption'}
+            {captionState === 'ADD' ? 'Add caption' : 'Edit caption'}
           </StyledText>
         </Pressable>
       </Show>

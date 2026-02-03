@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   },
   captionView: {
     backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerGreenDiv,
     borderRadius: borderRadii.lg,
     justifyContent: 'center',
     padding: dimensions[3],
@@ -28,12 +28,33 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   coverImage: { ...StyleSheet.absoluteFillObject },
-  fullWrap: StyleSheet.absoluteFillObject,
+  fullScreenIcon: {
+    bottom: 10,
+    opacity: 0.72,
+    position: 'absolute',
+    right: 10,
+    zIndex: 3,
+  },
   likeThumbIconWrap: {
     bottom: 10,
     position: 'absolute',
     right: 10,
     zIndex: 3,
+  },
+  nextButton: {
+    aspectRatio: 1 / 5,
+    height: '100%',
+    position: 'absolute',
+    right: 0,
+    zIndex: 2,
+  },
+  previousButton: {
+    aspectRatio: 1 / 5,
+    height: '100%',
+    left: 0,
+    position: 'absolute',
+    top: 0,
+    zIndex: 2,
   },
   renderItemContainer: {
     flex: 1,

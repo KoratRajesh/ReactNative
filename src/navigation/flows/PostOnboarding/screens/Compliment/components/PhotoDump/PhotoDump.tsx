@@ -91,7 +91,11 @@ const PhotoDump = ({ photos, index }: Props) => {
 
   const renderTile = ({ item }) => (
     <View style={styles.item}>
-      <FastImage source={{ uri: item.photoUrl }} style={styles.imageWrap} />
+      <FastImage
+        resizeMode="cover"
+        source={{ uri: item.photoUrl }}
+        style={styles.imageWrap}
+      />
       {item?.caption ? (
         <View style={styles.captionWrap}>
           <StyledText style={styles.caption} variant="b2-m">
