@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Keyboard,
+  Modal,
   Pressable,
   StyleSheet,
   TextInput,
@@ -28,13 +29,16 @@ import styles from './styles';
 import { Props } from './types';
 import { KeyboardAdjustableFrame } from '../ChatMessages/components';
 import { useSharedValue } from 'react-native-reanimated';
-// import AnimatedLottieView from 'lottie-react-native';
 import { areObjectsEqual, convertBase100ToHex, debounce } from '@utils';
 import { Positions } from '@components/shared/SortableList/config';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+import { SaveYourChangesModal } from './components';
+// import AnimatedLottieView from 'lottie-react-native';
 
 const CAPTION_MAX_LENGTH = 120;
+const disableTick = '#34373A';
+const MAX_PHOTOS = 6;
 
 const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   const {
@@ -42,7 +46,9 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     photos: initialPhotos,
     onSave,
     selectedIndex: initialSelectedIndex,
+    isUpdate,
   } = route.params;
+  const allowBackActionRef = useRef<boolean>(false);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -89,7 +95,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   >(new Map());
 
   const sharedActiveIndex = useSharedValue(0);
-
   useEffect(() => {
     const initialCaptions = new Map<string, string[]>();
     const initialIndices = new Map<string, number>();
@@ -99,7 +104,8 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     });
     setPhotoCaptions(initialCaptions);
     setCurrentPhotoCaptionIndex(initialIndices);
-  }, [selectedPhotos]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPhotos.length]);
 
   // update caption list when photo changes or when new captions are added
   useEffect(() => {
@@ -111,7 +117,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     setCaptionList(captions);
   }, [photoCaptions, selectedIndex, selectedPhotos]);
 
-  // Scroll to correct caption index when photo changes
+  //scroll to correct caption index when photo changes
   useEffect(() => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
@@ -119,7 +125,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const captionIdx = currentPhotoCaptionIndex.get(currentPhoto.uuid) || 0;
     sharedActiveIndex.value = captionIdx;
 
-    // Scroll to the correct caption index for this photo
     setTimeout(() => {
       flatListRef.current?.scrollToIndex({
         index: captionIdx,
@@ -127,7 +132,35 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       });
     }, 100);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedIndex, selectedPhotos]);
+  }, [selectedIndex]);
+
+  //sync caption from selected caption index back to selectedPhotos
+  useEffect(() => {
+    const currentPhoto = selectedPhotos[selectedIndex];
+    if (!currentPhoto) return;
+    const currentIdx = currentPhotoCaptionIndex.get(currentPhoto.uuid) || 0;
+    const captions = photoCaptions.get(currentPhoto.uuid) || [];
+    const selectedCaption = captions[currentIdx];
+
+    if (
+      selectedCaption !== undefined &&
+      selectedCaption.trim() !== currentPhoto.caption.trim()
+    ) {
+      setSelectedPhotos((prev) => {
+        const newPhotos = [...prev];
+        const photoIndex = newPhotos.findIndex(
+          (p) => p.uuid === currentPhoto.uuid
+        );
+        if (photoIndex !== -1) {
+          newPhotos[photoIndex] = {
+            ...newPhotos[photoIndex],
+            caption: selectedCaption,
+          };
+        }
+        return newPhotos;
+      });
+    }
+  }, [currentPhotoCaptionIndex, selectedIndex, photoCaptions, selectedPhotos]);
 
   const { isAiProfileLifetime } = useAiProfileFeatureStatus();
   const { data: userDetails } = useUserDetailsQuery({});
@@ -152,18 +185,23 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     [isAiProfileLifetime, userDetails?.verificationState, flow]
   );
 
-  const handleSave = useCallback(() => {
-    trackEvent('Save Caption');
-    onSave(
-      selectedPhotos.map(({ uri, caption, userMediaId, uuid }) => ({
-        uri,
-        caption: caption.trim(),
-        userMediaId,
-        uuid,
-      }))
-    );
-    navigation.goBack();
-  }, [navigation, onSave, selectedPhotos, trackEvent]);
+  const handleSave = useCallback(
+    (options?: { openAddImage?: boolean }) => {
+      trackEvent('Save Caption');
+      allowBackActionRef.current = true;
+      onSave(
+        selectedPhotos.map(({ uri, caption, userMediaId, uuid }) => ({
+          uri,
+          caption: caption.trim(),
+          userMediaId,
+          uuid,
+        })),
+        options
+      );
+      navigation.goBack();
+    },
+    [navigation, onSave, selectedPhotos, trackEvent]
+  );
 
   const handleUpdateCaption = useCallback(
     (text: string) => {
@@ -184,7 +222,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   const handleDeletePhoto = useCallback(
     (index: number) => {
       Keyboard.dismiss();
-      // Cannot delete the first photo (index 0)
+      // cannot delete the first photo
       if (index === 0 || selectedPhotos.length === 1) {
         return;
       }
@@ -197,9 +235,78 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     [selectedPhotos, selectedIndex]
   );
 
-  const onBackPress = useCallback(() => {
+  const [showSaveYourChangesModal, setShowSaveYourChangesModal] =
+    useState(false);
+
+  const hasChange = useMemo(() => {
+    if (selectedPhotos.length !== initialPhotos.length) return true;
+    return selectedPhotos.some((photo, index) => {
+      const initial = initialPhotos[index];
+      return (
+        !photo.userMediaId ||
+        photo.uuid !== initial.uuid ||
+        photo.caption.trim() !== (initial.caption || '').trim() ||
+        photo.uri !== initial.uri
+      );
+    });
+  }, [selectedPhotos, initialPhotos]);
+
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      if (!allowBackActionRef.current && hasChange) {
+        e.preventDefault();
+        setIsForAddImage(false);
+        setShowSaveYourChangesModal(true);
+      }
+    });
+    return listener;
+  }, [hasChange, navigation, setShowSaveYourChangesModal]);
+
+  const onPressNo = () => {
+    setShowSaveYourChangesModal(false);
+    allowBackActionRef.current = true;
+    if (isForAddImage) {
+      // open add image sheet without saving current changes
+      onSave(initialPhotos, { openAddImage: true });
+    }
     navigation.goBack();
-  }, [navigation]);
+  };
+  const onPressYes = () => {
+    setShowSaveYourChangesModal(false);
+    allowBackActionRef.current = true;
+    if (isForAddImage) {
+      handleSave({ openAddImage: true });
+    } else {
+      handleSave();
+    }
+  };
+
+  const onBackPress = useCallback(() => {
+    //check any changes not yet in selectedPhotos
+    const currentPhoto = selectedPhotos[selectedIndex];
+    const currentCaptionIdx =
+      currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') || 0;
+    const pendingText = currentTextValues.current.get(
+      `${currentPhoto?.uuid}-${currentCaptionIdx}`
+    );
+
+    const hasPendingChange =
+      pendingText !== undefined && pendingText.trim() !== currentPhoto?.caption;
+
+    if ((hasChange || hasPendingChange) && !allowBackActionRef.current) {
+      setIsForAddImage(false);
+      setShowSaveYourChangesModal(true);
+    } else {
+      navigation.goBack();
+    }
+  }, [
+    hasChange,
+    navigation,
+    setShowSaveYourChangesModal,
+    selectedPhotos,
+    selectedIndex,
+    currentPhotoCaptionIndex,
+  ]);
 
   const handleSavePress = useCallback(() => {
     handleSave();
@@ -220,10 +327,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const handleRetryPress = useCallback(() => {
-    trackEvent('Use AI', {
-      // is_ai_for_profile_used (yes / no)
-      // flow: gallery / camera / ai_photo_picker
-    });
+    trackEvent('Use AI');
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
@@ -241,7 +345,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     });
 
     // Add a new AI-generated caption (for now, placeholder)
-    // const newCaption =   `AI generated caption ${newRetryCount + 1} for this photo`, // TODO: Replace with actual AI API cal;
+    // const newCaption = `AI generated caption`, // TODO: Replace with actual API call;
 
     // setPhotoCaptions((prev) => {
     //   newMap.set(currentPhoto.uuid, [...prev, newCaption]);
@@ -271,11 +375,11 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   ]);
 
   const handleTickPress = useCallback(() => {
-    // Move to next photo if available
+    // move to next photo if available
     if (selectedIndex < selectedPhotos.length - 1) {
       setSelectedIndex(selectedIndex + 1);
     } else {
-      // If it's the last photo, save changes
+      //if last photo, save changes
       handleSave();
     }
   }, [handleSave, selectedIndex, selectedPhotos.length]);
@@ -295,7 +399,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   ]);
 
   const inputRefs = useRef<Array<TextInput | null>>([]);
-  // Store current text values in ref to avoid re-renders
+  // store current text values in ref to avoid re-renders
   const currentTextValues = useRef<Map<string, string>>(new Map());
 
   // Sync TextInput values via ref to avoid remounting on photo change
@@ -332,7 +436,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         });
       }, 100);
     },
-    [selectedPhotos, selectedIndex, sharedActiveIndex]
+    [selectedIndex, selectedPhotos, sharedActiveIndex]
   );
 
   const onPressLeftArrow = () => {
@@ -422,6 +526,24 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const key = `${currentPhoto.uuid}-${index}`;
     currentTextValues.current.set(key, newMessage);
 
+    // Instant sync to local state for immediate UI/count update
+    setCaptionList((prev) => {
+      const newList = [...prev];
+      newList[index] = newMessage;
+      return newList;
+    });
+
+    // Update photoCaptions instantly to keep it in sync with what's being typed
+    setPhotoCaptions((prev) => {
+      const newMap = new Map(prev);
+      const uuid = currentPhoto.uuid;
+      const currentCaptions = newMap.get(uuid) || [];
+      const newCaptions = [...currentCaptions];
+      newCaptions[index] = newMessage;
+      newMap.set(uuid, newCaptions);
+      return newMap;
+    });
+
     // Debounce the actual state update to prevent flickering
     debouncedSetCompliment(newMessage);
   };
@@ -429,6 +551,16 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   const setInputRef = (index: number) => (ref: TextInput | null) => {
     inputRefs.current[index] = ref;
   };
+
+  const [isForAddImage, setIsForAddImage] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const currentCaptionIdx =
+        currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') || 0;
+      inputRefs.current[currentCaptionIdx]?.focus();
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [selectedIndex, currentPhoto?.uuid, currentPhotoCaptionIndex]);
 
   const renderItem = ({ item, index }: { item: string; index: number }) => {
     const dynamicHeight = inputHeights[index] ?? 44;
@@ -441,7 +573,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         <TextInput
           key={stableKey}
           ref={setInputRef(index)}
-          autoFocus
           multiline
           defaultValue={currentValue}
           maxLength={CAPTION_MAX_LENGTH}
@@ -510,8 +641,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
 
   const finalSetOfImages = useMemo(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    //Ensure 6 cards
-    while (selectedPhotosArray.length < 6) {
+    while (selectedPhotosArray.length < MAX_PHOTOS) {
       selectedPhotosArray.push({
         uuid: `placeholder-${selectedPhotosArray.length}`,
         uri: '',
@@ -521,28 +651,40 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     return selectedPhotosArray;
   }, [selectedPhotos]);
 
-  const positions = useSharedValue<Positions>(
-    Object.assign(
-      {},
-      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
-    )
+  const initialPositionsValue = useMemo(
+    () =>
+      Object.assign(
+        {},
+        ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
+      ),
+    [finalSetOfImages]
   );
 
-  const initialPositionRef = useRef<Positions>(positions.value);
+  const positions = useSharedValue<Positions>(initialPositionsValue);
+
+  const initialPositionRef = useRef<Positions>(initialPositionsValue);
 
   const isLoading = false;
 
-  // Use useEffect instead of synchronous sync to avoid race conditions
   useEffect(() => {
     if (isLoading) return;
     const newPositions = Object.assign(
       {},
       ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
     );
-    // Use Object.assign to update the existing shared value object to avoid losing references
     positions.value = newPositions;
     initialPositionRef.current = newPositions;
   }, [finalSetOfImages, isLoading, positions]);
+
+  const onPressAddImage = () => {
+    setIsForAddImage(true);
+    if (hasChange) {
+      setShowSaveYourChangesModal(true);
+    } else {
+      onSave(selectedPhotos, { openAddImage: true });
+      navigation.goBack();
+    }
+  };
 
   const renderCards = finalSetOfImages.map((photo, index) => {
     const isPlaceholder = photo.uri === '';
@@ -563,7 +705,9 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         key={photo.uuid}
         id={photo.uuid}
         style={thumbnailWrapperStyle}
-        onPress={() => !isPlaceholder && setSelectedIndex(index)}
+        onPress={() =>
+          isPlaceholder ? onPressAddImage() : setSelectedIndex(index)
+        }
       >
         <Show
           when={!isPlaceholder}
@@ -586,7 +730,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
               }}
             />
           ) : null}
-          {index !== 0 && (
+          {!isPlaceholder && index !== 0 && selectedIndex === index && (
             <Pressable
               style={styles.deleteBadge}
               onPress={() => !isPlaceholder && setSelectedIndex(index)}
@@ -606,188 +750,222 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   });
 
   return (
-    <View style={[styles.container, wrapperStyle]}>
-      <KeyboardAdjustableFrame
-        style={{
-          marginBottom: keyboardHeight > 0 ? 8 : 36,
-        }}
-      >
-        <HeaderView
-          title={`Photos ${selectedIndex + 1}/${selectedPhotos.length}`}
-          onBackPress={onBackPress}
-          onSavePress={handleSavePress}
-        />
-        <View style={styles.miniView}>
-          <SortableList
-            cardAspectRatio={1}
-            cardInRow={6}
-            gap={8}
-            horizontalPadding={20}
-            isEditingEnabled={!isLoading}
-            keyboardShouldPersistTaps="handled"
-            positions={positions}
-            onDragEnd={shuffleImages}
-            onActivated={() =>
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-            }
-          >
-            {renderCards}
-          </SortableList>
-        </View>
-        <Pressable style={styles.previewContainer} onPress={Keyboard.dismiss}>
-          <FastImage
-            resizeMode="contain"
-            source={{ uri: currentPhoto?.uri }}
-            style={styles.previewImage}
+    <>
+      <View style={[styles.container, wrapperStyle]}>
+        <KeyboardAdjustableFrame
+          style={{
+            marginBottom: keyboardHeight > 0 ? 8 : 36,
+          }}
+        >
+          <HeaderView
+            title={`Photos ${selectedIndex + 1}/${selectedPhotos.length}`}
+            onBackPress={onBackPress}
+            onSavePress={handleSavePress}
           />
-        </Pressable>
-        <View style={styles.captionContainer}>
-          <FlatList
-            ref={flatListRef}
-            horizontal
-            pagingEnabled
-            data={captionList}
-            extraData={currentPhotoCaptionIndex}
-            keyExtractor={(_, index) => index.toString()}
-            keyboardShouldPersistTaps="handled"
-            renderItem={renderItem}
-            showsHorizontalScrollIndicator={false}
-            viewabilityConfig={viewabilityConfig}
-            onViewableItemsChanged={onViewableItemsChanged}
-          />
-          {showLimitText ? (
-            <StyledText style={styles.remainingCount} variant="b2-m">
-              {CAPTION_MAX_LENGTH - messageLength}
-            </StyledText>
-          ) : null}
-          <View style={styles.pageInfoWrap}>
-            <Show fallback={<View />} when={captionList.length > 1}>
-              <View style={styles.pageInfoInside}>
-                <Pressable style={styles.leftArrow} onPress={onPressLeftArrow}>
-                  <ForwardIcon
-                    size={14}
-                    color={
-                      (currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ||
-                        0) > 0
-                        ? colors.primary.yaleBlue
-                        : colors.divider.dividerBlueDiv
-                    }
-                  />
-                </Pressable>
-                <StyledText variant="b2-m">{`${
-                  (currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ||
-                    0) + 1
-                }/${captionList.length}`}</StyledText>
-                <Pressable
-                  style={styles.rightArrow}
-                  onPress={onPressRightArrow}
-                >
-                  <ForwardIcon
-                    size={14}
-                    color={
-                      (currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ||
-                        0) <
-                      captionList.length - 1
-                        ? colors.primary.yaleBlue
-                        : colors.divider.dividerBlueDiv
-                    }
-                  />
-                </Pressable>
-              </View>
-            </Show>
-          </View>
-          <View style={styles.controlsRow}>
-            <Show when={aiEnabled}>
-              <View style={styles.pageIndicator}>
-                <Pressable
-                  style={styles.prevNextWrap}
-                  disabled={
-                    currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
-                      0 || selectedPhotos.length === 0
-                  }
-                  onPress={handlePrev}
-                >
-                  <BackIcon
-                    size={12}
-                    color={
-                      currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
-                      0
-                        ? colors.typography.onyx
-                        : colors.common.white
-                    }
-                  />
-                </Pressable>
-                <StyledText style={styles.pageIndicatorText} variant="b2-m">
-                  {(currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ??
-                    0) + 1}
-                  /{captionList.length}
-                </StyledText>
-                <Pressable
-                  style={styles.prevNextWrap}
-                  disabled={
-                    currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
-                      captionList.length - 1 || selectedPhotos.length === 0
-                  }
-                  onPress={handleNext}
-                >
-                  <ForwardIcon
-                    size={12}
-                    color={
-                      currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
-                      captionList.length - 1
-                        ? colors.typography.onyx
-                        : colors.common.white
-                    }
-                  />
-                </Pressable>
-              </View>
-            </Show>
-            <View style={styles.actionButtons}>
-              <Show when={shouldShowRetry}>
-                <Pressable
-                  style={styles.retryButton}
-                  onPress={handleRetryPress}
-                >
-                  <View
-                    style={{
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                      gap: 4,
-                    }}
+          <Show when={!isUpdate}>
+            <View style={styles.miniView}>
+              <SortableList
+                cardAspectRatio={1}
+                cardInRow={MAX_PHOTOS}
+                gap={8}
+                horizontalPadding={20}
+                isEditingEnabled={!isLoading}
+                keyboardShouldPersistTaps="handled"
+                positions={positions}
+                onDragEnd={shuffleImages}
+                onActivated={() =>
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+                }
+              >
+                {renderCards}
+              </SortableList>
+            </View>
+          </Show>
+          <Pressable style={styles.previewContainer} onPress={Keyboard.dismiss}>
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: currentPhoto?.uri }}
+              style={styles.previewImage}
+            />
+          </Pressable>
+          <View style={styles.captionContainer}>
+            <FlatList
+              ref={flatListRef}
+              horizontal
+              pagingEnabled
+              data={captionList}
+              extraData={currentPhotoCaptionIndex}
+              keyExtractor={(_, index) => index.toString()}
+              keyboardShouldPersistTaps="handled"
+              renderItem={renderItem}
+              showsHorizontalScrollIndicator={false}
+              viewabilityConfig={viewabilityConfig}
+              onViewableItemsChanged={onViewableItemsChanged}
+            />
+            {showLimitText ? (
+              <StyledText style={styles.remainingCount} variant="b2-m">
+                {CAPTION_MAX_LENGTH - messageLength}
+              </StyledText>
+            ) : null}
+            <View style={styles.pageInfoWrap}>
+              <Show fallback={<View />} when={captionList.length > 1}>
+                <View style={styles.pageInfoInside}>
+                  <Pressable
+                    style={styles.leftArrow}
+                    onPress={onPressLeftArrow}
                   >
-                    <ReloadIcon color={colors.common.white} size={12} />
-                    <StyledText
-                      style={{ color: colors.common.white }}
-                      variant="b2-m"
+                    <ForwardIcon
+                      size={14}
+                      color={
+                        (currentPhotoCaptionIndex.get(
+                          currentPhoto?.uuid || ''
+                        ) || 0) > 0
+                          ? colors.primary.yaleBlue
+                          : colors.divider.dividerBlueDiv
+                      }
+                    />
+                  </Pressable>
+                  <StyledText variant="b2-m">{`${
+                    (currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ||
+                      0) + 1
+                  }/${captionList.length}`}</StyledText>
+                  <Pressable
+                    style={styles.rightArrow}
+                    onPress={onPressRightArrow}
+                  >
+                    <ForwardIcon
+                      size={14}
+                      color={
+                        (currentPhotoCaptionIndex.get(
+                          currentPhoto?.uuid || ''
+                        ) || 0) <
+                        captionList.length - 1
+                          ? colors.primary.yaleBlue
+                          : colors.divider.dividerBlueDiv
+                      }
+                    />
+                  </Pressable>
+                </View>
+              </Show>
+            </View>
+            <View style={styles.controlsRow}>
+              <Show when={aiEnabled}>
+                <View style={styles.pageIndicator}>
+                  <Pressable
+                    style={styles.prevNextWrap}
+                    disabled={
+                      currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
+                        0 || selectedPhotos.length === 0
+                    }
+                    onPress={handlePrev}
+                  >
+                    <BackIcon
+                      size={12}
+                      color={
+                        currentPhotoCaptionIndex.get(
+                          currentPhoto?.uuid || ''
+                        ) === 0
+                          ? colors.typography.onyx
+                          : colors.common.white
+                      }
+                    />
+                  </Pressable>
+                  <StyledText style={styles.pageIndicatorText} variant="b2-m">
+                    {(currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ??
+                      0) + 1}
+                    /{captionList.length}
+                  </StyledText>
+                  <Pressable
+                    style={styles.prevNextWrap}
+                    disabled={
+                      currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ===
+                        captionList.length - 1 || selectedPhotos.length === 0
+                    }
+                    onPress={handleNext}
+                  >
+                    <ForwardIcon
+                      size={12}
+                      color={
+                        currentPhotoCaptionIndex.get(
+                          currentPhoto?.uuid || ''
+                        ) ===
+                        captionList.length - 1
+                          ? colors.typography.onyx
+                          : colors.common.white
+                      }
+                    />
+                  </Pressable>
+                </View>
+              </Show>
+              <View style={styles.actionButtons}>
+                <Show when={shouldShowRetry}>
+                  <Pressable
+                    style={styles.retryButton}
+                    onPress={handleRetryPress}
+                  >
+                    <View
+                      style={{
+                        alignItems: 'center',
+                        flexDirection: 'row',
+                        gap: 4,
+                      }}
                     >
-                      Retry
-                    </StyledText>
-                  </View>
-                </Pressable>
-                {/* <Show when={!isFetching}>
+                      <ReloadIcon color={colors.common.white} size={12} />
+                      <StyledText
+                        style={{ color: colors.common.white }}
+                        variant="b2-m"
+                      >
+                        Retry
+                      </StyledText>
+                    </View>
+                  </Pressable>
+                  {/* <Show when={!isFetching}>
                   <View style={styles.divider} />
                 </Show> */}
-              </Show>
-              <TopNavIconButton
-                withBackground
-                size="sm"
-                icon={
-                  <TickIcon
-                    size={12}
-                    color={
-                      currentPhoto.caption.trim().length > 3
-                        ? colors.primary.blueShadesBlue_3
-                        : colors.typography.blueDisabled
-                    }
-                  />
-                }
-                onPress={handleTickPress}
-              />
+                </Show>
+                <TopNavIconButton
+                  hideBorder
+                  withBackground
+                  size="sm"
+                  bgColor={
+                    messageLength > 0
+                      ? colors.common.white
+                      : colors.typography.onyx
+                  }
+                  icon={
+                    <TickIcon
+                      size={12}
+                      color={
+                        messageLength > 0
+                          ? colors.primary.blueShadesBlue_3
+                          : disableTick
+                      }
+                    />
+                  }
+                  pressedBg={
+                    messageLength > 0 ? undefined : colors.typography.onyx
+                  }
+                  onPress={messageLength > 0 ? handleTickPress : undefined}
+                />
+              </View>
             </View>
           </View>
-        </View>
-      </KeyboardAdjustableFrame>
-    </View>
+        </KeyboardAdjustableFrame>
+      </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showSaveYourChangesModal}
+      >
+        <SaveYourChangesModal
+          isForAddImage={isForAddImage}
+          onPressNo={onPressNo}
+          onPressYes={onPressYes}
+          onTapClose={() => setShowSaveYourChangesModal(false)}
+        />
+      </Modal>
+    </>
   );
 };
 

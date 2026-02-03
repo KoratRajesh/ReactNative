@@ -24,8 +24,9 @@ import { Positions } from '@components/shared/SortableList/config';
 import { UserMedia } from '@types';
 import { areObjectsEqual } from '@utils';
 import { styles } from './styles';
-import { useSharedValue } from 'react-native-reanimated';
+import { runOnJS, useSharedValue } from 'react-native-reanimated';
 
+const MAX_PHOTOS = 6;
 const UserMediaGrid = ({
   selectedPhotos,
   onPressPlusBotton,
@@ -61,8 +62,8 @@ const UserMediaGrid = ({
 
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    //Ensure 6 cards
-    while (selectedPhotosArray.length < 6) {
+    //Ensure MAX_PHOTOS cards
+    while (selectedPhotosArray.length < MAX_PHOTOS) {
       selectedPhotosArray.push([
         placeholder ?? '',
         {
@@ -87,7 +88,7 @@ const UserMediaGrid = ({
 
   const shuffleImages = useCallback(
     (newPositions: Positions) => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       const firstImageId = Object.keys(newPositions).find(
         (key) => newPositions[key] === 0
       ) as string;
@@ -184,14 +185,14 @@ const UserMediaGrid = ({
   return (
     <SortableList
       cardAspectRatio={1}
-      cardInRow={6}
+      cardInRow={MAX_PHOTOS}
       gap={8}
       horizontalPadding={20}
       isEditingEnabled={!isLoading}
       positions={positions}
       onDragEnd={shuffleImages}
       onActivated={() =>
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+        runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Heavy)
       }
     >
       {renderCards}
