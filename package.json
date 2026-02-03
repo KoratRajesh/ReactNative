@@ -30,7 +30,9 @@
     "update:staging": "APP_VARIANT=staging eas update --channel staging",
     "update:prod": "APP_VARIANT=production eas update --channel production",
     "open:android": "open -a \"Android Studio\" android",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+      "eas-build-pre-install": "echo 'Pre-install hook'",
+    "eas-build-post-install": "cd android && ./gradlew generateCodegenArtifactsFromSchema || true && cd .."
   },
   "dependencies": {
     "@_schmoozedating/expo-liveness-detection": "^1.0.0",

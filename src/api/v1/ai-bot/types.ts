@@ -29,6 +29,7 @@ export type GetUserPromptFeedbackRawResponse = {
   success: boolean;
   data: {
     feedback: string;
+    answer_type: 'feedback' | 'answer_suggestion';
   };
 };
 

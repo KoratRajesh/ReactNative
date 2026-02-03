@@ -2,18 +2,17 @@ import { Alert, Platform } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ErrorCode,
+  EventSubscription,
+  ProductSubscriptionAndroid,
   Purchase,
   PurchaseError,
-  ProductSubscriptionAndroid,
-  getAvailablePurchases,
+  SubscriptionOffer,
+  SubscriptionProductReplacementParamsAndroid,
   fetchProducts,
+  getAvailablePurchases,
   purchaseErrorListener,
   purchaseUpdatedListener,
   useIAP,
-  SubscriptionOffer,
-  EventSubscription,
-  // SubscriptionReplacementModeAndroid,
-  SubscriptionProductReplacementParamsAndroid,
 } from 'react-native-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {

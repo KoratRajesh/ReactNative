@@ -14,6 +14,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
     {
       uiState,
       aiFeedback,
+      answerType,
       getFeedback,
       isFeedbackLoading,
       showFeedbackButton = false,
@@ -102,6 +103,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
 
         <Show when={uiState.isAiPromptVisible}>
           <AiPromptContainer
+            answerType={answerType}
             isOnboarding={isOnboarding}
             prompt={prompt}
             response={response}

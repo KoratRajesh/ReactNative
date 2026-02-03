@@ -1,26 +1,26 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  AnimatedText,
   BaseButton,
   BottomSheet,
   BottomSheetRef,
   Show,
   StyledText,
 } from '@components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
-import { View } from 'react-native';
-import Toast from 'react-native-toast-message';
 import PromptFedbackSheet from '../PromptFedbackSheet';
-import styles from './styles';
 import type { Props } from './types';
+import Toast from 'react-native-toast-message';
+import { View } from 'react-native';
+import { colors } from '@foundation';
+import styles from './styles';
 
 const AiPromptContainer = ({
   prompt,
   response,
   suggestionText,
+  answerType,
   onPressUseThis,
   isOnboarding,
 }: Props) => {
@@ -50,6 +50,12 @@ const AiPromptContainer = ({
   //     logFeedback(feedback);
   //   }
   // };
+
+  useEffect(() => {
+    setTimeout(() => {
+      setShowFeedbackButtons(true);
+    }, 250);
+  }, [answerType]);
 
   const onSubmitFeedbackText = (reason: string) => {
     bottomSheetRef.current?.dismiss();
@@ -85,12 +91,7 @@ const AiPromptContainer = ({
             Schmooze AI suggests
           </StyledText>
         </View>
-        <AnimatedText
-          content={suggestionText}
-          duration={250}
-          variant="b2"
-          onFinish={() => setShowFeedbackButtons(true)}
-        />
+        <StyledText variant="b2">{suggestionText}</StyledText>
       </View>
       <Show when={showFeedbackButtons}>
         {/* <Animated.View
@@ -105,8 +106,7 @@ const AiPromptContainer = ({
             <UnlikeIcon isSelected={feedback === 'UNLIKED'} size={16} />
           </Pressable>
         </Animated.View> */}
-        {suggestionText.toLowerCase().includes('superb answer') ||
-        suggestionText.toLowerCase().includes(`please rewrite it`) ? null : (
+        {answerType === 'answer_suggestion' ? (
           <View
             style={{
               width: '100%',
@@ -115,7 +115,7 @@ const AiPromptContainer = ({
           >
             <BaseButton label="Use this" size="xs" onPress={onPressUseThis} />
           </View>
-        )}
+        ) : null}
       </Show>
       <BottomSheet ref={bottomSheetRef}>
         <PromptFedbackSheet onSubmit={onSubmitFeedbackText} />

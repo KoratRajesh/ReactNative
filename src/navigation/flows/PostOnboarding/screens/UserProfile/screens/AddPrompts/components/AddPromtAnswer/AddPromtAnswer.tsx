@@ -1,7 +1,7 @@
 import {
   AIPromptCacheData,
-  useAiProfileFeatureStatus,
   useAIPromptFeedback,
+  useAiProfileFeatureStatus,
   useUserDetailsQuery,
 } from '@hooks';
 import AiFeedbackContainer, {
@@ -10,6 +10,7 @@ import AiFeedbackContainer, {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { InfoIcon, Show, StyledText } from '@components';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, debounce } from '@utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -20,7 +21,6 @@ import TextArea from '../TextArea';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const ANSWER_MAX_LENGTH =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -36,6 +36,9 @@ const AddPromtAnswer = ({
 }: AnswerFormProps) => {
   const [answer, setAnswer] = useState(initialAnswer);
   const [aiFeedback, setAiFeedback] = useState('');
+  const [answerType, setAnswerType] = useState<
+    'feedback' | 'answer_suggestion' | undefined
+  >(undefined);
   const isTypingFirstTime = useRef(!showFeedbackButton);
   const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
   const textInputRef = useRef<TextInput>(null);
@@ -79,6 +82,7 @@ const AddPromtAnswer = ({
     useAIPromptFeedback({
       onSuccess: (data) => {
         setAiFeedback(data.feedback);
+        setAnswerType(data.answer_type);
         AnalyticsManager.logEvent({
           eventType: EventEnum.EditProfilePrompt,
           eventName: 'AI feedback generated',
@@ -231,6 +235,7 @@ const AddPromtAnswer = ({
             <AiFeedbackContainer
               ref={aiFeedbackContainerRef}
               aiFeedback={aiFeedback}
+              answerType={answerType}
               getFeedback={getFeedback}
               isFeedbackLoading={isFeedbackLoading}
               prompt={selectedPrompt}
