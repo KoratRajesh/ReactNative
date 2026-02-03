@@ -526,7 +526,7 @@ const AISearchScreen = ({ navigation, route }) => {
     }
 
     return (
-      <View style={{ marginBottom: dimensions[6] }}>
+      <View>
         <View style={{ marginVertical: 33, alignItems: 'center' }}>
           <ArrowDivider width={150} />
         </View>
@@ -543,9 +543,7 @@ const AISearchScreen = ({ navigation, route }) => {
         >
           Let others find you easily
         </StyledText>
-        <View style={{ marginVertical: 33, alignItems: 'center' }}>
-          <ArrowDivider width={150} />
-        </View>
+
         <View
           style={{
             marginTop: dimensions[4],
@@ -628,6 +626,9 @@ const AISearchScreen = ({ navigation, route }) => {
               </TouchableOpacity>
             </>
           )}
+        </View>
+        <View style={{ marginTop: 33, alignItems: 'center' }}>
+          <ArrowDivider width={150} />
         </View>
       </View>
     );

@@ -10,11 +10,11 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FC, useMemo, useRef } from 'react';
-import { Pressable, View, ViewStyle } from 'react-native';
+import { FC, useMemo, useRef, useState } from 'react';
+import { Dimensions, Modal, Pressable, View, ViewStyle } from 'react-native';
 
 import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { StorageKeys, primitiveStorage } from '@storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,6 +28,7 @@ import ShortcutIcon from '../ShortcutIcon';
 import type { TabBarIconProps } from '../types';
 import styles from './styles';
 import type { Props } from './types';
+import { StyledText, Triangle } from '@components';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -39,8 +40,13 @@ const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
 } as const;
 
 const BUTTON_HEIGHT = dimensions[8];
+const SCREEN_WIDTH = Dimensions.get('window').width;
 
 const TabBar = ({ navigation, state }: Props) => {
+  const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] = useState(
+    true
+    // !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked)
+  );
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
@@ -57,6 +63,15 @@ const TabBar = ({ navigation, state }: Props) => {
         0)
       ? '#EA3822'
       : '#6A8F00';
+
+  const searchTabIndex = useMemo(() => {
+    return state.routes.findIndex((route) => {
+      if (userData?.gender !== 'Male') {
+        return route.name === 'Insights';
+      }
+      return route.name === 'AIBot';
+    });
+  }, [state.routes, userData?.gender]);
 
   if (!userDataLoading && userData?.gender != 'Male') {
     if (!aiSearchTabIconAppearedEventSend.current) {
@@ -140,6 +155,7 @@ const TabBar = ({ navigation, state }: Props) => {
             StorageKeys.LastSeenPendingProfilesCount,
             totalPendingReveledHistoryCount
           );
+          setIsSearchIconCopilotVisible(false);
           return;
         }
         refetchAvailableItems();
@@ -178,6 +194,7 @@ const TabBar = ({ navigation, state }: Props) => {
             sourceForEvent: 'Nav Bar',
           });
           primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
+          setIsSearchIconCopilotVisible(false);
           // Save the current pending count so we know they've seen it
           primitiveStorage.set(
             StorageKeys.LastSeenPendingProfilesCount,
@@ -275,6 +292,52 @@ const TabBar = ({ navigation, state }: Props) => {
   return (
     <View style={[styles.wrapper, footerStyle]}>
       <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
+      <Modal transparent visible={isSearchIconCopilotVisible}>
+        <Pressable
+          style={{ flex: 1 }}
+          onPress={() => {
+            setIsSearchIconCopilotVisible(false);
+          }}
+        >
+          <View
+            style={{
+              position: 'absolute',
+              bottom:
+                (footerStyle.paddingBottom as number) +
+                BUTTON_HEIGHT +
+                dimensions[4],
+              left:
+                searchTabIndex >= 0
+                  ? (searchTabIndex + 0.5) *
+                    (SCREEN_WIDTH / state.routes.length)
+                  : SCREEN_WIDTH / 2,
+              alignItems: 'center',
+              transform: [{ translateX: -100 }], // Half of a standard tooltip width
+              width: 200, // Fixed width for centering
+            }}
+          >
+            <View
+              style={{
+                backgroundColor: colors.typography.vampireBlack,
+                paddingVertical: dimensions[2],
+                paddingHorizontal: dimensions[3],
+                borderRadius: dimensions[2],
+                alignItems: 'center',
+              }}
+            >
+              <StyledText style={{ color: colors.common.white }} variant="b1-m">
+                Search people on Schmooze
+              </StyledText>
+            </View>
+            <View style={{ marginTop: -1, transform: [{ rotate: '180deg' }] }}>
+              <Triangle
+                color={colors.typography.vampireBlack}
+                size={dimensions[1.5]}
+              />
+            </View>
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 };
