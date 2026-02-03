@@ -10,6 +10,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import {
+  HandlerStateChangeEvent,
   PanGestureHandler,
   PanGestureHandlerGestureEvent,
 } from 'react-native-gesture-handler';
@@ -107,9 +108,17 @@ const Item = ({
         isGestureActive.value = true;
       }
     },
-    onActive: ({ translationX, translationY }, ctx) => {
+    onActive: (event, ctx) => {
+      const { translationX, translationY } = event;
       // dont allow drag if we're done editing
       if (isEditingEnabled && id.length > 0) {
+        if (!isScaleActive.value) {
+          if (onActivated) {
+            runOnJS(onActivated)({
+              nativeEvent: event,
+            } as unknown as HandlerStateChangeEvent);
+          }
+        }
         isScaleActive.value = true;
         translateX.value = ctx.x + translationX;
         translateY.value = ctx.y + translationY;

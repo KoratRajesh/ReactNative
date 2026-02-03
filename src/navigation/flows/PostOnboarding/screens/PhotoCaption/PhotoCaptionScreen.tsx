@@ -519,6 +519,9 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   };
 
   const handleEditMessage = (index: number, newMessage: string) => {
+    if (newMessage.length >= CAPTION_MAX_LENGTH) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
