@@ -17,6 +17,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 6,
   },
+  insideWrap2: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+    paddingLeft: 4,
+  },
   text: { color: colors.greenShades.gShadesGreen_3, flex: 1 },
   wrapper: {
     backgroundColor: colors.greenShades.gShadesGreen_9,

@@ -712,6 +712,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       referralCardData !== undefined
     ) {
       callScreenOpenedEvent.current = true;
+      const hasCaption =
+        userMedia?.some((item) => !!item.caption?.trim()) ?? false;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MyProfileScreen,
         eventName: 'Opened',
@@ -732,6 +734,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
           referral_ab_exp_variant: referralCardData?.userVariant ?? '',
           referral_reward_eligible: referralCardData.isEligible ?? false,
+          caption_added: hasCaption ? 'yes' : 'no',
+          photo_added: userMedia.length > 0 ? 'yes' : 'no',
           ...(route.params.source && { source: route.params.source }),
         },
       });
@@ -749,6 +753,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.hasPremium,
     availableItems?.premiumDetails.groupType,
     route.params.source,
+    userMedia,
   ]);
 
   const showDiscountOfferCard =

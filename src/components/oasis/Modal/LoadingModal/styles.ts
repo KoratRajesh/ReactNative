@@ -14,6 +14,7 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.common.black + convertBase100ToHex(80),
+    flex: 1,
     flexDirection: 'column',
     height: WINDOW_HEIGHT,
     justifyContent: 'center',

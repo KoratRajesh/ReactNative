@@ -30,7 +30,7 @@ const PhotoDump = ({ photos, index }: Props) => {
   const setComplimentData = useCallback(
     (currentItem: OtherUserMedia) => {
       if (!currentItem) return;
-      const { photoUrl, userMediaId, thumbnailUrl } = currentItem;
+      const { photoUrl, userMediaId, thumbnailUrl, caption } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
           id: userMediaId ?? 0,
@@ -43,7 +43,7 @@ const PhotoDump = ({ photos, index }: Props) => {
             id: userMediaId ?? 0,
             url: photoUrl ?? '',
             thumbnailUrl: thumbnailUrl ?? '',
-            caption: currentItem?.caption,
+            caption: caption ?? '',
           },
         },
       };

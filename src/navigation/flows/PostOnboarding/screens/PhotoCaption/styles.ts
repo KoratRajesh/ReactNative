@@ -47,12 +47,10 @@ export default StyleSheet.create({
   },
   deleteBadge: {
     alignItems: 'center',
-    bottom: 0,
+    height: '100%',
     justifyContent: 'center',
-    left: 0,
     position: 'absolute',
-    right: 0,
-    top: 0,
+    width: '100%',
   },
   divider: {
     alignSelf: 'center',
@@ -74,6 +72,9 @@ export default StyleSheet.create({
   input: {
     color: colors.common.white,
     flex: 1,
+    fontFamily: 'GT-Maru-Regular',
+    fontSize: 14,
+    lineHeight: 19,
   },
   leftArrow: {
     padding: 4,
@@ -150,8 +151,8 @@ export default StyleSheet.create({
   },
   saveText: { color: colors.background.tidalGreen },
   selectedThumbnail: {
-    borderColor: colors.background.tidalGreen,
-    borderWidth: 0.82,
+    borderColor: colors.typography.tDisabled,
+    borderWidth: 1.2,
   },
   shimmerLottie: {
     bottom: 0,

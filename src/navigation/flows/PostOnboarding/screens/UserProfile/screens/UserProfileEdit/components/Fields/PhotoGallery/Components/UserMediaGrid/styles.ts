@@ -30,12 +30,12 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.common.white,
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: dimensions[3],
+    borderRadius: borderRadii.xs,
     borderStyle: 'dashed',
     borderWidth: borderWidths.normal,
     flex: 1,
     justifyContent: 'center',
-    marginTop: 4,
+    marginTop: 1,
   },
   cardBgWrap: {
     flex: 1,
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   gradientBg: StyleSheet.absoluteFillObject,
   image: {
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: dimensions[3] - 1,
+    borderRadius: borderRadii.xs,
     flex: 1,
   },
   loader: { aspectRatio: 1, height: dimensions[10] },

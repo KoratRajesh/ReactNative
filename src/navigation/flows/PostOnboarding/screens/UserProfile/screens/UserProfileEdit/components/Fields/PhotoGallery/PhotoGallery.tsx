@@ -139,6 +139,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const [showRemove, setShowRemove] = useState(true);
+  const [captionState, setCaptionState] = useState<'ADD' | 'UPDATE' | 'NONE'>(
+    'NONE'
+  );
   const unclearPhotoRef = useRef<BottomModalRef>(null);
   const [unclearPhotoUri, setUnclearPhotoUri] = useState('');
   const client = useQueryClient();
@@ -208,9 +211,20 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         }
       }, 500);
       client.invalidateQueries({ queryKey: QueryKeyGenerator.PhotoGallery() });
+      setIsVerificationFlow(false);
     },
     [client]
   );
+
+  const loadingText = useMemo(() => {
+    if (isRearranging) {
+      return 'Reordering your photos';
+    }
+    if (isVerificationFlow) {
+      return 'Verification in process..';
+    }
+    return 'Uploading...';
+  }, [isRearranging, isVerificationFlow]);
 
   const onSubmit = useCallback(
     async ({ isUpdate, originalID }: SubmitProps) => {
@@ -366,6 +380,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         navigation.navigate('CameraCapture', {
           callback: (image: string) => {
             navigation.navigate('PhotoCaption', {
+              flow: 'camera',
               photos: [
                 ...userMedia.map((photo) => ({
                   uri: photo.photoUrl || '',
@@ -866,6 +881,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       setTimeout(() => {
         const isFirstPhoto = photos[0]?.id === data?.id;
         setShowRemove(!isFirstPhoto);
+        setCaptionState((data?.caption ?? '').length > 0 ? 'UPDATE' : 'ADD');
         menuSheetRef.current?.present();
       }, 0);
     },
@@ -878,8 +894,18 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     optionsBottomSheetRef.current?.present();
   };
 
-  const captionState = 'UPDATE';
   const captionCTA = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Edit Caption',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        onboarding_mode: userData?.onboardingMode,
+        // is_ai_for_profile_used (yes / no)"
+      },
+    });
+
     menuSheetRef.current?.dismiss();
 
     // Get all photos with their internal IDs for tracking
@@ -896,6 +922,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     );
 
     navigation.navigate('PhotoCaption', {
+      flow: 'gallery',
       photos: allPhotos,
       selectedIndex: selectedPhotoIndex >= 0 ? selectedPhotoIndex : 0,
       onSave: async (
@@ -1088,11 +1115,18 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               size="sm"
               onPress={() => onPressPlusButton('normal')}
             />
-            <CaptionView isEmpty onPress={() => onPressPlusButton('normal')} />
+            {aiProfileAssistantAvailable ? (
+              <CaptionView isEmpty onPress={() => onAiPhotoPress('nudge')} />
+            ) : null}
           </Pressable>
         );
       }),
-    [emptyCardsCount, onPressPlusButton]
+    [
+      aiProfileAssistantAvailable,
+      emptyCardsCount,
+      onAiPhotoPress,
+      onPressPlusButton,
+    ]
   );
 
   const renderedCards: ReactNode[] = useMemo(
@@ -1127,6 +1161,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         setTimeout(() => {
           if (isUpdate) {
             navigation.navigate('PhotoCaption', {
+              flow: 'gallery',
               photos: photos.map((uri) => ({
                 uri,
                 caption: selectedPhoto?.caption ?? '',
@@ -1159,6 +1194,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             }));
 
             navigation.navigate('PhotoCaption', {
+              flow: 'gallery',
               photos: [
                 ...existingPhotos,
                 ...photos.map((uri) => ({
@@ -1395,7 +1431,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         animationType="fade"
         visible={isLoading || isRearranging}
       >
-        <LoadingModal text="Verification in progress" />
+        <LoadingModal text={loadingText} />
       </Modal>
       <Modal
         transparent

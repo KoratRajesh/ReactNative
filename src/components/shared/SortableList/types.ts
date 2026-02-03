@@ -14,4 +14,5 @@ export interface Props {
   horizontalPadding?: number;
   gap?: number;
   width?: number;
+  keyboardShouldPersistTaps?: 'always' | 'never' | 'handled';
 }

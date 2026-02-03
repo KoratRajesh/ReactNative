@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.lg,
-    borderWidth: borderWidths.normal,
+    borderWidth: borderWidths.thin,
     flex: 1,
     overflow: 'hidden',
     width: 203,

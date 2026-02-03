@@ -156,6 +156,8 @@ const CardContent = ({
             )
           : 0;
       const profileData = data?.otherUserProfile;
+      const hasCaption =
+        profileData?.userMedia?.some((item) => !!item.caption?.trim()) ?? false;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
@@ -179,6 +181,7 @@ const CardContent = ({
           time_spent,
           has_compliment_balance:
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
+          caption_added: hasCaption ? 'yes' : 'no',
         },
       });
     },

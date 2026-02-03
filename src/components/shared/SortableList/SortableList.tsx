@@ -20,6 +20,7 @@ const List = ({
   horizontalPadding = 0,
   gap = MARGIN,
   width,
+  keyboardShouldPersistTaps = 'handled',
 }: Props) => {
   const scrollY = useSharedValue(0);
   const scrollView = useAnimatedRef<Animated.ScrollView>();
@@ -42,6 +43,7 @@ const List = ({
     <Animated.ScrollView
       ref={scrollView}
       bounces={false}
+      keyboardShouldPersistTaps={keyboardShouldPersistTaps}
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{

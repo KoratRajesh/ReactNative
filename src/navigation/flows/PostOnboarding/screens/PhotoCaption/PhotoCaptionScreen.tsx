@@ -14,7 +14,14 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Keyboard, Pressable, TextInput, View } from 'react-native';
+import {
+  FlatList,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
@@ -22,13 +29,16 @@ import { Props } from './types';
 import { KeyboardAdjustableFrame } from '../ChatMessages/components';
 import { useSharedValue } from 'react-native-reanimated';
 // import AnimatedLottieView from 'lottie-react-native';
-import { areObjectsEqual, debounce } from '@utils';
+import { areObjectsEqual, convertBase100ToHex, debounce } from '@utils';
 import { Positions } from '@components/shared/SortableList/config';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 
 const CAPTION_MAX_LENGTH = 120;
 
 const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   const {
+    flow,
     photos: initialPhotos,
     onSave,
     selectedIndex: initialSelectedIndex,
@@ -119,7 +129,31 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedIndex, selectedPhotos]);
 
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const { data: userDetails } = useUserDetailsQuery({});
+  const trackEvent = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) => {
+      const defaultProperties = {
+        flow,
+        is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+        is_profile_verified:
+          userDetails?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+        // is_ai_for_profile_used (yes / no)
+      };
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PickingYourPhotos,
+        eventName: eventName,
+        properties: {
+          ...defaultProperties,
+          ...(properties || {}),
+        },
+      });
+    },
+    [isAiProfileLifetime, userDetails?.verificationState, flow]
+  );
+
   const handleSave = useCallback(() => {
+    trackEvent('Save Caption');
     onSave(
       selectedPhotos.map(({ uri, caption, userMediaId, uuid }) => ({
         uri,
@@ -129,7 +163,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       }))
     );
     navigation.goBack();
-  }, [navigation, onSave, selectedPhotos]);
+  }, [navigation, onSave, selectedPhotos, trackEvent]);
 
   const handleUpdateCaption = useCallback(
     (text: string) => {
@@ -149,6 +183,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
 
   const handleDeletePhoto = useCallback(
     (index: number) => {
+      Keyboard.dismiss();
       // Cannot delete the first photo (index 0)
       if (index === 0 || selectedPhotos.length === 1) {
         return;
@@ -185,6 +220,10 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const handleRetryPress = useCallback(() => {
+    trackEvent('Use AI', {
+      // is_ai_for_profile_used (yes / no)
+      // flow: gallery / camera / ai_photo_picker
+    });
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
@@ -223,7 +262,13 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     //     animated: true,
     //   });
     // }, 100);
-  }, [captionRetryCount, photoCaptions, selectedIndex, selectedPhotos]);
+  }, [
+    captionRetryCount,
+    photoCaptions,
+    selectedIndex,
+    selectedPhotos,
+    trackEvent,
+  ]);
 
   const handleTickPress = useCallback(() => {
     // Move to next photo if available
@@ -396,14 +441,13 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         <TextInput
           key={stableKey}
           ref={setInputRef(index)}
+          autoFocus
           multiline
-          autoFocus={selectedIndex === 0 && index === 0} // Only autofocus on initial load if needed
           defaultValue={currentValue}
           maxLength={CAPTION_MAX_LENGTH}
           numberOfLines={8}
           placeholder={`Caption this photo`}
           placeholderTextColor={colors.typography.onyx}
-          textAlignVertical="top"
           style={[
             styles.input,
             {
@@ -505,8 +549,8 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const thumbnailWrapperStyle = [
       styles.thumbnailWrapper,
       isPlaceholder && {
-        borderWidth: 1,
-        borderColor: colors.primary.blueShadesBlue_1,
+        borderWidth: 1.2,
+        borderColor: colors.typography.onyx,
         borderStyle: 'dashed' as const,
         backgroundColor: colors.common.white_17,
         justifyContent: 'center' as const,
@@ -522,8 +566,10 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         onPress={() => !isPlaceholder && setSelectedIndex(index)}
       >
         <Show
-          fallback={<PlusIcon color={colors.common.white} size={20} />}
           when={!isPlaceholder}
+          fallback={
+            <PlusIcon color={colors.common.white} size={20} strokeWidth={1.2} />
+          }
         >
           <FastImage
             source={{ uri: photo.uri }}
@@ -532,12 +578,27 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
               selectedIndex === index && styles.selectedThumbnail,
             ]}
           />
+          {selectedIndex === index ? (
+            <View
+              style={{
+                ...StyleSheet.absoluteFillObject,
+                backgroundColor: colors.common.black + convertBase100ToHex(40),
+              }}
+            />
+          ) : null}
           {index !== 0 && (
-            <View style={styles.deleteBadge}>
+            <Pressable
+              style={styles.deleteBadge}
+              onPress={() => !isPlaceholder && setSelectedIndex(index)}
+            >
               <Pressable onPress={() => handleDeletePhoto(index)}>
-                <DeleteIcon color={colors.common.white} size={20} />
+                <DeleteIcon
+                  color={colors.common.white}
+                  fillColor={colors.common.transparent}
+                  size={20}
+                />
               </Pressable>
-            </View>
+            </Pressable>
           )}
         </Show>
       </Pressable>
@@ -563,6 +624,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
             gap={8}
             horizontalPadding={20}
             isEditingEnabled={!isLoading}
+            keyboardShouldPersistTaps="handled"
             positions={positions}
             onDragEnd={shuffleImages}
             onActivated={() =>
@@ -572,13 +634,13 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
             {renderCards}
           </SortableList>
         </View>
-        <View style={styles.previewContainer}>
+        <Pressable style={styles.previewContainer} onPress={Keyboard.dismiss}>
           <FastImage
             resizeMode="contain"
             source={{ uri: currentPhoto?.uri }}
             style={styles.previewImage}
           />
-        </View>
+        </Pressable>
         <View style={styles.captionContainer}>
           <FlatList
             ref={flatListRef}
@@ -587,6 +649,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
             data={captionList}
             extraData={currentPhotoCaptionIndex}
             keyExtractor={(_, index) => index.toString()}
+            keyboardShouldPersistTaps="handled"
             renderItem={renderItem}
             showsHorizontalScrollIndicator={false}
             viewabilityConfig={viewabilityConfig}

@@ -31,7 +31,7 @@ const CaptionView = ({ onPress, isEmpty = false, caption }: Props) => {
           </StyledText>
         </View>
       ) : (
-        <View style={styles.insideWrap}>
+        <View style={styles.insideWrap2}>
           <StyledText numberOfLines={2} style={styles.text} variant="b2-mi">
             {caption ?? 'Add a caption...'}
           </StyledText>
