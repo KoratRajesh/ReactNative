@@ -23,6 +23,7 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AnimatedView,
@@ -46,6 +47,7 @@ import {
   MenuHorizontalIcon,
   PrimaryButton,
   Show,
+  StyledGradientText,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -84,7 +86,7 @@ import {
   useUpdateLastReadTimeMutation,
   useUserDetailsQuery,
 } from '@hooks';
-
+import AnimatedRunningGradientBorder from '../MemeSwipe/components/TwoXProfilesCard/AnimatedBorder';
 import { AIBotV2StackParamList } from './types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { EventRegister } from 'react-native-event-listeners';
@@ -511,25 +513,69 @@ const ChatScreen = () => {
 
   const ListHeaderComponent = useCallback(
     () => (
-      <View style={styles.listHeaderContainer}>
+      <View>
         <FastImage
-          source={{ uri: selectedAgent?.personaImage }}
-          style={styles.personaImage}
+          source={require('@images/no-judgement-zone.webp')}
+          style={{
+            height: 28,
+            aspectRatio: 283 / 28,
+            position: 'absolute',
+            zIndex: 1000,
+            alignSelf: 'center',
+            top: -14,
+          }}
         />
-        <View style={styles.listHeaderTextContainer}>
-          <StyledText style={styles.listHeaderTitle} variant="h2">
-            Hi, {userName}
-          </StyledText>
-          <StyledText style={styles.listHeaderSubtitle} variant="b2">
-            {selectedAgent?.personalityDetails?.introduction}
-          </StyledText>
-        </View>
-        <View style={styles.infoContainer}>
-          <InfoIcon color={colors.typography.onyx} size={dimensions[3]} />
-          <StyledText style={styles.infoText} variant="c1-m">
-            This AI can make mistakes
-          </StyledText>
-        </View>
+        <AnimatedRunningGradientBorder
+          gradientColorsStatic={['#D7EFC5', '#E5F1C5', '#D7EFC5']}
+          isAnimated={false}
+          strokeWidth={1.2}
+          style={{ marginHorizontal: dimensions[4] }}
+        >
+          <LinearGradient
+            colors={['#F4FEED', '#FFFFFF', '#F4FEED']}
+            end={{ x: 0, y: 0.5 }}
+            locations={[0, 0.5, 1]}
+            start={{ x: 1, y: 0.5 }}
+            style={styles.listHeaderContainer}
+          >
+            <View
+              style={{
+                padding: dimensions[4],
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingTop: dimensions[7],
+              }}
+            >
+              <FastImage
+                source={{ uri: selectedAgent?.personaImage }}
+                style={styles.personaImage}
+              />
+              <View style={styles.listHeaderTextContainer}>
+                <View
+                  style={{ alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <StyledGradientText
+                    colors={['#4D630C', '#7BA300', '#4D630C']}
+                    end={{ x: 1, y: 0 }}
+                    start={{ x: 0, y: 0 }}
+                    variant="h2"
+                  >
+                    Hi, {userName}
+                  </StyledGradientText>
+                </View>
+                <StyledText style={styles.listHeaderSubtitle} variant="b2">
+                  {selectedAgent?.personalityDetails?.introduction}
+                </StyledText>
+              </View>
+              <View style={styles.infoContainer}>
+                <InfoIcon color={colors.typography.onyx} size={dimensions[3]} />
+                <StyledText style={styles.infoText} variant="c1-m">
+                  This AI can make mistakes
+                </StyledText>
+              </View>
+            </View>
+          </LinearGradient>
+        </AnimatedRunningGradientBorder>
       </View>
     ),
     [selectedAgent, userName]

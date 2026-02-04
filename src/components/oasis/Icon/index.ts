@@ -137,3 +137,4 @@ export { default as FlightIcon } from './Flight';
 export { default as GiftIcon } from './Gift';
 export { default as UndoIcon } from './Undo';
 export { default as FilterIcon } from './Filter';
+export { default as ArrowDivider } from './ArrowDivider';

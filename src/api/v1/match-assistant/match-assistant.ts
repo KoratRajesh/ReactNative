@@ -5,19 +5,37 @@ import {
   SectionType,
 } from './types';
 
+import { MetaInfoStorageKeys } from '@storage/keys';
 import { fetcher } from '@api/utils';
+import { primitiveStorage } from '@storage';
+import { ulid } from 'ulid';
 
-const BASE_PATH = `/ai-bot/v3/match-assistant`;
+const BASE_PATH = `/ai-bot/v4/match-assistant`;
 const getComplimentForMatchV3 = async ({
   otherUserId,
   section,
   meta,
+  forPoke,
 }: {
   otherUserId: number;
   section?: SectionType;
   meta?: AiComplimentMeta;
+  forPoke?: boolean;
 }) => {
   const request = { section, meta };
+  let sessionId = primitiveStorage.getString(
+    MetaInfoStorageKeys.MatchSessionId
+  );
+  console.log('session Id from storage', sessionId);
+  if (!sessionId) {
+    // primitiveStorage.set(
+    //   MetaInfoStorageKeys.MatchSessionId,
+    //   ulid(Date.now()).toString()
+    // );
+    console.log('sessionId not found, generating new one');
+    sessionId = ulid(Date.now()).toString();
+  }
+  console.log('sessionId', sessionId);
   const { data } = await fetcher<AiComplimentForMatchV3Raw>(
     `${BASE_PATH}/compliment/generate`,
     {
@@ -25,6 +43,8 @@ const getComplimentForMatchV3 = async ({
       body: JSON.stringify({
         other_user_id: otherUserId,
         ...(section && meta && request),
+        for_poke: forPoke,
+        session_id: sessionId,
       }),
     }
   );
@@ -49,4 +69,35 @@ const getComplimentForMatchV2 = async ({
   return data;
 };
 
-export { getComplimentForMatchV3, getComplimentForMatchV2 };
+const aiComplimentAction = async ({
+  action,
+  suggestionId,
+  otherUserId,
+  sent_similarity_score,
+}: {
+  action:
+    | 'NOT_SENT'
+    | 'SENT_WITH_EDIT'
+    | 'SENT_WITHOUT_EDIT'
+    | 'CLEARED_TEXT'
+    | 'VIEWED_SUGGESTION';
+  suggestionId: string;
+  otherUserId: number;
+  sent_similarity_score: number | null;
+}) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${BASE_PATH}/compliment/action`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        action_type: action,
+        suggestion_id: suggestionId,
+        other_user_id: otherUserId,
+        similarity_score: sent_similarity_score,
+      }),
+    }
+  );
+  return success;
+};
+
+export { getComplimentForMatchV3, getComplimentForMatchV2, aiComplimentAction };
