@@ -64,6 +64,7 @@ export type PremiumTiersFlowSourceName =
   | 'Tips Card'
   | 'Notification Click'
   | 'Incognito Mode Popup'
+  | 'Purchase Page-Upsell Nudge'
   | 'FAQ';
 
 export type DropoffOffersSourceName = 'Dropoff interventions';

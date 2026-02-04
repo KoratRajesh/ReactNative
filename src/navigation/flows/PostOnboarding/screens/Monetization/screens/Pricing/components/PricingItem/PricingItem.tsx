@@ -1,7 +1,11 @@
 import { Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions, gradients } from '@foundation';
-import { useFetchInitData, useShortcutConfigInfo } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useShortcutConfigInfo,
+} from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
@@ -13,6 +17,7 @@ import SaveChip from '../SaveChip';
 import YouGotMatchInfoCard from '../YouGotMatchInfoCard';
 import styles from './styles';
 import type { Props } from './types';
+import PremiumProUpsell from '../PremiumProUpsell';
 
 /**
  * TODO: Current offer display logic is hardcoded for Valentine's campaign.
@@ -84,6 +89,16 @@ const PricingItem = ({
     );
   }, [eligiblePlans.length, groupType]);
 
+  const { data: availableItems } = useFetchAvailableItems();
+  const showPremiumProUpsellCard = useMemo(() => {
+    if (groupType !== 'TRAVEL_PASS') return false;
+    const premiumGroupType = availableItems?.premiumDetails?.groupType;
+    const isAlreadyPremium =
+      premiumGroupType === 'SUBSCRIPTION_PLUS' ||
+      premiumGroupType === 'SUBSCRIPTION_VIP';
+    return !isAlreadyPremium;
+  }, [availableItems?.premiumDetails?.groupType, groupType]);
+
   const showPokeCard = useMemo(() => {
     return groupType === 'POKE' && nudgeData.Poke.topThree.length > 0;
   }, [groupType, nudgeData.Poke.topThree.length]);
@@ -141,6 +156,8 @@ const PricingItem = ({
       profileImages={profileImages}
       onPress={() => onPressNudgeCard('COMPLIMENT')}
     />
+  ) : showPremiumProUpsellCard ? (
+    <PremiumProUpsell onPress={() => onPressNudgeCard('SY_ADVANCED_FILTER')} />
   ) : undefined;
 
   useEffect(() => {
@@ -233,10 +250,23 @@ const PricingItem = ({
             <ScrollView
               bounces
               horizontal
-              contentContainerStyle={styles.pricingWrapper}
               showsHorizontalScrollIndicator={false}
+              contentContainerStyle={[
+                styles.pricingWrapper,
+                skus.length === 1 && {
+                  justifyContent: 'center',
+                  flexGrow: 1,
+                },
+              ]}
             >
-              <View style={styles.plansWrapper}>{renderedPlans}</View>
+              <View
+                style={[
+                  styles.plansWrapper,
+                  skus.length === 1 && { marginLeft: 0, marginRight: 0 },
+                ]}
+              >
+                {renderedPlans}
+              </View>
             </ScrollView>
           </View>
         </ScrollView>

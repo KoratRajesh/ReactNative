@@ -865,6 +865,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const onSuccessPremiumTiersUpsell = useCallback(() => {
+    purchaseTrackerRef.current = true;
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  }, [navigation]);
+
   const onPressNudgeCard = (nudge: PurchasableGroupTypes) => {
     logPurchaseScreenEvents('Upsell Nudge Clicked', {
       nudge,
@@ -877,6 +884,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
           isSwipeable: false,
           source: 'Purchase Page-Upsell Nudge',
           onSuccess: onSuccessRocketUpsell,
+        },
+      });
+    } else if (nudge === 'SY_ADVANCED_FILTER') {
+      navigation.navigate('Monetization', {
+        screen: 'PremiumTiers',
+        params: {
+          groupType: 'SUBSCRIPTION_PLUS',
+          source: 'Purchase Page-Upsell Nudge',
+          onPaymentSuccess: onSuccessPremiumTiersUpsell,
         },
       });
     }
