@@ -112,6 +112,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   >('non-human');
   const [invalidPhotoModalVisible, setInvalidPhotoModalVisible] =
     useState(false);
+  const [shouldAddPhotoAfterLoad, setShouldAddPhotoAfterLoad] = useState(false);
 
   const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) =>
@@ -158,7 +159,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const pendingPhotosRef = useRef<{
     photos: string[];
     isUpdate: boolean;
-    flow: 'gallery' | 'camera';
+    flow: 'gallery' | 'camera' | 'ai_photo_picker';
   } | null>(null);
 
   const onCardPress = useCallback((index: number) => {
@@ -443,8 +444,218 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [operation, saveImageUriAndUpload, uploadImageAndUpdate]
   );
 
+  const navigateToPhotoCaption = useCallback(
+    (
+      photos: string[],
+      isUpdate: boolean,
+      flow: 'gallery' | 'camera' | 'ai_photo_picker'
+    ) => {
+      if (isUpdate) {
+        const isRejectedFlow =
+          userData?.showBadPhotoBlocker ||
+          userMedia.some((m) =>
+            ['REJECTED', 'NO_HUMAN_FACE', 'PARTIAL_HUMAN_FACE'].includes(
+              m.humanFaceReviewState
+            )
+          );
+        if (isRejectedFlow) {
+          const performUpdate = async () => {
+            setIsLoading(true);
+            try {
+              await updatePhotoFromPicker(photos[0], '');
+            } finally {
+              setIsLoading(false);
+            }
+          };
+          performUpdate();
+          return;
+        }
+        navigation.navigate('PhotoCaption', {
+          isUpdate: true,
+          flow,
+          photos: photos.map((uri) => ({
+            uri,
+            caption: selectedPhoto?.caption ?? '',
+            uuid: selectedPhoto?.uuid ?? Crypto.randomUUID(),
+            userMediaId: selectedPhoto?.id,
+          })),
+          selectedIndex: 0,
+          onSave: async (
+            updatedPhotos: {
+              uri: string;
+              caption: string;
+              uuid: string;
+              userMediaId?: number;
+            }[],
+            options?: { openAddImage?: boolean }
+          ) => {
+            setIsLoading(true);
+            const image = updatedPhotos[0].uri;
+            const caption = updatedPhotos[0].caption;
+            try {
+              await updatePhotoFromPicker(image, caption);
+            } finally {
+              setIsLoading(false);
+              if (options?.openAddImage) {
+                setShouldAddPhotoAfterLoad(true);
+              }
+            }
+          },
+        });
+      } else {
+        // Get existing photos for new photo flow
+        const existingPhotos = userMedia.map((photo) => ({
+          uri: photo.photoUrl || '',
+          caption: photo.caption || '',
+          userMediaId: photo.userMediaId,
+          uuid: photo.userMediaId.toString(),
+        }));
+
+        navigation.navigate('PhotoCaption', {
+          isUpdate: false,
+          flow,
+          photos: [
+            ...existingPhotos,
+            ...photos.map((uri) => ({
+              uri,
+              caption: '',
+              uuid: Crypto.randomUUID(),
+            })), // New photos at the end
+          ],
+          selectedIndex: existingPhotos.length,
+          onSave: async (
+            updatedPhotos: {
+              uri: string;
+              caption: string;
+              userMediaId?: number;
+              uuid: string;
+            }[],
+            options?: { openAddImage?: boolean }
+          ) => {
+            setIsLoading(true);
+            try {
+              // Separate existing photos from new photos
+              const existingPhotoIds = new Set(
+                existingPhotos.map((p) => p.userMediaId)
+              );
+              const updatedExistingPhotos = updatedPhotos.filter(
+                (p) => p.userMediaId && existingPhotoIds.has(p.userMediaId)
+              );
+              const newPhotos = updatedPhotos.filter(
+                (p) => !p.userMediaId || !existingPhotoIds.has(p.userMediaId)
+              );
+
+              // Check if order has changed
+              const photosArray = getSelectedPhotosArray();
+              const originalOrder = photosArray.map((p) => p.id);
+              const newOrder = updatedExistingPhotos.map((p) => p.userMediaId);
+              const hasOrderChanged =
+                originalOrder.length !== newOrder.length ||
+                !originalOrder.every((id, index) => id === newOrder[index]);
+
+              // Check if any captions have changed
+              let hasCaptionChanges = false;
+              for (const updatedPhoto of updatedExistingPhotos) {
+                if (!updatedPhoto.userMediaId) continue;
+                const photoToUpdate = photosArray.find(
+                  (p) => p.id === updatedPhoto.userMediaId
+                );
+                if (
+                  photoToUpdate &&
+                  photoToUpdate.caption !== updatedPhoto.caption
+                ) {
+                  hasCaptionChanges = true;
+                  break;
+                }
+              }
+
+              // Handle reordering if order changed
+              if (hasOrderChanged) {
+                // Update local state with reordered photos
+                const reorderedPhotosMap = new Map<string, TransformedData>();
+                updatedExistingPhotos.forEach((up) => {
+                  const key = up.uuid;
+                  reorderedPhotosMap.set(key, {
+                    cloudinary: up.uri,
+                    local: up.uri,
+                    status: 'success',
+                    uuid: key,
+                    id: up.userMediaId as number,
+                    caption: up.caption,
+                  });
+                });
+                replaceAllPhotos(reorderedPhotosMap);
+              }
+
+              // Handle caption updates if captions changed (and order didn't change)
+              if (hasCaptionChanges && !hasOrderChanged) {
+                for (const updatedPhoto of updatedExistingPhotos) {
+                  if (!updatedPhoto.userMediaId) continue;
+
+                  const photoToUpdate = photosArray.find(
+                    (p) => p.id === updatedPhoto.userMediaId
+                  );
+                  if (
+                    photoToUpdate &&
+                    photoToUpdate.caption !== updatedPhoto.caption
+                  ) {
+                    updatePhoto({
+                      ...photoToUpdate,
+                      caption: updatedPhoto.caption,
+                    });
+                  }
+                }
+              }
+
+              // Check if there are new photos to upload
+              if (newPhotos.length > 0) {
+                for (const photo of newPhotos) {
+                  const item = await uploadImageToS3({
+                    filePath: photo.uri,
+                    type: 'USER_PIC',
+                  });
+                  const uuid = photo.uuid || Crypto.randomUUID();
+                  const data = {
+                    local: item?.url || photo.uri,
+                    status: 'success',
+                    cloudinary: item?.url,
+                    uuid,
+                    caption: photo.caption,
+                  } as TransformedData;
+                  addPhoto(data, isVerificationFlow);
+                }
+
+                await onSubmit({ isUpdate: false });
+              } else if (hasCaptionChanges || hasOrderChanged) {
+                await onSubmit({ isUpdate: false });
+              }
+            } finally {
+              setIsLoading(false);
+              if (options?.openAddImage) {
+                setShouldAddPhotoAfterLoad(true);
+              }
+            }
+          },
+        });
+      }
+    },
+    [
+      navigation,
+      userData,
+      userMedia,
+      selectedPhoto,
+      updatePhotoFromPicker,
+      getSelectedPhotosArray,
+      replaceAllPhotos,
+      updatePhoto,
+      addPhoto,
+      isVerificationFlow,
+      onSubmit,
+    ]
+  );
+
   const navigateToAiFlow = useCallback(
-    async (showSuccess: boolean) => {
+    async (showSuccess: boolean, onSave?: (photos: string[]) => void) => {
       if (
         userData?.poseChallengeLog.url &&
         userData?.poseChallengeLog.url.length > 0 &&
@@ -460,6 +671,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               openMediaPicker,
               isOnboarding: false,
               maxLimit: MAX_PHOTOS - (selectedPhotos.size ?? 0),
+              onSave,
             });
           } else {
             navigate('ScanPhotos', {
@@ -468,6 +680,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               openMediaPicker: openMediaPicker,
               isOnboarding: false,
               userPhotoType: 'saved_photos',
+              onSave,
             });
           }
         } else {
@@ -475,6 +688,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             maxLimit: MAX_PHOTOS - userMedia.length,
             openMediaPicker: openMediaPicker,
             showSuccess,
+            onSave,
           });
         }
       } else {
@@ -482,6 +696,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           maxLimit: MAX_PHOTOS - userMedia.length,
           openMediaPicker: openMediaPicker,
           showSuccess,
+          onSave,
         });
       }
     },
@@ -494,15 +709,26 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     ]
   );
 
+  const onSelectAiPhotos = useCallback(
+    (photos: string[]) => {
+      pendingPhotosRef.current = {
+        photos,
+        isUpdate: operation === 'UPDATE',
+        flow: 'ai_photo_picker',
+      };
+    },
+    [operation]
+  );
+
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
         setTimeout(() => {
-          navigateToAiFlow(true);
+          navigateToAiFlow(true, onSelectAiPhotos);
         }, 500);
       }
     },
-    [navigateToAiFlow]
+    [navigateToAiFlow, onSelectAiPhotos]
   );
 
   const onAiPhotoPress = useCallback(
@@ -525,8 +751,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
       }
       optionsBottomSheetRef.current?.dismiss();
-      if (isAiProfileLifetime) {
-        navigateToAiFlow(false);
+      if (!isAiProfileLifetime) {
+        navigateToAiFlow(false, onSelectAiPhotos);
       } else {
         navigation.navigate('Monetization', {
           screen: 'AIPlansScreen',
@@ -548,6 +774,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       navigateToAiFlow,
       navigation,
       onSuccessAIPlans,
+      onSelectAiPhotos,
     ]
   );
 
@@ -711,8 +938,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [getSelectedPhotosArray, onCardPress]
   );
-
-  const [shouldAddPhotoAfterLoad, setShouldAddPhotoAfterLoad] = useState(false);
 
   useEffect(() => {
     if (!isLoading && shouldAddPhotoAfterLoad) {
@@ -1056,220 +1281,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         const { photos, isUpdate, flow } = pendingPhotosRef.current;
         pendingPhotosRef.current = null;
 
-        //setTimeout to ensure navigation happens after screen is fully focused
-        //and previous screen (Like MediaPicker or Camera) is fully popped
         setTimeout(() => {
-          if (isUpdate) {
-            const isRejectedFlow =
-              userData?.showBadPhotoBlocker ||
-              userMedia.some((m) =>
-                ['REJECTED', 'NO_HUMAN_FACE', 'PARTIAL_HUMAN_FACE'].includes(
-                  m.humanFaceReviewState
-                )
-              );
-            if (isRejectedFlow) {
-              const performUpdate = async () => {
-                setIsLoading(true);
-                try {
-                  await updatePhotoFromPicker(photos[0], '');
-                } finally {
-                  setIsLoading(false);
-                }
-              };
-              performUpdate();
-              return;
-            }
-            navigation.navigate('PhotoCaption', {
-              isUpdate: true,
-              flow,
-              photos: photos.map((uri) => ({
-                uri,
-                caption: selectedPhoto?.caption ?? '',
-                uuid: selectedPhoto?.uuid ?? Crypto.randomUUID(),
-                userMediaId: selectedPhoto?.id,
-              })),
-              selectedIndex: 0,
-              onSave: async (
-                updatedPhotos: {
-                  uri: string;
-                  caption: string;
-                  uuid: string;
-                  userMediaId?: number;
-                }[],
-                options?: { openAddImage?: boolean }
-              ) => {
-                setIsLoading(true);
-                const image = updatedPhotos[0].uri;
-                const caption = updatedPhotos[0].caption;
-                try {
-                  await updatePhotoFromPicker(image, caption);
-                } finally {
-                  setIsLoading(false);
-                  if (options?.openAddImage) {
-                    setShouldAddPhotoAfterLoad(true);
-                  }
-                }
-              },
-            });
-          } else {
-            // Get existing photos for new photo flow
-            const existingPhotos = userMedia.map((photo) => ({
-              uri: photo.photoUrl || '',
-              caption: photo.caption || '',
-              userMediaId: photo.userMediaId,
-              uuid: photo.userMediaId.toString(),
-            }));
-
-            navigation.navigate('PhotoCaption', {
-              isUpdate: false,
-              flow,
-              photos: [
-                ...existingPhotos,
-                ...photos.map((uri) => ({
-                  uri,
-                  caption: '',
-                  uuid: Crypto.randomUUID(),
-                })), // New photos at the end
-              ],
-              selectedIndex: existingPhotos.length,
-              onSave: async (
-                updatedPhotos: {
-                  uri: string;
-                  caption: string;
-                  userMediaId?: number;
-                  uuid: string;
-                }[],
-                options?: { openAddImage?: boolean }
-              ) => {
-                setIsLoading(true);
-                try {
-                  // Separate existing photos from new photos
-                  const existingPhotoIds = new Set(
-                    existingPhotos.map((p) => p.userMediaId)
-                  );
-                  const updatedExistingPhotos = updatedPhotos.filter(
-                    (p) => p.userMediaId && existingPhotoIds.has(p.userMediaId)
-                  );
-                  const newPhotos = updatedPhotos.filter(
-                    (p) =>
-                      !p.userMediaId || !existingPhotoIds.has(p.userMediaId)
-                  );
-
-                  // Check if order has changed
-                  const photosArray = getSelectedPhotosArray();
-                  const originalOrder = photosArray.map((p) => p.id);
-                  const newOrder = updatedExistingPhotos.map(
-                    (p) => p.userMediaId
-                  );
-                  const hasOrderChanged =
-                    originalOrder.length !== newOrder.length ||
-                    !originalOrder.every((id, index) => id === newOrder[index]);
-
-                  // Check if any captions have changed
-                  let hasCaptionChanges = false;
-                  for (const updatedPhoto of updatedExistingPhotos) {
-                    if (!updatedPhoto.userMediaId) continue;
-                    const photoToUpdate = photosArray.find(
-                      (p) => p.id === updatedPhoto.userMediaId
-                    );
-                    if (
-                      photoToUpdate &&
-                      photoToUpdate.caption !== updatedPhoto.caption
-                    ) {
-                      hasCaptionChanges = true;
-                      break;
-                    }
-                  }
-
-                  // Handle reordering if order changed
-                  if (hasOrderChanged) {
-                    // Update local state with reordered photos
-                    const reorderedPhotosMap = new Map<
-                      string,
-                      TransformedData
-                    >();
-                    updatedExistingPhotos.forEach((up) => {
-                      const key = up.uuid;
-                      reorderedPhotosMap.set(key, {
-                        cloudinary: up.uri,
-                        local: up.uri,
-                        status: 'success',
-                        uuid: key,
-                        id: up.userMediaId as number,
-                        caption: up.caption,
-                      });
-                    });
-                    replaceAllPhotos(reorderedPhotosMap);
-                  }
-
-                  // Handle caption updates if captions changed (and order didn't change)
-                  if (hasCaptionChanges && !hasOrderChanged) {
-                    for (const updatedPhoto of updatedExistingPhotos) {
-                      if (!updatedPhoto.userMediaId) continue;
-
-                      const photoToUpdate = photosArray.find(
-                        (p) => p.id === updatedPhoto.userMediaId
-                      );
-                      if (
-                        photoToUpdate &&
-                        photoToUpdate.caption !== updatedPhoto.caption
-                      ) {
-                        updatePhoto({
-                          ...photoToUpdate,
-                          caption: updatedPhoto.caption,
-                        });
-                      }
-                    }
-                  }
-
-                  // Check if there are new photos to upload
-                  if (newPhotos.length > 0) {
-                    for (const photo of newPhotos) {
-                      const item = await uploadImageToS3({
-                        filePath: photo.uri,
-                        type: 'USER_PIC',
-                      });
-                      const uuid = photo.uuid || Crypto.randomUUID();
-                      const data = {
-                        local: item?.url || photo.uri,
-                        status: 'success',
-                        cloudinary: item?.url,
-                        uuid,
-                        caption: photo.caption,
-                      } as TransformedData;
-                      addPhoto(data, isVerificationFlow);
-                    }
-
-                    await onSubmit({ isUpdate: false });
-                  } else if (hasCaptionChanges || hasOrderChanged) {
-                    await onSubmit({ isUpdate: false });
-                  }
-                } finally {
-                  setIsLoading(false);
-                  if (options?.openAddImage) {
-                    setShouldAddPhotoAfterLoad(true);
-                  }
-                }
-              },
-            });
-          }
+          navigateToPhotoCaption(photos, isUpdate, flow);
         }, 300);
       }
-    }, [
-      navigation,
-      selectedPhoto?.caption,
-      selectedPhoto?.uuid,
-      selectedPhoto?.id,
-      updatePhotoFromPicker,
-      userMedia,
-      getSelectedPhotosArray,
-      replaceAllPhotos,
-      updatePhoto,
-      addPhoto,
-      isVerificationFlow,
-      onSubmit,
-      userData,
-    ])
+    }, [navigateToPhotoCaption])
   );
 
   const hasCaption = (selectedPhoto?.caption ?? '').length > 0;

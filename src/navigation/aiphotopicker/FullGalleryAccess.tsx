@@ -46,6 +46,7 @@ type RouteParams = {
   openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
   isOnboarding?: boolean;
   maxLimit: number;
+  onSave?: (photos: string[]) => void;
 };
 
 const FullGalleryAccess = () => {
@@ -69,6 +70,7 @@ const FullGalleryAccess = () => {
     openMediaPicker,
     isOnboarding,
     maxLimit,
+    onSave,
   } = route.params as RouteParams;
 
   const { data: userData } = useUserDetailsQuery({
@@ -127,13 +129,14 @@ const FullGalleryAccess = () => {
             maxLimit,
             referenceImage: referenceImage,
             isOnboarding: isOnboarding,
+            onSave: onSave,
           });
         }
       }
     } catch (error) {
       Linking.openSettings();
     }
-  }, [nudgeForFullScreen, maxLimit, referenceImage, isOnboarding]);
+  }, [nudgeForFullScreen, maxLimit, referenceImage, isOnboarding, onSave]);
   const expireCacheAndGoToRoot = useCallback(async () => {
     allowToBack.current = true;
     await AsyncStorage.removeItem(StorageKeys.CachedReferenceImagePath);
@@ -152,9 +155,10 @@ const FullGalleryAccess = () => {
       navigate('ScanPhotos', {
         maxLimit,
         referenceImage: referenceImage,
+        onSave: onSave,
       });
     }
-  }, [maxLimit, referenceImage]);
+  }, [maxLimit, referenceImage, onSave]);
 
   useEffect(() => {
     requestGalleryPermission();
