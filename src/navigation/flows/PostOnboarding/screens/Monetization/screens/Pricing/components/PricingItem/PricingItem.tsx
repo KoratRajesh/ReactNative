@@ -91,7 +91,7 @@ const PricingItem = ({
 
   const { data: availableItems } = useFetchAvailableItems();
   const showPremiumProUpsellCard = useMemo(() => {
-    if (groupType !== 'TRAVEL_PASS') return false;
+    if (groupType !== 'SY_ADVANCED_FILTER') return false;
     const premiumGroupType = availableItems?.premiumDetails?.groupType;
     const isAlreadyPremium =
       premiumGroupType === 'SUBSCRIPTION_PLUS' ||
