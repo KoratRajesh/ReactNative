@@ -483,6 +483,10 @@ const ContentContainer = ({
         // not required for now
       } else if (bucket === 'blind_date_survey_card') {
         //
+      } else if (bucket === 'religion_selection_card') {
+        //not required for now
+      } else if (bucket === 'intrest_selection_card') {
+        //not required for now
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),

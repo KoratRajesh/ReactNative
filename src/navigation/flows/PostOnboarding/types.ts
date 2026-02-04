@@ -329,7 +329,10 @@ type PostOnboardingFlowStackParamList = {
   };
   NewAiProfileRevealView: { profile: Profile };
   RevealPendingMatches: undefined;
-  Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
+  Interests: {
+    mode: 'edit' | 'add';
+    source: 'My Profile' | 'Profile Preview' | 'Meme Swipe';
+  };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

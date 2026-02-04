@@ -229,7 +229,7 @@ const AISearchScreen = ({ navigation, route }) => {
   const { data: searchData, isFetching } = useSchmoozedYouAISearch({
     query: searchTerm,
     enabled:
-      searchTerm.length >= 3 &&
+      searchTerm.length >= 2 &&
       !initialSearchView &&
       source === 'SCHMOOZED_YOU',
     onError: () => {
@@ -333,7 +333,7 @@ const AISearchScreen = ({ navigation, route }) => {
   } = useGlobalAISearch({
     query: searchTerm,
     enabled:
-      searchTerm.length >= 3 &&
+      searchTerm.length >= 2 &&
       !initialSearchView &&
       source !== 'SCHMOOZED_YOU',
     onError: () => {},
@@ -1167,6 +1167,58 @@ const AISearchScreen = ({ navigation, route }) => {
     syGrid,
     u2_pokes_count,
   ]);
+  const renderInspirations = useCallback(() => {
+    const sections = [
+      {
+        title: '⚽ Interests & hobbies',
+        subtitle: 'music, movies, memes, travel',
+      },
+      {
+        title: '🏋🏻 Lifestyle choices',
+        subtitle: 'fitness, foodie, night owl',
+      },
+      {
+        title: '👀 Looks & style',
+        subtitle: 'beard, glasses, aesthetic, height range',
+      },
+      {
+        title: '💼 Career & education',
+        subtitle: 'designer, engineer, student',
+      },
+      {
+        title: '🤣 Vibes & personality',
+        subtitle: 'funny, introvert, chaotic, soft',
+      },
+      {
+        title: '🎨 Shared likes',
+        subtitle: 'places, artists, fav shows',
+      },
+    ];
+
+    return (
+      <View
+        style={{
+          borderRadius: borderRadii.md,
+          backgroundColor: colors.primary.blueShadesBlue_10,
+          padding: dimensions[4],
+          gap: dimensions[3],
+        }}
+      >
+        <StyledText variant="b1-m">Here are some search inspiration</StyledText>
+        {sections.map((section, index) => (
+          <View key={index.toString()}>
+            <StyledText variant="b1-m">{section.title}</StyledText>
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="b1-m"
+            >
+              {section.subtitle}
+            </StyledText>
+          </View>
+        ))}
+      </View>
+    );
+  }, []);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   return (
@@ -1409,16 +1461,22 @@ const AISearchScreen = ({ navigation, route }) => {
                   </Show>
                 }
               >
+                <View style={{ flex: 1 }} />
                 <LottieView
                   autoPlay
                   loop
-                  style={styles.lottieLoadingContainer}
                   source={
                     source === 'SCHMOOZED_YOU'
                       ? require('@lottie/common/ai-search-anim.json')
                       : { uri: GLOBAL_SEARCH_SEARCH_LOTTIE }
                   }
+                  style={{
+                    width: '100%',
+                    height: 171,
+                  }}
                 />
+                <View style={{ flex: 1 }} />
+                {renderInspirations()}
               </Show>
             )}
           </View>
@@ -1554,7 +1612,7 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
     right: 0,
-    top: dimensions[10],
+    top: 0,
   },
   mainContentContainer: {
     flex: 1,
@@ -1832,14 +1890,14 @@ const SearchBar = React.memo<{
         />
         <View style={styles.buttonWrapper}>
           <PrimaryButton
-            isDisabled={searchTerm.length < 3}
+            isDisabled={searchTerm.length < 2}
             label="Search"
             size="md"
             icon={
               <SearchIcon
                 size={dimensions[3]}
                 color={
-                  searchTerm.length < 3
+                  searchTerm.length < 2
                     ? colors.typography.blueDisabled
                     : colors.background.white
                 }
