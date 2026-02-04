@@ -44,8 +44,7 @@ const SCREEN_WIDTH = Dimensions.get('window').width;
 
 const TabBar = ({ navigation, state }: Props) => {
   const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] = useState(
-    true
-    // !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked)
+    !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked)
   );
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
@@ -73,7 +72,7 @@ const TabBar = ({ navigation, state }: Props) => {
     });
   }, [state.routes, userData?.gender]);
 
-  if (!userDataLoading && userData?.gender != 'Male') {
+  if (!userDataLoading && userData?.gender && userData?.gender != 'Male') {
     if (!aiSearchTabIconAppearedEventSend.current) {
       logEvent(EventEnum.AISearchTab, 'Appeared');
     }
@@ -312,8 +311,8 @@ const TabBar = ({ navigation, state }: Props) => {
                     (SCREEN_WIDTH / state.routes.length)
                   : SCREEN_WIDTH / 2,
               alignItems: 'center',
-              transform: [{ translateX: -100 }], // Half of a standard tooltip width
-              width: 200, // Fixed width for centering
+              transform: [{ translateX: -145 }], // Half of tooltip width (250/2)
+              width: 250, // Fixed width for centering
             }}
           >
             <View
@@ -325,11 +324,20 @@ const TabBar = ({ navigation, state }: Props) => {
                 alignItems: 'center',
               }}
             >
-              <StyledText style={{ color: colors.common.white }} variant="b1-m">
+              <StyledText
+                numberOfLines={1}
+                style={{ color: colors.common.white }}
+                variant="b1-m"
+              >
                 Search people on Schmooze
               </StyledText>
             </View>
-            <View style={{ marginTop: -1, transform: [{ rotate: '180deg' }] }}>
+            <View
+              style={{
+                marginTop: -1,
+                transform: [{ rotate: '180deg' }, { translateX: -15 }],
+              }}
+            >
               <Triangle
                 color={colors.typography.vampireBlack}
                 size={dimensions[1.5]}

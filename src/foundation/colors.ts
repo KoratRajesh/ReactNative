@@ -88,6 +88,7 @@ const colors = {
     chillGrey_3: '#DFE0E2',
     chillGrey_4: '#D6D7D9',
     chillGrey_5: '#CACBCE',
+    chipBackground: '#5B5B5B8C', // Semi-transparent gray for profile chips
   },
   primary: {
     yaleBlue: '#0F5E92',

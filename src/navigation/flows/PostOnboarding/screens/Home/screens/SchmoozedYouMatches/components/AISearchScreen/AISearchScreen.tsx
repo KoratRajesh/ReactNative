@@ -326,6 +326,7 @@ const AISearchScreen = ({ navigation, route }) => {
     };
   }, [navigation]);
   // Hook for Global AI Search
+  const isQuickActionButtonClicked = useRef(false);
   const {
     data: globalSearchData,
     isFetching: isGlobalSearchFetching,
@@ -363,14 +364,20 @@ const AISearchScreen = ({ navigation, route }) => {
         invalidSearchBottomSheetRef.current?.present();
         return;
       }
+      const search_type = isQuickActionButtonClicked.current
+        ? 'quick_action_button'
+        : 'manual_input';
+      isQuickActionButtonClicked.current = false;
       logEvent(EventEnum.AISearchResult, 'Appeared', {
         no_of_results: data?.profiles?.length ?? 0,
         search_query: searchTerm,
         u2_pokes: u2_pokes_count,
         pokeProfiles: pokeProfiles?.length,
         history_cta_visible: isSearchHistoryAvailable,
+
         ...getCommonProperties(),
         ai_search_type: source,
+        search_type,
         source: sourceForEvent,
         syProfiles: syGrid.reduce(
           (acc, curr) => acc + (curr?.data?.length || 0),
@@ -422,7 +429,17 @@ const AISearchScreen = ({ navigation, route }) => {
     return flattenedHistory.length > 0;
   }, [searchHistory.length, searchHistoryData?.pages, source]);
 
-  const handleSubmit = () => {
+  const handleSubmit = (
+    {
+      isQuickAction = false,
+    }: {
+      isQuickAction?: boolean;
+    } = { isQuickAction: false }
+  ) => {
+    const quickActionEvent = isQuickAction
+      ? 'quick_action_button'
+      : 'manual_input';
+    isQuickActionButtonClicked.current = isQuickAction;
     AnalyticsManager.logEvent({
       eventType: EventEnum.AISearchScreen,
       eventName: 'Search CTA',
@@ -433,6 +450,7 @@ const AISearchScreen = ({ navigation, route }) => {
         pokeProfiles: pokeProfiles?.length,
         query: searchTerm,
         source: sourceForEvent,
+        search_type: quickActionEvent,
         syProfiles: syGrid.reduce(
           (acc, curr) => acc + (curr?.data?.length || 0),
           0
@@ -521,9 +539,23 @@ const AISearchScreen = ({ navigation, route }) => {
   const { data: userData } = useUserDetailsQuery();
   const interestsCount = userData?.interests?.length ?? 0;
   const profileCompletion = userData?.profileCompletionPercentage ?? 0;
-
+  useEffect(() => {
+    if (searchCount === 0 || searchCount % 2 !== 0 || source !== 'GLOBAL') {
+      return;
+    }
+    logEvent(EventEnum.AISearchResult, 'Improve Visibility Widget - Appeared', {
+      search_query: searchTerm,
+      history_cta_visible: isSearchHistoryAvailable,
+      no_of_results:
+        source === 'GLOBAL'
+          ? globalSearchData?.profiles.length
+          : aiSearchResults?.length ?? 0,
+      ai_search_type: source,
+      source: sourceForEvent,
+    });
+  });
   const boostVisibilityWidget = useCallback(() => {
-    if (searchCount === 0 || searchCount % 2 !== 0) {
+    if (searchCount === 0 || searchCount % 2 !== 0 || source !== 'GLOBAL') {
       return null;
     }
 
@@ -542,11 +574,12 @@ const AISearchScreen = ({ navigation, route }) => {
         <View style={styles.boostContentContainer}>
           {!interestsCount && (
             <TouchableOpacity
+              hitSlop={{ top: dimensions[4], bottom: dimensions[4] }}
               style={styles.boostItemRow}
               onPress={() => {
                 navigation.navigate('Interests', {
                   mode: 'add',
-                  source,
+                  source: 'Global Ai Search',
                 });
               }}
             >
@@ -568,11 +601,15 @@ const AISearchScreen = ({ navigation, route }) => {
               {!interestsCount && <View style={styles.boostDivider} />}
 
               <TouchableOpacity
+                hitSlop={{ top: dimensions[4], bottom: dimensions[4] }}
                 style={styles.boostItemRow}
                 onPress={() => {
                   navigation.navigate('UserProfile', {
                     screen: 'UserProfileEdit',
-                    params: { openCompletetionModal: true },
+                    params: {
+                      openCompletetionModal: true,
+                      openFrom: 'Global Ai Search',
+                    },
                   });
                 }}
               >
@@ -1163,7 +1200,12 @@ const AISearchScreen = ({ navigation, route }) => {
         <StyledText variant="b1-m">Here are some search inspiration</StyledText>
         {sections.map((section) => (
           <View key={section.title}>
-            <StyledText variant="b1-m">{section.title}</StyledText>
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="b1-m"
+            >
+              {section.title}
+            </StyledText>
             <StyledText style={styles.inspirationSubtitle} variant="b1-m">
               {section.subtitle}
             </StyledText>
@@ -1369,7 +1411,24 @@ const AISearchScreen = ({ navigation, route }) => {
                               await new Promise((resolve) =>
                                 setTimeout(resolve, 500)
                               );
-                              handleSubmit();
+                              handleSubmit({ isQuickAction: true });
+                              logEvent(
+                                EventEnum.AISearchScreen,
+                                'Quick Action Button',
+                                {
+                                  history_cta_visible: isSearchHistoryAvailable,
+                                  syProfiles: syGrid.reduce(
+                                    (acc, curr) =>
+                                      acc + (curr?.data?.length || 0),
+                                    0
+                                  ),
+                                  pokeProfiles: pokeProfiles?.length,
+                                  search_query: searchTerm,
+                                  no_of_results: aiSearchResults?.length ?? 0,
+                                  ai_search_type: source,
+                                  source: sourceForEvent,
+                                }
+                              );
                             }}
                           />
                           <View style={styles.suggestionArrowDivider}>
@@ -1424,6 +1483,11 @@ const AISearchScreen = ({ navigation, route }) => {
                               </StyledText>
                             </StyledText>
                           }
+                          contentContainerStyle={{
+                            paddingTop:
+                              Math.max(top, dimensions[12]) + dimensions[6],
+                            paddingBottom: bottom,
+                          }}
                           keyExtractor={(item) =>
                             item.otherUserProfile.userId.toString()
                           }
@@ -1449,6 +1513,11 @@ const AISearchScreen = ({ navigation, route }) => {
                               </StyledText>
                             </StyledText>
                           }
+                          contentContainerStyle={{
+                            paddingTop:
+                              Math.max(top, dimensions[12]) + dimensions[6],
+                            paddingBottom: bottom,
+                          }}
                         />
                       )}
                     </View>
@@ -1630,7 +1699,7 @@ const styles = StyleSheet.create({
     padding: dimensions[4],
   },
   inspirationSubtitle: {
-    color: colors.typography.onyx,
+    color: colors.typography.typoSecondary,
   },
   itemImage: {
     backgroundColor: colors.divider.dividerBlueDiv,

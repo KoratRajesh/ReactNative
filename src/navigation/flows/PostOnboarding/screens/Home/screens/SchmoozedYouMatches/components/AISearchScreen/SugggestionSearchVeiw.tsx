@@ -3,7 +3,7 @@ import { SearchWithBlueSparkle } from '@components/oasis/Icon/Search/SearchIcon'
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 
 const SuggestionSearchView = ({
   onSuggestionPress,
@@ -39,7 +39,11 @@ const SuggestionSearchView = ({
                   size={dimensions[4]}
                 />
                 <View style={styles.spacer} />
-                <StyledText style={styles.placeholderText} variant="b1-m">
+                <StyledText
+                  numberOfLines={1}
+                  style={styles.placeholderText}
+                  variant="b1-m"
+                >
                   {placeholder}
                 </StyledText>
               </Pressable>
@@ -71,11 +75,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.greenShades.gShadesGreen_10,
     borderRadius: borderRadii.md,
     flexDirection: 'row',
+    maxWidth: Dimensions.get('window').width * 0.85,
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
   placeholderText: {
     color: colors.primary.yaleBlue,
+    flexGrow: 0,
+    flexShrink: 1,
   },
   placeholdersContainer: {
     alignItems: 'flex-start',

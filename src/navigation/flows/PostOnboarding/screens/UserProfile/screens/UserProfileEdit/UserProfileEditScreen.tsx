@@ -95,6 +95,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           onboarding_mode: userData?.flowName,
           interests_section_state: interestsCount > 0 ? 'edit' : 'add',
           no_of_interests: interestsCount,
+          source: route.params?.openFrom,
         },
       });
     }
@@ -120,7 +121,13 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         },
       });
     }
-  }, [data, isFocused, userData?.flowName, interestsCount]);
+  }, [
+    data,
+    isFocused,
+    userData?.flowName,
+    interestsCount,
+    route.params?.openFrom,
+  ]);
 
   const getChangeStatus = (oldValue?: string, newValue?: string) => {
     if (!oldValue && newValue) return 1; // Added

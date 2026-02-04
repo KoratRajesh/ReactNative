@@ -34,6 +34,7 @@ import {
   PaymentFailedModal,
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
+  SaveChip,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import {
@@ -87,6 +88,10 @@ const NewAiProfileRevealView = ({
       (i) => i.screenName === 'PURCHASE_FLOW__U1_AI_SEARCH_REVEAL'
     );
   }, [products]);
+
+  const abExperiment = useMemo(() => {
+    return item?.abExperiment;
+  }, [item]);
 
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
   const [loading, setLoading] = useState(false);
@@ -221,6 +226,36 @@ const NewAiProfileRevealView = ({
     [item, selectedPlans]
   );
 
+  const offerType = useMemo(
+    () =>
+      products?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.offerType ??
+      '',
+    [products?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
+  );
+
+  const logPurchaseScreenEvents = useCallback(
+    (
+      eventName: string,
+      properties?: Record<string, string | number | boolean>
+    ) => {
+      const screen = item?.templateDetails?.headerText ?? '';
+      const commonProps = {
+        screen,
+        source: 'Schmoozed You Screen',
+        offerType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+      };
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PurchaseOptionsScreen,
+        eventName,
+        properties: { ...commonProps, ...(properties ?? {}) },
+      });
+    },
+    [abExperiment, item, offerType]
+  );
+
   const paymentSuccessBalance = useMemo(() => {
     const groupType = selectedPlans[0]?.productDetails?.groupType;
     if (!groupType) return undefined;
@@ -296,8 +331,31 @@ const NewAiProfileRevealView = ({
     }
   }, [item]);
 
+  // Log screen opened event
+  const screenOpenedEventRef = useRef(false);
+  useEffect(() => {
+    if (item && !screenOpenedEventRef.current) {
+      screenOpenedEventRef.current = true;
+      setTimeout(() => {
+        logPurchaseScreenEvents('Opened');
+      }, 300);
+    }
+  }, [item, logPurchaseScreenEvents]);
+
   const onSelectPlan = useCallback(
     (plan: ProductDetails, label: string, productDetails: ProductDetails) => {
+      const { validityCount, validityType } = getMetricsFromLabel(label);
+
+      // Log option selected event
+      logPurchaseScreenEvents('Option Selected', {
+        validityCount,
+        validityType,
+        groupType: productDetails?.groupType,
+        product_sku_id: productDetails?.productSkuId,
+        base_plan_identifier: plan.basePlanIdentifier,
+        price: productDetails?.price ?? 0,
+      });
+
       setSelectedPlans([
         {
           id: plan.basePlanIdentifier,
@@ -310,7 +368,7 @@ const NewAiProfileRevealView = ({
         },
       ]);
     },
-    []
+    [logPurchaseScreenEvents]
   );
 
   const { offerSignatures } = useOfferUtils({
@@ -336,15 +394,19 @@ const NewAiProfileRevealView = ({
         properties: {
           validityCount,
           validityType,
+          groupType: selectedPlan.productDetails?.groupType,
           product_sku_id: selectedPlan.productDetails?.productSkuId,
           base_plan_identifier: selectedPlan.productDetails?.basePlanIdentifier,
           source: 'Schmoozed You Screen',
           price: selectedPlan.productDetails?.price ?? 0,
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_name: abExperiment?.abExpName ?? '',
+          screen_ab_platform: abExperiment?.abPlatform ?? '',
         },
       });
     }
     setSuccessWithInfoModalVisible(true);
-  }, [selectedPlans]);
+  }, [selectedPlans, abExperiment]);
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
@@ -393,18 +455,13 @@ const NewAiProfileRevealView = ({
     const productSkuId = productDetails?.productSkuId ?? '';
     setHasInitiatedPurchase(true);
 
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PurchaseOptionsScreen,
-      eventName: 'Buy Button',
-      properties: {
-        groupType: productDetails?.groupType,
-        validityCount,
-        validityType,
-        product_sku_id: productSkuId,
-        base_plan_identifier: id,
-        price: productDetails?.price ?? 0,
-        source: 'Schmoozed You Screen',
-      },
+    logPurchaseScreenEvents('Buy Button', {
+      groupType: productDetails?.groupType,
+      validityCount,
+      validityType,
+      product_sku_id: productSkuId,
+      base_plan_identifier: id,
+      price: productDetails?.price ?? 0,
     });
 
     if (productDetails?.type === 'SUBSCRIPTION') {
@@ -446,6 +503,7 @@ const NewAiProfileRevealView = ({
     offerSignatures,
     initiateSubscription,
     initiatePurchase,
+    logPurchaseScreenEvents,
   ]);
 
   const renderedPlans = useMemo(() => {
@@ -453,12 +511,14 @@ const NewAiProfileRevealView = ({
       const isItemSelected = selectedPlans.some(
         (plan) => plan.id === sku.basePlanIdentifier
       );
+      console.log('>>sku', sku);
       return (
         <View
           key={sku.basePlanIdentifier}
           style={{ marginRight: dimensions[4] }}
         >
           <PriceCard
+            discountText={sku.discountText}
             flow="pricing"
             groupType={sku.groupType}
             isSelected={isItemSelected}
@@ -474,6 +534,13 @@ const NewAiProfileRevealView = ({
               );
             }}
           />
+          <Show when={sku.discountPercentage > 0}>
+            <View
+              style={{ alignSelf: 'center', position: 'absolute', top: -6 }}
+            >
+              <SaveChip percentage={sku.discountPercentage} />
+            </View>
+          </Show>
         </View>
       );
     });
@@ -535,28 +602,70 @@ const NewAiProfileRevealView = ({
                 bottom: dimensions[4],
                 left: dimensions[4],
                 zIndex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
+                // flexDirection: 'row',
+                // alignItems: 'center',
               }}
             >
-              <StyledText
-                numberOfLines={1}
-                style={styles.itemNameText}
-                variant="h3"
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <StyledText
+                  numberOfLines={1}
+                  style={styles.itemNameText}
+                  variant="h3"
+                >
+                  {profile.firstName}, {getAge(new Date(profile.dob))}
+                </StyledText>
+                {!profile.isProfileVerified && (
+                  <FastImage
+                    source={require('@images/profile-verification-screen/verified-icon.webp')}
+                    style={{
+                      aspectRatio: 1,
+                      marginLeft: dimensions[2],
+                      marginTop: dimensions[0.5],
+                      width: dimensions[4],
+                    }}
+                  />
+                )}
+              </View>
+              <View
+                style={{
+                  marginTop: dimensions[2],
+                  alignSelf: 'flex-start',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}
               >
-                {profile.firstName}, {getAge(new Date(profile.dob))}
-              </StyledText>
-              {!profile.isProfileVerified && (
-                <FastImage
-                  source={require('@images/profile-verification-screen/verified-icon.webp')}
-                  style={{
-                    aspectRatio: 1,
-                    marginLeft: dimensions[2],
-                    marginTop: dimensions[0.5],
-                    width: dimensions[4],
-                  }}
-                />
-              )}
+                {!!profile.pronouns && (
+                  <StyledText
+                    numberOfLines={1}
+                    variant="c1-m"
+                    style={{
+                      paddingHorizontal: dimensions[2],
+                      paddingVertical: dimensions[1],
+                      borderRadius: borderRadii.md,
+                      color: colors.monoVariants.chillGrey_5,
+                      backgroundColor: colors.monoVariants.chipBackground,
+                    }}
+                  >
+                    {profile.pronouns?.[0]}
+                  </StyledText>
+                )}
+                {!!profile.locationText && (
+                  <StyledText
+                    numberOfLines={1}
+                    variant="c1-m"
+                    style={{
+                      paddingHorizontal: dimensions[2],
+                      paddingVertical: dimensions[1],
+                      borderRadius: borderRadii.md,
+                      color: colors.monoVariants.chillGrey_5,
+                      backgroundColor: colors.monoVariants.chipBackground,
+                      marginLeft: dimensions[2],
+                    }}
+                  >
+                    {profile.locationText}
+                  </StyledText>
+                )}
+              </View>
             </View>
           </View>
           <View
@@ -882,7 +991,7 @@ const Header = React.memo(() => {
         hitSlop={dimensions[4]}
         style={{
           borderRadius: borderRadii.full,
-          borderColor: colors.divider.dividerWhiteDiv,
+          borderColor: colors.greenShades.greenDull2,
           borderWidth: borderWidths.medium,
           padding: dimensions[1],
           marginRight: dimensions[4],

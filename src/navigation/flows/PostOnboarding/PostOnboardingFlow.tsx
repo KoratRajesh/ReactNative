@@ -1920,6 +1920,16 @@ const PostOnboardingFlow = () => {
             consumeCurrentIntervention();
             processNextIntervention();
           }
+        } else if (interventionData.type == 'PROFILE_UPDATE_MEME_CARD') {
+          if (interventionData.subtype === 'RELIGIOUS_BELIEF') {
+            insertRelegionSelectionCard();
+            consumeCurrentIntervention();
+            processNextIntervention();
+          } else if (interventionData.subtype === 'USER_INTERESTS') {
+            insertIntrestSelectionCard();
+            consumeCurrentIntervention();
+            processNextIntervention();
+          }
         } else if (interventionData.type === 'MATCH_EXHAUSTED') {
           addExpandMatchFilterCard();
           consumeCurrentIntervention();
@@ -2072,19 +2082,17 @@ const PostOnboardingFlow = () => {
       }
     },
     [
-      refetchAvailableItems,
-      addExpandMatchFilterCard,
-      chatroomCreatedData.showModal,
-      client,
       consumeCurrentIntervention,
+      client,
       refetch,
       logMatchLocationEvent,
+      processNextIntervention,
       peekIntervention,
       handleChatroomIntervention,
       consumeIntervention,
       dequeueIntervention,
       fetchApiFromIntervention,
-      processNextIntervention,
+      chatroomCreatedData.showModal,
       user?.gender,
       facebookMutate,
       navigation,
@@ -2092,6 +2100,9 @@ const PostOnboardingFlow = () => {
       snapchatMutate,
       shortcutActivity,
       handleGlobalAiSearchMemecard,
+      insertRelegionSelectionCard,
+      insertIntrestSelectionCard,
+      addExpandMatchFilterCard,
       onFreeComplimentAdd,
       refetchAllProducts,
       renewalOfferIntevation,
@@ -2099,6 +2110,7 @@ const PostOnboardingFlow = () => {
       shortcutDropOoffOffer,
       showDropoffOfferTrigger,
       showDayOfferModal,
+      refetchAvailableItems,
     ]
   );
 

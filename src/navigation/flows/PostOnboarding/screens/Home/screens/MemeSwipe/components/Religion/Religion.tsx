@@ -1,6 +1,6 @@
-import { PrimaryButton, Radio, StyledText } from '@components';
+import { PlusIcon, PrimaryButton, Radio, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsMutation } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -17,6 +17,9 @@ import { queryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
+import { InterestSelectionCard } from '../intrests';
+import { useNavigation } from '@react-navigation/native';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 export interface Props {
   isFirstCard: boolean;
 }
@@ -25,21 +28,27 @@ const duration = 3000;
 
 const ReligionSelectionCard = ({ isFirstCard }: Props) => {
   const progressAnim = useRef(new Animated.Value(100)).current;
+  const [showIntrestCard, setShowIntrestCard] = useState(false);
   const [selectedItem, setSelectedItem] = useState('');
+  const { data: userData } = useUserDetailsQuery();
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
-      queryClient.setQueryData(
-        QueryKeyGenerator.SwipeableMemes(),
-        (oldData: SwipeableContentQueryData | undefined) => {
-          if (!oldData) return oldData;
-          return {
-            ...oldData,
-            list: oldData.list.filter(
-              (item) => item.bucket !== 'religion_selection_card'
-            ),
-          };
-        }
-      );
+      if (!userData?.interests?.length) {
+        setShowIntrestCard(true);
+      } else {
+        queryClient.setQueryData(
+          QueryKeyGenerator.SwipeableMemes(),
+          (oldData: SwipeableContentQueryData | undefined) => {
+            if (!oldData) return oldData;
+            return {
+              ...oldData,
+              list: oldData.list.filter(
+                (item) => item.bucket !== 'religion_selection_card'
+              ),
+            };
+          }
+        );
+      }
     },
     onError: () => {
       Toast.show({
@@ -57,6 +66,7 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
     'Atheist',
     'Prefer not to say',
   ];
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
   useEffect(() => {
     if (isFirstCard) {
       AnalyticsManager.logEvent({
@@ -71,69 +81,116 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
     }
     return () => progressAnim.stopAnimation();
   }, [isFirstCard, progressAnim]);
-
+  if (showIntrestCard) {
+    return <InterestSelectionCard isFirstCard={isFirstCard} />;
+  }
   return (
     <CardFrame extraStyles={styles.cardFrame}>
       <ImageBackground
         source={require('@images/behaviour-score/rating-intro-card-bg.webp')}
         style={styles.topGradientBg}
       >
-        <View style={styles.wrapper}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/user-profile-edit-screen/religious-beliefs.webp')}
-            style={styles.headerImage}
-          />
-          <StyledText
-            style={{ color: colors.typography.typoWhite }}
-            variant="h3"
-          >
-            Add Religious Belief
-          </StyledText>
-          <StyledText
-            variant="b2-m"
-            style={{
-              color: colors.typography.typoWhite,
-              marginHorizontal: dimensions[3],
-              textAlign: 'center',
-            }}
-          >
-            Find matches with similar religious beliefs. If this is important,
-            we recommend updating it
-          </StyledText>
-          <View style={styles.infoWrap}>
-            {religions.map((item) => (
-              <Pressable
-                key={item}
-                style={{ flexDirection: 'row', gap: dimensions[3] }}
-                onPress={() => setSelectedItem(item)}
-              >
-                <Radio isSelected={selectedItem === item} />
-                <StyledText
-                  style={{
-                    color:
-                      selectedItem === item
-                        ? colors.primary.yaleBlue
-                        : colors.typography.typoWhite,
-                  }}
-                >
-                  {item}
-                </StyledText>
-              </Pressable>
-            ))}
-          </View>
-          <View style={{ width: '90%', marginTop: dimensions[2] }}>
-            <PrimaryButton
-              isLoading={isLoading}
-              label="Save"
-              size="lg"
-              variant="blue"
-              onPress={() => {
-                mutateAsync({ religiousBelief: selectedItem });
-              }}
+        {showIntrestCard ? (
+          <View style={styles.wrapper}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/intrests-card.webp')}
+              style={styles.headerImage}
             />
+            <StyledText
+              variant="h2"
+              style={{
+                color: colors.typography.typoWhite,
+                textAlign: 'center',
+                marginHorizontal: dimensions[4],
+              }}
+            >
+              Adding interests improves your profile visibility
+            </StyledText>
+            <StyledText
+              variant="b2"
+              style={{
+                color: colors.typography.blueDisabled,
+                marginHorizontal: dimensions[10],
+                textAlign: 'center',
+              }}
+            >
+              Add hobbies & flaunt your vibe
+            </StyledText>
+            <View style={styles.infoWrap} />
+            <View style={{ width: '60%', marginTop: dimensions[2] }}>
+              <PrimaryButton
+                icon={<PlusIcon color={colors.common.white} />}
+                label="Add your interests"
+                size="xl"
+                variant="blue"
+                onPress={() => {
+                  navigation.navigate('Interests', {
+                    mode: 'add',
+                    source: 'Meme Swipe',
+                  });
+                }}
+              />
+            </View>
           </View>
-        </View>
+        ) : (
+          <View style={styles.wrapper}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/user-profile-edit-screen/religious-beliefs.webp')}
+              style={styles.headerImage}
+            />
+            <StyledText
+              style={{ color: colors.typography.typoWhite }}
+              variant="h3"
+            >
+              Add Religious Belief
+            </StyledText>
+            <StyledText
+              variant="b2-m"
+              style={{
+                color: colors.typography.typoWhite,
+                marginHorizontal: dimensions[3],
+                textAlign: 'center',
+              }}
+            >
+              Find matches with similar religious beliefs. If this is important,
+              we recommend updating it
+            </StyledText>
+            <View style={styles.infoWrap}>
+              {religions.map((item) => (
+                <Pressable
+                  key={item}
+                  style={{ flexDirection: 'row', gap: dimensions[3] }}
+                  onPress={() => setSelectedItem(item)}
+                >
+                  <Radio isSelected={selectedItem === item} />
+                  <StyledText
+                    style={{
+                      color:
+                        selectedItem === item
+                          ? colors.primary.blueShadesBlue_5
+                          : colors.typography.typoWhite,
+                    }}
+                  >
+                    {item}
+                  </StyledText>
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ width: '90%', marginTop: dimensions[2] }}>
+              <PrimaryButton
+                isLoading={isLoading}
+                label="Save"
+                size="lg"
+                variant="blue"
+                onPress={() => {
+                  mutateAsync({ religiousBelief: selectedItem });
+                }}
+              />
+            </View>
+          </View>
+        )}
         <View style={styles.progressContainer}>
           <Animated.View
             style={[
