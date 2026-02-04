@@ -5,7 +5,6 @@ import {
 } from '../../../ProfileBoost';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  InviteConnectionsBottomSheet,
   MemeOfficerCard,
   ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
@@ -44,6 +43,7 @@ import {
   InviteYourCrushCard,
   PremiumOfferCard,
   ProfileInfoCard,
+  ReferralBottomSheet,
   SubscriptionBalanceNudges,
 } from './components';
 import {
@@ -866,15 +866,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             onSuccess={onSuccess}
           />
         </BottomSheet>
-        {/* <BottomSheet ref={referralSheetRef} paddingBottom={0}>
-          <ReferralBottomSheet />
-        </BottomSheet> */}
-        <InviteConnectionsBottomSheet
-          ref={referralSheetRef}
-          showRewardCard
-          source="Profile Landing Page"
-          onClose={() => referralSheetRef.current?.dismiss()}
-        />
+        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+          <ReferralBottomSheet source="Profile Landing Page" />
+        </BottomSheet>
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent
             onDismiss={onDismissRatingReview}

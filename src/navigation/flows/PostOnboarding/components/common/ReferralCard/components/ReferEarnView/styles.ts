@@ -6,8 +6,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   freePoke: {
-    height: 82,
-    width: 89,
+    height: 80,
+    width: 82,
   },
   giftIcon: {
     alignSelf: 'center',

@@ -72,26 +72,56 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
   ]);
 
   const progressBarDetails = referralData?.progressBarDetails;
+  const renderTextWithHighlight = (text: string) => {
+    const parts = text.split(/(\$\$[^$]+\$\$)/g);
+    return parts.map((part) => {
+      const isHighlighted = /^\$\$[^$]+\$\$/.test(part);
+      if (isHighlighted) {
+        const cleanText = part.slice(2, -2); // remove $$
+        return (
+          <StyledText
+            key={`highlight-${part}`}
+            style={{ color: colors.primary.blueShadesBlue_4 }}
+          >
+            {cleanText}
+          </StyledText>
+        );
+      }
+      return <React.Fragment key={`text-${part}`}>{part}</React.Fragment>;
+    });
+  };
 
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <View style={styles.modalWrapper}>
         <FastImage
-          resizeMode="contain"
+          resizeMode="cover"
           style={styles.image}
           source={{
             uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/referral/normalinvite.webp',
           }}
         />
         <View style={styles.textWrapper}>
-          <StyledText variant="h3">{title}</StyledText>
-          <StyledText style={styles.subtitle}>{body1}</StyledText>
+          <StyledText style={{ textAlign: 'center' }} variant="h3">
+            {title}
+          </StyledText>
+          {body1 ? (
+            <StyledText style={styles.subtitle}>
+              {renderTextWithHighlight(body1)}
+            </StyledText>
+          ) : null}
         </View>
         {progressBarDetails ? (
           <View style={styles.progressBarWrapper}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/user-profile/reward-blue.webp')}
+              style={styles.rewardIcon}
+            />
             <View style={styles.progressBar}>
               <ProgressBar
+                backgroundColor={colors.common.white}
                 borderColor={colors.common.transparent}
                 color={colors.primary.yaleBlue}
                 variant="sm"
