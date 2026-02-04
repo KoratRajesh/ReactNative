@@ -9,6 +9,16 @@ const styles = StyleSheet.create({
     height: 80,
     width: 82,
   },
+  friendsList: {
+    flexDirection: 'row',
+    height: 32,
+    marginBottom: 8,
+  },
+  friendsListIcon: {
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
+    height: '100%',
+  },
   giftIcon: {
     alignSelf: 'center',
     aspectRatio: 1,
@@ -26,16 +36,16 @@ const styles = StyleSheet.create({
   },
   gradientBg: StyleSheet.absoluteFillObject,
   info: { color: colors.typography.onyx },
-  info1: { color: colors.typography.vampireBlack },
   infoWrap: {
     flex: 1,
+    padding: dimensions[2],
   },
   insideWrap: {
     flexDirection: 'row',
   },
   inviteFriend: {
-    height: '100%',
-    width: 122,
+    height: 88,
+    width: 70,
   },
   progressWrapper: {
     borderRadius: borderRadii.full,
@@ -52,6 +62,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'space-between',
     overflow: 'hidden',
+    padding: dimensions[2],
   },
 });
 

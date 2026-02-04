@@ -20,11 +20,27 @@ const ReferEarnView = () => {
     invitedCount == 0 ? 10 : Math.min((invitedCount / maxCount) * 100, 100);
   const title = data?.title ?? '';
   const subtitle = data?.subtitle ?? '';
-  const isEligible = data?.isEligible ?? false;
+  const isEligible = invitedCount > 0; //data?.isEligible ?? false;
   const giftUrl = data?.giftImageUrl ?? '';
+  const friendsList = [
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/referral/normalinvite.webp',
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/referral/normalinvite.webp',
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/referral/normalinvite.webp',
+  ];
+
+  const friendsListIcon = friendsList.slice(0, 3).map((item, index) => (
+    <FastImage
+      key={item}
+      resizeMode="cover"
+      style={[styles.friendsListIcon, { marginLeft: index > 0 ? -12 : 0 }]}
+      source={{
+        uri: item,
+      }}
+    />
+  ));
 
   return (
-    <View style={[styles.wrapper, { padding: isEligible ? 8 : 0 }]}>
+    <View style={styles.wrapper}>
       <LinearGradient
         colors={['#F6FCE2', '#DDFBFF']}
         end={{ x: 0, y: 0 }}
@@ -32,7 +48,7 @@ const ReferEarnView = () => {
         style={styles.gradientBg}
       />
       <View style={styles.insideWrap}>
-        <View style={[styles.infoWrap, { padding: isEligible ? 0 : 8 }]}>
+        <View style={styles.infoWrap}>
           {isEligible ? (
             <View style={styles.giftIconWrap}>
               <View style={styles.progressWrapper}>
@@ -66,16 +82,15 @@ const ReferEarnView = () => {
                 style={styles.giftIcon}
               />
             </View>
-          ) : null}
+          ) : (
+            <View style={styles.friendsList}>{friendsListIcon}</View>
+          )}
           <View style={styles.titleTextContainer}>
             {title.length > 0 ? (
               <StyledText variant="h4">{title}</StyledText>
             ) : null}
             {subtitle.length > 0 ? (
-              <StyledText
-                style={isEligible ? styles.info : styles.info1}
-                variant="b2-m"
-              >
+              <StyledText style={styles.info} variant="b2-m">
                 {subtitle}
               </StyledText>
             ) : null}
@@ -98,7 +113,7 @@ const ReferEarnView = () => {
         ) : (
           <FastImage
             key={giftUrl}
-            resizeMode="cover"
+            resizeMode="contain"
             style={styles.inviteFriend}
             source={{
               priority: FastImage.priority.high,
