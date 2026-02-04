@@ -87,13 +87,14 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const abExpVariant = useMemo(() => {
     return abExperiment?.abExpVariant ?? 'B';
   }, [abExperiment?.abExpVariant]);
-  const { callPurchaseDropOffAPI, purchaseTrackerRef } = useDropOffTracking({
-    flowName,
-    index: 0,
-    screenName: purchaseProducts?.screenName ?? '',
-    selectedPlans: selectedBasePlan ? [selectedBasePlan] : [],
-    source: route.params.source ?? '',
-  });
+  const { callPurchaseDropOffAPI, purchaseTrackerRef, isRedeemCodeOpened } =
+    useDropOffTracking({
+      flowName,
+      index: 0,
+      screenName: purchaseProducts?.screenName ?? '',
+      selectedPlans: selectedBasePlan ? [selectedBasePlan] : [],
+      source: route.params.source ?? '',
+    });
 
   const { sendEvents } = useSendAdEvents();
   const {
@@ -374,6 +375,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
         const offerCode = selectedBasePlan?.offerCode;
         const offerType = selectedBasePlan?.offerType;
         if (offerType === 'CUSTOM_CODE' && offerCode) {
+          isRedeemCodeOpened.current = true;
           Linking.openURL(
             `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );

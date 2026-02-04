@@ -186,13 +186,14 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const { callPurchaseDropOffAPI, purchaseTrackerRef } = useDropOffTracking({
-    flowName,
-    index,
-    screenName: flowData?.screenName ?? '',
-    selectedPlans,
-    source: route.params.source ?? '',
-  });
+  const { callPurchaseDropOffAPI, purchaseTrackerRef, isRedeemCodeOpened } =
+    useDropOffTracking({
+      flowName,
+      index,
+      screenName: flowData?.screenName ?? '',
+      selectedPlans,
+      source: route.params.source ?? '',
+    });
 
   const offerType = useMemo(
     () =>
@@ -431,6 +432,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         const offerCode = selectedBasePlan?.offerCode;
         const offerType = selectedBasePlan?.offerType;
         if (offerType === 'CUSTOM_CODE' && offerCode) {
+          isRedeemCodeOpened.current = true;
           Linking.openURL(
             `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );
