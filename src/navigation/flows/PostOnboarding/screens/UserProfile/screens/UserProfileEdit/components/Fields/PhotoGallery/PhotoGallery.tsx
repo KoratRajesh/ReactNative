@@ -988,13 +988,12 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     (photo?: TransformedData) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfilePictures,
-        eventName: 'Edit Caption',
+        eventName: captionState === 'ADD' ? 'Add Caption' : 'Edit Caption',
         properties: {
           is_ai_for_profile_purchased: isAiProfileLifetime,
           is_profile_verified: userData?.verificationState === 'VERIFIED',
           onboarding_mode: userData?.onboardingMode,
           // is_ai_for_profile_used (yes / no)
-          // Add Caption //Edit Caption
         },
       });
 
@@ -1101,6 +1100,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       });
     },
     [
+      captionState,
       getSelectedPhotosArray,
       isAiProfileLifetime,
       navigation,
