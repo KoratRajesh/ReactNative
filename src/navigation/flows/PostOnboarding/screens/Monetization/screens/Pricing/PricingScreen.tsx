@@ -886,7 +886,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
           onSuccess: onSuccessRocketUpsell,
         },
       });
-    } else if (nudge === 'SY_ADVANCED_FILTER') {
+    } else if (
+      nudge === 'SY_ADVANCED_FILTER' ||
+      nudge === 'SY_UNLIMITED_LIKES'
+    ) {
       navigation.navigate('Monetization', {
         screen: 'PremiumTiers',
         params: {
@@ -934,6 +937,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
         return `You bought ${labelCount} Profile Boost`;
       case 'UNDO_SNOOZE':
         return `You bought ${labelCount} Undo Snoozes`;
+      case 'SY_ADVANCED_FILTER':
+        return `You bought Advanced filter for ${labelCount} ${label}`;
+      case 'SY_UNLIMITED_LIKES':
+        return `You bought Unlimited likes for ${labelCount} ${label}`;
       default:
         return `You bought ${labelCount} ${label}`;
     }

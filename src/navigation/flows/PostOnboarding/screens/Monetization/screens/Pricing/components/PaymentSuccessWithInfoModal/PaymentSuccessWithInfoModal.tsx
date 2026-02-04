@@ -106,6 +106,16 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: ``,
     message: `Now you can search and reveal profiles that match your type.`,
   },
+  SY_ADVANCED_FILTER: {
+    images: [ICON_MAP['SY_ADVANCED_FILTER']],
+    title: ``,
+    message: `Enjoy full access to everyone who likes you. `,
+  },
+  SY_UNLIMITED_LIKES: {
+    images: [ICON_MAP['SY_UNLIMITED_LIKES']],
+    title: ``,
+    message: `Use filters to better browse the people who liked you`,
+  },
 };
 
 //===============================================//

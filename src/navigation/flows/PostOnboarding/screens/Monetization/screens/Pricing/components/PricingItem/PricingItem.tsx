@@ -1,4 +1,4 @@
-import { Show, StyledText } from '@components';
+import { ArrowDivider, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions, gradients } from '@foundation';
 import {
@@ -90,14 +90,22 @@ const PricingItem = ({
   }, [eligiblePlans.length, groupType]);
 
   const { data: availableItems } = useFetchAvailableItems();
-  const showPremiumProUpsellCard = useMemo(() => {
-    if (groupType !== 'SY_ADVANCED_FILTER') return false;
+
+  const isProOrMax = useMemo(() => {
     const premiumGroupType = availableItems?.premiumDetails?.groupType;
-    const isAlreadyPremium =
+    return (
       premiumGroupType === 'SUBSCRIPTION_PLUS' ||
-      premiumGroupType === 'SUBSCRIPTION_VIP';
-    return !isAlreadyPremium;
-  }, [availableItems?.premiumDetails?.groupType, groupType]);
+      premiumGroupType === 'SUBSCRIPTION_VIP'
+    );
+  }, [availableItems?.premiumDetails?.groupType]);
+
+  const showAdvancedFilterUpsellCard = useMemo(() => {
+    return groupType === 'SY_ADVANCED_FILTER' && !isProOrMax;
+  }, [groupType, isProOrMax]);
+
+  const showUnlimitedLikesUpsellCard = useMemo(() => {
+    return groupType === 'SY_UNLIMITED_LIKES' && !isProOrMax;
+  }, [groupType, isProOrMax]);
 
   const showPokeCard = useMemo(() => {
     return groupType === 'POKE' && nudgeData.Poke.topThree.length > 0;
@@ -156,8 +164,10 @@ const PricingItem = ({
       profileImages={profileImages}
       onPress={() => onPressNudgeCard('COMPLIMENT')}
     />
-  ) : showPremiumProUpsellCard ? (
+  ) : showAdvancedFilterUpsellCard ? (
     <PremiumProUpsell onPress={() => onPressNudgeCard('SY_ADVANCED_FILTER')} />
+  ) : showUnlimitedLikesUpsellCard ? (
+    <PremiumProUpsell onPress={() => onPressNudgeCard('SY_UNLIMITED_LIKES')} />
   ) : undefined;
 
   useEffect(() => {
@@ -242,27 +252,35 @@ const PricingItem = ({
       <View>
         <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
           <View style={styles.innerWrapper}>
-            <View style={{ paddingHorizontal: 20 }}>
-              <StyledText variant="h4">
-                {templateDetails?.otherMeta?.itemSelectorText ?? ''}
-              </StyledText>
-            </View>
+            {skus.length > 1 ? (
+              <View style={styles.selectorTextWrap}>
+                <StyledText variant="h4">
+                  {templateDetails?.otherMeta?.itemSelectorText ?? ''}
+                </StyledText>
+              </View>
+            ) : (
+              <View style={styles.planTextWrap}>
+                <ArrowDivider />
+                <StyledText style={styles.selectorText} variant="b2-m">
+                  Plan
+                </StyledText>
+                <ArrowDivider />
+              </View>
+            )}
             <ScrollView
               bounces
               horizontal
+              scrollEnabled={skus.length > 1}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={[
                 styles.pricingWrapper,
-                skus.length === 1 && {
-                  justifyContent: 'center',
-                  flexGrow: 1,
-                },
+                skus.length === 1 && styles.pricingWrapperSingle,
               ]}
             >
               <View
                 style={[
                   styles.plansWrapper,
-                  skus.length === 1 && { marginLeft: 0, marginRight: 0 },
+                  skus.length === 1 && styles.plansWrapperSingle,
                 ]}
               >
                 {renderedPlans}
