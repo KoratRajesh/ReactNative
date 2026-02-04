@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { BottomSheetRef, Show } from '@components';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
@@ -31,7 +31,6 @@ import Constants from 'expo-constants';
 // import UndoSnoozeWidget from '../UndoSnoozeWidget';
 import FeedHeaderWidget from '../FeedHeaderWidget';
 // import BoostProfileWidget from '../BoostProfileWidget';
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 // import LockedInsightsWidget from '../LockedInsightsWidget';
 // import MatchWidget from '../MatchWidget';
@@ -49,6 +48,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -743,11 +743,9 @@ const ContentContainer = ({
           />
         </Show>
       </Show>
-      <InviteConnectionsBottomSheet
-        ref={referralBottomSheetRef}
-        showRewardCard
-        source="Meme Screen"
-      />
+      <BottomSheet ref={referralBottomSheetRef} paddingBottom={0}>
+        <ReferralBottomSheet source="Meme Screen" />
+      </BottomSheet>
       <LockedInsightsBottomSheet ref={lockedInsightsBottomSheetRef} />
     </>
   );

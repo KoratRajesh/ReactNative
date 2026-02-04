@@ -25,8 +25,10 @@ const supportedPlatforms = {
 
 const ReferralBottomSheet = ({
   source,
+  isChatNudge,
 }: {
   source: 'Profile Landing Page' | 'Chats' | 'Meme Screen' | 'Preferences';
+  isChatNudge?: boolean;
 }) => {
   const { data } = useUserDetailsQuery();
   const { data: progressBarDetails } = useFetchReferralCard({
@@ -131,7 +133,11 @@ const ReferralBottomSheet = ({
               🎁 847 users won FREE Pokes today
             </StyledText>
           </View>
-          <StyledText variant="h3">Invite to Schmooze</StyledText>
+          <StyledText variant="h3">
+            {isChatNudge
+              ? 'Invite and help your single friend find a match'
+              : 'Invite to Schmooze'}
+          </StyledText>
         </View>
         <View style={styles.refferInfoWrap}>
           <LinearGradient

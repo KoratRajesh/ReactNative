@@ -118,4 +118,6 @@ export enum MetaInfoStorageKeys {
   PokeMiniViewIds = 'meta.pokeMiniViewIds',
   PendingSessionDetails = 'meta.pendingSessionDetails',
   UnReactedRevealToastShown = 'meta.unReactedRevealToastShown',
+  ReferralNudgeLifetimeShowCount = 'meta.referralNudgeLifetimeShowCount',
+  ReferralNudgeLastShownTs = 'meta.referralNudgeLastShownTs',
 }
