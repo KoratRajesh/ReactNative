@@ -17,11 +17,12 @@ import {
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { Positions } from '@components/shared/SortableList/config';
 import { UserMedia } from '@types';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { areObjectsEqual } from '@utils';
 import { styles } from './styles';
 import { runOnJS, useSharedValue } from 'react-native-reanimated';
@@ -53,31 +54,33 @@ const UserMediaGrid = ({
   const { data: gender } = useUserDetailsQuery({
     select: (data) => data.gender,
   });
-  const genderMap = new Map([
-    ['Male', photoPlaceholders?.male],
-    ['Female', photoPlaceholders?.female],
-    ['Non-Binary', photoPlaceholders?.nonBinary],
-  ]);
-  const sourceList: string[] = genderMap.get(gender ?? 'Male') ?? [];
+  const sourceList: string[] = useMemo(() => {
+    const genderMap = new Map([
+      ['Male', photoPlaceholders?.male],
+      ['Female', photoPlaceholders?.female],
+      ['Non-Binary', photoPlaceholders?.nonBinary],
+    ]);
+    return genderMap.get(gender ?? 'Male') ?? [];
+  }, [gender, photoPlaceholders]);
 
-  const dataToRender = useCallback(() => {
-    const selectedPhotosArray = Array.from(selectedPhotos);
-    //Ensure MAX_PHOTOS cards
-    while (selectedPhotosArray.length < MAX_PHOTOS) {
-      selectedPhotosArray.push([
-        placeholder ?? '',
-        {
+  const finalSetOfImages = useMemo(() => {
+    const photosArray = Array.from(selectedPhotos.values());
+    const result: TransformedData[] = [];
+    for (let i = 0; i < MAX_PHOTOS; i++) {
+      if (i < photosArray.length) {
+        result.push(photosArray[i]);
+      } else {
+        result.push({
           local: '',
           status: 'initial',
           cloudinary: placeholder ?? '',
-          uuid: `placeholder-${selectedPhotosArray.length}`,
-        },
-      ]);
+          uuid: `placeholder-${i}`,
+        } as TransformedData);
+      }
     }
-    return selectedPhotosArray;
+    return result;
   }, [placeholder, selectedPhotos]);
 
-  const finalSetOfImages = dataToRender().map((photo) => photo[1]);
   const positions = useSharedValue<Positions>(
     Object.assign(
       {},
@@ -89,16 +92,39 @@ const UserMediaGrid = ({
   const shuffleImages = useCallback(
     (newPositions: Positions) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-      const firstImageId = Object.keys(newPositions).find(
-        (key) => newPositions[key] === 0
+      const photos = finalSetOfImages.filter(
+        (img) => !img.uuid.includes('placeholder-')
+      );
+      const sortedPhotos = photos.slice().sort((a, b) => {
+        return newPositions[a.uuid] - newPositions[b.uuid];
+      });
+
+      const normalizedPositions: Positions = {};
+      sortedPhotos.forEach((photo, idx) => {
+        normalizedPositions[photo.uuid] = idx;
+      });
+
+      const placeholders = finalSetOfImages.filter((img) =>
+        img.uuid.includes('placeholder-')
+      );
+      placeholders.forEach((ph, idx) => {
+        normalizedPositions[ph.uuid] = sortedPhotos.length + idx;
+      });
+
+      positions.value = normalizedPositions;
+
+      const firstImageId = Object.keys(normalizedPositions).find(
+        (key) => normalizedPositions[key] === 0
       ) as string;
       const firstImage = userData?.userMedia.find(
         (item) => item.userMediaId === parseInt(firstImageId)
       ) as UserMedia;
-      if (!firstImage) {
+
+      if (!firstImage && sortedPhotos.length > 0) {
         positions.value = initialPositionRef.current;
         return;
       }
+
       if (
         firstImage?.humanFaceReviewState === 'NO_HUMAN_FACE' ||
         firstImage?.humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
@@ -120,15 +146,17 @@ const UserMediaGrid = ({
       }
 
       const positionsRemainedSame = areObjectsEqual(
-        newPositions,
+        normalizedPositions,
         initialPositionRef.current
       );
+
       if (!positionsRemainedSame) {
-        onShuffleImages(newPositions, initialPositionRef.current);
-        initialPositionRef.current = newPositions;
+        onShuffleImages(normalizedPositions, initialPositionRef.current);
+        initialPositionRef.current = normalizedPositions;
       }
     },
     [
+      finalSetOfImages,
       onShuffleImages,
       positions,
       presentUnclearPhotoSheet,
@@ -138,35 +166,46 @@ const UserMediaGrid = ({
   );
   const profileVerified = userData?.verificationState === 'VERIFIED';
 
-  const renderCards = dataToRender().map((photo, index) => {
-    const photoData = photo[1];
-    return (
-      <RenderCard
-        key={photoData.uuid}
-        id={photoData.uuid}
-        index={index}
-        isLoading={isLoading}
-        isMainTagVisible={index === 0}
-        is_ai_for_profile_purchased={isAiProfileLifetime}
-        is_profile_verified={profileVerified}
-        photoData={photoData}
-        placeholderText={sourceList[index % sourceList.length]}
-        editPhoto={() => {
-          updatePhoto(photoData);
-        }}
-        showAiMode={
-          photoData.uuid.includes('placeholder-') && aiProfileAssistantAvailable
-        }
-        onPressPlusBotton={onPressPlusBotton}
-      />
-    );
-  });
+  const renderCards = useMemo(
+    () =>
+      finalSetOfImages.map((photoData, index) => (
+        <RenderCard
+          key={photoData.uuid}
+          id={photoData.uuid}
+          index={index}
+          isLoading={isLoading}
+          isMainTagVisible={index === 0}
+          is_ai_for_profile_purchased={isAiProfileLifetime}
+          is_profile_verified={profileVerified}
+          photoData={photoData}
+          placeholderText={sourceList[index % sourceList.length]}
+          editPhoto={() => {
+            updatePhoto(photoData);
+          }}
+          showAiMode={
+            photoData.uuid.includes('placeholder-') &&
+            aiProfileAssistantAvailable
+          }
+          onPressPlusBotton={onPressPlusBotton}
+        />
+      )),
+    [
+      aiProfileAssistantAvailable,
+      finalSetOfImages,
+      isAiProfileLifetime,
+      isLoading,
+      onPressPlusBotton,
+      profileVerified,
+      sourceList,
+      updatePhoto,
+    ]
+  );
 
   // Synchronous sync to avoid layout jumps during render
   const currentKeys = finalSetOfImages.map((img) => img.uuid).join(',');
   const lastKeysRef = useRef(currentKeys);
 
-  if (lastKeysRef.current !== currentKeys && !isLoading) {
+  if (lastKeysRef.current !== currentKeys) {
     const newPositions = Object.assign(
       {},
       ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
@@ -178,9 +217,8 @@ const UserMediaGrid = ({
   }
 
   useEffect(() => {
-    if (isLoading) return;
     lastKeysRef.current = finalSetOfImages.map((img) => img.uuid).join(',');
-  }, [finalSetOfImages, isLoading]);
+  }, [finalSetOfImages]);
 
   return (
     <SortableList

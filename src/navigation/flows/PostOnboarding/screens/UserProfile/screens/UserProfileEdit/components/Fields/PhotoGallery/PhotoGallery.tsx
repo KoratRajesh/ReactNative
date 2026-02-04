@@ -1191,71 +1191,85 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const debouncedShuffle = debounce('rearrange-media', shuffleImages, 1500);
 
-  const renderedTiles = useMemo(
-    () =>
-      Array.from(selectedPhotos.values()).map((photoData, index) => (
-        <Pressable
-          key={photoData.uuid}
-          style={styles.carouselCardWrapper}
-          onPress={() => onPressEditButton(photoData)}
-        >
-          <FastImage
-            resizeMode="cover"
-            style={styles.imageWrap}
-            source={{
-              uri: photoData.local ?? photoData.cloudinary,
-              cache: 'web',
-            }}
-          />
-          <CaptionView
-            caption={photoData.caption}
-            onPress={() => onPressCaptionView(photoData)}
-          />
-          <Show when={index === 0 && !isLoading}>
-            <View style={styles.mainTag}>
-              <MainPhotoTag />
-            </View>
-          </Show>
-        </Pressable>
-      )),
-    [isLoading, onPressCaptionView, onPressEditButton, selectedPhotos]
-  );
+  const finalSequence = useMemo(() => {
+    const photosArray = Array.from(selectedPhotos.values());
+    const result: {
+      type: 'photo' | 'placeholder';
+      data?: TransformedData;
+      index: number;
+    }[] = [];
+    for (let i = 0; i < MAX_PHOTOS; i++) {
+      if (i < photosArray.length) {
+        result.push({ type: 'photo', data: photosArray[i], index: i });
+      } else {
+        result.push({ type: 'placeholder', index: i });
+      }
+    }
+    return result;
+  }, [selectedPhotos]);
 
-  const emptyCardsCount = Math.max(0, MAX_PHOTOS - selectedPhotos.size);
-  const emptyCards = useMemo(
+  const renderedCards: ReactNode[] = useMemo(
     () =>
-      Array.from({ length: emptyCardsCount }, (_, index) => {
-        return (
-          <Pressable
-            key={`empty-card-${index}`}
-            style={styles.carouselAddCardWrapper}
-            onPress={() => onPressPlusButton('normal')}
-          >
-            <TopNavIconButton
-              hideBorder
-              withBackground
-              colorScheme="blue"
-              icon={<PlusIcon color={colors.common.white} size={12} />}
-              size="sm"
+      finalSequence.map((item) => {
+        if (item.type === 'photo' && item.data) {
+          const photoData = item.data;
+          return (
+            <Pressable
+              key={photoData.uuid}
+              style={styles.carouselCardWrapper}
+              onPress={() => onPressEditButton(photoData)}
+            >
+              <FastImage
+                resizeMode="cover"
+                style={styles.imageWrap}
+                source={{
+                  uri: photoData.local ?? photoData.cloudinary,
+                  cache: 'web',
+                }}
+              />
+              <CaptionView
+                caption={photoData.caption}
+                onPress={() => onPressCaptionView(photoData)}
+              />
+              <Show when={item.index === 0 && !isLoading}>
+                <View style={styles.mainTag}>
+                  <MainPhotoTag />
+                </View>
+              </Show>
+            </Pressable>
+          );
+        } else {
+          const index = item.index;
+          return (
+            <Pressable
+              key={`placeholder-${index}`}
+              style={styles.carouselAddCardWrapper}
               onPress={() => onPressPlusButton('normal')}
-            />
-            {aiProfileAssistantAvailable ? (
-              <CaptionView isEmpty onPress={() => onAiPhotoPress('nudge')} />
-            ) : null}
-          </Pressable>
-        );
+            >
+              <TopNavIconButton
+                hideBorder
+                withBackground
+                colorScheme="blue"
+                icon={<PlusIcon color={colors.common.white} size={12} />}
+                size="sm"
+                onPress={() => onPressPlusButton('normal')}
+              />
+              {aiProfileAssistantAvailable ? (
+                <CaptionView isEmpty onPress={() => onAiPhotoPress('nudge')} />
+              ) : null}
+            </Pressable>
+          );
+        }
       }),
     [
       aiProfileAssistantAvailable,
-      emptyCardsCount,
       onAiPhotoPress,
+      finalSequence,
+      isLoading,
+      onPressCaptionView,
+      onPressEditButton,
       onPressPlusButton,
     ]
-  );
-
-  const renderedCards: ReactNode[] = useMemo(
-    () => [...renderedTiles, ...emptyCards],
-    [emptyCards, renderedTiles]
   );
 
   const snapOffsets = useMemo(() => {
