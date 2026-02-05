@@ -47,7 +47,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { ChatRoomUser, PurchasableGroupTypes } from '@types';
+import { ChatRoomUser, DBMessageV2, PurchasableGroupTypes } from '@types';
 import {
   KeyboardAdjustableFrame,
   MessagesPageHeader,
@@ -72,6 +72,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { FlashList } from '@shopify/flash-list';
 import {
   ReportFnProps,
   ReportSheetRef,
@@ -569,7 +570,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const shownWeMet = useRef(false);
 
-  const listRef = useRef(null);
+  const listRef = useRef<FlashList<DBMessageV2>>(null);
   const scrollToBottom = useCallback(() => {
     setTimeout(() => {
       listRef.current?.scrollToOffset({ offset: 0, animated: true });
@@ -1008,11 +1009,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     //   eventName: 'Opened chatroom through safety box',
     // });
   }, [navigation]);
-  const scrollToIndexOrOffset = useCallback(({ index, offset }) => {
-    if (index) listRef.current?.scrollToIndex({ index, animated: true });
-    else if (offset)
-      listRef.current?.scrollToOffset({ offset, animated: true });
-  }, []);
+  const scrollToIndexOrOffset = useCallback(
+    ({ index, offset }: { index?: number; offset?: number }) => {
+      setTimeout(() => {
+        if (typeof index === 'number')
+          listRef.current?.scrollToIndex({ index, animated: true });
+        else if (typeof offset === 'number')
+          listRef.current?.scrollToOffset({ offset, animated: true });
+      }, 500);
+    },
+    []
+  );
   const onCloseDateSafetyModal = useCallback(() => {
     setIsDateSafetyModalVisible(false);
     initDataMutate({ isDateSafetyModalShown: true });
@@ -1754,12 +1761,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 />
                 <MessageList
                   ref={listRef}
+                  isReadReceiptEnabled
                   _aiHelperCallback={_aiHelperCallback}
                   avatarUrl={otherUserData?.profilePicUrl ?? ''}
                   chatRoomId={chatRoomId}
                   hoursLeft={hoursLeft}
                   isEmptyChat={isEmptyChat}
-                  isReadReceiptEnabled={isReadReceiptEnabled ?? false}
                   lastMessage={lastMessage}
                   lastReadTime={otherUserData?.lastReadTime ?? 0}
                   openPickupLineSheet={_openPickupLineSheet}

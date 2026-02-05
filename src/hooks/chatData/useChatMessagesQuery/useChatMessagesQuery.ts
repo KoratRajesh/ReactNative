@@ -122,6 +122,7 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
           }
         }
       }
+
       if (parsedMessages.length > 0 && !pageParam) {
         saveLast20Messages(chatRoomId, parsedMessages);
       }

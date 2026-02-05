@@ -68,6 +68,44 @@ const useUpdateLastReadTimeMutation = ({
               .collection(chatroomName || 'chatrooms_v2')
               .doc(chatRoomId);
 
+        // Check if we need to update lastReadInfo (only for non-customer support)
+        let shouldUpdateLastReadInfo = false;
+        let existingMessageId: string | undefined;
+
+        if (!isCustomerSupport) {
+          const lastReadMessageRef = chatRoomQuery
+            .collection('chats')
+            .doc(`last_read_info_${userId}`);
+
+          const existingLastReadInfoSnap = await lastReadMessageRef.get();
+          const existingLastReadInfo = existingLastReadInfoSnap.data();
+          existingMessageId = existingLastReadInfo?.message_id;
+
+          if (!existingLastReadInfo) {
+            shouldUpdateLastReadInfo = true;
+          } else {
+            const existingCreatedAt = existingLastReadInfo.created_at || 0;
+
+            // Simplified query to avoid composite index requirement
+            const newMessagesSnap = await chatRoomQuery
+              .collection('chats')
+              .where('created_at', '>', existingCreatedAt)
+              .where('is_deleted', '==', false)
+              .limit(10)
+              .get();
+
+            // Filter for messages from other user
+            const messagesFromOtherUser = newMessagesSnap.docs.filter((doc) => {
+              const data = doc.data();
+              return data.sender && data.sender !== userId;
+            });
+
+            shouldUpdateLastReadInfo = messagesFromOtherUser.length > 0;
+          }
+        }
+
+        // Update last_read_time in transaction
+        let lastReadTime: number = 0;
         await firestore().runTransaction(async (transaction) => {
           const roomSnap = await transaction.get(chatRoomQuery);
 
@@ -88,7 +126,7 @@ const useUpdateLastReadTimeMutation = ({
             );
           }
 
-          const lastReadTime = Date.now();
+          lastReadTime = Date.now();
           const updatedUser = {
             ...users[userIndex],
             last_read_time: lastReadTime,
@@ -96,35 +134,32 @@ const useUpdateLastReadTimeMutation = ({
           users[userIndex] = updatedUser;
 
           transaction.update(chatRoomQuery, { users });
-          if (!isCustomerSupport) {
-            const lastReadMessageRef = chatRoomQuery
-              .collection('chats')
-              .doc(`last_read_info_${userId}`);
-
-            const lastReadMessageSnap = await transaction.get(
-              lastReadMessageRef
-            );
-            const existingMessageId = lastReadMessageSnap.data()?.message_id;
-
-            transaction.set(
-              lastReadMessageRef,
-              {
-                type: 'last_read_info',
-                first_name: firstName,
-                profile_pic_data: profilePhotoUrl,
-                user_id: userId,
-                created_at: lastReadTime,
-                updated_at: lastReadTime,
-                sender: null,
-                text: null,
-                message_id: existingMessageId || Crypto.randomUUID(),
-              },
-              { merge: true }
-            );
-          }
 
           return;
         });
+
+        // Update lastReadInfo outside transaction
+        if (!isCustomerSupport && shouldUpdateLastReadInfo) {
+          const lastReadMessageRef = chatRoomQuery
+            .collection('chats')
+            .doc(`last_read_info_${userId}`);
+
+          await lastReadMessageRef.set(
+            {
+              type: 'last_read_info',
+              first_name: firstName,
+              profile_pic_data: profilePhotoUrl,
+              user_id: userId,
+              created_at: lastReadTime,
+              updated_at: lastReadTime,
+              sender: null,
+              text: null,
+              message_id: existingMessageId || Crypto.randomUUID(),
+              is_deleted: false,
+            },
+            { merge: true }
+          );
+        }
       } finally {
         isProcessingRef.current = false;
       }
