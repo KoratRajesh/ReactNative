@@ -599,6 +599,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         <TextInput
           key={stableKey}
           ref={setInputRef(index)}
+          blurOnSubmit
           multiline
           defaultValue={currentValue}
           maxLength={CAPTION_MAX_LENGTH}
@@ -608,9 +609,9 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
           style={[
             styles.input,
             {
-              paddingRight: showLimitText ? 34 : 0,
-              minHeight: dynamicHeight,
               opacity: 1,
+              minHeight: dynamicHeight,
+              paddingRight: showLimitText ? 34 : 0,
             },
           ]}
           onChangeText={(text) => handleEditMessage(index, text)}

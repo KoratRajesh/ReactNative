@@ -139,6 +139,15 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
+  const isRejectedFlow = useMemo(() => {
+    return (
+      userData?.showBadPhotoBlocker ||
+      ['REJECTED', 'NO_HUMAN_FACE', 'PARTIAL_HUMAN_FACE'].includes(
+        userMedia[0]?.humanFaceReviewState
+      )
+    );
+  }, [userData?.showBadPhotoBlocker, userMedia]);
+
   const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const [showRemove, setShowRemove] = useState(true);
@@ -259,59 +268,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [getSelectedPhotosArray, mutateAsync, postUpdateTask]
   );
 
-  const uploadImageAndUpdate = useCallback(
-    async (image: PickerImage) => {
-      let uuid = selectedPhoto?.uuid ?? '';
-      if (isVerificationFlow) {
-        const firstPhoto = getSelectedPhotosArray()[0];
-        uuid = firstPhoto.uuid ?? '';
-      }
-      updatePhoto({
-        local: image.path,
-        status: 'loading',
-        uuid,
-      });
-
-      // Upload image to cloudinary.
-      try {
-        const data = await uploadImageToS3({
-          type: 'USER_PIC',
-          filePath: image.path,
-        });
-        if (!data) {
-          return;
-        }
-        updatePhoto({
-          local: image.path,
-          status: 'success',
-          cloudinary: data.url,
-          uuid,
-          caption: selectedPhoto?.caption,
-        });
-        onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
-      } catch (error) {
-        addPhoto(
-          {
-            local: '',
-            status: 'failure',
-            uuid,
-          },
-          isVerificationFlow
-        );
-      }
-    },
-    [
-      addPhoto,
-      getSelectedPhotosArray,
-      isVerificationFlow,
-      onSubmit,
-      selectedPhoto?.id,
-      selectedPhoto?.uuid,
-      selectedPhoto?.caption,
-      updatePhoto,
-    ]
-  );
-
   const updatePhotoFromPicker = useCallback(
     async (image: string, caption?: string) => {
       let uuid = selectedPhoto?.uuid ?? '';
@@ -396,53 +352,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [navigation, userMedia.length]
   );
 
-  const saveImageUriAndUpload = useCallback(
-    async (image: PickerImage) => {
-      const uuid = Crypto.randomUUID();
-      addPhoto(
-        {
-          local: image.path,
-          status: 'loading',
-          uuid,
-        },
-        isVerificationFlow
-      );
-      // Upload image to cloudinary.
-      try {
-        const data = await uploadImageToS3({
-          type: 'USER_PIC',
-          filePath: image.path,
-        });
-
-        if (!data) return;
-        addPhoto(
-          {
-            local: image.path,
-            status: 'success',
-            cloudinary: data.url,
-            uuid,
-          },
-          isVerificationFlow
-        );
-        onSubmit({ isUpdate: false });
-      } catch (error) {
-        addPhoto({ local: '', status: 'failure', uuid }, isVerificationFlow);
-      }
-    },
-    [addPhoto, isVerificationFlow, onSubmit]
-  );
-
-  const triggerUpload = useCallback(
-    async (profilePic: PickerImage) => {
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
-      }
-    },
-    [operation, saveImageUriAndUpload, uploadImageAndUpdate]
-  );
-
   const navigateToPhotoCaption = useCallback(
     (
       photos: string[],
@@ -450,13 +359,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       flow: 'gallery' | 'camera' | 'ai_photo_picker'
     ) => {
       if (isUpdate) {
-        const isRejectedFlow =
-          userData?.showBadPhotoBlocker ||
-          userMedia.some((m) =>
-            ['REJECTED', 'NO_HUMAN_FACE', 'PARTIAL_HUMAN_FACE'].includes(
-              m.humanFaceReviewState
-            )
-          );
         if (isRejectedFlow) {
           const performUpdate = async () => {
             setIsLoading(true);
@@ -502,6 +404,34 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           },
         });
       } else {
+        if (isRejectedFlow) {
+          const performAdd = async () => {
+            setIsLoading(true);
+            try {
+              for (const uri of photos) {
+                const item = await uploadImageToS3({
+                  filePath: uri,
+                  type: 'USER_PIC',
+                });
+                if (!item) continue;
+                const uuid = Crypto.randomUUID();
+                const data = {
+                  local: item.url || uri,
+                  status: 'success',
+                  cloudinary: item.url,
+                  uuid,
+                  caption: '',
+                } as TransformedData;
+                addPhoto(data, isVerificationFlow);
+              }
+              await onSubmit({ isUpdate: false });
+            } finally {
+              setIsLoading(false);
+            }
+          };
+          performAdd();
+          return;
+        }
         // Get existing photos for new photo flow
         const existingPhotos = userMedia.map((photo) => ({
           uri: photo.photoUrl || '',
@@ -649,7 +579,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [
       navigation,
-      userData,
+      isRejectedFlow,
       userMedia,
       selectedPhoto,
       updatePhotoFromPicker,
@@ -660,6 +590,17 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       isVerificationFlow,
       onSubmit,
     ]
+  );
+
+  const triggerUpload = useCallback(
+    async (profilePic: PickerImage) => {
+      navigateToPhotoCaption(
+        [profilePic.path],
+        operation === 'UPDATE' ? true : false,
+        'gallery'
+      );
+    },
+    [navigateToPhotoCaption, operation]
   );
 
   const navigateToAiFlow = useCallback(
@@ -759,7 +700,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
       }
       optionsBottomSheetRef.current?.dismiss();
-      if (!isAiProfileLifetime) {
+      if (isAiProfileLifetime) {
         navigateToAiFlow(false, onSelectAiPhotos);
       } else {
         navigation.navigate('Monetization', {
@@ -1237,10 +1178,12 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                   cache: 'web',
                 }}
               />
-              <CaptionView
-                caption={photoData.caption}
-                onPress={() => onPressCaptionView(photoData)}
-              />
+              {isRejectedFlow ? null : (
+                <CaptionView
+                  caption={photoData.caption}
+                  onPress={() => onPressCaptionView(photoData)}
+                />
+              )}
               <Show when={item.index === 0 && !isLoading}>
                 <View style={styles.mainTag}>
                   <MainPhotoTag />
@@ -1264,7 +1207,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 size="sm"
                 onPress={() => onPressPlusButton('normal')}
               />
-              {aiProfileAssistantAvailable ? (
+              {aiProfileAssistantAvailable && !isRejectedFlow ? (
                 <CaptionView isEmpty onPress={() => onAiPhotoPress('nudge')} />
               ) : null}
             </Pressable>
@@ -1279,6 +1222,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       onPressCaptionView,
       onPressEditButton,
       onPressPlusButton,
+      isRejectedFlow,
     ]
   );
 
@@ -1314,6 +1258,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const hasCaption = (selectedPhoto?.caption ?? '').length > 0;
   const totalItemHeight = 437 + (hasCaption ? 71 : 0);
+  const showAIOption =
+    !isRejectedFlow && aiProfileAssistantAvailable && userMedia.length > 0;
 
   return (
     <View>
@@ -1360,9 +1306,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       </View>
       <BottomSheet ref={optionsBottomSheetRef}>
         <UploadingOptionsModal
-          showAiPhotoOption={
-            aiProfileAssistantAvailable && userMedia.length > 0 ? true : false
-          }
+          showAiPhotoOption={showAIOption}
           onAiPhotoPress={() => onAiPhotoPress('bs')}
           onCameraPress={cameraPress}
           onGalleryPress={galleryPress}
