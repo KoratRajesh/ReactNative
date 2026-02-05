@@ -276,6 +276,7 @@ const QueryKeyGenerator = {
   OpenedProfileRec: () => ['opened', 'profile', 'rec'],
   UndoSnoozeProfiles: () => ['undo', 'snooze', 'profiles'],
   ServerTimestamp: () => ['server', 'timestamp'],
+  ScreenFlowMap: () => ['screen', 'flow', 'map'],
 } as const;
 
 export default QueryKeyGenerator;
