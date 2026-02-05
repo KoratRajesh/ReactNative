@@ -260,11 +260,11 @@ const PricingItem = ({
               </View>
             ) : (
               <View style={styles.planTextWrap}>
-                <ArrowDivider />
+                <ArrowDivider width={100} />
                 <StyledText style={styles.selectorText} variant="b2-m">
                   Plan
                 </StyledText>
-                <ArrowDivider />
+                <ArrowDivider width={100} />
               </View>
             )}
             <ScrollView
