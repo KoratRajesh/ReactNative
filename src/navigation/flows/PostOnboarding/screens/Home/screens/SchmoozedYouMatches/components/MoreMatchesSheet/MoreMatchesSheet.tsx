@@ -7,90 +7,90 @@ import { PrimaryButton, StyledText } from '@components';
 import { View } from 'react-native';
 import { colors } from '@foundation';
 import styles from './styles';
+import React from 'react';
 
-const MoreMatchesSheet = () => {
+const HIGHLIGHT_REGEX = /\$\$([^$]+)\$\$/g;
+const LOTTIE_SOURCES = {
+  NB: require('@lottie/match-recommendation/sy-more-likes-nb.json'),
+  MEN: require('@lottie/match-recommendation/sy-more-likes-men.json'),
+  FEMALE: require('@lottie/match-recommendation/sy-more-likes-female.json'),
+} as const;
+
+const MoreMatchesSheet = ({
+  onPressSeeWhoLikesYou,
+}: {
+  onPressSeeWhoLikesYou: () => void;
+}) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
+
   const { data: matchWithGenders } = useUserDetailsQuery({
     select: (data) => data.matchWithGenders,
   });
+
   const { data: filterConfig } = useSchmoozedYouMatchesV2({
     select: (data) => data.filterConfig,
   });
 
-  const selectedFilter = primitiveStorage.getString(
-    MetaInfoStorageKeys.SYFilter
+  const selectedFilter = useMemo(
+    () => primitiveStorage.getString(MetaInfoStorageKeys.SYFilter),
+    []
   );
 
-  const count =
-    filterConfig?.filters.find((filter) => filter.key === selectedFilter)
-      ?.count ?? 0;
+  const bottomSheetConfig = useMemo(() => {
+    if (!filterConfig?.filters || !selectedFilter) return null;
+    return filterConfig.filters.find((f) => f.key === selectedFilter)
+      ?.bottomSheetConfig;
+  }, [filterConfig, selectedFilter]);
 
-  const countDisplayThreshold =
-    filterConfig?.filters.find((filter) => filter.key === selectedFilter)
-      ?.countDisplayThreshold ?? 500;
+  const description = bottomSheetConfig?.description ?? '';
 
-  const description = filterConfig?.filters.find(
-    (filter) => filter.key === selectedFilter
-  )?.bottomSheetConfig.description;
-  // const { data: onlyVerifiedProfiles } = useFetchSYFilters({
-  //   select: (data) => data.onlyVerifiedProfiles,
-  // });
+  const highlightedDescription = useMemo(() => {
+    if (!description) return null;
 
-  // const renderedText = useMemo(() => {
-  //   if (!onlyVerifiedProfiles || !totalVerifiedProfiles) {
-  //     return (
-  //       <StyledText style={styles.text}>
-  //         {`Don't miss out! Respond to above matches to unlock your hidden likes.`}
-  //       </StyledText>
-  //     );
-  //   }
+    return description.split(HIGHLIGHT_REGEX).map((part, index) => {
+      const key = `${index}-${part.slice(0, 10)}`;
+      if (index % 2 === 1) {
+        return (
+          <StyledText
+            key={key}
+            style={{ color: colors.primary.blueShadesBlue_4 }}
+            variant="b2-m"
+          >
+            {part}
+          </StyledText>
+        );
+      }
 
-  //   if (totalVerifiedProfiles >= 12) {
-  //     return (
-  //       <HighlightedText
-  //         color={colors.primary.yaleBlue}
-  //         coloredWords={['verified', 'users']}
-  //         style={styles.text}
-  //         text="Unlock likes from other verified users by responding to the above 👆🏽 people first!"
-  //       />
-  //     );
-  //   } else {
-  //     return (
-  //       <StyledText style={styles.text}>
-  //         {`You're only seeing likes from verified users, turn off the filter to see all likes.`}
-  //       </StyledText>
-  //     );
-  //   }
-  // }, [onlyVerifiedProfiles, totalVerifiedProfiles]);
+      return <React.Fragment key={key}>{part}</React.Fragment>;
+    });
+  }, [description]);
 
   const lottieSource = useMemo(() => {
-    if (!matchWithGenders || matchWithGenders.length > 1) {
-      return require('@lottie/match-recommendation/sy-more-likes-nb.json');
+    if (!matchWithGenders || matchWithGenders.length !== 1) {
+      return LOTTIE_SOURCES.NB;
     }
 
     const gender = matchWithGenders[0];
-    if (gender === 'Male') {
-      return require('@lottie/match-recommendation/sy-more-likes-men.json');
+    switch (gender) {
+      case 'Male':
+        return LOTTIE_SOURCES.MEN;
+      case 'Female':
+        return LOTTIE_SOURCES.FEMALE;
+      default:
+        return LOTTIE_SOURCES.NB;
     }
-    if (gender === 'Female') {
-      return require('@lottie/match-recommendation/sy-more-likes-female.json');
-    }
-
-    return require('@lottie/match-recommendation/sy-more-likes-nb.json');
   }, [matchWithGenders]);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
-    if (lottieRef.current) {
-      timeout = setTimeout(() => {
-        lottieRef.current?.play();
-      }, 400);
-    }
+    const timeout = setTimeout(() => {
+      lottieRef.current?.play();
+    }, 400);
+
     return () => clearTimeout(timeout);
-  }, [lottieRef]);
+  }, []);
 
   return (
-    <View style={styles.wrapper}>
+    <View>
       <AnimatedLottieView
         ref={lottieRef}
         loop
@@ -99,22 +99,20 @@ const MoreMatchesSheet = () => {
         speed={0.75}
         style={styles.lottie}
       />
-      <View style={{ gap: 20 }}>
-        <View style={{ alignSelf: 'center', paddingHorizontal: 20 }}>
-          <StyledText style={[styles.text, { color: colors.primary.yaleBlue }]}>
-            {count > countDisplayThreshold
-              ? countDisplayThreshold + '+'
-              : count}{' '}
-            new matches are waiting!{' '}
-            <StyledText style={styles.text}>{description}</StyledText>
-          </StyledText>
+      <View style={styles.content}>
+        <View style={styles.textContainer}>
+          <StyledText style={styles.text}>{highlightedDescription}</StyledText>
         </View>
-        <View style={{ paddingHorizontal: 20 }}>
-          <PrimaryButton label={'See who likes you'} size="lg" />
+        <View style={styles.buttonContainer}>
+          <PrimaryButton
+            label="See who likes you"
+            size="lg"
+            onPress={onPressSeeWhoLikesYou}
+          />
         </View>
       </View>
     </View>
   );
 };
 
-export default MoreMatchesSheet;
+export default React.memo(MoreMatchesSheet);

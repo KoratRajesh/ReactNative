@@ -533,6 +533,60 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return false;
   }, []);
 
+  const onPaymentSuccess = useCallback(() => {}, []);
+
+  const onPressSeeWhoLikesYou = useCallback(
+    (from: 'locked_profile' | 'more_matches') => {
+      console.log(from);
+      moreMatchesSheetRef.current?.close();
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'SY_UNLIMITED_LIKES',
+          source: 'blurred-locked profiles',
+          onPaymentSuccess: onPaymentSuccess,
+        },
+      });
+    },
+    [navigation, onPaymentSuccess]
+  );
+
+  const onPressMatchItem = useCallback(
+    ({
+      item,
+      index,
+      isLocked,
+    }: {
+      item: MatchProfile;
+      index: number;
+      isLocked: boolean;
+    }) => {
+      if (isLocked) {
+        const queryData =
+          queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+            QueryKeyGenerator.SchmoozedYouBucketedMatches()
+          );
+        const mixpanelKey = queryData?.filterConfig.filters.find(
+          (filter) =>
+            filter.key ===
+            primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+        )?.mixpanelKey;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchesTab,
+          eventName: 'Pressed on locked match',
+          properties: {
+            filter: mixpanelKey,
+          },
+        });
+        // moreMatchesSheetRef.current?.present();
+        onPressSeeWhoLikesYou('locked_profile');
+        return;
+      }
+      navigateToMatchScreen(index, item);
+    },
+    [navigateToMatchScreen, onPressSeeWhoLikesYou, queryClient]
+  );
+
   const renderSection = useCallback(
     ({ section, index }) => {
       const items: JSX.Element[] = [];
@@ -554,29 +608,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           const isLocked = section.title === 'locked-matches';
           items.push(
             <Pressable
-              onPress={() => {
-                if (isLocked) {
-                  const queryData =
-                    queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-                      QueryKeyGenerator.SchmoozedYouBucketedMatches()
-                    );
-                  const mixpanelKey = queryData?.filterConfig.filters.find(
-                    (filter) =>
-                      filter.key ===
-                      primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
-                  )?.mixpanelKey;
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.MatchesTab,
-                    eventName: 'Pressed on locked match',
-                    properties: {
-                      filter: mixpanelKey,
-                    },
-                  });
-                  moreMatchesSheetRef.current?.present();
-                  return;
-                }
-                navigateToMatchScreen(flattenedIndex, section.data[i]);
-              }}
+              onPress={() =>
+                onPressMatchItem({
+                  item: section.data[i],
+                  index: flattenedIndex,
+                  isLocked,
+                })
+              }
             >
               <MatchItem
                 flattenedIndex={flattenedIndex}
@@ -592,7 +630,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [checkIfIsRecentMatch, navigateToMatchScreen, queryClient, selectedChip]
+    [checkIfIsRecentMatch, onPressMatchItem, selectedChip]
   );
 
   const renderSectionHeader = useCallback(
@@ -1238,7 +1276,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         <TooltipUndoTips isAvailable={!!undoProfile} />
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
-        <MoreMatchesSheet />
+        <MoreMatchesSheet
+          onPressSeeWhoLikesYou={() => onPressSeeWhoLikesYou('more_matches')}
+        />
       </BottomSheet>
       <BottomSheet ref={whatDidYouLikeSheetRef}>
         <MatchRecFeedbackSheet
