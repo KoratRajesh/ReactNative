@@ -1,4 +1,4 @@
 export * from './tags';
 export * from './users';
 export * from './auth';
-export * from './misc';
+export * from './misc/misc';
