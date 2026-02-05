@@ -2,6 +2,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BingeListField,
   HumorMatchCard,
+  InterestsListField,
   LocationField,
   MoreSectionsField,
   MusicListField,
@@ -125,6 +126,7 @@ const CardContent = ({
     height: otherUserProfile.height,
     drinkingHabit: otherUserProfile.drinkingHabit,
     smokingHabit: otherUserProfile.smokingHabit,
+    sunsign: otherUserProfile.sunsign,
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
@@ -557,6 +559,15 @@ const CardContent = ({
               nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               showPromtNudge={showNudge}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
+        {(otherUserProfile?.userInterests?.length ?? 0) > 0 ? (
+          <PaddedWrapper>
+            <InterestsListField
+              interests={otherUserProfile.userInterests}
+              matchType={matchType}
               variant={variant}
             />
           </PaddedWrapper>

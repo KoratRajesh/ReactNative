@@ -1,35 +1,37 @@
 import {
-  AddBio,
-  AddPromptsHeader,
-  AllPrompts,
-  CreateOwnPrompt,
-  PickPromptRandomly,
-} from './components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
   BottomSheet,
   BottomSheetRef,
   ScreenFrame,
   Show,
   StyledText,
 } from '@components';
-import { Keyboard, Platform, Pressable, View } from 'react-native';
 import {
   useAiProfileFeatureStatus,
+  useKeyboardInsets,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Keyboard, Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import {
+  AddBio,
+  AddPromptsHeader,
+  AllPrompts,
+  CreateOwnPrompt,
+  PickPromptRandomly,
+} from './components';
 
-import AddPromptSheetContent from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
-import AddPromtAnswer from './components/AddPromtAnswer';
-import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
 import FastImage from '@d11/react-native-fast-image';
-import { Prompt } from '@types';
-import { Props } from './types';
-import Toast from 'react-native-toast-message';
 import { gradients } from '@foundation';
+import { Prompt } from '@types';
+import Toast from 'react-native-toast-message';
+import AddPromptSheetContent from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
+import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
+import AddPromtAnswer from './components/AddPromtAnswer';
 import styles from './styles';
+import { Props } from './types';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
   const {
@@ -46,8 +48,10 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
   const [currentPromtType, setCurrentPromtType] = useState(type ?? '');
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const { height } = useKeyboardInsets();
+  const animatedPaddingStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, height.value),
+  }));
 
   const [localPrompt, setLocalPrompt] = useState<Prompt>({
     prompt: promt,
@@ -252,29 +256,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     onSelectPromt,
   ]);
 
-  // Keyboard listeners
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      (event) => {
-        setKeyboardHeight(event.endCoordinates.height);
-        setIsKeyboardVisible(true);
-      }
-    );
-
-    const keyboardDidHideListener = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => {
-        setKeyboardHeight(0);
-        setIsKeyboardVisible(false);
-      }
-    );
-
-    return () => {
-      keyboardDidShowListener.remove();
-      keyboardDidHideListener.remove();
-    };
-  }, []);
+  // Keyboard listeners replaced by useKeyboardInsets hook
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
@@ -291,12 +273,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   }, [navigation, onPromtSave]);
 
   return (
-    <View
-      style={[
-        styles.keyboardAvoidingView,
-        isKeyboardVisible && { paddingBottom: keyboardHeight },
-      ]}
-    >
+    <Animated.View style={[styles.keyboardAvoidingView, animatedPaddingStyle]}>
       <ScreenFrame shouldCloseKeyboard colors={gradients.primaryWhite}>
         <View style={styles.wrapper}>
           {renderComponent}
@@ -325,7 +302,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
-    </View>
+    </Animated.View>
   );
 };
 

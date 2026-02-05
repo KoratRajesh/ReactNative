@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'center',
     overflow: 'hidden',
-    paddingVertical: 8,
+    paddingVertical: dimensions[3],
   },
   actionWrapperBlue: {
     backgroundColor: colors.common.white,
@@ -37,10 +37,7 @@ const styles = StyleSheet.create({
   complimentView: {
     borderBottomLeftRadius: dimensions[4],
     borderBottomRightRadius: dimensions[4],
-    borderBottomWidth: 1.2,
-    borderLeftWidth: 1.2,
-    borderRightWidth: 1.2,
-    // justifyContent: 'center',
+    paddingBottom: dimensions[3],
   },
   heartDivider: {
     alignSelf: 'center',
@@ -48,8 +45,16 @@ const styles = StyleSheet.create({
     marginBottom: dimensions[5],
     width: dimensions[40],
   },
+  iceBreaker: {
+    height: 40,
+    position: 'absolute',
+    right: 12,
+    top: -16,
+    width: 34,
+  },
   innerActionRow: {
     alignItems: 'center',
+    flex: 1,
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',

@@ -1,45 +1,45 @@
 // import { AnalyticsManager, EventEnum } from '@managers';
+import { addOrUpdateMessageToRealm, getRealmMessageById } from '@db';
 import {
-  ChatGestureDetector,
-  TimeTag,
-  UserSentMessage,
-} from '../../../../components';
+  useSendAIBotMessageMutation,
+  useSendMessageMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import {
   Message as ChatMessage,
   DBMessage,
   MatchCompatibilityMessage,
   UserSentMessage as UMessage,
 } from '@types';
+import { useCallback, useRef } from 'react';
 import { Dimensions, Keyboard, StyleSheet, View } from 'react-native';
+import {
+  ChatGestureDetector,
+  TimeTag,
+  UserSentMessage,
+} from '../../../../components';
 import type {
   NavigationProp,
   Props,
   UserSentMessageWithGestureProps,
 } from './types';
-import { addOrUpdateMessageToRealm, getRealmMessageById } from '@db';
-import { useCallback, useRef } from 'react';
-import {
-  useSendAIBotMessageMutation,
-  useSendMessageMutation,
-  useUserDetailsQuery,
-} from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
-import GiftMessage from '../GiftMessage';
 import { InfiniteData } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
+import GiftMessage from '../GiftMessage';
 // import POVCard from '../POVCard';
-import { ChatHeaderCard } from '..';
-import { QueryKeyGenerator } from '@utils';
 import { Show, StyledText } from '@components';
-import Toast from 'react-native-toast-message';
 import { colors } from '@foundation';
-import styles from './styles';
 import { updateMessageInPages } from '@hooks/chatData/utils';
-import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
+import { ChatHeaderCard } from '..';
 import { useReplyDetailsDispatcher } from '../../../../providers';
+import styles from './styles';
 
 const Message = ({
   data,
@@ -129,29 +129,26 @@ const Message = ({
         </LinearGradient>
       );
     case 'matchUserAction':
-      if (data.meta.matchUserActions.isSuperliked) {
-        return null;
-      } else {
-        return (
-          <UserSentMessageWithGesture
-            _aiHelperCallback={_aiHelperCallback}
-            chatRoomId={chatRoomId}
-            chatroomIdentifier={chatroomIdentifier}
-            enableNewLongPressUi={enableNewLongPressUi}
-            isDeletedChatroom={isDeletedChatroom}
-            matchProfilePhoto={avatarUrl}
-            message={data}
-            readReceiptOption={readReceiptOption}
-            selfUserId={selfUserId}
-            onReportProfile={onReportProfile}
-            {...props}
-            otherUserName={otherUserName}
-            onGenerateLinkPreview={() => {
-              console.log('link');
-            }}
-          />
-        );
-      }
+      return (
+        <UserSentMessageWithGesture
+          _aiHelperCallback={_aiHelperCallback}
+          chatRoomId={chatRoomId}
+          chatroomIdentifier={chatroomIdentifier}
+          enableNewLongPressUi={enableNewLongPressUi}
+          isDeletedChatroom={isDeletedChatroom}
+          matchProfilePhoto={avatarUrl}
+          message={data}
+          readReceiptOption={readReceiptOption}
+          selfUserId={selfUserId}
+          onReportProfile={onReportProfile}
+          {...props}
+          otherUserName={otherUserName}
+          onGenerateLinkPreview={() => {
+            console.log('link');
+          }}
+        />
+      );
+
     case 'matchCompatibility':
       return (
         <View>

@@ -36,7 +36,6 @@ import { colors } from '@foundation';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import React from 'react';
-import { PickupLineIntervention } from '../AIDatingCoach';
 import Message from '../Message';
 import styles from './styles';
 import type { Props } from './types';
@@ -517,7 +516,6 @@ const MessageItem = React.memo(
     item,
     selfId,
     _aiHelperCallback,
-    showAiPickupline,
     avatarUrl,
     chatRoomId,
     otherUserName,
@@ -529,7 +527,6 @@ const MessageItem = React.memo(
     isDeleted,
     onClickAppAction,
     openReportSheets,
-    openPickupLineSheet,
     showReceiptNudgeOnLastMsg,
     showTimerHeader = false,
     isEmptyChat,
@@ -759,9 +756,6 @@ const MessageItem = React.memo(
             onPressReply={pressReply}
             onReportProfile={openReportSheets}
           />
-          {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
-            <PickupLineIntervention onPress={openPickupLineSheet} />
-          ) : null}
           <Show when={shouldShowSeen}>
             <View
               style={{
@@ -842,9 +836,6 @@ const MessageItem = React.memo(
           onPressReply={pressReply}
           onReportProfile={openReportSheets}
         />
-        {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
-          <PickupLineIntervention onPress={openPickupLineSheet} />
-        ) : null}
         <Show when={shouldShowLastReadInfo}>
           <View
             style={{

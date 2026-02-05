@@ -9,6 +9,7 @@ import type MemeSeed from './MemeSeed';
 import { Prompt } from './Prompt';
 import type ReviewState from './ReviewState';
 import UserMedia from './UserMedia';
+import { UserInterest } from '@types';
 
 interface BaseProfile {
   artists?: Artist[];
@@ -113,6 +114,8 @@ interface UserProfile extends BaseProfile {
   matchLocationLon?: number;
   flowName?: FlowName;
   dobTs?: string;
+  interests?: UserInterest[];
+  sunsign?: string;
 }
 
 export type { MatchProfile, UserProfile };

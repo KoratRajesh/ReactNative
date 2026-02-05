@@ -1,6 +1,7 @@
 import type { ChatRoomRaw } from '@types';
 import type { MnOChatRoom } from '../types';
 import { transformRawChatRoom } from '../../utils';
+import { convertKeysToCamel } from '@utils/utility';
 
 const parseMnOChatRoom = (chatRoomRaw: ChatRoomRaw) => {
   if (
@@ -10,7 +11,12 @@ const parseMnOChatRoom = (chatRoomRaw: ChatRoomRaw) => {
     chatRoomRaw.doc_type !== 'EXTERNAL' &&
     chatRoomRaw.doc_type !== 'REWARDS'
   ) {
-    throw new Error('Only matches and outreach chatrooms (raw) can be parsed.');
+    if (chatRoomRaw.doc_type === 'BFF_MATCH') {
+      return transformRawChatRoom(chatRoomRaw, 'FRIEND');
+    } else if (chatRoomRaw.doc_type === 'CUSTOMER_SUPPORT') {
+      return transformRawChatRoom(chatRoomRaw, 'CUSTOMER_SUPPORT');
+    }
+    return convertKeysToCamel(chatRoomRaw);
   }
 
   let parsedChatRoom: MnOChatRoom | null = null;

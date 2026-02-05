@@ -7,16 +7,18 @@ export type SectionType =
   | 'WATCHLIST'
   | 'ARTISTS'
   | 'UGC_MEMES'
-  | 'USER_MEME_INSIGHTS';
+  | 'USER_MEME_INSIGHTS'
+  | 'USER_INTERESTS';
 
 export type AiComplimentForMatchV3Raw = {
   data: AiComplimentForMatchDataRaw;
 };
 
 type ComplimentItemData = {
-  compliments: string[];
-  updatedList: string[];
+  compliments: { suggestion_id: string; text: string }[];
+  updatedList: { suggestion_id: string; text: string }[];
   retryCount: number;
+  hasApiDataArrived?: boolean;
 };
 
 export type AiComplimentForMatchV2Raw = {
@@ -24,6 +26,7 @@ export type AiComplimentForMatchV2Raw = {
     compliments: [{ message: string; section: SectionType }];
   };
 };
+
 export type AiComplimentForMatchDataRaw = {
   [S in SectionType]: {
     [itemId: number]: ComplimentItemData;

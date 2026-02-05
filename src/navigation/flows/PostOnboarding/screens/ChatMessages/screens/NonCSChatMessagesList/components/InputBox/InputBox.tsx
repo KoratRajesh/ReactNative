@@ -1,18 +1,11 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  BotIcon,
-  PrimaryButton,
-  Show,
-  StyledText,
-  TopNavIconButton,
-  Triangle,
-} from '@components';
+import { PrimaryButton, Show, StyledText, TopNavIconButton } from '@components';
 import {
   ChatInputBox,
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
 import { GifSendButton, ImageSendButton } from '../../../../components';
-import { Keyboard, Modal, Platform, Pressable, View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
 import type {
   MediaMessage,
   POVReplyMessage,
@@ -24,8 +17,8 @@ import {
   convertCamelToSnake,
   createTextMessage,
 } from '@utils';
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { colors, gridSystem } from '@foundation';
+import { useEffect, useRef, useState } from 'react';
 import {
   useChatAssistantDetailsQuery,
   useChatMessagesQuery,
@@ -47,13 +40,9 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from '@d11/react-native-fast-image';
 
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
-// const MIN_BOTTOM_PADDING = dimensions[5];
 
 const InputBox = ({
   chatRoomId,
@@ -78,7 +67,6 @@ const InputBox = ({
     chatRoomId,
     enabled: false,
   });
-  const { bottom } = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
@@ -294,21 +282,6 @@ const InputBox = ({
       if (hideListener) hideListener.remove();
     };
   }, [hideAIAssistant, onHideKeyboard, onShowKeyboard]);
-  const removeNudge = useCallback(async () => {
-    await AsyncStorage.setItem('showNudge', 'true');
-    setShowNudge(false);
-  }, []);
-  const removeNudgeAndOpenAiChat = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.DATING_COACH_TOOLTIP,
-      eventName: 'Clicked',
-      properties: {
-        source: 'chatroom',
-      },
-    });
-    removeNudge();
-    onPressChatAssistant?.();
-  }, [onPressChatAssistant, removeNudge]);
 
   const renderedReplyTag = hasReply ? (
     <View style={styles.replyAndDividerWrapper}>
@@ -438,74 +411,6 @@ const InputBox = ({
           />
         )}
       </Show>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={showNudge}
-        onRequestClose={removeNudge}
-      >
-        <Pressable
-          style={{ flex: 1, backgroundColor: colors.common.lowOpacityBlack }}
-          onPress={removeNudge}
-        >
-          <View
-            style={{
-              justifyContent: 'flex-end',
-              paddingHorizontal: dimensions[3],
-              paddingBottom: Math.max(28, bottom),
-              flex: 1,
-            }}
-          >
-            <View
-              style={{
-                backgroundColor: colors.greenShades.gShadesGreen_10,
-                borderRadius: borderRadii.sm,
-                paddingVertical: dimensions[3],
-                paddingHorizontal: dimensions[4],
-              }}
-            >
-              <StyledText variant="b2-m">
-                Not sure how to initiate a conversation? Take{' '}
-                <StyledText
-                  style={{ color: colors.primary.yaleBlue }}
-                  variant="b2-m"
-                  onPress={removeNudgeAndOpenAiChat}
-                >
-                  AI help{' '}
-                </StyledText>
-                for this chatroom!
-              </StyledText>
-            </View>
-            <View
-              style={{
-                transform: [{ rotate: '180deg' }],
-                marginRight: dimensions[2],
-                marginTop: dimensions[1] * -1,
-              }}
-            >
-              <Triangle color={colors.greenShades.gShadesGreen_10} size={10} />
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <View
-                style={{
-                  borderWidth: 2,
-                  borderColor: colors.common.white,
-                  borderRadius: borderRadii.full,
-                }}
-              >
-                <TopNavIconButton
-                  withBackground
-                  colorScheme="blue"
-                  icon={<BotIcon size={24} />}
-                  size="lg"
-                  onPress={removeNudgeAndOpenAiChat}
-                />
-              </View>
-            </View>
-          </View>
-        </Pressable>
-      </Modal>
     </View>
   );
 };

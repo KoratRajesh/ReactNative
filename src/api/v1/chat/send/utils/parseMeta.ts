@@ -120,6 +120,17 @@ const profileSectionReplyTransformer = (
       prompt_id: ui.promptId,
     };
   }
+  // user_interests
+  if (compliment.meta?.userInterests) {
+    const data = compliment.meta.userInterests;
+    meta.user_interests = {
+      interests: data.interests.map((interest) => ({
+        category_id: interest.categoryId,
+        id: interest.id,
+        display_name: interest.displayName,
+      })),
+    };
+  }
   return {
     complimented_on_asset: compliment.complimentedOnAsset,
     section: compliment.section,

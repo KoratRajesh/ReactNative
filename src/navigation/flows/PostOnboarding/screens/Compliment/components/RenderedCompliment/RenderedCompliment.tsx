@@ -17,6 +17,7 @@ import { RegisteredWatchlistItem } from '@types';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { queryClient } from '@providers';
 import { useMemo } from 'react';
+import Interests from '../Interests';
 
 const RenderedComponent = ({
   initialParams,
@@ -145,6 +146,15 @@ const RenderedComponent = ({
         <PersonalityInsight
           index={section === 'USER_MEME_INSIGHTS' ? index : 0}
           insights={localMatch.otherUserProfile.userMemeInsights}
+        />
+      );
+
+    case 'USER_INTERESTS':
+      return (
+        <Interests
+          gender={localMatch?.otherUserProfile?.gender}
+          index={section === 'USER_INTERESTS' ? index : 0}
+          interests={localMatch?.otherUserProfile?.userInterests ?? []}
         />
       );
 

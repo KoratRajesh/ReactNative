@@ -105,7 +105,7 @@ export enum MetaInfoStorageKeys {
   AiForProfileMatchrecNudgeDate = 'meta.AiForProfileMatchrecNudgeDate',
   MatchIncreaseChanceMeta = 'meta.MatchIncreaseChanceMeta',
   CallConversationId = 'meta.CallConversationId',
-
+  MatchSessionId = 'meta.matchSessionId',
   SchmoozeYouSearchKey = 'meta.schmoozeYouSearchKey',
   GlobalSearchKey = 'meta.globalSearchKey',
   AISearchHistory = 'meta.aiSearchHistory',

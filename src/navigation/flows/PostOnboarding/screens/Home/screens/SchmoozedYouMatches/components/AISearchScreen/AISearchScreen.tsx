@@ -36,11 +36,12 @@ import {
   useSubmitAiSearchFeedbackMutation,
   useToPokeProfiles,
   useUndoProfileQuery,
+  useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useFocusEffect } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   Suspense,
   useCallback,
@@ -54,6 +55,7 @@ import {
   Dimensions,
   FlatList,
   ImageBackground,
+  Keyboard,
   Modal,
   Pressable,
   StyleSheet,
@@ -459,6 +461,7 @@ const AISearchScreen = ({ navigation, route }) => {
         ),
       },
     });
+    Keyboard.dismiss();
     primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, searchTerm);
     setInitialSearchView(false);
     if (source === 'SCHMOOZED_YOU') {
@@ -867,6 +870,8 @@ const AISearchScreen = ({ navigation, route }) => {
   const undoProfile = undoInfo?.aiSearch;
   const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const undoVariant = undoInfo?.userVariant;
+  const { data: user } = useUserDetailsQuery();
+
   const onPressUndoSnooze = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
@@ -900,6 +905,16 @@ const AISearchScreen = ({ navigation, route }) => {
           : undoProfile.matchUserActions.pokeNote
           ? 'Poked'
           : 'Liked';
+      const noOfInterests =
+        undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const myZodiac = user?.sunsign ?? '';
+      const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -923,6 +938,11 @@ const AISearchScreen = ({ navigation, route }) => {
           ...getCommonProperties(),
           ai_search_type: source,
           source: sourceForEvent,
+          interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          no_of_interests: noOfInterests,
+          user_zodiac: myZodiac || 'not visible',
+          other_user_zodiac: u2Zodiac || 'not visible',
+          are_zodiacs_same: areZodiacsSame,
         },
       });
       navigation.navigate('MatchSuggestion', {
@@ -936,6 +956,7 @@ const AISearchScreen = ({ navigation, route }) => {
       setIsUndoInfoModalVisible(true);
     }
   }, [
+    user?.sunsign,
     getCommonProperties,
     navigation,
     source,
@@ -1017,7 +1038,11 @@ const AISearchScreen = ({ navigation, route }) => {
             : require('@images/schmoozed-you-matches-screen/ai-search-bg.webp')
         }
       >
-        <KeyboardAdjustableFrame style={styles.keyboardAdjustableFrame}>
+        <KeyboardAdjustableFrame
+          key={initialSearchView ? 'initial' : 'search_results'}
+          extraPadding={!initialSearchView ? 0 : undefined}
+          style={styles.keyboardAdjustableFrame}
+        >
           <View style={[styles.mainContentContainer, wrapperStyle]}>
             <View style={styles.headerWrapper}>
               <Pressable
@@ -1038,6 +1063,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   setSearchTerm('');
                   setInitialSearchView(true);
                   setMatchExplored(false);
+                  EventRegister.emit('open_keyboard');
                 }}
               >
                 <CrossIcon color={colors.primary.yaleBlue} size={20} />
@@ -1907,7 +1933,10 @@ const SearchBar = React.memo<{
           ]}
           onChangeText={onChangeText}
           onContentSizeChange={handleContentSizeChange}
-          onSubmitEditing={onSubmit}
+          onSubmitEditing={() => {
+            inputRef.current?.blur();
+            onSubmit();
+          }}
         />
         <View style={styles.buttonWrapper}>
           <PrimaryButton

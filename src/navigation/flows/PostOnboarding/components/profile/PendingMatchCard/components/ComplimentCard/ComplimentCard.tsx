@@ -9,6 +9,13 @@ import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import PICompliment from '../PICompliment';
 
+const extractFirstEmoji = (text: string | undefined): string => {
+  if (!text) return '✍🏻';
+  const emojiRegex = /^(\p{Emoji_Presentation}|\p{Emoji}\uFE0F)/u;
+  const match = text.match(emojiRegex);
+  return match ? match[0] : '✍🏻';
+};
+
 const ComplimentCard = ({ compliment, contentOpacity }: Props) => {
   const imageStyles = {
     aspectRatio:
@@ -48,10 +55,20 @@ const ComplimentCard = ({ compliment, contentOpacity }: Props) => {
             compliment.section !== 'USER_MEME_INSIGHTS'
           }
         >
-          <FastImage
-            source={{ uri: compliment.complimentedOnAsset.url }}
-            style={[styles.image, imageStyles]}
-          />
+          {compliment.section === 'USER_INTERESTS' ? (
+            <View style={styles.interestIconWrap}>
+              <StyledText variant="b1-m">
+                {extractFirstEmoji(
+                  compliment?.meta?.userInterests?.interests?.[0]?.displayName
+                )}
+              </StyledText>
+            </View>
+          ) : (
+            <FastImage
+              source={{ uri: compliment.complimentedOnAsset.url }}
+              style={[styles.image, imageStyles]}
+            />
+          )}
         </Show>
         <Show when={compliment.section === 'USER_MEME_INSIGHTS'}>
           <View style={{ height: 44, width: 44 }}>

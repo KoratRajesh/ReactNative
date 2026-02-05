@@ -18,9 +18,10 @@ type NavigationProp = CompositeNavigationProp<
   NativeStackNavigationProp<InternalChatMessagesScreenStackParamList>,
   NativeStackNavigationProp<PostOnboardingFlowStackParamList>
 >;
-const ImageSendButton = ({ onSend }: Props) => {
+const ImageSendButton = ({ onSend, onPress }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const sendImageFromGallery = useCallback(() => {
+    onPress?.();
     Keyboard.dismiss();
     optionsBottomSheetRef.current?.present();
     /*navigation.navigate('MediaPicker', {
@@ -34,7 +35,7 @@ const ImageSendButton = ({ onSend }: Props) => {
         }, 1000);
       },
     });*/
-  }, []);
+  }, [onPress]);
 
   // const { data: configData } = useFetchInitData({});
   const optionsBottomSheetRef = useRef<BottomSheetRef>(null);

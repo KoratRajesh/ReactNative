@@ -7,8 +7,7 @@ import {
   PlusIcon,
   StyledText,
 } from '@components';
-import { Image, Platform, Pressable, View } from 'react-native';
-import { borderRadii, colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useCommunityMessageReactionQuery,
   useReactToMessageMutation,
@@ -17,15 +16,16 @@ import {
   useUpdateReactionMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { Image, Platform, Pressable, View } from 'react-native';
 
-import { BlurView } from 'expo-blur';
-import { Emoji } from 'rn-emoji-picker/dist/interfaces';
-import EmojiPicker from 'rn-emoji-picker';
-import { EmojiPopup } from 'react-native-emoji-popup';
 import { Reaction } from '@types';
-import { emojis } from 'rn-emoji-picker/dist/data';
 import { getSafeEmoji } from '@utils';
+import { BlurView } from 'expo-blur';
 import { useRef } from 'react';
+import { EmojiPopup } from 'react-native-emoji-popup';
+import EmojiPicker from 'rn-emoji-picker';
+import { emojis } from 'rn-emoji-picker/dist/data';
+import { Emoji } from 'rn-emoji-picker/dist/interfaces';
 
 const ReactionContent = ({
   chatroomId,
@@ -143,6 +143,7 @@ const ReactionContent = ({
       >
         <BlurView
           intensity={100}
+          tint="dark"
           style={{
             position: 'absolute',
             top: 0,
@@ -151,7 +152,6 @@ const ReactionContent = ({
             bottom: 0,
             zIndex: -1,
           }}
-          tint="dark"
         />
         {defaultEmojis.map((a) => {
           return (
@@ -222,38 +222,69 @@ const ReactionContent = ({
             onPress={onPressMore}
           />
         ) : (
-          <EmojiPopup
-            closeButton={({ close }) => (
-              <Pressable
-                style={{
-                  width: '100%',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  position: 'absolute',
-                  top: 0,
-                  right: 0,
-                }}
-                onPress={close}
-              >
-                <View style={{ flex: 1 }} />
-                <Image
-                  source={require('@assets/images/common/cross-circle.webp')}
-                  style={{ width: 20, height: 20 }}
-                />
-              </Pressable>
-            )}
-            onEmojiSelected={(emoji) =>
-              onSelectEmoji({ unified: emoji } as Emoji)
-            }
+          <View
+            style={{
+              width: dimensions[6],
+              height: dimensions[6],
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
-            <IconButton
-              colorScheme="white"
-              icon={<PlusIcon color={colors.primary.yaleBlue} size={16} />}
-              onPress={onPressMore}
-            />
-          </EmojiPopup>
+            <EmojiPopup
+              closeButton={({ close }) => (
+                <Pressable
+                  hitSlop={10}
+                  style={{
+                    width: '100%',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    position: 'absolute',
+                    top: dimensions[4],
+                    right: dimensions[4],
+                  }}
+                  onPress={close}
+                >
+                  <View style={{ flex: 1 }} />
+                  <Image
+                    source={require('@assets/images/common/cross-circle.webp')}
+                    style={{ width: 20, height: 20 }}
+                  />
+                </Pressable>
+              )}
+              onEmojiSelected={(emoji) =>
+                onSelectEmoji({ unified: emoji } as Emoji)
+              }
+            >
+              <View
+                collapsable={false}
+                style={{
+                  height: dimensions[6],
+                  aspectRatio: 1,
+                  borderRadius: borderRadii.full,
+                  backgroundColor: colors.common.white,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <PlusIcon color={colors.primary.yaleBlue} size={16} />
+              </View>
+            </EmojiPopup>
+          </View>
         )}
+        <BlurView
+          intensity={100}
+          tint="dark"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: -1,
+            borderRadius: borderRadii.full,
+          }}
+        />
       </View>
       {Platform.OS === 'ios' && (
         <BottomSheet ref={bottomSheetRef} snapPoints={['90%']}>

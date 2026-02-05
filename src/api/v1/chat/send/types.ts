@@ -138,6 +138,13 @@ export interface ProfileSectionReplyMetaRaw {
       is_mothers_day_insight?: boolean;
       prompt_id?: number;
     };
+    user_interests?: {
+      interests: {
+        category_id: number;
+        id: number;
+        display_name: string;
+      }[];
+    };
   };
 }
 
