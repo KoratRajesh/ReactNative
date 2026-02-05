@@ -239,16 +239,39 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     useState(false);
 
   const hasChange = useMemo(() => {
-    if (selectedPhotos.length !== initialPhotos.length) return true;
-    return selectedPhotos.some((photo, index) => {
-      const initial = initialPhotos[index];
-      return (
-        !photo.userMediaId ||
-        photo.uuid !== initial.uuid ||
-        photo.caption.trim() !== (initial.caption || '').trim() ||
-        photo.uri !== initial.uri
-      );
-    });
+    //1. has new photos (unsaved to BE)
+    const hasNewPhotos = selectedPhotos.some((p) => p.userMediaId == null);
+
+    // 2. changed anything after open screen
+    const isDifferentFromInitial =
+      selectedPhotos.length !== initialPhotos.length ||
+      selectedPhotos.some((photo, index) => {
+        const initial = initialPhotos[index];
+        return (
+          photo.userMediaId !== initial.userMediaId ||
+          photo.uuid !== initial.uuid ||
+          photo.caption.trim() !== (initial.caption || '').trim() ||
+          photo.uri !== initial.uri
+        );
+      });
+
+    // 3.added then removed new photos, returning to exactly the original uploaded set
+    const uploadedInitial = initialPhotos.filter((p) => p.userMediaId != null);
+    const isSameAsServerState =
+      selectedPhotos.length === uploadedInitial.length &&
+      selectedPhotos.every((photo, index) => {
+        const initial = uploadedInitial[index];
+        return (
+          photo.userMediaId === initial.userMediaId &&
+          photo.uuid === initial.uuid &&
+          photo.caption.trim() === (initial.caption || '').trim() &&
+          photo.uri === initial.uri
+        );
+      });
+
+    if (isSameAsServerState) return false;
+
+    return hasNewPhotos || isDifferentFromInitial;
   }, [selectedPhotos, initialPhotos]);
 
   useEffect(() => {

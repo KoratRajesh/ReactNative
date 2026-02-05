@@ -421,7 +421,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             status: 'success',
             cloudinary: data.url,
             uuid,
-            caption: 'Just enjoying this moment and letting it be simple', //TODO: remove this
           },
           isVerificationFlow
         );
@@ -508,7 +507,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           uri: photo.photoUrl || '',
           caption: photo.caption || '',
           userMediaId: photo.userMediaId,
-          uuid: photo.userMediaId.toString(),
+          uuid: `${photo.userMediaId}`,
         }));
 
         navigation.navigate('PhotoCaption', {
@@ -532,9 +531,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             }[],
             options?: { openAddImage?: boolean }
           ) => {
-            setIsLoading(true);
             try {
-              // Separate existing photos from new photos
+              // separate existing photos from new photos
               const existingPhotoIds = new Set(
                 existingPhotos.map((p) => p.userMediaId)
               );
@@ -545,7 +543,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 (p) => !p.userMediaId || !existingPhotoIds.has(p.userMediaId)
               );
 
-              // Check if order has changed
+              //if order has changed
               const photosArray = getSelectedPhotosArray();
               const originalOrder = photosArray.map((p) => p.id);
               const newOrder = updatedExistingPhotos.map((p) => p.userMediaId);
@@ -553,7 +551,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 originalOrder.length !== newOrder.length ||
                 !originalOrder.every((id, index) => id === newOrder[index]);
 
-              // Check if any captions have changed
+              // if any captions have changed
               let hasCaptionChanges = false;
               for (const updatedPhoto of updatedExistingPhotos) {
                 if (!updatedPhoto.userMediaId) continue;
@@ -562,16 +560,25 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 );
                 if (
                   photoToUpdate &&
-                  photoToUpdate.caption !== updatedPhoto.caption
+                  (photoToUpdate.caption || '').trim() !==
+                    (updatedPhoto.caption || '').trim()
                 ) {
                   hasCaptionChanges = true;
                   break;
                 }
               }
+              if (
+                newPhotos.length === 0 &&
+                !hasCaptionChanges &&
+                !hasOrderChanged
+              ) {
+                return;
+              }
+              setIsLoading(true);
 
-              // Handle reordering if order changed
+              // if order changed handle
               if (hasOrderChanged) {
-                // Update local state with reordered photos
+                // update local state with reordered photos
                 const reorderedPhotosMap = new Map<string, TransformedData>();
                 updatedExistingPhotos.forEach((up) => {
                   const key = up.uuid;
@@ -587,7 +594,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 replaceAllPhotos(reorderedPhotosMap);
               }
 
-              // Handle caption updates if captions changed (and order didn't change)
+              // handle caption updates if captions changed (and order didn't change)
               if (hasCaptionChanges && !hasOrderChanged) {
                 for (const updatedPhoto of updatedExistingPhotos) {
                   if (!updatedPhoto.userMediaId) continue;
@@ -597,7 +604,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                   );
                   if (
                     photoToUpdate &&
-                    photoToUpdate.caption !== updatedPhoto.caption
+                    (photoToUpdate.caption || '').trim() !==
+                      (updatedPhoto.caption || '').trim()
                   ) {
                     updatePhoto({
                       ...photoToUpdate,
@@ -607,7 +615,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 }
               }
 
-              // Check if there are new photos to upload
+              // if there are new photos to upload
               if (newPhotos.length > 0) {
                 for (const photo of newPhotos) {
                   const item = await uploadImageToS3({
@@ -999,7 +1007,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
       menuSheetRef.current?.dismiss();
 
-      // Get all photos with their internal IDs for tracking
       const photosArray = Array.from(selectedPhotos.values());
       const allPhotos = photosArray.map((p) => ({
         uri: p.local ?? p.cloudinary ?? '',
@@ -1026,9 +1033,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           }[],
           options?: { openAddImage?: boolean }
         ) => {
-          console.log('--- onSave (captionCTA) called, options:', options);
-          setIsLoading(true);
-
+          console.log('---> onSave : captionCTA, options:', options);
           const currentPhotos = getSelectedPhotosArray();
           const originalOrder = currentPhotos.map((p) => p.id);
           const newOrder = updatedPhotos
@@ -1047,12 +1052,20 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             );
             if (
               photoToUpdate &&
-              photoToUpdate.caption !== updatedPhoto.caption
+              (photoToUpdate.caption || '').trim() !==
+                (updatedPhoto.caption || '').trim()
             ) {
               hasCaptionChanges = true;
               break;
             }
           }
+          if (!hasCaptionChanges && !hasOrderChanged) {
+            if (options?.openAddImage) {
+              setShouldAddPhotoAfterLoad(true);
+            }
+            return;
+          }
+          setIsLoading(true);
 
           if (hasOrderChanged) {
             const reorderedPhotosMap = new Map<string, TransformedData>();
@@ -1076,7 +1089,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               );
               if (
                 photoToUpdate &&
-                photoToUpdate.caption !== updatedPhoto.caption
+                (photoToUpdate.caption || '').trim() !==
+                  (updatedPhoto.caption || '').trim()
               ) {
                 updatePhoto({
                   ...photoToUpdate,
@@ -1086,11 +1100,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             }
           }
           try {
-            if (hasCaptionChanges || hasOrderChanged) {
-              await onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
-            } else {
-              setIsLoading(false);
-            }
+            await onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
           } finally {
             if (options?.openAddImage) {
               setShouldAddPhotoAfterLoad(true);
