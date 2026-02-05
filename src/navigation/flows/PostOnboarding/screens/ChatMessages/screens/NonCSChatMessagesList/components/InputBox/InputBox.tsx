@@ -228,7 +228,6 @@ const InputBox = ({
       if (scrollToBottom) {
         scrollToBottom();
       }
-
       return;
     }
     const message = replyDetails.message

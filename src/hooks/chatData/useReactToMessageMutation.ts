@@ -12,11 +12,9 @@ import {
 import type { Message, UserProfile } from '@types';
 import { findMessageInPages, updateMessageInPages } from './utils';
 
-import { addOrUpdateMessageToRealm } from '@db';
 import { sendReaction } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 
 type SendReactionApi = typeof sendReaction;
 type ApiParams = Parameters<SendReactionApi>[0];
@@ -36,7 +34,6 @@ const useReactToMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const realm = useRealm();
   const reactToMessageMutation = useMutation({
     mutationFn: ({ chatRoomId, messageId, reaction }) => {
       if (!authToken) {
@@ -74,8 +71,9 @@ const useReactToMessageMutation = ({
           return;
         }
 
-        const messageToUpdate = { ...data.pages[pageIndex][messageIndex] };
-        switch (messageToUpdate.type) {
+        const messageToUpdate = { ...data.pages[pageIndex][messageIndex] }
+          ?.jsonMessage;
+        switch (messageToUpdate?.type) {
           case 'media':
           case 'mediaReply':
           case 'text':
@@ -97,18 +95,6 @@ const useReactToMessageMutation = ({
               messageToUpdate,
               data.pages
             );
-            addOrUpdateMessageToRealm({
-              realm,
-              message: {
-                chatMessage: JSON.stringify(messageToUpdate),
-                chatroomId: chatRoomId,
-                createdAt: messageToUpdate.createdAt,
-                messageId: messageToUpdate.messageId,
-                status: 'sent',
-                type: messageToUpdate.type,
-                updatedAt: messageToUpdate.updatedAt,
-              },
-            });
 
             return { ...data, pages: updatedPages };
           }
