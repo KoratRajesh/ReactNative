@@ -9,9 +9,9 @@ import styles from './styles';
 import { OtherUserMedia } from '@api/v3/matches/types';
 import { useUpdateComplimentData } from '../../hooks';
 import { Compliment } from '@types';
+import { StyledText } from '@components';
 
 const { width } = Dimensions.get('window');
-
 const smallW = (width - 159) / 8;
 const gutter = 17;
 const itemWidth = 6 * smallW + 5 * gutter;
@@ -30,7 +30,7 @@ const PhotoDump = ({ photos, index }: Props) => {
   const setComplimentData = useCallback(
     (currentItem: OtherUserMedia) => {
       if (!currentItem) return;
-      const { photoUrl, userMediaId, thumbnailUrl } = currentItem;
+      const { photoUrl, userMediaId, thumbnailUrl, caption } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
           id: userMediaId ?? 0,
@@ -43,6 +43,7 @@ const PhotoDump = ({ photos, index }: Props) => {
             id: userMediaId ?? 0,
             url: photoUrl ?? '',
             thumbnailUrl: thumbnailUrl ?? '',
+            caption: caption ?? '',
           },
         },
       };
@@ -67,7 +68,7 @@ const PhotoDump = ({ photos, index }: Props) => {
   );
 
   useEffect(() => {
-    let timeout: number;
+    let timeout: NodeJS.Timeout;
     if (index > 0) {
       timeout = setTimeout(() => {
         flatlistRef.current?.scrollToOffset({
@@ -91,14 +92,17 @@ const PhotoDump = ({ photos, index }: Props) => {
   const renderTile = ({ item }) => (
     <View style={styles.item}>
       <FastImage
+        resizeMode="cover"
         source={{ uri: item.photoUrl }}
-        style={[
-          styles.imageWrap,
-          {
-            width: itemWidth,
-          },
-        ]}
+        style={styles.imageWrap}
       />
+      {item?.caption ? (
+        <View style={styles.captionWrap}>
+          <StyledText style={styles.caption} variant="b2-m">
+            {item?.caption ?? ''}
+          </StyledText>
+        </View>
+      ) : null}
     </View>
   );
 
@@ -106,7 +110,7 @@ const PhotoDump = ({ photos, index }: Props) => {
     <View style={{ gap: 12, flex: 1 }}>
       <Animated.FlatList
         ref={flatlistRef}
-        disableIntervalMomentum // to scroll items one by one [VIMP]
+        disableIntervalMomentum
         horizontal
         pagingEnabled
         bounces={false}

@@ -153,6 +153,7 @@ interface ProfileSectionMeta {
     id?: number;
     url: string;
     thumbnailUrl?: string;
+    caption?: string;
   };
   prompts?: {
     prompt: string;

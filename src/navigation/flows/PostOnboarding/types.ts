@@ -91,6 +91,7 @@ const PostOnboardingFlowRoutes = [
   'AISchmoozedYouSearch',
   'AISchmoozedYouSearchHistory',
   'RevealPendingMatches',
+  'PhotoCaption',
 ] as const;
 
 type ShareableItem = {
@@ -207,7 +208,7 @@ type PostOnboardingFlowStackParamList = {
   MatchFUE: undefined;
   MediaPicker: {
     maxLimit: number;
-    onSelectPhotos: (photos: string[]) => void;
+    onSelectPhotos: (photos: string[]) => void | Promise<void>;
     isOnboarding: boolean;
     freestyleCrop?: boolean;
   };
@@ -294,7 +295,12 @@ type PostOnboardingFlowStackParamList = {
     aiSearchProfile?: MatchProfile;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
-  AiPhotoPickerInstructions: undefined;
+  AiPhotoPickerInstructions: {
+    maxLimit: number;
+    openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+    showSuccess?: boolean;
+    onSave?: (photos: string[]) => void;
+  };
   PokeCompliment: {
     section: SectionType;
     index: number;
@@ -308,6 +314,14 @@ type PostOnboardingFlowStackParamList = {
     openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
     isOnboarding?: boolean;
     onNoPhotoFound?: () => void;
+    onSave?: (photos: string[]) => void;
+  };
+  FullGalleryAccess: {
+    referenceImage: string;
+    openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+    isOnboarding?: boolean;
+    maxLimit: number;
+    onSave?: (photos: string[]) => void;
   };
   AISchmoozedYouSearchHistory: {
     onSearchWithHistory: (history: string) => void;
@@ -328,6 +342,26 @@ type PostOnboardingFlowStackParamList = {
   };
   RevealPendingMatches: undefined;
   Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
+  PhotoCaption: {
+    isUpdate: boolean;
+    flow: 'gallery' | 'camera' | 'ai_photo_picker';
+    photos: {
+      uri: string;
+      caption: string;
+      userMediaId?: number;
+      uuid: string;
+    }[];
+    onSave: (
+      photos: {
+        uri: string;
+        caption: string;
+        userMediaId?: number;
+        uuid: string;
+      }[],
+      options?: { openAddImage?: boolean }
+    ) => void;
+    selectedIndex?: number;
+  };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

@@ -33,4 +33,5 @@ export type TransformedData = {
   externalId?: string;
   externalSource?: string;
   publicId?: string;
+  caption?: string;
 };

@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
-  wrapper: { marginLeft: 4 },
+  wrapper: { marginLeft: -2 },
 });
 
 export { styles };

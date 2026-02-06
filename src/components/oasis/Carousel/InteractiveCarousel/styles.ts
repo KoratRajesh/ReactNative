@@ -13,6 +13,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: 184,
   },
+  captionText: {
+    color: colors.typography.onyx,
+    paddingBottom: 28,
+  },
+  captionView: {
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerGreenDiv,
+    borderRadius: borderRadii.lg,
+    justifyContent: 'center',
+    padding: dimensions[3],
+  },
   container: {
     alignSelf: 'center',
   },
@@ -36,13 +47,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     zIndex: 2,
-  },
-  paginationContainer: {
-    alignSelf: 'center',
-    flexDirection: 'row',
-    gap: 8,
-    position: 'absolute',
-    top: 12,
   },
   previousButton: {
     aspectRatio: 1 / 5,

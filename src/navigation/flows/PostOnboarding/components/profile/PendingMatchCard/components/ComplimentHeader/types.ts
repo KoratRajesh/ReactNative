@@ -3,4 +3,5 @@ export type Props = {
   onTap0Count: () => void;
   eligibleForAiCompliment: boolean;
   forPoke?: boolean;
+  captionAdded: boolean;
 };

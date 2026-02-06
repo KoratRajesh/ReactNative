@@ -214,11 +214,11 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         case 'PHOTO_DUMP': {
           const item = data.otherUserProfile.userMedia?.[index];
           if (!item) return undefined;
-          const { photoUrl: url, userMediaId: id } = item;
+          const { photoUrl: url, userMediaId: id, caption } = item;
           return {
             complimentedOnAsset: { id, url },
             section: 'PHOTO_DUMP',
-            meta: { photoDump: { id, url } },
+            meta: { photoDump: { id, url, caption } },
           };
         }
         case 'POV_MEMES': {

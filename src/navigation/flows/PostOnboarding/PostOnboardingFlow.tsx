@@ -50,6 +50,7 @@ import {
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
+  PhotoCaptionScreen,
 } from './screens';
 
 import {
@@ -499,6 +500,10 @@ const screenConfig = [
     options: {
       animation: 'slide_from_bottom',
     },
+  },
+  {
+    name: 'PhotoCaption',
+    component: PhotoCaptionScreen,
   },
 ] as const;
 
@@ -2148,10 +2153,13 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (routes: any, profile?: UserProfile) => {
       const currentRoute = routes[routes.length - 1];
+      const nestedScreenName =
+        currentRoute.params?.screen ||
+        currentRoute.state?.routes?.[currentRoute.state?.index ?? 0]?.name;
 
       if (
         currentRoute.name === 'ChatMessages' &&
-        currentRoute.params?.screen === 'CsAdminMessages'
+        nestedScreenName === 'CsAdminMessages'
       ) {
         setIsBlockerModalVisible(false);
         return;

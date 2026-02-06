@@ -45,6 +45,7 @@ export { default as BehaviorScoreScreen } from './BehaviorScore';
 export { default as PokeComplimentScreen } from './PokeCompliment';
 export { default as DropoffOffersScreen } from './DropoffOffers';
 export { default as InterestsScreen } from './Interests';
+export { default as PhotoCaptionScreen } from './PhotoCaption';
 
 export * from './AllChats';
 export * from './ArchivedChats';

@@ -86,10 +86,11 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const [checkFaceAvailablity, setCheckFaceAvailablity] = useState(false);
   const [askConfirmation, setAskConfirmation] = useState<boolean>(false);
   const [showConfirmation, setShowConfirmation] = useState(true);
-  const { maxLimit, openMediaPicker, isOnboarding } = route.params as {
+  const { maxLimit, openMediaPicker, isOnboarding, onSave } = route.params as {
     maxLimit: number;
     openMediaPicker: () => void;
     isOnboarding?: boolean;
+    onSave?: (photos: string[]) => void;
   };
 
   const cachedReferencePhotoSource = useRef<string>('');
@@ -145,6 +146,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             isOnboarding,
             onNoPhotoFound,
             userPhotoType: from,
+            onSave,
           });
         } else {
           POP_PAGES = 4;
@@ -153,13 +155,14 @@ const AiPhotoPickerInstructions: React.FC = () => {
             openMediaPicker,
             isOnboarding,
             maxLimit: maxLimit,
+            onSave,
           });
         }
       } catch (error) {
         console.log('>>navigateToNextScreen', error);
       }
     },
-    [maxLimit, openMediaPicker, isOnboarding, onNoPhotoFound]
+    [maxLimit, openMediaPicker, isOnboarding, onNoPhotoFound, onSave]
   );
 
   const { data: userInfo } = useUserDetailsQuery({

@@ -117,7 +117,7 @@ const ProfilePicTile = ({
   };
 
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
-    const { url, photoId } = mediaDetails;
+    const { url, photoId, caption } = mediaDetails;
     return {
       complimentedOnAsset: {
         id: photoId ?? 0,
@@ -128,17 +128,34 @@ const ProfilePicTile = ({
         photoDump: {
           id: photoId ?? 0,
           url,
+          caption,
         },
       },
     };
   }, [mediaDetails]);
 
+  const caption = mediaDetails.caption;
   return (
     <View>
+      <Show when={!!caption}>
+        <View
+          style={[
+            styles.captionView,
+            { borderWidth: variant === 'green' ? 1.2 : 0 },
+          ]}
+        >
+          <StyledText style={{ color: colors.typography.onyx }}>
+            {caption}
+          </StyledText>
+        </View>
+      </Show>
       <View
         style={[
           styles.wrapper,
-          { marginBottom: isSuperLiked || showMatchRecNudge ? 36 : 0 },
+          {
+            marginBottom: isSuperLiked || showMatchRecNudge ? 36 : 0,
+            marginTop: caption ? -28 : 0,
+          },
         ]}
       >
         <Show when={showUGCBadge}>
