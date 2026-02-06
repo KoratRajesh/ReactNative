@@ -1,7 +1,7 @@
 import { SyBucket } from '@api/v5/matches/types';
 import { SyMiniViewProfile } from '@api/v3/matches/types';
 
-const specialBucketsNames = ['COMPLIMENTED', 'SUPERLIKED', 'POKE'];
+const specialBucketsNames = ['COMPLIMENTED', 'SUPERLIKED', 'POKE', 'OTHER'];
 // Utility to fill remaining slots using compliments if likes are exhausted
 
 const getDistributedSlots = (
@@ -19,9 +19,9 @@ const getDistributedSlots = (
     totalMatchesCount += availableMatches;
     // For POKE bucket, add 1 extra slot
     const effectiveSlotLimit =
-      bucket.name === 'POKE' && availableMatches > bucket.slotLimit
-        ? bucket.slotLimit + 1
-        : bucket.slotLimit;
+      bucket.name === 'POKE' && availableMatches > bucket.unlockedLimit
+        ? bucket.unlockedLimit + 1
+        : bucket.unlockedLimit;
     const itemsToPick = Math.min(effectiveSlotLimit, availableMatches);
 
     // Fill slots directly from the bucket

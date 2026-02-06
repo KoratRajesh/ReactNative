@@ -51,10 +51,10 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
   const hasSentRefreshEvent = useRef(false);
   const queryClient = useQueryClient();
   const logAnalyticsEvent = (buckets: SyBucket[], refreshCondition: string) => {
-    const totalRemainingCount = buckets.reduce(
-      (acc, bucket) => acc + bucket.remainingCount,
-      0
-    );
+    // const totalRemainingCount = buckets.reduce(
+    //   (acc, bucket) => acc + bucket.remainingCount,
+    //   0
+    // );
     const totalMatches = buckets.reduce(
       (acc, bucket) => acc + bucket.matches.length,
       0
@@ -72,7 +72,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
       eventName: 'Refresh Matches',
       properties: {
         refresh_condition: refreshCondition,
-        total_remaining_count: totalRemainingCount,
+        // total_remaining_count: totalRemainingCount,
         total_matches: totalMatches,
         total_u2_pokes: pokedProfiles_u2,
         total_poke_profiles: pokeProfiles?.length,
@@ -116,26 +116,25 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
             (filter) => filter.key === filterKey
           )?.backendFilterKey ?? '';
       }
+      const refetchCondition =
+        primitiveStorage.getString(MetaInfoStorageKeys.SYRefetchCondition) ??
+        '';
 
       const { data } = await getSchmoozedYouBucketedMatches({
         authToken: authToken,
         refresh_buckets: [0],
         filter: backendFilterKey,
+        app_requested_refresh: refetchCondition === 'refetch',
       });
+
       if (!hasSentRefreshEvent.current) {
         logAnalyticsEvent(data.bucketedSyMatches, 'others');
         hasSentRefreshEvent.current = true;
       } else {
-        const refetchCondition = primitiveStorage.getString(
-          MetaInfoStorageKeys.SYRefetchCondition
-        );
-
-        if (!refetchCondition) {
-          return;
+        if (refetchCondition) {
+          logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
+          primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
         }
-
-        logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
-        primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
       }
 
       updateQuery();

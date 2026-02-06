@@ -2,7 +2,6 @@ import {
   BottomSheet,
   BottomSheetRef,
   FilterIcon,
-  FlashIcon,
   HeartIcon,
   OutlinedText,
   ScreenFrame,
@@ -62,6 +61,7 @@ import {
   useMatchFeedbackNudge,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
+  useSchmoozedYouRefetch,
   useShouldShowMatchFeedback,
   useToPokeProfiles,
   useUndoProfileQuery,
@@ -72,7 +72,6 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-// import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '../../components';
 import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
@@ -84,11 +83,9 @@ import { QueryKeyGenerator } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-// import { PreferenceTypes } from '../../../Preferences/types';
 import styles from './styles';
 import type { Props } from './types';
 import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
-
 const UndoYourSnoozeModal = lazy(() =>
   import('../../../MatchRec/components').then((module) => ({
     default: module.UndoYourSnoozeModal,
@@ -125,9 +122,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const setOneTimeRef = useRef(false);
   const [selectedChip, setSelectedChip] = useState<string>('');
   const queryClient = useQueryClient();
-  const { toggleFilter } = useFetchSyBucketData();
-  const { isRefetching, data } = useSchmoozedYouMatchesV2();
+  const { toggleFilter, paginateBucket } = useFetchSyBucketData();
+  const paginatingBucketsRef = useRef<Set<number>>(new Set());
+  const { isRefetching, data, refetch } = useSchmoozedYouMatchesV2();
   const { data: fullViewData } = useGetProfileFullData();
+
+  // setup for automatic refetch based on refetchAfterSecs from API response
+  useSchmoozedYouRefetch({
+    refetchAfterSecs: data?.refetchAfterSecs,
+    appShouldHardRefresh: data?.appShouldHardRefresh,
+    refetch,
+    isEnabled: true,
+  });
 
   console.log('fullViewData', fullViewData);
   const isTapExploreNow = useRef(false);
@@ -203,6 +209,46 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     }
   }, [matchFeedbackNudgeData]);
   // Feedback logic end
+
+  // Pagination logic - check when user returns from reacting to a match
+  const isFocused = useIsFocused();
+  const previousFocusRef = useRef(isFocused);
+
+  useEffect(() => {
+    // Check if screen just came into focus (user returned from ReactToMatch)
+    if (
+      isFocused &&
+      !previousFocusRef.current &&
+      isGoingToReactToMatchRef.current
+    ) {
+      // User has returned after reacting to a match
+      isGoingToReactToMatchRef.current = false;
+    }
+    previousFocusRef.current = isFocused;
+  }, [isFocused]);
+
+  // Initial pagination check when data loads or userHasUnlimitedLikes changes
+  // useEffect(() => {
+  //   if (data?.bucketedSyMatches && isFocused) {
+  //     console.log(
+  //       '[Pagination] Initial check triggered, userHasUnlimitedLikes:',
+  //       data.userHasUnlimitedLikes
+  //     );
+  //     checkAndTriggerPagination();
+  //   }
+  // }, [
+  //   data?.bucketedSyMatches,
+  //   data?.userHasUnlimitedLikes,
+  //   isFocused,
+  //   checkAndTriggerPagination,
+  // ]);
+
+  // Clear pagination flags when data changes (new data has arrived)
+  useEffect(() => {
+    if (data?.bucketedSyMatches) {
+      paginatingBucketsRef.current.clear();
+    }
+  }, [data?.bucketedSyMatches]);
 
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
@@ -385,24 +431,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     // });
   }, [navigation]);
 
-  // const goToSettingsScreen = useCallback(() => {
-  //   navigation.navigate('Preferences', {
-  //     preference: PreferenceTypes.MATCH_PREFERENCE,
-  //     scrollToPauseAccount: false,
-  //   });
-  //   AnalyticsManager.logEvent({
-  //     eventType: EventEnum.SchmoozedYouScreen,
-  //     eventName: 'Preferences screen',
-  //   });
-  //   AnalyticsManager.logEvent({
-  //     eventType: EventEnum.Preferences,
-  //     eventName: 'Preferences CTA Clicked',
-  //     properties: {
-  //       screen: 'schmoozed_you',
-  //     },
-  //   });
-  // }, [navigation]);
-
   const checkIfIsRecentMatch = useCallback(
     (match: MatchProfile) => {
       const isRecentMatch = recentMatches.some(
@@ -578,7 +606,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             filter: mixpanelKey,
           },
         });
-        // moreMatchesSheetRef.current?.present();
         onPressSeeWhoLikesYou('locked_profile');
         return;
       }
@@ -590,18 +617,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const renderSection = useCallback(
     ({ section, index }) => {
       const items: JSX.Element[] = [];
-      if (section.title == 'Poked you' && selectedChip !== 'only_with_pokes') {
+      if (section.bucketName === 'POKE') {
         return null;
-      } else if (
-        section.title == 'Complimented you' &&
-        selectedChip !== 'only_with_compliments'
-      ) {
+      } else if (section.bucketName === 'COMPLIMENTED') {
         return null;
       } else {
         if (index % NUM_COLS !== 0) return null;
-
         const sectionStartIndex = section.startIndex || 0; // Precomputed start index of the section
-
         for (let i = index; i < NUM_COLS + index; i++) {
           if (i >= section.data.length) break;
           const flattenedIndex = sectionStartIndex + i;
@@ -627,64 +649,48 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           );
         }
       }
-
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [checkIfIsRecentMatch, onPressMatchItem, selectedChip]
+    [checkIfIsRecentMatch, onPressMatchItem]
   );
 
   const renderSectionHeader = useCallback(
     ({
       section,
     }: {
-      section: { title: string; data: MatchProfile[]; startIndex?: number };
+      section: {
+        title: string;
+        data: MatchProfile[];
+        startIndex?: number;
+        bucketName: string;
+      };
     }) => {
-      if (section.title === 'Poked you' && selectedChip !== 'only_with_pokes') {
+      if (section.bucketName === 'POKE') {
         return null;
       }
-      if (
-        section.title === 'Complimented you' &&
-        selectedChip !== 'only_with_compliments'
-      ) {
+      if (section.bucketName === 'COMPLIMENTED') {
         return null;
       }
       return (
         <Show when={section.title !== 'locked-matches'}>
           <View style={styles.sectionHeader}>
-            <Show
-              when={section.title === 'Complimented you'}
-              fallback={
-                <Show
-                  when={section.title === 'Poked you'}
-                  fallback={
-                    <HeartIcon
-                      isFilled
-                      color={colors.primary.blueShadesBlue_4}
-                      gradientColors={['#BEECFE', '#F5FDFF']}
-                      size={16}
-                      strokeWidth={1.6}
-                    />
-                  }
-                >
-                  <FastImage
-                    style={{ width: 16, height: 16 }}
-                    source={{
-                      uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/sy-filter-assets/poke-unselected.webp',
-                    }}
-                  />
-                </Show>
-              }
-            >
-              <FlashIcon />
-            </Show>
-
-            <StyledText variant="h4">{section.title}</StyledText>
+            <HeartIcon
+              isFilled
+              color={colors.primary.blueShadesBlue_4}
+              gradientColors={['#BEECFE', '#F5FDFF']}
+              size={16}
+              strokeWidth={1.6}
+            />
+            <StyledText variant="h4">
+              {section.title === 'OTHER' ? 'Liked you' : section.title}
+            </StyledText>
           </View>
         </Show>
       );
     },
-    [selectedChip]
+    []
   );
+
   useSchmoozedYouTabVisit({
     fetchNewMatches: () => {
       queryClient.invalidateQueries({
@@ -699,13 +705,93 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
     const currentScrollY = contentOffset.y;
     const isScrollingDown = currentScrollY > previousScrollY.current;
+
+    // Check if user is near the bottom (500px threshold for smooth pagination)
+    const distanceFromBottom =
+      contentSize.height - (layoutMeasurement.height + contentOffset.y);
+    const isNearBottom = distanceFromBottom < 500;
+
+    // Debug logging for scroll position
+    if (isNearBottom && isScrollingDown) {
+      console.log('======>>> Near bottom detected:', {
+        distanceFromBottom,
+        isScrollingDown,
+        userHasUnlimitedLikes: data?.userHasUnlimitedLikes,
+        hasBuckets: !!data?.bucketedSyMatches,
+        bucketsCount: data?.bucketedSyMatches?.length,
+      });
+    }
+
+    // Trigger pagination when scrolling down and near bottom
+    // Only for users with unlimited likes - free users see locked matches
+    if (
+      isNearBottom &&
+      isScrollingDown &&
+      data?.bucketedSyMatches &&
+      data?.userHasUnlimitedLikes
+    ) {
+      console.log('======>>> Conditions met, checking buckets...');
+
+      for (const bucket of data.bucketedSyMatches) {
+        console.log(`======>>> Checking bucket: ${bucket.name} (${bucket.id})`);
+
+        // Skip POKE and COMPLIMENTED buckets
+        if (bucket.name === 'POKE' || bucket.name === 'COMPLIMENTED') {
+          console.log(
+            `======>>> Skipping ${bucket.name} bucket (horizontal scroll)`
+          );
+          continue;
+        }
+
+        // Skip if this bucket is already being paginated
+        if (paginatingBucketsRef.current.has(bucket.id)) {
+          console.log(
+            `======>>> Bucket ${bucket.id} already paginating, skipping`
+          );
+          continue;
+        }
+
+        const totalMatches = bucket.matches.length;
+        const hasMoreAfter = bucket.hasMoreAfter;
+
+        console.log(`======>>> Bucket ${bucket.name} (${bucket.id}):`, {
+          totalMatches,
+          hasMoreAfter,
+          shouldPaginate: hasMoreAfter,
+        });
+
+        // For unlimited users, just check if more data is available
+        if (hasMoreAfter) {
+          console.log(
+            `======>>> ✅ Triggering for bucket ${bucket.name} (${bucket.id}), matches: ${totalMatches}`
+          );
+
+          // Mark this bucket as being paginated
+          paginatingBucketsRef.current.add(bucket.id);
+
+          // Trigger pagination
+          paginateBucket(bucket.id, 20);
+
+          // Clear the flag after a delay to allow retry if needed
+          setTimeout(() => {
+            paginatingBucketsRef.current.delete(bucket.id);
+          }, 2000);
+
+          // BREAK after triggering the first eligible bucket to avoid firing multiple at once
+          break;
+        }
+      }
+    }
+
+    // Show locked matches sheet at absolute bottom
     const isAtBottom =
-      layoutMeasurement.height + contentOffset.y >= contentSize.height - 20; // Buffer of 20px
+      layoutMeasurement.height + contentOffset.y >= contentSize.height - 20;
     if (isAtBottom && hasSomeLockedMatches && isScrollingDown) {
       if (!pokeProfiles?.length) {
         moreMatchesSheetRef.current?.present();
       }
     }
+
     previousScrollY.current = currentScrollY;
   };
 
@@ -901,24 +987,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const seeAllComplimentedYou = useCallback(() => {
     navigation.navigate('FilteredAllProfiles', {
       profiles:
-        syGrid?.find((item) => item.title == 'Complimented you')?.data ?? [],
+        syGrid?.find((item) => item.title == 'COMPLIMENTED')?.data ?? [],
     });
   }, [navigation, syGrid]);
 
   const seeAllPokedYou = useCallback(() => {
     navigation.navigate('FilteredAllProfiles', {
-      profiles: syGrid?.find((item) => item.title == 'Poked you')?.data ?? [],
+      profiles: syGrid?.find((item) => item.title == 'POKE')?.data ?? [],
     });
   }, [navigation, syGrid]);
-
-  // const seeAllPokedYou1 = useCallback(() => {
-  //   setSelectedChip('only_with_pokes');
-  //   toggleFilter('only_with_pokes');
-  //   AnalyticsManager.logEvent({
-  //     eventType: EventEnum.SchmoozedYouScreen,
-  //     eventName: 'See all poked you',
-  //   });
-  // }, [toggleFilter]);
 
   const toastShown = useRef(false);
   useEffect(() => {
@@ -1146,9 +1223,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                         ) : null}
                         {syGrid?.findIndex(
                           (item) =>
-                            item.title == 'Poked you' &&
-                            selectedChip !== 'only_with_pokes' &&
-                            item.data?.length > 0
+                            item.title == 'POKE' && item.data?.length > 0
                         ) !== -1 ? (
                           <>
                             {user?.gender === 'Male' &&
@@ -1169,17 +1244,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                               seeAllPokedYou={seeAllPokedYou}
                               title={'Poked you'}
                               data={
-                                syGrid?.find(
-                                  (item) => item.title == 'Poked you'
-                                )?.data
+                                syGrid?.find((item) => item.title == 'POKE')
+                                  ?.data ?? []
                               }
                             />
                           </>
                         ) : null}
                         {syGrid?.findIndex(
                           (item) =>
-                            item.title == 'Complimented you' &&
-                            selectedChip !== 'only_with_compliments' &&
+                            item.title == 'COMPLIMENTED' &&
                             item.data?.length > 0
                         ) !== -1 ? (
                           <ComplimentSection
@@ -1188,8 +1261,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                             title={'Complimented you'}
                             data={
                               syGrid?.find(
-                                (item) => item.title == 'Complimented you'
-                              )?.data
+                                (item) => item.title == 'COMPLIMENTED'
+                              )?.data ?? []
                             }
                           />
                         ) : null}

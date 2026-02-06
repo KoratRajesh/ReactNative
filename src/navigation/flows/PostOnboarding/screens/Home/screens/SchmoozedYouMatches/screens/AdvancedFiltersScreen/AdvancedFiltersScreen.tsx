@@ -9,9 +9,15 @@ import {
   TopNavIconButton,
 } from '@components';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { colors, dimensions } from '@foundation';
 import { SetAdvancedFiltersPayload } from '@api/v1/matches/types';
-import { useSYSetAdvancedFiltersMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useAdvancedFilterResetMutation,
+  useSchmoozedYouMatchesV2,
+  useSYSetAdvancedFiltersMutation,
+} from '@hooks';
+import { convertKeysToCamel } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   lazy,
@@ -32,28 +38,29 @@ import styles from './styles';
 import { Props } from './types';
 import { useFetchInitData } from '@hooks';
 import { inchesToFeetAndInches } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/utils';
+import { AdvancedFilters } from '@api/v5/matches/types';
 
-const MAX_AGE = 45;
 const MIN_AGE = 18;
-const MAX_HEIGHT_INCHES = 84;
+const MAX_AGE = 45;
 const MIN_HEIGHT_INCHES = 36;
+const MAX_HEIGHT_INCHES = 84;
 const MAX_DISTANCE_KM = 120;
 const MIN_DISTANCE_KM = 5;
 const ALLOW_BEYOND_MAX_DISTANCE = true;
 
-const getDefaultFilters = (minAge = 20, maxAge = 25) => ({
-  min_age: minAge,
-  max_age: maxAge,
-  min_height_inches: MIN_HEIGHT_INCHES,
-  max_height_inches: MAX_HEIGHT_INCHES,
-  max_distance_km: MAX_DISTANCE_KM,
-  dating_intentions: [],
-  smoking_habit: [],
-  drinking_habit: [],
+const defaultFilters: AdvancedFilters = {
+  minAge: MIN_AGE,
+  maxAge: MAX_AGE,
+  minHeightInches: MIN_HEIGHT_INCHES,
+  maxHeightInches: MAX_HEIGHT_INCHES,
+  allowBeyondMaxDistance: ALLOW_BEYOND_MAX_DISTANCE,
+  maxDistanceKm: MAX_DISTANCE_KM,
+  religiousBelief: [],
+  datingIntentions: [],
+  smokingHabit: [],
+  drinkingHabit: [],
   languages: [],
-  religious_belief: [],
-  allow_beyond_max_distance: ALLOW_BEYOND_MAX_DISTANCE,
-});
+};
 
 const SaveYourChangesModal = lazy(() =>
   import('./components').then((module) => ({
@@ -62,12 +69,6 @@ const SaveYourChangesModal = lazy(() =>
 );
 
 const AdvancedFiltersScreen = ({ navigation }: Props) => {
-  const { data: userDetails } = useUserDetailsQuery({
-    select: (data) => ({
-      matchWithMaxAge: data.matchWithMaxAge,
-      matchWithMinAge: data.matchWithMinAge,
-    }),
-  });
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[14]),
@@ -77,34 +78,52 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     select: (data) => data.syAdvancedFilterConfig,
   });
 
-  const { mutate: setAdvancedFilters } = useSYSetAdvancedFiltersMutation({});
-  const [localFilters, setLocalFilters] = useState<SetAdvancedFiltersPayload>({
-    payload: getDefaultFilters(
-      userDetails?.matchWithMinAge,
-      userDetails?.matchWithMaxAge
-    ),
+  const { mutateAsync: setAdvancedFilters } = useSYSetAdvancedFiltersMutation({
+    onSuccess: () => {
+      console.log('==> SY Filters updated successfully');
+    },
+  });
+  const { mutate: resetAdvancedFilters } = useAdvancedFilterResetMutation({});
+  const { data: advancedFilters } = useSchmoozedYouMatchesV2({
+    select: (data) => data.advancedFilters,
   });
 
-  const onPressUnlock = useCallback(() => {
-    setAdvancedFilters(localFilters);
-  }, [localFilters, setAdvancedFilters]);
+  const [localFilters, setLocalFilters] = useState<AdvancedFilters>(
+    advancedFilters ?? defaultFilters
+  );
+
+  useEffect(() => {
+    if (advancedFilters) {
+      setLocalFilters(advancedFilters);
+    }
+  }, [advancedFilters]);
+
+  const onPressUnlock = useCallback(async () => {
+    try {
+      // Wait for the API response before proceeding
+      await setAdvancedFilters({
+        payload: convertKeysToCamel(localFilters) as SetAdvancedFiltersPayload,
+      });
+
+      // After successful API response, set refetch condition
+      // This will trigger the SY API call with app_requested_refresh=true
+      primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+
+      // Wait a bit for the refetch to be triggered
+      setTimeout(() => {
+        navigation.goBack();
+      }, 400);
+    } catch (error) {
+      console.error('[AdvancedFilters] Error updating filters:', error);
+    }
+  }, [localFilters, setAdvancedFilters, navigation]);
 
   const [isSaveChangesModalVisible, setIsSaveChangesModalVisible] =
     useState(false);
 
   const hasChange = useMemo(() => {
-    const currentDefaults = getDefaultFilters(
-      userDetails?.matchWithMinAge,
-      userDetails?.matchWithMaxAge
-    );
-    return (
-      JSON.stringify(localFilters.payload) !== JSON.stringify(currentDefaults)
-    );
-  }, [
-    localFilters.payload,
-    userDetails?.matchWithMinAge,
-    userDetails?.matchWithMaxAge,
-  ]);
+    return JSON.stringify(localFilters) !== JSON.stringify(defaultFilters);
+  }, [localFilters]);
 
   const allowBackActionRef = useRef<boolean>(false);
   const onPressBack = useCallback(() => {
@@ -128,92 +147,65 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
   const updateAgeRange = useCallback((value: [number, number]) => {
     setLocalFilters((prev) => ({
       ...prev,
-      payload: {
-        ...prev.payload,
-        min_age: value[0],
-        max_age: value[1],
-      },
+      minAge: value[0],
+      maxAge: value[1],
     }));
   }, []);
 
   const updateHeightRange = useCallback((value: [number, number]) => {
     setLocalFilters((prev) => ({
       ...prev,
-      payload: {
-        ...prev.payload,
-        min_height_inches: value[0],
-        max_height_inches: value[1],
-      },
+      minHeightInches: value[0],
+      maxHeightInches: value[1],
     }));
   }, []);
 
   const updateDistance = useCallback((value: number) => {
     setLocalFilters((prev) => ({
       ...prev,
-      payload: {
-        ...prev.payload,
-        max_distance_km: value,
-      },
+      maxDistanceKm: value,
     }));
   }, []);
 
   const updateDatingIntentions = useCallback((value: string[]) => {
     setLocalFilters((prev) => ({
       ...prev,
-      payload: {
-        ...prev.payload,
-        dating_intentions: value,
-      },
+      datingIntentions: value,
     }));
   }, []);
 
   const updateAllowBeyondMaxDistance = useCallback((value: boolean) => {
     setLocalFilters((prev) => ({
       ...prev,
-      payload: {
-        ...prev.payload,
-        allow_beyond_max_distance: value,
-      },
+      allowBeyondMaxDistance: value,
     }));
   }, []);
 
   const updateSmokingHabit = useCallback((value: string[]) => {
     setLocalFilters((prev) => ({
       ...prev,
-      payload: {
-        ...prev.payload,
-        smoking_habit: value,
-      },
+      smokingHabit: value,
     }));
   }, []);
 
   const updateDrinkingHabit = useCallback((value: string[]) => {
     setLocalFilters((prev) => ({
       ...prev,
-      payload: {
-        ...prev.payload,
-        drinking_habit: value,
-      },
+      drinkingHabit: value,
     }));
   }, []);
 
   const updateLanguages = useCallback((value: string[]) => {
     setLocalFilters((prev) => ({
       ...prev,
-      payload: {
-        ...prev.payload,
-        languages: value,
-      },
+      languages: value,
     }));
   }, []);
 
   const updateReligiousBelief = useCallback((value: string[]) => {
     setLocalFilters((prev) => ({
       ...prev,
-      payload: {
-        ...prev.payload,
-        religious_belief: value,
-      },
+      religiousBelief: value,
     }));
   }, []);
 
@@ -223,13 +215,9 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
   );
 
   const onPressReset = useCallback(() => {
-    setLocalFilters({
-      payload: getDefaultFilters(
-        userDetails?.matchWithMinAge,
-        userDetails?.matchWithMaxAge
-      ),
-    });
-  }, [userDetails?.matchWithMinAge, userDetails?.matchWithMaxAge]);
+    resetAdvancedFilters({});
+    setLocalFilters(defaultFilters);
+  }, [resetAdvancedFilters]);
 
   return (
     <>
@@ -279,8 +267,8 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               min={MIN_AGE}
               title="What’s their age?"
               initialValue={
-                localFilters.payload.min_age && localFilters.payload.max_age
-                  ? [localFilters.payload.min_age, localFilters.payload.max_age]
+                localFilters.minAge && localFilters.maxAge
+                  ? [localFilters.minAge, localFilters.maxAge]
                   : undefined
               }
               onChange={updateAgeRange}
@@ -293,26 +281,19 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               min={MIN_HEIGHT_INCHES}
               title="What’s their height?"
               initialValue={
-                localFilters.payload.min_height_inches &&
-                localFilters.payload.max_height_inches
-                  ? [
-                      localFilters.payload.min_height_inches,
-                      localFilters.payload.max_height_inches,
-                    ]
+                localFilters.minHeightInches && localFilters.maxHeightInches
+                  ? [localFilters.minHeightInches, localFilters.maxHeightInches]
                   : undefined
               }
               onChange={updateHeightRange}
             />
             <Divider />
             <DistanceField
+              initialValue={localFilters.maxDistanceKm}
               maxDistance={MAX_DISTANCE_KM}
               minDistance={MIN_DISTANCE_KM}
-              initialValue={
-                localFilters.payload.max_distance_km ?? MAX_DISTANCE_KM
-              }
               isAllowBeyondMaxDistance={
-                localFilters.payload.allow_beyond_max_distance ??
-                ALLOW_BEYOND_MAX_DISTANCE
+                localFilters.allowBeyondMaxDistance ?? ALLOW_BEYOND_MAX_DISTANCE
               }
               onAllowBeyondMaxDistance={updateAllowBeyondMaxDistance}
               onChange={updateDistance}
@@ -322,7 +303,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               bottomSheetName="datingIntentions"
               choices={filterConfig?.datingIntentionsChoices || []}
               icon={require('@images/user-profile-edit-screen/dating-intention.webp')}
-              initialValue={localFilters.payload.dating_intentions}
+              initialValue={localFilters.datingIntentions}
               title="What's their dating goal?"
               onChange={updateDatingIntentions}
             />
@@ -331,7 +312,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               bottomSheetName="smokingHabit"
               choices={filterConfig?.smokingHabitChoices || []}
               icon={require('@images/user-profile-edit-screen/smoking.webp')}
-              initialValue={localFilters.payload.smoking_habit}
+              initialValue={localFilters.smokingHabit}
               title="Do they smoke?"
               onChange={updateSmokingHabit}
             />
@@ -340,7 +321,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               bottomSheetName="drinkingHabit"
               choices={filterConfig?.drinkingHabitChoices || []}
               icon={require('@images/user-profile-edit-screen/drinking.webp')}
-              initialValue={localFilters.payload.drinking_habit}
+              initialValue={localFilters.drinkingHabit}
               title="Do they drink?"
               onChange={updateDrinkingHabit}
             />
@@ -349,7 +330,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               bottomSheetName="languages"
               choices={filterConfig?.languagesChoices || []}
               icon={require('@images/user-profile-edit-screen/language.webp')}
-              initialValue={localFilters.payload.languages}
+              initialValue={localFilters.languages}
               title="Which languages do they speak?"
               onChange={updateLanguages}
             />
@@ -358,7 +339,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               bottomSheetName="religiousBeliefs"
               choices={filterConfig?.religiousBeliefChoices || []}
               icon={require('@images/user-profile-edit-screen/religious-beliefs.webp')}
-              initialValue={localFilters.payload.religious_belief}
+              initialValue={localFilters.religiousBelief}
               title="What's their religious beliefs?"
               onChange={updateReligiousBelief}
             />

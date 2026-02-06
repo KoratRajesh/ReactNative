@@ -8,39 +8,19 @@ const transformSchmoozedYouData = (
   return {
     success: rawData.success,
     data: {
-      // totalCounts: {
-      //   totalVerifiedProfiles:
-      //     rawData.data.total_counts.total_verified_profiles ?? 0,
-      //   totalSyMatchesCount:
-      //     rawData.data.total_counts.total_sy_matches_count ?? 0,
-      //   totalActiveTodayCount:
-      //     rawData.data.total_counts.total_active_today_count ?? 0,
-      //   totalWithDatingIntentionsCount:
-      //     rawData.data.total_counts.total_with_dating_intentions_count ?? 0,
-      //   totalWithPromptsCount:
-      //     rawData.data.total_counts.total_with_prompts_count ?? 0,
-      //   totalWithHometownCount:
-      //     rawData.data.total_counts.total_with_hometown_count ?? 0,
-      //   totalWithReligiousBeliefCount:
-      //     rawData.data.total_counts.total_with_religious_belief_count ?? 0,
-      // },
-      totalSyMatchesCount: rawData.data.total_sy_matches_count ?? 0,
-      totalVerifiedProfiles: rawData.data.total_verified_profiles ?? 0,
       bucketedSyMatches: rawData.data.bucketed_sy_matches.map((bucket) => {
         return {
           id: bucket.id,
           name: bucket.name,
-          remainingCount: bucket.remaining_count,
-          slotLimit: bucket.slot_limit,
-          slotPriority: bucket.slot_priority,
+          hasMoreAfter: bucket.has_more_after,
+          unlockedLimit: bucket.unlocked_limit,
+          lockedLimit: bucket.locked_limit,
           matches: bucket.matches.map((match) => {
             return transformSyMiniView(match);
           }),
         };
       }),
       filterConfig: {
-        countDisplayThreshold:
-          rawData.data.filter_config.count_display_threshold,
         filters: rawData.data.filter_config.filters.map((filter) => {
           return {
             labelName: filter.label_name,
@@ -56,6 +36,24 @@ const transformSchmoozedYouData = (
             countDisplayThreshold: filter.count_display_threshold,
           };
         }),
+      },
+      // userHasUnlimitedLikes: rawData.data.user_has_unlimited_likes,
+      userHasUnlimitedLikes: true,
+      refetchAfterSecs: rawData.data.refetch_after_secs,
+      appShouldHardRefresh: rawData.data.app_should_hard_refresh,
+      advancedFilters: {
+        minAge: rawData.data.advanced_filters.min_age,
+        maxAge: rawData.data.advanced_filters.max_age,
+        minHeightInches: rawData.data.advanced_filters.min_height_inches,
+        maxHeightInches: rawData.data.advanced_filters.max_height_inches,
+        allowBeyondMaxDistance:
+          rawData.data.advanced_filters.allow_beyond_max_distance,
+        maxDistanceKm: rawData.data.advanced_filters.max_distance_km,
+        religiousBelief: rawData.data.advanced_filters.religious_belief ?? [],
+        datingIntentions: rawData.data.advanced_filters.dating_intentions ?? [],
+        smokingHabit: rawData.data.advanced_filters.smoking_habit ?? [],
+        drinkingHabit: rawData.data.advanced_filters.drinking_habit ?? [],
+        languages: rawData.data.advanced_filters.languages ?? [],
       },
     },
   };

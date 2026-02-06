@@ -36,11 +36,11 @@ const useCalculateSyGrid = () => {
     return schmoozedYouConfig.totalSyMatchesPerPage;
   }, [schmoozedYouConfig]);
 
-  const COMPLIMENT_SLOTS = useMemo(() => {
-    if (!schmoozedYouConfig) return 4;
+  // const COMPLIMENT_SLOTS = useMemo(() => {
+  //   if (!schmoozedYouConfig) return 4;
 
-    return schmoozedYouConfig.complimentsSlotSize;
-  }, [schmoozedYouConfig]);
+  //   return schmoozedYouConfig.complimentsSlotSize;
+  // }, [schmoozedYouConfig]);
 
   const [totalMatchesCount, setTotalMatchesCount] = useState(0);
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
@@ -101,57 +101,83 @@ const useCalculateSyGrid = () => {
     return { result, lockedMatches };
   }, [MATCHES_PER_PAGE, data, reactedMatchesCache]);
 
-  const dataToRender = useMemo(() => {
-    const compliments: SyMiniViewProfile[] = [];
-    const superliked: SyMiniViewProfile[] = [];
-    const poke: SyMiniViewProfile[] = [];
-    const others: SyMiniViewProfile[] = [];
+  const sections = useMemo(() => {
+    if (!data) return [];
+    const { bucketedSyMatches, userHasUnlimitedLikes } = data;
+    const results: {
+      title: string;
+      data: SyMiniViewProfile[];
+      startIndex: number;
+      bucketName: string;
+    }[] = [];
+    let startIndex = 0;
     const lockedMatches: SyMiniViewProfile[] = [];
-    // Classify the matchList into categories
-    matchList.result.forEach((item) => {
-      const isPokeMatch = !!item.matchUserActions.pokeNote;
 
-      if (isPokeMatch) {
-        poke.push(item);
-      } else if (item.matchUserActions.compliments.length > 0) {
-        compliments.push(item);
-      } else if (item.matchUserActions.isSuperliked) {
-        superliked.push(item);
-      } else {
-        others.push(item);
+    // Process each bucket from backend directly
+    bucketedSyMatches.forEach((bucket) => {
+      const unlockedCount = userHasUnlimitedLikes
+        ? bucket.matches.length
+        : bucket.unlockedLimit;
+      const unlocked = bucket.matches.slice(0, unlockedCount);
+      const locked = bucket.matches.slice(
+        unlockedCount,
+        unlockedCount + (userHasUnlimitedLikes ? 0 : bucket.lockedLimit)
+      );
+
+      // Add unlocked matches as a section if they exist
+      if (unlocked.length > 0) {
+        // Inject recent matches if this is the first non-special bucket
+        const data =
+          bucket.name !== 'POKE' &&
+          bucket.name !== 'COMPLIMENTED' &&
+          bucket.name !== 'SUPERLIKED' &&
+          recentMatches.length > 0 &&
+          results.filter(
+            (r) =>
+              r.bucketName !== 'POKE' &&
+              r.bucketName !== 'COMPLIMENTED' &&
+              r.bucketName !== 'SUPERLIKED'
+          ).length === 0
+            ? [...recentMatches, ...unlocked]
+            : unlocked;
+
+        results.push({
+          title: bucket.name,
+          data,
+          startIndex,
+          bucketName: bucket.name,
+        });
+        startIndex += data.length;
       }
+
+      // Collect locked matches
+      lockedMatches.push(...locked);
     });
 
-    lockedMatches.push(...matchList.lockedMatches);
-
-    // Calculate how much space is left for the rest of the matches
-    const totalItems =
-      compliments.length +
-      superliked.length +
-      // poke.length +
-      recentMatches.length;
-    const remainingSlots = MATCHES_PER_PAGE - totalItems;
-
-    let finalList = [
-      ...poke, // Add poke matches
-      ...compliments.slice(0, COMPLIMENT_SLOTS), // Compliments with a cap
-      ...superliked,
-      ...recentMatches,
-      ...others.slice(0, remainingSlots), // Fill remaining slots with others
-    ];
-
-    // If the final list is less than MATCHES_PER_PAGE, add more compliments
-    if (finalList.length < MATCHES_PER_PAGE) {
-      const remainingCompliments = compliments.slice(
-        COMPLIMENT_SLOTS,
-        COMPLIMENT_SLOTS + (MATCHES_PER_PAGE - finalList.length)
-      );
-      finalList = [...finalList, ...remainingCompliments];
+    // Add locked matches section if any
+    if (lockedMatches.length > 0) {
+      results.push({
+        title: 'locked-matches',
+        data: lockedMatches.slice(0, 2),
+        startIndex,
+        bucketName: 'locked-matches',
+      });
     }
 
+    return results;
+  }, [data, recentMatches]);
+
+  const dataToRender = useMemo(() => {
+    const unlockedMatches = sections
+      .filter((s) => s.title !== 'locked-matches')
+      .flatMap((s) => s.data);
+    const lockedMatches =
+      sections.find((s) => s.title === 'locked-matches')?.data ?? [];
+
     const actualNewIds = calculateActualNewIds(
-      finalList.map((item) => item.otherUserProfile.userId)
+      unlockedMatches.map((item) => item.otherUserProfile.userId)
     );
+
     viewProfile({
       payload: {
         other_user_ids: actualNewIds,
@@ -159,85 +185,8 @@ const useCalculateSyGrid = () => {
       },
     });
 
-    return {
-      unlockedMatches: finalList.slice(0, MATCHES_PER_PAGE + poke.length),
-      lockedMatches,
-    };
-  }, [
-    COMPLIMENT_SLOTS,
-    MATCHES_PER_PAGE,
-    calculateActualNewIds,
-    matchList.lockedMatches,
-    matchList.result,
-    recentMatches,
-    viewProfile,
-  ]);
-
-  const calculateGrid = useCallback(() => {
-    // Recreate the compliments, poke, and others arrays based on dataToRender
-    const compliments: SyMiniViewProfile[] = [];
-    const poke: SyMiniViewProfile[] = [];
-    const others: SyMiniViewProfile[] = [];
-    const lockedMatches: SyMiniViewProfile[] = [];
-
-    dataToRender.unlockedMatches.forEach((item) => {
-      if (item.matchUserActions.compliments.length > 0) {
-        compliments.push(item);
-      } else if (item.matchUserActions.pokeNote) {
-        poke.push(item);
-      } else {
-        others.push(item);
-      }
-    });
-
-    lockedMatches.push(...dataToRender.lockedMatches);
-
-    const results: {
-      title: string;
-      data: SyMiniViewProfile[];
-      startIndex: number;
-    }[] = [];
-    let startIndex = 0;
-    if (poke.length > 0) {
-      results.push({
-        title: 'Poked you',
-        data: poke,
-        startIndex,
-      });
-      startIndex += poke.length;
-    }
-    if (compliments.length > 0) {
-      results.push({
-        title: 'Complimented you',
-        data: compliments,
-        startIndex,
-      });
-      startIndex += compliments.length;
-    }
-
-    if (others.length > 0) {
-      results.push({
-        title: 'Liked you',
-        data: others,
-        startIndex,
-      });
-    }
-
-    if (lockedMatches.length > 0) {
-      results.push({
-        title: 'locked-matches',
-        data: lockedMatches,
-        startIndex,
-      });
-    }
-
-    return results;
-  }, [dataToRender.lockedMatches, dataToRender.unlockedMatches]);
-
-  const sections = useMemo(() => {
-    const grid = calculateGrid();
-    return grid;
-  }, [calculateGrid]);
+    return { unlockedMatches, lockedMatches };
+  }, [calculateActualNewIds, sections, viewProfile]);
 
   const calculateNextNMatches = useCallback(
     (index: number) => {

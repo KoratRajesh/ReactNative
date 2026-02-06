@@ -31,10 +31,11 @@ const useFetchSyBucketData = () => {
     const buckets: number[] = [];
     data.bucketedSyMatches.forEach((bucket) => {
       const totalMatches = bucket.matches.length;
-      const remainingMatches = bucket.remainingCount;
-      const slotLimit = bucket.slotLimit;
+      // const remainingMatches = bucket.remainingCount;
+      const hasMoreAfter = bucket.hasMoreAfter;
+      const unlockedLimit = bucket.unlockedLimit;
 
-      if (remainingMatches > 0 && totalMatches < 3 * slotLimit) {
+      if (hasMoreAfter && totalMatches < 3 * unlockedLimit) {
         buckets.push(bucket.id);
       }
     });
@@ -64,19 +65,37 @@ const useFetchSyBucketData = () => {
       authToken: authToken,
       refresh_buckets: refresh_buckets,
       filter: backendFilterKey ?? '',
+      app_requested_refresh: true,
     });
+
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),
       (prev) => {
         if (!prev) return prev;
+
+        // When appShouldHardRefresh is true, completely replace all data
+        // DO NOT merge or append - replace EVERY bucket, EVERY filter
+        if (data.appShouldHardRefresh) {
+          console.log('[fetchBucketData] Hard refresh - replacing all data');
+          return {
+            ...data,
+            // Preserve any client-side only fields if needed
+          };
+        }
+
+        // Normal incremental update - merge new matches with existing ones
         const allExistingUserIds = new Set(
           prev.bucketedSyMatches.flatMap((bucket) =>
             bucket.matches.map((match) => match.otherUserProfile.userId)
           )
         );
+
         return {
           ...prev,
-          totalSyMatchesCount: data.totalSyMatchesCount,
+          // totalSyMatchesCount: data.totalSyMatchesCount,
+          refetchAfterSecs: data.refetchAfterSecs,
+          appShouldHardRefresh: data.appShouldHardRefresh,
+          filterConfig: data.filterConfig, // Update filter config with latest counts
           bucketedSyMatches: prev.bucketedSyMatches.map((bucket) => {
             const newBucket = data.bucketedSyMatches.find(
               (item) => item.id === bucket.id
@@ -91,6 +110,101 @@ const useFetchSyBucketData = () => {
             return {
               ...bucket,
               matches: [...bucket.matches, ...newMatches],
+            };
+          }),
+        };
+      }
+    );
+  };
+
+  /**
+   * Paginate a specific bucket using cursor-based pagination
+   * bucketId - to paginate
+   * limit - total matches to fetch (optional)
+   */
+  const paginateBucket = async (bucketId: number, limit?: number) => {
+    if (!isSignedIn || !authToken) {
+      throw new Error('User not authenticated!');
+    }
+
+    const queryData = queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+      QueryKeyGenerator.SchmoozedYouBucketedMatches()
+    );
+
+    if (!queryData) {
+      return;
+    }
+
+    // Find the bucket to paginate
+    const bucket = queryData.bucketedSyMatches.find((b) => b.id === bucketId);
+    if (!bucket || !bucket.hasMoreAfter) {
+      return; // No more data to fetch
+    }
+
+    // Get the cursor from the last match in the bucket
+    const lastMatch = bucket.matches[bucket.matches.length - 1];
+    if (!lastMatch?.cursor) {
+      console.warn('[paginateBucket] No cursor found for last match');
+      return;
+    }
+
+    const filterKey = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
+    const backendFilterKey =
+      queryData?.filterConfig.filters.find((filter) => filter.key === filterKey)
+        ?.backendFilterKey ?? '';
+
+    // Fetch paginated data
+    const { data } = await getSchmoozedYouBucketedMatches({
+      authToken: authToken,
+      filter: backendFilterKey ?? '',
+      search_after: lastMatch.cursor,
+      limit: limit || 20, //bucket.unlockedLimit
+      bucket: bucketId,
+    });
+
+    // Update query data with paginated results
+    queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+      QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      (prev) => {
+        if (!prev) return prev;
+
+        // Handle hard refresh
+        if (data.appShouldHardRefresh) {
+          console.log('[paginateBucket] Hard refresh - replacing all data');
+          return {
+            ...data,
+          };
+        }
+
+        // Get existing user IDs to avoid duplicates
+        const allExistingUserIds = new Set(
+          prev.bucketedSyMatches.flatMap((bucket) =>
+            bucket.matches.map((match) => match.otherUserProfile.userId)
+          )
+        );
+
+        return {
+          ...prev,
+          refetchAfterSecs: data.refetchAfterSecs,
+          appShouldHardRefresh: data.appShouldHardRefresh,
+          filterConfig: data.filterConfig,
+          bucketedSyMatches: prev.bucketedSyMatches.map((bucket) => {
+            if (bucket.id !== bucketId) return bucket;
+
+            const newBucket = data.bucketedSyMatches.find(
+              (item) => item.id === bucket.id
+            );
+            if (!newBucket) return bucket;
+
+            // Filter out matches that already exist
+            const newMatches = newBucket.matches.filter(
+              (match) => !allExistingUserIds.has(match.otherUserProfile.userId)
+            );
+
+            return {
+              ...bucket,
+              matches: [...bucket.matches, ...newMatches],
+              hasMoreAfter: newBucket.hasMoreAfter, // Update hasMoreAfter flag
             };
           }),
         };
@@ -145,12 +259,18 @@ const useFetchSyBucketData = () => {
     );
 
     // refetch the matches
+    primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
     setTimeout(() => {
       refetchMatches();
     }, 400);
   }, [queryClient, refetchMatches, updateSYFilters]);
 
-  return { checkForRefetch, toggleVerificationFilter, toggleFilter };
+  return {
+    checkForRefetch,
+    toggleVerificationFilter,
+    toggleFilter,
+    paginateBucket,
+  };
 };
 
 export default useFetchSyBucketData;
