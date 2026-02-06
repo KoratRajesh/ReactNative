@@ -408,6 +408,7 @@ const RejectedPhotoUploadScreen = ({
         <BottomModal ref={photoAssistantModalRef}>
           <PhotoAssistantModal
             onPress={() => {
+              firstPlusClickRef.current = false;
               photoAssistantModalRef.current?.dismiss();
               onPressPlusButton();
             }}
