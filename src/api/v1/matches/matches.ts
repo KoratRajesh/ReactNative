@@ -30,7 +30,7 @@ import type {
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
-  SetAdvancedFiltersPayload,
+  AdvancedFiltersPayload,
   UpdateSyFiltersPayload,
 } from './types';
 import {
@@ -468,11 +468,25 @@ const updateUserFeedbackOnPendingNlsSearchResult = async ({
   return success;
 };
 
-const setAdvancedFilters = async ({ payload }: SetAdvancedFiltersPayload) => {
+const setAdvancedFilters = async ({
+  authToken,
+  payload,
+}: AdvancedFiltersPayload) => {
   return await fetcher<BaseAPIResponse>(
     `${PATH_PREFIX}/schmoozed-you/advanced-filters`,
     {
+      headers: getHeaders({ authToken }),
       body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+
+const resetAdvancedFilters = async ({ authToken }: { authToken: string }) => {
+  return await fetcher<BaseAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you/advanced-filters/reset`,
+    {
+      headers: getHeaders({ authToken }),
       method: 'POST',
     }
   );
@@ -502,4 +516,5 @@ export {
   updateSyFilters,
   updateUserFeedbackOnPendingNlsSearchResult,
   setAdvancedFilters,
+  resetAdvancedFilters,
 };

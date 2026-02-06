@@ -49,3 +49,4 @@ export { default as useUndoProfileQuery } from './useUndoProfileQuery';
 export { default as useUpdateSYFilters } from './useUpdateSYFilters';
 export { default as useSYSetAdvancedFiltersMutation } from './useSYAdvancedFiltersMutation';
 export { default as useAiComplimentActionMutation } from './useAIComplimentActionMutation';
+export { default as useAdvancedFilterResetMutation } from './useAdvancedFilterResetMutation';
