@@ -1,6 +1,18 @@
 import * as Crypto from 'expo-crypto';
 import * as MediaLibrary from 'expo-media-library';
-import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
+
+import { AddPhotoRef, Props, SubmitProps } from './types';
+import {
+  Alert,
+  Dimensions,
+  FlatList,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -13,6 +25,14 @@ import {
   TopNavIconButton,
 } from '@components';
 import {
+  CaptionView,
+  ClearPhotoSheet,
+  InvalidPhotoModal,
+  PhotoMenuSheet,
+  UserMediaGrid,
+} from './components';
+import { InitData, UserMedia, UserProfile } from '@types';
+import {
   InstagramMediaItem,
   useAiProfileFeatureStatus,
   useFetchInitData,
@@ -21,14 +41,6 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  MetaInfoStorageKeys,
-  StorageKeys,
-  asyncStorage,
-  primitiveStorage,
-} from '@storage';
-import { InitData, UserMedia, UserProfile } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
@@ -36,52 +48,42 @@ import {
   getProfilePicFromGallery,
 } from '@utils';
 import {
-  forwardRef,
+  MainPhotoTag,
+  UploadingOptionsModal,
+} from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
+import {
   ReactNode,
+  forwardRef,
   useCallback,
+  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
-  useEffect,
 } from 'react';
-import {
-  Alert,
-  Dimensions,
-  FlatList,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
-import {
-  CaptionView,
-  ClearPhotoSheet,
-  InvalidPhotoModal,
-  PhotoMenuSheet,
-  UserMediaGrid,
-} from './Components';
-import { AddPhotoRef, Props, SubmitProps } from './types';
-import { Positions } from '@components/shared/SortableList/config';
-import { navigate } from '@navigation/NavigationService';
-import {
-  MainPhotoTag,
-  UploadingOptionsModal,
-} from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
-import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
-import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import { useQueryClient } from '@providers';
+import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
+
+import FastImage from '@d11/react-native-fast-image';
+import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
-import { useCameraPermission } from 'react-native-vision-camera';
-import { styles } from './styles';
-import FastImage from '@d11/react-native-fast-image';
+import { Positions } from '@components/shared/SortableList/config';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
 import { colors } from '@foundation';
+import { navigate } from '@navigation/NavigationService';
+import { styles } from './styles';
+import { useCameraPermission } from 'react-native-vision-camera';
+import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { useQueryClient } from '@providers';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 type NavigationProp = NavProps['navigation'];
