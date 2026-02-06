@@ -393,6 +393,20 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             setIsLoading(true);
             const image = updatedPhotos[0].uri;
             const caption = updatedPhotos[0].caption;
+            if (caption !== selectedPhoto?.caption) {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.EditProfilePictures,
+                eventName: 'Caption Saved',
+                properties: {
+                  flow,
+                  is_ai_for_profile_purchased: isAiProfileLifetime,
+                  is_profile_verified:
+                    userData?.verificationState === 'VERIFIED',
+                  onboarding_mode: userData?.onboardingMode,
+                  state: captionState === 'ADD' ? 'add' : 'edit',
+                },
+              });
+            }
             try {
               await updatePhotoFromPicker(image, caption);
             } finally {
@@ -504,6 +518,21 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               ) {
                 return;
               }
+
+              if (hasCaptionChanges) {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.EditProfilePictures,
+                  eventName: 'Caption Saved',
+                  properties: {
+                    flow,
+                    is_ai_for_profile_purchased: isAiProfileLifetime,
+                    is_profile_verified:
+                      userData?.verificationState === 'VERIFIED',
+                    onboarding_mode: userData?.onboardingMode,
+                    state: captionState === 'ADD' ? 'add' : 'edit',
+                  },
+                });
+              }
               setIsLoading(true);
 
               // if order changed handle
@@ -581,8 +610,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       navigation,
       isRejectedFlow,
       userMedia,
-      selectedPhoto,
+      selectedPhoto?.caption,
+      selectedPhoto?.uuid,
+      selectedPhoto?.id,
       updatePhotoFromPicker,
+      isAiProfileLifetime,
+      userData?.verificationState,
+      userData?.onboardingMode,
+      captionState,
       getSelectedPhotosArray,
       replaceAllPhotos,
       updatePhoto,
@@ -1007,7 +1042,19 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             return;
           }
           setIsLoading(true);
-
+          if (hasCaptionChanges) {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.EditProfilePictures,
+              eventName: 'Caption Saved',
+              properties: {
+                is_ai_for_profile_purchased: isAiProfileLifetime,
+                is_profile_verified: userData?.verificationState === 'VERIFIED',
+                onboarding_mode: userData?.onboardingMode,
+                state: captionState === 'ADD' ? 'add' : 'edit',
+                flow: 'gallery',
+              },
+            });
+          }
           if (hasOrderChanged) {
             const reorderedPhotosMap = new Map<string, TransformedData>();
             updatedPhotos.forEach((up) => {
