@@ -101,7 +101,9 @@ const MoreMatchesSheet = ({
       />
       <View style={styles.content}>
         <View style={styles.textContainer}>
-          <StyledText style={styles.text}>{highlightedDescription}</StyledText>
+          <StyledText style={styles.text} variant="b2-m">
+            {highlightedDescription}
+          </StyledText>
         </View>
         <View style={styles.buttonContainer}>
           <PrimaryButton

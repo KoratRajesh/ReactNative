@@ -32,6 +32,7 @@ import type {
   ReactToMatchAPIResponse,
   AdvancedFiltersPayload,
   UpdateSyFiltersPayload,
+  AdvancedFiltersAPIResponse,
 } from './types';
 import {
   crushDataTransformer,
@@ -472,7 +473,7 @@ const setAdvancedFilters = async ({
   authToken,
   payload,
 }: AdvancedFiltersPayload) => {
-  return await fetcher<BaseAPIResponse>(
+  return await fetcher<AdvancedFiltersAPIResponse>(
     `${PATH_PREFIX}/schmoozed-you/advanced-filters`,
     {
       headers: getHeaders({ authToken }),
@@ -483,7 +484,7 @@ const setAdvancedFilters = async ({
 };
 
 const resetAdvancedFilters = async ({ authToken }: { authToken: string }) => {
-  return await fetcher<BaseAPIResponse>(
+  return await fetcher<AdvancedFiltersAPIResponse>(
     `${PATH_PREFIX}/schmoozed-you/advanced-filters/reset`,
     {
       headers: getHeaders({ authToken }),

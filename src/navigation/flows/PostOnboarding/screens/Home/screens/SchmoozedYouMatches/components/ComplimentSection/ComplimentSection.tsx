@@ -58,11 +58,11 @@ const ComplimentSection = ({
         contentContainerStyle={styles.complimentYouScrollContent}
         showsHorizontalScrollIndicator={false}
       >
-        {data.slice(0, 3).map((item, index) => {
+        {data.slice(0, 5).map((item, index) => {
           const formatted = parseFloat(
             item.matchDetails.humorMatchPercentage.toString()
           ).toFixed(1);
-          const shouldRenderBlurView = index >= 2;
+          const shouldRenderBlurView = index >= 4;
           return (
             <React.Fragment
               key={item.otherUserProfile.userId + index.toString()}

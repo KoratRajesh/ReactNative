@@ -1,8 +1,15 @@
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { resetAdvancedFilters } from '@api';
 import { useAuth } from '@hooks/auth';
+import { useQueryClient } from '@providers';
+import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
 
 type ResetAdvancedFiltersApi = typeof resetAdvancedFilters;
 type ApiReturnType = ReturnType<ResetAdvancedFiltersApi>;
@@ -20,6 +27,7 @@ const useAdvancedFilterResetMutation = ({
   ...options
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
   if (!authToken) {
     throw Error('not auth');
   }
@@ -30,6 +38,18 @@ const useAdvancedFilterResetMutation = ({
     onSuccess: (data, variables, context) => {
       if (onSuccess) {
         onSuccess(data, variables, context);
+      }
+      if (data) {
+        queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+          QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+          (prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              advancedFilters: data.data,
+            };
+          }
+        );
       }
     },
 
