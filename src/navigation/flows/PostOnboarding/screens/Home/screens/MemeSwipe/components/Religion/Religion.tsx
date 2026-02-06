@@ -1,6 +1,10 @@
-import { PlusIcon, PrimaryButton, Radio, StyledText } from '@components';
+import { PlusIcon, PrimaryButton, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -12,7 +16,7 @@ import {
 } from 'react-native';
 import CardFrame from '../../../MemeSwipe/components/CardFrame';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { queryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
@@ -31,6 +35,8 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
   const [showIntrestCard, setShowIntrestCard] = useState(false);
   const [selectedItem, setSelectedItem] = useState('');
   const { data: userData } = useUserDetailsQuery();
+  const { data: config } = useFetchInitData();
+  const religions = config?.religiousBeliefChoices || [];
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
       if (!userData?.interests?.length) {
@@ -57,15 +63,6 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
       });
     },
   });
-  const religions = [
-    'Hindu',
-    'Muslim',
-    'Christian',
-    'Sikh',
-    'Jain',
-    'Atheist',
-    'Prefer not to say',
-  ];
   const navigation = useNavigation<PostOnboardingNavigationProp>();
   useEffect(() => {
     if (isFirstCard) {
@@ -149,7 +146,7 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
             <StyledText
               variant="b2-m"
               style={{
-                color: colors.typography.typoWhite,
+                color: colors.typography.tDisabled,
                 marginHorizontal: dimensions[3],
                 textAlign: 'center',
               }}
@@ -157,19 +154,43 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
               Find matches with similar religious beliefs. If this is important,
               we recommend updating it
             </StyledText>
-            <View style={styles.infoWrap}>
+            <View style={{ height: dimensions[5] }} />
+            <View
+              style={{
+                alignItems: 'flex-start',
+                justifyContent: 'flex-start',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: dimensions[3],
+                paddingHorizontal: dimensions[5],
+              }}
+            >
               {religions.map((item) => (
                 <Pressable
                   key={item}
-                  style={{ flexDirection: 'row', gap: dimensions[3] }}
+                  hitSlop={dimensions[1]}
+                  style={{
+                    paddingHorizontal: dimensions[2.5],
+                    paddingVertical: dimensions[2],
+                    borderRadius: borderRadii.lg,
+                    backgroundColor: colors.common.white_8,
+                    borderWidth: 1,
+                    borderColor:
+                      item == selectedItem
+                        ? colors.background.tidalGreen
+                        : colors.common.white_8,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: dimensions[1],
+                  }}
                   onPress={() => setSelectedItem(item)}
                 >
-                  <Radio isSelected={selectedItem === item} />
                   <StyledText
+                    variant="b2"
                     style={{
                       color:
                         selectedItem === item
-                          ? colors.primary.blueShadesBlue_5
+                          ? colors.background.tidalGreen
                           : colors.typography.typoWhite,
                     }}
                   >
@@ -178,13 +199,15 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
                 </Pressable>
               ))}
             </View>
-            <View style={{ width: '90%', marginTop: dimensions[2] }}>
+            <View style={{ width: '90%', marginTop: 32 }}>
               <PrimaryButton
+                isDisabled={!selectedItem}
                 isLoading={isLoading}
                 label="Save"
                 size="lg"
-                variant="blue"
+                variant="blueDark"
                 onPress={() => {
+                  if (!selectedItem) return;
                   mutateAsync({ religiousBelief: selectedItem });
                 }}
               />
