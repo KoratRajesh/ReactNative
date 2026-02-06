@@ -1,6 +1,5 @@
 import { JSX } from 'react';
 export type Props = {
-  paginationEnabled?: boolean;
   imageHeight: number;
   imageWidth: number;
   loop?: boolean;
@@ -8,6 +7,7 @@ export type Props = {
     photoId?: number;
     uri: string;
     contentBlurhash: string;
+    caption?: string;
   }[];
   modalTitle?: string;
   variant?: 'shadow' | 'normal';
@@ -18,4 +18,5 @@ export type Props = {
   onPressPhoto?: (index: number) => void;
   otherUserName?: string;
   onAddPhotosQuickly?: () => void;
+  flowVariant?: 'blue' | 'green';
 };

@@ -210,6 +210,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
           publicId: item.publicId,
           externalId: item.externalId,
           externalSource: item.externalSource,
+          caption: item.caption,
         };
       }) as UserMedia[];
       const updateImageMap = imagesArray.map((item) => {
@@ -222,8 +223,8 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
           userMediaId: id,
           publicId: item.publicId,
           externalId: item.externalId,
-
           externalSource: item.externalSource,
+          caption: item.caption,
         };
       }) as UserMedia[];
       setIsLoading(true);

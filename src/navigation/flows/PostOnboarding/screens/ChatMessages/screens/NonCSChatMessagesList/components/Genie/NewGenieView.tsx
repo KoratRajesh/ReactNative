@@ -2071,7 +2071,6 @@ const AskAiBottomSheet = React.memo(
                 alignSelf: 'center',
                 alignItems: 'center',
                 height: 198,
-                aspectRatio: 303 / 198,
                 overflow: 'hidden',
                 marginBottom: dimensions[6],
                 padding: dimensions[3],
@@ -2079,7 +2078,7 @@ const AskAiBottomSheet = React.memo(
               }}
             >
               <FastImage
-                resizeMode="cover"
+                resizeMode="stretch"
                 source={require('@images/chat-screen/dating-coach-bg.webp')}
                 style={styles.bgWrap}
               />
@@ -2235,7 +2234,7 @@ const AskAiBottomSheet = React.memo(
                     borderRadius: 15,
                     padding: dimensions[4],
                     backgroundColor: notRepliedToPreviousMesssage
-                      ? colors.monoVariants.chillGrey_1
+                      ? colors.primary.blueShadesBlue_11
                       : colors.background.white,
                     borderWidth: notRepliedToPreviousMesssage ? 0 : 1.2,
                     borderColor: colors.divider.dividerWhiteDiv,
@@ -2293,7 +2292,7 @@ const AskAiBottomSheet = React.memo(
                     borderRadius: 15,
                     padding: dimensions[4],
                     backgroundColor: notRepliedToPreviousMesssage
-                      ? colors.monoVariants.chillGrey_1
+                      ? colors.primary.blueShadesBlue_11
                       : colors.background.white,
                     borderWidth: notRepliedToPreviousMesssage ? 0 : 1.2,
                     borderColor: colors.divider.dividerWhiteDiv,

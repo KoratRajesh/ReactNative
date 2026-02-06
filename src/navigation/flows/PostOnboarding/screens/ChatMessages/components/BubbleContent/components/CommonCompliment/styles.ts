@@ -1,7 +1,17 @@
-import { borderRadii } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  captionText: {
+    color: colors.typography.onyx,
+  },
+  captionView: {
+    backgroundColor: colors.greenShades.matchRecCard,
+    borderBottomLeftRadius: borderRadii.sm,
+    borderBottomRightRadius: borderRadii.sm,
+    justifyContent: 'center',
+    padding: dimensions[2],
+  },
   complimentAsset: {
     aspectRatio: 3 / 4,
     borderRadius: borderRadii.sm,
@@ -13,6 +23,9 @@ const styles = StyleSheet.create({
     left: '40%',
     position: 'absolute',
     top: '35%',
+  },
+  selfCaptionView: {
+    backgroundColor: colors.monoVariants.chillGrey_1,
   },
 });
 

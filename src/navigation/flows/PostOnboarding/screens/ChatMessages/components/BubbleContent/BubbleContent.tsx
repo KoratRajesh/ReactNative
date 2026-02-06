@@ -57,7 +57,11 @@ const getComplimentUrl = (
       case 'WATCHLIST':
         return { url: compliment.meta?.watchlist?.url ?? '', isVideo: false };
       case 'PHOTO_DUMP':
-        return { url: compliment.meta?.photoDump?.url ?? '', isVideo: false };
+        return {
+          url: compliment.meta?.photoDump?.url ?? '',
+          isVideo: false,
+          caption: compliment.meta?.photoDump?.caption ?? '',
+        };
       case 'UGC_MEMES':
         return {
           url: compliment.meta?.ugcMemes?.thumbnailUrl ?? '',
@@ -439,8 +443,20 @@ const BubbleContent = ({
                 );
               }
               break;
+            case 'PHOTO_DUMP': {
+              const caption = meta?.photoDump?.caption ?? '';
+              renderedMedia = (
+                <CommonCompliment
+                  assetAspectRatio={aspectRatios[section]}
+                  caption={caption}
+                  isSelfMessage={message.senderId === selfId}
+                  isVideo={false}
+                  url={complimentedOnAsset.url ?? ''}
+                />
+              );
+              break;
+            }
             case 'WATCHLIST':
-            case 'PHOTO_DUMP':
             case 'UGC_MEMES':
               renderedMedia = (
                 <CommonCompliment
@@ -1105,8 +1121,20 @@ const BubbleContent = ({
               );
             }
             break;
+          case 'PHOTO_DUMP': {
+            const caption = compliment.meta?.photoDump?.caption ?? '';
+            renderedMedia = (
+              <CommonCompliment
+                assetAspectRatio={aspectRatios[compliment.section]}
+                caption={caption}
+                isSelfMessage={message.senderId === selfId}
+                isVideo={isVideo}
+                url={url}
+              />
+            );
+            break;
+          }
           case 'WATCHLIST':
-          case 'PHOTO_DUMP':
           case 'UGC_MEMES':
             renderedMedia = (
               <CommonCompliment

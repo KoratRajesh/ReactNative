@@ -128,6 +128,14 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
 
   const { data: userDetails } = useUserDetailsQuery({});
 
+  const hasCaption = useMemo(() => {
+    return (
+      localMatch?.otherUserProfile?.userMedia?.some(
+        (item) => !!item.caption?.trim()
+      ) ?? false
+    );
+  }, [localMatch?.otherUserProfile?.userMedia]);
+
   const povList = useMemo(() => {
     const povArray = localMatch?.matchCompatibility?.pov ?? [];
     return povArray.filter((item) => item.cardType === 'schmooze_predicts');
@@ -399,6 +407,7 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
       >
         <ComplimentHeader
           forPoke
+          captionAdded={hasCaption}
           navigateToPrevScreen={navigateToPrevScreen}
           eligibleForAiCompliment={
             localMatch?.otherUserProfile?.gender === 'Female' &&

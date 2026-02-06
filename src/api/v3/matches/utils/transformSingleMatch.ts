@@ -160,6 +160,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
           userMediaId: media.user_media_id,
           contentBlurhash: media.content_blurhash,
           thumbnailUrl: media.thumbnail_url ?? '',
+          caption: media.caption,
         };
       }),
       watchlist: other_user_profile.watchlist?.map((watchlistRaw) => {
