@@ -1004,11 +1004,11 @@ const PostOnboardingFlow = () => {
       }
     );
   }, [client]);
-  useEffect(() => {
-    setTimeout(() => {
-      insertRelegionSelectionCard();
-    }, 1000);
-  }, [insertRelegionSelectionCard]);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     insertRelegionSelectionCard();
+  //   }, 1000);
+  // }, [insertRelegionSelectionCard]);
   const shortcutActivity = useCallback(
     async (isForCreate: boolean) => {
       await refetchProfiles();
