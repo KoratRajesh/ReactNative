@@ -555,7 +555,12 @@ const AISearchScreen = ({ navigation, route }) => {
     });
   });
   const boostVisibilityWidget = useCallback(() => {
-    if (searchCount === 0 || searchCount % 2 !== 0 || source !== 'GLOBAL') {
+    if (
+      searchCount === 0 ||
+      searchCount % 2 !== 0 ||
+      source !== 'GLOBAL' ||
+      (profileCompletion >= 60 && interestsCount > 0)
+    ) {
       return null;
     }
 
@@ -634,36 +639,43 @@ const AISearchScreen = ({ navigation, route }) => {
     );
   }, [interestsCount, searchCount, navigation, source, profileCompletion]);
   const renderFooter = useCallback(() => {
-    if (feedbackSentRef.current.includes(currentSearchId || '')) {
+    if (
+      feedbackSentRef.current.includes(currentSearchId || '') &&
+      source === 'SCHMOOZED_YOU'
+    ) {
       return <View style={styles.footerSpacer} />;
     }
     return (
       <>
         {boostVisibilityWidget()}
-        <StyledText
-          style={styles.feedbackText}
-          variant="h4"
-          onPress={() => {
-            piAccuracyFeedbackSheetRef.current?.present();
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.AISearchScreen,
-              eventName: 'Feedback CTA',
-              properties: {
-                search_query: searchTerm,
-                history_cta_visible: isSearchHistoryAvailable,
-                no_of_results:
-                  source === 'GLOBAL'
-                    ? globalSearchData?.profiles.length
-                    : aiSearchResults?.length ?? 0,
-                ...getCommonProperties(),
-                ai_search_type: source,
-                source: sourceForEvent,
-              },
-            });
-          }}
-        >
-          Have feedback?
-        </StyledText>
+        {feedbackSentRef.current.includes(currentSearchId || '') ? (
+          <View style={styles.footerSpacer} />
+        ) : (
+          <StyledText
+            style={styles.feedbackText}
+            variant="h4"
+            onPress={() => {
+              piAccuracyFeedbackSheetRef.current?.present();
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.AISearchScreen,
+                eventName: 'Feedback CTA',
+                properties: {
+                  search_query: searchTerm,
+                  history_cta_visible: isSearchHistoryAvailable,
+                  no_of_results:
+                    source === 'GLOBAL'
+                      ? globalSearchData?.profiles.length
+                      : aiSearchResults?.length ?? 0,
+                  ...getCommonProperties(),
+                  ai_search_type: source,
+                  source: sourceForEvent,
+                },
+              });
+            }}
+          >
+            Have feedback?
+          </StyledText>
+        )}
       </>
     );
   }, [
@@ -834,38 +846,6 @@ const AISearchScreen = ({ navigation, route }) => {
     translateYAnim,
     opacityAnim,
   ]);
-  useEffect(() => {
-    EventRegister.addEventListener('REVEAL_PROFILE', async () => {
-      if (
-        selectedProfile &&
-        availableItems?.itemsAvailable?.u1AiSearchReveal &&
-        availableItems?.itemsAvailable?.u1AiSearchReveal > 0
-      ) {
-        const data = await revealPendingMatchMutation({
-          userId: selectedProfile.userId,
-          u1AiSearchId: globalSearchData?.queryId || '',
-        });
-        navigation.navigate('MatchSuggestion', {
-          type: 'pending',
-          parent: 'meme-swipe',
-          animation: 'slide_from_bottom',
-          globalSearchSelectedProfile: data.pendingMatch,
-          screenType: 'U1_AI_SEARCH_REVEAL',
-          undoFrom: 'global-ai-search',
-        });
-      }
-    });
-    return () => {
-      EventRegister.removeEventListener('REVEAL_PROFILE');
-    };
-  }, [
-    availableItems?.itemsAvailable?.u1AiSearchReveal,
-    globalSearchData?.queryId,
-    navigation,
-    revealPendingMatchMutation,
-    selectedProfile,
-    selectedProfile?.userId,
-  ]);
   const searchAgain = useCallback(() => {
     setSearchTerm('');
     setInitialSearchView(true);
@@ -924,12 +904,36 @@ const AISearchScreen = ({ navigation, route }) => {
               ) {
                 navigation.navigate('NewAiProfileRevealView', {
                   profile: item,
+                  onBackPress: async () => {
+                    const data = await revealPendingMatchMutation({
+                      userId: item.userId,
+                      u1AiSearchId: globalSearchData?.queryId || '',
+                    });
+                    navigation.navigate('MatchSuggestion', {
+                      type: 'pending',
+                      parent: 'meme-swipe',
+                      animation: 'slide_from_bottom',
+                      globalSearchSelectedProfile: data.pendingMatch,
+                      screenType: 'U1_AI_SEARCH_REVEAL',
+                      undoFrom: 'global-ai-search',
+                    });
+                  },
                 });
               } else {
                 await new Promise((resolve) => setTimeout(resolve, 100));
-                EventRegister.emit('REVEAL_PROFILE');
+                const data = await revealPendingMatchMutation({
+                  userId: item.userId,
+                  u1AiSearchId: globalSearchData?.queryId || '',
+                });
+                navigation.navigate('MatchSuggestion', {
+                  type: 'pending',
+                  parent: 'meme-swipe',
+                  animation: 'slide_from_bottom',
+                  globalSearchSelectedProfile: data.pendingMatch,
+                  screenType: 'U1_AI_SEARCH_REVEAL',
+                  undoFrom: 'global-ai-search',
+                });
               }
-              setSelectedProfile(item);
               if (miniViewsSent.current.has(item.userId)) return;
               viewProfile({
                 payload: {
@@ -1003,6 +1007,7 @@ const AISearchScreen = ({ navigation, route }) => {
       globalSearchData?.queryId,
       logEvent,
       navigation,
+      revealPendingMatchMutation,
       searchTerm,
       source,
       sourceForEvent,
@@ -1171,27 +1176,27 @@ const AISearchScreen = ({ navigation, route }) => {
     const sections = [
       {
         title: '⚽ Interests & hobbies',
-        subtitle: 'music, movies, memes, travel',
+        subtitle: '(music, movies, memes, travel)',
       },
       {
         title: '🏋🏻 Lifestyle choices',
-        subtitle: 'fitness, foodie, night owl',
+        subtitle: '(fitness, foodie, night owl)',
       },
       {
         title: '👀 Looks & style',
-        subtitle: 'beard, glasses, aesthetic, height range',
+        subtitle: '(beard, glasses, aesthetic, height range)',
       },
       {
         title: '💼 Career & education',
-        subtitle: 'designer, engineer, student',
+        subtitle: '(designer, engineer, student)',
       },
       {
         title: '🤣 Vibes & personality',
-        subtitle: 'funny, introvert, chaotic, soft',
+        subtitle: '(funny, introvert, chaotic, soft)',
       },
       {
         title: '🎨 Shared likes',
-        subtitle: 'places, artists, fav shows',
+        subtitle: '(places, artists, fav shows)',
       },
     ];
 
@@ -1554,9 +1559,19 @@ const AISearchScreen = ({ navigation, route }) => {
       </ImageBackground>
       <BottomSheet
         ref={invalidSearchBottomSheetRef}
+        onChange={(index) => {
+          if (index >= 0) {
+            // Bottom sheet is opening/open - blur the input
+            Keyboard.dismiss();
+          }
+        }}
         onDismiss={() => {
           setSearchTerm('');
           setInitialSearchView(true);
+          // Bottom sheet is closing - focus the input after a short delay
+          setTimeout(() => {
+            EventRegister.emit('open_keyboard');
+          }, 300);
         }}
       >
         <InvalidSearchBottomSheet

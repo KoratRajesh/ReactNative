@@ -35,6 +35,7 @@ import {
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
   SaveChip,
+  TermsOfUseModal,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import {
@@ -73,10 +74,10 @@ import { EventRegister } from 'react-native-event-listeners';
 const NewAiProfileRevealView = ({
   route,
 }: {
-  route: RouteProp<{ params: { profile: Profile } }>;
+  route: RouteProp<{ params: { profile: Profile; onBackPress: () => void } }>;
 }) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
-  const { profile } = route.params;
+  const { profile, onBackPress } = route.params;
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
@@ -110,6 +111,13 @@ const NewAiProfileRevealView = ({
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
   const itemsFetchRef = useRef(false);
+
+  const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
+  const openTermsOfUseModal = useCallback(() => setTermsOfUseVisible(true), []);
+  const closeTermsOfUseModal = useCallback(
+    () => setTermsOfUseVisible(false),
+    []
+  );
 
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
@@ -296,7 +304,7 @@ const NewAiProfileRevealView = ({
       navigation.goBack();
     }, 200);
     setTimeout(() => {
-      EventRegister.emit('REVEAL_PROFILE');
+      onBackPress?.();
     }, 500);
   };
 
@@ -511,7 +519,6 @@ const NewAiProfileRevealView = ({
       const isItemSelected = selectedPlans.some(
         (plan) => plan.id === sku.basePlanIdentifier
       );
-      console.log('>>sku', sku);
       return (
         <View
           key={sku.basePlanIdentifier}
@@ -762,11 +769,23 @@ const NewAiProfileRevealView = ({
               isLoading={loading}
               label={
                 selectedPlans.length > 0
-                  ? `Buy ${selectedPlans[0]?.label}`
+                  ? `${selectedPlans[0]?.label}`
                   : 'Select a plan'
               }
               onPress={onPressPurchase}
             />
+            <View style={{ marginTop: dimensions[2] }}>
+              {selectedPlans[0] && Platform.OS === 'android' ? (
+                <Pressable
+                  hitSlop={dimensions[2]}
+                  onPress={openTermsOfUseModal}
+                >
+                  <StyledText style={styles.termsText} variant="c1-m">
+                    Terms of use
+                  </StyledText>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
         </ScrollView>
       </View>
@@ -815,6 +834,16 @@ const NewAiProfileRevealView = ({
       >
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
+
+      {selectedPlans[0] ? (
+        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
+          <TermsOfUseModal
+            buttonLabel={selectedPlans[0]?.label ?? ''}
+            currentPlan={selectedPlans[0]}
+            onClose={closeTermsOfUseModal}
+          />
+        </Modal>
+      ) : null}
     </ScreenFrame>
   );
 };
@@ -869,6 +898,11 @@ const styles = StyleSheet.create({
     paddingLeft: dimensions[5],
     paddingRight: dimensions[5],
     paddingTop: dimensions[4],
+  },
+  termsText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+    textDecorationLine: 'underline',
   },
   vibeCheckLottie: {
     height: dimensions[18.5],

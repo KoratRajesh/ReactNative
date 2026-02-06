@@ -1195,7 +1195,7 @@ const ShortcutProfilesScreen = ({
       setIsUndoInfoModalVisible(true);
     }
   };
-  const [showSearchNudge, setShowSearchNudge] = useState(true);
+  const [showSearchNudge, setShowSearchNudge] = useState(false);
   useEffect(() => {
     const searchKey = primitiveStorage.getString(
       MetaInfoStorageKeys.GlobalSearchKey
@@ -1289,7 +1289,7 @@ const ShortcutProfilesScreen = ({
           </LinearGradient>
         </Pressable>
       </Modal>
-      <Show when={!isSearchWidgetVisible && !showSearchNudge}>
+      <Show when={!isSearchWidgetVisible}>
         <Pressable
           style={styles.floatingAiSearchCta}
           onPress={() => {
