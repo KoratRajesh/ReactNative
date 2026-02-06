@@ -172,8 +172,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   } | null>(null);
 
   const onCardPress = useCallback((index: number) => {
+    const targetIndex = index >= MAX_PHOTOS ? MAX_PHOTOS - 1 : index;
     flatListRef.current?.scrollToIndex({
-      index,
+      index: targetIndex,
       animated: true,
       viewPosition: 0.5,
     });
@@ -901,7 +902,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       if (flow === 'verification') {
         setIsVerificationFlow(true);
         const photos = getSelectedPhotosArray();
-        if (photos.length > 4) {
+        if (photos.length > MAX_PHOTOS - 1) {
           setOperation('UPDATE');
         } else {
           setOperation('ADD');
