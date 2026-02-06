@@ -9,7 +9,7 @@ import {
   TextInputFocusEventData,
   View,
 } from 'react-native';
-import { colors, innerShadows } from '@foundation';
+import { colors, dimensions, innerShadows } from '@foundation';
 import {
   forwardRef,
   isValidElement,
@@ -148,6 +148,9 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
           ...(isBoxLessRounded ? styles.lessRoundedBox : null),
           ...(hasHeader ? styles.replyBox : null),
           ...{ borderColor: BORDER_COLOR },
+          ...(replyDetails?.message
+            ? { borderRadius: dimensions[4], paddingLeft: 0, paddingRight: 0 }
+            : {}),
         }}
       >
         {children}
