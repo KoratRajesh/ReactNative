@@ -73,17 +73,17 @@ const FilterList = ({
   const shouldShowCount = useCallback(
     (itemKey: string) => {
       const isHometownFetching = fieldFillStatus?.isHometownFetching ?? false;
-      const isReligiousBeliefFetching =
-        fieldFillStatus?.isReligiousBeliefFetching ?? false;
-      const isDatingIntentionsFetching =
-        fieldFillStatus?.isDatingIntentionsFetching ?? false;
+      // const isReligiousBeliefFetching =
+      //   fieldFillStatus?.isReligiousBeliefFetching ?? false;
+      // const isDatingIntentionsFetching =
+      //   fieldFillStatus?.isDatingIntentionsFetching ?? false;
 
       const includeCountKeys = {
         only_with_hometown: !!user?.hometown && !isHometownFetching,
-        only_with_dating_intentions:
-          !!user?.datingIntentions && !isDatingIntentionsFetching,
-        only_with_religious_belief:
-          !!user?.religiousBelief && !isReligiousBeliefFetching,
+        // only_with_dating_intentions:
+        //   !!user?.datingIntentions && !isDatingIntentionsFetching,
+        // only_with_religious_belief:
+        //   !!user?.religiousBelief && !isReligiousBeliefFetching,
       };
       return includeCountKeys[itemKey] ?? true;
     },
@@ -94,8 +94,8 @@ const FilterList = ({
     (field: string) => {
       const map = {
         only_with_hometown: !user?.hometown,
-        only_with_religious_belief: !user?.religiousBelief,
-        only_with_dating_intentions: !user?.datingIntentions,
+        // only_with_religious_belief: !user?.religiousBelief,
+        // only_with_dating_intentions: !user?.datingIntentions,
       };
       return map[field] ?? false;
     },
@@ -189,10 +189,10 @@ const FilterList = ({
     switch (filter.key) {
       case 'only_with_hometown':
         return fieldFillStatus?.isHometownUpdated ?? false;
-      case 'only_with_dating_intentions':
-        return fieldFillStatus?.isDatingIntentionsUpdated ?? false;
-      case 'only_with_religious_belief':
-        return fieldFillStatus?.isReligiousBeliefUpdated ?? false;
+      // case 'only_with_dating_intentions':
+      //   return fieldFillStatus?.isDatingIntentionsUpdated ?? false;
+      // case 'only_with_religious_belief':
+      //   return fieldFillStatus?.isReligiousBeliefUpdated ?? false;
       default:
         return false;
     }

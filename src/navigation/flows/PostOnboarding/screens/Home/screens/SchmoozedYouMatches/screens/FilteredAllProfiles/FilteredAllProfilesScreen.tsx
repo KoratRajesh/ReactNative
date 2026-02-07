@@ -340,7 +340,7 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     const currentScrollY = contentOffset.y;
     const isScrollingDown = currentScrollY > previousScrollY.current;
     const isNearBottom =
-      layoutMeasurement.height + contentOffset.y >= contentSize.height - 500;
+      layoutMeasurement.height + contentOffset.y >= contentSize.height - 400;
 
     if (
       isNearBottom &&

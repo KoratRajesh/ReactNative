@@ -9,8 +9,8 @@ export type GetSchmoozedYouAPIPayload = {
   app_requested_refresh?: boolean;
   // pagination params
   search_after?: string; // cursor value from the last match in bucket
-  limit?: number; // number of matches to fetch
-  bucket?: number; // specific bucket id to paginate
+  limit?: number;
+  bucket?: number; // bucket id
 };
 export type AdvancedFiltersRaw = {
   min_age: number;
@@ -46,25 +46,9 @@ export type GetSchmoozedYouAPIResponse = {
     };
     bucketed_sy_matches: SyBucketRaw[];
     user_has_unlimited_likes: boolean;
-    /**
-    => Number of seconds after which the app should trigger a refetch.
-     * When this time elapses, the app should call the API again with `app_requested_refresh` set to true.
-     */
+    /* call API with `app_requested_refresh` set to true and refetch. */
     refetch_after_secs: number;
-    /**
-     * Indicates whether the app should perform a complete reload and refresh with the current payload.
-     *
-     * When `true`:
-     * - The app MUST perform a complete reload
-     * - Replace EVERY bucket with the data from the current response
-     * - Replace EVERY filter with the data from the current response
-     * - Clear all other filter chips (they will have no data)
-     * - DO NOT make another API call immediately
-     *
-     * This flag is set to `true` when:
-     * - The app sends `app_requested_refresh=true` in the request
-     * - The backend cache expires
-     */
+    /* complete reload Replace all data * - The app sends `app_requested_refresh=true` in the request */
     app_should_hard_refresh: boolean;
     advanced_filters: AdvancedFiltersRaw;
   };
@@ -99,25 +83,9 @@ export type SyMatchesResponse = {
     };
     bucketedSyMatches: SyBucket[];
     userHasUnlimitedLikes: boolean;
-    /**
-     * Number of seconds after which the app should trigger a refetch.
-     * When this time elapses, the app should call the API again with `app_requested_refresh` set to true.
-     */
+    /* call API with `app_requested_refresh` set to true and refetch. */
     refetchAfterSecs: number;
-    /**
-     * Indicates whether the app should perform a complete reload and refresh with the current payload.
-     *
-     * When `true`:
-     * - The app MUST perform a complete reload
-     * - Replace EVERY bucket with the data from the current response
-     * - Replace EVERY filter with the data from the current response
-     * - Clear all other filter chips (they will have no data)
-     * - DO NOT make another API call immediately
-     *
-     * This flag is set to `true` when:
-     * - The app sends `app_requested_refresh=true` in the request
-     * - The backend cache expires
-     */
+    /* complete reload Replace all data * - The app sends `app_requested_refresh=true` in the request */
     appShouldHardRefresh: boolean;
     advancedFilters: CamelCasedPropertiesDeep<AdvancedFiltersRaw>;
   };

@@ -16,3 +16,6 @@ export { default as EmptyFilterData } from './EmptyFilterData';
 export { default as SYEmptyBoostCard } from './SYEmptyBoostCard';
 export { default as IncognitoModeOffNudgeCard } from './NoSchmoozedYouMatchesLayer/IncognitoModeOffNudgeCard';
 export { default as ComplimentSection } from './ComplimentSection';
+export { default as AdvancedFilterFTUE } from './AdvancedFilterFTUE/AdvancedFilterFTUE';
+export { default as TooltipUndoTips } from './TooltipUndoTips/TooltipUndoTips';
+export { default as PokeHeader } from './PokeHeader/PokeHeader';

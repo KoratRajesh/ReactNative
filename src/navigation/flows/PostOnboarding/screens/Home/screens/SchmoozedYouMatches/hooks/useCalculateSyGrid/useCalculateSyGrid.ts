@@ -109,6 +109,8 @@ const useCalculateSyGrid = () => {
       data: SyMiniViewProfile[];
       startIndex: number;
       bucketName: string;
+      bucketId: number;
+      representsHorizontalScroll: boolean;
     }[] = [];
     let startIndex = 0;
     const lockedMatches: SyMiniViewProfile[] = [];
@@ -121,12 +123,15 @@ const useCalculateSyGrid = () => {
       const unlocked = bucket.matches.slice(0, unlockedCount);
       const locked = bucket.matches.slice(
         unlockedCount,
-        unlockedCount + (userHasUnlimitedLikes ? 0 : bucket.lockedLimit)
+        unlockedCount + (userHasUnlimitedLikes ? 0 : 2)
       );
 
       // Add unlocked matches as a section if they exist
       if (unlocked.length > 0) {
         // Inject recent matches if this is the first non-special bucket
+        const recentMatchIds = new Set(
+          recentMatches.map((m) => m.otherUserProfile.userId)
+        );
         const data =
           bucket.name !== 'POKE' &&
           bucket.name !== 'COMPLIMENTED' &&
@@ -138,7 +143,12 @@ const useCalculateSyGrid = () => {
               r.bucketName !== 'COMPLIMENTED' &&
               r.bucketName !== 'SUPERLIKED'
           ).length === 0
-            ? [...recentMatches, ...unlocked]
+            ? [
+                ...recentMatches,
+                ...unlocked.filter(
+                  (m) => !recentMatchIds.has(m.otherUserProfile.userId)
+                ),
+              ]
             : unlocked;
 
         results.push({
@@ -146,6 +156,9 @@ const useCalculateSyGrid = () => {
           data,
           startIndex,
           bucketName: bucket.name,
+          bucketId: bucket.id,
+          representsHorizontalScroll:
+            bucket.name === 'POKE' || bucket.name === 'COMPLIMENTED',
         });
         startIndex += data.length;
       }
@@ -156,11 +169,17 @@ const useCalculateSyGrid = () => {
 
     // Add locked matches section if any
     if (lockedMatches.length > 0) {
+      console.log(
+        '======>>> Adding locked matches section:',
+        lockedMatches.length
+      );
       results.push({
         title: 'locked-matches',
         data: lockedMatches.slice(0, 2),
         startIndex,
         bucketName: 'locked-matches',
+        bucketId: -1,
+        representsHorizontalScroll: false,
       });
     }
 

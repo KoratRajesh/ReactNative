@@ -41,16 +41,17 @@ import { Props } from './types';
 import { useFetchInitData } from '@hooks';
 import { inchesToFeetAndInches } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/utils';
 import { AdvancedFilters } from '@api/v5/matches/types';
+import { PurchasableGroupTypes } from '@types';
 
-const MIN_AGE = 18;
-const MAX_AGE = 45;
-const MIN_HEIGHT_INCHES = 36;
-const MAX_HEIGHT_INCHES = 84;
-const MAX_DISTANCE_KM = 120;
-const MIN_DISTANCE_KM = 5;
-const ALLOW_BEYOND_MAX_DISTANCE = true;
+export const MIN_AGE = 18;
+export const MAX_AGE = 45;
+export const MIN_HEIGHT_INCHES = 36;
+export const MAX_HEIGHT_INCHES = 84;
+export const MAX_DISTANCE_KM = 120;
+export const MIN_DISTANCE_KM = 5;
+export const ALLOW_BEYOND_MAX_DISTANCE = true;
 
-const defaultFilters: AdvancedFilters = {
+export const defaultFilters: AdvancedFilters = {
   minAge: MIN_AGE,
   maxAge: MAX_AGE,
   minHeightInches: MIN_HEIGHT_INCHES,
@@ -113,13 +114,25 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
 
   const isAdvancedFilterActive = useMemo(() => {
+    return true;
     if (!availableItems) return false;
-    const expiresAt = availableItems.itemsExpireAt?.advancedFilters ?? 0;
-    const count = availableItems.itemsAvailable?.advancedFilters ?? 0;
-    const currentTime = Date.now();
-    const normalizedExpiresAt = expiresAt > 0 ? expiresAt * 1000 : expiresAt;
-    return count > 0 && normalizedExpiresAt > currentTime;
+    const expiresAt = availableItems?.itemsExpireAt?.advancedFilters;
+    const available = availableItems?.itemsAvailable?.advancedFilters ?? 0;
+    return expiresAt ? expiresAt > Date.now() : available > 0;
   }, [availableItems]);
+
+  const onPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything: boolean
+    ) => {
+      if (type === 'SY_ADVANCED_FILTER' && didBuyAnything) {
+        refetchMatches();
+      }
+    },
+    [refetchMatches]
+  );
 
   const showPaywall = useCallback(() => {
     navigation.navigate('Monetization', {
@@ -128,9 +141,10 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
         groupType: 'SY_ADVANCED_FILTER',
         source: 'Advanced Filters Screen',
         isSwipeable: true,
+        onSuccess: onPaymentSuccess,
       },
     });
-  }, [navigation]);
+  }, [navigation, onPaymentSuccess]);
 
   const [localFilters, setLocalFilters] = useState<AdvancedFilters>(
     advancedFilters ?? defaultFilters
@@ -138,7 +152,6 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (advancedFilters) {
-      console.log('==> Advanced filters:', advancedFilters);
       setLocalFilters(advancedFilters);
     }
   }, [advancedFilters]);
@@ -153,7 +166,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
         payload: convertKeysToSnake(localFilters) as SetAdvancedFiltersPayload,
       });
     } catch (error) {
-      console.error('[AdvancedFilters] Error updating filters:', error);
+      console.error('Error updating filters:', error);
     }
   }, [localFilters, setAdvancedFilters, isAdvancedFilterActive, showPaywall]);
 

@@ -8,7 +8,7 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 
 import { SyBucket } from '@api/v5/matches/types';
 import { getSchmoozedYouBucketedMatches } from '@api';
@@ -37,6 +37,8 @@ interface Options<TData>
   select?: (data: QueryData) => TData;
 }
 
+let hasSentInitialRefresh = false;
+
 const useSchmoozedYouMatchesV2 = <T = QueryData>({
   onError,
   ...options
@@ -48,7 +50,6 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
     [pokeProfilesData]
   );
   const authToken = useAuth((auth) => auth.token);
-  const hasSentRefreshEvent = useRef(false);
   const queryClient = useQueryClient();
   const logAnalyticsEvent = (buckets: SyBucket[], refreshCondition: string) => {
     // const totalRemainingCount = buckets.reduce(
@@ -120,21 +121,21 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         primitiveStorage.getString(MetaInfoStorageKeys.SYRefetchCondition) ??
         '';
 
+      const isFirstCall = !hasSentInitialRefresh;
       const { data } = await getSchmoozedYouBucketedMatches({
         authToken: authToken,
         refresh_buckets: [0],
         filter: backendFilterKey,
-        app_requested_refresh: refetchCondition === 'refetch',
+        app_requested_refresh:
+          refetchCondition === 'refetch' || isFirstCall || !queryData,
       });
 
-      if (!hasSentRefreshEvent.current) {
+      if (refetchCondition) {
+        logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
+        primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
+      } else if (!hasSentInitialRefresh) {
         logAnalyticsEvent(data.bucketedSyMatches, 'others');
-        hasSentRefreshEvent.current = true;
-      } else {
-        if (refetchCondition) {
-          logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
-          primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
-        }
+        hasSentInitialRefresh = true;
       }
 
       updateQuery();

@@ -26,7 +26,7 @@ const useSchmoozedYouRefetch = ({
 }: UseSchmoozedYouRefetchProps) => {
   const isFocused = useIsFocused();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const lastRefetchTimeRef = useRef<number>(0);
+  const lastRefetchTimeRef = useRef<number>(Date.now());
 
   useEffect(() => {
     if (timerRef.current) {

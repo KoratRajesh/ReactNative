@@ -2,6 +2,19 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  badge: {
+    backgroundColor: colors.typography.vampireBlack,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.04,
+    paddingHorizontal: 5,
+    position: 'absolute',
+    right: 7,
+    top: 7,
+  },
+  badgeText: {
+    color: colors.greenShades.gShadesGreen_7,
+  },
   contentContainerStyle: {
     paddingHorizontal: dimensions[4],
   },
@@ -9,6 +22,38 @@ const styles = StyleSheet.create({
     marginBottom: dimensions[2],
     marginTop: dimensions[4],
     paddingHorizontal: dimensions[5],
+  },
+  filterDot: {
+    backgroundColor: colors.primary.blueShadesBlue_3,
+    borderColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.2,
+    height: dimensions[2.5],
+    position: 'absolute',
+    right: -2,
+    top: -2,
+    width: dimensions[2.5],
+  },
+  filterIcon: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_1,
+    borderRadius: borderRadii.sm,
+    height: dimensions[13],
+    justifyContent: 'center',
+    padding: dimensions[4],
+    width: dimensions[13],
+  },
+  filterIconWrapper: {
+    alignContent: 'center',
+    alignSelf: 'flex-end',
+    backgroundColor: colors.background.arcticBlue,
+    borderBottomLeftRadius: borderRadii.sm,
+    borderTopLeftRadius: borderRadii.sm,
+    bottom: dimensions[4],
+    justifyContent: 'center',
+    padding: dimensions[1.5],
+    paddingRight: dimensions[3],
+    position: 'absolute',
   },
   filterWrapper: {
     paddingHorizontal: 20,
@@ -52,21 +97,6 @@ const styles = StyleSheet.create({
     marginLeft: dimensions[5],
     marginTop: dimensions[4],
   },
-  tipIcon: {
-    alignSelf: 'flex-end',
-    height: 12,
-    right: 15,
-    width: 16,
-  },
-  tipWrapper: { bottom: 22, position: 'absolute', right: 10, zIndex: 5 },
-  toolTipTextWrapper: {
-    backgroundColor: colors.common.black,
-    borderRadius: borderRadii.full,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  tooltipText: { color: colors.common.white },
-  tooltipWrapper: { position: 'absolute', right: 44, top: 80, zIndex: 4 },
   undoIcon: {
     bottom: 2,
     justifyContent: 'center',

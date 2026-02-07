@@ -73,7 +73,7 @@ import {
   ProfileBoostActivationScreen,
 } from '../../../ProfileBoost';
 import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { TooltipUndoTips } from '../SchmoozedYouMatches/SchmoozedYouScreen';
+import { TooltipUndoTips } from '../SchmoozedYouMatches/components';
 import {
   RocketPackageGuideModal,
   ShortcutProfileQuickAction,

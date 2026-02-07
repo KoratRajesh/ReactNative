@@ -38,7 +38,7 @@ import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 // import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-// import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+// import { PokeHeader } from '../../../SchmoozedYouMatches/components';
 // import Header from './Header';
 import { Props } from './types';
 // import ShortcutWidget from '../ShortcutWidget';
