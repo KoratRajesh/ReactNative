@@ -30,8 +30,8 @@ import type {
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
-  AdvancedFiltersPayload,
   UpdateSyFiltersPayload,
+  AdvancedFiltersPayload,
   AdvancedFiltersAPIResponse,
 } from './types';
 import {

@@ -17,14 +17,14 @@ import { useToPokeProfiles } from '@hooks/poke';
 
 export type SchmoozedYouFilterFieldFlags = {
   isHometownUpdated: boolean; //Filled from SY if empty
-  isDatingIntentionsUpdated: boolean;
-  isReligiousBeliefUpdated: boolean;
+  // isDatingIntentionsUpdated: boolean;
+  // isReligiousBeliefUpdated: boolean;
   isHometownFetching: boolean; //Data fetching after fill
-  isDatingIntentionsFetching: boolean;
-  isReligiousBeliefFetching: boolean;
+  // isDatingIntentionsFetching: boolean;
+  // isReligiousBeliefFetching: boolean;
   isHometownChange: boolean; //Value edited by user
-  isDatingIntentionsChange: boolean;
-  isReligiousBeliefChange: boolean;
+  // isDatingIntentionsChange: boolean;
+  // isReligiousBeliefChange: boolean;
 };
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;

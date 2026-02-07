@@ -472,10 +472,10 @@ const transformInitData = (rawData: Init_Raw) => {
         max: rawData.sy_advanced_filter_config?.age_range?.max ?? 45,
       },
       heightRangeInches: {
-        min: rawData.sy_advanced_filter_config?.height_range_inches?.min ?? 48,
-        max: rawData.sy_advanced_filter_config?.height_range_inches?.max ?? 96,
+        min: rawData.sy_advanced_filter_config?.height_range_inches?.min ?? 36,
+        max: rawData.sy_advanced_filter_config?.height_range_inches?.max ?? 84,
       },
-      maxDistanceKm: rawData.sy_advanced_filter_config?.max_distance_km ?? 100,
+      maxDistanceKm: rawData.sy_advanced_filter_config?.max_distance_km ?? 120,
       datingIntentionsChoices:
         rawData.sy_advanced_filter_config?.dating_intentions_choices ?? [],
       smokingHabitChoices:

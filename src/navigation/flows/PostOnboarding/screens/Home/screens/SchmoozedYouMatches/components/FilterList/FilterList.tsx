@@ -3,7 +3,6 @@ import { FlatList, Pressable, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { SchmoozedYouFilterFieldFlags, useSchmoozedYouMatchesV2 } from '@hooks';
 import { useCallback, useEffect } from 'react';
-
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
@@ -20,10 +19,12 @@ const FilterList = ({
   setOneTimeRef,
   selectedChip,
   setSelectedChip,
+  activeFilterCount,
 }: {
   setOneTimeRef: React.MutableRefObject<boolean>;
   selectedChip: string;
   setSelectedChip: (chip: string) => void;
+  activeFilterCount: number;
 }) => {
   const queryClient = useQueryClient();
   const flatlistRef = useRef<FlatList>(null);
@@ -185,6 +186,7 @@ const FilterList = ({
   const verificationModalRef = useRef<BottomModalRef>(null);
 
   const visibleFilters = data?.filterConfig?.filters.filter((filter) => {
+    if (activeFilterCount > 0) return true;
     if (filter.count > 0) return true;
     switch (filter.key) {
       case 'only_with_hometown':

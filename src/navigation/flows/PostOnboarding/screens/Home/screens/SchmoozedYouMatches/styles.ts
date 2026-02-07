@@ -86,6 +86,9 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[10],
   },
+  paginationLoader: {
+    marginVertical: dimensions[4],
+  },
   sectionContainer: {
     flexDirection: 'row',
   },

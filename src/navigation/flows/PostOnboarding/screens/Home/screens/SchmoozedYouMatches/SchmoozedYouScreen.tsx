@@ -28,11 +28,11 @@ import {
 import { IncognitoModalProvider } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
+  ActivityIndicator,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
-  SectionList,
   View,
 } from 'react-native';
 import { PokedYou, ToPoke } from './components/PokeSection';
@@ -54,7 +54,6 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchSyBucketData,
-  useGetProfileFullData,
   useInitDataMutation,
   useMatchFeedbackNudge,
   useSchmoozedYouCache,
@@ -70,6 +69,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 import { defaultFilters } from './screens/AdvancedFiltersScreen/AdvancedFiltersScreen';
+import { FlashList } from '@shopify/flash-list';
 import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '../../components';
 import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
@@ -95,6 +95,14 @@ const IncognitoOffModal = lazy(() =>
 );
 
 const NUM_COLS = 2;
+
+type SyFlatListItem = {
+  type: 'HEADER' | 'GRID_ITEM';
+  title?: string;
+  match?: MatchProfile;
+  isLocked?: boolean;
+  flattenedIndex?: number;
+};
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const [showFilterFTUENudge, setShowFilterFTUENudge] = useState(false);
   useEffect(() => {
@@ -112,17 +120,17 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
   );
-  const sectionListRef = useRef<SectionList>(null);
+  const sectionListRef = useRef<FlashList<SyFlatListItem>>(null);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]), zIndex: 1 };
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
   const setOneTimeRef = useRef(false);
   const [selectedChip, setSelectedChip] = useState<string>('');
+  const [isPaginating, setIsPaginating] = useState(false);
   const queryClient = useQueryClient();
   const { toggleFilter, paginateBucket } = useFetchSyBucketData();
   const paginatingBucketsRef = useRef<Set<number>>(new Set());
   const { isRefetching, data, refetch } = useSchmoozedYouMatchesV2();
-  const { data: fullViewData } = useGetProfileFullData();
 
   // setup for automatic refetch based on refetchAfterSecs from API response
   useSchmoozedYouRefetch({
@@ -132,7 +140,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     isEnabled: true,
   });
 
-  console.log('fullViewData', fullViewData);
   const isTapExploreNow = useRef(false);
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
@@ -278,20 +285,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       }
     );
   };
-  // useEffect(() => {
-  //   if (
-  //     !isGoingToReactToMatchRef.current &&
-  //     primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) !== 'All'
-  //   ) {
-  //     primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'all');
-  //     primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
-  //     setSelectedChip('All');
-  //     queryClient.invalidateQueries({
-  //       queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
-  //       exact: true,
-  //     });
-  //   }
-  // }, [navigation, queryClient]);
 
   const {
     sections: syGrid,
@@ -325,20 +318,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     if (!syGrid) return false;
 
     const hasMatchesInGrid = syGrid?.some((section) => section.data.length > 0);
-    const hasMatches =
+    const hasAnyMatches =
       (data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
         ?.count ?? 0) > 0;
     const showEmptyState = isUpdatedField[selectedChip] ?? false;
     if (
       !hasMatchesInGrid &&
-      hasMatches &&
+      hasAnyMatches &&
       !showEmptyState &&
       !isTapExploreNow.current
     ) {
       setSelectedChip('all');
       toggleFilter('all');
     }
-    return hasMatches;
+    return hasAnyMatches;
   }, [
     data?.filterConfig?.filters,
     isUpdatedField,
@@ -354,9 +347,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   useEffect(() => {
     if (
       hasMatches &&
-      (fieldFillStatus?.isHometownChange ||
-        fieldFillStatus?.isDatingIntentionsChange ||
-        fieldFillStatus?.isReligiousBeliefChange)
+      fieldFillStatus?.isHometownChange
+      //|| fieldFillStatus?.isDatingIntentionsChange ||
+      // fieldFillStatus?.isReligiousBeliefChange
     ) {
       queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
         QueryKeyGenerator.SchmoozedYouFilterField(),
@@ -364,8 +357,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           return {
             ...prev,
             isHometownChange: false,
-            isDatingIntentionsChange: false,
-            isReligiousBeliefChange: false,
+            // isDatingIntentionsChange: false,
+            // isReligiousBeliefChange: false,
           };
         }
       );
@@ -373,20 +366,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       toggleFilter('all');
     }
   }, [
-    fieldFillStatus?.isDatingIntentionsChange,
+    // fieldFillStatus?.isDatingIntentionsChange,
     fieldFillStatus?.isHometownChange,
-    fieldFillStatus?.isReligiousBeliefChange,
+    // fieldFillStatus?.isReligiousBeliefChange,
     hasMatches,
     queryClient,
     toggleFilter,
   ]);
 
-  const allFilterCount = useMemo(() => {
-    return (
-      data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
-        ?.count ?? 0
-    );
-  }, [data?.filterConfig?.filters]);
+  // const allFilterCount = useMemo(() => {
+  //   return (
+  //     data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
+  //       ?.count ?? 0
+  //   );
+  // }, [data?.filterConfig?.filters]);
 
   const recentMatches = useMemo(() => {
     if (!syCacheData?.recentMatches) return [];
@@ -428,7 +421,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   const goToFilterScreen = useCallback(
-    (from: 'FTUE' | 'FAB' | 'TOP_BAR') => {
+    (from: 'FTUE' | 'FAB' | 'TOP_BAR' | 'EMPTY_FILTER') => {
       console.log('from', from);
       navigation.navigate('AdvancedFilters');
       // AnalyticsManager.logEvent({
@@ -548,7 +541,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       });
       isGoingToReactToMatchRef.current = true;
       navigation.navigate('ReactToMatch', {
-        item,
+        item: item as unknown as MatchProfile,
         indexOfMatch: index,
       });
     },
@@ -622,65 +615,55 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     [navigateToMatchScreen, onPressSeeWhoLikesYou, queryClient]
   );
 
-  const renderSection = useCallback(
-    ({ section, index }) => {
-      const items: JSX.Element[] = [];
-      if (section.bucketName === 'POKE') {
-        return null;
-      } else if (section.bucketName === 'COMPLIMENTED') {
-        return null;
-      } else {
-        if (index % NUM_COLS !== 0) return null;
-        const sectionStartIndex = section.startIndex || 0; // Precomputed start index of the section
-        for (let i = index; i < NUM_COLS + index; i++) {
-          if (i >= section.data.length) break;
-          const flattenedIndex = sectionStartIndex + i;
-          const isLocked = section.title === 'locked-matches';
-          items.push(
-            <Pressable
-              onPress={() =>
-                onPressMatchItem({
-                  item: section.data[i],
-                  index: flattenedIndex,
-                  isLocked,
-                })
-              }
-            >
-              <MatchItem
-                flattenedIndex={flattenedIndex}
-                isLocked={isLocked}
-                isRecentMatch={checkIfIsRecentMatch(section.data[i])}
-                item={section.data[i]}
-                rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
-              />
-            </Pressable>
-          );
-        }
+  const flattenedSyData = useMemo(() => {
+    if (!syGrid) return [];
+    const results: SyFlatListItem[] = [];
+    let gridItemCount = 0;
+
+    syGrid.forEach((section) => {
+      // Skip buckets handled in ListHeaderComponent (POKE, COMPLIMENTED)
+      if (section.representsHorizontalScroll) return;
+
+      // Add header if it's not the empty 'locked-matches' bucket
+      if (section.title !== 'locked-matches') {
+        results.push({
+          type: 'HEADER',
+          title: section.title === 'OTHER' ? 'Liked you' : section.title,
+        });
       }
-      return <View style={styles.sectionContainer}>{items}</View>;
+      // Add actual match items for the grid
+      section.data.forEach((match) => {
+        results.push({
+          type: 'GRID_ITEM',
+          match,
+          isLocked: section.title === 'locked-matches',
+          flattenedIndex: gridItemCount++,
+        });
+      });
+    });
+    return results;
+  }, [syGrid]);
+
+  const getItemType = useCallback((item: SyFlatListItem) => item.type, []);
+
+  const keyExtractor = useCallback((item: SyFlatListItem, index: number) => {
+    if (item.type === 'HEADER') return `header-${item.title}-${index}`;
+    return item.match?.otherUserProfile.userId.toString() ?? `item-${index}`;
+  }, []);
+
+  const overrideItemLayout = useCallback(
+    (layout: { span?: number; size?: number }, item: SyFlatListItem) => {
+      if (item.type === 'HEADER') {
+        layout.span = 2;
+      }
     },
-    [checkIfIsRecentMatch, onPressMatchItem]
+    []
   );
 
-  const renderSectionHeader = useCallback(
-    ({
-      section,
-    }: {
-      section: {
-        title: string;
-        data: MatchProfile[];
-        startIndex?: number;
-        bucketName: string;
-      };
-    }) => {
-      if (section.bucketName === 'POKE') {
-        return null;
-      }
-      if (section.bucketName === 'COMPLIMENTED') {
-        return null;
-      }
-      return (
-        <Show when={section.title !== 'locked-matches'}>
+  const renderListItem = useCallback(
+    ({ item }: { item: SyFlatListItem }) => {
+      if (item.type === 'HEADER') {
+        return (
           <View style={styles.sectionHeader}>
             <HeartIcon
               isFilled
@@ -689,14 +672,36 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               size={16}
               strokeWidth={1.6}
             />
-            <StyledText variant="h4">
-              {section.title === 'OTHER' ? 'Liked you' : section.title}
-            </StyledText>
+            <StyledText variant="h4">{item.title}</StyledText>
           </View>
-        </Show>
-      );
+        );
+      }
+
+      if (item.type === 'GRID_ITEM' && item.match) {
+        return (
+          <Pressable
+            onPress={() =>
+              onPressMatchItem({
+                item: item.match!,
+                index: item.flattenedIndex!,
+                isLocked: !!item.isLocked,
+              })
+            }
+          >
+            <MatchItem
+              flattenedIndex={item.flattenedIndex!}
+              isLocked={!!item.isLocked}
+              isRecentMatch={checkIfIsRecentMatch(item.match!)}
+              item={item.match}
+              rowIndex={Math.floor(item.flattenedIndex! / NUM_COLS)}
+              shouldApplyMargin={false}
+            />
+          </Pressable>
+        );
+      }
+      return null;
     },
-    []
+    [checkIfIsRecentMatch, onPressMatchItem]
   );
 
   useSchmoozedYouTabVisit({
@@ -744,7 +749,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           paginatingBucketsRef.current.add(bucket.id);
 
           // Trigger pagination
-          paginateBucket(bucket.id, 20);
+          setIsPaginating(true);
+          paginateBucket(bucket.id, 20).finally(() => {
+            setIsPaginating(false);
+          });
 
           // Clear the flag after a delay to allow retry if needed
           setTimeout(() => {
@@ -820,34 +828,35 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   //   );
   // }, [updateFetchingState]);
 
-  const sendExploreNowEvent = useCallback(() => {
-    const optionsKeyValue = {
-      all: 'All',
-      only_verified_profiles: 'Verified profiles',
-      only_active_today: 'Active today',
-      only_with_dating_intentions: 'Dating goal',
-      only_with_prompts: 'Filled prompts',
-      only_with_hometown: 'Hometown',
-      only_with_religious_belief: 'Religious belief',
-      only_nearby_profiles: 'Near you',
-      only_with_compliments: 'Compliments',
-    };
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouEmptyfilter,
-      eventName: 'Explore now button',
-      properties: {
-        filter: optionsKeyValue[selectedChip],
-      },
-    });
-  }, [selectedChip]);
-  const onTapExploreNow = useCallback(() => {
-    sendExploreNowEvent();
-    isTapExploreNow.current = true;
-    selectTabAndGetData('all');
-    setTimeout(() => {
-      isTapExploreNow.current = false;
-    }, 1000);
-  }, [selectTabAndGetData, sendExploreNowEvent]);
+  // const sendExploreNowEvent = useCallback(() => {
+  //   const optionsKeyValue = {
+  //     all: 'All',
+  //     only_verified_profiles: 'Verified profiles',
+  //     only_active_today: 'Active today',
+  //     only_with_dating_intentions: 'Dating goal',
+  //     only_with_prompts: 'Filled prompts',
+  //     only_with_hometown: 'Hometown',
+  //     // only_with_religious_belief: 'Religious belief',
+  //     // only_nearby_profiles: 'Near you',
+  //     // only_with_compliments: 'Compliments',
+  //   };
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.SchmoozedYouEmptyfilter,
+  //     eventName: 'Explore now button',
+  //     properties: {
+  //       filter: optionsKeyValue[selectedChip],
+  //     },
+  //   });
+  // }, [selectedChip]);
+
+  // const onTapExploreNow = useCallback(() => {
+  //   sendExploreNowEvent();
+  //   isTapExploreNow.current = true;
+  //   selectTabAndGetData('all');
+  //   setTimeout(() => {
+  //     isTapExploreNow.current = false;
+  //   }, 1000);
+  // }, [selectTabAndGetData, sendExploreNowEvent]);
 
   const renderEmptyField = useMemo(() => {
     const emptyComponents: Record<
@@ -895,49 +904,49 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     selectedChip,
   ]);
 
-  const emptyStateTitle = useMemo(() => {
-    if (selectedChip === 'only_with_hometown') {
-      return `There are no matches from ${
-        user?.hometown ?? 'your area'
-      } right now.`;
-      // } else if (selectedChip === 'only_with_dating_intentions') {
-      //   return `There are no matches looking for a ${
-      //     user?.datingIntentions ?? 'specific intention'
-      //   } right now.`;
-      // } else if (selectedChip === 'only_with_religious_belief') {
-      //   return `There are no matches with ${
-      //     user?.religiousBelief ?? 'your'
-      //   } preferences right now.`;
-    }
-    return 'No matches found.';
-  }, [
-    selectedChip,
-    // user?.datingIntentions,
-    user?.hometown,
-    // user?.religiousBelief,
-  ]);
+  // const emptyStateTitle = useMemo(() => {
+  //   if (selectedChip === 'only_with_hometown') {
+  //     return `There are no matches from ${
+  //       user?.hometown ?? 'your area'
+  //     } right now.`;
+  //     // } else if (selectedChip === 'only_with_dating_intentions') {
+  //     //   return `There are no matches looking for a ${
+  //     //     user?.datingIntentions ?? 'specific intention'
+  //     //   } right now.`;
+  //     // } else if (selectedChip === 'only_with_religious_belief') {
+  //     //   return `There are no matches with ${
+  //     //     user?.religiousBelief ?? 'your'
+  //     //   } preferences right now.`;
+  //   }
+  //   return 'No matches found.';
+  // }, [
+  //   selectedChip,
+  //   // user?.datingIntentions,
+  //   user?.hometown,
+  //   // user?.religiousBelief,
+  // ]);
 
-  const highlightWord = useMemo(() => {
-    if (selectedChip === 'only_with_hometown') {
-      return user?.hometown ?? '';
-      // } else if (selectedChip === 'only_with_dating_intentions') {
-      //   return user?.datingIntentions ?? '';
-      // } else if (selectedChip === 'only_with_religious_belief') {
-      //   return user?.religiousBelief ?? '';
-    }
-    return '';
-  }, [
-    selectedChip,
-    // user?.datingIntentions,
-    user?.hometown,
-    // user?.religiousBelief,
-  ]);
+  // const highlightWord = useMemo(() => {
+  //   if (selectedChip === 'only_with_hometown') {
+  //     return user?.hometown ?? '';
+  //     // } else if (selectedChip === 'only_with_dating_intentions') {
+  //     //   return user?.datingIntentions ?? '';
+  //     // } else if (selectedChip === 'only_with_religious_belief') {
+  //     //   return user?.religiousBelief ?? '';
+  //   }
+  //   return '';
+  // }, [
+  //   selectedChip,
+  //   // user?.datingIntentions,
+  //   user?.hometown,
+  //   // user?.religiousBelief,
+  // ]);
 
-  const emptyStateSubtitle = useMemo(() => {
-    return `But ${
-      allFilterCount > 500 ? `500+` : allFilterCount.toString()
-    } more matches are waiting, start explore now`;
-  }, [allFilterCount]);
+  // const emptyStateSubtitle = useMemo(() => {
+  //   return `But ${
+  //     allFilterCount > 500 ? `500+` : allFilterCount.toString()
+  //   } more matches are waiting, start explore now`;
+  // }, [allFilterCount]);
   /* const onNotifyPress = useCallback(()=>{
 
   },[])
@@ -945,18 +954,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   },[])*/
   const onPokeHeaderPress = useCallback(() => {
-    if (!syGrid?.length) return;
-    const lastSectionIndex = syGrid.length - 1;
-    const lastSection = syGrid[lastSectionIndex];
-    const lastItemIndex = lastSection.data.length;
+    if (!flattenedSyData?.length) return;
+    const lastIndex = flattenedSyData.length - 1;
 
-    sectionListRef.current?.scrollToLocation({
-      itemIndex: lastItemIndex,
-      sectionIndex: lastSectionIndex,
+    sectionListRef.current?.scrollToIndex({
+      index: lastIndex,
       animated: true,
-      viewPosition: 0,
     });
-  }, [syGrid]);
+  }, [flattenedSyData]);
 
   const seeAllComplimentedYou = useCallback(() => {
     const bucketId = syGrid?.find(
@@ -1142,8 +1147,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 onPress={() => goToFilterScreen('TOP_BAR')}
               />
             </View>
-            <Show when={hasMatches}>
+            <Show when={showProfileListingView}>
               <FilterList
+                activeFilterCount={activeFilterCount}
                 selectedChip={selectedChip}
                 setOneTimeRef={setOneTimeRef}
                 setSelectedChip={setSelectedChip}
@@ -1160,39 +1166,54 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   when={syGrid.length > 0}
                   fallback={
                     <EmptyFilterData
-                      highlightWord={highlightWord}
-                      subtitle={emptyStateSubtitle}
-                      title={emptyStateTitle}
-                      onTapExploreNow={onTapExploreNow}
+                      // isForReacted
+                      onTapEditFilter={() => goToFilterScreen('EMPTY_FILTER')}
+                      // highlightWord={highlightWord}
+                      // subtitle={emptyStateSubtitle}
+                      // title={emptyStateTitle}
+                      // onTapExploreNow={onTapExploreNow}
                     />
                   }
                 >
-                  <SectionList
+                  <FlashList<SyFlatListItem>
                     ref={sectionListRef}
-                    renderItem={renderSection}
-                    renderSectionHeader={renderSectionHeader}
+                    data={flattenedSyData}
+                    estimatedItemSize={250}
+                    getItemType={getItemType}
+                    keyExtractor={keyExtractor}
+                    numColumns={2}
+                    overrideItemLayout={overrideItemLayout}
+                    renderItem={renderListItem}
                     scrollEventThrottle={16}
-                    sections={syGrid || []}
                     showsVerticalScrollIndicator={false}
-                    stickySectionHeadersEnabled={false}
                     ListFooterComponent={
-                      pokeProfiles?.length ? (
-                        <View>
-                          {totalSyProfiles > 0 && (
-                            <FastImage
-                              source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-                              style={{
-                                alignSelf: 'center',
-                                height: 4,
-                                width: dimensions[40],
-                                marginTop: dimensions[6],
-                                marginBottom: dimensions[3],
-                              }}
+                      <>
+                        {isPaginating ? (
+                          <View style={styles.paginationLoader}>
+                            <ActivityIndicator
+                              color={colors.primary.yaleBlue}
+                              size="large"
                             />
-                          )}
-                          <ToPoke heading="They didn’t react yet. Nudge?" />
-                        </View>
-                      ) : null
+                          </View>
+                        ) : null}
+                        {pokeProfiles?.length ? (
+                          <View>
+                            {totalSyProfiles > 0 && (
+                              <FastImage
+                                source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+                                style={{
+                                  alignSelf: 'center',
+                                  height: 4,
+                                  width: dimensions[40],
+                                  marginTop: dimensions[6],
+                                  marginBottom: dimensions[3],
+                                }}
+                              />
+                            )}
+                            <ToPoke heading="They didn’t react yet. Nudge?" />
+                          </View>
+                        ) : null}
+                      </>
                     }
                     ListHeaderComponent={
                       <>
@@ -1252,9 +1273,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                         ) : null}
                       </>
                     }
-                    keyExtractor={(item) =>
-                      item.otherUserProfile.userId.toString()
-                    }
                     onScroll={handleScroll}
                   />
                   {/* <View style={styles.firstMatchTipWrapper}>
@@ -1268,7 +1286,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <PauseModeContent />
           </Show>
         </View>
-        <Show when={!showFilterFTUENudge && hasMatches}>
+        <Show when={!showFilterFTUENudge && showProfileListingView}>
           <Pressable
             style={styles.filterIconWrapper}
             onPress={() => goToFilterScreen('FAB')}
@@ -1318,7 +1336,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         </Suspense>
       </Modal>
       <AdvancedFilterFTUE
-        isVisible={hasMatches ? showFilterFTUENudge : false}
+        isVisible={showProfileListingView ? showFilterFTUENudge : false}
         onClose={() => setShowFilterFTUENudge(false)}
         onPressAction={() => {
           setShowFilterFTUENudge(false);

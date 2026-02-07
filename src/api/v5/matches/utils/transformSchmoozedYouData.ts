@@ -37,8 +37,8 @@ const transformSchmoozedYouData = (
           };
         }),
       },
-      // userHasUnlimitedLikes: rawData.data.user_has_unlimited_likes,
-      userHasUnlimitedLikes: true,
+      userHasUnlimitedLikes: rawData.data.user_has_unlimited_likes,
+      // userHasUnlimitedLikes: true,
       refetchAfterSecs: rawData.data.refetch_after_secs,
       appShouldHardRefresh: rawData.data.app_should_hard_refresh,
       advancedFilters: {
