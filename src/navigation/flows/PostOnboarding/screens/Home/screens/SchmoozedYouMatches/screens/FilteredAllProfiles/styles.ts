@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[3],
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },

@@ -2,6 +2,11 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.common.black,
+    opacity: 0.6,
+  },
   buttonWrap: {
     backgroundColor: colors.background.arcticBlue,
     paddingBottom: dimensions[6],
@@ -16,6 +21,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
+  loaderWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
+  lottie: { aspectRatio: 1, height: dimensions[15] },
   resetButton: {
     alignItems: 'center',
     justifyContent: 'center',

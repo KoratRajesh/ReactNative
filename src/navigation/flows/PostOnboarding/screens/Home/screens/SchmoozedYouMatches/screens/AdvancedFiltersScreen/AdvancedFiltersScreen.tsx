@@ -1,3 +1,4 @@
+import AnimatedLottieView from 'lottie-react-native';
 import {
   BackWithShaftIcon,
   BirthdayIcon,
@@ -14,10 +15,11 @@ import { colors, dimensions } from '@foundation';
 import { SetAdvancedFiltersPayload } from '@api/v1/matches/types';
 import {
   useAdvancedFilterResetMutation,
+  useFetchAvailableItems,
   useSchmoozedYouMatchesV2,
   useSYSetAdvancedFiltersMutation,
 } from '@hooks';
-import { convertKeysToCamel } from '@utils';
+import { convertKeysToSnake } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   lazy,
@@ -78,15 +80,57 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     select: (data) => data.syAdvancedFilterConfig,
   });
 
-  const { mutateAsync: setAdvancedFilters } = useSYSetAdvancedFiltersMutation({
-    onSuccess: () => {
-      console.log('==> SY Filters updated successfully');
+  const { data: advancedFilters, refetch: refetchMatches } =
+    useSchmoozedYouMatchesV2({
+      select: (data) => data.advancedFilters,
+    });
+
+  const callRefetchMatches = useCallback(
+    (from: 'set' | 'reset') => {
+      console.log('==> SY Filters updated successfully', from);
+      primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+      setTimeout(() => {
+        allowBackActionRef.current = true;
+        refetchMatches();
+        navigation.goBack();
+      }, 400);
     },
-  });
-  const { mutate: resetAdvancedFilters } = useAdvancedFilterResetMutation({});
-  const { data: advancedFilters } = useSchmoozedYouMatchesV2({
-    select: (data) => data.advancedFilters,
-  });
+    [navigation, refetchMatches]
+  );
+
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+  const { mutateAsync: setAdvancedFilters, isLoading: isSetting } =
+    useSYSetAdvancedFiltersMutation({
+      onSuccess: () => callRefetchMatches('set'),
+    });
+  const { mutate: resetAdvancedFilters, isLoading: isResetting } =
+    useAdvancedFilterResetMutation({
+      onSuccess: () => callRefetchMatches('reset'),
+    });
+
+  const isLoading = isSetting || isResetting;
+
+  const { data: availableItems } = useFetchAvailableItems();
+
+  const isAdvancedFilterActive = useMemo(() => {
+    if (!availableItems) return false;
+    const expiresAt = availableItems.itemsExpireAt?.advancedFilters ?? 0;
+    const count = availableItems.itemsAvailable?.advancedFilters ?? 0;
+    const currentTime = Date.now();
+    const normalizedExpiresAt = expiresAt > 0 ? expiresAt * 1000 : expiresAt;
+    return count > 0 && normalizedExpiresAt > currentTime;
+  }, [availableItems]);
+
+  const showPaywall = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'SY_ADVANCED_FILTER',
+        source: 'Advanced Filters Screen',
+        isSwipeable: true,
+      },
+    });
+  }, [navigation]);
 
   const [localFilters, setLocalFilters] = useState<AdvancedFilters>(
     advancedFilters ?? defaultFilters
@@ -94,29 +138,24 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (advancedFilters) {
+      console.log('==> Advanced filters:', advancedFilters);
       setLocalFilters(advancedFilters);
     }
   }, [advancedFilters]);
 
-  const onPressUnlock = useCallback(async () => {
+  const onPressUnlock = useCallback(() => {
+    if (!isAdvancedFilterActive) {
+      showPaywall();
+      return;
+    }
     try {
-      // Wait for the API response before proceeding
-      await setAdvancedFilters({
-        payload: convertKeysToCamel(localFilters) as SetAdvancedFiltersPayload,
+      setAdvancedFilters({
+        payload: convertKeysToSnake(localFilters) as SetAdvancedFiltersPayload,
       });
-
-      // After successful API response, set refetch condition
-      // This will trigger the SY API call with app_requested_refresh=true
-      primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
-
-      // Wait a bit for the refetch to be triggered
-      setTimeout(() => {
-        navigation.goBack();
-      }, 400);
     } catch (error) {
       console.error('[AdvancedFilters] Error updating filters:', error);
     }
-  }, [localFilters, setAdvancedFilters, navigation]);
+  }, [localFilters, setAdvancedFilters, isAdvancedFilterActive, showPaywall]);
 
   const [isSaveChangesModalVisible, setIsSaveChangesModalVisible] =
     useState(false);
@@ -126,6 +165,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
   }, [localFilters]);
 
   const allowBackActionRef = useRef<boolean>(false);
+
   const onPressBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
@@ -144,70 +184,133 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     return listener;
   }, [hasChange, navigation]);
 
-  const updateAgeRange = useCallback((value: [number, number]) => {
-    setLocalFilters((prev) => ({
-      ...prev,
-      minAge: value[0],
-      maxAge: value[1],
-    }));
-  }, []);
+  const updateAgeRange = useCallback(
+    (value: [number, number]) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
+      setLocalFilters((prev) => ({
+        ...prev,
+        minAge: value[0],
+        maxAge: value[1],
+      }));
+    },
+    [isAdvancedFilterActive, showPaywall]
+  );
 
-  const updateHeightRange = useCallback((value: [number, number]) => {
-    setLocalFilters((prev) => ({
-      ...prev,
-      minHeightInches: value[0],
-      maxHeightInches: value[1],
-    }));
-  }, []);
+  const updateHeightRange = useCallback(
+    (value: [number, number]) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
+      setLocalFilters((prev) => ({
+        ...prev,
+        minHeightInches: value[0],
+        maxHeightInches: value[1],
+      }));
+    },
+    [isAdvancedFilterActive, showPaywall]
+  );
 
-  const updateDistance = useCallback((value: number) => {
-    setLocalFilters((prev) => ({
-      ...prev,
-      maxDistanceKm: value,
-    }));
-  }, []);
+  const updateDistance = useCallback(
+    (value: number) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
+      setLocalFilters((prev) => ({
+        ...prev,
+        maxDistanceKm: value,
+      }));
+    },
+    [isAdvancedFilterActive, showPaywall]
+  );
 
-  const updateDatingIntentions = useCallback((value: string[]) => {
-    setLocalFilters((prev) => ({
-      ...prev,
-      datingIntentions: value,
-    }));
-  }, []);
+  const updateDatingIntentions = useCallback(
+    (value: string[]) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
+      setLocalFilters((prev) => ({
+        ...prev,
+        datingIntentions: value,
+      }));
+    },
+    [isAdvancedFilterActive, showPaywall]
+  );
 
-  const updateAllowBeyondMaxDistance = useCallback((value: boolean) => {
-    setLocalFilters((prev) => ({
-      ...prev,
-      allowBeyondMaxDistance: value,
-    }));
-  }, []);
+  const updateAllowBeyondMaxDistance = useCallback(
+    (value: boolean) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
+      setLocalFilters((prev) => ({
+        ...prev,
+        allowBeyondMaxDistance: value,
+      }));
+    },
+    [isAdvancedFilterActive, showPaywall]
+  );
 
-  const updateSmokingHabit = useCallback((value: string[]) => {
-    setLocalFilters((prev) => ({
-      ...prev,
-      smokingHabit: value,
-    }));
-  }, []);
+  const updateSmokingHabit = useCallback(
+    (value: string[]) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
+      setLocalFilters((prev) => ({
+        ...prev,
+        smokingHabit: value,
+      }));
+    },
+    [isAdvancedFilterActive, showPaywall]
+  );
 
-  const updateDrinkingHabit = useCallback((value: string[]) => {
-    setLocalFilters((prev) => ({
-      ...prev,
-      drinkingHabit: value,
-    }));
-  }, []);
+  const updateDrinkingHabit = useCallback(
+    (value: string[]) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
+      setLocalFilters((prev) => ({
+        ...prev,
+        drinkingHabit: value,
+      }));
+    },
+    [isAdvancedFilterActive, showPaywall]
+  );
 
-  const updateLanguages = useCallback((value: string[]) => {
-    setLocalFilters((prev) => ({
-      ...prev,
-      languages: value,
-    }));
-  }, []);
+  const updateLanguages = useCallback(
+    (value: string[]) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
+      setLocalFilters((prev) => ({
+        ...prev,
+        languages: value,
+      }));
+    },
+    [isAdvancedFilterActive, showPaywall]
+  );
 
-  const updateReligiousBelief = useCallback((value: string[]) => {
-    setLocalFilters((prev) => ({
-      ...prev,
-      religiousBelief: value,
-    }));
-  }, []);
+  const updateReligiousBelief = useCallback(
+    (value: string[]) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
+      setLocalFilters((prev) => ({
+        ...prev,
+        religiousBelief: value,
+      }));
+    },
+    [isAdvancedFilterActive, showPaywall]
+  );
 
   const formatHeight = useCallback(
     (value: number) => inchesToFeetAndInches(value),
@@ -215,9 +318,25 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
   );
 
   const onPressReset = useCallback(() => {
+    if (!isAdvancedFilterActive) {
+      showPaywall();
+      return;
+    }
     resetAdvancedFilters({});
-    setLocalFilters(defaultFilters);
-  }, [resetAdvancedFilters]);
+  }, [resetAdvancedFilters, isAdvancedFilterActive, showPaywall]);
+
+  const onPressSaveChanges = useCallback(
+    (onPressYes: boolean) => {
+      allowBackActionRef.current = true;
+      setIsSaveChangesModalVisible(false);
+      if (onPressYes) {
+        onPressUnlock();
+      } else {
+        onPressBack();
+      }
+    },
+    [onPressUnlock, onPressBack]
+  );
 
   return (
     <>
@@ -347,7 +466,12 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
         </ScrollView>
         <View style={styles.buttonWrap}>
           <PrimaryButton
-            label="Unlock Advanced filters"
+            isLoading={isSetting}
+            label={
+              isAdvancedFilterActive
+                ? 'Apply Filters'
+                : 'Unlock Advanced filters'
+            }
             onPress={onPressUnlock}
           />
         </View>
@@ -356,19 +480,31 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
+        visible={isLoading}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <View style={styles.loaderWrapper}>
+          <View style={styles.backgroundWrapper} />
+          <AnimatedLottieView
+            ref={loaderLottieRef}
+            cacheComposition
+            loop
+            source={require('@lottie/common/loader.json')}
+            style={styles.lottie}
+          />
+        </View>
+      </Modal>
+
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
         visible={isSaveChangesModalVisible}
       >
         <Suspense fallback={<View />}>
           <SaveYourChangesModal
-            onPressNo={() => {
-              allowBackActionRef.current = true;
-              setIsSaveChangesModalVisible(false);
-            }}
-            onPressYes={() => {
-              allowBackActionRef.current = true;
-              setIsSaveChangesModalVisible(false);
-              // onPressUnlock();
-            }}
+            onPressNo={() => onPressSaveChanges(false)}
+            onPressYes={() => onPressSaveChanges(true)}
           />
         </Suspense>
       </Modal>

@@ -1,4 +1,11 @@
 import {
+  ActivityIndicator,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  View,
+} from 'react-native';
+import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
@@ -6,47 +13,58 @@ import {
   ScreenFrame,
   TopNavIconButton,
 } from '@components';
-import { MatchItem } from '../../components';
 import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  SectionList,
-  View,
-} from 'react-native';
-import { colors, dimensions } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import styles from './styles';
-import { Props } from './types';
-import { JSX, useCallback, useMemo, useRef } from 'react';
-import { MoreMatchesSheet } from '../../components';
+  MatchProfile,
+  MatchUserActions,
+  SyMiniViewProfile,
+} from '@api/v3/matches/types';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
   useFetchAvailableItems,
+  useFetchSyBucketData,
   useSchmoozedYouCache,
+  useSchmoozedYouMatchesV2,
   useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { queryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { MatchItem, MoreMatchesSheet } from '../../components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { colors, dimensions } from '@foundation';
+
 import { AnalyticsManager, EventEnum } from '@managers';
-import { MatchProfile } from '@api/v3/matches/types';
+import { FlashList } from '@shopify/flash-list';
+import { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { queryClient } from '@providers';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NUM_COLS = 2;
+
+interface FilteredFlatListItem {
+  match: SyMiniViewProfile;
+  isLocked: boolean;
+  flattenedIndex: number;
+}
+
 const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
+  const { bucketId, bucketName } = route.params;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[14]),
   };
-  const sectionListRef = useRef<SectionList>(null);
+  const flashListRef = useRef<FlashList<FilteredFlatListItem>>(null);
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
   const isGoingToReactToMatchRef = useRef(false);
   const previousScrollY = useRef(0);
 
   // Fetch user data and other required data
   const { data: user } = useUserDetailsQuery();
+  const { data: syData } = useSchmoozedYouMatchesV2();
+  const { paginateBucket } = useFetchSyBucketData();
+  const [isPaginating, setIsPaginating] = useState(false);
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
@@ -67,7 +85,7 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   }, [syCacheData?.recentMatches]);
 
   const checkIfIsRecentMatch = useCallback(
-    (match: MatchProfile) => {
+    (match: SyMiniViewProfile) => {
       const isRecentMatch = recentMatches.some(
         (item) => item.otherUserProfile.userId === match.otherUserProfile.userId
       );
@@ -76,33 +94,55 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     [recentMatches]
   );
 
-  // const onPressProfile = () => {
-  //   console.log('====> onPressProfile');
-  //   if (navigation.canGoBack()) {
-  //     navigation.goBack();
-  //   }
-  // };
-
   const onPressBack = () => {
-    console.log('====> onPressProfile');
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
 
-  const profiles = useMemo(
-    () => route?.params?.profiles ?? [],
-    [route?.params?.profiles]
-  );
-  const syGrid = useMemo(
-    () => (profiles.length > 0 ? [{ data: profiles, startIndex: 0 }] : []),
-    [profiles]
-  );
+  const bucket = useMemo(() => {
+    return syData?.bucketedSyMatches.find((b) => b.id === bucketId);
+  }, [syData, bucketId]);
+
+  const flattenedSyData = useMemo(() => {
+    if (!bucket) return [] as FilteredFlatListItem[];
+
+    const userHasUnlimitedLikes = syData?.userHasUnlimitedLikes ?? false;
+    const unlockedCount = userHasUnlimitedLikes
+      ? bucket.matches.length
+      : bucket.unlockedLimit;
+
+    const unlocked = bucket.matches.slice(0, unlockedCount);
+    const locked = bucket.matches.slice(
+      unlockedCount,
+      unlockedCount + (userHasUnlimitedLikes ? 0 : 2)
+    );
+
+    const results: FilteredFlatListItem[] = [];
+    unlocked.forEach((match, index) => {
+      results.push({
+        match,
+        isLocked: false,
+        flattenedIndex: index,
+      });
+    });
+
+    locked.forEach((match, index) => {
+      results.push({
+        match,
+        isLocked: true,
+        flattenedIndex: unlocked.length + index,
+      });
+    });
+
+    return results;
+  }, [bucket, syData?.userHasUnlimitedLikes]);
 
   const calculateNextNMatches = useCallback(
     (currentIndex: number) => {
+      if (!bucket) return [];
       const nextMatches: number[] = [];
-      const allProfiles = profiles;
+      const allProfiles = bucket.matches;
       const startIndex = Math.max(0, currentIndex);
       const endIndex = Math.min(allProfiles.length, startIndex + 10);
       for (let i = startIndex; i < endIndex; i++) {
@@ -110,16 +150,11 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
       }
       return nextMatches;
     },
-    [profiles]
+    [bucket]
   );
 
-  const hasSomeLockedMatches = useMemo(() => {
-    if (!syGrid) return false;
-    return syGrid.some((section) => section.title === 'locked-matches');
-  }, [syGrid]);
-
   const navigateToMatchScreen = useCallback(
-    (index: number, item?: MatchProfile) => {
+    (index: number, item?: SyMiniViewProfile) => {
       if (!item || index < 0) return;
       const nextNMatches = calculateNextNMatches(index);
       queryClient.setQueryData<SchmoozedYouCacheData>(
@@ -134,14 +169,14 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
         }
       );
 
-      const action =
-        item.matchUserActions.compliments.length > 0
-          ? 'Complimented'
-          : item.matchUserActions.isSuperliked
-          ? 'Supervibed'
-          : item.matchUserActions.pokeNote
-          ? 'Poked'
-          : 'Liked';
+      const actionByActions = (matchUserActions: MatchUserActions) => {
+        if (matchUserActions.compliments.length > 0) return 'Complimented';
+        if (matchUserActions.isSuperliked) return 'Supervibed';
+        if (matchUserActions.pokeNote) return 'Poked';
+        return 'Liked';
+      };
+
+      const action = actionByActions(item.matchUserActions);
       const isRecentMatch = checkIfIsRecentMatch(item);
       const queryData =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
@@ -152,15 +187,11 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
           filter.key ===
           primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
       )?.mixpanelKey;
-      const noOfInterests = item?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInterests = 0;
       const myZodiac = user?.sunsign ?? '';
-      const u2Zodiac = item?.otherUserProfile?.sunsign ?? '';
-      const areZodiacsSame =
-        myZodiac && u2Zodiac
-          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
-            ? 'yes'
-            : 'no'
-          : 'NA';
+      const u2Zodiac = '';
+      const areZodiacsSame = 'NA';
+
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -181,7 +212,7 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
             : item.matchUserActions.pokeNote
             ? 'poked'
             : undefined,
-          expiration_time: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
+          // expiration_time: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
           // prompt_count: item.otherUserProfile.bioPromptResponses.length,
           // photo_count: item.otherUserProfile.userMedia.length,
           // profile_completition:
@@ -198,12 +229,12 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
           user_zodiac: myZodiac || 'not visible',
           other_user_zodiac: u2Zodiac || 'not visible',
           are_zodiacs_same: areZodiacsSame,
-          // is_snoozed_profile: !!undoProfile,
         },
       });
       isGoingToReactToMatchRef.current = true;
+
       navigation.navigate('ReactToMatch', {
-        item,
+        item: item as unknown as MatchProfile,
         indexOfMatch: index,
       });
     },
@@ -219,69 +250,135 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     ]
   );
 
-  const renderSection = useCallback(
-    ({ section, index }) => {
-      const items: JSX.Element[] = [];
-      if (index % NUM_COLS !== 0) return null;
-      const sectionStartIndex = section.startIndex || 0; // Precomputed start index of the section
+  const onPricingSuccess = useCallback(() => {
+    //
+  }, []);
 
-      for (let i = index; i < NUM_COLS + index; i++) {
-        if (i >= section.data.length) break;
-        const flattenedIndex = sectionStartIndex + i;
-        const isLocked = section.title === 'locked-matches';
-        items.push(
-          <Pressable
-            onPress={() => {
-              if (isLocked) {
-                const queryData =
-                  queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-                    QueryKeyGenerator.SchmoozedYouBucketedMatches()
-                  );
-                const mixpanelKey = queryData?.filterConfig.filters.find(
-                  (filter) =>
-                    filter.key ===
-                    primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
-                )?.mixpanelKey;
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.MatchesTab,
-                  eventName: 'Pressed on locked match',
-                  properties: {
-                    filter: mixpanelKey,
-                  },
-                });
-                moreMatchesSheetRef.current?.present();
-                return;
-              }
-              navigateToMatchScreen(flattenedIndex, section.data[i]);
-            }}
-          >
-            <MatchItem
-              flattenedIndex={flattenedIndex}
-              isLocked={isLocked}
-              isRecentMatch={checkIfIsRecentMatch(section.data[i])}
-              item={section.data[i]}
-              rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
-            />
-          </Pressable>
-        );
-      }
-      return <View style={styles.sectionContainer}>{items}</View>;
+  const onPressSeeWhoLikesYou = useCallback(
+    (from: 'locked_profile' | 'more_matches') => {
+      console.log(from);
+      moreMatchesSheetRef.current?.close();
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'SY_UNLIMITED_LIKES',
+          source: 'blurred-locked profiles',
+          onSuccess: onPricingSuccess,
+          isSwipeable: true,
+        },
+      });
     },
-    [checkIfIsRecentMatch, navigateToMatchScreen]
+    [navigation, onPricingSuccess]
   );
+
+  const onPressMatchItem = useCallback(
+    ({
+      item,
+      index,
+      isLocked,
+    }: {
+      item: SyMiniViewProfile | MatchProfile;
+      index: number;
+      isLocked: boolean;
+    }) => {
+      if (isLocked) {
+        const queryData =
+          queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+            QueryKeyGenerator.SchmoozedYouBucketedMatches()
+          );
+        const mixpanelKey = queryData?.filterConfig.filters.find(
+          (filter) =>
+            filter.key ===
+            primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+        )?.mixpanelKey;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchesTab,
+          eventName: 'Pressed on locked match',
+          properties: {
+            filter: mixpanelKey,
+          },
+        });
+        onPressSeeWhoLikesYou('locked_profile');
+        return;
+      }
+      navigateToMatchScreen(index, item as SyMiniViewProfile);
+    },
+    [navigateToMatchScreen, onPressSeeWhoLikesYou]
+  );
+
+  const renderListItem = useCallback(
+    ({ item }: { item: FilteredFlatListItem }) => {
+      const { match, isLocked, flattenedIndex } = item;
+
+      return (
+        <Pressable
+          key={match.otherUserProfile.userId}
+          onPress={() => {
+            onPressMatchItem({
+              index: flattenedIndex,
+              isLocked,
+              item: match,
+            });
+          }}
+        >
+          <MatchItem
+            flattenedIndex={flattenedIndex}
+            isLocked={isLocked}
+            isRecentMatch={checkIfIsRecentMatch(match)}
+            item={match}
+            rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
+            shouldApplyMargin={false}
+          />
+        </Pressable>
+      );
+    },
+    [checkIfIsRecentMatch, onPressMatchItem]
+  );
+
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
     const currentScrollY = contentOffset.y;
     const isScrollingDown = currentScrollY > previousScrollY.current;
-    const isAtBottom =
-      layoutMeasurement.height + contentOffset.y >= contentSize.height - 20; // Buffer of 20px
-    if (isAtBottom && hasSomeLockedMatches && isScrollingDown) {
-      if (syGrid.length > 0) {
-        moreMatchesSheetRef.current?.present();
-      }
+    const isNearBottom =
+      layoutMeasurement.height + contentOffset.y >= contentSize.height - 500;
+
+    if (
+      isNearBottom &&
+      isScrollingDown &&
+      bucket?.hasMoreAfter &&
+      syData?.userHasUnlimitedLikes &&
+      !isPaginating
+    ) {
+      setIsPaginating(true);
+      paginateBucket(bucketId, 20).finally(() => {
+        setIsPaginating(false);
+      });
     }
+
     previousScrollY.current = currentScrollY;
   };
+
+  const onMomentumScrollEnd = (
+    event: NativeSyntheticEvent<NativeScrollEvent>
+  ) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+    const isAtBottom =
+      layoutMeasurement.height + contentOffset.y >= contentSize.height - 20;
+
+    const hasSomeLockedMatches = flattenedSyData.some((item) => item.isLocked);
+
+    if (isAtBottom && hasSomeLockedMatches) {
+      moreMatchesSheetRef.current?.present();
+    }
+  };
+
+  const screenTitle = useMemo(() => {
+    return bucketName === 'POKE'
+      ? 'Poked you'
+      : bucketName === 'COMPLIMENT'
+      ? 'Complimented you'
+      : bucketName;
+  }, [bucketName]);
 
   return (
     <>
@@ -296,23 +393,37 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
             }
             onPress={onPressBack}
           />
-          <OutlinedText>Filter your likes</OutlinedText>
+          <OutlinedText>{screenTitle}</OutlinedText>
         </View>
-        <SectionList
-          ref={sectionListRef}
-          renderItem={renderSection}
+        <FlashList<FilteredFlatListItem>
+          ref={flashListRef}
+          data={flattenedSyData}
+          estimatedItemSize={250}
+          numColumns={NUM_COLS}
+          renderItem={renderListItem}
           scrollEventThrottle={16}
-          sections={syGrid}
           showsVerticalScrollIndicator={false}
-          stickySectionHeadersEnabled={false}
-          keyExtractor={(item) =>
-            (item?.otherUserProfile?.userId ?? 0).toString()
+          ListFooterComponent={
+            isPaginating ? (
+              <View style={{ marginVertical: dimensions[4] }}>
+                <ActivityIndicator
+                  color={colors.primary.yaleBlue}
+                  size="large"
+                />
+              </View>
+            ) : null
           }
+          keyExtractor={(item) =>
+            (item?.match?.otherUserProfile?.userId ?? 0).toString()
+          }
+          onMomentumScrollEnd={onMomentumScrollEnd}
           onScroll={handleScroll}
         />
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
-        <MoreMatchesSheet />
+        <MoreMatchesSheet
+          onPressSeeWhoLikesYou={() => onPressSeeWhoLikesYou('more_matches')}
+        />
       </BottomSheet>
     </>
   );

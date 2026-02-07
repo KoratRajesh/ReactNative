@@ -1,8 +1,4 @@
-import {
-  MatchProfile,
-  MatchUgcMemes,
-  SyMiniViewProfile,
-} from '@api/v3/matches/types';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 import type {
   ChatRoom,
@@ -347,7 +343,8 @@ type PostOnboardingFlowStackParamList = {
   RevealPendingMatches: undefined;
   AdvancedFilters: undefined;
   FilteredAllProfiles: {
-    profiles: SyMiniViewProfile[];
+    bucketId: number;
+    bucketName: string;
   };
   Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
   PhotoCaption: {

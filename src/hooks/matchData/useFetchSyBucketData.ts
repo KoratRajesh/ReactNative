@@ -31,7 +31,6 @@ const useFetchSyBucketData = () => {
     const buckets: number[] = [];
     data.bucketedSyMatches.forEach((bucket) => {
       const totalMatches = bucket.matches.length;
-      // const remainingMatches = bucket.remainingCount;
       const hasMoreAfter = bucket.hasMoreAfter;
       const unlockedLimit = bucket.unlockedLimit;
 
@@ -196,15 +195,24 @@ const useFetchSyBucketData = () => {
             );
             if (!newBucket) return bucket;
 
-            // Filter out matches that already exist
-            const newMatches = newBucket.matches.filter(
-              (match) => !allExistingUserIds.has(match.otherUserProfile.userId)
-            );
+            // remove duplicates from this response
+            const newUserIdsInThisResponse = new Set();
+            const newMatches = newBucket.matches.filter((match) => {
+              const userId = match.otherUserProfile.userId;
+              if (
+                allExistingUserIds.has(userId) ||
+                newUserIdsInThisResponse.has(userId)
+              ) {
+                return false;
+              }
+              newUserIdsInThisResponse.add(userId);
+              return true;
+            });
 
             return {
               ...bucket,
               matches: [...bucket.matches, ...newMatches],
-              hasMoreAfter: newBucket.hasMoreAfter, // Update hasMoreAfter flag
+              hasMoreAfter: newBucket.hasMoreAfter,
             };
           }),
         };

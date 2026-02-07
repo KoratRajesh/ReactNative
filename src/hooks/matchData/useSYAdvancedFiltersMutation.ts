@@ -1,4 +1,5 @@
 import {
+  convertKeysToCamel,
   Logger,
   QueryKeyGenerator,
   retryCondition,
@@ -10,6 +11,7 @@ import { setAdvancedFilters } from '@api';
 import { useAuth } from '@hooks/auth';
 import { useQueryClient } from '@providers';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
+import { AdvancedFilters } from '@api/v5/matches/types';
 
 type SetAdvancedFiltersApi = typeof setAdvancedFilters;
 type ApiParams = Parameters<SetAdvancedFiltersApi>[0];
@@ -49,7 +51,7 @@ const useSYSetAdvancedFiltersMutation = ({
             if (!prev) return prev;
             return {
               ...prev,
-              advancedFilters: data.data,
+              advancedFilters: convertKeysToCamel(data.data) as AdvancedFilters,
             };
           }
         );

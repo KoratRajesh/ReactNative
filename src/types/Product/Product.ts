@@ -27,6 +27,7 @@ export type PurchaseFlowSourceName =
   | 'Shortcut Profile | Popular Nudge'
   | 'Schmoozed You Screen'
   | 'blurred-locked profiles'
+  | 'Advanced Filters Screen'
   | 'Meme Card';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
