@@ -1,4 +1,5 @@
 import { fetchAvailableItems, reactToMatch } from '@api';
+import { aiComplimentAction } from '@api/v1/match-assistant';
 import {
   PendingMatchQueryData,
   SYFiltersData,
@@ -267,6 +268,29 @@ const useReactToMatchMutation = ({
   const { data: user } = useUserDetailsQuery();
   const mutation = useMutation({
     mutationFn: async ({ matchId, payload }) => {
+      // Read AI compliment analytics from storage and call the API (fire and forget)
+      const aiAnalyticsData = primitiveStorage.getString(
+        MetaInfoStorageKeys.AiComplimentAnalytics
+      );
+      if (aiAnalyticsData) {
+        try {
+          const analyticsPayload = JSON.parse(aiAnalyticsData);
+          // Call the AI compliment action API without waiting
+          aiComplimentAction({
+            action: analyticsPayload.action,
+            suggestionId: analyticsPayload.suggestionId,
+            otherUserId: analyticsPayload.otherUserId,
+            sent_similarity_score: analyticsPayload.sentSimilarityScore,
+          }).catch((error) => {
+            Logger.error({ error: error as Error });
+          });
+          // Clear the storage after initiating the call
+          primitiveStorage.delete(MetaInfoStorageKeys.AiComplimentAnalytics);
+        } catch (error) {
+          Logger.error({ error: error as Error });
+        }
+      }
+
       return await reactToMatch({
         authToken,
         matchId,
