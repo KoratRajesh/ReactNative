@@ -64,6 +64,7 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
               status: 'success',
               uuid: item.user_media_id.toString(),
               id: item.user_media_id,
+              caption: item.caption,
             });
           });
           return {
@@ -94,6 +95,7 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
                 humanFaceReviewState: media.human_face_review_state,
                 isVerified: media.is_verified,
                 verificationState: media.verification_state,
+                caption: media.caption,
               };
             }),
           };

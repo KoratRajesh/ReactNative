@@ -47,6 +47,7 @@ export { default as DropoffOffersScreen } from './DropoffOffers';
 export { default as AdvancedFiltersScreen } from './Home/screens/SchmoozedYouMatches/screens/AdvancedFiltersScreen';
 export { default as FilteredAllProfilesScreen } from './Home/screens/SchmoozedYouMatches/screens/FilteredAllProfiles';
 export { default as InterestsScreen } from './Interests';
+export { default as PhotoCaptionScreen } from './PhotoCaption';
 
 export * from './AllChats';
 export * from './ArchivedChats';

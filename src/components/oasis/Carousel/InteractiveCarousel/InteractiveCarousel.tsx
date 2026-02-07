@@ -27,7 +27,6 @@ import Carousel from 'react-native-reanimated-carousel';
 import FastImage from '@d11/react-native-fast-image';
 import type { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { LinearGradient } from 'expo-linear-gradient';
-import Pagination from '../Pagination';
 import type { Props } from './types';
 import { styles } from './styles';
 import { useSharedValue } from 'react-native-reanimated';
@@ -40,7 +39,6 @@ const InteractiveCarousel = ({
   imageWidth,
   loop = false,
   modalTitle,
-  paginationEnabled = true,
   variant = 'normal',
   onSnapToIndex,
   showComplimentSection = false,
@@ -48,6 +46,7 @@ const InteractiveCarousel = ({
   onPressPhoto,
   otherUserName = '',
   onAddPhotosQuickly,
+  flowVariant,
 }: Props) => {
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
@@ -67,10 +66,16 @@ const InteractiveCarousel = ({
     !hasPhotos;
 
   const allPhotos = showAiPhotoNudge
-    ? [...data, { photoId: -1, uri: '', contentBlurhash: '' }]
+    ? [...data, { photoId: -1, uri: '', contentBlurhash: '', caption: '' }]
     : data;
 
-  const showPagerHeader = paginationEnabled && allPhotos.length > 1;
+  const hasAnyCaption = allPhotos.some(
+    (p) => !!p.caption && p.caption?.length > 0
+  );
+  const carouselHeight = hasAnyCaption ? imageHeight + 71 : imageHeight;
+
+  const roundedWidth = Math.round(imageWidth);
+  const roundedHeight = Math.round(carouselHeight);
   const ref = React.useRef<ICarouselInstance>(null);
 
   const onPressNext = (index: number) => {
@@ -83,14 +88,6 @@ const InteractiveCarousel = ({
     ref.current?.scrollTo({ count: -1, animated: true });
   };
   const progressValue = useSharedValue<number>(0);
-
-  const containerStyles = {
-    width: imageWidth,
-    height: imageHeight,
-    borderBottomLeftRadius: !showComplimentSection ? 16 : 0,
-    borderBottomRightRadius: !showComplimentSection ? 16 : 0,
-  };
-
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
 
@@ -100,15 +97,17 @@ const InteractiveCarousel = ({
     }
   };
   return (
-    <View style={[styles.container, containerStyles]}>
+    <View style={styles.container}>
       <Carousel
         ref={ref}
         pagingEnabled
         data={allPhotos}
+        height={roundedHeight}
         loop={allPhotos.length > 1 && loop}
         testID={'xxx'}
-        width={imageWidth}
+        width={roundedWidth}
         renderItem={({ item, index }) => {
+          const hasCaption = !!item.caption && item.caption.length > 0;
           const showModal = () => {
             if (analyticsFn) {
               analyticsFn(index, true);
@@ -127,87 +126,115 @@ const InteractiveCarousel = ({
               onPress={onAddPhotosQuickly}
             />
           ) : (
-            <View key={item.uri} style={styles.renderItemContainer}>
-              <Show
-                when={variant === 'normal'}
-                fallback={
-                  <>
-                    <Image
-                      blurRadius={50}
-                      resizeMode="cover"
-                      style={[containerStyles, styles.coverImage]}
-                      source={{
-                        uri: item.uri,
-                      }}
-                    />
-                    <ImageWithSkeleton
-                      resizeMode="contain"
-                      source={{ uri: item.uri }}
-                      style={containerStyles}
-                    />
-                  </>
-                }
-              >
-                <View style={[containerStyles, { overflow: 'hidden' }]}>
-                  <Blurhash
-                    blurhash={item.contentBlurhash}
-                    style={StyleSheet.absoluteFillObject}
-                  />
-                  <FastImage
-                    resizeMode="cover"
-                    style={containerStyles}
-                    source={{
-                      uri: item.uri ?? '',
-                    }}
-                  />
+            <View
+              key={item.uri}
+              style={[
+                styles.renderItemContainer,
+                { width: roundedWidth, overflow: 'hidden' },
+              ]}
+            >
+              <Show when={hasCaption}>
+                <View
+                  style={[
+                    styles.captionView,
+                    {
+                      borderWidth: flowVariant === 'green' ? 1.2 : 0,
+                    },
+                  ]}
+                >
+                  <StyledText style={styles.captionText}>
+                    {item.caption}
+                  </StyledText>
                 </View>
               </Show>
-              <Pressable style={styles.previousButton} onPress={onPressPrev} />
-              <Pressable
-                style={styles.nextButton}
-                onPress={() => onPressNext(index)}
-              />
-              <Show
-                when={!!likeSectionButton}
-                fallback={
-                  <View style={styles.fullScreenIcon}>
-                    <IconButton
-                      colorScheme="white"
-                      size="md"
-                      icon={
-                        <FullScreenIcon
-                          color={colors.common.black}
-                          size={dimensions[5]}
-                        />
-                      }
-                      onPress={showModal}
+              <View
+                style={{
+                  flex: 1,
+                  marginTop: hasCaption ? -28 : 0,
+                  width: roundedWidth,
+                  overflow: 'hidden',
+                  borderBottomLeftRadius: !showComplimentSection ? 16 : 0,
+                  borderBottomRightRadius: !showComplimentSection ? 16 : 0,
+                }}
+              >
+                <Show
+                  when={variant === 'normal'}
+                  fallback={
+                    <>
+                      <Image
+                        blurRadius={50}
+                        resizeMode="cover"
+                        source={{ uri: item.uri }}
+                        style={styles.coverImage}
+                      />
+                      <ImageWithSkeleton
+                        resizeMode="contain"
+                        source={{ uri: item.uri }}
+                        style={{ flex: 1, width: roundedWidth }}
+                      />
+                    </>
+                  }
+                >
+                  <View
+                    style={{
+                      flex: 1,
+                      overflow: 'hidden',
+                      borderTopLeftRadius: 16,
+                      borderTopRightRadius: 16,
+                      width: roundedWidth,
+                    }}
+                  >
+                    <Blurhash
+                      blurhash={item.contentBlurhash}
+                      style={StyleSheet.absoluteFillObject}
+                    />
+                    <FastImage
+                      resizeMode="cover"
+                      source={{ uri: item.uri ?? '' }}
+                      style={{ flex: 1, width: roundedWidth }}
                     />
                   </View>
-                }
-              >
-                <View style={styles.likeThumbIconWrap}>
-                  {likeSectionButton?.(item.photoId ?? 0)}
-                </View>
-              </Show>
-              <LinearGradient
-                end={[0, 1]}
-                locations={[0, 0.0727, 0.1197, 0.1627]}
-                start={[0, 0]}
-                style={{ ...StyleSheet.absoluteFillObject, borderRadius: 16 }}
-                colors={[
-                  'rgba(0, 0, 0, 0.40)',
-                  'rgba(0, 0, 0, 0.08)',
-                  'rgba(0, 0, 0, 0.02)',
-                  'rgba(0, 0, 0, 0.00)',
-                ]}
-              />
+                </Show>
+                <Pressable
+                  style={styles.previousButton}
+                  onPress={onPressPrev}
+                />
+                <Pressable
+                  style={styles.nextButton}
+                  onPress={() => onPressNext(index)}
+                />
+                <Show
+                  when={!!likeSectionButton}
+                  fallback={
+                    <View style={styles.fullScreenIcon}>
+                      <IconButton
+                        colorScheme="white"
+                        size="md"
+                        icon={
+                          <FullScreenIcon
+                            color={colors.common.black}
+                            size={dimensions[5]}
+                          />
+                        }
+                        onPress={showModal}
+                      />
+                    </View>
+                  }
+                >
+                  <View style={styles.likeThumbIconWrap}>
+                    {likeSectionButton?.(item.photoId ?? 0)}
+                  </View>
+                </Show>
+              </View>
             </View>
           );
         }}
         style={{
-          width: '100%',
+          width: roundedWidth,
+          height: roundedHeight,
           borderTopLeftRadius: 16,
           borderTopRightRadius: 16,
+          overflow: 'hidden',
         }}
         onSnapToItem={onSnapToItem}
         onConfigurePanGesture={(gesture) =>
@@ -217,20 +244,6 @@ const InteractiveCarousel = ({
           (progressValue.value = absoluteProgress)
         }
       />
-      <Show when={showPagerHeader}>
-        <View style={styles.paginationContainer}>
-          {allPhotos.map((img, index) => {
-            return (
-              <Pagination
-                key={img.uri}
-                animValue={progressValue}
-                index={index}
-                length={allPhotos.length}
-              />
-            );
-          })}
-        </View>
-      </Show>
       <ImageListModal
         isVisible={isModalOpen}
         title={modalTitle ?? ''}

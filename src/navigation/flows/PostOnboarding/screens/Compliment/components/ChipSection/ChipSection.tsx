@@ -15,7 +15,7 @@ import { colors } from '@foundation';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { SectionType } from '@api/v1';
 
-const ChipSection = ({ eligibleForAiCompliment }: Props) => {
+const ChipSection = ({ eligibleForAiCompliment, captionAdded }: Props) => {
   const queryClient = useQueryClient();
   const { data: localComplimentData } = useLocalComplimentData();
   const tabListRef = useRef<FlatList>(null);
@@ -33,6 +33,7 @@ const ChipSection = ({ eligibleForAiCompliment }: Props) => {
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
           eligible_for_ai_compliment: eligibleForAiCompliment,
+          caption_added: captionAdded ? 'yes' : 'no',
         },
       });
       if (!localComplimentData) return;
@@ -55,7 +56,13 @@ const ChipSection = ({ eligibleForAiCompliment }: Props) => {
         }
       );
     },
-    [eligibleForAiCompliment, localComplimentData, queryClient, userType]
+    [
+      captionAdded,
+      eligibleForAiCompliment,
+      localComplimentData,
+      queryClient,
+      userType,
+    ]
   );
   const sectionArray = Array.from(
     localComplimentData?.complimentableSections ?? []

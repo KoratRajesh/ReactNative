@@ -23,5 +23,6 @@ type UserMedia = {
   humanFaceReviewState: HumanFaceReviewState;
   isVerified: boolean;
   verificationState: VerificationState;
+  caption?: string | null;
 };
 export default UserMedia;

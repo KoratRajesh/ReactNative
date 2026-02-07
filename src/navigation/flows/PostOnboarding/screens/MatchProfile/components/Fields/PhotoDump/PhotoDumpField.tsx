@@ -24,7 +24,6 @@ const PhotoDumpField = ({ data, ownerName }: Props) => {
       </StyledText>
       <InteractiveCarousel
         loop
-        paginationEnabled
         analyticsFn={analyticsFn}
         data={data}
         imageHeight={400}

@@ -304,6 +304,7 @@ export interface UserMediaRaw {
   media_type: string;
   content_blurhash: string;
   thumbnail_url: string;
+  caption?: string;
 }
 
 export interface WatchlistRaw {
