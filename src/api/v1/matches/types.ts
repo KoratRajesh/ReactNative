@@ -86,14 +86,17 @@ interface ReactToMatchAPIRawPayload {
     | 'SCHMOOZED_YOU'
     | 'PENDING_MATCH'
     | 'PENDING_MATCH_SCM_YOU_REC'
-    | 'SHORTCUT';
+    | 'SHORTCUT'
+    | 'AI_SEARCH'
+    | 'U1_AI_SEARCH_REVEAL'
+    | 'U1_AI_SEARCH_PENDING';
   match_reaction: MatchReaction;
   nudge_to_verify_meta?: { is_nudged: boolean };
   /*
    Only required in pending match reactions and not is schmoozed you reactions
    */
   popular_profile_nudge_meta?: {
-    nudged_for: 'COMPLIMENT' | 'SUPERLIKE' | 'NA'; // The action for which the user was nudged
+    nudged_for: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
     user_action: 'SKIPPED' | 'REACTED' | 'NA'; // If reacted through nudge, send action accordingly, otherwise send SKIPPED
     nudge_prompted: boolean; // If the user has been prompted for nudge
   };
