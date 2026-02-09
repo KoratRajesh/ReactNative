@@ -10,11 +10,11 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FC, useMemo, useRef } from 'react';
-import { Pressable, View, ViewStyle } from 'react-native';
+import { FC, useMemo, useRef, useState } from 'react';
+import { Dimensions, Modal, Pressable, View, ViewStyle } from 'react-native';
 
 import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { StorageKeys, primitiveStorage } from '@storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,6 +28,7 @@ import ShortcutIcon from '../ShortcutIcon';
 import type { TabBarIconProps } from '../types';
 import styles from './styles';
 import type { Props } from './types';
+import { StyledText, Triangle } from '@components';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -39,8 +40,12 @@ const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
 } as const;
 
 const BUTTON_HEIGHT = dimensions[8];
+const SCREEN_WIDTH = Dimensions.get('window').width;
 
 const TabBar = ({ navigation, state }: Props) => {
+  const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] = useState(
+    !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked)
+  );
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
@@ -50,23 +55,36 @@ const TabBar = ({ navigation, state }: Props) => {
     revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
   const { logEvent } = useGlobalAiSearchEvents();
   const aiSearchTabIconAppearedEventSend = useRef(false);
-  if (!userDataLoading && userData?.gender != 'Male') {
+  const searchTabSparkleColor =
+    !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked) ||
+    totalPendingReveledHistoryCount !=
+      (primitiveStorage.getNumber(StorageKeys.LastSeenPendingProfilesCount) ??
+        0)
+      ? '#EA3822'
+      : '#6A8F00';
+
+  const searchTabIndex = useMemo(() => {
+    return state.routes.findIndex((route) => {
+      if (userData?.gender !== 'Male') {
+        return route.name === 'Insights';
+      }
+      return route.name === 'AIBot';
+    });
+  }, [state.routes, userData?.gender]);
+
+  if (!userDataLoading && userData?.gender && userData?.gender != 'Male') {
     if (!aiSearchTabIconAppearedEventSend.current) {
       logEvent(EventEnum.AISearchTab, 'Appeared');
     }
     aiSearchTabIconAppearedEventSend.current = true;
     pathIconMap['Insights'] = () => (
-      <SearchBottomTab
-        sparkleColor={
-          !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked) ||
-          totalPendingReveledHistoryCount !=
-            (primitiveStorage.getNumber(
-              StorageKeys.LastSeenPendingProfilesCount
-            ) ?? 0)
-            ? '#EA3822'
-            : '#6A8F00'
-        }
-      />
+      <SearchBottomTab sparkleColor={searchTabSparkleColor} />
+    );
+  }
+
+  if (!userDataLoading && userData?.gender === 'Male') {
+    pathIconMap['AIBot'] = () => (
+      <SearchBottomTab sparkleColor={searchTabSparkleColor} />
     );
   }
   const { data } = useAIBotFeatureQuery({});
@@ -105,6 +123,8 @@ const TabBar = ({ navigation, state }: Props) => {
           tab:
             !userDataLoading && userData?.gender != 'Male'
               ? 'AI Search'
+              : route.name === 'AIBot' && userData?.gender === 'Male'
+              ? 'AI Search'
               : route.name,
           ...(isShortcutTab && {
             cta: shortcutCurrentStatus,
@@ -123,6 +143,20 @@ const TabBar = ({ navigation, state }: Props) => {
         initMutate({ hideAIBotNewTag: true });
       }
       if (route.name === 'AIBot') {
+        if (userData?.gender === 'Male') {
+          // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
+          navigation.navigate('AISchmoozedYouSearch', {
+            source: 'GLOBAL',
+            sourceForEvent: 'Nav Bar',
+          });
+          primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
+          primitiveStorage.set(
+            StorageKeys.LastSeenPendingProfilesCount,
+            totalPendingReveledHistoryCount
+          );
+          setIsSearchIconCopilotVisible(false);
+          return;
+        }
         refetchAvailableItems();
         const type = data?.chatroomDetails.chatroomType ?? '';
         if (type === 'cupid') {
@@ -159,6 +193,7 @@ const TabBar = ({ navigation, state }: Props) => {
             sourceForEvent: 'Nav Bar',
           });
           primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
+          setIsSearchIconCopilotVisible(false);
           // Save the current pending count so we know they've seen it
           primitiveStorage.set(
             StorageKeys.LastSeenPendingProfilesCount,
@@ -207,21 +242,21 @@ const TabBar = ({ navigation, state }: Props) => {
     );
   });
 
-  const getCurrentAIBotScreen = (tabIndex: number) => {
-    const routes = navigation.getState().routes;
-    if (!routes) return false;
-    const aibotTab = routes[tabIndex];
-    if (!aibotTab) return false;
-    if (aibotTab.state) {
-      const { routes: stackRoutes, index } = aibotTab.state;
-      const lastRoute = stackRoutes?.[index ?? 0];
-      return lastRoute?.name === 'PersonaSelectionScreen';
-    }
-    if (!aibotTab.params) {
-      return true;
-    }
-    return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
-  };
+  // const getCurrentAIBotScreen = (tabIndex: number) => {
+  //   const routes = navigation.getState().routes;
+  //   if (!routes) return false;
+  //   const aibotTab = routes[tabIndex];
+  //   if (!aibotTab) return false;
+  //   if (aibotTab.state) {
+  //     const { routes: stackRoutes, index } = aibotTab.state;
+  //     const lastRoute = stackRoutes?.[index ?? 0];
+  //     return lastRoute?.name === 'PersonaSelectionScreen';
+  //   }
+  //   if (!aibotTab.params) {
+  //     return true;
+  //   }
+  //   return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
+  // };
 
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
@@ -236,25 +271,81 @@ const TabBar = ({ navigation, state }: Props) => {
   }, [navigation]);
 
   const currentIndex = state.index;
-  const isOnAIBot = (index: number) =>
-    currentIndex === index && !getCurrentAIBotScreen(index);
+  // const isOnAIBot = (index: number) =>
+  //   currentIndex === index && !getCurrentAIBotScreen(index);
 
   if (isOnReactToMatch) return null;
   if (shortcutTabVisible) {
     // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
-    if (isOnAIBot(3)) return null;
+    // Hide tab bar when on AIBot tab (including PersonaSelectionScreen)
+    if (currentIndex === 3) return null;
   } else if (userData?.gender != 'Male') {
     // Non-male users: MemeSwipe, SchmoozedYou, Insights (Search), AIBot, ChatList
     // AIBot is at index 3, Insights (Search) is at index 2
-    if (isOnAIBot(3) || currentIndex === 2) return null;
+    if (currentIndex === 2 || currentIndex === 3) return null;
   } else {
     // Male users: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList
-    // AIBot is at index 2, Insights is at index 3
-    if (isOnAIBot(2) || currentIndex === 3) return null;
+    // AIBot is at index 2, Insights is at index 3. Hide when on either (including PersonaSelectionScreen).
+    if (currentIndex === 2 || currentIndex === 3) return null;
   }
   return (
     <View style={[styles.wrapper, footerStyle]}>
       <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
+      <Modal transparent visible={isSearchIconCopilotVisible}>
+        <Pressable
+          style={{ flex: 1 }}
+          onPress={() => {
+            setIsSearchIconCopilotVisible(false);
+          }}
+        >
+          <View
+            style={{
+              position: 'absolute',
+              bottom:
+                (footerStyle.paddingBottom as number) +
+                BUTTON_HEIGHT +
+                dimensions[4],
+              left:
+                searchTabIndex >= 0
+                  ? (searchTabIndex + 0.5) *
+                    (SCREEN_WIDTH / state.routes.length)
+                  : SCREEN_WIDTH / 2,
+              alignItems: 'center',
+              transform: [{ translateX: -145 }], // Half of tooltip width (250/2)
+              width: 250, // Fixed width for centering
+            }}
+          >
+            <View
+              style={{
+                backgroundColor: colors.typography.vampireBlack,
+                paddingVertical: dimensions[2],
+                paddingHorizontal: dimensions[3],
+                borderRadius: dimensions[2],
+                alignItems: 'center',
+              }}
+            >
+              <StyledText
+                numberOfLines={1}
+                style={{ color: colors.common.white }}
+                variant="b1-m"
+              >
+                Search people on Schmooze
+              </StyledText>
+            </View>
+            <View
+              style={{
+                marginTop: -1,
+                transform: [{ rotate: '180deg' }, { translateX: -15 }],
+              }}
+            >
+              <Triangle
+                color={colors.typography.vampireBlack}
+                size={dimensions[1.5]}
+              />
+            </View>
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 };

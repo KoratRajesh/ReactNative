@@ -33,7 +33,7 @@ const DayOfferCard = ({
   onPaymentSuccess,
 }: Props) => {
   const { flow, ctaTextL1, price, offerExpiresAt } = bubbleInfo;
-  const flowName: ProductFlow = flow;
+  const flowName = flow as ProductFlow;
   const { data: dayOfferData, refetch: refetchProduct } =
     useFetchSingleFlowProducts({
       flowName,
@@ -417,18 +417,20 @@ const DayOfferCard = ({
               {price}
             </StyledText>
           </View>
-          <View style={styles.timerInfo}>
-            <StyledText style={styles.whiteColor} variant="c1-m">
-              Expires in{' '}
-              <StyledText style={styles.tidalGreenColor} variant="c1-m">
-                {formatTime(time.hours)}:{formatTime(time.minutes)}:
-                {formatTime(time.seconds)}{' '}
-              </StyledText>
+          {remainingTime > 0 ? (
+            <View style={styles.timerInfo}>
               <StyledText style={styles.whiteColor} variant="c1-m">
-                {unitLabel}
+                Expires in{' '}
+                <StyledText style={styles.tidalGreenColor} variant="c1-m">
+                  {formatTime(time.hours)}:{formatTime(time.minutes)}:
+                  {formatTime(time.seconds)}{' '}
+                </StyledText>
+                <StyledText style={styles.whiteColor} variant="c1-m">
+                  {unitLabel}
+                </StyledText>
               </StyledText>
-            </StyledText>
-          </View>
+            </View>
+          ) : null}
         </View>
         <Pressable
           hitSlop={32}

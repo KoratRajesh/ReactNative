@@ -800,6 +800,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       !isCloseByUser
     ) {
       setShowDayOfferCard(true);
+    } else {
+      setShowDayOfferCard(false);
     }
   }, [
     boost1DayOfferBubbleMeta,
@@ -898,32 +900,22 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       {shouldShowBoostProfileInfoCard ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
-      {/* <Show when={showDiscountOfferCard}>
-        <Pressable
-          style={[
-            styles.offerWrapper,
-            shouldShowBoostProfileInfoCard && { bottom: 100 },
-          ]}
-          onPress={onPressPremiumOffers}
-        >
-          <DiscountOfferCard
-            bgUrl={offerBgUrl}
-            discount={offerdiscountPercentage}
-            dismissModal={dismissDiscountOffer}
-            subTitle={
-              offerEndTime ? (
-                <Timer
-                  color={colors.background.tidalGreen}
-                  prefix="Ends in "
-                  timeInMs={offerEndTime - Date.now()}
-                  onTimeEnd={dismissDiscountOffer}
-                />
-              ) : null
-            }
-          />
-        </Pressable>
-      </Show> */}
-      <Show when={showDiscountOfferCard}>
+      <Show
+        when={showDiscountOfferCard}
+        fallback={
+          boost1DayOfferBubbleMeta && showDayOfferCard ? (
+            <View style={styles.dayOfferWrapper}>
+              <DayOfferCard
+                bubbleInfo={boost1DayOfferBubbleMeta}
+                dismissModal={onDismissDayOffer}
+                source="Profile Landing Page"
+                onPaymentSuccess={onSuccessDayOffer}
+                onTimeEnd={onDayOfferFinish}
+              />
+            </View>
+          ) : null
+        }
+      >
         <Pressable
           style={[
             styles.offerWrapper,
@@ -949,17 +941,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </Pressable>
       </Show>
-      {boost1DayOfferBubbleMeta && showDayOfferCard ? (
-        <View style={styles.dayOfferWrapper}>
-          <DayOfferCard
-            bubbleInfo={boost1DayOfferBubbleMeta}
-            dismissModal={onDismissDayOffer}
-            source="Profile Landing Page"
-            onPaymentSuccess={onSuccessDayOffer}
-            onTimeEnd={onDayOfferFinish}
-          />
-        </View>
-      ) : null}
       <Modal
         transparent
         animationType="fade"

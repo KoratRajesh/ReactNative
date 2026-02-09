@@ -48,6 +48,8 @@ import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
+import ReligionSelectionCard from '../Religion/Religion';
+import { InterestSelectionCard } from '../intrests';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -369,6 +371,16 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <ShortcutIntroCard isFirstCard={isFirstCard} />;
+          break;
+        case 'intrest_selection_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <InterestSelectionCard isFirstCard={isFirstCard} />;
+          break;
+        case 'religion_selection_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <ReligionSelectionCard isFirstCard={isFirstCard} />;
           break;
         case 'global_ai_search_card':
           isSwipeDisabled = true;
