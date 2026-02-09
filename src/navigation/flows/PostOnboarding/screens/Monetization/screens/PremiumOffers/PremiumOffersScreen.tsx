@@ -174,6 +174,10 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     return flowData?.headerList ?? [];
   }, [flowData?.headerList]);
 
+  const offerGroupType = useMemo(() => {
+    return headerList?.[0]?.groupType ?? 'SUBSCRIPTION_PLUS';
+  }, [headerList]);
+
   const { data: availableItems } = useFetchAvailableItems();
   const commonMixPanelProperties = useMemo(() => {
     const screen = headerList?.[0]?.headerText ?? '';
@@ -553,7 +557,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     return label;
   }, [selectedBasePlan]);
 
-  const headerText = 'WELCOME OFFER'; //purchaseProducts?.templateDetails.headerText ?? ''
+  const headerText = purchaseProducts?.templateDetails.headerText ?? '';
   const bgUrl = purchaseProducts?.templateDetails.otherMeta?.bgUrl;
   const includedTitle = headerList?.[0]?.titleText ?? '';
 
@@ -575,7 +579,8 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
               showsVerticalScrollIndicator={false}
             >
               <LinearGradient
-                colors={['#062E37', '#000000']}
+                colors={['#062E37', '#03171C', '#000000']}
+                locations={[0, 0.63, 1]}
                 style={styles.overlay}
               />
               <View style={styles.fixedImageWrap}>
@@ -585,14 +590,14 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                   style={styles.overlay}
                 />
                 <LinearGradient
-                  colors={['#05050500', '#0505053D', '#050505BD', '#021B22']}
+                  colors={['#05050500', '#0505053D', '#050505BD', '#03171C']}
                   locations={[0.6, 0.7, 0.8, 1]}
                   style={styles.overlay}
                 />
                 <View style={styles.offInfoWrap}>
                   <FastImage
                     resizeMode="contain"
-                    source={ICON_MAP['SUBSCRIPTION_VIP']}
+                    source={ICON_MAP[offerGroupType]}
                     style={styles.premiumIcon}
                   />
                   <View>

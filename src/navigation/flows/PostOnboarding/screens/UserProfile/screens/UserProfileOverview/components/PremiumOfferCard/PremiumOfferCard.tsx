@@ -13,6 +13,7 @@ const PremiumOfferCard = ({
   subTitle,
   bgUrl,
   offerGroupType,
+  offerDisplayText,
 }: Props) => {
   const offerName =
     offerGroupType === 'SUBSCRIPTION_VIP'
@@ -41,7 +42,8 @@ const PremiumOfferCard = ({
             style={styles.premiumLogo}
           />
           <StyledText style={styles.title} variant="h3">
-            {`${discount ? discount + '%' : '10%'} off ${offerName}`}
+            {offerDisplayText ??
+              `${discount ? discount + '%' : '10%'} off ${offerName}`}
           </StyledText>
           {subTitle}
         </View>

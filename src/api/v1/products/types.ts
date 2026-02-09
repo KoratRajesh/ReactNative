@@ -1,5 +1,5 @@
-import { PurchasableGroupTypes } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { PurchasableGroupTypes } from '@types';
 
 export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION' | 'PREMIUM_NUDGE';
 export type BaseFetchPayload = {
@@ -416,6 +416,7 @@ export type ProfileLandingConfigRaw = {
       | 'SUBSCRIPTION_PLUS'
       | 'SUBSCRIPTION_VIP'
       | 'ALL';
+    display_text?: string;
   };
   boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
 };

@@ -154,6 +154,7 @@ const transformFlowProducts = (
             bgUrl: premium_offer_bubble_meta?.bg_url,
             offerFlowName: premium_offer_bubble_meta?.offer_flow_name,
             offerGroupType: premium_offer_bubble_meta?.offer_group_type,
+            displayText: premium_offer_bubble_meta?.display_text,
           }
         : undefined,
       boost1DayOfferBubbleMeta: boost_1_day_offer_bubble_meta
