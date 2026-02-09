@@ -44,6 +44,7 @@ const sendMessage = async ({
     meta: parseMeta(message),
     meta_type: metaType,
     type: metaType ?? contentType,
+    sender_seq_number: message.senderSeqNumber || 0,
     appside_timestamp:
       Date.now() -
       (primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ??
