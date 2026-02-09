@@ -412,6 +412,7 @@ export type ProfileLandingConfigRaw = {
     offer_type: string;
     bg_url?: string;
     offer_flow_name?: string;
+    display_text?: string;
   };
   boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
 };

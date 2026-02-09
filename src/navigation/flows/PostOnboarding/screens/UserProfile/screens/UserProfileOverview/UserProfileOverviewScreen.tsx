@@ -212,6 +212,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     [premiumOfferBubbleMeta?.discountPercentage]
   );
 
+  const offerDisplayText = useMemo(
+    () => premiumOfferBubbleMeta?.displayText,
+    [premiumOfferBubbleMeta?.displayText]
+  );
+
   const offerBgUrl = useMemo(
     () => premiumOfferBubbleMeta?.bgUrl,
     [premiumOfferBubbleMeta?.bgUrl]
@@ -928,6 +933,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             bgUrl={offerBgUrl}
             discount={offerdiscountPercentage}
             dismissModal={dismissDiscountOffer}
+            offerDisplayText={offerDisplayText}
             offerGroupType="SUBSCRIPTION_PLUS"
             subTitle={
               offerEndTime ? (
