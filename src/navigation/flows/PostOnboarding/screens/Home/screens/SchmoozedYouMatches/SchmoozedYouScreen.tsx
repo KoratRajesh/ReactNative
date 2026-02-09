@@ -83,6 +83,7 @@ import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import styles from './styles';
 import type { Props } from './types';
 import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
+import { PurchasableGroupTypes } from '@types';
 const UndoYourSnoozeModal = lazy(() =>
   import('../../../MatchRec/components').then((module) => ({
     default: module.UndoYourSnoozeModal,
@@ -125,17 +126,47 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]), zIndex: 1 };
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
   const setOneTimeRef = useRef(false);
-  const [selectedChip, setSelectedChip] = useState<string>('');
+  const [selectedChip, setSelectedChip] = useState<string>('all');
+  const [isFilterSwitching, setIsFilterSwitching] = useState(false);
+  const filterSwitchTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [isPaginating, setIsPaginating] = useState(false);
   const queryClient = useQueryClient();
   const { toggleFilter, paginateBucket } = useFetchSyBucketData();
   const paginatingBucketsRef = useRef<Set<number>>(new Set());
-  const { isRefetching, data, refetch } = useSchmoozedYouMatchesV2();
+  const { data, isRefetching, isFetching, refetch } = useSchmoozedYouMatchesV2({
+    filterKey: selectedChip,
+  });
+
+  // Track filter changes and show loader for 1 second
+  const prevSelectedChipRef = useRef(selectedChip);
+  useEffect(() => {
+    if (prevSelectedChipRef.current !== selectedChip) {
+      console.log('[SchmoozedYouScreen] Filter changed, showing loader for 1s');
+      setIsFilterSwitching(true);
+
+      // Clear any existing timer
+      if (filterSwitchTimerRef.current) {
+        clearTimeout(filterSwitchTimerRef.current);
+      }
+
+      // Show loader for 1 second
+      filterSwitchTimerRef.current = setTimeout(() => {
+        setIsFilterSwitching(false);
+      }, 50);
+
+      prevSelectedChipRef.current = selectedChip;
+    }
+
+    return () => {
+      if (filterSwitchTimerRef.current) {
+        clearTimeout(filterSwitchTimerRef.current);
+      }
+    };
+  }, [selectedChip]);
 
   // setup for automatic refetch based on refetchAfterSecs from API response
   useSchmoozedYouRefetch({
     refetchAfterSecs: data?.refetchAfterSecs,
-    appShouldHardRefresh: data?.appShouldHardRefresh,
     refetch,
     isEnabled: true,
   });
@@ -290,7 +321,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     sections: syGrid,
 
     calculateNextNMatches,
-  } = useCalculateSyGrid();
+  } = useCalculateSyGrid(data);
 
   const [incognitoOffModal, setIncognitoOffModal] = useState(false);
 
@@ -303,16 +334,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const isUpdatedField = useMemo(
     () => ({
       only_with_hometown: fieldFillStatus?.isHometownUpdated ?? false,
-      // only_with_dating_intentions:
-      //   fieldFillStatus?.isDatingIntentionsUpdated ?? false,
-      // only_with_religious_belief:
-      //   fieldFillStatus?.isReligiousBeliefUpdated ?? false,
     }),
-    [
-      fieldFillStatus?.isHometownUpdated,
-      // fieldFillStatus?.isDatingIntentionsUpdated,
-      // fieldFillStatus?.isReligiousBeliefUpdated,
-    ]
+    [fieldFillStatus?.isHometownUpdated]
   );
   const hasMatches = useMemo(() => {
     if (!syGrid) return false;
@@ -345,20 +368,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [activeFilterCount, hasMatches]);
 
   useEffect(() => {
-    if (
-      hasMatches &&
-      fieldFillStatus?.isHometownChange
-      //|| fieldFillStatus?.isDatingIntentionsChange ||
-      // fieldFillStatus?.isReligiousBeliefChange
-    ) {
+    if (hasMatches && fieldFillStatus?.isHometownChange) {
       queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
         QueryKeyGenerator.SchmoozedYouFilterField(),
         (prev: SchmoozedYouFilterFieldFlags) => {
           return {
             ...prev,
             isHometownChange: false,
-            // isDatingIntentionsChange: false,
-            // isReligiousBeliefChange: false,
           };
         }
       );
@@ -366,9 +382,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       toggleFilter('all');
     }
   }, [
-    // fieldFillStatus?.isDatingIntentionsChange,
     fieldFillStatus?.isHometownChange,
-    // fieldFillStatus?.isReligiousBeliefChange,
     hasMatches,
     queryClient,
     toggleFilter,
@@ -481,9 +495,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           ? 'Poked'
           : 'Liked';
       const isRecentMatch = checkIfIsRecentMatch(item);
+      const filterKey =
+        primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
       const queryData =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-          QueryKeyGenerator.SchmoozedYouBucketedMatches()
+          QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
         );
       const mixpanelKey = queryData?.filterConfig.filters.find(
         (filter) =>
@@ -562,18 +578,40 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return false;
   }, []);
 
-  const onPaymentSuccess = useCallback(() => {}, []);
+  const onPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything: boolean
+    ) => {
+      if (type === 'SY_UNLIMITED_LIKES' && didBuyAnything) {
+        //reload API
+      }
+    },
+    []
+  );
 
   const onPressSeeWhoLikesYou = useCallback(
     (from: 'locked_profile' | 'more_matches') => {
-      console.log(from);
+      const filter =
+        primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
       moreMatchesSheetRef.current?.close();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UnlimitedLikesBS,
+        eventName: 'Clicked',
+        properties: {
+          from,
+          filter,
+          screen: 'Schmoozed You',
+          pending_matches: 0, //TODO:
+        },
+      });
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
           groupType: 'SY_UNLIMITED_LIKES',
           source: 'blurred-locked profiles',
-          onPaymentSuccess: onPaymentSuccess,
+          onSuccess: onPaymentSuccess,
         },
       });
     },
@@ -591,14 +629,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       isLocked: boolean;
     }) => {
       if (isLocked) {
+        const filterKey =
+          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
         const queryData =
           queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-            QueryKeyGenerator.SchmoozedYouBucketedMatches()
+            QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
           );
         const mixpanelKey = queryData?.filterConfig.filters.find(
-          (filter) =>
-            filter.key ===
-            primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+          (filter) => filter.key === filterKey
         )?.mixpanelKey;
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchesTab,
@@ -694,7 +732,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               isRecentMatch={checkIfIsRecentMatch(item.match!)}
               item={item.match}
               rowIndex={Math.floor(item.flattenedIndex! / NUM_COLS)}
-              shouldApplyMargin={false}
             />
           </Pressable>
         );
@@ -708,7 +745,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     fetchNewMatches: () => {
       queryClient.invalidateQueries({
         queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
-        exact: true,
       });
     },
   });
@@ -771,6 +807,16 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     if (isAtBottom && hasSomeLockedMatches && isScrollingDown) {
       if (!pokeProfiles?.length) {
         moreMatchesSheetRef.current?.present();
+        const filter =
+          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.UnlimitedLikesBS,
+          eventName: 'Appeared',
+          properties: {
+            filter,
+            screen: 'Schmoozed You',
+          },
+        });
       }
     }
 
@@ -780,8 +826,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const isEmptyFieldVisible = useMemo(() => {
     const emptyFields = {
       only_with_hometown: !user?.hometown,
-      // only_with_religious_belief: !user?.religiousBelief,
-      // only_with_dating_intentions: !user?.datingIntentions,
     };
     return emptyFields[selectedChip] ?? false;
   }, [selectedChip, user]);
@@ -965,10 +1009,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const seeAllComplimentedYou = useCallback(() => {
     const bucketId = syGrid?.find(
-      (item) => item.title == 'Complimented you'
+      (item) => item.title == 'COMPLIMENTED'
     )?.bucketId;
     const bucketName = syGrid?.find(
-      (item) => item.title == 'Complimented you'
+      (item) => item.title == 'COMPLIMENTED'
     )?.bucketName;
     navigation.navigate('FilteredAllProfiles', {
       bucketId,
@@ -1150,6 +1194,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <Show when={showProfileListingView}>
               <FilterList
                 activeFilterCount={activeFilterCount}
+                filterConfig={data?.filterConfig}
                 selectedChip={selectedChip}
                 setOneTimeRef={setOneTimeRef}
                 setSelectedChip={setSelectedChip}
@@ -1161,7 +1206,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             when={showProfileListingView}
           >
             <Show fallback={renderEmptyField} when={!isEmptyFieldVisible}>
-              <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
+              <Show
+                fallback={<MatchLoadingFallback />}
+                when={
+                  !isRefetching &&
+                  !isFetching &&
+                  !isFilterSwitching &&
+                  data !== undefined
+                }
+              >
                 <Show
                   when={syGrid.length > 0}
                   fallback={

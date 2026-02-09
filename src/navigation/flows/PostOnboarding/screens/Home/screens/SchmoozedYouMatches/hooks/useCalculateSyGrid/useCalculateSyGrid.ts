@@ -1,5 +1,6 @@
 import {
   SchmoozedYouCacheData,
+  SchmoozedYouMatchesV2QueryData,
   useFetchInitData,
   useReactedMatchesCache,
   useSchmoozedYouCache,
@@ -13,7 +14,7 @@ import { MatchReaction } from '@types';
 import { QueryKeyGenerator } from '@utils';
 import { SyMiniViewProfile } from '@api/v3/matches/types';
 import { getGridMatches } from '../../utils';
-import { useQueryClient } from '@providers';
+import { useQueryClient } from '@tanstack/react-query';
 
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
@@ -23,8 +24,12 @@ const hasMatchId = (
   return [...matchSet].some(({ matchId }) => matchId === targetMatchId);
 };
 
-const useCalculateSyGrid = () => {
-  const { data } = useSchmoozedYouMatchesV2();
+const useCalculateSyGrid = (providedData?: SchmoozedYouMatchesV2QueryData) => {
+  // If data is provided, use it; otherwise fetch it using the hook
+  const hookResult = useSchmoozedYouMatchesV2({
+    enabled: !providedData, // Only fetch if data is not provided
+  });
+  const data = providedData ?? hookResult.data;
   const { data: initData } = useFetchInitData({});
   const { getDataForUserIds } = useSchmoozedYouDataHandler();
   const schmoozedYouConfig = initData?.schmoozedYouConfig;

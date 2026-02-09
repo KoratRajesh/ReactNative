@@ -1,7 +1,7 @@
 import { BottomModal, BottomModalRef, StyledText } from '@components';
 import { FlatList, Pressable, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { SchmoozedYouFilterFieldFlags, useSchmoozedYouMatchesV2 } from '@hooks';
+import { SchmoozedYouFilterFieldFlags } from '@hooks';
 import { useCallback, useEffect } from 'react';
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
@@ -20,21 +20,30 @@ const FilterList = ({
   selectedChip,
   setSelectedChip,
   activeFilterCount,
+  filterConfig,
 }: {
   setOneTimeRef: React.MutableRefObject<boolean>;
   selectedChip: string;
   setSelectedChip: (chip: string) => void;
   activeFilterCount: number;
+  filterConfig?: {
+    filters: Array<{
+      labelName: string;
+      key: string;
+      selectedIconUrl: string | null;
+      unselectedIconUrl: string | null;
+      backendFilterKey: string | null;
+      mixpanelKey: string;
+      bottomSheetConfig: { description: string };
+      count: number;
+      countDisplayThreshold: number;
+    }>;
+  };
 }) => {
   const queryClient = useQueryClient();
   const flatlistRef = useRef<FlatList>(null);
   const { data: user } = useUserDetailsQuery();
   const { toggleFilter } = useFetchSyBucketData();
-  const { data } = useSchmoozedYouMatchesV2({
-    select: (data) => ({
-      filterConfig: data.filterConfig,
-    }),
-  });
   useEffect(() => {
     if (!setOneTimeRef.current) {
       if (primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) !== 'all') {
@@ -74,17 +83,8 @@ const FilterList = ({
   const shouldShowCount = useCallback(
     (itemKey: string) => {
       const isHometownFetching = fieldFillStatus?.isHometownFetching ?? false;
-      // const isReligiousBeliefFetching =
-      //   fieldFillStatus?.isReligiousBeliefFetching ?? false;
-      // const isDatingIntentionsFetching =
-      //   fieldFillStatus?.isDatingIntentionsFetching ?? false;
-
       const includeCountKeys = {
         only_with_hometown: !!user?.hometown && !isHometownFetching,
-        // only_with_dating_intentions:
-        //   !!user?.datingIntentions && !isDatingIntentionsFetching,
-        // only_with_religious_belief:
-        //   !!user?.religiousBelief && !isReligiousBeliefFetching,
       };
       return includeCountKeys[itemKey] ?? true;
     },
@@ -93,11 +93,7 @@ const FilterList = ({
 
   const isEmptyField = useCallback(
     (field: string) => {
-      const map = {
-        only_with_hometown: !user?.hometown,
-        // only_with_religious_belief: !user?.religiousBelief,
-        // only_with_dating_intentions: !user?.datingIntentions,
-      };
+      const map = { only_with_hometown: !user?.hometown };
       return map[field] ?? false;
     },
     [user]
@@ -185,16 +181,13 @@ const FilterList = ({
   );
   const verificationModalRef = useRef<BottomModalRef>(null);
 
-  const visibleFilters = data?.filterConfig?.filters.filter((filter) => {
+  const visibleFilters = filterConfig?.filters.filter((filter) => {
     if (activeFilterCount > 0) return true;
     if (filter.count > 0) return true;
+    console.log('filter', filter.labelName);
     switch (filter.key) {
       case 'only_with_hometown':
         return fieldFillStatus?.isHometownUpdated ?? false;
-      // case 'only_with_dating_intentions':
-      //   return fieldFillStatus?.isDatingIntentionsUpdated ?? false;
-      // case 'only_with_religious_belief':
-      //   return fieldFillStatus?.isReligiousBeliefUpdated ?? false;
       default:
         return false;
     }

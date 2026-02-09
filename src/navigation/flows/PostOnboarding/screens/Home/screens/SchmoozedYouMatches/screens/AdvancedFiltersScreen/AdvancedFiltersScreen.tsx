@@ -173,9 +173,18 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
   const [isSaveChangesModalVisible, setIsSaveChangesModalVisible] =
     useState(false);
 
-  const hasChange = useMemo(() => {
+  // Checks if any filters are active (not default)
+  const isSessionFiltered = useMemo(() => {
     return JSON.stringify(localFilters) !== JSON.stringify(defaultFilters);
   }, [localFilters]);
+
+  // Checks if local changes differ from what's on the server
+  const isActualChange = useMemo(() => {
+    return (
+      JSON.stringify(localFilters) !==
+      JSON.stringify(advancedFilters ?? defaultFilters)
+    );
+  }, [localFilters, advancedFilters]);
 
   const allowBackActionRef = useRef<boolean>(false);
 
@@ -188,14 +197,14 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
       if (
         e.data.action.type === 'GO_BACK' &&
         !allowBackActionRef.current &&
-        hasChange
+        isActualChange
       ) {
         e.preventDefault();
         setIsSaveChangesModalVisible(true);
       }
     });
     return listener;
-  }, [hasChange, navigation]);
+  }, [isActualChange, navigation]);
 
   const updateAgeRange = useCallback(
     (value: [number, number]) => {
@@ -335,8 +344,25 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
       showPaywall();
       return;
     }
-    resetAdvancedFilters({});
-  }, [resetAdvancedFilters, isAdvancedFilterActive, showPaywall]);
+
+    // Check if server filters are already default
+    const isServerAlreadyDefault =
+      JSON.stringify(advancedFilters ?? defaultFilters) ===
+      JSON.stringify(defaultFilters);
+
+    if (isServerAlreadyDefault) {
+      // If server has no filters active, just reset the local state
+      setLocalFilters(defaultFilters);
+    } else {
+      // If server has active filters, call the API to reset them
+      resetAdvancedFilters({});
+    }
+  }, [
+    resetAdvancedFilters,
+    isAdvancedFilterActive,
+    showPaywall,
+    advancedFilters,
+  ]);
 
   const onPressSaveChanges = useCallback(
     (onPressYes: boolean) => {
@@ -368,7 +394,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
           <Pressable style={styles.resetButton} onPress={onPressReset}>
             <StyledText
               style={{
-                color: hasChange
+                color: isSessionFiltered
                   ? colors.primary.yaleBlue
                   : colors.typography.blueDisabled,
               }}

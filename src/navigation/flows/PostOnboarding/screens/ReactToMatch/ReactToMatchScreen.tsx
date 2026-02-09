@@ -365,9 +365,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           : 0;
       const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
       actionRef.current = type;
+      const filterKey =
+        primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
       const queryData =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-          QueryKeyGenerator.SchmoozedYouBucketedMatches()
+          QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
         );
       const mixpanelKey = queryData?.filterConfig.filters.find(
         (filter) =>

@@ -1,5 +1,4 @@
 import {
-  convertKeysToCamel,
   Logger,
   QueryKeyGenerator,
   retryCondition,
@@ -10,8 +9,6 @@ import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { setAdvancedFilters } from '@api';
 import { useAuth } from '@hooks/auth';
 import { useQueryClient } from '@providers';
-import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
-import { AdvancedFilters } from '@api/v5/matches/types';
 
 type SetAdvancedFiltersApi = typeof setAdvancedFilters;
 type ApiParams = Parameters<SetAdvancedFiltersApi>[0];
@@ -45,16 +42,9 @@ const useSYSetAdvancedFiltersMutation = ({
         onSuccess(data, variables, context);
       }
       if (data) {
-        queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
-          QueryKeyGenerator.SchmoozedYouBucketedMatches(),
-          (prev) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              advancedFilters: convertKeysToCamel(data.data) as AdvancedFilters,
-            };
-          }
-        );
+        queryClient.invalidateQueries({
+          queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+        });
       }
     },
 

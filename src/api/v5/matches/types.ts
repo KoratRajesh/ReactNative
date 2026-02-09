@@ -5,7 +5,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 export type GetSchmoozedYouAPIPayload = {
   authToken: string;
   refresh_buckets?: number[];
-  filter: string;
+  filter?: string;
   app_requested_refresh?: boolean;
   // pagination params
   search_after?: string; // cursor value from the last match in bucket

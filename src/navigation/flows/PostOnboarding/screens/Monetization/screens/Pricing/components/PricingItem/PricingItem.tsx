@@ -165,9 +165,17 @@ const PricingItem = ({
       onPress={() => onPressNudgeCard('COMPLIMENT')}
     />
   ) : showAdvancedFilterUpsellCard ? (
-    <PremiumProUpsell onPress={() => onPressNudgeCard('SY_ADVANCED_FILTER')} />
+    <PremiumProUpsell
+      onPress={() =>
+        onPressNudgeCard('SUBSCRIPTION_PLUS', 'SY_ADVANCED_FILTER')
+      }
+    />
   ) : showUnlimitedLikesUpsellCard ? (
-    <PremiumProUpsell onPress={() => onPressNudgeCard('SY_UNLIMITED_LIKES')} />
+    <PremiumProUpsell
+      onPress={() =>
+        onPressNudgeCard('SUBSCRIPTION_PLUS', 'SY_UNLIMITED_LIKES')
+      }
+    />
   ) : undefined;
 
   useEffect(() => {

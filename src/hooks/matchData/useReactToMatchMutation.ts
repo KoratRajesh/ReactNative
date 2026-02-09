@@ -192,8 +192,8 @@ const useReactToMatchMutation = ({
     if (extendedFeature === 1) {
       return;
     }
-    queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
-      QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+    queryClient.setQueriesData<SchmoozedYouMatchesV2QueryData>(
+      { queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches() },
       (data) => {
         if (!data) return data;
         const newData = { ...data };
@@ -206,36 +206,78 @@ const useReactToMatchMutation = ({
           };
         });
 
-        if (isVerified) {
-          newData.totalVerifiedProfiles = newData.totalVerifiedProfiles - 1;
-        }
+        // Check which filters had this match and update their counts
+        // We need to check the original data (before filtering) to see which filters contained this match
+        let wasInVerifiedFilter = false;
+        let wasInAllFilter = false;
 
-        const allfilter = newData.filterConfig.filters.find(
+        // Check all buckets to see which filters this match belonged to
+        data.bucketedSyMatches.forEach((bucket) => {
+          const hadMatch = bucket.matches?.some(
+            (item) => item.otherUserProfile.userId === matchId
+          );
+          if (hadMatch) {
+            // This bucket had the match, so all filters should be decremented
+            // But we need to check filter-specific conditions
+            wasInAllFilter = true; // If match exists in any bucket, it's in 'all'
+
+            // Check if match was verified
+            const matchData = bucket.matches?.find(
+              (item) => item.otherUserProfile.userId === matchId
+            );
+            if (matchData?.otherUserProfile.isProfileVerified) {
+              wasInVerifiedFilter = true;
+            }
+          }
+        });
+
+        // Update 'all' filter count
+        const allFilter = newData.filterConfig.filters.find(
           (filter) => filter.key === 'all'
         );
-        if (allfilter) {
-          allfilter.count = allfilter.count - 1;
+        if (allFilter && wasInAllFilter) {
+          allFilter.count = Math.max(0, allFilter.count - 1);
         }
 
-        const filterKey = primitiveStorage.getString(
-          MetaInfoStorageKeys.SYFilter
+        // Update 'verified' filter count
+        const verifiedFilter = newData.filterConfig.filters.find(
+          (filter) =>
+            filter.key === 'verified' || filter.key === 'only_verified_profiles'
         );
-
-        if (filterKey && filterKey !== 'all') {
-          const filter = newData.filterConfig.filters.find(
-            (filter) => filter.key === filterKey
-          );
-          if (filter) {
-            filter.count = filter.count - 1;
-          }
+        if (verifiedFilter && wasInVerifiedFilter) {
+          verifiedFilter.count = Math.max(0, verifiedFilter.count - 1);
         }
+
+        // Update other filter counts by checking if match existed in their buckets
+        // For all filters like 'hometown', etc.
+        newData.filterConfig.filters.forEach((filter) => {
+          // Skip 'all' and 'verified' as we already handled them
+          if (
+            filter.key === 'all' ||
+            filter.key === 'verified' ||
+            filter.key === 'only_verified_profiles'
+          ) {
+            return;
+          }
+
+          // Check if this filter had the match in the original data
+          const hadMatchInFilter = data.bucketedSyMatches.some((bucket) =>
+            bucket.matches?.some(
+              (item) => item.otherUserProfile.userId === matchId
+            )
+          );
+          if (hadMatchInFilter) {
+            filter.count = Math.max(0, filter.count - 1);
+          }
+        });
 
         const matchesCount = newData.bucketedSyMatches.reduce(
           (acc, bucket) => acc + bucket.matches.length,
           0
         );
 
-        if (matchesCount === 0 && newData.totalVerifiedProfiles === 0) {
+        const verifiedCount = verifiedFilter?.count ?? 0;
+        if (matchesCount === 0 && verifiedCount === 0) {
           verificationRefetchCheck();
         }
 
@@ -317,7 +359,8 @@ const useReactToMatchMutation = ({
                   ...prevData.userAppConfig,
                   firstSchmoozedYou: {
                     matchId: variables.matchId,
-                    reaction: variables.payload.status,
+                    reaction: variables.payload
+                      .status as UserAppConfig['firstSchmoozedYou']['reaction'],
                   },
                 },
               };
@@ -563,7 +606,8 @@ const useReactToMatchMutation = ({
       ) {
         localUserAppConfig['firstSchmoozedYou'] = {
           matchId: payload.matchId,
-          reaction: payload.payload.status,
+          reaction: payload.payload
+            .status as UserAppConfig['firstSchmoozedYou']['reaction'],
         };
       }
       if (

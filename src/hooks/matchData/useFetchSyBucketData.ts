@@ -17,12 +17,16 @@ const useFetchSyBucketData = () => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
-  const { refetch: refetchMatches } = useSchmoozedYouMatchesV2();
+  const { refetch: refetchMatches } = useSchmoozedYouMatchesV2({
+    enabled: false,
+  });
   const { mutate: updateSYFilters } = useUpdateSYFilters();
 
   const checkForRefetch = async () => {
+    const filterKey =
+      primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
     const data = queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-      QueryKeyGenerator.SchmoozedYouBucketedMatches()
+      QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
     );
 
     if (!data) {
@@ -49,9 +53,10 @@ const useFetchSyBucketData = () => {
       throw new Error('User not authenticated!');
     }
 
-    const filterKey = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
+    const filterKey =
+      primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
     const queryData = queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-      QueryKeyGenerator.SchmoozedYouBucketedMatches()
+      QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
     );
     let backendFilterKey = '';
     if (queryData) {
@@ -64,23 +69,30 @@ const useFetchSyBucketData = () => {
       authToken: authToken,
       refresh_buckets: refresh_buckets,
       filter: backendFilterKey ?? '',
-      app_requested_refresh: true,
+      app_requested_refresh: false,
     });
 
+    if (data.appShouldHardRefresh) {
+      // Cancel and remove all queries
+      await queryClient.cancelQueries({
+        queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      });
+      queryClient.removeQueries({
+        queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      });
+
+      const targetFilterKey = filterKey || 'all';
+      queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+        QueryKeyGenerator.SchmoozedYouBucketedMatches(targetFilterKey),
+        data
+      );
+      return;
+    }
+
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
-      QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey),
       (prev) => {
         if (!prev) return prev;
-
-        // When appShouldHardRefresh is true, completely replace all data
-        // DO NOT merge or append - replace EVERY bucket, EVERY filter
-        if (data.appShouldHardRefresh) {
-          console.log('[fetchBucketData] Hard refresh - replacing all data');
-          return {
-            ...data,
-            // Preserve any client-side only fields if needed
-          };
-        }
 
         // Normal incremental update - merge new matches with existing ones
         const allExistingUserIds = new Set(
@@ -91,7 +103,6 @@ const useFetchSyBucketData = () => {
 
         return {
           ...prev,
-          // totalSyMatchesCount: data.totalSyMatchesCount,
           refetchAfterSecs: data.refetchAfterSecs,
           appShouldHardRefresh: data.appShouldHardRefresh,
           filterConfig: data.filterConfig, // Update filter config with latest counts
@@ -126,8 +137,10 @@ const useFetchSyBucketData = () => {
       throw new Error('User not authenticated!');
     }
 
+    const filterKey =
+      primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
     const queryData = queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-      QueryKeyGenerator.SchmoozedYouBucketedMatches()
+      QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
     );
 
     if (!queryData) {
@@ -147,7 +160,6 @@ const useFetchSyBucketData = () => {
       return;
     }
 
-    const filterKey = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
     const backendFilterKey =
       queryData?.filterConfig.filters.find((filter) => filter.key === filterKey)
         ?.backendFilterKey ?? '';
@@ -161,19 +173,30 @@ const useFetchSyBucketData = () => {
       bucket: bucketId,
     });
 
+    // Handle hard refresh before updating query data
+    if (data.appShouldHardRefresh) {
+      // Cancel and remove all queries
+      await queryClient.cancelQueries({
+        queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      });
+      queryClient.removeQueries({
+        queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      });
+
+      // Set data for the current filter (default to 'all' if filterKey is not available)
+      const targetFilterKey = filterKey || 'all';
+      queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+        QueryKeyGenerator.SchmoozedYouBucketedMatches(targetFilterKey),
+        data
+      );
+      return;
+    }
+
     // Update query data with paginated results
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
-      QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey),
       (prev) => {
         if (!prev) return prev;
-
-        // Handle hard refresh
-        if (data.appShouldHardRefresh) {
-          console.log('[paginateBucket] Hard refresh - replacing all data');
-          return {
-            ...data,
-          };
-        }
 
         // Get existing user IDs to avoid duplicates
         const allExistingUserIds = new Set(
@@ -220,16 +243,10 @@ const useFetchSyBucketData = () => {
     );
   };
 
-  const toggleFilter = useCallback(
-    (filter: string) => {
-      primitiveStorage.set(MetaInfoStorageKeys.SYFilter, filter);
-      primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
-      setTimeout(() => {
-        refetchMatches();
-      }, 400);
-    },
-    [refetchMatches]
-  );
+  const toggleFilter = useCallback((filter: string) => {
+    console.log('[toggleFilter] Setting filter to:', filter);
+    primitiveStorage.set(MetaInfoStorageKeys.SYFilter, filter);
+  }, []);
 
   const toggleVerificationFilter = useCallback(() => {
     queryClient.setQueryData<SYFiltersData>(

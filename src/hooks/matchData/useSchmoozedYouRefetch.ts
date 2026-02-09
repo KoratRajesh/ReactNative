@@ -4,14 +4,12 @@ import { useIsFocused } from '@react-navigation/native';
 
 interface UseSchmoozedYouRefetchProps {
   refetchAfterSecs: number | undefined;
-  appShouldHardRefresh: boolean | undefined;
   refetch: () => void;
   isEnabled: boolean;
 }
 
 /**
 => to manage refetching of Schmoozed You matches based on the `refetchAfterSecs` value.
-=> When `appShouldHardRefresh` is true:
 => Only runs when the screen is focused
 => Clears the timer when the component unmounts or screen loses focus
 => The refetch will trigger a hard refresh (complete reload)
@@ -20,7 +18,6 @@ interface UseSchmoozedYouRefetchProps {
 
 const useSchmoozedYouRefetch = ({
   refetchAfterSecs,
-  appShouldHardRefresh,
   refetch,
   isEnabled,
 }: UseSchmoozedYouRefetchProps) => {
@@ -79,7 +76,7 @@ const useSchmoozedYouRefetch = ({
         timerRef.current = null;
       }
     };
-  }, [refetchAfterSecs, appShouldHardRefresh, isFocused, isEnabled, refetch]);
+  }, [refetchAfterSecs, isFocused, isEnabled, refetch]);
 
   // Cleanup on unmount
   useEffect(() => {

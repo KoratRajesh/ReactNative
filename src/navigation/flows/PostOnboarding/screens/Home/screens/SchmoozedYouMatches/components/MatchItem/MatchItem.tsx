@@ -88,7 +88,7 @@ const MatchItem = memo(
 
     const wrapperMargin = useMemo(() => {
       if (shouldApplyMargin) {
-        return flattenedIndex % 2 === 0 ? 10 : 20;
+        return flattenedIndex % 2 === 0 ? 20 : 10;
       }
       return flattenedIndex % 2 === 0 ? 10 : 1;
     }, [shouldApplyMargin, flattenedIndex]);

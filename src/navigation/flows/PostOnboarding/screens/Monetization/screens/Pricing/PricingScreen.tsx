@@ -865,14 +865,23 @@ const PricingScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const onSuccessPremiumTiersUpsell = useCallback(() => {
-    purchaseTrackerRef.current = true;
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
-  }, [navigation]);
+  const onSuccessPremiumTiersUpsell = useCallback(
+    (groupType: PurchasableGroupTypes) => {
+      purchaseTrackerRef.current = true;
+      if (navigation.canGoBack()) {
+        if (route.params.onSuccess) {
+          route.params.onSuccess(groupType, '', true);
+        }
+        navigation.goBack();
+      }
+    },
+    [navigation, route.params]
+  );
 
-  const onPressNudgeCard = (nudge: PurchasableGroupTypes) => {
+  const onPressNudgeCard = (
+    nudge: PurchasableGroupTypes,
+    groupType: PurchasableGroupTypes
+  ) => {
     logPurchaseScreenEvents('Upsell Nudge Clicked', {
       nudge,
     });
@@ -886,16 +895,16 @@ const PricingScreen = ({ navigation, route }: Props) => {
           onSuccess: onSuccessRocketUpsell,
         },
       });
-    } else if (
-      nudge === 'SY_ADVANCED_FILTER' ||
-      nudge === 'SY_UNLIMITED_LIKES'
-    ) {
+    } else if (nudge === 'SUBSCRIPTION_PLUS') {
       navigation.navigate('Monetization', {
         screen: 'PremiumTiers',
         params: {
           groupType: 'SUBSCRIPTION_PLUS',
-          source: 'Purchase Page-Upsell Nudge',
-          onPaymentSuccess: onSuccessPremiumTiersUpsell,
+          source:
+            groupType === 'SY_UNLIMITED_LIKES'
+              ? 'Upsell Nudge - Unlimited Likes'
+              : 'Upsell Nudge - Advanced Filters',
+          onPaymentSuccess: () => onSuccessPremiumTiersUpsell(groupType),
         },
       });
     }

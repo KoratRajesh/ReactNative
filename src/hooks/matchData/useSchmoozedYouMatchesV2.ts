@@ -17,14 +17,8 @@ import { useToPokeProfiles } from '@hooks/poke';
 
 export type SchmoozedYouFilterFieldFlags = {
   isHometownUpdated: boolean; //Filled from SY if empty
-  // isDatingIntentionsUpdated: boolean;
-  // isReligiousBeliefUpdated: boolean;
   isHometownFetching: boolean; //Data fetching after fill
-  // isDatingIntentionsFetching: boolean;
-  // isReligiousBeliefFetching: boolean;
   isHometownChange: boolean; //Value edited by user
-  // isDatingIntentionsChange: boolean;
-  // isReligiousBeliefChange: boolean;
 };
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;
@@ -35,12 +29,15 @@ interface Options<TData>
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
   select?: (data: QueryData) => TData;
+  filterKey?: string;
 }
 
+let hasAlignedSession = false;
 let hasSentInitialRefresh = false;
 
 const useSchmoozedYouMatchesV2 = <T = QueryData>({
   onError,
+  filterKey: propFilterKey,
   ...options
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
@@ -51,11 +48,14 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
   );
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
+
+  // Align session to 'all' once per app execution
+  if (!hasAlignedSession) {
+    hasAlignedSession = true;
+    primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'all');
+  }
+
   const logAnalyticsEvent = (buckets: SyBucket[], refreshCondition: string) => {
-    // const totalRemainingCount = buckets.reduce(
-    //   (acc, bucket) => acc + bucket.remainingCount,
-    //   0
-    // );
     const totalMatches = buckets.reduce(
       (acc, bucket) => acc + bucket.matches.length,
       0
@@ -73,7 +73,6 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
       eventName: 'Refresh Matches',
       properties: {
         refresh_condition: refreshCondition,
-        // total_remaining_count: totalRemainingCount,
         total_matches: totalMatches,
         total_u2_pokes: pokedProfiles_u2,
         total_poke_profiles: pokeProfiles?.length,
@@ -81,35 +80,59 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
     });
   };
 
-  const updateQuery = () => {
+  const syncFilterConfigAcrossQueries = (
+    newData: QueryData,
+    currentFilter: string
+  ) => {
+    // Update all cached SchmoozedYouBucketedMatches queries with the latest filterConfig
+    const allQueries = queryClient.getQueryCache().findAll({
+      queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+    });
+
+    allQueries.forEach((query) => {
+      const qKey = query.queryKey;
+      const cachedData = query.state.data as QueryData;
+      if (cachedData && qKey[1] !== currentFilter) {
+        queryClient.setQueryData(qKey, {
+          ...cachedData,
+          filterConfig: newData.filterConfig,
+        });
+      }
+    });
+  };
+
+  const updateQueryFieldFlags = () => {
     queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
       QueryKeyGenerator.SchmoozedYouFilterField(),
       (prev: SchmoozedYouFilterFieldFlags) => {
         return {
           ...prev,
-          isDatingIntentionsFetching: false,
           isHometownFetching: false,
-          isReligiousBeliefFetching: false,
         };
       }
     );
   };
 
+  const storedFilter = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
+
+  const filterKey = useMemo(() => {
+    if (propFilterKey) return propFilterKey;
+    // We already aligned storage to 'all' above, so this will naturally be 'all'
+    return storedFilter ?? 'all';
+  }, [propFilterKey, storedFilter]);
+
   const query = useQuery({
-    queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+    queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      const filterKey = primitiveStorage.getString(
-        MetaInfoStorageKeys.SYFilter
-      );
-
       const queryData = queryClient.getQueryData<QueryData>(
-        QueryKeyGenerator.SchmoozedYouBucketedMatches()
+        QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
       );
 
+      // Extract backendFilterKey from cache if possible
       let backendFilterKey = '';
       if (queryData) {
         backendFilterKey =
@@ -117,28 +140,62 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
             (filter) => filter.key === filterKey
           )?.backendFilterKey ?? '';
       }
+
+      if (!backendFilterKey) {
+        const allCachedQueries = queryClient.getQueryCache().findAll({
+          queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+        });
+
+        for (const cachedQuery of allCachedQueries) {
+          const cachedData = cachedQuery.state.data as QueryData;
+          if (cachedData?.filterConfig?.filters) {
+            const foundFilter = cachedData.filterConfig.filters.find(
+              (f) => f.key === filterKey
+            );
+            if (foundFilter?.backendFilterKey) {
+              backendFilterKey = foundFilter.backendFilterKey;
+              break;
+            }
+          }
+        }
+      }
+
       const refetchCondition =
         primitiveStorage.getString(MetaInfoStorageKeys.SYRefetchCondition) ??
         '';
 
-      const isFirstCall = !hasSentInitialRefresh;
-      const { data } = await getSchmoozedYouBucketedMatches({
-        authToken: authToken,
-        refresh_buckets: [0],
-        filter: backendFilterKey,
-        app_requested_refresh:
-          refetchCondition === 'refetch' || isFirstCall || !queryData,
-      });
-
+      // Atomic delete to prevent concurrent refresh calls
       if (refetchCondition) {
-        logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
         primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
-      } else if (!hasSentInitialRefresh) {
-        logAnalyticsEvent(data.bucketedSyMatches, 'others');
+      }
+
+      const shouldSendRefresh = !hasSentInitialRefresh;
+      if (shouldSendRefresh && !refetchCondition) {
         hasSentInitialRefresh = true;
       }
 
-      updateQuery();
+      const finalBackendFilterKey =
+        backendFilterKey === '' ? filterKey : backendFilterKey;
+
+      const { data } = await getSchmoozedYouBucketedMatches({
+        authToken: authToken,
+        filter: finalBackendFilterKey,
+        app_requested_refresh:
+          refetchCondition === 'refetch' || shouldSendRefresh,
+      });
+
+      // Handle hard refresh or refetch by syncing other queries
+      if (data.appShouldHardRefresh || refetchCondition === 'refetch') {
+        syncFilterConfigAcrossQueries(data, filterKey);
+      }
+
+      if (refetchCondition) {
+        logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
+      } else if (shouldSendRefresh) {
+        logAnalyticsEvent(data.bucketedSyMatches, 'others');
+      }
+
+      updateQueryFieldFlags();
       // const userIds = data.bucketedSyMatches.flatMap((bucket) =>
       //   bucket.matches.map((match) => match.otherUserProfile.userId)
       // );

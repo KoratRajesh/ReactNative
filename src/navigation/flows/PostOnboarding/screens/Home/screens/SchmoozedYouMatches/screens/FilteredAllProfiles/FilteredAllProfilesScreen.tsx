@@ -178,9 +178,11 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
 
       const action = actionByActions(item.matchUserActions);
       const isRecentMatch = checkIfIsRecentMatch(item);
+      const filterKey =
+        primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
       const queryData =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-          QueryKeyGenerator.SchmoozedYouBucketedMatches()
+          QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
         );
       const mixpanelKey = queryData?.filterConfig.filters.find(
         (filter) =>
@@ -250,25 +252,36 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     ]
   );
 
-  const onPricingSuccess = useCallback(() => {
+  const onPaymentSuccess = useCallback(() => {
     //
   }, []);
 
   const onPressSeeWhoLikesYou = useCallback(
     (from: 'locked_profile' | 'more_matches') => {
-      console.log(from);
+      moreMatchesSheetRef.current?.close();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UnlimitedLikesBS,
+        eventName: 'Clicked',
+        properties: {
+          from,
+          filter: bucketName,
+          screen: 'Filtered All Profiles Screen',
+          pending_matches: 0, //TODO:
+        },
+      });
+
       moreMatchesSheetRef.current?.close();
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
           groupType: 'SY_UNLIMITED_LIKES',
           source: 'blurred-locked profiles',
-          onSuccess: onPricingSuccess,
+          onSuccess: onPaymentSuccess,
           isSwipeable: true,
         },
       });
     },
-    [navigation, onPricingSuccess]
+    [bucketName, navigation, onPaymentSuccess]
   );
 
   const onPressMatchItem = useCallback(
@@ -282,14 +295,14 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
       isLocked: boolean;
     }) => {
       if (isLocked) {
+        const filterKey =
+          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
         const queryData =
           queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-            QueryKeyGenerator.SchmoozedYouBucketedMatches()
+            QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
           );
         const mixpanelKey = queryData?.filterConfig.filters.find(
-          (filter) =>
-            filter.key ===
-            primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+          (filter) => filter.key === filterKey
         )?.mixpanelKey;
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchesTab,
@@ -327,7 +340,6 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
             isRecentMatch={checkIfIsRecentMatch(match)}
             item={match}
             rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
-            shouldApplyMargin={false}
           />
         </Pressable>
       );
@@ -369,6 +381,14 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
 
     if (isAtBottom && hasSomeLockedMatches) {
       moreMatchesSheetRef.current?.present();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UnlimitedLikesBS,
+        eventName: 'Appeared',
+        properties: {
+          filter: bucketName,
+          screen: 'Filtered All Profiles Screen',
+        },
+      });
     }
   };
 

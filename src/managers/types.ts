@@ -411,4 +411,5 @@ export enum EventEnum {
 
   MyInterestsScreen = 'My Interests Screen',
   CustomInterestsBottomSheet = 'Custom Interests Bottom Sheet',
+  UnlimitedLikesBS = 'Unlimited Likes BS',
 }

@@ -34,9 +34,8 @@ const useUpdateSchmoozedYouMatches = () => {
   const addMatchToOthers = useCallback(
     (matchData: MatchProfile) => {
       if (!matchData) return;
-      const queryKey = QueryKeyGenerator.SchmoozedYouBucketedMatches();
-      queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
-        queryKey,
+      queryClient.setQueriesData<SchmoozedYouMatchesV2QueryData>(
+        { queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches() },
         (data) => {
           if (!data) return data;
           return {
@@ -45,7 +44,14 @@ const useUpdateSchmoozedYouMatches = () => {
               if (index === data.bucketedSyMatches.length - 1) {
                 return {
                   ...bucket,
-                  matches: [...bucket.matches, matchData],
+                  matches: [
+                    ...bucket.matches,
+                    {
+                      ...matchData,
+                      matchCreatedAt: Date.now(),
+                      cursor: '',
+                    } as unknown as typeof bucket.matches[number],
+                  ],
                 };
               }
               return bucket;
@@ -79,14 +85,18 @@ const useUpdateSchmoozedYouMatches = () => {
 
           // Add the last recent match to the last bucket's last item
           if (matchToMove) {
-            addMatchToOthers(matchToMove);
+            addMatchToOthers(matchToMove as unknown as MatchProfile);
           }
 
           // Add the new match as the first recent match
-          existingMatches.unshift(matchData);
+          existingMatches.unshift(
+            matchData as unknown as typeof existingMatches[number]
+          );
         } else {
           // If there are fewer than 2 recent matches, simply add the new match to the front
-          existingMatches.unshift(matchData);
+          existingMatches.unshift(
+            matchData as unknown as typeof existingMatches[number]
+          );
         }
 
         return {
@@ -100,7 +110,9 @@ const useUpdateSchmoozedYouMatches = () => {
 
   const isAlreadyInCache = useCallback(
     (userId: number) => {
-      const queryKey = QueryKeyGenerator.SchmoozedYouBucketedMatches();
+      const filterKey =
+        primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
+      const queryKey = QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey);
       const data =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(queryKey);
       return data?.bucketedSyMatches.some((bucket) =>
@@ -121,9 +133,11 @@ const useUpdateSchmoozedYouMatches = () => {
       const matchData = await fetchMatchData(userId);
       if (!matchData) return;
 
+      const filterKey =
+        primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
       const allMatchesIds = queryClient
         .getQueryData<SchmoozedYouMatchesV2QueryData>(
-          QueryKeyGenerator.SchmoozedYouBucketedMatches()
+          QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
         )
         ?.bucketedSyMatches.flatMap((bucket) =>
           bucket.matches.map((match) => match.otherUserProfile.userId)
@@ -148,7 +162,9 @@ const useUpdateSchmoozedYouMatches = () => {
       }
       if (
         allMatchesIds?.length === 0 &&
-        data?.totalSyMatchesCount === 0 &&
+        (!data ||
+          data.filterConfig.filters.find((f) => f.key === 'all')?.count ===
+            0) &&
         !isFetching
       ) {
         primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
@@ -156,13 +172,19 @@ const useUpdateSchmoozedYouMatches = () => {
       } else {
         addMatchToRecents(matchData);
       }
-      queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
-        QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      // Update counts in all cached filters
+      queryClient.setQueriesData<SchmoozedYouMatchesV2QueryData>(
+        { queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches() },
         (data) => {
           if (!data) return data;
+          const allFilter = data.filterConfig.filters.find(
+            (f) => f.key === 'all'
+          );
+          if (allFilter) {
+            allFilter.count = allFilter.count + 1;
+          }
           return {
             ...data,
-            totalSyMatchesCount: data.totalSyMatchesCount + 1,
           };
         }
       );
