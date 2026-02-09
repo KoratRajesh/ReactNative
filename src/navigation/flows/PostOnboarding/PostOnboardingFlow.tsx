@@ -221,6 +221,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import { CurrentLocationModal } from './screens/Home/screens/MemeSwipe/components';
 import {
   AISearchScreen,
+  NewAiProfileRevealView,
   SearchHistoryScreen,
 } from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 import { TravelPassExpiredModal } from './screens/MatchLocation/components';
@@ -485,6 +486,10 @@ const screenConfig = [
   {
     name: 'AISchmoozedYouSearchHistory',
     component: SearchHistoryScreen,
+  },
+  {
+    name: 'NewAiProfileRevealView',
+    component: NewAiProfileRevealView,
   },
   {
     name: 'WebView',
@@ -934,6 +939,81 @@ const PostOnboardingFlow = () => {
     behaviorScoreToast.hide();
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   }, [navigation]);
+  const insertRelegionSelectionCard = useCallback(() => {
+    const religionCard: MemeSwipeableItem = {
+      id: -17,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'religion_selection_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'shortcut_intro_card'
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            religionCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+  const insertIntrestSelectionCard = useCallback(() => {
+    const intrestCard: MemeSwipeableItem = {
+      id: -18,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'intrest_selection_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'shortcut_intro_card'
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            intrestCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     insertRelegionSelectionCard();
+  //   }, 1000);
+  // }, [insertRelegionSelectionCard]);
   const shortcutActivity = useCallback(
     async (isForCreate: boolean) => {
       await refetchProfiles();
@@ -1845,6 +1925,16 @@ const PostOnboardingFlow = () => {
             consumeCurrentIntervention();
             processNextIntervention();
           }
+        } else if (interventionData.type == 'PROFILE_UPDATE_MEME_CARD') {
+          if (interventionData.subtype === 'RELIGIOUS_BELIEF') {
+            insertRelegionSelectionCard();
+            consumeCurrentIntervention();
+            processNextIntervention();
+          } else if (interventionData.subtype === 'USER_INTERESTS') {
+            insertIntrestSelectionCard();
+            consumeCurrentIntervention();
+            processNextIntervention();
+          }
         } else if (interventionData.type === 'MATCH_EXHAUSTED') {
           addExpandMatchFilterCard();
           consumeCurrentIntervention();
@@ -1997,19 +2087,17 @@ const PostOnboardingFlow = () => {
       }
     },
     [
-      refetchAvailableItems,
-      addExpandMatchFilterCard,
-      chatroomCreatedData.showModal,
-      client,
       consumeCurrentIntervention,
+      client,
       refetch,
       logMatchLocationEvent,
+      processNextIntervention,
       peekIntervention,
       handleChatroomIntervention,
       consumeIntervention,
       dequeueIntervention,
       fetchApiFromIntervention,
-      processNextIntervention,
+      chatroomCreatedData.showModal,
       user?.gender,
       facebookMutate,
       navigation,
@@ -2017,6 +2105,9 @@ const PostOnboardingFlow = () => {
       snapchatMutate,
       shortcutActivity,
       handleGlobalAiSearchMemecard,
+      insertRelegionSelectionCard,
+      insertIntrestSelectionCard,
+      addExpandMatchFilterCard,
       onFreeComplimentAdd,
       refetchAllProducts,
       renewalOfferIntevation,
@@ -2024,6 +2115,7 @@ const PostOnboardingFlow = () => {
       shortcutDropOoffOffer,
       showDropoffOfferTrigger,
       showDayOfferModal,
+      refetchAvailableItems,
     ]
   );
 

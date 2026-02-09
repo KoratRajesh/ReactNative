@@ -119,10 +119,11 @@ const styles = StyleSheet.create({
   floatingAiSearchGradient: {
     alignItems: 'center',
     borderRadius: 12,
+    flexDirection: 'row',
     height: 52,
-    justifyContent: 'center',
-    padding: dimensions[4],
-    width: 52,
+    justifyContent: 'flex-start',
+    paddingLeft: dimensions[2],
+    paddingRight: dimensions[3],
   },
   footerInfo: { color: colors.typography.onyx, flex: 1 },
   fullScreenOverlay: {
@@ -274,10 +275,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_1,
     borderRadius: 12,
+    flexDirection: 'row',
     height: 52,
     justifyContent: 'center',
     padding: dimensions[4],
-    width: 52,
   },
   nudgeTextWrapper: {
     backgroundColor: colors.greenShades.gShadesGreen_10,

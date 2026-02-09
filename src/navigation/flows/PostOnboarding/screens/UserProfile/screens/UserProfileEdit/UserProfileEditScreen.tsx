@@ -103,6 +103,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           onboarding_mode: userData?.flowName,
           interests_section_state: interestsCount > 0 ? 'edit' : 'add',
           no_of_interests: interestsCount,
+          source: route.params?.openFrom,
           caption_added: hasCaption ? 'yes' : 'no',
           photo_added: photosCount > 0 ? 'yes' : 'no',
         },
@@ -130,7 +131,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         },
       });
     }
-  }, [data, isFocused, userData?.flowName, interestsCount, userMedia]);
+  }, [
+    data,
+    isFocused,
+    userData?.flowName,
+    interestsCount,
+    route.params?.openFrom,
+    userMedia,
+  ]);
 
   const getChangeStatus = (oldValue?: string, newValue?: string) => {
     if (!oldValue && newValue) return 1; // Added
