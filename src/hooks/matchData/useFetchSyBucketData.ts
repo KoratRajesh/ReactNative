@@ -106,6 +106,7 @@ const useFetchSyBucketData = () => {
           refetchAfterSecs: data.refetchAfterSecs,
           appShouldHardRefresh: data.appShouldHardRefresh,
           filterConfig: data.filterConfig, // Update filter config with latest counts
+          advancedFilters: data.advancedFilters,
           bucketedSyMatches: prev.bucketedSyMatches.map((bucket) => {
             const newBucket = data.bucketedSyMatches.find(
               (item) => item.id === bucket.id
@@ -210,6 +211,7 @@ const useFetchSyBucketData = () => {
           refetchAfterSecs: data.refetchAfterSecs,
           appShouldHardRefresh: data.appShouldHardRefresh,
           filterConfig: data.filterConfig,
+          advancedFilters: data.advancedFilters,
           bucketedSyMatches: prev.bucketedSyMatches.map((bucket) => {
             if (bucket.id !== bucketId) return bucket;
 

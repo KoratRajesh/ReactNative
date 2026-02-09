@@ -96,6 +96,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         queryClient.setQueryData(qKey, {
           ...cachedData,
           filterConfig: newData.filterConfig,
+          advancedFilters: newData.advancedFilters,
         });
       }
     });

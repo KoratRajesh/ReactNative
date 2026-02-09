@@ -114,7 +114,6 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
 
   const isAdvancedFilterActive = useMemo(() => {
-    return true;
     if (!availableItems) return false;
     const expiresAt = availableItems?.itemsExpireAt?.advancedFilters;
     const available = availableItems?.itemsAvailable?.advancedFilters ?? 0;
@@ -156,23 +155,6 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     }
   }, [advancedFilters]);
 
-  const onPressUnlock = useCallback(() => {
-    if (!isAdvancedFilterActive) {
-      showPaywall();
-      return;
-    }
-    try {
-      setAdvancedFilters({
-        payload: convertKeysToSnake(localFilters) as SetAdvancedFiltersPayload,
-      });
-    } catch (error) {
-      console.error('Error updating filters:', error);
-    }
-  }, [localFilters, setAdvancedFilters, isAdvancedFilterActive, showPaywall]);
-
-  const [isSaveChangesModalVisible, setIsSaveChangesModalVisible] =
-    useState(false);
-
   // Checks if any filters are active (not default)
   const isSessionFiltered = useMemo(() => {
     return JSON.stringify(localFilters) !== JSON.stringify(defaultFilters);
@@ -185,6 +167,34 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
       JSON.stringify(advancedFilters ?? defaultFilters)
     );
   }, [localFilters, advancedFilters]);
+
+  const onPressUnlock = useCallback(() => {
+    if (!isAdvancedFilterActive) {
+      showPaywall();
+      return;
+    }
+    if (!isActualChange) {
+      navigation.goBack();
+      return;
+    }
+    try {
+      setAdvancedFilters({
+        payload: convertKeysToSnake(localFilters) as SetAdvancedFiltersPayload,
+      });
+    } catch (error) {
+      console.error('Error updating filters:', error);
+    }
+  }, [
+    isAdvancedFilterActive,
+    showPaywall,
+    isActualChange,
+    navigation,
+    setAdvancedFilters,
+    localFilters,
+  ]);
+
+  const [isSaveChangesModalVisible, setIsSaveChangesModalVisible] =
+    useState(false);
 
   const allowBackActionRef = useRef<boolean>(false);
 
@@ -345,15 +355,15 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
       return;
     }
 
+    // Always reset local state for immediate feedback
+    setLocalFilters(defaultFilters);
+
     // Check if server filters are already default
     const isServerAlreadyDefault =
       JSON.stringify(advancedFilters ?? defaultFilters) ===
       JSON.stringify(defaultFilters);
 
-    if (isServerAlreadyDefault) {
-      // If server has no filters active, just reset the local state
-      setLocalFilters(defaultFilters);
-    } else {
+    if (!isServerAlreadyDefault) {
       // If server has active filters, call the API to reset them
       resetAdvancedFilters({});
     }
@@ -366,6 +376,10 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
 
   const onPressSaveChanges = useCallback(
     (onPressYes: boolean) => {
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
+      }
       allowBackActionRef.current = true;
       setIsSaveChangesModalVisible(false);
       if (onPressYes) {
@@ -374,7 +388,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
         onPressBack();
       }
     },
-    [onPressUnlock, onPressBack]
+    [isAdvancedFilterActive, showPaywall, onPressUnlock, onPressBack]
   );
 
   return (
@@ -533,7 +547,6 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
           />
         </View>
       </Modal>
-
       <Modal
         statusBarTranslucent
         transparent
