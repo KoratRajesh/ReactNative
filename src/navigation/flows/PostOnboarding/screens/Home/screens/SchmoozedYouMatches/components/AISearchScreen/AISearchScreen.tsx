@@ -51,7 +51,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  Animated,
   Dimensions,
   FlatList,
   ImageBackground,
@@ -399,23 +398,9 @@ const AISearchScreen = ({ navigation, route }) => {
   const isSearchFetching =
     source === 'SCHMOOZED_YOU' ? isFetching : isGlobalSearchFetching;
   const feedbackSentRef = useRef<string[]>([]);
-  const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
   const itemRefsMap = useRef<Map<number, View>>(new Map());
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- setClickedItemLayout kept for modal, not set on profile tap
-  const [clickedItemLayout, setClickedItemLayout] = useState<{
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  } | null>(null);
 
   const [searchCount, setSearchCount] = useState(0);
-
-  const scaleAnim = useRef(new Animated.Value(0)).current;
-  const translateXAnim = useRef(new Animated.Value(0)).current;
-  const translateYAnim = useRef(new Animated.Value(0)).current;
-  const opacityAnim = useRef(new Animated.Value(0)).current;
-
   const handleSearch = (text: string) => {
     setSearchTerm(text);
   };
@@ -779,73 +764,6 @@ const AISearchScreen = ({ navigation, route }) => {
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Animation effect for profile selection
-  useEffect(() => {
-    if (selectedProfile && clickedItemLayout) {
-      // Calculate initial and final positions
-      const screenCenterX = SCREEN_WIDTH / 2;
-      const screenCenterY = Dimensions.get('window').height / 2;
-
-      const initialX = clickedItemLayout.x + clickedItemLayout.width / 2;
-      const initialY = clickedItemLayout.y + clickedItemLayout.height / 2;
-
-      const finalWidth = 273;
-
-      // Set initial values
-      scaleAnim.setValue(clickedItemLayout.width / finalWidth);
-      translateXAnim.setValue(initialX - screenCenterX);
-      translateYAnim.setValue(initialY - screenCenterY);
-      opacityAnim.setValue(0);
-
-      // Animate to final position
-      Animated.parallel([
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          useNativeDriver: true,
-          tension: 65,
-          friction: 8,
-        }),
-        Animated.spring(translateXAnim, {
-          toValue: 0,
-          useNativeDriver: true,
-          tension: 65,
-          friction: 8,
-        }),
-        Animated.spring(translateYAnim, {
-          toValue: 0,
-          useNativeDriver: true,
-          tension: 65,
-          friction: 8,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    } else if (!selectedProfile) {
-      // Animate out
-      Animated.parallel([
-        Animated.timing(scaleAnim, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }
-  }, [
-    selectedProfile,
-    clickedItemLayout,
-    scaleAnim,
-    translateXAnim,
-    translateYAnim,
-    opacityAnim,
-  ]);
   const searchAgain = useCallback(() => {
     setSearchTerm('');
     setInitialSearchView(true);
