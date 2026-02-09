@@ -6,6 +6,7 @@ export interface Props {
     photoUrl: string;
     contentBlurhash: string;
     photoId?: number;
+    caption?: string;
   }[];
   otherUserId: number;
   ownerName: string;

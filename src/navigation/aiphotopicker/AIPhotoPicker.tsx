@@ -94,6 +94,7 @@ type RouteParams = {
   isOnboarding?: boolean;
   onNoPhotoFound?: () => void;
   userPhotoType?: 'selfie' | 'gallery' | 'saved_photos';
+  onSave?: (photos: string[]) => void;
 };
 
 const AIPhotoPicker = ({ navigation }: Props) => {
@@ -176,6 +177,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     isOnboarding = false,
     onNoPhotoFound,
     userPhotoType = 'gallery',
+    onSave,
   } = route.params as RouteParams;
   let { maxLimit } = route.params as RouteParams;
   if (primitiveStorage.getBoolean(MetaInfoStorageKeys.UpdateImageData)) {
@@ -727,6 +729,17 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       })
     );
 
+    if (onSave) {
+      onSave(convertedUrls);
+      setLoading(false);
+      if (isVerifiedUser) {
+        navigation.goBack();
+      } else {
+        navigation.dispatch(StackActions.pop(2));
+      }
+      return;
+    }
+
     if (updateImageData) {
       updatePhoto({
         local: convertedUrls[0],
@@ -769,7 +782,11 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       const imagesArray = getSelectedPhotosArray();
       const updateImageMap = imagesArray.map((item) => {
         const id =
-          item.id === null ? 0 : item.id === updateImageData ? 0 : item.id ?? 0;
+          item.id === null
+            ? 0
+            : item.id?.toString() === updateImageData
+            ? 0
+            : item.id ?? 0;
 
         return {
           mediaType: 'gallery',
@@ -777,7 +794,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
           userMediaId: id,
           publicId: item.publicId,
           externalId: item.externalId,
-
+          caption: item.caption,
           externalSource: item.externalSource,
         };
       }) as UserMedia[];
@@ -811,6 +828,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
           publicId: image.publicId ?? '',
           externalId: image.externalId,
           externalSource: image.externalSource,
+          caption: image.caption,
         };
       }) as UserMedia[];
       mutateAsync({
@@ -843,6 +861,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     mutateAsync,
     addMultiplePhotos,
     navigation,
+    onSave,
   ]);
 
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);

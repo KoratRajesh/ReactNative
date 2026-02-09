@@ -22,6 +22,8 @@ const IconButton = ({
   showShadow = true,
   withBackground = false,
   hideBorder = false,
+  bgColor,
+  pressedBg,
   hitSlop = {
     top: dimensions[0.5],
     bottom: dimensions[0.5],
@@ -47,9 +49,9 @@ const IconButton = ({
     size,
     showShadow,
     contentColor: colors.contentColor,
-    backgroundColor: colors.backgroundColor,
+    backgroundColor: bgColor || colors.backgroundColor,
     disabledBackgroundColor: colors.disabledBackgroundColor,
-    pressedBackgroundColor: colors.pressedBackgroundColor,
+    pressedBackgroundColor: pressedBg || colors.pressedBackgroundColor,
   });
 
   // TODO: Add design-accurate spinner

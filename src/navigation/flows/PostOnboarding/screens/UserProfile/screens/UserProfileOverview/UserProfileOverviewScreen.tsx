@@ -463,7 +463,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const list = [] as React.JSX.Element[];
 
     const personalityInsightsCard = (
-      <View style={styles.viewSpacing}>
+      <View key="personality-insights-card" style={styles.viewSpacing}>
         <LatestInsightInfoPlCard
           onTapAddToProfile={() => navigateToPersonalityInsights('That’s me')}
           onTapOpenInsightHome={() => navigateToPersonalityInsights()}
@@ -476,6 +476,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
     const yourProfileRating = (
       <View
+        key="your-profile-rating"
         style={styles.viewSpacing}
         onLayout={(e) => setBsCardY(e.nativeEvent.layout.y)}
       >
@@ -487,7 +488,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const referralCard = (
-      <View style={styles.viewSpacing}>
+      <View key="referral-card" style={styles.viewSpacing}>
         <ReferralCard
           forProfileLanding
           onPressInvite={() => {
@@ -509,7 +510,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const ugcCard = (
-      <Show when={!!initData?.isUgcEnabled}>
+      <Show key="ugc-card" when={!!initData?.isUgcEnabled}>
         <MemeOfficerCard
           flow="user_profile"
           navigateToCreateHandle={navigateToCreateHandle}
@@ -525,13 +526,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const inviteCrushCard = (
-      <View style={styles.viewSpacing}>
+      <View key="invite-crush-card" style={styles.viewSpacing}>
         <InviteYourCrushCard />
       </View>
     );
 
     const cancelAutoRenewalCard = (
-      <View style={styles.viewSpacing}>
+      <View key="cancel-auto-renewal-card" style={styles.viewSpacing}>
         <CancelAutoRenewalCard
           endDate={otherActiveRenewable?.subscriptionEndDate}
           groupType={otherActiveRenewable?.groupType}
@@ -548,7 +549,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     list.push(personalityInsightsCard);
     list.push(yourProfileRating);
     list.push(referralCard);
-    list.push(<InstagramExploreCard />);
+    list.push(<InstagramExploreCard key="instagram-explore-card" />);
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
       if (initData?.isInviteYourCrushFlowEnabled) {
         list.push(inviteCrushCard);
@@ -561,7 +562,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(ugcCard);
     }
     if (initData?.showRatingCard) {
-      list.push(<AppRatingCard onPressRate={onPressRate} />);
+      list.push(
+        <AppRatingCard key="app-rating-card" onPressRate={onPressRate} />
+      );
     }
 
     return list;
@@ -709,6 +712,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       referralCardData !== undefined
     ) {
       callScreenOpenedEvent.current = true;
+      const hasCaption =
+        userMedia?.some((item) => !!item.caption?.trim()) ?? false;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MyProfileScreen,
         eventName: 'Opened',
@@ -729,6 +734,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
           referral_ab_exp_variant: referralCardData?.userVariant ?? '',
           referral_reward_eligible: referralCardData.isEligible ?? false,
+          caption_added: hasCaption ? 'yes' : 'no',
+          photo_added: userMedia.length > 0 ? 'yes' : 'no',
           ...(route.params.source && { source: route.params.source }),
         },
       });
@@ -746,6 +753,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.hasPremium,
     availableItems?.premiumDetails.groupType,
     route.params.source,
+    userMedia,
   ]);
 
   const showDiscountOfferCard =
@@ -792,6 +800,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       !isCloseByUser
     ) {
       setShowDayOfferCard(true);
+    } else {
+      setShowDayOfferCard(false);
     }
   }, [
     boost1DayOfferBubbleMeta,
@@ -891,32 +901,22 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       {shouldShowBoostProfileInfoCard ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
-      {/* <Show when={showDiscountOfferCard}>
-        <Pressable
-          style={[
-            styles.offerWrapper,
-            shouldShowBoostProfileInfoCard && { bottom: 100 },
-          ]}
-          onPress={onPressPremiumOffers}
-        >
-          <DiscountOfferCard
-            bgUrl={offerBgUrl}
-            discount={offerdiscountPercentage}
-            dismissModal={dismissDiscountOffer}
-            subTitle={
-              offerEndTime ? (
-                <Timer
-                  color={colors.background.tidalGreen}
-                  prefix="Ends in "
-                  timeInMs={offerEndTime - Date.now()}
-                  onTimeEnd={dismissDiscountOffer}
-                />
-              ) : null
-            }
-          />
-        </Pressable>
-      </Show> */}
-      <Show when={showDiscountOfferCard}>
+      <Show
+        when={showDiscountOfferCard}
+        fallback={
+          boost1DayOfferBubbleMeta && showDayOfferCard ? (
+            <View style={styles.dayOfferWrapper}>
+              <DayOfferCard
+                bubbleInfo={boost1DayOfferBubbleMeta}
+                dismissModal={onDismissDayOffer}
+                source="Profile Landing Page"
+                onPaymentSuccess={onSuccessDayOffer}
+                onTimeEnd={onDayOfferFinish}
+              />
+            </View>
+          ) : null
+        }
+      >
         <Pressable
           style={[
             styles.offerWrapper,
@@ -942,17 +942,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </Pressable>
       </Show>
-      {boost1DayOfferBubbleMeta && showDayOfferCard ? (
-        <View style={styles.dayOfferWrapper}>
-          <DayOfferCard
-            bubbleInfo={boost1DayOfferBubbleMeta}
-            dismissModal={onDismissDayOffer}
-            source="Profile Landing Page"
-            onPaymentSuccess={onSuccessDayOffer}
-            onTimeEnd={onDayOfferFinish}
-          />
-        </View>
-      ) : null}
       <Modal
         transparent
         animationType="fade"

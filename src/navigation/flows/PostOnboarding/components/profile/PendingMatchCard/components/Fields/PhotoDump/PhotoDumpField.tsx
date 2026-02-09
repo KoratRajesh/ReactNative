@@ -29,6 +29,7 @@ const PhotoDumpField = ({
     uri: pic.photoUrl,
     contentBlurhash: pic.contentBlurhash,
     photoId: pic.photoId,
+    caption: pic.caption,
   }));
 
   const showComplimentSection =
@@ -71,7 +72,7 @@ const PhotoDumpField = ({
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
     if (photos.length === 0) return undefined;
     const itemIndex = photos.length > currentIndex ? currentIndex : 0;
-    const { uri, photoId } = photos[itemIndex];
+    const { uri, photoId, caption } = photos[itemIndex];
     return {
       complimentedOnAsset: {
         id: photoId ?? 0,
@@ -82,6 +83,7 @@ const PhotoDumpField = ({
         photoDump: {
           id: photoId ?? 0,
           url: uri ?? '',
+          caption: caption ?? '',
         },
       },
     };
@@ -93,9 +95,9 @@ const PhotoDumpField = ({
         <StyledText variant="h4">My photo dump</StyledText>
         <InteractiveCarousel
           loop
-          paginationEnabled
           analyticsFn={analyticsFn}
           data={photos}
+          flowVariant={variant}
           imageHeight={(imageWidth * 4) / 3}
           imageWidth={imageWidth}
           likeSectionButton={likeSectionButton}
@@ -125,6 +127,24 @@ const PhotoDumpField = ({
           section="PHOTO_DUMP"
           variant={variant}
         />
+      </Show>
+      <Show when={photos.length > 1}>
+        <View style={styles.paginationBWrap}>
+          {photos.map((item, i) => (
+            <View
+              key={item.photoId}
+              style={
+                currentIndex === i
+                  ? variant === 'blue'
+                    ? styles.bDotActive
+                    : styles.gDotActive
+                  : variant === 'blue'
+                  ? styles.bDot
+                  : styles.gDot
+              }
+            />
+          ))}
+        </View>
       </Show>
     </View>
   );

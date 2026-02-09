@@ -64,6 +64,7 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
           status: 'success',
           uuid: item.userMediaId.toString(),
           id: item.userMediaId,
+          caption: item.caption,
         } as TransformedData,
       });
     });

@@ -60,6 +60,7 @@ const transformRawDataToUserMedia = (
       cloudinaryPublicId: data.cloudinary_public_id,
       isVerified: data.is_verified ?? false,
       verificationState: data.verification_state ?? 'NA',
+      caption: data.caption,
     };
   });
 };
@@ -192,6 +193,7 @@ const transformUserMediaToRawData = (
       cloudinary_public_id: media.cloudinaryPublicId,
       is_verified: media.isVerified,
       verification_state: media.verificationState,
+      caption: media.caption || null,
     };
   });
 };
