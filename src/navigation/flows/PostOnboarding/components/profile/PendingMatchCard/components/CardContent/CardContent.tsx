@@ -207,17 +207,8 @@ const CardContent = ({
     useMatchRecEligibleNudgeTrigger();
 
   const showAICompliment = useMemo(
-    () =>
-      otherUserProfile.gender === 'Female' &&
-      userDetails?.gender === 'Male' &&
-      matchType === 'pending' &&
-      (config?.isAiComplimentEnabled ?? false),
-    [
-      config?.isAiComplimentEnabled,
-      matchType,
-      otherUserProfile.gender,
-      userDetails?.gender,
-    ]
+    () => matchType === 'pending' && (config?.isAiComplimentEnabled ?? false),
+    [config?.isAiComplimentEnabled, matchType]
   );
 
   const onCloseComplimentScreen = useCallback(() => {

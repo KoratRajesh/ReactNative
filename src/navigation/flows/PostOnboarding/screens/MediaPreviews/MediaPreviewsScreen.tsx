@@ -1,6 +1,5 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus, View } from 'react-native';
-import type { Props, RenderedComponentProps } from './types';
-import styles from './styles';
 import {
   Bingelist,
   PersonalityInsight,
@@ -9,19 +8,17 @@ import {
   PovCards,
   UgcMemes,
 } from './components';
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { BottomSheet, BottomSheetRef } from '@components';
-import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
-import { SectionType } from '@api/v1';
-import { useMatchRecEligibleNudgeTrigger } from '../../utils';
-import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
+import type { Props, RenderedComponentProps } from './types';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
+import { useFetchAvailableItems, useFetchInitData } from '@hooks';
+
+import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { SectionType } from '@api/v1';
+import styles from './styles';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const {
@@ -80,16 +77,10 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   }, [totalBackgroundTime]);
 
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
-  const { data: userDetails } = useUserDetailsQuery({});
   const { data: initData } = useFetchInitData();
   const { isNudgeEligible, markNudgeShown } = useMatchRecEligibleNudgeTrigger();
   const onCloseComplimentScreen = useCallback(() => {
-    if (
-      matchType === 'pending' &&
-      data?.otherUserProfile.gender === 'Female' &&
-      userDetails?.gender === 'Male' &&
-      (initData?.isAiComplimentEnabled ?? false)
-    ) {
+    if (matchType === 'pending' && (initData?.isAiComplimentEnabled ?? false)) {
       const showModal =
         !isMatchRecNudgeShown &&
         isNudgeEligible('AI_COMPLIMENT', data?.otherUserProfile.userId);
@@ -101,9 +92,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     }
   }, [
     isNudgeEligible,
-    data?.otherUserProfile.gender,
     data?.otherUserProfile.userId,
-    userDetails?.gender,
     initData?.isAiComplimentEnabled,
     markNudgeShown,
     matchType,
