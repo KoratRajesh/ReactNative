@@ -361,9 +361,7 @@ const InputBox = ({
             : false
         }
       >
-        {showNudge ? (
-          <View style={{ height: 24, width: 30 }} />
-        ) : coachButtonVariant === 'B' ? (
+        {coachButtonVariant === 'B' ? (
           <TopNavIconButton
             withBackground
             colorScheme="blue"

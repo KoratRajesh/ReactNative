@@ -71,9 +71,12 @@ const useReactToMessageMutation = ({
           return;
         }
 
-        const messageToUpdate = { ...data.pages[pageIndex][messageIndex] }
-          ?.jsonMessage;
-        switch (messageToUpdate?.type) {
+        const originalMessage = data.pages[pageIndex][messageIndex];
+        const jsonMessage = originalMessage.jsonMessage;
+
+        if (!jsonMessage) return;
+
+        switch (jsonMessage.type) {
           case 'media':
           case 'mediaReply':
           case 'text':
@@ -81,18 +84,27 @@ const useReactToMessageMutation = ({
             const userDetails = queryClient.getQueryData<UserProfile>(
               QueryKeyGenerator.SelfUser()
             );
-            messageToUpdate.reactions = [
-              ...messageToUpdate.reactions,
-              {
-                reactionId: localReactionId,
-                reactedAt: Date.now(),
-                reaction,
-                sender: userDetails?.userId ?? -1,
-              },
-            ];
-            // messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
+
+            const updatedJsonMessage = {
+              ...jsonMessage,
+              reactions: [
+                ...(jsonMessage.reactions || []),
+                {
+                  reactionId: localReactionId,
+                  reactedAt: Date.now(),
+                  reaction,
+                  sender: userDetails?.userId ?? -1,
+                },
+              ],
+            };
+
+            const updatedMessage = {
+              ...originalMessage,
+              jsonMessage: updatedJsonMessage,
+            };
+
             const updatedPages = updateMessageInPages(
-              messageToUpdate,
+              updatedMessage,
               data.pages
             );
 

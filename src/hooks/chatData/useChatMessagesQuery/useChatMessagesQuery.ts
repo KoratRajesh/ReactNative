@@ -1,10 +1,4 @@
-import type {
-  DBMessage,
-  DBMessageV2,
-  Message,
-  MessageRaw,
-  UserSentMessage,
-} from '@types';
+import type { DBMessageV2, Message, MessageRaw, UserSentMessage } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -30,19 +24,51 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
   const getPlaceholderData = useCallback(() => {
     const cachedMessages = getLast20Messages(chatRoomId);
     if (cachedMessages && cachedMessages.length > 0) {
+      // Helper function to check if two timestamps are on the same day
+      const isSameDay = (timestamp1: number, timestamp2: number): boolean => {
+        const date1 = new Date(timestamp1);
+        const date2 = new Date(timestamp2);
+        return (
+          date1.getFullYear() === date2.getFullYear() &&
+          date1.getMonth() === date2.getMonth() &&
+          date1.getDate() === date2.getDate()
+        );
+      };
+
       const initialData = {
         pages: [
-          cachedMessages.map((m) => {
+          cachedMessages.map((m, index) => {
+            const currentTimestamp =
+              m.type === 'dateStamp' && 'time' in m
+                ? m.time
+                : 'createdAt' in m
+                ? m.createdAt
+                : 0;
+
+            // Determine if this is a new day
+            let isNewDay = false;
+            if (index === cachedMessages.length - 1) {
+              // Last message (oldest) - mark as new day
+              isNewDay = true;
+            } else {
+              const nextMessage = cachedMessages[index + 1];
+              const nextTimestamp =
+                nextMessage.type === 'dateStamp' && 'time' in nextMessage
+                  ? nextMessage.time
+                  : 'createdAt' in nextMessage
+                  ? nextMessage.createdAt
+                  : 0;
+
+              if (currentTimestamp && nextTimestamp) {
+                isNewDay = !isSameDay(currentTimestamp, nextTimestamp);
+              }
+            }
+
             return {
               chatMessage: JSON.stringify(m),
               jsonMessage: m,
               chatroomId: chatRoomId,
-              createdAt:
-                m.type === 'dateStamp' && 'time' in m
-                  ? m.time
-                  : 'createdAt' in m
-                  ? m.createdAt
-                  : 0,
+              createdAt: currentTimestamp,
               messageId:
                 m.type === 'dateStamp' && 'time' in m
                   ? m.time?.toString()
@@ -57,7 +83,7 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
                   : 'updatedAt' in m
                   ? m.updatedAt
                   : 0,
-              isNewDay: false,
+              isNewDay,
             } as DBMessageV2;
           }),
         ],
@@ -126,17 +152,52 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
       if (parsedMessages.length > 0 && !pageParam) {
         saveLast20Messages(chatRoomId, parsedMessages);
       }
-      return parsedMessages.map((m) => {
+
+      // Helper function to check if two timestamps are on the same day
+      const isSameDay = (timestamp1: number, timestamp2: number): boolean => {
+        const date1 = new Date(timestamp1);
+        const date2 = new Date(timestamp2);
+        return (
+          date1.getFullYear() === date2.getFullYear() &&
+          date1.getMonth() === date2.getMonth() &&
+          date1.getDate() === date2.getDate()
+        );
+      };
+
+      return parsedMessages.map((m, index) => {
+        const currentTimestamp =
+          m.type === 'dateStamp' && 'time' in m
+            ? m.time
+            : 'createdAt' in m
+            ? m.createdAt
+            : 0;
+
+        // Determine if this is a new day
+        // Since messages are in descending order (newest first), we compare with the next message
+        let isNewDay = false;
+        if (index === parsedMessages.length - 1) {
+          // Last message in this batch (oldest in this batch) - mark as new day
+          isNewDay = true;
+        } else {
+          const nextMessage = parsedMessages[index + 1];
+          const nextTimestamp =
+            nextMessage.type === 'dateStamp' && 'time' in nextMessage
+              ? nextMessage.time
+              : 'createdAt' in nextMessage
+              ? nextMessage.createdAt
+              : 0;
+
+          // If current message and next message are on different days, mark as new day
+          if (currentTimestamp && nextTimestamp) {
+            isNewDay = !isSameDay(currentTimestamp, nextTimestamp);
+          }
+        }
+
         return {
           chatMessage: JSON.stringify(m),
           jsonMessage: m,
           chatroomId: chatRoomId,
-          createdAt:
-            m.type === 'dateStamp' && 'time' in m
-              ? m.time
-              : 'createdAt' in m
-              ? m.createdAt
-              : 0,
+          createdAt: currentTimestamp,
           messageId:
             m.type === 'dateStamp' && 'time' in m
               ? m.time?.toString()
@@ -151,7 +212,8 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
               : 'updatedAt' in m
               ? m.updatedAt
               : 0,
-        } as DBMessage;
+          isNewDay,
+        } as DBMessageV2;
       });
     },
     staleTime: 0,

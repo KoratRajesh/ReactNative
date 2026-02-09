@@ -207,6 +207,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
                   style={{
                     width: 24,
                     height: 24,
+                    marginRight: replyDetails?.message ? 12 : 0,
                   }}
                 />
               </Pressable>

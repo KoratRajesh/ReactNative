@@ -139,7 +139,15 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
           }
         }
       }
-
+      const lastMsg = flatMessages.find(
+        (msg) => msg.type !== 'lastReadInfo' && msg.type !== 'dateStamp'
+      );
+      const isLastMessageFromSelf =
+        lastMsg?.jsonMessage &&
+        'senderId' in lastMsg.jsonMessage &&
+        Number(
+          (lastMsg.jsonMessage as unknown as Record<string, unknown>).senderId
+        ) === selfId;
       // Second pass: inject showSeen and showDelivered flags
       return flatMessages.map((msg) => {
         const jsonMessage = msg.jsonMessage;
@@ -154,6 +162,11 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
 
         // Skip if message is deleted
         if ('isDeleted' in jsonMessage && jsonMessage.isDeleted) {
+          return msg;
+        }
+        if (!isLastMessageFromSelf) {
+          msg.jsonMessage.showSeen = false;
+          msg.jsonMessage.showDelivered = false;
           return msg;
         }
 
@@ -181,6 +194,10 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
         };
       });
     }, [data?.pages, isReadReceiptEnabled, selfId]);
+
+    const prevFirstMessageIdRef = useRef<string | undefined>(
+      messages[0]?.messageId
+    );
 
     useEffect(() => {
       if (appState === 'active') {
@@ -247,13 +264,22 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
       [messages, scrollToIndexOrOffset]
     );
     useEffect(() => {
+      const currentFirstMessageId = messages[0]?.messageId;
       if (prevMessagesLengthRef.current !== messages.length) {
         mutate({
           chatRoomId: chatRoomId,
           isCustomerSupport: false,
         });
+
+        const isNewMessage =
+          currentFirstMessageId !== prevFirstMessageIdRef.current;
+
+        if (isNewMessage) {
+          scrollToIndexOrOffset({ offset: 0 });
+        }
+
         prevMessagesLengthRef.current = messages.length;
-        scrollToIndexOrOffset({ offset: 0 });
+        prevFirstMessageIdRef.current = currentFirstMessageId;
       }
     }, [messages, mutate, chatRoomId, scrollToIndexOrOffset]);
     const renderItem = useCallback(
