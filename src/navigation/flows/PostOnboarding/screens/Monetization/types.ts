@@ -72,6 +72,9 @@ type MonetizationFlowStackParamList = {
     isTimerOnTop: boolean;
     source?: string;
   };
+  PremiumNudge: {
+    source?: string;
+  };
 };
 
 export type SelectedPlan = {

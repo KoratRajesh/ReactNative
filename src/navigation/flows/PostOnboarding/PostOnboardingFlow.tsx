@@ -1215,6 +1215,19 @@ const PostOnboardingFlow = () => {
     [navigation]
   );
 
+  const showPremiumNudge = useCallback(
+    (interventionData: Intervention) => {
+      console.log('===> ', interventionData);
+      navigation.navigate('Monetization', {
+        screen: 'PremiumNudge',
+        params: {
+          source: '',
+        },
+      });
+    },
+    [navigation]
+  );
+
   const showBehaviourScoreToast = useCallback(
     async (interventionData: Intervention) => {
       const oldScore =
@@ -2022,6 +2035,12 @@ const PostOnboardingFlow = () => {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();
         } else if (
+          interventionData.type === 'PREMIUM_NUDGE' &&
+          interventionData.subtype === 'TRIGGERED'
+        ) {
+          showPremiumNudge(interventionData);
+          consumeCurrentIntervention();
+        } else if (
           interventionData.type === 'DROP_OFF_OFFER' &&
           interventionData.subtype === 'SHORTCUT_PROFILE'
         ) {
@@ -2087,6 +2106,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [
+      showPremiumNudge,
       consumeCurrentIntervention,
       client,
       refetch,
