@@ -1,4 +1,4 @@
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+import { MatchProfile, MatchUgcMemes, Profile } from '@api/v3/matches/types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 import type {
   ChatRoom,
@@ -90,6 +90,7 @@ const PostOnboardingFlowRoutes = [
   'MatchLocation',
   'AISchmoozedYouSearch',
   'AISchmoozedYouSearchHistory',
+  'NewAiProfileRevealView',
   'RevealPendingMatches',
   'PhotoCaption',
 ] as const;
@@ -340,13 +341,17 @@ type PostOnboardingFlowStackParamList = {
       | 'Nav Bar'
       | 'Schmoozed You';
   };
+  NewAiProfileRevealView: { profile: Profile };
   RevealPendingMatches: undefined;
   AdvancedFilters: undefined;
   FilteredAllProfiles: {
     bucketId: number;
     bucketName: string;
   };
-  Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
+  Interests: {
+    mode: 'edit' | 'add';
+    source: 'My Profile' | 'Profile Preview' | 'Meme Swipe';
+  };
   PhotoCaption: {
     isUpdate: boolean;
     flow: 'gallery' | 'camera' | 'ai_photo_picker';

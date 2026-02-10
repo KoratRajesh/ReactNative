@@ -61,7 +61,7 @@ import {
   InvalidPhotoModal,
   PhotoMenuSheet,
   UserMediaGrid,
-} from './Components';
+} from './components';
 import { AddPhotoRef, Props, SubmitProps } from './types';
 import { Positions } from '@components/shared/SortableList/config';
 import { navigate } from '@navigation/NavigationService';

@@ -29,7 +29,7 @@ export type UserProfileScreenStackParamList = {
     scrollToSection?: EditProfileSectionEnum;
     openSelfProfile?: boolean;
     openDatingIntentions?: boolean;
-    openFrom?: 'profile_landing' | undefined;
+    openFrom?: 'profile_landing' | 'Global Ai Search' | undefined;
   };
   UserProfileOverview: {
     initialCard?: PurchasableGroupTypes;

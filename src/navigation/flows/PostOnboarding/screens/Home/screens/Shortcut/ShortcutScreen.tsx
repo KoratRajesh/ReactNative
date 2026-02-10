@@ -652,6 +652,12 @@ const ShortcutProfilesScreen = ({
   const [searchWidgetHeight, setSearchWidgetHeight] = useState<number>(0);
   const searchWidgetRef = useRef<View>(null);
 
+  // Scroll tracking for floating AI search text animation
+  const scrollY = useRef(0);
+  const [textContainerWidth, setTextContainerWidth] = useState(0);
+  const animatedWidth = useSharedValue(0); // Start at 0, will be set after measurement
+  const lastAnimationTime = useRef(0); // Track last animation time for debounce
+
   const shouldShowWidget =
     isShortcutAvailable && totalProfiles === filteredData.length;
 
@@ -661,19 +667,43 @@ const ShortcutProfilesScreen = ({
 
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, layoutMeasurement, contentSize } =
+        event.nativeEvent;
+      const currentScrollY = contentOffset.y;
+      const scrollDelta = currentScrollY - scrollY.current;
+
+      // Debounce: Only animate if 1 second has passed since last animation
+      const now = Date.now();
+      const timeSinceLastAnimation = now - lastAnimationTime.current;
+
+      if (timeSinceLastAnimation >= 1000 && textContainerWidth > 0) {
+        // Animate text based on scroll direction
+        if (scrollDelta > 10) {
+          // Scrolling down - hide text (decrease width to 0)
+          animatedWidth.value = withTiming(0, { duration: 300 });
+          lastAnimationTime.current = now;
+        } else if (scrollDelta < -10) {
+          // Scrolling up - show text (increase width to full)
+          animatedWidth.value = withTiming(textContainerWidth, {
+            duration: 300,
+          });
+          lastAnimationTime.current = now;
+        }
+      }
+
+      scrollY.current = currentScrollY;
+
+      // Widget visibility logic
       if (!shouldShowWidget) {
         if (isSearchWidgetVisible) setIsSearchWidgetVisible(false);
         return;
       }
 
-      const { contentOffset, layoutMeasurement, contentSize } =
-        event.nativeEvent;
-      const scrollY = contentOffset.y;
       const viewHeight = layoutMeasurement.height;
       const contentHeight = contentSize.height;
 
       const widgetTopY = contentHeight - searchWidgetHeight;
-      const viewportBottomY = scrollY + viewHeight;
+      const viewportBottomY = currentScrollY + viewHeight;
 
       const isVisible = viewportBottomY > widgetTopY + 10;
 
@@ -681,7 +711,13 @@ const ShortcutProfilesScreen = ({
         setIsSearchWidgetVisible(isVisible);
       }
     },
-    [isSearchWidgetVisible, searchWidgetHeight, shouldShowWidget]
+    [
+      isSearchWidgetVisible,
+      searchWidgetHeight,
+      shouldShowWidget,
+      animatedWidth,
+      textContainerWidth,
+    ]
   );
 
   useEffect(() => {
@@ -1169,6 +1205,7 @@ const ShortcutProfilesScreen = ({
       setShowSearchNudge(true);
     }
   }, []);
+
   const ctaAppearedEventSent = useRef(false);
   const { logEvent } = useGlobalAiSearchEvents();
   useEffect(() => {
@@ -1179,7 +1216,7 @@ const ShortcutProfilesScreen = ({
   }, [logEvent, showSearchNudge]);
   return (
     <ScreenFrame>
-      <Modal transparent animationType="fade" visible={showSearchNudge}>
+      <Modal transparent animationType="fade" visible={false}>
         <Pressable
           style={styles.gradientBg}
           onPress={() => {
@@ -1237,6 +1274,17 @@ const ShortcutProfilesScreen = ({
                     source={require('@lottie/common/ai-search-icon.json')}
                     style={styles.lottieIcon}
                   /> */}
+                  <StyledText
+                    ellipsizeMode="tail"
+                    numberOfLines={1}
+                    variant="h4"
+                    style={{
+                      color: colors.typography.typoWhite,
+                      marginLeft: dimensions[2],
+                    }}
+                  >
+                    Short girl, movie lover
+                  </StyledText>
                 </View>
               </Pressable>
             </View>
@@ -1257,7 +1305,7 @@ const ShortcutProfilesScreen = ({
             colors={['#0D3B5C', '#0E5E91']}
             end={{ x: 0, y: 0 }}
             start={{ x: 0, y: 1 }}
-            style={styles.floatingAiSearchGradient}
+            style={[styles.floatingAiSearchGradient, { overflow: 'hidden' }]}
           >
             <FilterWhiteIcon />
             {/* <AnimatedLottieView
@@ -1268,6 +1316,35 @@ const ShortcutProfilesScreen = ({
               source={require('@lottie/common/ai-search-icon.json')}
               style={styles.lottieIcon}
             /> */}
+            <Animated.View
+              style={useAnimatedStyle(() => ({
+                width: textContainerWidth > 0 ? animatedWidth.value : undefined,
+                overflow: 'hidden',
+              }))}
+            >
+              <View
+                onLayout={(event) => {
+                  const { width } = event.nativeEvent.layout;
+                  if (width > 0 && textContainerWidth === 0) {
+                    setTextContainerWidth(width);
+                    // Set initial animated width to measured width
+                    animatedWidth.value = width;
+                  }
+                }}
+              >
+                <StyledText
+                  ellipsizeMode="tail"
+                  numberOfLines={1}
+                  variant="h4"
+                  style={{
+                    color: colors.typography.typoWhite,
+                    marginLeft: dimensions[2],
+                  }}
+                >
+                  Short girl, movie lover
+                </StyledText>
+              </View>
+            </Animated.View>
           </LinearGradient>
         </Pressable>
       </Show>

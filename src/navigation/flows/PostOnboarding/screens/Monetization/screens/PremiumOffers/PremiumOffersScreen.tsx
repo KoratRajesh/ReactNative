@@ -175,6 +175,10 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     return flowData?.headerList ?? [];
   }, [flowData?.headerList]);
 
+  const offerGroupType = useMemo(() => {
+    return headerList?.[0]?.groupType ?? 'SUBSCRIPTION_PLUS';
+  }, [headerList]);
+
   const { data: availableItems } = useFetchAvailableItems();
   const commonMixPanelProperties = useMemo(() => {
     const screen = headerList?.[0]?.headerText ?? '';
@@ -559,7 +563,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     return label;
   }, [selectedBasePlan]);
 
-  const headerText = 'WELCOME OFFER'; //purchaseProducts?.templateDetails.headerText ?? ''
+  const headerText = purchaseProducts?.templateDetails.headerText ?? '';
   const bgUrl = purchaseProducts?.templateDetails.otherMeta?.bgUrl;
   const includedTitle = headerList?.[0]?.titleText ?? '';
 
@@ -599,7 +603,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                 <View style={styles.offInfoWrap}>
                   <FastImage
                     resizeMode="contain"
-                    source={ICON_MAP['SUBSCRIPTION_VIP']}
+                    source={ICON_MAP[offerGroupType]}
                     style={styles.premiumIcon}
                   />
                   <View>
