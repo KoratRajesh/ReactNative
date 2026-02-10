@@ -139,6 +139,7 @@ const ReactionContent = ({
           alignItems: 'center',
           overflow: 'hidden',
           gap: 4,
+          alignSelf: 'flex-start',
         }}
       >
         <BlurView
