@@ -1,7 +1,12 @@
-import { useCSChatMessagesQuery, useUserDetailsQuery } from '@hooks';
-import { useEffect, useRef } from 'react';
+import {
+  useCSChatMessagesQuery,
+  useUserDetailsQuery,
+  CSChatRoomMessage,
+} from '@hooks';
+import { useEffect, useRef, useMemo } from 'react';
 
 import { BottomSheetRef, StyledText } from '@components';
+import { UserSentMessage } from '@types';
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { gridSystem } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
@@ -30,11 +35,34 @@ const MessageList = ({
     chatRoomId,
     mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
   });
-  const messagesList = data?.pages.flat(1) ?? [];
+  const messagesList = useMemo(() => data?.pages.flat(1) ?? [], [data?.pages]);
 
   const { mutate } = useUpdateLastReadTimeMutation();
-  const seenMutationtimeout = useRef<number | null>(null);
+  const seenMutationtimeout = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const listRef = useRef<FlashList<CSChatRoomMessage>>(null);
+
+  const newestItem = messagesList[0];
+  const newestId = useMemo(() => {
+    if (!newestItem) return undefined;
+    if (newestItem.type === 'dateStamp') {
+      return newestItem.time.toString();
+    }
+    return (newestItem as UserSentMessage).messageId;
+  }, [newestItem]);
+
+  const lastMessageId = useRef<string | undefined>(newestId);
+
+  useEffect(() => {
+    if (newestId && newestId !== lastMessageId.current) {
+      lastMessageId.current = newestId;
+      setTimeout(() => {
+        listRef.current?.scrollToOffset({ offset: 0, animated: true });
+      }, 500);
+    }
+  }, [newestId]);
 
   useEffect(() => {
     if (seenMutationtimeout.current) {
@@ -73,6 +101,7 @@ const MessageList = ({
       }}
     >
       <FlashList
+        ref={listRef}
         inverted
         contentContainerStyle={styles.list}
         data={messagesList}
@@ -89,12 +118,19 @@ const MessageList = ({
         }}
         renderItem={({ item }) => {
           switch (item.type) {
-            case 'csQueryInitiation':
+            case 'csQueryInitiation': {
+              const content =
+                item.type === 'csQueryInitiation' ? item.content : null;
+              const textOutput =
+                typeof content === 'string'
+                  ? content
+                  : (content as unknown as { text: string })?.text || '';
               return (
                 <View style={styles.csQueryInitiationWrapper}>
-                  <StyledText variant="b2-m">{item.content.text}</StyledText>
+                  <StyledText variant="b2-m">{textOutput}</StyledText>
                 </View>
               );
+            }
             case 'dateStamp':
               return (
                 <View style={styles.dateWrapper}>
