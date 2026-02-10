@@ -1773,12 +1773,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 />
                 <MessageList
                   ref={listRef}
-                  isReadReceiptEnabled
                   _aiHelperCallback={_aiHelperCallback}
                   avatarUrl={otherUserData?.profilePicUrl ?? ''}
                   chatRoomId={chatRoomId}
                   hoursLeft={hoursLeft}
                   isEmptyChat={isEmptyChat}
+                  isReadReceiptEnabled={isReadReceiptEnabled || false}
                   lastMessage={lastMessage}
                   lastReadTime={otherUserData?.lastReadTime ?? 0}
                   openPickupLineSheet={_openPickupLineSheet}
@@ -2343,7 +2343,6 @@ const LongPressCopilotView = React.memo(
   ({ chatRoomId }: { chatRoomId: string }) => {
     const { data: chatMessages } = useChatMessagesQuery({
       chatRoomId,
-      enabled: false,
     });
     const messages = useMemo(
       () => chatMessages?.pages?.flat() ?? [],

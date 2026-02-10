@@ -158,7 +158,7 @@ const uploadImageToS3 = async ({
         filePath,
       };
     } catch (error) {
-      throw new Error('image upload failed');
+      throw new Error('image upload failed', { cause: error });
     }
   } catch (e) {
     console.log(e);

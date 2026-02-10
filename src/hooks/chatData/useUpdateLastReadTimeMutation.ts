@@ -10,7 +10,7 @@ import { useUserDetailsQuery } from '../userDetails';
 import { Logger } from '@utils';
 
 import type { ChatRoom } from '@types';
-import * as Crypto from 'expo-crypto';
+import { getLast20Messages } from './useChatMessagesQuery/persistence';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
@@ -70,7 +70,6 @@ const useUpdateLastReadTimeMutation = ({
 
         // Check if we need to update lastReadInfo (only for non-customer support)
         let shouldUpdateLastReadInfo = false;
-        let existingMessageId: string | undefined;
 
         if (!isCustomerSupport) {
           const lastReadMessageRef = chatRoomQuery
@@ -79,28 +78,31 @@ const useUpdateLastReadTimeMutation = ({
 
           const existingLastReadInfoSnap = await lastReadMessageRef.get();
           const existingLastReadInfo = existingLastReadInfoSnap.data();
-          existingMessageId = existingLastReadInfo?.message_id;
 
           if (!existingLastReadInfo) {
             shouldUpdateLastReadInfo = true;
           } else {
             const existingCreatedAt = existingLastReadInfo.created_at || 0;
 
-            // Simplified query to avoid composite index requirement
-            const newMessagesSnap = await chatRoomQuery
-              .collection('chats')
-              .where('created_at', '>', existingCreatedAt)
-              .where('is_deleted', '==', false)
-              .limit(10)
-              .get();
+            // Use primitive storage to check for new messages instead of firestore query
+            const localMessages = getLast20Messages(chatRoomId);
+            const hasNewMessagesFromOtherUser = localMessages.some((msg) => {
+              const msgCreatedAt =
+                'createdAt' in msg ? (msg.createdAt as number) : 0;
+              const msgSenderId =
+                'senderId' in msg ? (msg.senderId as number) : 0;
+              const msgIsDeleted =
+                'isDeleted' in msg ? (msg.isDeleted as boolean) : false;
 
-            // Filter for messages from other user
-            const messagesFromOtherUser = newMessagesSnap.docs.filter((doc) => {
-              const data = doc.data();
-              return data.sender && data.sender !== userId;
+              return (
+                msgCreatedAt > existingCreatedAt &&
+                !msgIsDeleted &&
+                msgSenderId !== 0 &&
+                msgSenderId !== userId
+              );
             });
 
-            shouldUpdateLastReadInfo = messagesFromOtherUser.length > 0;
+            shouldUpdateLastReadInfo = hasNewMessagesFromOtherUser;
           }
         }
 
@@ -154,7 +156,7 @@ const useUpdateLastReadTimeMutation = ({
               updated_at: lastReadTime,
               sender: null,
               text: null,
-              message_id: existingMessageId || Crypto.randomUUID(),
+              message_id: `last_read_info_${userId}`,
               is_deleted: false,
             },
             { merge: true }

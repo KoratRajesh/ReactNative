@@ -67,7 +67,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
     },
     listRef
   ) => {
-    const { data, fetchNextPage, isFetching, hasNextPage } =
+    const { data, fetchNextPage, isFetching, hasNextPage, fetchingNextPage } =
       useChatMessagesQuery({
         chatRoomId,
       });
@@ -348,8 +348,8 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
       if (!item) return '';
       return (
         item.messageId +
-        (item.updateAt?.toString() || '') +
-        (item.createAt?.toString() || '')
+        (item.updatedAt?.toString() || '') +
+        (item.createdAt?.toString() || '')
       );
     }, []);
 
@@ -388,21 +388,12 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
       [currMessageId, messages, onReportProfile]
     );
 
-    const [isPaginationFetching, setIsPaginationFetching] = useState(false);
-
     const _onEndReached = useCallback(() => {
       if (!isFetching && hasNextPage) {
-        setIsPaginationFetching(true);
         fetchNextPage();
       }
     }, [fetchNextPage, hasNextPage, isFetching]);
 
-    // Reset pagination fetching when fetch completes
-    useEffect(() => {
-      if (!isFetching && isPaginationFetching) {
-        setIsPaginationFetching(false);
-      }
-    }, [isFetching, isPaginationFetching]);
     const _onViewableItemsChanged = useCallback(
       ({ viewableItems }) => {
         if (viewableItems.map((i) => i.index).includes(highlightIndex)) {
@@ -441,20 +432,6 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
     }, [messages]);
     const renderStartTime = useRef(Date.now());
     const initialRenderDone = useRef<boolean>(false);
-    useEffect(() => {
-      if (messages?.length && !initialRenderDone.current) {
-        const renderTime = Date.now() - renderStartTime.current;
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.Chatroom,
-          eventName: 'Chatroom Open to Render Complete',
-          properties: {
-            chatRoomId,
-            renderTime,
-          },
-        });
-        initialRenderDone.current = true;
-      }
-    }, [chatRoomId, messages]);
     return (
       <>
         <Show
@@ -474,8 +451,22 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
               onEndReached={_onEndReached}
               onEndReachedThreshold={0.5}
               onViewableItemsChanged={_onViewableItemsChanged}
+              onLayout={() => {
+                if (messages?.length && !initialRenderDone.current) {
+                  const renderTime = Date.now() - renderStartTime.current;
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Chatroom,
+                    eventName: 'Chatroom Open to Render Complete',
+                    properties: {
+                      chatRoomId,
+                      renderTime,
+                    },
+                  });
+                  initialRenderDone.current = true;
+                }
+              }}
             />
-            <Show when={isPaginationFetching}>
+            <Show when={fetchingNextPage}>
               <View
                 style={{
                   position: 'absolute',

@@ -141,7 +141,6 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
           const parsedMessage = transformRawMessage({
             rawMessage: messageRaw,
           });
-          parsedMessage;
           if (parsedMessage) {
             parsedMessages.push(parsedMessage);
             messagesRef.current.add(parsedMessage.messageId);

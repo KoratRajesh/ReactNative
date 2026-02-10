@@ -83,8 +83,8 @@ const MessageList = ({
           if (!item) return '';
           return (
             item.messageId +
-            (item.updateAt?.toString() || '') +
-            (item.createAt?.toString() || '')
+            (item.updatedAt?.toString() || '') +
+            (item.createdAt?.toString() || '')
           );
         }}
         renderItem={({ item }) => {
