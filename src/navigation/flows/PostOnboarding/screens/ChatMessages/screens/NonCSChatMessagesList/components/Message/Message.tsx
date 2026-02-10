@@ -395,5 +395,5 @@ const UserSentMessageWithGesture = ({
     </ChatGestureDetector>
   );
 };
-
+Message.displayName = 'Message';
 export default Message;

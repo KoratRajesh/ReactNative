@@ -1683,6 +1683,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     [chatRoomId, genieActionMutate, otherUserData?.userId]
   );
   console.log('>>chatroomId', chatRoomId);
+  const onReportProfile = useCallback(
+    (data, meta) => onReportCallback(data, 'message', meta),
+    [onReportCallback]
+  );
   useEffect(() => {
     if (index === 1) {
       setPrefilledInput('');
@@ -1788,9 +1792,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   showReceiptNudgeOnLastMsg={showLastMessageReadReceiptNudge}
                   showTimerHeader={showTimerHeader}
                   usermatchType={route.params.usermatchType}
-                  onReportProfile={(data, meta) =>
-                    onReportCallback(data, 'message', meta)
-                  }
+                  onReportProfile={onReportProfile}
                 />
                 <Show when={otherUserData?.userId === 18868}>
                   <InstagramFollowContainer />
@@ -1907,9 +1909,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                             showReceiptNudgeOnLastMsg={
                               showLastMessageReadReceiptNudge
                             }
-                            onReportProfile={(data, meta) =>
-                              onReportCallback(data, 'message', meta)
-                            }
+                            onReportProfile={onReportProfile}
                           />
                           <Show when={otherUserData?.userId === 18868}>
                             <InstagramFollowContainer />

@@ -950,3 +950,5 @@ const MessageItem = React.memo(
     return isEqual;
   }
 );
+
+MessageItem.displayName = 'MessageItem';
