@@ -94,8 +94,7 @@ const useSendMessageMutation = ({
           if (!lastMessageSnapshot.empty) {
             const lastMessageData =
               lastMessageSnapshot.docs[0].data() as MessageRaw;
-            myLastSequenceNumber.current =
-              lastMessageData.sender_seq_number ?? 0;
+            myLastSequenceNumber.current = lastMessageData.sender_seq_num ?? 0;
           } else {
             myLastSequenceNumber.current = 0;
           }
@@ -103,7 +102,7 @@ const useSendMessageMutation = ({
         if (!isRetry && !inFlightMessages.current.has(message.messageId)) {
           myLastSequenceNumber.current++;
         }
-        message.senderSeqNumber = myLastSequenceNumber.current;
+        message.senderSeqNum = myLastSequenceNumber.current;
       } catch (error) {
         console.log('>>error', error);
       }

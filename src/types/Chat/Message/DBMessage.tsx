@@ -9,7 +9,7 @@ export type DBMessage = {
   type: string;
   jsonMessage: ChatMessage;
   appsideTimestamp?: number;
-  senderSeqNumber?: number;
+  senderSeqNum?: number;
 };
 
 export type DBMessageV2 = DBMessage & {

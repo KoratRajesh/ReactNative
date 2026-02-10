@@ -38,5 +38,5 @@ export type Message = (
 ) & {
   jsonMessage?: Message;
   appsideTimestamp?: number;
-  senderSeqNumber?: number;
+  senderSeqNum?: number;
 };

@@ -8,7 +8,7 @@ type BaseAttributesRaw = Pick<
   | 'message_id'
   | 'updated_at'
   | 'appside_timestamp'
-  | 'sender_seq_number'
+  | 'sender_seq_num'
 >;
 type BaseAttributes = CamelCasedPropertiesDeep<BaseAttributesRaw>;
 

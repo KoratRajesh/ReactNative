@@ -44,6 +44,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
     [otherChatroomUser]
   );
   const initialSequenceNumber = useRef(-1);
+  const loggedMessageIds = useRef(new Set<string>());
   useEffect(() => {
     const otherUserId = otherUserData?.userId || 0;
     const getLastMessageOfOtherUser = async () => {
@@ -59,8 +60,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
         if (!lastMessageSnapshot.empty) {
           const lastMessageData =
             lastMessageSnapshot.docs[0].data() as MessageRaw;
-          initialSequenceNumber.current =
-            lastMessageData.sender_seq_number ?? 0;
+          initialSequenceNumber.current = lastMessageData.sender_seq_num ?? 0;
         } else {
           initialSequenceNumber.current = 0;
         }
@@ -108,7 +108,13 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
               const messageUpdate = transformRawMessage({
                 rawMessage: messageUpdateRaw,
               });
-              if (messageUpdate) {
+              if (
+                messageUpdate &&
+                messageUpdate.type !== 'lastReadInfo' &&
+                changedSnapshot.type === 'added' &&
+                !loggedMessageIds.current.has(messageUpdate.messageId)
+              ) {
+                loggedMessageIds.current.add(messageUpdate.messageId);
                 const serverTimestampDelta =
                   primitiveStorage.getNumber(
                     MetaInfoStorageKeys.ServerTimestampDelta
@@ -126,7 +132,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                     rtt,
                     type: 'receive',
                     receiveType:
-                      userData?.userId === messageUpdate.sender
+                      userData?.userId === messageUpdate.senderId
                         ? 'self_render'
                         : 'other_user_render',
                   },
@@ -137,12 +143,25 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   rtt: rtt.toString(),
                   type: 'receive',
                   receiveType:
-                    userData?.userId === messageUpdate.sender
+                    userData?.userId === messageUpdate.senderId
                       ? 'self_render'
                       : 'other_user_render',
                 });
+                // console.log('>>here', messageUpdate, {
+                //   eventType: EventEnum.Chatroom,
+                //   eventName: 'Send to Receive RTT',
+                //   properties: {
+                //     chatRoomId,
+                //     messageId: messageUpdate.messageId,
+                //     rtt,
+                //     type: 'receive',
+                //     receiveType:
+                //       userData?.userId === messageUpdate.senderId
+                //         ? 'self_render'
+                //         : 'other_user_render',
+                //   },
+                // });
               }
-              console.log('>>messageUpdate', messageUpdate);
               if (messageUpdate) {
                 const latestMessage = updatedPages[0][0];
                 let dbMessage: DBMessage | null = null;
@@ -217,25 +236,37 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                     updatedAt: messageUpdate.updatedAt,
                     jsonMessage: messageUpdate,
                   };
-                  const nextSequenceNumber = initialSequenceNumber.current + 1;
                   if (
-                    messageUpdate.senderSeqNumber !== nextSequenceNumber &&
-                    messageUpdate.sender === otherUserData?.userId
+                    messageUpdate.senderId === otherUserData?.userId &&
+                    messageUpdate.senderSeqNum !== undefined
                   ) {
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.Chatroom,
-                      eventName: 'Sequence Number Mismatch',
-                      properties: {
-                        chatRoomId,
-                        messageId: messageUpdate.messageId,
-                        senderId: otherUserData?.userId,
-                        expectedSequenceNumber: nextSequenceNumber,
-                        receivedSequenceNumber: messageUpdate.senderSeqNumber,
-                      },
+                    const nextSequenceNumber =
+                      initialSequenceNumber.current + 1;
+                    console.log('>>seq', {
+                      chatRoomId,
+                      messageId: messageUpdate.messageId,
+                      senderId: otherUserData?.userId,
+                      expectedSequenceNumber: nextSequenceNumber,
+                      receivedSequenceNumber: messageUpdate.senderSeqNum,
                     });
+                    if (
+                      initialSequenceNumber.current !== -1 &&
+                      messageUpdate.senderSeqNum !== nextSequenceNumber
+                    ) {
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.Chatroom,
+                        eventName: 'Sequence Number Mismatch',
+                        properties: {
+                          chatRoomId,
+                          messageId: messageUpdate.messageId,
+                          senderId: otherUserData?.userId,
+                          expectedSequenceNumber: nextSequenceNumber,
+                          receivedSequenceNumber: messageUpdate.senderSeqNum,
+                        },
+                      });
+                    }
+                    initialSequenceNumber.current = messageUpdate.senderSeqNum;
                   }
-                  initialSequenceNumber.current =
-                    messageUpdate.senderSeqNumber || 0;
                 }
                 // Otherwise, update the message in query cache.
                 else {
