@@ -177,14 +177,15 @@ const RangeSliderField = memo(
 
 const styles = StyleSheet.create({
   containerStyle: {
-    height: 40,
+    height: 28,
+    left: 6,
   },
   customMarker: {
     aspectRatio: 1,
     backgroundColor: colors.monoVariants.chillGrey_1,
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
-    borderWidth: 2,
+    borderWidth: 1.6,
     height: 24,
   },
   header: {

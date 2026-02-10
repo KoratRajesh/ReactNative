@@ -109,7 +109,8 @@ export const styles = StyleSheet.create({
   pokedYouHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: dimensions[5],
+    paddingLeft: dimensions[5],
+    paddingRight: dimensions[4],
   },
   pokedYouIcon: {
     aspectRatio: 1,
@@ -150,8 +151,8 @@ export const styles = StyleSheet.create({
     gap: dimensions[1],
   },
   pokedYouWrap: {
-    gap: dimensions[3],
-    paddingVertical: dimensions[3],
+    gap: dimensions[4],
+    paddingVertical: dimensions[5],
   },
   spacer: {
     height: dimensions[6],
@@ -205,7 +206,7 @@ export const styles = StyleSheet.create({
 
 export const gradientColors = {
   main: ['#FFFFFF', '#EDF6FF', '#DEEDF7'] as const,
-  pokedYou: ['#DEEDF7', '#BFDBED', '#B4D4E9'] as const,
+  pokedYou: ['#DEEDF7', '#BFDBED', '#C8E0F0'] as const,
   image: [
     'rgba(0,0,0,0.9)',
     'rgba(0,0,0,0.4)',

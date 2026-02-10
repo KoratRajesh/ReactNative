@@ -26,6 +26,7 @@ const RangeSlider = ({
   onSlidingStart,
   hasLabel = false,
   liveUpdate = false,
+  borderWidth,
 }: Props) => {
   const [width, setWidth] = useState(() =>
     gridSystem.nestedGrid.getWidthByColumns(6)
@@ -87,6 +88,7 @@ const RangeSlider = ({
       </View>
 
       <Thumb
+        borderWidth={borderWidth}
         hasLabel={hasLabel}
         labelMax={max}
         labelMin={min}

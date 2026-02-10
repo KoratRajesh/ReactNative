@@ -29,12 +29,18 @@ import { IncognitoModalProvider } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   ActivityIndicator,
+  LayoutChangeEvent,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
   View,
 } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { PokedYou, ToPoke } from './components/PokeSection';
 import {
   JSX,
@@ -137,6 +143,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data, isRefetching, isFetching, refetch } = useSchmoozedYouMatchesV2({
     filterKey: selectedChip,
   });
+
+  // Filter button animation logic
+  const [textWidth, setTextWidth] = useState(0);
+  const animatedWidth = useSharedValue(0);
+  const lastAnimationTime = useRef(0);
 
   // Track filter changes and show loader for 1 second
   // const prevSelectedChipRef = useRef(selectedChip);
@@ -826,6 +837,21 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       }
     }
 
+    const now = Date.now();
+    const timeSinceLastAnimation = now - lastAnimationTime.current;
+    if (timeSinceLastAnimation >= 100 && textWidth > 0) {
+      const delta = currentScrollY - previousScrollY.current;
+      if (currentScrollY <= 0) {
+        animatedWidth.value = withTiming(textWidth, { duration: 200 });
+        lastAnimationTime.current = now;
+      } else if (delta > 5 && animatedWidth.value !== 0) {
+        animatedWidth.value = withTiming(0, { duration: 200 });
+        lastAnimationTime.current = now;
+      } else if (delta < -5 && animatedWidth.value !== textWidth) {
+        animatedWidth.value = withTiming(textWidth, { duration: 200 });
+        lastAnimationTime.current = now;
+      }
+    }
     previousScrollY.current = currentScrollY;
   };
 
@@ -1346,7 +1372,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             style={styles.filterIconWrapper}
             onPress={() => goToFilterScreen('FAB')}
           >
-            <View style={styles.filterIcon}>
+            <View
+              style={[styles.filterIcon, activeFilterCount > 0 && { gap: 12 }]}
+            >
               <FilterWhiteIcon />
               {activeFilterCount > 0 && (
                 <View style={styles.badge}>
@@ -1355,6 +1383,32 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   </StyledText>
                 </View>
               )}
+              <Animated.View
+                style={useAnimatedStyle(() => ({
+                  opacity: textWidth > 0 ? animatedWidth.value / textWidth : 1,
+                  width: textWidth > 0 ? animatedWidth.value : undefined,
+                  overflow: 'hidden',
+                }))}
+              >
+                <View
+                  onLayout={(event: LayoutChangeEvent) => {
+                    const { width } = event.nativeEvent.layout;
+                    if (width > 0 && textWidth === 0) {
+                      setTextWidth(width);
+                      animatedWidth.value = width;
+                    }
+                  }}
+                >
+                  <StyledText
+                    ellipsizeMode="tail"
+                    numberOfLines={1}
+                    style={[styles.whiteText, { marginLeft: dimensions[2] }]}
+                    variant="h4"
+                  >
+                    Advanced filter
+                  </StyledText>
+                </View>
+              </Animated.View>
             </View>
           </Pressable>
         </Show>
@@ -1391,6 +1445,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         </Suspense>
       </Modal>
       <AdvancedFilterFTUE
+        activeFilterCount={activeFilterCount}
         isVisible={showProfileListingView ? showFilterFTUENudge : false}
         onClose={() => setShowFilterFTUENudge(false)}
         onPressAction={() => {

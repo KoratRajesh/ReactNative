@@ -349,7 +349,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
           <TopNavIconButton
             icon={
               <BackWithShaftIcon
-                color={colors.typography.vampireBlack}
+                color={colors.primary.yaleBlue}
                 strokeWidth={2}
               />
             }
@@ -382,7 +382,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
                 });
               }}
             />
-            <Divider />
+            <Divider color={colors.divider.dividerWhiteDiv} />
             <RangeSliderField
               showCustomLabels
               icon={<BirthdayIcon size={18} />}
@@ -395,9 +395,11 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
                   : undefined
               }
               onChange={updateAgeRange}
-              onValuesChangeStart={onValuesChangeStart}
+              onValuesChangeStart={
+                !isAdvancedFilterActive ? onValuesChangeStart : undefined
+              }
             />
-            <Divider />
+            <Divider color={colors.divider.dividerWhiteDiv} />
             <RangeSliderField
               formatLabel={formatHeight}
               iconSource={require('@images/user-profile-edit-screen/height.webp')}
@@ -410,9 +412,11 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
                   : undefined
               }
               onChange={updateHeightRange}
-              onValuesChangeStart={onValuesChangeStart}
+              onValuesChangeStart={
+                !isAdvancedFilterActive ? onValuesChangeStart : undefined
+              }
             />
-            <Divider />
+            <Divider color={colors.divider.dividerWhiteDiv} />
             <DistanceField
               initialValue={localFilters.maxDistanceKm}
               maxDistance={MAX_DISTANCE_KM}
@@ -422,9 +426,11 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               }
               onAllowBeyondMaxDistance={updateAllowBeyondMaxDistance}
               onChange={updateDistance}
-              onInteractionStart={onValuesChangeStart}
+              onInteractionStart={
+                !isAdvancedFilterActive ? onValuesChangeStart : undefined
+              }
             />
-            <Divider />
+            <Divider color={colors.divider.dividerWhiteDiv} />
             <MultiSelectField
               bottomSheetName="datingIntentions"
               choices={filterConfig?.datingIntentionsChoices || []}
@@ -432,9 +438,11 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.datingIntentions}
               title="What's their dating goal?"
               onChange={updateDatingIntentions}
-              onInteractionStart={onValuesChangeStart}
+              onInteractionStart={
+                !isAdvancedFilterActive ? onValuesChangeStart : undefined
+              }
             />
-            <Divider />
+            <Divider color={colors.divider.dividerWhiteDiv} />
             <MultiSelectField
               bottomSheetName="smokingHabit"
               choices={filterConfig?.smokingHabitChoices || []}
@@ -442,9 +450,11 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.smokingHabit}
               title="Do they smoke?"
               onChange={updateSmokingHabit}
-              onInteractionStart={onValuesChangeStart}
+              onInteractionStart={
+                !isAdvancedFilterActive ? onValuesChangeStart : undefined
+              }
             />
-            <Divider />
+            <Divider color={colors.divider.dividerWhiteDiv} />
             <MultiSelectField
               bottomSheetName="drinkingHabit"
               choices={filterConfig?.drinkingHabitChoices || []}
@@ -452,9 +462,11 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.drinkingHabit}
               title="Do they drink?"
               onChange={updateDrinkingHabit}
-              onInteractionStart={onValuesChangeStart}
+              onInteractionStart={
+                !isAdvancedFilterActive ? onValuesChangeStart : undefined
+              }
             />
-            <Divider />
+            <Divider color={colors.divider.dividerWhiteDiv} />
             <MultiSelectField
               bottomSheetName="languages"
               choices={filterConfig?.languagesChoices || []}
@@ -462,9 +474,11 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.languages}
               title="Which languages do they speak?"
               onChange={updateLanguages}
-              onInteractionStart={onValuesChangeStart}
+              onInteractionStart={
+                !isAdvancedFilterActive ? onValuesChangeStart : undefined
+              }
             />
-            <Divider />
+            <Divider color={colors.divider.dividerWhiteDiv} />
             <MultiSelectField
               bottomSheetName="religiousBeliefs"
               choices={filterConfig?.religiousBeliefChoices || []}
@@ -472,7 +486,9 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.religiousBelief}
               title="What's their religious beliefs?"
               onChange={updateReligiousBelief}
-              onInteractionStart={onValuesChangeStart}
+              onInteractionStart={
+                !isAdvancedFilterActive ? onValuesChangeStart : undefined
+              }
             />
           </View>
         </ScrollView>

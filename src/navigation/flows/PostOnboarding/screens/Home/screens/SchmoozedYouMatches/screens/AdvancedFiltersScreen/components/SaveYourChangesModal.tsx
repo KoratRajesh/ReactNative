@@ -63,12 +63,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary.blueShadesBlue_11,
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thicker,
+    borderWidth: borderWidths.normal,
     flex: 1,
     justifyContent: 'center',
   },
   noButtonText: {
-    color: colors.typography.onyx,
+    color: colors.primary.yaleBlue,
     textAlign: 'center',
   },
   title: {

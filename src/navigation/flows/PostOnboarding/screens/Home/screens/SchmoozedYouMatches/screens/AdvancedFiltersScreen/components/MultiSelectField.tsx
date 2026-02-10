@@ -49,23 +49,16 @@ const MultiSelectField = memo(
 
     const handleSave = useCallback(
       (value: string[]) => {
-        if (onInteractionStart) {
-          bottomSheetRef.current?.dismiss();
-          onInteractionStart();
-          return;
-        }
         onChange(value);
+        onInteractionStart?.();
       },
       [onChange, onInteractionStart]
     );
 
     const onPressCross = useCallback(
       (name: string) => {
-        if (onInteractionStart) {
-          onInteractionStart();
-          return;
-        }
         onChange(initialValue.filter((item) => item !== name));
+        onInteractionStart?.();
       },
       [initialValue, onChange, onInteractionStart]
     );
@@ -79,7 +72,7 @@ const MultiSelectField = memo(
             <TextButton
               icon={<ForwardIcon color={colors.primary.yaleBlue} />}
               iconPosition="right"
-              label="Add"
+              label={initialValue.length > 0 ? 'Edit' : 'Add'}
               onPress={openBottomSheet}
             />
           </View>
@@ -167,7 +160,15 @@ const SelectionSheet = memo(
               style={styles.itemWrap}
               onPress={() => onSelectValue(item.value)}
             >
-              <StyledText>{item.label}</StyledText>
+              <StyledText
+                style={{
+                  color: isSelected
+                    ? colors.primary.yaleBlue
+                    : colors.typography.onyx,
+                }}
+              >
+                {item.label}
+              </StyledText>
               <Checkbox
                 icon={<TickIcon color={colors.common.white} />}
                 isSelected={isSelected}
@@ -207,12 +208,13 @@ const SelectionSheet = memo(
 
 const styles = StyleSheet.create({
   chip: {
+    alignItems: 'center',
     backgroundColor: colors.background.tidalGreen,
     borderColor: colors.greenShades.greenDull1,
     borderRadius: borderRadii.full,
     borderWidth: 1.2,
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
     paddingHorizontal: 8,
     paddingVertical: 5,
   },
@@ -242,11 +244,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'space-between',
-    paddingVertical: 12,
+    paddingVertical: 16,
   },
   separator: {
     backgroundColor: colors.divider.dividerWhiteDiv,
-    height: 1,
+    height: 1.2,
   },
   sheetImage: {
     height: 20,

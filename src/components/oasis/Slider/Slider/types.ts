@@ -7,4 +7,5 @@ export interface Props {
   onSlidingStart?: () => void;
   variant?: 'v1' | 'experimental';
   liveUpdate?: boolean;
+  borderWidth?: number;
 }

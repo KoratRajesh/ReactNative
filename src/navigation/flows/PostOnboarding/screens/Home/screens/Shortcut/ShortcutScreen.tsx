@@ -86,7 +86,6 @@ import {
   ShortcutScreenNavigationProp,
   UserClickedNotifyMe,
 } from './types';
-import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
 
 const height = 20;
 const gradientColors = [
@@ -1265,15 +1264,14 @@ const ShortcutProfilesScreen = ({
                 }}
               >
                 <View style={styles.nudgeIconWrapper}>
-                  <FilterWhiteIcon />
-                  {/* <AnimatedLottieView
+                  <AnimatedLottieView
                     autoPlay
                     cacheComposition
                     loop={false}
                     resizeMode="cover"
                     source={require('@lottie/common/ai-search-icon.json')}
                     style={styles.lottieIcon}
-                  /> */}
+                  />
                   <StyledText
                     ellipsizeMode="tail"
                     numberOfLines={1}
@@ -1307,15 +1305,14 @@ const ShortcutProfilesScreen = ({
             start={{ x: 0, y: 1 }}
             style={[styles.floatingAiSearchGradient, { overflow: 'hidden' }]}
           >
-            <FilterWhiteIcon />
-            {/* <AnimatedLottieView
+            <AnimatedLottieView
               autoPlay
               cacheComposition
               loop={false}
               resizeMode="cover"
               source={require('@lottie/common/ai-search-icon.json')}
               style={styles.lottieIcon}
-            /> */}
+            />
             <Animated.View
               style={useAnimatedStyle(() => ({
                 width: textContainerWidth > 0 ? animatedWidth.value : undefined,
@@ -1377,7 +1374,7 @@ const ShortcutProfilesScreen = ({
             <View>
               <View style={styles.infoHeaderWrap}>
                 <LinearGradient
-                  colors={['#EDF6FF', '#B5DDF7']}
+                  colors={['#B5DDF7', '#DEEDF7']}
                   style={styles.topGradientBg}
                 />
                 <View style={[styles.headerNoBg, wrapperStyle]}>
@@ -1392,14 +1389,14 @@ const ShortcutProfilesScreen = ({
                   Your Shortcut is ready, don’t miss this chance to see all
                   profiles
                 </StyledText>
-                <View style={styles.getShortcut}>
-                  <PrimaryButton
-                    borderWidth={0}
-                    label="Get Shortcut"
-                    size="md"
-                    onPress={onPressGetShortcut}
-                  />
-                </View>
+                <Pressable
+                  style={styles.getShortcut}
+                  onPress={onPressGetShortcut}
+                >
+                  <StyledText style={styles.getShortcutText}>
+                    Get Shortcut
+                  </StyledText>
+                </Pressable>
               </View>
               <View>
                 <FlatList
@@ -1429,20 +1426,6 @@ const ShortcutProfilesScreen = ({
                   )}
                   onScroll={handleScroll}
                 />
-                <View style={styles.arcWrap}>
-                  <Svg
-                    height="100%"
-                    preserveAspectRatio="none"
-                    viewBox="0 0 1 1"
-                    width="100%"
-                  >
-                    <Path
-                      d="M 0,0 H 1 V 1 H 0 Z M 0,1 Q 0.5,0 1,1 Z"
-                      fill={'#B6DDF7'}
-                      fillRule="evenodd"
-                    />
-                  </Svg>
-                </View>
               </View>
             </View>
           }

@@ -44,6 +44,7 @@ const DistanceField = ({
       </StyledText>
       <Slider
         liveUpdate
+        borderWidth={1.6}
         initialValue={distance}
         max={maxDistance}
         min={minDistance}

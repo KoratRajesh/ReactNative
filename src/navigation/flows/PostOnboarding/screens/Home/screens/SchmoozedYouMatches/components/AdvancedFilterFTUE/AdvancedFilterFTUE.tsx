@@ -12,12 +12,14 @@ interface AdvancedFilterFTUEProps {
   isVisible: boolean;
   onClose: () => void;
   onPressAction: () => void;
+  activeFilterCount: number;
 }
 
 const AdvancedFilterFTUE = ({
   isVisible,
   onClose,
   onPressAction,
+  activeFilterCount,
 }: AdvancedFilterFTUEProps) => {
   const handleClose = useCallback(() => {
     onClose();
@@ -66,14 +68,29 @@ const AdvancedFilterFTUE = ({
             </View>
             <View style={styles.triangleWrapper}>
               <Triangle
-                color={colors.background.white}
+                color={colors.greenShades.gShadesGreen_10}
                 position="down"
                 size={6}
               />
             </View>
             <Pressable style={styles.button} onPress={handlePressAction}>
-              <View style={styles.iconWrapper}>
+              <View
+                style={[
+                  styles.iconWrapper,
+                  activeFilterCount > 0 && { gap: 12 },
+                ]}
+              >
                 <FilterWhiteIcon />
+                {activeFilterCount > 0 && (
+                  <View style={styles.badge}>
+                    <StyledText style={styles.badgeText} variant="c1-m">
+                      {activeFilterCount}
+                    </StyledText>
+                  </View>
+                )}
+                <StyledText style={styles.whiteText} variant="h4">
+                  Advanced filter
+                </StyledText>
               </View>
             </Pressable>
           </View>

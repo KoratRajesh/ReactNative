@@ -13,4 +13,5 @@ export interface Props {
   onDragEnd?: (translateX: number) => void;
   onDragStart?: () => void;
   liveUpdate?: boolean;
+  borderWidth?: number;
 }

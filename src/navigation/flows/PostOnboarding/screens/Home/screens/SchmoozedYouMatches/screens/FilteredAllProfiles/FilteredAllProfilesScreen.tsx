@@ -9,8 +9,8 @@ import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
-  OutlinedText,
   ScreenFrame,
+  StyledText,
   TopNavIconButton,
 } from '@components';
 import {
@@ -395,7 +395,7 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   const screenTitle = useMemo(() => {
     return bucketName === 'POKE'
       ? 'Poked you'
-      : bucketName === 'COMPLIMENT'
+      : bucketName === 'COMPLIMENTED'
       ? 'Complimented you'
       : bucketName;
   }, [bucketName]);
@@ -407,13 +407,13 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
           <TopNavIconButton
             icon={
               <BackWithShaftIcon
-                color={colors.typography.vampireBlack}
+                color={colors.primary.yaleBlue}
                 strokeWidth={2}
               />
             }
             onPress={onPressBack}
           />
-          <OutlinedText>{screenTitle}</OutlinedText>
+          <StyledText variant="h3">{screenTitle}</StyledText>
         </View>
         <FlashList<FilteredFlatListItem>
           ref={flashListRef}

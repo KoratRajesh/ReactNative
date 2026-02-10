@@ -38,23 +38,25 @@ const PokedYou = ({
       <View style={styles.pokedYouHeader}>
         <View style={styles.pokedYouTitleRow}>
           <FastImage
-            source={require('@images/poke/disbled-poke.webp')}
+            source={require('@images/poke/poke_blue.webp')}
             style={styles.pokedYouIcon}
           />
           <StyledText style={styles.headerTitleText} variant="h4">
             {title}
           </StyledText>
         </View>
-        <Pressable style={styles.viewAllWrap} onPress={seeAllPokedYou}>
-          <StyledText style={styles.viewAllText} variant="b2-m">
-            View All
-          </StyledText>
-          <ArrowIcon
-            color={colors.primary.yaleBlue}
-            size={12}
-            strokeWidth={2}
-          />
-        </Pressable>
+        <Show when={data.length > 6}>
+          <Pressable style={styles.viewAllWrap} onPress={seeAllPokedYou}>
+            <StyledText style={styles.viewAllText} variant="b2-m">
+              View all
+            </StyledText>
+            <ArrowIcon
+              color={colors.primary.yaleBlue}
+              size={12}
+              strokeWidth={2}
+            />
+          </Pressable>
+        </Show>
       </View>
       <ScrollView
         horizontal

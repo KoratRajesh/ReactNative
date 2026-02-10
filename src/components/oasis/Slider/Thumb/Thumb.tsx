@@ -17,10 +17,10 @@ import type { Props } from './types';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
-const thumbShadow = innerShadows.sm;
+const thumbShadow = innerShadows?.sm;
 const thumbShadowOffset = {
-  x: thumbShadow.x - borderWidths.thicker,
-  y: thumbShadow.y - borderWidths.thicker,
+  x: (thumbShadow?.x ?? 0) - (borderWidths?.thicker ?? 0),
+  y: (thumbShadow?.y ?? 0) - (borderWidths?.thicker ?? 0),
 };
 
 const Thumb = ({
@@ -35,6 +35,7 @@ const Thumb = ({
   hasLabel = false,
   translateXOffset = 0,
   liveUpdate = false,
+  borderWidth = 2,
 }: Props) => {
   const start = useSharedValue(0);
   const gesture = Gesture.Pan()
@@ -71,9 +72,9 @@ const Thumb = ({
 
   const labelProps = useAnimatedProps(() => {
     const labelValue = Math.round(
-      labelMin +
-        (labelMax - labelMin) *
-          ((translateX.value + translateXOffset) / trackWidth)
+      (labelMin || 0) +
+        ((labelMax || 0) - (labelMin || 0)) *
+          ((translateX.value + (translateXOffset || 0)) / (trackWidth || 1))
     );
 
     return {
@@ -102,7 +103,7 @@ const Thumb = ({
         </Show>
         <InnerShadowView
           shadowOffset={thumbShadowOffset}
-          style={styles.thumb}
+          style={[styles.thumb, { borderWidth }]}
         />
       </Animated.View>
     </GestureDetector>

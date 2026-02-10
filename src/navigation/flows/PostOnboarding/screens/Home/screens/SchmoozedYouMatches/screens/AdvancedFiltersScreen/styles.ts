@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   filtersWrap: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
-    gap: dimensions[4],
+    gap: dimensions[6],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },

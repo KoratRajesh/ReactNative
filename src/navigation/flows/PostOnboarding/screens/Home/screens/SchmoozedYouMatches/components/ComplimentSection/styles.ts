@@ -43,7 +43,8 @@ export const styles = StyleSheet.create({
   complimentYouHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: dimensions[5],
+    paddingLeft: dimensions[5],
+    paddingRight: dimensions[4],
   },
   complimentYouImageBackground: {
     borderRadius: borderRadii.md,
@@ -83,8 +84,8 @@ export const styles = StyleSheet.create({
     gap: dimensions[1],
   },
   complimentYouWrap: {
-    gap: dimensions[3],
-    paddingVertical: dimensions[3],
+    gap: dimensions[4],
+    paddingVertical: dimensions[5],
   },
   imageSpacer: {
     flex: 1,
@@ -135,7 +136,7 @@ export const styles = StyleSheet.create({
 });
 
 export const gradientColors = {
-  complimentYou: ['#DEEDF7', '#BFDBED', '#B4D4E9'] as const,
+  complimentYou: ['#DEEDF7', '#BFDBED', '#C8E0F0'] as const,
   complimentYouImage: [
     'rgba(0,0,0,0.9)',
     'rgba(0,0,0,0.8)',

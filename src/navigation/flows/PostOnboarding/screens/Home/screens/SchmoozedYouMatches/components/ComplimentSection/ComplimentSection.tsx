@@ -42,16 +42,18 @@ const ComplimentSection = ({
             {title}
           </StyledText>
         </View>
-        <Pressable style={styles.viewAllWrap} onPress={seeAllComplimentYou}>
-          <StyledText style={styles.viewAllText} variant="b2-m">
-            View All
-          </StyledText>
-          <ArrowIcon
-            color={colors.primary.yaleBlue}
-            size={12}
-            strokeWidth={2}
-          />
-        </Pressable>
+        <Show when={data.length > 4}>
+          <Pressable style={styles.viewAllWrap} onPress={seeAllComplimentYou}>
+            <StyledText style={styles.viewAllText} variant="b2-m">
+              View all
+            </StyledText>
+            <ArrowIcon
+              color={colors.primary.yaleBlue}
+              size={12}
+              strokeWidth={2}
+            />
+          </Pressable>
+        </Show>
       </View>
       <ScrollView
         horizontal
@@ -114,7 +116,7 @@ const ComplimentSection = ({
                           {/* </Pressable> */}
                         </Show>
                       </View>
-                      <StyledText style={styles.scoreText} variant="b1">
+                      <StyledText style={styles.scoreText} variant="b2">
                         {`${formatted}% match`}
                       </StyledText>
                       {/* <ScrollView

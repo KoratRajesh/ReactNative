@@ -1,4 +1,4 @@
-import { View, ViewStyle } from 'react-native';
+import { StyleSheet, View, ViewStyle } from 'react-native';
 
 import styles from './styles';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
@@ -15,7 +15,7 @@ const InnerShadowView = ({
   ...props
 }: Props) => {
   const { backgroundColor, outerWrapperRadiusStyles, innerRadiusStyles } =
-    getStyleValues(style);
+    getStyleValues(StyleSheet.flatten(style));
 
   return (
     <View
@@ -72,6 +72,9 @@ const getStyleValues = (style?: ViewStyle) => {
   const defaultBorderWidth = borderWidths.normal;
   const borderWidth = style?.borderWidth ?? defaultBorderWidth;
 
+  const numBorderRadius = Number(borderRadius) || 0;
+  const numBorderWidth = Number(borderWidth) || 0;
+
   return {
     backgroundColor,
     outerWrapperRadiusStyles: {
@@ -87,15 +90,39 @@ const getStyleValues = (style?: ViewStyle) => {
       borderWidth,
     },
     innerRadiusStyles: {
-      borderRadius: borderRadius - borderWidth,
-      borderBottomEndRadius: borderBottomEndRadius - borderWidth,
-      borderBottomLeftRadius: borderBottomLeftRadius - borderWidth,
-      borderBottomRightRadius: borderBottomRightRadius - borderWidth,
-      borderBottomStartRadius: borderBottomStartRadius - borderWidth,
-      borderTopEndRadius: borderTopEndRadius - borderWidth,
-      borderTopLeftRadius: borderTopLeftRadius - borderWidth,
-      borderTopRightRadius: borderTopRightRadius - borderWidth,
-      borderTopStartRadius: borderTopStartRadius - borderWidth,
+      borderRadius: Math.max(0, numBorderRadius - numBorderWidth),
+      borderBottomEndRadius: Math.max(
+        0,
+        (Number(borderBottomEndRadius) || numBorderRadius) - numBorderWidth
+      ),
+      borderBottomLeftRadius: Math.max(
+        0,
+        (Number(borderBottomLeftRadius) || numBorderRadius) - numBorderWidth
+      ),
+      borderBottomRightRadius: Math.max(
+        0,
+        (Number(borderBottomRightRadius) || numBorderRadius) - numBorderWidth
+      ),
+      borderBottomStartRadius: Math.max(
+        0,
+        (Number(borderBottomStartRadius) || numBorderRadius) - numBorderWidth
+      ),
+      borderTopEndRadius: Math.max(
+        0,
+        (Number(borderTopEndRadius) || numBorderRadius) - numBorderWidth
+      ),
+      borderTopLeftRadius: Math.max(
+        0,
+        (Number(borderTopLeftRadius) || numBorderRadius) - numBorderWidth
+      ),
+      borderTopRightRadius: Math.max(
+        0,
+        (Number(borderTopRightRadius) || numBorderRadius) - numBorderWidth
+      ),
+      borderTopStartRadius: Math.max(
+        0,
+        (Number(borderTopStartRadius) || numBorderRadius) - numBorderWidth
+      ),
     },
   };
 };

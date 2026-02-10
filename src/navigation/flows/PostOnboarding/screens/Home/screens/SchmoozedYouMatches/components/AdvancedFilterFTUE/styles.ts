@@ -9,18 +9,31 @@ export default StyleSheet.create({
     right: 0,
     top: 0,
   },
+  badge: {
+    backgroundColor: colors.typography.vampireBlack,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.04,
+    left: 31,
+    paddingHorizontal: 5,
+    position: 'absolute',
+    top: 7,
+  },
+  badgeText: {
+    color: colors.greenShades.gShadesGreen_7,
+  },
   button: {
     alignContent: 'center',
     alignSelf: 'flex-end',
     backgroundColor: colors.background.arcticBlue,
-    borderBottomLeftRadius: 12,
-    borderTopLeftRadius: 12,
+    borderBottomLeftRadius: borderRadii.md,
+    borderTopLeftRadius: borderRadii.md,
     justifyContent: 'center',
     padding: dimensions[1.5],
     paddingRight: dimensions[3],
   },
   contentWrapper: {
-    bottom: dimensions[20],
+    bottom: dimensions[19],
     position: 'absolute',
     right: 0,
   },
@@ -34,11 +47,13 @@ export default StyleSheet.create({
   iconWrapper: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_1,
-    borderRadius: 12,
-    height: 52,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    height: dimensions[13],
     justifyContent: 'center',
+    minWidth: dimensions[13],
     padding: dimensions[4],
-    width: 52,
   },
   tooltip: {
     backgroundColor: colors.greenShades.gShadesGreen_10,
@@ -49,7 +64,10 @@ export default StyleSheet.create({
   },
   triangleWrapper: {
     alignSelf: 'flex-end',
-    marginBottom: dimensions[4],
+    marginBottom: dimensions[3],
     marginRight: dimensions[9],
+  },
+  whiteText: {
+    color: colors.common.white,
   },
 });

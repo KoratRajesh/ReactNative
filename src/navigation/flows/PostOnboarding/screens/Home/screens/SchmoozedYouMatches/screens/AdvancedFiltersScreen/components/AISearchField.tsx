@@ -17,10 +17,10 @@ const AISearchField = ({ onPressSearch }: { onPressSearch: () => void }) => {
         </View>
       </View>
       <Pressable style={styles.searchButton} onPress={onPressSearch}>
-        <SearchWithBlueSparkle color={colors.primary.yaleBlue} size={20} />
-        <StyledText style={styles.searchText} variant="b2-m">
-          Search
-        </StyledText>
+        <View style={{ marginLeft: -16 }}>
+          <SearchWithBlueSparkle color={colors.primary.yaleBlue} size={16} />
+        </View>
+        <StyledText style={styles.searchText}>Search</StyledText>
       </Pressable>
     </View>
   );

@@ -7,9 +7,9 @@ const styles = StyleSheet.create({
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.full,
     borderWidth: 1.04,
+    left: 31,
     paddingHorizontal: 5,
     position: 'absolute',
-    right: 7,
     top: 7,
   },
   badgeText: {
@@ -38,17 +38,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_1,
     borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[1],
     height: dimensions[13],
     justifyContent: 'center',
+    minWidth: dimensions[13],
     padding: dimensions[4],
-    width: dimensions[13],
   },
   filterIconWrapper: {
     alignContent: 'center',
     alignSelf: 'flex-end',
     backgroundColor: colors.background.arcticBlue,
-    borderBottomLeftRadius: borderRadii.sm,
-    borderTopLeftRadius: borderRadii.sm,
+    borderBottomLeftRadius: borderRadii.md,
+    borderTopLeftRadius: borderRadii.md,
     bottom: dimensions[4],
     justifyContent: 'center',
     padding: dimensions[1.5],
@@ -103,6 +105,9 @@ const styles = StyleSheet.create({
   undoIcon: {
     bottom: 2,
     justifyContent: 'center',
+  },
+  whiteText: {
+    color: colors.common.white,
   },
   wrapper: {
     flex: 1,
