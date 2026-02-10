@@ -427,6 +427,9 @@ const ChatScreen = () => {
         pageY: number;
       }
     ) => {
+      if (message.type === 'media') {
+        return;
+      }
       navigation.navigate('SelectedMessage', {
         message: message,
         coordinates: { pageX: layout.pageX, pageY: layout.pageY },
@@ -1691,36 +1694,43 @@ const FooterComponent = React.memo(
                     onChangeText={handleChangeChatMessage}
                     onEndEditing={blurHandler}
                   />
-                  {chatMessage.length == 0 ? (
-                    <Pressable>
+                  <View
+                    style={[
+                      styles.sendButtonContainer,
+                      {
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      },
+                    ]}
+                  >
+                    {chatMessage.length === 0 && (
                       <ImageSendButton
                         onSend={(imagePath) => {
                           sendImage(imagePath);
                         }}
                       />
-                    </Pressable>
-                  ) : null}
-                  <Animated.View
-                    pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
-                    style={[
-                      styles.sendButtonContainer,
-                      {
+                    )}
+                    <Animated.View
+                      pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
+                      style={{
+                        position:
+                          chatMessage.length === 0 ? 'absolute' : 'relative',
                         opacity: sendButtonOpacity,
                         transform: [{ scale: sendButtonScale }],
-                      },
-                    ]}
-                  >
-                    <Pressable
-                      hitSlop={dimensions[2]}
-                      style={styles.sendButtonInner}
-                      onPress={() => sendTextMessage(chatMessage)}
+                      }}
                     >
-                      <FastImage
-                        source={require('@images/chat-screen/sendbutton.webp')}
-                        style={styles.sendButtonImage}
-                      />
-                    </Pressable>
-                  </Animated.View>
+                      <Pressable
+                        hitSlop={dimensions[2]}
+                        style={styles.sendButtonInner}
+                        onPress={() => sendTextMessage(chatMessage)}
+                      >
+                        <FastImage
+                          source={require('@images/chat-screen/sendbutton.webp')}
+                          style={styles.sendButtonImage}
+                        />
+                      </Pressable>
+                    </Animated.View>
+                  </View>
                 </View>
               </View>
               {!!shouldShowCallButton && !!isCallingEnabled ? (
@@ -1788,10 +1798,12 @@ const RenderBotMessage = React.memo(
     return (
       <ChatGestureDetector
         isAIBotChatroom={false}
+        isDisabled={message.type === 'media'}
         onLongPress={(e) => {
           handleLongPress(e as unknown as GestureResponderEvent);
         }}
         onSwipe={() => {
+          if (message.type === 'media') return;
           onSwipe?.(message);
         }}
       >
@@ -1844,10 +1856,12 @@ export const RenderUserMessage = React.memo(
     return (
       <ChatGestureDetector
         isAIBotChatroom={false}
+        isDisabled={message.type === 'media'}
         onLongPress={(e) => {
           handleLongPress(e as unknown as GestureResponderEvent);
         }}
         onSwipe={() => {
+          if (message.type === 'media') return;
           onSwipe?.(message);
         }}
       >

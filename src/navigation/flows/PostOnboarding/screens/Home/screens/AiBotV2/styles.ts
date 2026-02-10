@@ -94,6 +94,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginTop: dimensions[1],
   },
   inputRowContainer: {
     alignItems: 'flex-end',

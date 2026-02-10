@@ -8,4 +8,5 @@ export interface Props {
   onLongPress?: (e?: GestureStateChangeEvent<unknown>) => void;
   onSwipe?: () => void;
   isAIBotChatroom?: boolean;
+  isDisabled?: boolean;
 }

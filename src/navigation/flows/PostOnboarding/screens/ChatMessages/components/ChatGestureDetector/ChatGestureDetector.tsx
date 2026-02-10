@@ -25,6 +25,7 @@ const ChatGestureDetector = ({
   onLongPress,
   isAIBotChatroom,
   onSwipe,
+  isDisabled = false,
 }: Props) => {
   const longPressGesture = Gesture.LongPress().onStart((e) => {
     runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Light);
@@ -82,7 +83,9 @@ const ChatGestureDetector = ({
     });
 
   const composedGesture = Gesture.Race(swipeGesture, longPressGesture);
-
+  if (isDisabled) {
+    return children;
+  }
   return (
     <GestureDetector gesture={composedGesture}>
       <Animated.View style={[style, wrapperStyle]}>
