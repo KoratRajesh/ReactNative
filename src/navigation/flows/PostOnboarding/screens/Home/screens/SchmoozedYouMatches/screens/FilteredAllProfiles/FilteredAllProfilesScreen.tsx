@@ -417,6 +417,7 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
         </View>
         <FlashList<FilteredFlatListItem>
           ref={flashListRef}
+          contentContainerStyle={styles.contentContainerStyle}
           data={flattenedSyData}
           estimatedItemSize={250}
           numColumns={NUM_COLS}

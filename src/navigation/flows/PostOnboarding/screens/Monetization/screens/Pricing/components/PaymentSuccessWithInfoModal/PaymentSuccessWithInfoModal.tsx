@@ -109,12 +109,12 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SY_ADVANCED_FILTER: {
     images: [ICON_MAP['SY_ADVANCED_FILTER']],
     title: ``,
-    message: `Enjoy full access to everyone who likes you. `,
+    message: `Use filters to better browse the people who liked you`,
   },
   SY_UNLIMITED_LIKES: {
     images: [ICON_MAP['SY_UNLIMITED_LIKES']],
     title: ``,
-    message: `Use filters to better browse the people who liked you`,
+    message: `Enjoy full access to everyone who likes you.`,
   },
 };
 

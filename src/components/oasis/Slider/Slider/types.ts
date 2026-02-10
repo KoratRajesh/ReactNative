@@ -4,6 +4,7 @@ export interface Props {
   min: number;
   max: number;
   onChange?: (value: number) => void;
+  onSlidingStart?: () => void;
   variant?: 'v1' | 'experimental';
   liveUpdate?: boolean;
 }

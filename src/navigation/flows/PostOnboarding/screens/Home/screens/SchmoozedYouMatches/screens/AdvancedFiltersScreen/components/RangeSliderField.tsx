@@ -19,6 +19,7 @@ interface RangeSliderFieldProps {
   max: number;
   min: number;
   onChange: (value: [number, number]) => void;
+  onValuesChangeStart?: () => void;
   showCustomLabels?: boolean;
   sliderWidth?: number;
   title: string;
@@ -33,6 +34,7 @@ const RangeSliderField = memo(
     max,
     min,
     onChange,
+    onValuesChangeStart,
     showCustomLabels = false,
     sliderWidth = Dimensions.get('screen').width - 80,
     title,
@@ -166,6 +168,7 @@ const RangeSliderField = memo(
           values={range}
           onValuesChange={handleValuesChange}
           onValuesChangeFinish={handleValuesChange}
+          onValuesChangeStart={onValuesChangeStart}
         />
       </View>
     );

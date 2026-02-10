@@ -19,6 +19,7 @@ import {
   useSchmoozedYouMatchesV2,
   useSYSetAdvancedFiltersMutation,
 } from '@hooks';
+import { useFocusEffect } from '@react-navigation/native';
 import { convertKeysToSnake } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -115,8 +116,8 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
 
   const isAdvancedFilterActive = useMemo(() => {
     if (!availableItems) return false;
-    const expiresAt = availableItems?.itemsExpireAt?.advancedFilters;
-    const available = availableItems?.itemsAvailable?.advancedFilters ?? 0;
+    const expiresAt = availableItems?.itemsExpireAt?.syAdvancedFilter;
+    const available = availableItems?.itemsAvailable?.syAdvancedFilter ?? 0;
     return expiresAt ? expiresAt > Date.now() : available > 0;
   }, [availableItems]);
 
@@ -127,10 +128,10 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
       didBuyAnything: boolean
     ) => {
       if (type === 'SY_ADVANCED_FILTER' && didBuyAnything) {
-        refetchMatches();
+        //Success
       }
     },
-    [refetchMatches]
+    []
   );
 
   const showPaywall = useCallback(() => {
@@ -167,6 +168,14 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
       JSON.stringify(advancedFilters ?? defaultFilters)
     );
   }, [localFilters, advancedFilters]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!isAdvancedFilterActive && isActualChange) {
+        setLocalFilters(advancedFilters ?? defaultFilters);
+      }
+    }, [isAdvancedFilterActive, isActualChange, advancedFilters])
+  );
 
   const onPressUnlock = useCallback(() => {
     if (!isAdvancedFilterActive) {
@@ -216,133 +225,70 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     return listener;
   }, [isActualChange, navigation]);
 
-  const updateAgeRange = useCallback(
-    (value: [number, number]) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
-      }
-      setLocalFilters((prev) => ({
-        ...prev,
-        minAge: value[0],
-        maxAge: value[1],
-      }));
-    },
-    [isAdvancedFilterActive, showPaywall]
-  );
+  const updateAgeRange = useCallback((value: [number, number]) => {
+    setLocalFilters((prev) => ({
+      ...prev,
+      minAge: value[0],
+      maxAge: value[1],
+    }));
+  }, []);
 
-  const updateHeightRange = useCallback(
-    (value: [number, number]) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
-      }
-      setLocalFilters((prev) => ({
-        ...prev,
-        minHeightInches: value[0],
-        maxHeightInches: value[1],
-      }));
-    },
-    [isAdvancedFilterActive, showPaywall]
-  );
+  const updateHeightRange = useCallback((value: [number, number]) => {
+    setLocalFilters((prev) => ({
+      ...prev,
+      minHeightInches: value[0],
+      maxHeightInches: value[1],
+    }));
+  }, []);
 
-  const updateDistance = useCallback(
-    (value: number) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
-      }
-      setLocalFilters((prev) => ({
-        ...prev,
-        maxDistanceKm: value,
-      }));
-    },
-    [isAdvancedFilterActive, showPaywall]
-  );
+  const updateDistance = useCallback((value: number) => {
+    setLocalFilters((prev) => ({
+      ...prev,
+      maxDistanceKm: value,
+    }));
+  }, []);
 
-  const updateDatingIntentions = useCallback(
-    (value: string[]) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
-      }
-      setLocalFilters((prev) => ({
-        ...prev,
-        datingIntentions: value,
-      }));
-    },
-    [isAdvancedFilterActive, showPaywall]
-  );
+  const updateDatingIntentions = useCallback((value: string[]) => {
+    setLocalFilters((prev) => ({
+      ...prev,
+      datingIntentions: value,
+    }));
+  }, []);
 
-  const updateAllowBeyondMaxDistance = useCallback(
-    (value: boolean) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
-      }
-      setLocalFilters((prev) => ({
-        ...prev,
-        allowBeyondMaxDistance: value,
-      }));
-    },
-    [isAdvancedFilterActive, showPaywall]
-  );
+  const updateAllowBeyondMaxDistance = useCallback((value: boolean) => {
+    setLocalFilters((prev) => ({
+      ...prev,
+      allowBeyondMaxDistance: value,
+    }));
+  }, []);
 
-  const updateSmokingHabit = useCallback(
-    (value: string[]) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
-      }
-      setLocalFilters((prev) => ({
-        ...prev,
-        smokingHabit: value,
-      }));
-    },
-    [isAdvancedFilterActive, showPaywall]
-  );
+  const updateSmokingHabit = useCallback((value: string[]) => {
+    setLocalFilters((prev) => ({
+      ...prev,
+      smokingHabit: value,
+    }));
+  }, []);
 
-  const updateDrinkingHabit = useCallback(
-    (value: string[]) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
-      }
-      setLocalFilters((prev) => ({
-        ...prev,
-        drinkingHabit: value,
-      }));
-    },
-    [isAdvancedFilterActive, showPaywall]
-  );
+  const updateDrinkingHabit = useCallback((value: string[]) => {
+    setLocalFilters((prev) => ({
+      ...prev,
+      drinkingHabit: value,
+    }));
+  }, []);
 
-  const updateLanguages = useCallback(
-    (value: string[]) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
-      }
-      setLocalFilters((prev) => ({
-        ...prev,
-        languages: value,
-      }));
-    },
-    [isAdvancedFilterActive, showPaywall]
-  );
+  const updateLanguages = useCallback((value: string[]) => {
+    setLocalFilters((prev) => ({
+      ...prev,
+      languages: value,
+    }));
+  }, []);
 
-  const updateReligiousBelief = useCallback(
-    (value: string[]) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
-      }
-      setLocalFilters((prev) => ({
-        ...prev,
-        religiousBelief: value,
-      }));
-    },
-    [isAdvancedFilterActive, showPaywall]
-  );
+  const updateReligiousBelief = useCallback((value: string[]) => {
+    setLocalFilters((prev) => ({
+      ...prev,
+      religiousBelief: value,
+    }));
+  }, []);
 
   const formatHeight = useCallback(
     (value: number) => inchesToFeetAndInches(value),
@@ -354,7 +300,6 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
       showPaywall();
       return;
     }
-
     // Always reset local state for immediate feedback
     setLocalFilters(defaultFilters);
 
@@ -390,6 +335,12 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     },
     [isAdvancedFilterActive, showPaywall, onPressUnlock, onPressBack]
   );
+
+  const onValuesChangeStart = useCallback(() => {
+    if (!isAdvancedFilterActive) {
+      showPaywall();
+    }
+  }, [isAdvancedFilterActive, showPaywall]);
 
   return (
     <>
@@ -444,6 +395,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
                   : undefined
               }
               onChange={updateAgeRange}
+              onValuesChangeStart={onValuesChangeStart}
             />
             <Divider />
             <RangeSliderField
@@ -458,6 +410,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
                   : undefined
               }
               onChange={updateHeightRange}
+              onValuesChangeStart={onValuesChangeStart}
             />
             <Divider />
             <DistanceField
@@ -469,6 +422,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               }
               onAllowBeyondMaxDistance={updateAllowBeyondMaxDistance}
               onChange={updateDistance}
+              onInteractionStart={onValuesChangeStart}
             />
             <Divider />
             <MultiSelectField
@@ -478,6 +432,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.datingIntentions}
               title="What's their dating goal?"
               onChange={updateDatingIntentions}
+              onInteractionStart={onValuesChangeStart}
             />
             <Divider />
             <MultiSelectField
@@ -487,6 +442,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.smokingHabit}
               title="Do they smoke?"
               onChange={updateSmokingHabit}
+              onInteractionStart={onValuesChangeStart}
             />
             <Divider />
             <MultiSelectField
@@ -496,6 +452,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.drinkingHabit}
               title="Do they drink?"
               onChange={updateDrinkingHabit}
+              onInteractionStart={onValuesChangeStart}
             />
             <Divider />
             <MultiSelectField
@@ -505,6 +462,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.languages}
               title="Which languages do they speak?"
               onChange={updateLanguages}
+              onInteractionStart={onValuesChangeStart}
             />
             <Divider />
             <MultiSelectField
@@ -514,6 +472,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
               initialValue={localFilters.religiousBelief}
               title="What's their religious beliefs?"
               onChange={updateReligiousBelief}
+              onInteractionStart={onValuesChangeStart}
             />
           </View>
         </ScrollView>

@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[3],
   },
   contentContainer: { gap: dimensions[3], paddingVertical: dimensions[3] },
+  contentContainerStyle: { paddingBottom: dimensions[12] },
   filtersWrap: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,

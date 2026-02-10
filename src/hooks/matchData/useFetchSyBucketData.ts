@@ -44,11 +44,11 @@ const useFetchSyBucketData = () => {
     });
 
     if (buckets.length > 0) {
-      await fetchBucketData(buckets);
+      await fetchBucketData();
     }
   };
 
-  const fetchBucketData = async (refresh_buckets: number[]) => {
+  const fetchBucketData = async () => {
     if (!isSignedIn || !authToken) {
       throw new Error('User not authenticated!');
     }
@@ -67,8 +67,7 @@ const useFetchSyBucketData = () => {
     }
     const { data } = await getSchmoozedYouBucketedMatches({
       authToken: authToken,
-      refresh_buckets: refresh_buckets,
-      filter: backendFilterKey ?? '',
+      filter_chip: backendFilterKey || filterKey,
       app_requested_refresh: false,
     });
 
@@ -168,7 +167,7 @@ const useFetchSyBucketData = () => {
     // Fetch paginated data
     const { data } = await getSchmoozedYouBucketedMatches({
       authToken: authToken,
-      filter: backendFilterKey ?? '',
+      filter_chip: backendFilterKey || filterKey,
       search_after: lastMatch.cursor,
       limit: limit || 20, //bucket.unlockedLimit
       bucket: bucketId,
@@ -246,7 +245,6 @@ const useFetchSyBucketData = () => {
   };
 
   const toggleFilter = useCallback((filter: string) => {
-    console.log('[toggleFilter] Setting filter to:', filter);
     primitiveStorage.set(MetaInfoStorageKeys.SYFilter, filter);
   }, []);
 

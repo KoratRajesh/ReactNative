@@ -127,42 +127,43 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
   const setOneTimeRef = useRef(false);
   const [selectedChip, setSelectedChip] = useState<string>('all');
-  const [isFilterSwitching, setIsFilterSwitching] = useState(false);
-  const filterSwitchTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // const [isFilterSwitching, setIsFilterSwitching] = useState(false);
+  // const filterSwitchTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [isPaginating, setIsPaginating] = useState(false);
   const queryClient = useQueryClient();
   const { toggleFilter, paginateBucket } = useFetchSyBucketData();
   const paginatingBucketsRef = useRef<Set<number>>(new Set());
+  const isPaginatingGlobalRef = useRef(false);
   const { data, isRefetching, isFetching, refetch } = useSchmoozedYouMatchesV2({
     filterKey: selectedChip,
   });
 
   // Track filter changes and show loader for 1 second
-  const prevSelectedChipRef = useRef(selectedChip);
-  useEffect(() => {
-    if (prevSelectedChipRef.current !== selectedChip) {
-      console.log('[SchmoozedYouScreen] Filter changed, showing loader for 1s');
-      setIsFilterSwitching(true);
+  // const prevSelectedChipRef = useRef(selectedChip);
+  // useEffect(() => {
+  //   if (prevSelectedChipRef.current !== selectedChip) {
+  //     console.log('[SchmoozedYouScreen] Filter changed, showing loader for 1s');
+  //     setIsFilterSwitching(true);
 
-      // Clear any existing timer
-      if (filterSwitchTimerRef.current) {
-        clearTimeout(filterSwitchTimerRef.current);
-      }
+  //     // Clear any existing timer
+  //     if (filterSwitchTimerRef.current) {
+  //       clearTimeout(filterSwitchTimerRef.current);
+  //     }
 
-      // Show loader for 1 second
-      filterSwitchTimerRef.current = setTimeout(() => {
-        setIsFilterSwitching(false);
-      }, 50);
+  //     // Show loader for 1 second
+  //     filterSwitchTimerRef.current = setTimeout(() => {
+  //       setIsFilterSwitching(false);
+  //     }, 0);
 
-      prevSelectedChipRef.current = selectedChip;
-    }
+  //     prevSelectedChipRef.current = selectedChip;
+  //   }
 
-    return () => {
-      if (filterSwitchTimerRef.current) {
-        clearTimeout(filterSwitchTimerRef.current);
-      }
-    };
-  }, [selectedChip]);
+  //   return () => {
+  //     if (filterSwitchTimerRef.current) {
+  //       clearTimeout(filterSwitchTimerRef.current);
+  //     }
+  //   };
+  // }, [selectedChip]);
 
   // setup for automatic refetch based on refetchAfterSecs from API response
   useSchmoozedYouRefetch({
@@ -437,11 +438,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const goToFilterScreen = useCallback(
     (from: 'FTUE' | 'FAB' | 'TOP_BAR' | 'EMPTY_FILTER') => {
       console.log('from', from);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Preferences screen',
+      });
       navigation.navigate('AdvancedFilters');
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.SchmoozedYouScreen,
-      //   eventName: 'Preferences screen',
-      // });
     },
     [navigation]
   );
@@ -585,10 +586,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       didBuyAnything: boolean
     ) => {
       if (type === 'SY_UNLIMITED_LIKES' && didBuyAnything) {
-        //reload API
+        primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+        refetch();
       }
     },
-    []
+    [refetch]
   );
 
   const onPressSeeWhoLikesYou = useCallback(
@@ -743,6 +745,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   useSchmoozedYouTabVisit({
     fetchNewMatches: () => {
+      if (isFetching || isRefetching) return;
       queryClient.invalidateQueries({
         queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
       });
@@ -766,7 +769,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       isNearBottom &&
       isScrollingDown &&
       data?.bucketedSyMatches &&
-      data?.userHasUnlimitedLikes
+      data?.userHasUnlimitedLikes &&
+      !isPaginatingGlobalRef.current
     ) {
       for (const bucket of data.bucketedSyMatches) {
         // Skip POKE and COMPLIMENTED buckets
@@ -785,8 +789,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           paginatingBucketsRef.current.add(bucket.id);
 
           // Trigger pagination
+          isPaginatingGlobalRef.current = true;
           setIsPaginating(true);
           paginateBucket(bucket.id, 20).finally(() => {
+            isPaginatingGlobalRef.current = false;
             setIsPaginating(false);
           });
 
@@ -1208,12 +1214,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <Show fallback={renderEmptyField} when={!isEmptyFieldVisible}>
               <Show
                 fallback={<MatchLoadingFallback />}
-                when={
-                  !isRefetching &&
-                  !isFetching &&
-                  !isFilterSwitching &&
-                  data !== undefined
-                }
+                when={!isRefetching && !isFetching && data !== undefined}
               >
                 <Show
                   when={syGrid.length > 0}
@@ -1230,6 +1231,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 >
                   <FlashList<SyFlatListItem>
                     ref={sectionListRef}
+                    contentContainerStyle={styles.contentContainerStyle}
                     data={flattenedSyData}
                     estimatedItemSize={250}
                     getItemType={getItemType}

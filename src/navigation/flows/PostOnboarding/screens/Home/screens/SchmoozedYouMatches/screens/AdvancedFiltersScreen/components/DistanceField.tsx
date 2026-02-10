@@ -1,6 +1,6 @@
 import { Slider, StyledText, Switch } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '@foundation';
 import { useEffect, useState } from 'react';
 
@@ -11,6 +11,7 @@ const DistanceField = ({
   minDistance,
   onAllowBeyondMaxDistance,
   isAllowBeyondMaxDistance,
+  onInteractionStart,
 }: {
   onChange: (value: number) => void;
   initialValue: number;
@@ -18,6 +19,7 @@ const DistanceField = ({
   minDistance: number;
   onAllowBeyondMaxDistance: (value: boolean) => void;
   isAllowBeyondMaxDistance: boolean;
+  onInteractionStart?: () => void;
 }) => {
   const [distance, setDistance] = useState<number>(initialValue);
   useEffect(() => {
@@ -45,6 +47,7 @@ const DistanceField = ({
         initialValue={distance}
         max={maxDistance}
         min={minDistance}
+        onSlidingStart={onInteractionStart}
         onChange={(value) => {
           setDistance(value);
           onChange(value);
@@ -54,10 +57,18 @@ const DistanceField = ({
         <StyledText style={styles.furtherAway} variant="b2-m">
           See people slightly further away if I ran out
         </StyledText>
-        <Switch
-          isSelected={isAllowBeyondMaxDistance}
-          onChange={onAllowBeyondMaxDistance}
-        />
+        <View style={styles.switchContainer}>
+          <Switch
+            isSelected={isAllowBeyondMaxDistance}
+            onChange={onAllowBeyondMaxDistance}
+          />
+          {!!onInteractionStart && (
+            <Pressable
+              style={styles.switchOverlay}
+              onPress={onInteractionStart}
+            />
+          )}
+        </View>
       </View>
     </View>
   );
@@ -81,6 +92,15 @@ const styles = StyleSheet.create({
   headerImage: {
     height: 16,
     width: 16,
+  },
+  switchContainer: {
+    height: 32,
+    position: 'relative',
+    width: 56,
+  },
+  switchOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 1,
   },
   wrapper: { gap: 8 },
 });

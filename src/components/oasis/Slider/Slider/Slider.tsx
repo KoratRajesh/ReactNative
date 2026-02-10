@@ -23,6 +23,7 @@ const RangeSlider = ({
   max,
   min,
   onChange,
+  onSlidingStart,
   hasLabel = false,
   liveUpdate = false,
 }: Props) => {
@@ -95,6 +96,7 @@ const RangeSlider = ({
         trackWidth={width - THUMB_SIZE}
         translateX={thumbTranslationX}
         onDragEnd={firstThumbChangeHandler}
+        onDragStart={onSlidingStart}
       />
     </View>
   );

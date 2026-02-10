@@ -1,6 +1,5 @@
 import { BottomModal, BottomModalRef, StyledText } from '@components';
 import { FlatList, Pressable, View } from 'react-native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { SchmoozedYouFilterFieldFlags } from '@hooks';
 import { useCallback, useEffect } from 'react';
 import { AnalyticsManager } from '@managers';
@@ -46,14 +45,10 @@ const FilterList = ({
   const { toggleFilter } = useFetchSyBucketData();
   useEffect(() => {
     if (!setOneTimeRef.current) {
-      if (primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) !== 'all') {
-        primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'all');
-        toggleFilter('all');
-      }
       setSelectedChip('all');
     }
     setOneTimeRef.current = true;
-  }, [setOneTimeRef, setSelectedChip, toggleFilter]);
+  }, [setOneTimeRef, setSelectedChip]);
 
   const { data: verificationState } = useUserDetailsQuery({
     select: (data) => data.verificationState,

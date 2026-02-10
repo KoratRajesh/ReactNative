@@ -31,6 +31,7 @@ const Thumb = ({
   translateX,
   trackWidth,
   onDragEnd,
+  onDragStart,
   hasLabel = false,
   translateXOffset = 0,
   liveUpdate = false,
@@ -39,6 +40,9 @@ const Thumb = ({
   const gesture = Gesture.Pan()
     .onStart(() => {
       start.value = translateX.value;
+      if (onDragStart) {
+        runOnJS(onDragStart)();
+      }
     })
     .onUpdate((e) => {
       const max =

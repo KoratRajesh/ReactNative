@@ -17,7 +17,9 @@ import Toast from 'react-native-toast-message';
 const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
   const authToken = useAuth((auth) => auth.token);
-  const { data, refetch, isFetching } = useSchmoozedYouMatchesV2();
+  const { data, refetch, isFetching } = useSchmoozedYouMatchesV2({
+    enabled: false,
+  });
 
   const fetchMatchData = useCallback(
     async (userId: number) => {
@@ -133,6 +135,9 @@ const useUpdateSchmoozedYouMatches = () => {
       const matchData = await fetchMatchData(userId);
       if (!matchData) return;
 
+      // const isComplimented =
+      //   (matchData?.matchUserActions?.compliments?.length ?? 0) > 0;
+      // const isPoked = !!matchData?.matchUserActions?.pokeNote;
       const filterKey =
         primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
       const allMatchesIds = queryClient

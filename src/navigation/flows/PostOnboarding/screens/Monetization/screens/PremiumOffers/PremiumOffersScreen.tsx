@@ -581,7 +581,8 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
               showsVerticalScrollIndicator={false}
             >
               <LinearGradient
-                colors={['#062E37', '#000000']}
+                colors={['#062E37', '#03171C', '#000000']}
+                locations={[0, 0.63, 1]}
                 style={styles.overlay}
               />
               <View style={styles.fixedImageWrap}>
@@ -591,7 +592,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                   style={styles.overlay}
                 />
                 <LinearGradient
-                  colors={['#05050500', '#0505053D', '#050505BD', '#021B22']}
+                  colors={['#05050500', '#0505053D', '#050505BD', '#03171C']}
                   locations={[0.6, 0.7, 0.8, 1]}
                   style={styles.overlay}
                 />

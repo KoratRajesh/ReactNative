@@ -14,6 +14,7 @@ import { SyBucket } from '@api/v5/matches/types';
 import { getSchmoozedYouBucketedMatches } from '@api';
 import { useQueryClient } from '@providers';
 import { useToPokeProfiles } from '@hooks/poke';
+import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 
 export type SchmoozedYouFilterFieldFlags = {
   isHometownUpdated: boolean; //Filled from SY if empty
@@ -80,26 +81,31 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
     });
   };
 
-  const syncFilterConfigAcrossQueries = (
-    newData: QueryData,
-    currentFilter: string
-  ) => {
-    // Update all cached SchmoozedYouBucketedMatches queries with the latest filterConfig
+  const handleHardRefresh = (currentFilter: string) => {
+    // Clear all other cached SchmoozedYouBucketedMatches queries to ensure freshness
     const allQueries = queryClient.getQueryCache().findAll({
       queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
     });
 
     allQueries.forEach((query) => {
       const qKey = query.queryKey;
-      const cachedData = query.state.data as QueryData;
-      if (cachedData && qKey[1] !== currentFilter) {
-        queryClient.setQueryData(qKey, {
-          ...cachedData,
-          filterConfig: newData.filterConfig,
-          advancedFilters: newData.advancedFilters,
-        });
+      // Index 3 is the filterKey: ['match', 'schmoozedYou', 'bucketed', filterKey]
+      if (qKey[3] !== currentFilter) {
+        queryClient.removeQueries({ queryKey: qKey });
       }
     });
+
+    // Also clear SchmoozedYouCache for recent matches to ensure fresh state
+    queryClient.setQueryData(
+      QueryKeyGenerator.SchmoozedYouCache(),
+      (prev: SchmoozedYouCacheData) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          recentMatches: [],
+        };
+      }
+    );
   };
 
   const updateQueryFieldFlags = () => {
@@ -175,19 +181,20 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         hasSentInitialRefresh = true;
       }
 
-      const finalBackendFilterKey =
-        backendFilterKey === '' ? filterKey : backendFilterKey;
+      const finalBackendFilterKey = !backendFilterKey
+        ? filterKey
+        : backendFilterKey;
 
       const { data } = await getSchmoozedYouBucketedMatches({
         authToken: authToken,
-        filter: finalBackendFilterKey,
+        filter_chip: finalBackendFilterKey,
         app_requested_refresh:
           refetchCondition === 'refetch' || shouldSendRefresh,
       });
 
-      // Handle hard refresh or refetch by syncing other queries
+      // Handle hard refresh or refetch by clearing other caches
       if (data.appShouldHardRefresh || refetchCondition === 'refetch') {
-        syncFilterConfigAcrossQueries(data, filterKey);
+        handleHardRefresh(filterKey);
       }
 
       if (refetchCondition) {

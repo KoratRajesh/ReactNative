@@ -27,6 +27,7 @@ interface MultiSelectFieldProps {
   icon: ImageSource;
   initialValue?: string[];
   onChange: (value: string[]) => void;
+  onInteractionStart?: () => void;
   title: string;
 }
 
@@ -37,6 +38,7 @@ const MultiSelectField = memo(
     icon,
     initialValue = [],
     onChange,
+    onInteractionStart,
     title,
   }: MultiSelectFieldProps) => {
     const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -45,11 +47,27 @@ const MultiSelectField = memo(
       bottomSheetRef.current?.present();
     }, []);
 
+    const handleSave = useCallback(
+      (value: string[]) => {
+        if (onInteractionStart) {
+          bottomSheetRef.current?.dismiss();
+          onInteractionStart();
+          return;
+        }
+        onChange(value);
+      },
+      [onChange, onInteractionStart]
+    );
+
     const onPressCross = useCallback(
       (name: string) => {
+        if (onInteractionStart) {
+          onInteractionStart();
+          return;
+        }
         onChange(initialValue.filter((item) => item !== name));
       },
-      [initialValue, onChange]
+      [initialValue, onChange, onInteractionStart]
     );
 
     return (
@@ -67,13 +85,14 @@ const MultiSelectField = memo(
           </View>
           {initialValue.length > 0 && (
             <View style={styles.chipsContainer}>
-              {initialValue.map((item) => (
-                <Chip
-                  key={item}
-                  label={item}
-                  onRemove={() => onPressCross(item)}
-                />
-              ))}
+              {initialValue.length > 0 &&
+                initialValue.map((item) => (
+                  <Chip
+                    key={item}
+                    label={item}
+                    onRemove={() => onPressCross(item)}
+                  />
+                ))}
             </View>
           )}
         </View>
@@ -83,7 +102,7 @@ const MultiSelectField = memo(
             icon={icon}
             initialValue={initialValue}
             title={title}
-            onSave={onChange}
+            onSave={handleSave}
           />
         </BottomSheet>
       </>
@@ -185,8 +204,6 @@ const SelectionSheet = memo(
     );
   }
 );
-
-SelectionSheet.displayName = 'SelectionSheet';
 
 const styles = StyleSheet.create({
   chip: {

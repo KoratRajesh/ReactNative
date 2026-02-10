@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     color: colors.greenShades.gShadesGreen_7,
   },
   contentContainerStyle: {
-    paddingHorizontal: dimensions[4],
+    paddingBottom: dimensions[20],
   },
   countWrapper: {
     marginBottom: dimensions[2],

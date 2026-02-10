@@ -10,8 +10,7 @@ const PATH_PREFIX = '/v7/matches';
 
 const getSchmoozedYouBucketedMatches = async ({
   authToken,
-  refresh_buckets,
-  filter,
+  filter_chip,
   app_requested_refresh,
   search_after,
   limit,
@@ -20,17 +19,6 @@ const getSchmoozedYouBucketedMatches = async ({
   // Construct the URL with query parameters
   let url = `${PATH_PREFIX}/schmoozed-you`;
   let hasQueryParams = false;
-
-  if (refresh_buckets && refresh_buckets.length > 0) {
-    url += '?';
-    hasQueryParams = true;
-    refresh_buckets.forEach((bucket, index) => {
-      url += `refresh_bucket=${bucket}`;
-      if (index < refresh_buckets.length - 1) {
-        url += '&';
-      }
-    });
-  }
 
   // Helper function to add query parameter
   const addParam = (key: string, value: string | number) => {
@@ -43,7 +31,8 @@ const getSchmoozedYouBucketedMatches = async ({
     url += `${key}=${value}`;
   };
 
-  if (filter != '' && filter != null) addParam(filter, 'true');
+  if (filter_chip != '' && filter_chip != null)
+    addParam('filter_chip', filter_chip);
   if (app_requested_refresh) addParam('app_requested_refresh', 'true');
 
   // Add pagination parameters
