@@ -144,7 +144,7 @@ const RangeSliderField = memo(
           <StyledText>{title}</StyledText>
         </View>
         <StyledText style={styles.rangeText} variant="b2-m">
-          {isSameValue ? 'Only ' : 'Between '}
+          {isSameValue ? 'Exact ' : 'Between '}
           <StyledText style={styles.rangeTextBlue} variant="b2-m">
             {isSameValue ? lowLabel : `${lowLabel} & ${highLabel}`}
           </StyledText>
