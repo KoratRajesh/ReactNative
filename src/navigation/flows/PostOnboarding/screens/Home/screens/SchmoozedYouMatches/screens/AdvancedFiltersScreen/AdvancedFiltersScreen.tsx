@@ -73,7 +73,8 @@ const SaveYourChangesModal = lazy(() =>
   }))
 );
 
-const AdvancedFiltersScreen = ({ navigation }: Props) => {
+const AdvancedFiltersScreen = ({ navigation, route }: Props) => {
+  const source = route.params?.source;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[14]),
@@ -88,54 +89,136 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
       select: (data) => data.advancedFilters,
     });
 
-  const callRefetchMatches = useCallback(
-    (from: 'set' | 'reset') => {
-      console.log('==> SY Filters updated successfully', from);
-      primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
-      setTimeout(() => {
-        allowBackActionRef.current = true;
-        refetchMatches();
-        navigation.goBack();
-      }, 400);
-    },
-    [navigation, refetchMatches]
+  const { data: availableItems } = useFetchAvailableItems();
+  const [localFilters, setLocalFilters] = useState<AdvancedFilters>(
+    advancedFilters ?? defaultFilters
+  );
+  const [isSaveChangesModalVisible, setIsSaveChangesModalVisible] =
+    useState(false);
+  const allowBackActionRef = useRef<boolean>(false);
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+  const isAdvancedFilterActive = useMemo(() => {
+    if (!availableItems) return false;
+    const { itemsExpireAt, itemsAvailable } = availableItems;
+    const expiresAt = itemsExpireAt?.syAdvancedFilter;
+    const available = itemsAvailable?.syAdvancedFilter ?? 0;
+    return expiresAt ? expiresAt > Date.now() : available > 0;
+  }, [availableItems]);
+
+  const isUnlimitedLikesActive = useMemo(() => {
+    if (!availableItems) return false;
+    const { itemsExpireAt, itemsAvailable } = availableItems;
+    const expiresAt = itemsExpireAt?.syUnlimitedLikes;
+    const available = itemsAvailable?.syUnlimitedLikes ?? 0;
+    return expiresAt ? expiresAt > Date.now() : available > 0;
+  }, [availableItems]);
+
+  const isSessionFiltered = useMemo(() => {
+    return JSON.stringify(localFilters) !== JSON.stringify(defaultFilters);
+  }, [localFilters]);
+
+  const isActualChange = useMemo(() => {
+    return (
+      JSON.stringify(localFilters) !==
+      JSON.stringify(advancedFilters ?? defaultFilters)
+    );
+  }, [localFilters, advancedFilters]);
+
+  const getFiltersAndValues = useCallback((filters: AdvancedFilters) => {
+    const active: string[] = [];
+    const values: Record<string, string | number> = {};
+
+    if (
+      (!!filters.minAge && filters.minAge !== defaultFilters.minAge) ||
+      (!!filters.maxAge && filters.maxAge !== defaultFilters.maxAge)
+    ) {
+      active.push('Age');
+      values['Age'] = `${filters.minAge}-${filters.maxAge}`;
+    }
+    if (
+      (!!filters.minHeightInches &&
+        filters.minHeightInches !== defaultFilters.minHeightInches) ||
+      (!!filters.maxHeightInches &&
+        filters.maxHeightInches !== defaultFilters.maxHeightInches)
+    ) {
+      active.push('Height');
+      values['Height'] = `${inchesToFeetAndInches(
+        filters.minHeightInches
+      )}-${inchesToFeetAndInches(filters.maxHeightInches)}`;
+    }
+    if (
+      filters.allowBeyondMaxDistance !== undefined &&
+      filters.allowBeyondMaxDistance !== defaultFilters.allowBeyondMaxDistance
+    ) {
+      active.push('Beyond Max Distance');
+      values['Beyond Max Distance'] = filters.allowBeyondMaxDistance
+        ? 'yes'
+        : 'no';
+    }
+    if (
+      !!filters.maxDistanceKm &&
+      filters.maxDistanceKm !== defaultFilters.maxDistanceKm
+    ) {
+      active.push('Distance');
+      values['Distance'] = `${filters.maxDistanceKm}km`;
+    }
+    if ((filters.religiousBelief?.length ?? 0) > 0) {
+      active.push('Religious Belief');
+      values['Religious Belief'] = filters.religiousBelief?.join(', ');
+    }
+    if ((filters.datingIntentions?.length ?? 0) > 0) {
+      active.push('Dating Intentions');
+      values['Dating Intentions'] = filters.datingIntentions?.join(', ');
+    }
+    if ((filters.smokingHabit?.length ?? 0) > 0) {
+      active.push('Smoking Habit');
+      values['Smoking Habit'] = filters.smokingHabit?.join(', ');
+    }
+    if ((filters.drinkingHabit?.length ?? 0) > 0) {
+      active.push('Drinking Habit');
+      values['Drinking Habit'] = filters.drinkingHabit?.join(', ');
+    }
+    if ((filters.languages?.length ?? 0) > 0) {
+      active.push('Languages');
+      values['Languages'] = filters.languages?.join(', ');
+    }
+
+    return {
+      filters: active.join(', '),
+      filters_count: active.length,
+      values: JSON.stringify(values),
+    };
+  }, []);
+
+  const serverFiltersInfo = useMemo(
+    () => getFiltersAndValues(advancedFilters ?? defaultFilters),
+    [advancedFilters, getFiltersAndValues]
   );
 
-  const loaderLottieRef = useRef<AnimatedLottieView>(null);
-  const { mutateAsync: setAdvancedFilters, isLoading: isSetting } =
-    useSYSetAdvancedFiltersMutation({
-      onSuccess: () => callRefetchMatches('set'),
-    });
-  const { mutate: resetAdvancedFilters, isLoading: isResetting } =
-    useAdvancedFilterResetMutation({
-      onSuccess: () => callRefetchMatches('reset'),
-    });
-
-  const isLoading = isSetting || isResetting;
-
-  const { data: availableItems } = useFetchAvailableItems();
-  const hasAdvancedFilters = useMemo(() => {
-    const { itemsExpireAt, itemsAvailable } = availableItems || {};
-    return (
-      (itemsExpireAt?.syAdvancedFilter ?? 0) > Date.now() ||
-      (itemsAvailable?.syAdvancedFilter ?? 0) > 0
-    );
-  }, [availableItems]);
-
-  const hasUnlimitedLikes = useMemo(() => {
-    const { itemsExpireAt, itemsAvailable } = availableItems || {};
-    return (
-      (itemsExpireAt?.syUnlimitedLikes ?? 0) > Date.now() ||
-      (itemsAvailable?.syUnlimitedLikes ?? 0) > 0
-    );
-  }, [availableItems]);
+  const localFiltersInfo = useMemo(
+    () => getFiltersAndValues(localFilters),
+    [getFiltersAndValues, localFilters]
+  );
 
   const commonMixpanelProperties = useMemo(
     () => ({
-      has_unlimited_likes: hasUnlimitedLikes ? 'yes' : 'no',
-      has_advanced_filters: hasAdvancedFilters ? 'yes' : 'no',
+      has_unlimited_likes: isUnlimitedLikesActive ? 'yes' : 'no',
+      has_advanced_filters: isAdvancedFilterActive ? 'yes' : 'no',
+      default_filters: serverFiltersInfo.filters,
+      default_filters_count: serverFiltersInfo.filters_count,
+      source,
+      filters: localFiltersInfo.filters,
+      // values: localFiltersInfo.values,
     }),
-    [hasAdvancedFilters, hasUnlimitedLikes]
+    [
+      isAdvancedFilterActive,
+      isUnlimitedLikesActive,
+      localFiltersInfo.filters,
+      // localFiltersInfo.values,
+      serverFiltersInfo.filters,
+      serverFiltersInfo.filters_count,
+      source,
+    ]
   );
 
   const logEvent = useCallback(
@@ -156,12 +239,29 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     [commonMixpanelProperties]
   );
 
-  const isAdvancedFilterActive = useMemo(() => {
-    if (!availableItems) return false;
-    const expiresAt = availableItems?.itemsExpireAt?.syAdvancedFilter;
-    const available = availableItems?.itemsAvailable?.syAdvancedFilter ?? 0;
-    return expiresAt ? expiresAt > Date.now() : available > 0;
-  }, [availableItems]);
+  const callRefetchMatches = useCallback(
+    (from: 'set' | 'reset') => {
+      console.log('==> SY Filters updated successfully', from);
+      primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+      setTimeout(() => {
+        allowBackActionRef.current = true;
+        refetchMatches();
+        navigation.goBack();
+      }, 400);
+    },
+    [navigation, refetchMatches]
+  );
+
+  const { mutateAsync: setAdvancedFilters, isLoading: isSetting } =
+    useSYSetAdvancedFiltersMutation({
+      onSuccess: () => callRefetchMatches('set'),
+    });
+  const { mutate: resetAdvancedFilters, isLoading: isResetting } =
+    useAdvancedFilterResetMutation({
+      onSuccess: () => callRefetchMatches('reset'),
+    });
+
+  const isLoading = isSetting || isResetting;
 
   const onPaymentSuccess = useCallback(
     (
@@ -170,11 +270,10 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
       didBuyAnything: boolean
     ) => {
       if (type === 'SY_ADVANCED_FILTER' && didBuyAnything) {
-        //Success
-        logEvent(EventEnum.SchmoozedYouScreen, 'Advanced Filter Purchased'); //TODO: Update event name
+        // call event if required
       }
     },
-    [logEvent]
+    []
   );
 
   const showPaywall = useCallback(() => {
@@ -189,46 +288,28 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     });
   }, [navigation, onPaymentSuccess]);
 
-  const [localFilters, setLocalFilters] = useState<AdvancedFilters>(
-    advancedFilters ?? defaultFilters
-  );
-
-  useEffect(() => {
-    if (advancedFilters) {
-      setLocalFilters(advancedFilters);
-    }
-  }, [advancedFilters]);
-
-  // Checks if any filters are active (not default)
-  const isSessionFiltered = useMemo(() => {
-    return JSON.stringify(localFilters) !== JSON.stringify(defaultFilters);
-  }, [localFilters]);
-
-  // Checks if local changes differ from what's on the server
-  const isActualChange = useMemo(() => {
-    return (
-      JSON.stringify(localFilters) !==
-      JSON.stringify(advancedFilters ?? defaultFilters)
-    );
-  }, [localFilters, advancedFilters]);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!isAdvancedFilterActive && isActualChange) {
-        setLocalFilters(advancedFilters ?? defaultFilters);
-      }
-    }, [isAdvancedFilterActive, isActualChange, advancedFilters])
-  );
+  const onPressBack = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
 
   const onPressUnlock = useCallback(() => {
     if (!isAdvancedFilterActive) {
+      logEvent(EventEnum.AdvancedFiltersScreen, 'CTA Clicked', {
+        cta: isAdvancedFilterActive
+          ? 'Apply Filters'
+          : 'Unlock Advanced Filters',
+      });
       showPaywall();
       return;
     }
     if (!isActualChange) {
+      //no change
       navigation.goBack();
       return;
     }
+    logEvent(EventEnum.AdvancedFiltersScreen, 'CTA Clicked', {
+      cta: isAdvancedFilterActive ? 'Apply Filters' : 'Unlock Advanced Filters',
+    });
     try {
       setAdvancedFilters({
         payload: convertKeysToSnake(localFilters) as SetAdvancedFiltersPayload,
@@ -238,6 +319,7 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     }
   }, [
     isAdvancedFilterActive,
+    logEvent,
     showPaywall,
     isActualChange,
     navigation,
@@ -245,28 +327,62 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     localFilters,
   ]);
 
-  const [isSaveChangesModalVisible, setIsSaveChangesModalVisible] =
-    useState(false);
-
-  const allowBackActionRef = useRef<boolean>(false);
-
-  const onPressBack = useCallback(() => {
-    navigation.goBack();
-  }, [navigation]);
-
-  useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', (e) => {
-      if (
-        e.data.action.type === 'GO_BACK' &&
-        !allowBackActionRef.current &&
-        isActualChange
-      ) {
-        e.preventDefault();
-        setIsSaveChangesModalVisible(true);
+  const onPressSaveChanges = useCallback(
+    (onPressYes: boolean) => {
+      logEvent(
+        EventEnum.AdvancedFiltersScreen,
+        'Save Changes Popup - Clicked',
+        {
+          cta: isAdvancedFilterActive
+            ? 'Apply Filters'
+            : 'Unlock Advanced Filters',
+          action: onPressYes ? 'Yes' : 'No',
+        }
+      );
+      if (!isAdvancedFilterActive) {
+        showPaywall();
+        return;
       }
+      allowBackActionRef.current = true;
+      setIsSaveChangesModalVisible(false);
+      if (onPressYes) {
+        onPressUnlock();
+      } else {
+        onPressBack();
+      }
+    },
+    [logEvent, isAdvancedFilterActive, showPaywall, onPressUnlock, onPressBack]
+  );
+
+  const onPressReset = useCallback(() => {
+    logEvent(EventEnum.AdvancedFiltersScreen, 'CTA Clicked', {
+      cta: 'Reset',
     });
-    return listener;
-  }, [isActualChange, navigation]);
+    if (!isAdvancedFilterActive) {
+      showPaywall();
+      return;
+    }
+    setLocalFilters(defaultFilters);
+    const isServerAlreadyDefault =
+      JSON.stringify(advancedFilters ?? defaultFilters) ===
+      JSON.stringify(defaultFilters);
+
+    if (!isServerAlreadyDefault) {
+      resetAdvancedFilters({});
+    }
+  }, [
+    logEvent,
+    isAdvancedFilterActive,
+    showPaywall,
+    advancedFilters,
+    resetAdvancedFilters,
+  ]);
+
+  const onValuesChangeStart = useCallback(() => {
+    if (!isAdvancedFilterActive) {
+      showPaywall();
+    }
+  }, [isAdvancedFilterActive, showPaywall]);
 
   const updateAgeRange = useCallback((value: [number, number]) => {
     setLocalFilters((prev) => ({
@@ -338,52 +454,58 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     []
   );
 
-  const onPressReset = useCallback(() => {
-    if (!isAdvancedFilterActive) {
-      showPaywall();
-      return;
+  const isOpenedEventLoggedRef = useRef(false);
+  useEffect(() => {
+    if (!isOpenedEventLoggedRef.current) {
+      logEvent(EventEnum.AdvancedFiltersScreen, 'Opened');
+      isOpenedEventLoggedRef.current = true;
     }
-    // Always reset local state for immediate feedback
-    setLocalFilters(defaultFilters);
+  }, [logEvent]);
 
-    // Check if server filters are already default
-    const isServerAlreadyDefault =
-      JSON.stringify(advancedFilters ?? defaultFilters) ===
-      JSON.stringify(defaultFilters);
-
-    if (!isServerAlreadyDefault) {
-      // If server has active filters, call the API to reset them
-      resetAdvancedFilters({});
+  useEffect(() => {
+    if (advancedFilters) {
+      setLocalFilters(advancedFilters);
     }
-  }, [
-    resetAdvancedFilters,
-    isAdvancedFilterActive,
-    showPaywall,
-    advancedFilters,
-  ]);
+  }, [advancedFilters]);
 
-  const onPressSaveChanges = useCallback(
-    (onPressYes: boolean) => {
-      if (!isAdvancedFilterActive) {
-        showPaywall();
-        return;
+  useFocusEffect(
+    useCallback(() => {
+      if (!isAdvancedFilterActive && isActualChange) {
+        setLocalFilters(advancedFilters ?? defaultFilters);
       }
-      allowBackActionRef.current = true;
-      setIsSaveChangesModalVisible(false);
-      if (onPressYes) {
-        onPressUnlock();
-      } else {
-        onPressBack();
-      }
-    },
-    [isAdvancedFilterActive, showPaywall, onPressUnlock, onPressBack]
+    }, [isAdvancedFilterActive, isActualChange, advancedFilters])
   );
 
-  const onValuesChangeStart = useCallback(() => {
-    if (!isAdvancedFilterActive) {
-      showPaywall();
-    }
-  }, [isAdvancedFilterActive, showPaywall]);
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      if (
+        e.data.action.type === 'GO_BACK' &&
+        !allowBackActionRef.current &&
+        isActualChange
+      ) {
+        e.preventDefault();
+        logEvent(
+          EventEnum.AdvancedFiltersScreen,
+          'Save Changes Popup - Appeared',
+          {
+            cta: isAdvancedFilterActive
+              ? 'Apply Filters'
+              : 'Unlock Advanced Filters',
+          }
+        );
+        setIsSaveChangesModalVisible(true);
+      }
+    });
+    return listener;
+  }, [
+    isActualChange,
+    navigation,
+    logEvent,
+    source,
+    localFiltersInfo.filters,
+    localFiltersInfo.values,
+    isAdvancedFilterActive,
+  ]);
 
   return (
     <>
@@ -419,6 +541,10 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
           <View style={styles.filtersWrap}>
             <AISearchField
               onPressSearch={() => {
+                logEvent(
+                  EventEnum.AdvancedFiltersScreen,
+                  'AI Search CTA Clicked'
+                );
                 navigation.navigate('AISchmoozedYouSearch', {
                   source: 'SCHMOOZED_YOU',
                   sourceForEvent: 'Schmoozed You',

@@ -343,7 +343,9 @@ type PostOnboardingFlowStackParamList = {
   };
   NewAiProfileRevealView: { profile: Profile };
   RevealPendingMatches: undefined;
-  AdvancedFilters: undefined;
+  AdvancedFilters: {
+    source: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter';
+  };
   FilteredAllProfiles: {
     bucketId: number;
     bucketName: string;

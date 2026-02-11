@@ -522,12 +522,21 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
   }, [syGrid]);
 
+  const isFocusedLoggedRef = useRef(false);
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('blur', () => {
+      isFocusedLoggedRef.current = false;
+    });
+    return unsubscribe;
+  }, [navigation]);
+
   useFocusEffect(
     useCallback(() => {
       if (skipOpenedEventRef.current) {
         skipOpenedEventRef.current = false;
         return;
       }
+      if (isFocusedLoggedRef.current) return;
       logEvent(EventEnum.SchmoozedYouScreen, 'Opened', {
         u2_pokes: u2_pokes_count,
         pokeProfiles: pokeProfiles?.length,
@@ -539,6 +548,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           0
         ),
       });
+      isFocusedLoggedRef.current = true;
     }, [
       hasMatches,
       logEvent,
@@ -552,13 +562,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const goToFilterScreen = useCallback(
     (type: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter') => {
       //chip
-      logEvent(EventEnum.SchmoozedYouScreen, 'Filtered Results', {
+      logEvent(EventEnum.SchmoozedYouScreen, 'Filter CTA Clicked', {
         type,
         // filters: <selected filters>
         // results: <count>"
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('AdvancedFilters');
+      navigation.navigate('AdvancedFilters', { source: type });
     },
     [logEvent, navigation]
   );
