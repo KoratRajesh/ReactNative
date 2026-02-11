@@ -94,6 +94,8 @@ const SubscriptionBalanceNudges = ({
       'aiCallSecond',
       'undoSnooze',
       'u1AiSearchReveal',
+      'syAdvancedFilter',
+      'syUnlimitedLikes',
     ];
 
     const items = availableItems.itemsAvailable;
