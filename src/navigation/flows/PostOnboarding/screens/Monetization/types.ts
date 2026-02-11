@@ -2,6 +2,7 @@ import {
   AiPurchaseFlowSourceName,
   ComboOfferFlowSourceName,
   ExhaustionFlowSourceName,
+  Intervention,
   PremiumTiersFlowSourceName,
   PurchasableGroupTypes,
   PurchaseFlowSourceName,
@@ -73,7 +74,7 @@ type MonetizationFlowStackParamList = {
     source?: string;
   };
   PremiumNudge: {
-    source?: string;
+    data: Intervention;
   };
 };
 

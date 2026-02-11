@@ -18,6 +18,8 @@ const styles = StyleSheet.create({
   carouselItem: {
     alignItems: 'center',
     borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[1],
     height: 52,
     justifyContent: 'center',
     overflow: 'hidden',
@@ -50,9 +52,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   headerIcon: {
-    height: '90%',
-    top: 4,
-    width: '100%',
+    height: dimensions[4],
+    top: 2,
+    width: dimensions[9.5],
   },
   headerWrap: {
     left: 20,
@@ -84,10 +86,12 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[8],
   },
+  matchInfoItem: { gap: dimensions[4] },
   matchesInfoWrap: {
     alignItems: 'center',
     gap: dimensions[4],
   },
+  otherInfoWrap: { alignItems: 'center', paddingTop: dimensions[5] },
   productsRow: {
     height: 36,
   },

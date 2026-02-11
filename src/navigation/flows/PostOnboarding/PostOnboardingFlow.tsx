@@ -1217,13 +1217,18 @@ const PostOnboardingFlow = () => {
 
   const showPremiumNudge = useCallback(
     (interventionData: Intervention) => {
-      console.log('===> ', interventionData);
-      navigation.navigate('Monetization', {
-        screen: 'PremiumNudge',
-        params: {
-          source: '',
-        },
-      });
+      const subType = interventionData.subtype;
+      if (
+        subType === 'ACTIVE_SUB' ||
+        subType === 'EXPIRED_SUB' ||
+        subType === 'POWER_USER' ||
+        subType === 'HOPIUM'
+      ) {
+        navigation.navigate('Monetization', {
+          screen: 'PremiumNudge',
+          params: { data: interventionData },
+        });
+      }
     },
     [navigation]
   );
@@ -2034,10 +2039,7 @@ const PostOnboardingFlow = () => {
         } else if (interventionData.type === 'USER_BEHAVIOUR') {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();
-        } else if (
-          interventionData.type === 'PREMIUM_NUDGE' &&
-          interventionData.subtype === 'TRIGGERED'
-        ) {
+        } else if (interventionData.type === 'PREMIUM_NUDGE') {
           showPremiumNudge(interventionData);
           consumeCurrentIntervention();
         } else if (
