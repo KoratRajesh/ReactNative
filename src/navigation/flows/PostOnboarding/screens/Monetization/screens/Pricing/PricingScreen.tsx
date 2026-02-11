@@ -883,7 +883,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     groupType: PurchasableGroupTypes
   ) => {
     logPurchaseScreenEvents('Upsell Nudge Clicked', {
-      nudge,
+      nudge_type: nudge,
     });
     if (nudge === 'CMB__SCP_BSP') {
       navigation.navigate('Monetization', {

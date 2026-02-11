@@ -643,19 +643,30 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     },
     [refetch]
   );
-  // moreMatchesSheetRef.current?.present();
 
   const onPressSeeWhoLikesYou = useCallback(
     (from: 'locked_profile' | 'more_matches') => {
-      const filter =
+      const filterKey =
         primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
+      const queryData =
+        queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+          QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
+        );
+      const bottomSheetConfig = queryData?.filterConfig.filters.find(
+        (filter) => filter.key === filterKey
+      )?.bottomSheetConfig;
+      const pending_matches_match =
+        bottomSheetConfig?.description?.match(/\d+/);
+      const pending_matches = pending_matches_match
+        ? parseInt(pending_matches_match[0], 10)
+        : 0;
       moreMatchesSheetRef.current?.close();
       if (from === 'more_matches') {
         logEvent(EventEnum.UnlimitedLikesBS, 'Clicked', {
           from,
-          filter,
+          filter: filterKey,
           screen: 'Schmoozed You',
-          // pending_matches: 0, //TODO:
+          pending_matches,
         });
       }
       navigation.navigate('Monetization', {
@@ -667,7 +678,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         },
       });
     },
-    [logEvent, navigation, onPaymentSuccess]
+    [logEvent, navigation, onPaymentSuccess, queryClient]
   );
 
   const onPressMatchItem = useCallback(

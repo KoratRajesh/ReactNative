@@ -51,6 +51,7 @@ import { QueryKeyGenerator } from '@utils';
 import { queryClient } from '@providers';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PurchasableGroupTypes } from '@types';
 
 const NUM_COLS = 2;
 
@@ -370,19 +371,43 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     ]
   );
 
-  const onPaymentSuccess = useCallback(() => {
-    //
-  }, []);
+  const onPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything: boolean
+    ) => {
+      if (type === 'SY_UNLIMITED_LIKES' && didBuyAnything) {
+        primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+        refetch();
+      }
+    },
+    [refetch]
+  );
 
   const onPressSeeWhoLikesYou = useCallback(
     (from: 'locked_profile' | 'more_matches') => {
       moreMatchesSheetRef.current?.close();
+      const filterKey =
+        primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
+      const queryData =
+        queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+          QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
+        );
+      const bottomSheetConfig = queryData?.filterConfig.filters.find(
+        (filter) => filter.key === filterKey
+      )?.bottomSheetConfig;
+      const pending_matches_match =
+        bottomSheetConfig?.description?.match(/\d+/);
+      const pending_matches = pending_matches_match
+        ? parseInt(pending_matches_match[0], 10)
+        : 0;
       if (from === 'more_matches') {
         logEvent(EventEnum.UnlimitedLikesBS, 'Clicked', {
           from,
           filter: bucketName,
           screen: 'Filtered All Profiles Screen',
-          // pending_matches: 0, //TODO:
+          pending_matches,
         });
       }
       moreMatchesSheetRef.current?.close();
