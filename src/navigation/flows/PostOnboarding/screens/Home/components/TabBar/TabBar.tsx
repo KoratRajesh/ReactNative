@@ -6,7 +6,6 @@ import {
   useProfileBoostQuery,
   useRevealPendingMatchesPaginated,
   useShortcutCurrentStatus,
-  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -95,7 +94,6 @@ const TabBar = ({ navigation, state }: Props) => {
     aiSearchTabIconAppearedEventSend.current = true;
   }
   const { data } = useAIBotFeatureQuery({});
-  const shortcutTabVisible = useShortcutTabVisible();
   const shortcutCurrentStatus = useShortcutCurrentStatus();
   const { mutate: initMutate } = useInitDataMutation();
   const { data: configData } = useFetchInitData({});
@@ -128,7 +126,7 @@ const TabBar = ({ navigation, state }: Props) => {
         eventName: 'Pressed on tab',
         properties: {
           tab:
-            !userDataLoading && userData?.gender != 'Male'
+            route.name === 'Insights' && userData?.gender != 'Male'
               ? 'AI Search'
               : route.name === 'AIBot' && userData?.gender === 'Male'
               ? 'AI Search'
@@ -168,15 +166,15 @@ const TabBar = ({ navigation, state }: Props) => {
         const type = data?.chatroomDetails.chatroomType ?? '';
         if (type === 'cupid') {
           if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
-            // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
             navigation.navigate('AIBot', {
               screen: 'AIChatScreen',
               params: {
                 chatroomId: data?.chatroomDetails.chatroomMeta[type].chatroomId,
               },
+              showTabBar: true,
             });
           } else {
-            navigation.navigate('AIBot');
+            navigation.navigate('AIBot', { showTabBar: true });
           }
         } else if (
           data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
@@ -184,9 +182,10 @@ const TabBar = ({ navigation, state }: Props) => {
           // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
           navigation.navigate('AIBot', {
             screen: 'PersonaSelectionScreen',
+            showTabBar: true,
           });
         } else {
-          navigation.navigate('AIBot');
+          navigation.navigate('AIBot', { showTabBar: true });
         }
         return;
         // if (data?.chatroomDetails.chatroomType[type].chatroomId) {
@@ -249,22 +248,6 @@ const TabBar = ({ navigation, state }: Props) => {
     );
   });
 
-  // const getCurrentAIBotScreen = (tabIndex: number) => {
-  //   const routes = navigation.getState().routes;
-  //   if (!routes) return false;
-  //   const aibotTab = routes[tabIndex];
-  //   if (!aibotTab) return false;
-  //   if (aibotTab.state) {
-  //     const { routes: stackRoutes, index } = aibotTab.state;
-  //     const lastRoute = stackRoutes?.[index ?? 0];
-  //     return lastRoute?.name === 'PersonaSelectionScreen';
-  //   }
-  //   if (!aibotTab.params) {
-  //     return true;
-  //   }
-  //   return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
-  // };
-
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
     if (stateFromNavigation.index !== 1) return false;
@@ -278,22 +261,24 @@ const TabBar = ({ navigation, state }: Props) => {
   }, [navigation]);
 
   const currentIndex = state.index;
-  // const isOnAIBot = (index: number) =>
-  //   currentIndex === index && !getCurrentAIBotScreen(index);
 
   if (isOnReactToMatch) return null;
-  if (shortcutTabVisible) {
-    // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
-    // Hide tab bar when on AIBot tab (including PersonaSelectionScreen)
-    if (currentIndex === 3) return null;
-  } else if (userData?.gender != 'Male') {
-    // Non-male users: MemeSwipe, SchmoozedYou, Insights (Search), AIBot, ChatList
-    // AIBot is at index 3, Insights (Search) is at index 2
-    if (currentIndex === 2 || currentIndex === 3) return null;
-  } else {
-    // Male users: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList
-    // AIBot is at index 2, Insights is at index 3. Hide when on either (including PersonaSelectionScreen).
-    if (currentIndex === 2 || currentIndex === 3) return null;
+
+  const currentRoute = state.routes[currentIndex];
+  if (currentRoute.name === 'AIBot') {
+    const showTabBar = (currentRoute.params as { showTabBar?: boolean })
+      ?.showTabBar;
+    if (!showTabBar) return null;
+
+    if (currentRoute.state) {
+      const nestedRoute =
+        currentRoute.state.routes[currentRoute.state.index ?? 0];
+      if (nestedRoute.name !== 'PersonaSelectionScreen') {
+        return null;
+      }
+    }
+  } else if (currentRoute.name === 'Insights') {
+    return null;
   }
   return (
     <View style={[styles.wrapper, footerStyle]}>

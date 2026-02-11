@@ -961,7 +961,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'religion_selection_card'
         );
         return {
           ...oldData,
@@ -996,7 +996,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'intrest_selection_card'
         );
         return {
           ...oldData,
@@ -1079,7 +1079,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'global_ai_search_card'
         );
         return {
           ...oldData,
