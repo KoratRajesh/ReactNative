@@ -30,14 +30,14 @@ import styles from './styles';
 import type { Props } from './types';
 import { StyledText, Triangle } from '@components';
 
-const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
+const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
   MemeSwipe: FaceIcon,
   SchmoozedYou: HeartIcon,
   AIBot: BotIcon,
   Insights: InsightsIcon,
   Shortcut: ShortcutIcon,
-} as const;
+};
 
 const BUTTON_HEIGHT = dimensions[8];
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -72,20 +72,27 @@ const TabBar = ({ navigation, state }: Props) => {
     });
   }, [state.routes, userData?.gender]);
 
+  const currentPathIconMap = useMemo(() => {
+    const map = { ...BASE_PATH_ICON_MAP };
+    if (!userDataLoading && userData?.gender) {
+      if (userData.gender !== 'Male') {
+        map['Insights'] = () => (
+          <SearchBottomTab sparkleColor={searchTabSparkleColor} />
+        );
+      } else {
+        map['AIBot'] = () => (
+          <SearchBottomTab sparkleColor={searchTabSparkleColor} />
+        );
+      }
+    }
+    return map;
+  }, [userData?.gender, userDataLoading, searchTabSparkleColor]);
+
   if (!userDataLoading && userData?.gender && userData?.gender != 'Male') {
     if (!aiSearchTabIconAppearedEventSend.current) {
       logEvent(EventEnum.AISearchTab, 'Appeared');
     }
     aiSearchTabIconAppearedEventSend.current = true;
-    pathIconMap['Insights'] = () => (
-      <SearchBottomTab sparkleColor={searchTabSparkleColor} />
-    );
-  }
-
-  if (!userDataLoading && userData?.gender === 'Male') {
-    pathIconMap['AIBot'] = () => (
-      <SearchBottomTab sparkleColor={searchTabSparkleColor} />
-    );
   }
   const { data } = useAIBotFeatureQuery({});
   const shortcutTabVisible = useShortcutTabVisible();
@@ -228,7 +235,7 @@ const TabBar = ({ navigation, state }: Props) => {
       });
     };
 
-    const IconComponent = pathIconMap[route.name];
+    const IconComponent = currentPathIconMap[route.name];
 
     return (
       <Pressable
