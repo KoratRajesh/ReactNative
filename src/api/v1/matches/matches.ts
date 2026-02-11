@@ -42,6 +42,7 @@ import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
 import { convertKeysToCamel } from '@utils/utility';
 import { AvailableItemRaw } from '../products/types';
 import { transformAvailableItemsData } from '../products/utils';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -180,13 +181,23 @@ const getAISearchResults = async ({ searchTerm }: { searchTerm: string }) => {
 };
 const getAIGlobalSearchResults = async ({
   searchTerm,
+  isSuggestedQuery,
 }: {
   searchTerm: string;
+  isSuggestedQuery?: boolean;
 }) => {
+  const queryParams = new URLSearchParams({
+    query_text: searchTerm,
+  });
+
+  if (isSuggestedQuery !== undefined) {
+    queryParams.append('is_suggested_query', isSuggestedQuery.toString());
+  }
+
   const response = await fetcher<{
     data: GlobalSerchMiniProfilesRaw;
   }>(
-    `${PATH_PREFIX}/pending-match/nls/search-results?query_text=${searchTerm}`,
+    `${PATH_PREFIX}/pending-match/nls/search-results?${queryParams.toString()}`,
     {
       method: 'GET',
     }
@@ -200,6 +211,19 @@ const getAIGlobalSearchResults = async ({
     });
   }
   return convertKeysToCamel(response.data) as GlobalSerchMiniProfiles;
+};
+
+const getPendingMatchSearchSuggestions = async () => {
+  const response = await fetcher<{
+    data: {
+      search_suggestions: string[];
+    };
+  }>(`${PATH_PREFIX}/pending-match/nls/search-suggestions`, {
+    method: 'GET',
+  });
+  return convertKeysToCamel(response.data) as CamelCasedPropertiesDeep<{
+    search_suggestions: string[];
+  }>;
 };
 
 const revealPendingMatch = async ({
@@ -476,6 +500,7 @@ export {
   getFullViewForUserIds,
   getInvitedCrushes,
   getMatchEquation,
+  getPendingMatchSearchSuggestions,
   getRevealPendingMatchesPaginated,
   getShouldShowMatchFeedback,
   getSingleSchmoozedYouMatch,

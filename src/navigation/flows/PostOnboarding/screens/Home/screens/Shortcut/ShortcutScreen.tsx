@@ -22,6 +22,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   usePaginatedShortcutMatchQuery,
+  usePendingMatchSearchSuggestionsQuery,
   useProfileBoostQuery,
   useShortcutBluredInfo,
   useShortcutConfigInfo,
@@ -86,6 +87,7 @@ import {
   ShortcutScreenNavigationProp,
   UserClickedNotifyMe,
 } from './types';
+import { Dimensions } from 'react-native';
 
 const height = 20;
 const gradientColors = [
@@ -600,6 +602,16 @@ const ShortcutProfilesScreen = ({
   const isShortcutAvailable = useMemo(() => {
     return eligiblePlans.length > 0;
   }, [eligiblePlans.length]);
+
+  const { data: suggestionsData } = usePendingMatchSearchSuggestionsQuery();
+  const randomSuggestion = useMemo(() => {
+    if (suggestionsData?.searchSuggestions?.length) {
+      return suggestionsData.searchSuggestions[
+        Math.floor(Math.random() * suggestionsData.searchSuggestions.length)
+      ];
+    }
+    return 'Short girl, movie lover';
+  }, [suggestionsData]);
 
   const blurredData: string[] = useMemo(() => {
     if (!profilesList?.pages?.length) return [];
@@ -1213,6 +1225,7 @@ const ShortcutProfilesScreen = ({
       ctaAppearedEventSent.current = true;
     }
   }, [logEvent, showSearchNudge]);
+  const widthSetRefTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   return (
     <ScreenFrame>
       <Modal transparent animationType="fade" visible={false}>
@@ -1281,7 +1294,7 @@ const ShortcutProfilesScreen = ({
                       marginLeft: dimensions[2],
                     }}
                   >
-                    Short girl, movie lover
+                    {randomSuggestion}
                   </StyledText>
                 </View>
               </Pressable>
@@ -1323,9 +1336,14 @@ const ShortcutProfilesScreen = ({
                 onLayout={(event) => {
                   const { width } = event.nativeEvent.layout;
                   if (width > 0 && textContainerWidth === 0) {
-                    setTextContainerWidth(width);
-                    // Set initial animated width to measured width
-                    animatedWidth.value = width;
+                    if (widthSetRefTimeout.current) {
+                      clearTimeout(widthSetRefTimeout.current);
+                    }
+                    widthSetRefTimeout.current = setTimeout(() => {
+                      setTextContainerWidth(width);
+                      // Set initial animated width to measured width
+                      animatedWidth.value = width;
+                    }, 500);
                   }
                 }}
               >
@@ -1335,10 +1353,11 @@ const ShortcutProfilesScreen = ({
                   variant="h4"
                   style={{
                     color: colors.typography.typoWhite,
-                    marginLeft: dimensions[2],
+                    marginLeft: dimensions[1],
+                    maxWidth: Dimensions.get('window').width * 0.75,
                   }}
                 >
-                  Short girl, movie lover
+                  {randomSuggestion}
                 </StyledText>
               </View>
             </Animated.View>

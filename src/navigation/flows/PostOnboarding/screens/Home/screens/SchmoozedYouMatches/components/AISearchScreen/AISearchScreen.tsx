@@ -121,6 +121,7 @@ const AISearchScreen = ({ navigation, route }) => {
   );
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const isSuggestedQuery = useRef(false);
   const [initialSearchView, setInitialSearchView] = useState(true);
   const { getCommonProperties, logEvent } = useGlobalAiSearchEvents(source);
   const sourceForEvent = route.params?.sourceForEvent;
@@ -333,6 +334,7 @@ const AISearchScreen = ({ navigation, route }) => {
     allProfilesReacted,
   } = useGlobalAISearch({
     query: searchTerm,
+    isSuggestedQuery: isSuggestedQuery.current,
     enabled:
       searchTerm.length >= 2 &&
       !initialSearchView &&
@@ -402,6 +404,7 @@ const AISearchScreen = ({ navigation, route }) => {
 
   const [searchCount, setSearchCount] = useState(0);
   const handleSearch = (text: string) => {
+    isSuggestedQuery.current = false;
     setSearchTerm(text);
   };
 
@@ -1330,6 +1333,7 @@ const AISearchScreen = ({ navigation, route }) => {
                         <View style={styles.suggestionSectionContainer}>
                           <SuggestionSearchView
                             onSuggestionPress={async (term: string) => {
+                              isSuggestedQuery.current = true;
                               setSearchTerm(term);
                               await new Promise((resolve) =>
                                 setTimeout(resolve, 500)

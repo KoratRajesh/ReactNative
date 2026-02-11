@@ -270,6 +270,12 @@ const QueryKeyGenerator = {
     'pending',
     'matches',
   ],
+  PendingMatchSearchSuggestions: () => [
+    'pending',
+    'match',
+    'search',
+    'suggestions',
+  ],
   DeeplinkInfo: () => ['deeplink', 'info'],
   ProfileFullData: () => ['profile', 'full', 'data'],
   DropoffOffersTrigger: () => ['dropoff', 'offers', 'trigger'],
