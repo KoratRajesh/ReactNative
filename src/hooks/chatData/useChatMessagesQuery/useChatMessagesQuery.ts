@@ -65,7 +65,6 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
             }
 
             return {
-              chatMessage: JSON.stringify(m),
               jsonMessage: m,
               chatroomId: chatRoomId,
               createdAt: currentTimestamp,
@@ -193,7 +192,6 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
         }
 
         return {
-          chatMessage: JSON.stringify(m),
           jsonMessage: m,
           chatroomId: chatRoomId,
           createdAt: currentTimestamp,

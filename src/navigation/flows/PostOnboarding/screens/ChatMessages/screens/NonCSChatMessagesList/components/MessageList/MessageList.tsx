@@ -67,7 +67,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
     },
     listRef
   ) => {
-    const { data, fetchNextPage, isFetching, hasNextPage, fetchingNextPage } =
+    const { data, fetchNextPage, isFetching, hasNextPage, isFetchingNextPage } =
       useChatMessagesQuery({
         chatRoomId,
       });
@@ -466,7 +466,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
                 }
               }}
             />
-            <Show when={fetchingNextPage}>
+            <Show when={isFetchingNextPage}>
               <View
                 style={{
                   position: 'absolute',

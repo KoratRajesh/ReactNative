@@ -245,7 +245,6 @@ const useSendMessageMutation = ({
         message.updatedAt = message.updatedAt + 10;
       }
       const dbMessage = {
-        chatMessage: JSON.stringify(message),
         jsonMessage: message,
         chatroomId: chatRoomId,
         createdAt: message.createdAt,
@@ -382,7 +381,7 @@ const useSendMessageMutation = ({
           await sendMessage({
             authToken,
             chatRoomId: chatRoomId,
-            message: parentMessage,
+            message: parentMessage.jsonMessage,
           });
           await sendMessage({
             authToken,
