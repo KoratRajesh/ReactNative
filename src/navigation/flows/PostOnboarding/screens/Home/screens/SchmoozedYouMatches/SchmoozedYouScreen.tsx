@@ -350,9 +350,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     );
   }, [data?.filterConfig?.filters]);
 
+  const totalSyProfiles = useMemo(() => {
+    return syGrid?.reduce((acc, item) => acc + item.data.length, 0) ?? 0;
+  }, [syGrid]);
+
   const showProfileListingView = useMemo(() => {
-    return hasMatches || activeFilterCount > 0;
-  }, [activeFilterCount, hasMatches]);
+    return totalSyProfiles > 0 || activeFilterCount > 0;
+  }, [activeFilterCount, totalSyProfiles]);
 
   useEffect(() => {
     if (hasMatches && fieldFillStatus?.isHometownChange) {
@@ -1177,9 +1181,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       }
     }, 2000);
   }, [initData?.userAppConfig?.poke, initMutate]);
-  const totalSyProfiles = useMemo(() => {
-    return syGrid?.reduce((acc, item) => acc + item.data.length, 0) ?? 0;
-  }, [syGrid]);
 
   const onDismissUndoInfo = useCallback(() => {
     setIsUndoInfoModalVisible(false);
