@@ -98,11 +98,13 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   const { data: syData, refetch } = useSchmoozedYouMatchesV2({
     filterKey,
   });
+
   useSchmoozedYouRefetch({
     refetchAfterSecs: syData?.refetchAfterSecs,
     refetch,
     isEnabled: true,
   });
+
   const { paginateBucket } = useFetchSyBucketData();
   const [isPaginating, setIsPaginating] = useState(false);
   const { data: syCacheData } = useSchmoozedYouCache({
@@ -118,6 +120,48 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   const incognitoStatus = useMemo(() => {
     return user?.incognitoStatus ?? false;
   }, [user?.incognitoStatus]);
+
+  const hasAdvancedFilters = useMemo(() => {
+    const { itemsExpireAt, itemsAvailable } = availableItems || {};
+    return (
+      (itemsExpireAt?.syAdvancedFilter ?? 0) > Date.now() ||
+      (itemsAvailable?.syAdvancedFilter ?? 0) > 0
+    );
+  }, [availableItems]);
+
+  const hasUnlimitedLikes = useMemo(() => {
+    const { itemsExpireAt, itemsAvailable } = availableItems || {};
+    return (
+      (itemsExpireAt?.syUnlimitedLikes ?? 0) > Date.now() ||
+      (itemsAvailable?.syUnlimitedLikes ?? 0) > 0
+    );
+  }, [availableItems]);
+
+  const commonMixpanelProperties = useMemo(
+    () => ({
+      has_unlimited_likes: hasUnlimitedLikes ? 'yes' : 'no',
+      has_advanced_filters: hasAdvancedFilters ? 'yes' : 'no',
+    }),
+    [hasAdvancedFilters, hasUnlimitedLikes]
+  );
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType,
+        eventName,
+        properties: {
+          ...commonMixpanelProperties,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [commonMixpanelProperties]
+  );
 
   const activeFilterCount = useMemo(() => {
     const filters = syData?.advancedFilters;
@@ -148,14 +192,12 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
 
   const goToFilterScreen = useCallback(
     (from?: 'FTUE' | 'FAB' | 'TOP_BAR' | 'EMPTY_FILTER') => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.SchmoozedYouScreen,
-        eventName: 'Preferences screen',
-        properties: { from },
+      logEvent(EventEnum.SchmoozedYouScreen, 'Preferences screen', {
+        from,
       });
       navigation.navigate('AdvancedFilters');
     },
-    [navigation]
+    [logEvent, navigation]
   );
 
   const recentMatches = useMemo(() => {
@@ -273,44 +315,40 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
       const u2Zodiac = '';
       const areZodiacsSame = 'NA';
 
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchesTab,
-        eventName: 'Match card',
-        properties: {
-          incognito_mode: incognitoStatus ? 'on' : 'off',
-          index_of_match: index,
-          screen: 'SchmoozedYou',
-          other_user_id: item.otherUserProfile.userId,
-          action,
-          tag_name: isRecentMatch
-            ? 'new_match'
-            : item.otherUserProfile.activityStatus ?? undefined,
-          profile_verified: item.otherUserProfile.isProfileVerified,
-          premium_interaction: item.matchUserActions.isSuperliked
-            ? 'superliked'
-            : item.matchUserActions.compliments.length > 0
-            ? 'complimented'
-            : item.matchUserActions.pokeNote
-            ? 'poked'
-            : undefined,
-          // expiration_time: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
-          // prompt_count: item.otherUserProfile.bioPromptResponses.length,
-          // photo_count: item.otherUserProfile.userMedia.length,
-          // profile_completition:
-          //   item.otherUserProfile.profileCompletionPercentage,
-          filter: mixpanelKey,
-          is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
-          action_on_match: action,
-          used_travel_pass: item.matchDetails.isUsingTravelPass,
-          undo_balance: totalUndosLeft,
-          undo_ab_exp_variant: undoVariant,
-          undo_button_state: undoProfile ? 'enabled' : 'disabled',
-          interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
-          no_of_interests: noOfInterests,
-          user_zodiac: myZodiac || 'not visible',
-          other_user_zodiac: u2Zodiac || 'not visible',
-          are_zodiacs_same: areZodiacsSame,
-        },
+      logEvent(EventEnum.MatchesTab, 'Match card', {
+        incognito_mode: incognitoStatus ? 'on' : 'off',
+        index_of_match: index,
+        screen: 'SchmoozedYou',
+        other_user_id: item.otherUserProfile.userId,
+        action,
+        tag_name: isRecentMatch
+          ? 'new_match'
+          : item.otherUserProfile.activityStatus ?? undefined,
+        profile_verified: item.otherUserProfile.isProfileVerified,
+        premium_interaction: item.matchUserActions.isSuperliked
+          ? 'superliked'
+          : item.matchUserActions.compliments.length > 0
+          ? 'complimented'
+          : item.matchUserActions.pokeNote
+          ? 'poked'
+          : undefined,
+        // expiration_time: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
+        // prompt_count: item.otherUserProfile.bioPromptResponses.length,
+        // photo_count: item.otherUserProfile.userMedia.length,
+        // profile_completition:
+        //   item.otherUserProfile.profileCompletionPercentage,
+        filter: mixpanelKey,
+        is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
+        action_on_match: action,
+        used_travel_pass: item.matchDetails.isUsingTravelPass,
+        undo_balance: totalUndosLeft,
+        undo_ab_exp_variant: undoVariant,
+        undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        no_of_interests: noOfInterests,
+        user_zodiac: myZodiac || 'not visible',
+        other_user_zodiac: u2Zodiac || 'not visible',
+        are_zodiacs_same: areZodiacsSame,
       });
       isGoingToReactToMatchRef.current = true;
 
@@ -320,14 +358,15 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
       });
     },
     [
-      user?.sunsign,
-      incognitoStatus,
       calculateNextNMatches,
       checkIfIsRecentMatch,
-      navigation,
+      user?.sunsign,
+      logEvent,
+      incognitoStatus,
       totalUndosLeft,
-      undoProfile,
       undoVariant,
+      undoProfile,
+      navigation,
     ]
   );
 
@@ -338,17 +377,14 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   const onPressSeeWhoLikesYou = useCallback(
     (from: 'locked_profile' | 'more_matches') => {
       moreMatchesSheetRef.current?.close();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UnlimitedLikesBS,
-        eventName: 'Clicked',
-        properties: {
+      if (from === 'more_matches') {
+        logEvent(EventEnum.UnlimitedLikesBS, 'Clicked', {
           from,
           filter: bucketName,
           screen: 'Filtered All Profiles Screen',
-          pending_matches: 0, //TODO:
-        },
-      });
-
+          // pending_matches: 0, //TODO:
+        });
+      }
       moreMatchesSheetRef.current?.close();
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -360,7 +396,7 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [bucketName, navigation, onPaymentSuccess]
+    [bucketName, logEvent, navigation, onPaymentSuccess]
   );
 
   const onPressMatchItem = useCallback(
@@ -369,33 +405,33 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
       index,
       isLocked,
     }: {
-      item: SyMiniViewProfile | MatchProfile;
+      item: SyMiniViewProfile;
       index: number;
       isLocked: boolean;
     }) => {
       if (isLocked) {
         const filterKey =
           primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
-        const queryData =
-          queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-            QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
-          );
-        const mixpanelKey = queryData?.filterConfig.filters.find(
+        const mixpanelKey = syData?.filterConfig.filters.find(
           (filter) => filter.key === filterKey
         )?.mixpanelKey;
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchesTab,
-          eventName: 'Pressed on locked match',
-          properties: {
-            filter: mixpanelKey,
-          },
+
+        logEvent(EventEnum.SchmoozedYouScreen, 'Blurred Profile Clicked', {
+          filter: mixpanelKey,
+          default_filters_count: activeFilterCount,
         });
         onPressSeeWhoLikesYou('locked_profile');
         return;
       }
-      navigateToMatchScreen(index, item as SyMiniViewProfile);
+      navigateToMatchScreen(index, item);
     },
-    [navigateToMatchScreen, onPressSeeWhoLikesYou]
+    [
+      activeFilterCount,
+      logEvent,
+      navigateToMatchScreen,
+      onPressSeeWhoLikesYou,
+      syData?.filterConfig.filters,
+    ]
   );
 
   const renderListItem = useCallback(
@@ -476,13 +512,9 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
 
     if (isAtBottom && hasSomeLockedMatches) {
       moreMatchesSheetRef.current?.present();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UnlimitedLikesBS,
-        eventName: 'Appeared',
-        properties: {
-          filter: bucketName,
-          screen: 'Filtered All Profiles Screen',
-        },
+      logEvent(EventEnum.UnlimitedLikesBS, 'Appeared', {
+        filter: bucketName,
+        screen: 'Filtered All Profiles Screen',
       });
     }
   };

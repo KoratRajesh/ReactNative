@@ -6,9 +6,10 @@ import { borderRadii, colors, dimensions, PREMIUM_ICON_MAP } from '@foundation';
 
 interface Props {
   onPress?: () => void;
+  type: 'SY_ADVANCED_FILTER' | 'SY_UNLIMITED_LIKES';
 }
 
-const PremiumProUpsell = ({ onPress }: Props) => {
+const PremiumProUpsell = ({ onPress, type }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <LinearGradient
@@ -21,10 +22,14 @@ const PremiumProUpsell = ({ onPress }: Props) => {
           style={styles.icon}
         />
         <View style={styles.infoWrap}>
-          <StyledText variant="b2-m">Upgrade to Premium Plus</StyledText>
+          <StyledText variant="b2-m">Upgrade to Premium PRO</StyledText>
           <StyledText>
             <StyledText style={styles.highlightedText} variant="b2-m">
-              Get Advanced filters
+              {`Get ${
+                type === 'SY_ADVANCED_FILTER'
+                  ? 'Advanced filters'
+                  : 'Unlimited likes'
+              }`}
             </StyledText>
             <StyledText variant="b2-m"> and a lot more</StyledText>
           </StyledText>

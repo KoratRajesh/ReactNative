@@ -43,6 +43,7 @@ import { useFetchInitData } from '@hooks';
 import { inchesToFeetAndInches } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/utils';
 import { AdvancedFilters } from '@api/v5/matches/types';
 import { PurchasableGroupTypes } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 export const MIN_AGE = 18;
 export const MAX_AGE = 45;
@@ -113,6 +114,47 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
   const isLoading = isSetting || isResetting;
 
   const { data: availableItems } = useFetchAvailableItems();
+  const hasAdvancedFilters = useMemo(() => {
+    const { itemsExpireAt, itemsAvailable } = availableItems || {};
+    return (
+      (itemsExpireAt?.syAdvancedFilter ?? 0) > Date.now() ||
+      (itemsAvailable?.syAdvancedFilter ?? 0) > 0
+    );
+  }, [availableItems]);
+
+  const hasUnlimitedLikes = useMemo(() => {
+    const { itemsExpireAt, itemsAvailable } = availableItems || {};
+    return (
+      (itemsExpireAt?.syUnlimitedLikes ?? 0) > Date.now() ||
+      (itemsAvailable?.syUnlimitedLikes ?? 0) > 0
+    );
+  }, [availableItems]);
+
+  const commonMixpanelProperties = useMemo(
+    () => ({
+      has_unlimited_likes: hasUnlimitedLikes ? 'yes' : 'no',
+      has_advanced_filters: hasAdvancedFilters ? 'yes' : 'no',
+    }),
+    [hasAdvancedFilters, hasUnlimitedLikes]
+  );
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType,
+        eventName,
+        properties: {
+          ...commonMixpanelProperties,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [commonMixpanelProperties]
+  );
 
   const isAdvancedFilterActive = useMemo(() => {
     if (!availableItems) return false;
@@ -129,9 +171,10 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
     ) => {
       if (type === 'SY_ADVANCED_FILTER' && didBuyAnything) {
         //Success
+        logEvent(EventEnum.SchmoozedYouScreen, 'Advanced Filter Purchased'); //TODO: Update event name
       }
     },
-    []
+    [logEvent]
   );
 
   const showPaywall = useCallback(() => {
@@ -377,8 +420,8 @@ const AdvancedFiltersScreen = ({ navigation }: Props) => {
             <AISearchField
               onPressSearch={() => {
                 navigation.navigate('AISchmoozedYouSearch', {
-                  source: 'GLOBAL',
-                  sourceForEvent: 'CTA',
+                  source: 'SCHMOOZED_YOU',
+                  sourceForEvent: 'Schmoozed You',
                 });
               }}
             />
