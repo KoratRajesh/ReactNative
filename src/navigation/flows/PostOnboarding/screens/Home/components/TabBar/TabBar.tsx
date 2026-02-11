@@ -182,10 +182,20 @@ const TabBar = ({ navigation, state }: Props) => {
           // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
           navigation.navigate('AIBot', {
             screen: 'PersonaSelectionScreen',
+            params: {
+              isRoot: true,
+            },
             showTabBar: true,
           });
         } else {
-          navigation.navigate('AIBot', { showTabBar: true });
+          // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
+          navigation.navigate('AIBot', {
+            screen: 'PersonaSelectionScreen',
+            params: {
+              isRoot: true,
+            },
+            showTabBar: true,
+          });
         }
         return;
         // if (data?.chatroomDetails.chatroomType[type].chatroomId) {

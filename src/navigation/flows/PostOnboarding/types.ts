@@ -367,6 +367,7 @@ type PostOnboardingFlowStackParamList = {
     ) => void;
     selectedIndex?: number;
   };
+  PersonaSelectionScreen: { isRoot?: boolean };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

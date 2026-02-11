@@ -53,6 +53,8 @@ import {
   PhotoCaptionScreen,
 } from './screens';
 
+import PersonaSelectionScreen from './screens/Home/screens/AiBotV2/PersonaSelectionScreen';
+
 import {
   AnalyticsManager,
   ContactsManager,
@@ -509,6 +511,14 @@ const screenConfig = [
   {
     name: 'PhotoCaption',
     component: PhotoCaptionScreen,
+  },
+  {
+    name: 'PersonaSelectionScreen',
+    component: PersonaSelectionScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+    },
   },
 ] as const;
 
