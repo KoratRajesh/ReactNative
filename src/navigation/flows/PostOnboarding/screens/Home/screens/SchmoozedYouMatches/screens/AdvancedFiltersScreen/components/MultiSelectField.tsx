@@ -78,14 +78,16 @@ const MultiSelectField = memo(
           </View>
           {initialValue.length > 0 && (
             <View style={styles.chipsContainer}>
-              {initialValue.length > 0 &&
-                initialValue.map((item) => (
+              {initialValue.map((item) => {
+                const choice = choices.find((c) => c.value === item);
+                return (
                   <Chip
                     key={item}
-                    label={item}
+                    label={choice?.label || item}
                     onRemove={() => onPressCross(item)}
                   />
-                ))}
+                );
+              })}
             </View>
           )}
         </View>

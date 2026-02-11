@@ -347,6 +347,7 @@ type PostOnboardingFlowStackParamList = {
   FilteredAllProfiles: {
     bucketId: number;
     bucketName: string;
+    filterKey?: string;
   };
   Interests: {
     mode: 'edit' | 'add';

@@ -3,12 +3,16 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { borderRadii, colors } from '@foundation';
 import { SearchWithBlueSparkle } from '@components/oasis/Icon/Search/SearchIcon';
+import FastImage from '@d11/react-native-fast-image';
 
 const AISearchField = ({ onPressSearch }: { onPressSearch: () => void }) => {
   return (
     <View style={styles.container}>
       <View style={styles.insideWrap}>
-        <SearchWithBlueSparkle color={colors.primary.yaleBlue} size={20} />
+        <FastImage
+          source={require('@images/common/ai_search.webp')}
+          style={styles.aiImage}
+        />
         <View style={styles.titleWrap}>
           <StyledText>Match search</StyledText>
           <StyledText style={styles.infoText} variant="b2-m">
@@ -27,6 +31,7 @@ const AISearchField = ({ onPressSearch }: { onPressSearch: () => void }) => {
 };
 
 const styles = StyleSheet.create({
+  aiImage: { aspectRatio: 1, height: 20 },
   container: {
     flex: 1,
     gap: 16,

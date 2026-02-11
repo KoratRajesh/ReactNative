@@ -194,19 +194,24 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     if (!filters) return 0;
     const rules: Array<boolean> = [
       // Range-based filters
-      filters.minAge !== defaultFilters.minAge ||
-        filters.maxAge !== defaultFilters.maxAge,
-      filters.minHeightInches !== defaultFilters.minHeightInches ||
-        filters.maxHeightInches !== defaultFilters.maxHeightInches,
+      (!!filters.minAge && filters.minAge !== defaultFilters.minAge) ||
+        (!!filters.maxAge && filters.maxAge !== defaultFilters.maxAge),
+      (!!filters.minHeightInches &&
+        filters.minHeightInches !== defaultFilters.minHeightInches) ||
+        (!!filters.maxHeightInches &&
+          filters.maxHeightInches !== defaultFilters.maxHeightInches),
       // Booleans / single values
-      filters.allowBeyondMaxDistance !== defaultFilters.allowBeyondMaxDistance,
-      filters.maxDistanceKm !== defaultFilters.maxDistanceKm,
+      filters.allowBeyondMaxDistance !== undefined &&
+        filters.allowBeyondMaxDistance !==
+          defaultFilters.allowBeyondMaxDistance,
+      !!filters.maxDistanceKm &&
+        filters.maxDistanceKm !== defaultFilters.maxDistanceKm,
       // Multi-select arrays
-      filters.religiousBelief?.length > 0,
-      filters.datingIntentions?.length > 0,
-      filters.smokingHabit?.length > 0,
-      filters.drinkingHabit?.length > 0,
-      filters.languages?.length > 0,
+      (filters.religiousBelief?.length ?? 0) > 0,
+      (filters.datingIntentions?.length ?? 0) > 0,
+      (filters.smokingHabit?.length ?? 0) > 0,
+      (filters.drinkingHabit?.length ?? 0) > 0,
+      (filters.languages?.length ?? 0) > 0,
     ];
     return rules.filter(Boolean).length;
   }, [data?.advancedFilters]);
@@ -1044,18 +1049,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     )?.bucketName;
     navigation.navigate('FilteredAllProfiles', {
       bucketId,
+      filterKey: selectedChip,
       bucketName,
     });
-  }, [navigation, syGrid]);
+  }, [navigation, selectedChip, syGrid]);
 
   const seeAllPokedYou = useCallback(() => {
     const bucketId = syGrid?.find((item) => item.title == 'POKE')?.bucketId;
     const bucketName = syGrid?.find((item) => item.title == 'POKE')?.bucketName;
     navigation.navigate('FilteredAllProfiles', {
       bucketId,
+      filterKey: selectedChip,
       bucketName,
     });
-  }, [navigation, syGrid]);
+  }, [navigation, selectedChip, syGrid]);
 
   const toastShown = useRef(false);
   useEffect(() => {

@@ -72,7 +72,7 @@ const MatchMetaData = ({
                     key={_item.text}
                     style={[
                       styles.tagItem,
-                      activityStatus && !index
+                      !activityStatus && !index
                         ? styles.tagItemFirst
                         : styles.tagItemNotFirst,
                       styles.pokedYouTagItemBlack,

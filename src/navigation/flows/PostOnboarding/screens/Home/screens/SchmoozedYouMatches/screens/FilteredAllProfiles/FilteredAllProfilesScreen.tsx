@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -9,7 +10,9 @@ import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
+  FilterIcon,
   ScreenFrame,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -25,11 +28,19 @@ import {
   useFetchSyBucketData,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
+  useSchmoozedYouRefetch,
   useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { MatchItem, MoreMatchesSheet } from '../../components';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MatchItem, MoreMatchesSheet, EmptyFilterData } from '../../components';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
+import { defaultFilters } from '../AdvancedFiltersScreen/AdvancedFiltersScreen';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { colors, dimensions } from '@foundation';
 
@@ -50,7 +61,7 @@ interface FilteredFlatListItem {
 }
 
 const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
-  const { bucketId, bucketName } = route.params;
+  const { bucketId, bucketName, filterKey: passedFilterKey } = route.params;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[14]),
@@ -60,9 +71,38 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   const isGoingToReactToMatchRef = useRef(false);
   const previousScrollY = useRef(0);
 
+  const [showFilterFTUENudge, setShowFilterFTUENudge] = useState(false);
+  useEffect(() => {
+    const searchKey = primitiveStorage.getString(
+      MetaInfoStorageKeys.SYAdvancedFilterFTUEShown
+    );
+    if (!searchKey) {
+      setShowFilterFTUENudge(true);
+    }
+  }, []);
+
+  // Filter button animation logic
+  const [textWidth, setTextWidth] = useState(0);
+  const animatedWidth = useSharedValue(0);
+  const lastAnimationTime = useRef(0);
+
   // Fetch user data and other required data
   const { data: user } = useUserDetailsQuery();
-  const { data: syData } = useSchmoozedYouMatchesV2();
+  const filterKey = useMemo(() => {
+    return (
+      passedFilterKey ??
+      primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ??
+      'all'
+    );
+  }, [passedFilterKey]);
+  const { data: syData, refetch } = useSchmoozedYouMatchesV2({
+    filterKey,
+  });
+  useSchmoozedYouRefetch({
+    refetchAfterSecs: syData?.refetchAfterSecs,
+    refetch,
+    isEnabled: true,
+  });
   const { paginateBucket } = useFetchSyBucketData();
   const [isPaginating, setIsPaginating] = useState(false);
   const { data: syCacheData } = useSchmoozedYouCache({
@@ -78,6 +118,45 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   const incognitoStatus = useMemo(() => {
     return user?.incognitoStatus ?? false;
   }, [user?.incognitoStatus]);
+
+  const activeFilterCount = useMemo(() => {
+    const filters = syData?.advancedFilters;
+    if (!filters) return 0;
+    const rules: Array<boolean> = [
+      // Range-based filters
+      (!!filters.minAge && filters.minAge !== defaultFilters.minAge) ||
+        (!!filters.maxAge && filters.maxAge !== defaultFilters.maxAge),
+      (!!filters.minHeightInches &&
+        filters.minHeightInches !== defaultFilters.minHeightInches) ||
+        (!!filters.maxHeightInches &&
+          filters.maxHeightInches !== defaultFilters.maxHeightInches),
+      // Booleans / single values
+      filters.allowBeyondMaxDistance !== undefined &&
+        filters.allowBeyondMaxDistance !==
+          defaultFilters.allowBeyondMaxDistance,
+      !!filters.maxDistanceKm &&
+        filters.maxDistanceKm !== defaultFilters.maxDistanceKm,
+      // Multi-select arrays
+      (filters.religiousBelief?.length ?? 0) > 0,
+      (filters.datingIntentions?.length ?? 0) > 0,
+      (filters.smokingHabit?.length ?? 0) > 0,
+      (filters.drinkingHabit?.length ?? 0) > 0,
+      (filters.languages?.length ?? 0) > 0,
+    ];
+    return rules.filter(Boolean).length;
+  }, [syData?.advancedFilters]);
+
+  const goToFilterScreen = useCallback(
+    (from?: 'FTUE' | 'FAB' | 'TOP_BAR' | 'EMPTY_FILTER') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Preferences screen',
+        properties: { from },
+      });
+      navigation.navigate('AdvancedFilters');
+    },
+    [navigation]
+  );
 
   const recentMatches = useMemo(() => {
     if (!syCacheData?.recentMatches) return [];
@@ -368,6 +447,21 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
       });
     }
 
+    const now = Date.now();
+    const timeSinceLastAnimation = now - lastAnimationTime.current;
+    if (timeSinceLastAnimation >= 100 && textWidth > 0) {
+      const delta = currentScrollY - previousScrollY.current;
+      if (currentScrollY <= 0) {
+        animatedWidth.value = withTiming(textWidth, { duration: 200 });
+        lastAnimationTime.current = now;
+      } else if (delta > 5 && animatedWidth.value !== 0) {
+        animatedWidth.value = withTiming(0, { duration: 200 });
+        lastAnimationTime.current = now;
+      } else if (delta < -5 && animatedWidth.value !== textWidth) {
+        animatedWidth.value = withTiming(textWidth, { duration: 200 });
+        lastAnimationTime.current = now;
+      }
+    }
     previousScrollY.current = currentScrollY;
   };
 
@@ -414,33 +508,105 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
             }
             onPress={onPressBack}
           />
-          <StyledText variant="h3">{screenTitle}</StyledText>
-        </View>
-        <FlashList<FilteredFlatListItem>
-          ref={flashListRef}
-          contentContainerStyle={styles.contentContainerStyle}
-          data={flattenedSyData}
-          estimatedItemSize={250}
-          numColumns={NUM_COLS}
-          renderItem={renderListItem}
-          scrollEventThrottle={16}
-          showsVerticalScrollIndicator={false}
-          ListFooterComponent={
-            isPaginating ? (
-              <View style={{ marginVertical: dimensions[4] }}>
-                <ActivityIndicator
-                  color={colors.primary.yaleBlue}
-                  size="large"
-                />
+          <StyledText style={{ flex: 1 }} variant="h3">
+            {screenTitle}
+          </StyledText>
+          <TopNavIconButton
+            size="md"
+            hitSlop={{
+              top: dimensions[2],
+              bottom: dimensions[2],
+              left: dimensions[2],
+              right: dimensions[2],
+            }}
+            icon={
+              <View>
+                <FilterIcon />
+                {activeFilterCount > 0 && <View style={styles.filterDot} />}
               </View>
-            ) : null
+            }
+            onPress={() => goToFilterScreen('TOP_BAR')}
+          />
+        </View>
+        <Show
+          when={flattenedSyData.length > 0}
+          fallback={
+            <EmptyFilterData
+              onTapEditFilter={() => goToFilterScreen('EMPTY_FILTER')}
+            />
           }
-          keyExtractor={(item) =>
-            (item?.match?.otherUserProfile?.userId ?? 0).toString()
-          }
-          onMomentumScrollEnd={onMomentumScrollEnd}
-          onScroll={handleScroll}
-        />
+        >
+          <FlashList<FilteredFlatListItem>
+            ref={flashListRef}
+            contentContainerStyle={styles.contentContainerStyle}
+            data={flattenedSyData}
+            estimatedItemSize={250}
+            numColumns={NUM_COLS}
+            renderItem={renderListItem}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+            ListFooterComponent={
+              isPaginating ? (
+                <View style={{ marginVertical: dimensions[4] }}>
+                  <ActivityIndicator
+                    color={colors.primary.yaleBlue}
+                    size="large"
+                  />
+                </View>
+              ) : null
+            }
+            keyExtractor={(item) =>
+              (item?.match?.otherUserProfile?.userId ?? 0).toString()
+            }
+            onMomentumScrollEnd={onMomentumScrollEnd}
+            onScroll={handleScroll}
+          />
+        </Show>
+        <Show when={!showFilterFTUENudge}>
+          <Pressable
+            style={styles.filterIconWrapper}
+            onPress={() => goToFilterScreen('FAB')}
+          >
+            <View
+              style={[styles.filterIcon, activeFilterCount > 0 && { gap: 12 }]}
+            >
+              <FilterWhiteIcon />
+              {activeFilterCount > 0 && (
+                <View style={styles.badge}>
+                  <StyledText style={styles.badgeText} variant="c1-m">
+                    {activeFilterCount}
+                  </StyledText>
+                </View>
+              )}
+              <Animated.View
+                style={useAnimatedStyle(() => ({
+                  opacity: textWidth > 0 ? animatedWidth.value / textWidth : 1,
+                  width: textWidth > 0 ? animatedWidth.value : undefined,
+                  overflow: 'hidden',
+                }))}
+              >
+                <View
+                  onLayout={(event: LayoutChangeEvent) => {
+                    const { width } = event.nativeEvent.layout;
+                    if (width > 0 && textWidth === 0) {
+                      setTextWidth(width);
+                      animatedWidth.value = width;
+                    }
+                  }}
+                >
+                  <StyledText
+                    ellipsizeMode="tail"
+                    numberOfLines={1}
+                    style={[styles.whiteText, { marginLeft: dimensions[2] }]}
+                    variant="h4"
+                  >
+                    Advanced filter
+                  </StyledText>
+                </View>
+              </Animated.View>
+            </View>
+          </Pressable>
+        </Show>
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet
