@@ -48,6 +48,8 @@ const transformRawMessage = ({
   isRepliedMessage = false,
 }: Args): Exclude<Message, DateStampMessage> | null => {
   const parsedCommonData = {
+    appsideTimestamp: rawMessage.appside_timestamp,
+    senderSeqNum: rawMessage.sender_seq_num,
     createdAt: rawMessage.created_at,
     isDeleted: rawMessage.is_deleted,
     messageId: rawMessage.message_id,
@@ -574,6 +576,8 @@ export const transformGenieMessage = (
         : [],
     },
     sender: rawMessage.sender,
+    appsideTimestamp: rawMessage.appside_timestamp,
+    senderSeqNum: rawMessage.sender_seq_num,
     parentMessageId: rawMessage.parent_message_id,
     otherUserId: rawMessage.other_user_id,
     retryCount: rawMessage.retry_count,

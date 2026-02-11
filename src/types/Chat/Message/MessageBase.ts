@@ -3,7 +3,12 @@ import type { MessageRaw } from './MessageRaw';
 
 type BaseAttributesRaw = Pick<
   MessageRaw,
-  'created_at' | 'is_deleted' | 'message_id' | 'updated_at'
+  | 'created_at'
+  | 'is_deleted'
+  | 'message_id'
+  | 'updated_at'
+  | 'appside_timestamp'
+  | 'sender_seq_num'
 >;
 type BaseAttributes = CamelCasedPropertiesDeep<BaseAttributesRaw>;
 

@@ -6,7 +6,7 @@ import {
   UseMutationOptions,
   useMutation,
 } from '@tanstack/react-query';
-import type { Message } from '@types';
+import type { Message, MessageRaw } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
@@ -25,7 +25,9 @@ import { useRef } from 'react';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../auth';
 import { AnalyticsManager, EventEnum } from '@managers';
-
+import { useUserDetailsQuery } from '@hooks';
+import firestore from '@react-native-firebase/firestore';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 // import { forceAddMessageToDB } from './useChatListQuery';
 
 type SendMessageApi = typeof sendMessage;
@@ -52,7 +54,8 @@ const useSendMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
+  const { data: userData } = useUserDetailsQuery();
+  const myLastSequenceNumber = useRef<number>(-1);
   const inFlightMessages = useRef(new Set<string>());
   const messageTimeouts = useRef(new Map<string, NodeJS.Timeout>());
   const uploadImage = async (localPath: string) => {
@@ -78,7 +81,51 @@ const useSendMessageMutation = ({
         );
         return;
       }
+      try {
+        if (myLastSequenceNumber.current === -1) {
+          const lastMessageSnapshot = await firestore()
+            .collection('chatrooms_v2')
+            .doc(chatRoomId)
+            .collection('chats')
+            .where('sender', '==', userData?.userId)
+            .orderBy('created_at', 'desc')
+            .limit(1)
+            .get();
 
+          if (!lastMessageSnapshot.empty) {
+            const lastMessageData =
+              lastMessageSnapshot.docs[0].data() as MessageRaw;
+            myLastSequenceNumber.current = lastMessageData.sender_seq_num ?? 0;
+          } else {
+            myLastSequenceNumber.current = 0;
+          }
+        }
+        if (!isRetry && !inFlightMessages.current.has(message.messageId)) {
+          myLastSequenceNumber.current++;
+        }
+        message.senderSeqNum = myLastSequenceNumber.current;
+      } catch (error) {
+        console.log('>>error', error);
+      }
+      const serverTimestampDelta =
+        primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ??
+        0;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Send to Firestore RTT',
+        properties: {
+          chatRoomId,
+          messageId: message.messageId,
+          sendAt: Date.now() + serverTimestampDelta,
+          type: 'send',
+        },
+      });
+      AnalyticsManager.logEmbraceMessage(`SEND_RTT`, 'info', {
+        chatRoomId,
+        messageId: message.messageId,
+        sendAt: (Date.now() + serverTimestampDelta).toString(),
+        type: 'send',
+      });
       inFlightMessages.current.add(message.messageId);
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
@@ -339,24 +386,6 @@ const useSendMessageMutation = ({
         clearTimeout(timeoutId);
         messageTimeouts.current.delete(message.messageId);
       }
-
-      const rtt = Date.now() - message.createdAt;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.Chatroom,
-        eventName: 'Send to Firestore RTT',
-        properties: {
-          chatRoomId,
-          messageId: message.messageId,
-          rtt,
-          type: 'send',
-        },
-      });
-      AnalyticsManager.logEmbraceMessage(`SEND_RTT`, 'info', {
-        chatRoomId,
-        messageId: message.messageId,
-        rtt: rtt.toString(),
-        type: 'send',
-      });
 
       if (!data) return;
       if (data.msg_failure_reason !== 'PARENT_DOCUMENT_MISSING') return;
