@@ -340,11 +340,12 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
             isRecentMatch={checkIfIsRecentMatch(match)}
             item={match}
             rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
+            showOtherInfoList={bucketName === 'POKE'}
           />
         </Pressable>
       );
     },
-    [checkIfIsRecentMatch, onPressMatchItem]
+    [bucketName, checkIfIsRecentMatch, onPressMatchItem]
   );
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {

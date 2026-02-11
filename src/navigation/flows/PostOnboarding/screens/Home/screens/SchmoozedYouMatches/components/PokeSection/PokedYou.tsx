@@ -15,6 +15,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { getAge } from '@utils';
+import { ActiveTag } from '../MatchMetaData/MatchMetaData';
 
 const PokedYou = ({
   title,
@@ -65,6 +66,7 @@ const PokedYou = ({
       >
         {data.slice(0, 6).map((item, index) => {
           const shouldRenderBlurView = index >= 5;
+          const isVerified = item.otherUserProfile.isProfileVerified;
           return (
             <React.Fragment
               key={item.otherUserProfile.userId + index.toString()}
@@ -107,9 +109,12 @@ const PokedYou = ({
                           {item.otherUserProfile.firstName},{' '}
                           {getAge(new Date(item.otherUserProfile.dob))}
                         </StyledText>
-                        <FastImage
-                          source={require('@images/profile-verification-screen/verified-icon.webp')}
-                        />
+                        <Show when={isVerified}>
+                          <FastImage
+                            source={require('@images/profile-verification-screen/verified-icon.webp')}
+                            style={styles.verifiedIcon}
+                          />
+                        </Show>
                       </View>
 
                       <ScrollView
@@ -210,18 +215,5 @@ const ItemBlurView = ({
         </TouchableOpacity>
       </View>
     </BlurView>
-  );
-};
-
-const ActiveTag = ({ title }: { title: string }) => {
-  return (
-    <Pressable
-      style={[styles.tagItemFirst, styles.tagItem, styles.pokedYouTagItemBlack]}
-    >
-      <View style={styles.activeIndicatorDot} />
-      <StyledText style={styles.tagText} variant="c1-m">
-        {title}
-      </StyledText>
-    </Pressable>
   );
 };

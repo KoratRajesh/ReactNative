@@ -27,6 +27,7 @@ const MatchItem = memo(
     isLocked = false,
     shouldApplyMargin = true,
     shouldAnimate = true,
+    showOtherInfoList = false,
   }: Props) => {
     const isSuperliked = item.matchUserActions.isSuperliked;
     const isPoke = Boolean(item.matchUserActions.pokeNote);
@@ -124,13 +125,16 @@ const MatchItem = memo(
             <View style={styles.metaDataWrapper}>
               <Show when={!isLocked}>
                 <MatchMetaData
+                  activityStatus={item.otherUserProfile.activityStatus}
                   compliment={compliment}
                   dob={item.otherUserProfile.dob}
                   hasUserAction={hasUserAction}
                   humorMatchPercentage={item.matchDetails.humorMatchPercentage}
                   isSuperLiked={isSuperliked}
                   isVerified={isVerified}
+                  matchProfileHighlights={item.matchProfileHighlights}
                   name={item.otherUserProfile.firstName}
+                  showOtherInfoList={showOtherInfoList}
                 />
               </Show>
             </View>

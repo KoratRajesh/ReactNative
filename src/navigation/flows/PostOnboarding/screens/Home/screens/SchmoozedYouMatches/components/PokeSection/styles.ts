@@ -6,12 +6,6 @@ const WINDOW_WIDTH = Dimensions.get('window').width;
 const TEXT_COLOR = '#95A4B2';
 const COLOR = '#093B5D';
 export const styles = StyleSheet.create({
-  activeIndicatorDot: {
-    aspectRatio: 1,
-    backgroundColor: colors.semantics.aquaGreen,
-    borderRadius: borderRadii.full,
-    height: 5,
-  },
   bgGradient: StyleSheet.absoluteFillObject,
   blurView: {
     alignItems: 'center',
@@ -137,6 +131,9 @@ export const styles = StyleSheet.create({
     padding: dimensions[2],
   },
   pokedYouNameContainer: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
     padding: dimensions[2],
   },
   pokedYouScrollContent: {
@@ -194,6 +191,7 @@ export const styles = StyleSheet.create({
     marginTop: dimensions[3],
     textAlign: 'center',
   },
+  verifiedIcon: { aspectRatio: 1, marginLeft: 4, width: 12 },
   viewAllText: {
     color: colors.primary.yaleBlue,
   },

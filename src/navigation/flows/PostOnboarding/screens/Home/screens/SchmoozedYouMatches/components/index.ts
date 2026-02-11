@@ -19,3 +19,5 @@ export { default as ComplimentSection } from './ComplimentSection';
 export { default as AdvancedFilterFTUE } from './AdvancedFilterFTUE/AdvancedFilterFTUE';
 export { default as TooltipUndoTips } from './TooltipUndoTips/TooltipUndoTips';
 export { default as PokeHeader } from './PokeHeader/PokeHeader';
+export { default as SYListHeader } from './SYListHeader/SYListHeader';
+export { default as SYListFooter } from './SYListFooter/SYListFooter';

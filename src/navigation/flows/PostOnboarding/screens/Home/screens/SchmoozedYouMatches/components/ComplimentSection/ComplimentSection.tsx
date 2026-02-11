@@ -119,52 +119,6 @@ const ComplimentSection = ({
                       <StyledText style={styles.scoreText} variant="b2">
                         {`${formatted}% match`}
                       </StyledText>
-                      {/* <ScrollView
-                        horizontal
-                        nestedScrollEnabled
-                        contentContainerStyle={styles.tagsScrollContent}
-                        scrollEventThrottle={16}
-                        showsHorizontalScrollIndicator={false}
-                      >
-                        {!!item.otherUserProfile?.activityStatus && (
-                          <ActiveTag
-                            title={item.otherUserProfile.activityStatus || ''}
-                          />
-                        )}
-                        {(item.matchProfileHighlights || []).map(
-                          (_item, index) => {
-                            return (
-                              <Pressable
-                                key={_item.text}
-                                style={[
-                                  styles.tagItem,
-                                  !item.otherUserProfile?.activityStatus &&
-                                  !index
-                                    ? styles.tagItemFirst
-                                    : styles.tagItemNotFirst,
-                                  styles.complimentYouTagItemBlack,
-                                ]}
-                              >
-                                {!!_item.iconUrl && (
-                                  <FastImage
-                                    source={{ uri: _item.iconUrl }}
-                                    style={{
-                                      height: dimensions[3],
-                                      width: dimensions[3],
-                                    }}
-                                  />
-                                )}
-                                <StyledText
-                                  style={styles.tagText}
-                                  variant="c1-m"
-                                >
-                                  {_item.text}
-                                </StyledText>
-                              </Pressable>
-                            );
-                          }
-                        )}
-                      </ScrollView> */}
                     </View>
                     <View style={styles.complimentYouMessageContainer}>
                       <StyledText
@@ -218,20 +172,3 @@ const ItemBlurView = ({
     </BlurView>
   );
 };
-
-// const ActiveTag = ({ title }: { title: string }) => {
-//   return (
-//     <Pressable
-//       style={[
-//         styles.tagItemFirst,
-//         styles.tagItem,
-//         styles.complimentYouTagItemBlack,
-//       ]}
-//     >
-//       <View style={styles.activeIndicatorDot} />
-//       <StyledText style={styles.tagText} variant="c1-m">
-//         {title}
-//       </StyledText>
-//     </Pressable>
-//   );
-// };

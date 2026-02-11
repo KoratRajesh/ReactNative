@@ -12,23 +12,21 @@ import {
 } from '@components';
 import {
   AdvancedFilterFTUE,
-  ComplimentSection,
   EmptyFilterData,
   EmptyHometown,
   FilterList,
-  IncognitoModeOffNudgeCard,
   MatchItem,
   MatchLoadingFallback,
   MoreMatchesSheet,
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
-  PokeHeader,
+  SYListFooter,
+  SYListHeader,
   TooltipUndoTips,
 } from './components';
 import { IncognitoModalProvider } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
-  ActivityIndicator,
   LayoutChangeEvent,
   Modal,
   NativeScrollEvent,
@@ -41,7 +39,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { PokedYou, ToPoke } from './components/PokeSection';
 import {
   JSX,
   Suspense,
@@ -76,7 +73,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 import { defaultFilters } from './screens/AdvancedFiltersScreen/AdvancedFiltersScreen';
 import { FlashList } from '@shopify/flash-list';
-import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '../../components';
 import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
 import { MatchProfile } from '@api/v3/matches/types';
@@ -1268,91 +1264,24 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     scrollEventThrottle={16}
                     showsVerticalScrollIndicator={false}
                     ListFooterComponent={
-                      <>
-                        {isPaginating ? (
-                          <View style={styles.paginationLoader}>
-                            <ActivityIndicator
-                              color={colors.primary.yaleBlue}
-                              size="large"
-                            />
-                          </View>
-                        ) : null}
-                        {pokeProfiles?.length ? (
-                          <View>
-                            {totalSyProfiles > 0 && (
-                              <FastImage
-                                source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-                                style={{
-                                  alignSelf: 'center',
-                                  height: 4,
-                                  width: dimensions[40],
-                                  marginTop: dimensions[6],
-                                  marginBottom: dimensions[3],
-                                }}
-                              />
-                            )}
-                            <ToPoke heading="They didn’t react yet. Nudge?" />
-                          </View>
-                        ) : null}
-                      </>
+                      <SYListFooter
+                        isPaginating={isPaginating}
+                        pokeProfilesLength={pokeProfiles?.length}
+                        totalSyProfiles={totalSyProfiles}
+                      />
                     }
                     ListHeaderComponent={
-                      <>
-                        {user?.incognitoStatus ? (
-                          <View style={{ paddingHorizontal: dimensions[5] }}>
-                            <IncognitoModeOffNudgeCard
-                              isPokeProfilesPresent={u2_pokes_count > 0}
-                              isSyProfilesPresent={(syGrid?.length ?? 0) > 0}
-                              onPressOff={() => setIncognitoOffModal(true)}
-                            />
-                          </View>
-                        ) : null}
-                        {syGrid?.findIndex(
-                          (item) =>
-                            item.title == 'POKE' && item.data?.length > 0
-                        ) !== -1 ? (
-                          <>
-                            {user?.gender === 'Male' &&
-                              totalSyProfiles > 12 && (
-                                <PokeHeader
-                                  source="schmoozed-you"
-                                  u2_pokes_count={u2_pokes_count}
-                                  is_ai_match_search_eligible={
-                                    hasMatches
-                                      ? user?.gender === 'Female'
-                                      : false
-                                  }
-                                  onPress={onPokeHeaderPress}
-                                />
-                              )}
-                            <PokedYou
-                              navigateToMatchScreen={navigateToMatchScreen}
-                              seeAllPokedYou={seeAllPokedYou}
-                              title={'Poked you'}
-                              data={
-                                syGrid?.find((item) => item.title == 'POKE')
-                                  ?.data ?? []
-                              }
-                            />
-                          </>
-                        ) : null}
-                        {syGrid?.findIndex(
-                          (item) =>
-                            item.title == 'COMPLIMENTED' &&
-                            item.data?.length > 0
-                        ) !== -1 ? (
-                          <ComplimentSection
-                            navigateToMatchScreen={navigateToMatchScreen}
-                            seeAllComplimentYou={seeAllComplimentedYou}
-                            title={'Complimented you'}
-                            data={
-                              syGrid?.find(
-                                (item) => item.title == 'COMPLIMENTED'
-                              )?.data ?? []
-                            }
-                          />
-                        ) : null}
-                      </>
+                      <SYListHeader
+                        hasMatches={hasMatches}
+                        navigateToMatchScreen={navigateToMatchScreen}
+                        seeAllComplimentedYou={seeAllComplimentedYou}
+                        seeAllPokedYou={seeAllPokedYou}
+                        setIncognitoOffModal={setIncognitoOffModal}
+                        syGrid={syGrid}
+                        totalSyProfiles={totalSyProfiles}
+                        u2_pokes_count={u2_pokes_count}
+                        onPokeHeaderPress={onPokeHeaderPress}
+                      />
                     }
                     onScroll={handleScroll}
                   />

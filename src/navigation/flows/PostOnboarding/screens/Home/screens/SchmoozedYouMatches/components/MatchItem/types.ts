@@ -8,4 +8,5 @@ export type Props = {
   isLocked?: boolean;
   shouldApplyMargin?: boolean;
   shouldAnimate?: boolean;
+  showOtherInfoList?: boolean;
 };

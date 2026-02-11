@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Show, StyledText } from '@components';
@@ -14,6 +14,9 @@ const MatchMetaData = ({
   hasUserAction,
   compliment,
   isSuperLiked,
+  showOtherInfoList = false,
+  activityStatus,
+  matchProfileHighlights,
 }: Props) => {
   const age = getAge(new Date(dob));
   return (
@@ -46,21 +49,52 @@ const MatchMetaData = ({
               />
             </Show>
           </View>
-          <StyledText style={styles.flashText} variant="c1">{`${
-            humorMatchPercentage % 1 > 0.09
-              ? humorMatchPercentage.toFixed(1)
-              : Math.floor(humorMatchPercentage)
-          }% match`}</StyledText>
+          <Show
+            when={showOtherInfoList}
+            fallback={
+              <StyledText style={styles.flashText} variant="c1">{`${
+                humorMatchPercentage % 1 > 0.09
+                  ? humorMatchPercentage.toFixed(1)
+                  : Math.floor(humorMatchPercentage)
+              }% match`}</StyledText>
+            }
+          >
+            <ScrollView
+              horizontal
+              nestedScrollEnabled
+              scrollEventThrottle={16}
+              showsHorizontalScrollIndicator={false}
+            >
+              {!!activityStatus && <ActiveTag title={activityStatus || ''} />}
+              {(matchProfileHighlights || []).map((_item, index) => {
+                return (
+                  <Pressable
+                    key={_item.text}
+                    style={[
+                      styles.tagItem,
+                      activityStatus && !index
+                        ? styles.tagItemFirst
+                        : styles.tagItemNotFirst,
+                      styles.pokedYouTagItemBlack,
+                    ]}
+                  >
+                    {!!_item.iconUrl && (
+                      <FastImage
+                        source={{ uri: _item.iconUrl }}
+                        style={styles.tagIcon}
+                      />
+                    )}
+                    <StyledText style={styles.tagText} variant="c1-m">
+                      {_item.text}
+                    </StyledText>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Show>
         </View>
         <Show when={hasUserAction}>
           <View style={styles.hasUserAction}>
-            <Show when={!isSuperLiked}>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/schmoozed-you-matches-screen/iceBreaker.webp')}
-                style={styles.thunder}
-              />
-            </Show>
             <Show when={isSuperLiked}>
               <FastImage
                 source={require('@images/common/supervibe-s.webp')}
@@ -78,3 +112,16 @@ const MatchMetaData = ({
 };
 
 export default MatchMetaData;
+
+export const ActiveTag = ({ title }: { title: string }) => {
+  return (
+    <Pressable
+      style={[styles.tagItemFirst, styles.tagItem, styles.pokedYouTagItemBlack]}
+    >
+      <View style={styles.activeIndicatorDot} />
+      <StyledText style={styles.tagText} variant="c1-m">
+        {title}
+      </StyledText>
+    </Pressable>
+  );
+};
