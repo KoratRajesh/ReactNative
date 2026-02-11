@@ -165,33 +165,86 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
           return msg;
         }
         if (!isLastMessageFromSelf) {
-          msg.jsonMessage.showSeen = false;
-          msg.jsonMessage.showDelivered = false;
-          return msg;
-        }
+          // Only create new object if values need to change
+          const needsUpdate =
+            jsonMessage.showSeen !== false ||
+            jsonMessage.showDelivered !== false;
 
-        // Clone the message to avoid mutating cached data
-        const updatedJsonMessage = { ...jsonMessage };
+          if (!needsUpdate) {
+            return msg;
+          }
+
+          // Clone the message to avoid mutating cached data
+          const updatedJsonMessage = { ...jsonMessage };
+          updatedJsonMessage.showSeen = false;
+          updatedJsonMessage.showDelivered = false;
+          return {
+            ...msg,
+            jsonMessage: updatedJsonMessage,
+          };
+        }
 
         // Only show indicators on the identified messages
         if (msg.messageId === mostRecentSeenMessageId) {
+          // Only create new object if values need to change
+          const needsUpdate =
+            jsonMessage.showSeen !== true ||
+            jsonMessage.showDelivered !== false ||
+            (lastReadTimestamp !== null &&
+              jsonMessage.seenAt !== lastReadTimestamp);
+
+          if (!needsUpdate) {
+            return msg;
+          }
+
+          // Clone the message to avoid mutating cached data
+          const updatedJsonMessage = { ...jsonMessage };
           updatedJsonMessage.showSeen = true;
           updatedJsonMessage.showDelivered = false;
           if (lastReadTimestamp !== null) {
             updatedJsonMessage.seenAt = lastReadTimestamp;
           }
+          return {
+            ...msg,
+            jsonMessage: updatedJsonMessage,
+          };
         } else if (msg.messageId === mostRecentDeliveredMessageId) {
+          // Only create new object if values need to change
+          const needsUpdate =
+            jsonMessage.showSeen !== false ||
+            jsonMessage.showDelivered !== true;
+
+          if (!needsUpdate) {
+            return msg;
+          }
+
+          // Clone the message to avoid mutating cached data
+          const updatedJsonMessage = { ...jsonMessage };
           updatedJsonMessage.showSeen = false;
           updatedJsonMessage.showDelivered = true;
+          return {
+            ...msg,
+            jsonMessage: updatedJsonMessage,
+          };
         } else {
+          // Only create new object if values need to change
+          const needsUpdate =
+            jsonMessage.showSeen !== false ||
+            jsonMessage.showDelivered !== false;
+
+          if (!needsUpdate) {
+            return msg;
+          }
+
+          // Clone the message to avoid mutating cached data
+          const updatedJsonMessage = { ...jsonMessage };
           updatedJsonMessage.showSeen = false;
           updatedJsonMessage.showDelivered = false;
+          return {
+            ...msg,
+            jsonMessage: updatedJsonMessage,
+          };
         }
-
-        return {
-          ...msg,
-          jsonMessage: updatedJsonMessage,
-        };
       });
     }, [data?.pages, isReadReceiptEnabled, selfId]);
 
