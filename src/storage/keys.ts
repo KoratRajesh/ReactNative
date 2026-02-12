@@ -119,4 +119,5 @@ export enum MetaInfoStorageKeys {
   PendingSessionDetails = 'meta.pendingSessionDetails',
   UnReactedRevealToastShown = 'meta.unReactedRevealToastShown',
   SYAdvancedFilterFTUEShown = 'meta.SYAdvancedFilterFTUEShown',
+  AiComplimentAnalytics = 'meta.aiComplimentAnalytics',
 }
