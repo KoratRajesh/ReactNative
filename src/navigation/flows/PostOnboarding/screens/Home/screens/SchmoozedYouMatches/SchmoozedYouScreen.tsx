@@ -779,20 +779,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         )?.mixpanelKey;
         logEvent(EventEnum.SchmoozedYouScreen, 'Blurred Profile Clicked', {
           filter: mixpanelKey,
-          default_filters_count: activeFilterCount,
         });
         onPressSeeWhoLikesYou('locked_profile');
         return;
       }
       navigateToMatchScreen(index, item);
     },
-    [
-      activeFilterCount,
-      logEvent,
-      navigateToMatchScreen,
-      onPressSeeWhoLikesYou,
-      queryClient,
-    ]
+    [logEvent, navigateToMatchScreen, onPressSeeWhoLikesYou, queryClient]
   );
 
   const flattenedSyData = useMemo(() => {
