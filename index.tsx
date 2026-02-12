@@ -37,11 +37,11 @@ if (!__DEV__) {
   console.dir = () => {};
 }
 if (__DEV__) {
-  Limelight.connect({
-    enabled: __DEV__,
-    enableNetworkInspector: __DEV__,
-    serverUrl: 'ws://10.20.1.51:8484/limelight',
-  });
+  // Limelight.connect({
+  //   enabled: __DEV__,
+  //   enableNetworkInspector: __DEV__,
+  //   serverUrl: 'ws://10.20.1.51:8484/limelight',
+  // });
 }
 const onMessageReceived = async () => {
   //

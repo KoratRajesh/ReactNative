@@ -435,9 +435,21 @@ const ApiClient = async <TResponse>(
           typeof config?.body === 'object' &&
           typeof (config?.body as any)?.append === 'function');
       if (isFormDataFinal) {
-        // delete headers['content-type'];
-        // delete headers['Content-Type'];
+        delete headers['content-type'];
+        delete headers['Content-Type'];
+        if (processedData instanceof FormData) {
+          headers['Content-Type'] = 'multipart/form-data';
+        }
+        console.log('ApiClient request: 1', {
+          url: apiPath,
+          method: signatureConfig.method,
+          isFormData: processedData instanceof FormData,
+          headersKeys: Object.keys(headers),
+          contentType:
+            headers['Content-Type'] || headers['content-type'] || 'NOT SET',
+        });
       }
+
       // Handle token refresh with proper error handling
       if (
         authToken &&
@@ -475,16 +487,33 @@ const ApiClient = async <TResponse>(
         contentType:
           headers['Content-Type'] || headers['content-type'] || 'NOT SET',
       });
+      if (processedData instanceof FormData) {
+        console.log('processed data', processedData);
+        const response = await fetch(apiPath, {
+          method: signatureConfig.method,
+          headers: (() => {
+            const h = { ...headers };
+            delete h['Content-Type'];
+            delete h['content-type'];
+            return h;
+          })(),
+          body: processedData,
+        });
+        return await response.json();
+      }
       const response = await axiosClient.request<TResponse>({
         url: apiPath,
         data: processedData,
         method: signatureConfig.method,
         headers: headers as any,
-        transformRequest: [(data) => data],
+        ...(processedData instanceof FormData && {
+          transformRequest: (data: any) => data,
+        }),
       });
 
       return response.data;
     } catch (error) {
+      console.log('errors', error);
       throw error;
     }
   } catch (err) {
