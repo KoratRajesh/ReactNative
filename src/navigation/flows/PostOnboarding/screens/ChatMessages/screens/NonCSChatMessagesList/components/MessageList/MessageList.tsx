@@ -81,8 +81,9 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();
 
-    const messages = useMemo(() => {
+    let messages = useMemo(() => {
       const flatMessages = data?.pages.flat() || [];
+
       if (!isReadReceiptEnabled || flatMessages.length === 0) {
         return flatMessages;
       }
@@ -247,6 +248,37 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
         }
       });
     }, [data?.pages, isReadReceiptEnabled, selfId]);
+    messages = useMemo(() => {
+      const isSameDay = (t1?: number, t2?: number): boolean => {
+        if (!t1 || !t2) return false;
+        return new Date(t1).toDateString() === new Date(t2).toDateString();
+      };
+
+      return messages.map((msg, index) => {
+        if (msg.type === 'lastReadInfo') return msg;
+
+        // Find the next chronologically older message that is actually displayed
+        let nextDisplayedIndex = index + 1;
+        while (
+          nextDisplayedIndex < messages.length &&
+          messages[nextDisplayedIndex].type === 'lastReadInfo'
+        ) {
+          nextDisplayedIndex++;
+        }
+
+        const isNewDayMessage =
+          nextDisplayedIndex === messages.length ||
+          !isSameDay(msg.createdAt, messages[nextDisplayedIndex].createdAt);
+
+        if (isNewDayMessage !== msg.isNewDay) {
+          return {
+            ...msg,
+            isNewDay: isNewDayMessage,
+          };
+        }
+        return msg;
+      });
+    }, [messages]);
 
     const prevFirstMessageIdRef = useRef<string | undefined>(
       messages[0]?.messageId
@@ -614,7 +646,7 @@ const MessageItem = React.memo(
     const parentMessageId =
       'type' in jsonMessage &&
       (jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply')
-        ? jsonMessage.reply.messageId
+        ? jsonMessage?.reply?.messageId
         : '';
 
     const messageWrapperStyle = {
@@ -628,7 +660,7 @@ const MessageItem = React.memo(
         'dateStamp',
         'bffMatch',
       ].includes(jsonMessage.type)
-        ? jsonMessage.senderId != selfId
+        ? (jsonMessage as unknown as Record<string, unknown>).senderId != selfId
           ? 12
           : 0
         : 0,
@@ -638,7 +670,8 @@ const MessageItem = React.memo(
         'dateStamp',
         'bffMatch',
       ].includes(jsonMessage.type)
-        ? jsonMessage.senderId === selfId
+        ? (jsonMessage as unknown as Record<string, unknown>).senderId ===
+          selfId
           ? 12
           : 0
         : 0,
