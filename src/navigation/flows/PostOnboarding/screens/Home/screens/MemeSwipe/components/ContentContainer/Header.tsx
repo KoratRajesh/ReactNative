@@ -24,7 +24,7 @@ import React, {
 import { Pressable, View } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { FreeProductModal } from '.';
-import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+import { PokeHeader } from '../../../SchmoozedYouMatches/components';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { NavigationProp } from '../../types';
 import BoostProfileWidget from '../BoostProfileWidget';

@@ -26,6 +26,8 @@ export type PurchaseFlowSourceName =
   | 'U1 Profile | Popular Nudge'
   | 'Shortcut Profile | Popular Nudge'
   | 'Schmoozed You Screen'
+  | 'blurred-locked profiles'
+  | 'Advanced Filters Screen'
   | 'Meme Card';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
@@ -64,6 +66,8 @@ export type PremiumTiersFlowSourceName =
   | 'Tips Card'
   | 'Notification Click'
   | 'Incognito Mode Popup'
+  | 'Upsell Nudge - Unlimited Likes'
+  | 'Upsell Nudge - Advanced Filters'
   | 'FAQ';
 
 export type DropoffOffersSourceName = 'Dropoff interventions';

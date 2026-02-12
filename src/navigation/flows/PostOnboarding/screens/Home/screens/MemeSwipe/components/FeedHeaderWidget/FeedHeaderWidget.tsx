@@ -15,7 +15,7 @@ import MatchWidget from '../MatchWidget';
 import LockedInsightsWidget from '../LockedInsightsWidget';
 import BoostProfileWidget from '../BoostProfileWidget';
 import ShortcutWidget from '../ShortcutWidget';
-import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+import { PokeHeader } from '../../../SchmoozedYouMatches/components';
 import { Animated, Dimensions, PanResponder, View } from 'react-native';
 import UndoSnoozeWidget from '../UndoSnoozeWidget';
 import styles from './styles';

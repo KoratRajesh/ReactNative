@@ -2,6 +2,7 @@ import { MatchRaw } from '@api/v3/matches/types';
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { AvailableItemRaw } from '../products/types';
+import { AdvancedFilters } from '@api/v5/matches/types';
 
 export interface InviteCrushAPIResponse {
   success: boolean;
@@ -193,6 +194,10 @@ interface GetShowFeedbackAPIResponseRaw extends BaseAPIResponse {
   success: boolean;
   data: boolean;
 }
+interface AdvancedFiltersAPIResponse {
+  success: boolean;
+  data: AdvancedFilters;
+}
 
 interface GetShowFeedbackPayload extends BaseAPIPayload {
   otherUserId: number;
@@ -200,6 +205,23 @@ interface GetShowFeedbackPayload extends BaseAPIPayload {
 interface MatchFeedbackPayload extends BaseAPIPayload {
   payload: OtherUserFeedbackPayload;
   otherUserId: number;
+}
+
+interface SetAdvancedFiltersPayload {
+  min_age?: number;
+  max_age?: number;
+  min_height_inches?: number;
+  max_height_inches?: number;
+  max_distance_km?: number;
+  dating_intentions?: string[];
+  smoking_habit?: string[];
+  drinking_habit?: string[];
+  languages?: string[];
+  religious_belief?: string[];
+  allow_beyond_max_distance?: boolean;
+}
+interface AdvancedFiltersPayload extends BaseAPIPayload {
+  payload: SetAdvancedFiltersPayload;
 }
 
 type GetSyFiltersAPIResponse =
@@ -230,4 +252,7 @@ export type {
   ReactToMatchAPIResponse,
   ReactToMatchData,
   UpdateSyFiltersPayload,
+  SetAdvancedFiltersPayload,
+  AdvancedFiltersPayload,
+  AdvancedFiltersAPIResponse,
 };

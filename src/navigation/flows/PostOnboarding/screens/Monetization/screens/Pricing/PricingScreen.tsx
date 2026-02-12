@@ -922,9 +922,25 @@ const PricingScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const onPressNudgeCard = (nudge: PurchasableGroupTypes) => {
+  const onSuccessPremiumTiersUpsell = useCallback(
+    (groupType: PurchasableGroupTypes) => {
+      purchaseTrackerRef.current = true;
+      if (navigation.canGoBack()) {
+        if (route.params.onSuccess) {
+          route.params.onSuccess(groupType, '', true);
+        }
+        navigation.goBack();
+      }
+    },
+    [navigation, route.params]
+  );
+
+  const onPressNudgeCard = (
+    nudge: PurchasableGroupTypes,
+    groupType: PurchasableGroupTypes
+  ) => {
     logPurchaseScreenEvents('Upsell Nudge Clicked', {
-      nudge,
+      nudge_type: nudge,
     });
     if (nudge === 'CMB__SCP_BSP') {
       navigation.navigate('Monetization', {
@@ -934,6 +950,18 @@ const PricingScreen = ({ navigation, route }: Props) => {
           isSwipeable: false,
           source: 'Purchase Page-Upsell Nudge',
           onSuccess: onSuccessRocketUpsell,
+        },
+      });
+    } else if (nudge === 'SUBSCRIPTION_PLUS') {
+      navigation.navigate('Monetization', {
+        screen: 'PremiumTiers',
+        params: {
+          groupType: 'SUBSCRIPTION_PLUS',
+          source:
+            groupType === 'SY_UNLIMITED_LIKES'
+              ? 'Upsell Nudge - Unlimited Likes'
+              : 'Upsell Nudge - Advanced Filters',
+          onPaymentSuccess: () => onSuccessPremiumTiersUpsell(groupType),
         },
       });
     }
@@ -975,6 +1003,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
         return `You bought ${labelCount} Profile Boost`;
       case 'UNDO_SNOOZE':
         return `You bought ${labelCount} Undo Snoozes`;
+      case 'SY_ADVANCED_FILTER':
+        return `You bought Advanced filter for ${labelCount} ${label}`;
+      case 'SY_UNLIMITED_LIKES':
+        return `You bought Unlimited likes for ${labelCount} ${label}`;
       default:
         return `You bought ${labelCount} ${label}`;
     }

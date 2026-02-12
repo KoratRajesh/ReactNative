@@ -17,6 +17,19 @@ export const centimetersToFeetAndInches = (centimeters: number): string => {
   return `${feet}' ${remainingInches}"`;
 };
 
+export const inchesToFeetAndInches = (totalInches: number): string => {
+  if (totalInches < 0) {
+    return '';
+  }
+  let feet = Math.floor(totalInches / 12);
+  let remainingInches = Math.round(totalInches - feet * 12);
+  if (remainingInches === 12) {
+    feet += 1;
+    remainingInches = 0;
+  }
+  return `${feet}' ${remainingInches}"`;
+};
+
 export const feetAndInchesToCentimeters = (height: string): number => {
   if (!height) {
     return 152.5;

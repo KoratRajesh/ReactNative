@@ -1,43 +1,30 @@
-import { View } from 'react-native';
-import { BaseButton, HighlightedText, StyledText } from '@components';
+import { Pressable, View } from 'react-native';
+import { StyledText } from '@components';
 import styles from './styles';
 import { Props } from './types';
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
 
-const EmptyFilterData = ({
-  onTapExploreNow,
-  title,
-  subtitle,
-  highlightWord,
-}: Props) => {
+const EmptyFilterData = ({ isForReacted = false, onTapEditFilter }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <View>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/UGCFlow/cat-box.webp')}
-          style={styles.catBox}
-        />
-        <View style={styles.infoWrap}>
-          <HighlightedText
-            key={`${title}-${subtitle}`}
-            color={colors.primary.yaleBlue}
-            colorVariant="h3"
-            coloredWords={[highlightWord]}
-            normalColor={colors.typography.vampireBlack}
-            style={styles.titleText}
-            text={title}
-            variant="h3"
-          />
-          <StyledText style={styles.subtitleText} variant="b1-m">
-            {subtitle}
-          </StyledText>
-        </View>
-      </View>
-      <View style={styles.buttonWrap}>
-        <BaseButton label="Explore now" onPress={onTapExploreNow} />
-      </View>
+      <FastImage
+        resizeMode="contain"
+        style={styles.catBox}
+        source={
+          isForReacted
+            ? require('@images/UGCFlow/cat-box.webp')
+            : require('@images/schmoozed-you-matches-screen/empty_search.webp')
+        }
+      />
+      <StyledText style={styles.titleText}>
+        {isForReacted
+          ? `You’ve reacted to all matches in this filter. Change filter to to explore more.`
+          : `Oh no! Couldn’t find profiles for this filter. Edit filter to see other
+        profiles.`}
+      </StyledText>
+      <Pressable style={styles.buttonWrap} onPress={onTapEditFilter}>
+        <StyledText style={styles.buttonText}>Edit filter</StyledText>
+      </Pressable>
     </View>
   );
 };

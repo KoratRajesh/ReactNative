@@ -2,35 +2,19 @@ import { BottomSheet, BottomSheetRef } from '@components';
 import EmptyFieldCard from '../EmptyFieldCard';
 import { useRef } from 'react';
 import MoreSectionSheet from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
-import {
-  SchmoozedYouFilterFieldFlags,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import Toast from 'react-native-toast-message';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const EmptyReligiousBelief = ({ onSuccess }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const queryClient = useQueryClient();
   const { data: religiousBelief = '' } = useUserDetailsQuery({
     select: (data) => data.religiousBelief,
   });
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
       bottomSheetRef.current?.dismiss();
-      queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
-        QueryKeyGenerator.SchmoozedYouFilterField(),
-        (prev: SchmoozedYouFilterFieldFlags) => {
-          return {
-            ...prev,
-            isReligiousBeliefUpdated: true,
-          };
-        }
-      );
       onSuccess();
     },
     onError: () => {

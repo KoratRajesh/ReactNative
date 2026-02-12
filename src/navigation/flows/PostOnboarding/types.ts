@@ -344,6 +344,14 @@ type PostOnboardingFlowStackParamList = {
   };
   NewAiProfileRevealView: { profile: Profile };
   RevealPendingMatches: undefined;
+  AdvancedFilters: {
+    source: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter';
+  };
+  FilteredAllProfiles: {
+    bucketId: number;
+    bucketName: string;
+    filterKey?: string;
+  };
   Interests: {
     mode: 'edit' | 'add';
     source: 'My Profile' | 'Profile Preview' | 'Meme Swipe';

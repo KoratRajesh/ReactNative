@@ -14,6 +14,7 @@ import {
 import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
 
 import {
+  AdvancedFiltersScreen,
   AllChatsScreen,
   ArchivedChatsScreen,
   BehaviorScoreScreen,
@@ -25,6 +26,7 @@ import {
   DeleteScreen,
   DropoffOffersScreen,
   FAQScreen,
+  FilteredAllProfilesScreen,
   HiddenProfileBlocker,
   HomeScreen,
   InterestsScreen,
@@ -498,6 +500,14 @@ const screenConfig = [
   {
     name: 'RevealPendingMatches',
     component: RevealPendingMatchesScreen,
+  },
+  {
+    name: 'AdvancedFilters',
+    component: AdvancedFiltersScreen,
+  },
+  {
+    name: 'FilteredAllProfiles',
+    component: FilteredAllProfilesScreen,
   },
   {
     name: 'Interests',
