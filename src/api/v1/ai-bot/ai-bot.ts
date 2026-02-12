@@ -453,13 +453,14 @@ const generatePhotoCaptions = async ({
       uri: localPhoto,
       type: 'image/jpeg',
       name: 'image.jpeg',
-    });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
     body = formData;
     headers = getHeaders({ media: true });
   } else {
-    body = JSON.stringify({
+    body = {
       photo_url: photoUrl,
-    });
+    };
     headers = getHeaders({});
   }
 
