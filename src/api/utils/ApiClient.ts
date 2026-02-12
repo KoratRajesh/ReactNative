@@ -194,7 +194,13 @@ const getRequestKey = (config: AxiosRequestConfig): string => {
   }
 
   const { url, method, data, params, headers } = config;
-  const body = typeof data === 'string' ? data : JSON.stringify(data || {});
+  // const body = typeof data === 'string' ? data : JSON.stringify(data || {});
+  const body =
+    data instanceof FormData
+      ? `FormData:${Date.now()}`
+      : typeof data === 'string'
+      ? data
+      : JSON.stringify(data || {});
   const query =
     typeof params === 'string' ? params : JSON.stringify(params || {});
 
@@ -246,7 +252,7 @@ const createRequestSignature = (
     .join('&');
 
   let bodyString = '';
-  if (config.data) {
+  if (config.data && !(config.data instanceof FormData)) {
     if (typeof config.data === 'string') {
       try {
         const parsedData = JSON.parse(config.data);
