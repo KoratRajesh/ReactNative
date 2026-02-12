@@ -6,6 +6,7 @@ import {
   useProfileBoostQuery,
   useRevealPendingMatchesPaginated,
   useShortcutCurrentStatus,
+  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -136,9 +137,10 @@ const TabBar = ({ navigation, state }: Props) => {
             is_boost_active:
               (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
           }),
-          ...(route.name === 'AIBot' && {
-            type_of_chat: data?.chatroomDetails.chatroomType ?? '',
-          }),
+          ...(route.name === 'AIBot' &&
+            userData?.gender !== 'Male' && {
+              type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+            }),
         },
       });
       if (isShortcutTab && !hideNewTag) {
@@ -171,10 +173,9 @@ const TabBar = ({ navigation, state }: Props) => {
               params: {
                 chatroomId: data?.chatroomDetails.chatroomMeta[type].chatroomId,
               },
-              showTabBar: true,
             });
           } else {
-            navigation.navigate('AIBot', { showTabBar: true });
+            navigation.navigate('AIBot');
           }
         } else if (
           data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
@@ -185,7 +186,6 @@ const TabBar = ({ navigation, state }: Props) => {
             params: {
               isRoot: true,
             },
-            showTabBar: true,
           });
         } else {
           // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
@@ -194,7 +194,6 @@ const TabBar = ({ navigation, state }: Props) => {
             params: {
               isRoot: true,
             },
-            showTabBar: true,
           });
         }
         return;
@@ -257,6 +256,22 @@ const TabBar = ({ navigation, state }: Props) => {
       </Pressable>
     );
   });
+  const getCurrentAIBotScreen = (tabIndex: number) => {
+    const routes = navigation.getState().routes;
+    if (!routes) return false;
+    const aibotTab = routes[tabIndex];
+    if (!aibotTab) return false;
+    if (aibotTab.state) {
+      const { routes: stackRoutes, index } = aibotTab.state;
+      const lastRoute = stackRoutes?.[index ?? 0];
+      return lastRoute?.name === 'PersonaSelectionScreen';
+    }
+    if (!aibotTab.params) {
+      return true;
+    }
+    return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
+  };
+  const shortcutTabVisible = useShortcutTabVisible();
 
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
@@ -269,26 +284,22 @@ const TabBar = ({ navigation, state }: Props) => {
       syRoute.state.routes[syRoute.state.routes.length - 1].name;
     return lastRouteName === 'ReactToMatch';
   }, [navigation]);
-
   const currentIndex = state.index;
+  const isOnAIBot = (index: number) =>
+    currentIndex === index && !getCurrentAIBotScreen(index);
 
   if (isOnReactToMatch) return null;
-
-  const currentRoute = state.routes[currentIndex];
-  if (currentRoute.name === 'AIBot') {
-    const showTabBar = (currentRoute.params as { showTabBar?: boolean })
-      ?.showTabBar;
-    if (!showTabBar) return null;
-
-    if (currentRoute.state) {
-      const nestedRoute =
-        currentRoute.state.routes[currentRoute.state.index ?? 0];
-      if (nestedRoute.name !== 'PersonaSelectionScreen') {
-        return null;
-      }
-    }
-  } else if (currentRoute.name === 'Insights') {
-    return null;
+  if (shortcutTabVisible) {
+    // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
+    if (isOnAIBot(3)) return null;
+  } else if (userData?.gender != 'Male') {
+    // Non-male users: MemeSwipe, SchmoozedYou, Insights (Search), AIBot, ChatList
+    // AIBot is at index 3, Insights (Search) is at index 2
+    if (isOnAIBot(3) || currentIndex === 2) return null;
+  } else {
+    // Male users: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList
+    // AIBot is at index 2, Insights is at index 3
+    if (isOnAIBot(2) || currentIndex === 3) return null;
   }
   return (
     <View style={[styles.wrapper, footerStyle]}>

@@ -51,9 +51,8 @@ import {
   UnderageScreen,
   UserProfileScreen,
   PhotoCaptionScreen,
+  PersonaSelectionScreen,
 } from './screens';
-
-import PersonaSelectionScreen from './screens/Home/screens/AiBotV2/PersonaSelectionScreen';
 
 import {
   AnalyticsManager,

@@ -15,19 +15,12 @@ const HomeScreenRoutes = [
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
 
 type HomeScreenTabParamList = {
-  ChatList: { tab?: 'Matches' | 'Friends'; showTabBar?: boolean };
-  MemeSwipe: { showTabBar?: boolean };
-  SchmoozedYou: { showTabBar?: boolean };
-  AIBot: {
-    showTabBar?: boolean;
-    screen?: string;
-    params?: Record<string, unknown>;
-  };
-  Insights: { showTabBar?: boolean };
-  Shortcut: {
-    paymentSuccessGroupType?: PurchasableGroupTypes;
-    showTabBar?: boolean;
-  };
+  ChatList: { tab?: 'Matches' | 'Friends' };
+  MemeSwipe: undefined;
+  SchmoozedYou: undefined;
+  AIBot: undefined;
+  Insights: undefined;
+  Shortcut: { paymentSuccessGroupType?: PurchasableGroupTypes };
 };
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;
