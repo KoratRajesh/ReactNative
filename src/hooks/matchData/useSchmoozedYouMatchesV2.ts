@@ -177,7 +177,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
       }
 
       const shouldSendRefresh = !hasSentInitialRefresh;
-      if (shouldSendRefresh && !refetchCondition) {
+      if (shouldSendRefresh) {
         hasSentInitialRefresh = true;
       }
 
