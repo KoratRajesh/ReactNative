@@ -96,7 +96,7 @@ import { ShortcutNudgeModal } from './components';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 import Toast from 'react-native-toast-message';
-import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
+import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/components';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';

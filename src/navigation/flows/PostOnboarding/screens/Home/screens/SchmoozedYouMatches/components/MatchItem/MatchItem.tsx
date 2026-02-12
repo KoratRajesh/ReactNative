@@ -1,7 +1,7 @@
 import { LockIcon, Show, StyledText } from '@components';
-import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors } from '@foundation';
-import { useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { Image, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -18,126 +18,148 @@ import type { Props } from './types';
 const ANIMATION_DURATION = 300;
 const ANIMATION_DELAY = 200;
 
-const MatchItem = ({
-  item,
-  isRecentMatch,
-  flattenedIndex,
-  rowIndex,
-  isLocked = false,
-  shouldApplyMargin = true,
-  shouldAnimate = true,
-}: Props) => {
-  const isSuperliked = item.matchUserActions.isSuperliked;
-  const isPoke = Boolean(item.matchUserActions.pokeNote);
-  const isComplimented = item.matchUserActions.compliments.length > 0;
-  const imageOpacity = useSharedValue(0);
-  const imageScale = useSharedValue(0.6);
-  const translateY = useSharedValue(-50); // Controls translation from top
+const MatchItem = memo(
+  ({
+    item,
+    isRecentMatch,
+    flattenedIndex,
+    rowIndex,
+    isLocked = false,
+    shouldApplyMargin = true,
+    shouldAnimate = true,
+    showOtherInfoList = false,
+  }: Props) => {
+    const isSuperliked = item.matchUserActions.isSuperliked;
+    const isPoke = Boolean(item.matchUserActions.pokeNote);
+    const isComplimented = item.matchUserActions.compliments.length > 0;
+    const imageOpacity = useSharedValue(0);
+    const imageScale = useSharedValue(0.6);
+    const translateY = useSharedValue(-50); // Controls translation from top
 
-  const compliment = isComplimented
-    ? item.matchUserActions.compliments[0].message
-    : item.matchUserActions.pokeNote || ''; //ui of poke is same as complement so using the same variable
-  const isVerified = item.otherUserProfile.isProfileVerified;
+    const compliment = isComplimented
+      ? item.matchUserActions.compliments[0].message
+      : item.matchUserActions.pokeNote || ''; //ui of poke is same as complement so using the same variable
+    const isVerified = item.otherUserProfile.isProfileVerified;
 
-  const hasUserAction = (isSuperliked || isComplimented || isPoke) && !isLocked;
+    const hasUserAction =
+      (isSuperliked || isComplimented || isPoke) && !isLocked;
 
-  const imageSource: FastImageProps['source'] = useMemo(() => {
-    return {
-      uri:
-        item?.otherUserProfile?.profilePhotoUrl ??
-        item?.otherUserProfile.userMedia?.[0]?.photoUrl ??
-        '',
-    };
-  }, [item]);
+    const profileUrl = useMemo(() => {
+      const otherUserProfile = item?.otherUserProfile;
+      if (!otherUserProfile) return '';
+      if (
+        'profilePhotoUrl' in otherUserProfile &&
+        otherUserProfile.profilePhotoUrl
+      ) {
+        return otherUserProfile.profilePhotoUrl as string;
+      }
+      if (
+        'userMedia' in otherUserProfile &&
+        Array.isArray(otherUserProfile.userMedia) &&
+        otherUserProfile.userMedia.length > 0
+      ) {
+        return otherUserProfile.userMedia[0].photoUrl;
+      }
+      return '';
+    }, [item?.otherUserProfile]);
+    const imageSource = useMemo(() => {
+      return {
+        uri: profileUrl,
+      };
+    }, [profileUrl]);
 
-  const animatedStyles = useAnimatedStyle(
-    () => ({
-      opacity: imageOpacity.value,
-      transform: [
-        { translateY: translateY.value }, // Translate down as it scales
-        { scale: imageScale.value }, // Scale uniformly (zoom effect)
-      ],
-    }),
-    []
-  );
-
-  useEffect(() => {
-    const delay = rowIndex * ANIMATION_DELAY;
-    imageOpacity.value = withDelay(
-      delay,
-      withTiming(1, { duration: ANIMATION_DURATION })
+    const animatedStyles = useAnimatedStyle(
+      () => ({
+        opacity: imageOpacity.value,
+        transform: [
+          { translateY: translateY.value }, // Translate down as it scales
+          { scale: imageScale.value }, // Scale uniformly (zoom effect)
+        ],
+      }),
+      []
     );
-    imageScale.value = withDelay(
-      delay,
-      withTiming(1, { duration: ANIMATION_DURATION })
-    );
-    translateY.value = withDelay(
-      delay,
-      withTiming(0, { duration: ANIMATION_DURATION })
-    );
-  }, [imageOpacity, imageScale, rowIndex, translateY]);
 
-  const tagToRender = useMemo(() => {
-    if (isRecentMatch) {
-      return <NewTag />;
-    }
-    if (!item.otherUserProfile.activityStatus) {
-      return <View />;
-    }
-    return <ActiveTag title={item.otherUserProfile.activityStatus} />;
-  }, [isRecentMatch, item.otherUserProfile.activityStatus]);
-  const animatedWrapperStyle = [styles.animatedWrapper];
-  if (shouldAnimate) {
-    animatedWrapperStyle.push(animatedStyles);
-  }
-  return (
-    <View
-      style={[
-        styles.wrapper,
-        {
-          marginLeft: shouldApplyMargin
-            ? flattenedIndex % 2 === 0
-              ? 17 + 1.5
-              : 17
-            : flattenedIndex % 2 === 0
-            ? 10
-            : 1,
-        },
-      ]}
-    >
-      <Animated.View style={animatedWrapperStyle}>
-        <View style={styles.insideWrap}>
-          <Show
-            when={!isLocked}
-            fallback={
-              <BlurredPhoto
-                hasUserAction={hasUserAction}
-                url={item?.otherUserProfile?.profilePhotoUrl ?? ''}
-              />
-            }
-          >
-            <FastImage source={imageSource} style={styles.media} />
-          </Show>
+    useEffect(() => {
+      const delay = rowIndex * ANIMATION_DELAY;
+      imageOpacity.value = withDelay(
+        delay,
+        withTiming(1, { duration: ANIMATION_DURATION })
+      );
+      imageScale.value = withDelay(
+        delay,
+        withTiming(1, { duration: ANIMATION_DURATION })
+      );
+      translateY.value = withDelay(
+        delay,
+        withTiming(0, { duration: ANIMATION_DURATION })
+      );
+    }, [imageOpacity, imageScale, rowIndex, translateY]);
 
-          <View style={styles.metaDataWrapper}>
-            <Show when={!isLocked}>
-              <MatchMetaData
-                compliment={compliment}
-                dob={item.otherUserProfile.dob}
-                hasUserAction={hasUserAction}
-                humorMatchPercentage={item.matchDetails.humorMatchPercentage}
-                isSuperLiked={isSuperliked}
-                isVerified={isVerified}
-                name={item.otherUserProfile.firstName}
-              />
+    const tagToRender = useMemo(() => {
+      if (isRecentMatch) {
+        return <NewTag />;
+      }
+      if (!item.otherUserProfile.activityStatus) {
+        return <View />;
+      }
+      return <ActiveTag title={item.otherUserProfile.activityStatus} />;
+    }, [isRecentMatch, item.otherUserProfile.activityStatus]);
+
+    const wrapperMargin = useMemo(() => {
+      if (shouldApplyMargin) {
+        return flattenedIndex % 2 === 0 ? 20 : 9;
+      }
+      return flattenedIndex % 2 === 0 ? 10 : 1;
+    }, [shouldApplyMargin, flattenedIndex]);
+
+    return (
+      <View
+        style={[
+          styles.wrapper,
+          {
+            marginLeft: wrapperMargin,
+          },
+        ]}
+      >
+        <Animated.View
+          style={[
+            styles.animatedWrapper,
+            shouldAnimate ? animatedStyles : undefined,
+          ]}
+        >
+          <View style={styles.insideWrap}>
+            <Show
+              when={!isLocked}
+              fallback={
+                <BlurredPhoto hasUserAction={hasUserAction} url={profileUrl} />
+              }
+            >
+              <FastImage source={imageSource} style={styles.media} />
             </Show>
+
+            <View style={styles.metaDataWrapper}>
+              <Show when={!isLocked}>
+                <MatchMetaData
+                  activityStatus={item.otherUserProfile.activityStatus}
+                  compliment={compliment}
+                  dob={item.otherUserProfile.dob}
+                  hasUserAction={hasUserAction}
+                  humorMatchPercentage={item.matchDetails.humorMatchPercentage}
+                  isSuperLiked={isSuperliked}
+                  isVerified={isVerified}
+                  matchProfileHighlights={item.matchProfileHighlights}
+                  name={item.otherUserProfile.firstName}
+                  showOtherInfoList={showOtherInfoList}
+                />
+              </Show>
+            </View>
           </View>
-        </View>
-        <Show when={!isLocked}>{tagToRender}</Show>
-      </Animated.View>
-    </View>
-  );
-};
+          <Show when={!isLocked}>{tagToRender}</Show>
+        </Animated.View>
+      </View>
+    );
+  }
+);
 
 const NewTag = () => {
   return (

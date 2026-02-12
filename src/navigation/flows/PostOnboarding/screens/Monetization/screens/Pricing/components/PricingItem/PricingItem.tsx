@@ -1,7 +1,11 @@
-import { Show, StyledText } from '@components';
+import { ArrowDivider, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions, gradients } from '@foundation';
-import { useFetchInitData, useShortcutConfigInfo } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useShortcutConfigInfo,
+} from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
@@ -13,6 +17,7 @@ import SaveChip from '../SaveChip';
 import YouGotMatchInfoCard from '../YouGotMatchInfoCard';
 import styles from './styles';
 import type { Props } from './types';
+import PremiumProUpsell from '../PremiumProUpsell';
 
 /**
  * TODO: Current offer display logic is hardcoded for Valentine's campaign.
@@ -84,6 +89,24 @@ const PricingItem = ({
     );
   }, [eligiblePlans.length, groupType]);
 
+  const { data: availableItems } = useFetchAvailableItems();
+
+  const isProOrMax = useMemo(() => {
+    const premiumGroupType = availableItems?.premiumDetails?.groupType;
+    return (
+      premiumGroupType === 'SUBSCRIPTION_PLUS' ||
+      premiumGroupType === 'SUBSCRIPTION_VIP'
+    );
+  }, [availableItems?.premiumDetails?.groupType]);
+
+  const showAdvancedFilterUpsellCard = useMemo(() => {
+    return groupType === 'SY_ADVANCED_FILTER' && !isProOrMax;
+  }, [groupType, isProOrMax]);
+
+  const showUnlimitedLikesUpsellCard = useMemo(() => {
+    return groupType === 'SY_UNLIMITED_LIKES' && !isProOrMax;
+  }, [groupType, isProOrMax]);
+
   const showPokeCard = useMemo(() => {
     return groupType === 'POKE' && nudgeData.Poke.topThree.length > 0;
   }, [groupType, nudgeData.Poke.topThree.length]);
@@ -140,6 +163,18 @@ const PricingItem = ({
       matchInfoTitle={matchInfoTitle}
       profileImages={profileImages}
       onPress={() => onPressNudgeCard('COMPLIMENT')}
+    />
+  ) : showAdvancedFilterUpsellCard ? (
+    <PremiumProUpsell
+      onPress={() =>
+        onPressNudgeCard('SUBSCRIPTION_PLUS', 'SY_ADVANCED_FILTER')
+      }
+    />
+  ) : showUnlimitedLikesUpsellCard ? (
+    <PremiumProUpsell
+      onPress={() =>
+        onPressNudgeCard('SUBSCRIPTION_PLUS', 'SY_UNLIMITED_LIKES')
+      }
     />
   ) : undefined;
 
@@ -225,18 +260,39 @@ const PricingItem = ({
       <View>
         <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
           <View style={styles.innerWrapper}>
-            <View style={{ paddingHorizontal: 20 }}>
-              <StyledText variant="h4">
-                {templateDetails?.otherMeta?.itemSelectorText ?? ''}
-              </StyledText>
-            </View>
+            {skus.length > 1 ? (
+              <View style={styles.selectorTextWrap}>
+                <StyledText variant="h4">
+                  {templateDetails?.otherMeta?.itemSelectorText ?? ''}
+                </StyledText>
+              </View>
+            ) : (
+              <View style={styles.planTextWrap}>
+                <ArrowDivider width={100} />
+                <StyledText style={styles.selectorText} variant="b2-m">
+                  Plan
+                </StyledText>
+                <ArrowDivider width={100} />
+              </View>
+            )}
             <ScrollView
               bounces
               horizontal
-              contentContainerStyle={styles.pricingWrapper}
+              scrollEnabled={skus.length > 1}
               showsHorizontalScrollIndicator={false}
+              contentContainerStyle={[
+                styles.pricingWrapper,
+                skus.length === 1 && styles.pricingWrapperSingle,
+              ]}
             >
-              <View style={styles.plansWrapper}>{renderedPlans}</View>
+              <View
+                style={[
+                  styles.plansWrapper,
+                  skus.length === 1 && styles.plansWrapperSingle,
+                ]}
+              >
+                {renderedPlans}
+              </View>
             </ScrollView>
           </View>
         </ScrollView>

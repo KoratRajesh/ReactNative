@@ -97,6 +97,14 @@ const metaData: Partial<Record<string, MetaInfoProps>> = {
     images: ICON_MAP['INCOGNITO_MODE'],
     title: `Incognito Mode`,
   },
+  SY_ADVANCED_FILTER: {
+    images: ICON_MAP['SY_ADVANCED_FILTER'],
+    title: `Advanced Filters`,
+  },
+  SY_UNLIMITED_LIKES: {
+    images: ICON_MAP['SY_UNLIMITED_LIKES'],
+    title: `Unlimited Likes`,
+  },
 };
 
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
