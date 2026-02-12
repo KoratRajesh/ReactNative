@@ -170,7 +170,6 @@ const AISearchScreen = ({ navigation, route }) => {
               : item.matchUserActions.pokeNote
               ? 'Poked'
               : 'Liked';
-
           AnalyticsManager.logEvent({
             eventType: EventEnum.AISearchResult,
             eventName: 'Profile Clicked',
@@ -369,7 +368,6 @@ const AISearchScreen = ({ navigation, route }) => {
       const search_type = isQuickActionButtonClicked.current
         ? 'quick_action_button'
         : 'manual_input';
-      isQuickActionButtonClicked.current = false;
       logEvent(EventEnum.AISearchResult, 'Appeared', {
         no_of_results: data?.profiles?.length ?? 0,
         search_query: searchTerm,
@@ -418,14 +416,16 @@ const AISearchScreen = ({ navigation, route }) => {
       searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [];
     return flattenedHistory.length > 0;
   }, [searchHistory.length, searchHistoryData?.pages, source]);
-
   const handleSubmit = (
     {
       isQuickAction = false,
+      query,
     }: {
       isQuickAction?: boolean;
+      query?: string;
     } = { isQuickAction: false }
   ) => {
+    const activeSearchTerm = query ?? searchTerm;
     const quickActionEvent = isQuickAction
       ? 'quick_action_button'
       : 'manual_input';
@@ -438,7 +438,7 @@ const AISearchScreen = ({ navigation, route }) => {
         ai_search_type: source,
         history_cta_visible: isSearchHistoryAvailable,
         pokeProfiles: pokeProfiles?.length,
-        query: searchTerm,
+        query: activeSearchTerm,
         source: sourceForEvent,
         search_type: quickActionEvent,
         syProfiles: syGrid.reduce(
@@ -451,11 +451,11 @@ const AISearchScreen = ({ navigation, route }) => {
       },
     });
     Keyboard.dismiss();
-    primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, searchTerm);
+    primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, activeSearchTerm);
     setInitialSearchView(false);
     setSearchCount((prev) => prev + 1);
     if (source === 'SCHMOOZED_YOU') {
-      saveSearchHistory(searchTerm);
+      saveSearchHistory(activeSearchTerm);
     }
   };
   const saveSearchHistory = useCallback(
@@ -547,6 +547,12 @@ const AISearchScreen = ({ navigation, route }) => {
           : aiSearchResults?.length ?? 0,
       ai_search_type: source,
       source: sourceForEvent,
+      visible_cta_title:
+        !interestsCount && profileCompletion < 60
+          ? 'both'
+          : !interestsCount
+          ? 'add interests'
+          : 'brush up your profile',
     });
   });
   const boostVisibilityWidget = useCallback(() => {
@@ -869,6 +875,12 @@ const AISearchScreen = ({ navigation, route }) => {
                   screen: 'AI Search',
                   search_query: searchTerm,
                   other_user_id: item.userId,
+                  visible_cta_title:
+                    !interestsCount && profileCompletion < 60
+                      ? 'both'
+                      : !interestsCount
+                      ? 'add interests'
+                      : 'brush up your profile',
                   search_type: isQuickActionButtonClicked.current
                     ? 'quick_action_button'
                     : 'manual_input',
@@ -981,8 +993,10 @@ const AISearchScreen = ({ navigation, route }) => {
       availableItems?.itemsAvailable.u1AiSearchReveal,
       globalSearchData?.profiles?.length,
       globalSearchData?.queryId,
+      interestsCount,
       logEvent,
       navigation,
+      profileCompletion,
       revealPendingMatchMutation,
       searchTerm,
       source,
@@ -1196,6 +1210,11 @@ const AISearchScreen = ({ navigation, route }) => {
     );
   }, []);
   const { top } = useSafeAreaInsets();
+  useEffect(() => {
+    if (initialSearchView) {
+      isQuickActionButtonClicked.current = false;
+    }
+  }, [initialSearchView]);
   return (
     <ScreenFrame>
       {!!revealPendingMatchLoading && <LoadingModal />}
@@ -1392,7 +1411,10 @@ const AISearchScreen = ({ navigation, route }) => {
                               await new Promise((resolve) =>
                                 setTimeout(resolve, 500)
                               );
-                              handleSubmit({ isQuickAction: true });
+                              handleSubmit({
+                                isQuickAction: true,
+                                query: term,
+                              });
                               logEvent(
                                 EventEnum.AISearchScreen,
                                 'Quick Action Button',
