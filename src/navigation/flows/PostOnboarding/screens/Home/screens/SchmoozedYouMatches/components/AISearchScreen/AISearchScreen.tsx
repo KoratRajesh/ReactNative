@@ -1140,7 +1140,6 @@ const AISearchScreen = ({ navigation, route }) => {
   const { top } = useSafeAreaInsets();
   return (
     <ScreenFrame>
-      {!!revealPendingMatchLoading && <LoadingModal />}
       <ImageBackground
         resizeMode="contain"
         style={styles.imageBackgroundContainer}
@@ -1532,6 +1531,14 @@ const AISearchScreen = ({ navigation, route }) => {
         <Suspense fallback={<View />}>
           <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
         </Suspense>
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={!!revealPendingMatchLoading}
+      >
+        <LoadingModal />
       </Modal>
     </ScreenFrame>
   );

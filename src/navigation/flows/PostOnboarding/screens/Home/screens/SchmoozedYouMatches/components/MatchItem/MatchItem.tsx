@@ -44,11 +44,29 @@ const MatchItem = memo(
     const hasUserAction =
       (isSuperliked || isComplimented || isPoke) && !isLocked;
 
+    const profileUrl = useMemo(() => {
+      const otherUserProfile = item?.otherUserProfile;
+      if (!otherUserProfile) return '';
+      if (
+        'profilePhotoUrl' in otherUserProfile &&
+        otherUserProfile.profilePhotoUrl
+      ) {
+        return otherUserProfile.profilePhotoUrl as string;
+      }
+      if (
+        'userMedia' in otherUserProfile &&
+        Array.isArray(otherUserProfile.userMedia) &&
+        otherUserProfile.userMedia.length > 0
+      ) {
+        return otherUserProfile.userMedia[0].photoUrl;
+      }
+      return '';
+    }, [item?.otherUserProfile]);
     const imageSource = useMemo(() => {
       return {
-        uri: item?.otherUserProfile?.profilePhotoUrl || '',
+        uri: profileUrl,
       };
-    }, [item?.otherUserProfile?.profilePhotoUrl]);
+    }, [profileUrl]);
 
     const animatedStyles = useAnimatedStyle(
       () => ({
@@ -113,10 +131,7 @@ const MatchItem = memo(
             <Show
               when={!isLocked}
               fallback={
-                <BlurredPhoto
-                  hasUserAction={hasUserAction}
-                  url={item?.otherUserProfile?.profilePhotoUrl ?? ''}
-                />
+                <BlurredPhoto hasUserAction={hasUserAction} url={profileUrl} />
               }
             >
               <FastImage source={imageSource} style={styles.media} />
