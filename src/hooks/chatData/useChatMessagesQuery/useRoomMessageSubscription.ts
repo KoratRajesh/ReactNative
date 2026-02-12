@@ -266,6 +266,18 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                       });
                     }
                     initialSequenceNumber.current = messageUpdate.senderSeqNum;
+                    //todo amir this is only for testing remove this after srinivas approves
+                    AnalyticsManager.logEvent({
+                      eventType: EventEnum.Chatroom,
+                      eventName: 'Sequence Number',
+                      properties: {
+                        chatRoomId,
+                        messageId: messageUpdate.messageId,
+                        senderId: otherUserData?.userId,
+                        receivedSequenceNumber: messageUpdate.senderSeqNum,
+                        expectedSequenceNumber: nextSequenceNumber,
+                      },
+                    });
                   }
                 }
                 // Otherwise, update the message in query cache.
