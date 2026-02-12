@@ -88,6 +88,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  */
 const CrossCircleIcon = ({
   backgroundColor,
+  borderColor,
+  borderWidth = 1.6,
   color,
   size = dimensions[4],
 }: Props) => {
@@ -96,10 +98,21 @@ const CrossCircleIcon = ({
       <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
         <G clipPath="url(#clip0_1086_4504)">
           <Show
-            fallback={<AnimatedIconPaths backgroundColor={backgroundColor} />}
             when={!!color}
+            fallback={
+              <AnimatedIconPaths
+                backgroundColor={backgroundColor}
+                borderColor={borderColor}
+                borderWidth={borderWidth}
+              />
+            }
           >
-            <IconPaths backgroundColor={backgroundColor} color={color} />
+            <IconPaths
+              backgroundColor={backgroundColor}
+              borderColor={borderColor}
+              borderWidth={borderWidth}
+              color={color}
+            />
           </Show>
         </G>
         <Defs>
@@ -114,9 +127,13 @@ const CrossCircleIcon = ({
 
 const IconPaths = ({
   backgroundColor = colors.common.transparent,
+  borderColor,
+  borderWidth = 1.6,
   color = colors.typography.vampireBlack,
 }: {
   backgroundColor?: ColorValue;
+  borderColor?: ColorValue;
+  borderWidth?: number;
   color?: ColorValue;
 }) => {
   return (
@@ -124,10 +141,10 @@ const IconPaths = ({
       <Path
         d="M9.99981 18.3334C14.6022 18.3334 18.3331 14.6024 18.3331 10.0001C18.3331 5.39769 14.6022 1.66675 9.99981 1.66675C5.39745 1.66675 1.6665 5.39769 1.6665 10.0001C1.6665 14.6024 5.39745 18.3334 9.99981 18.3334Z"
         fill={backgroundColor}
-        stroke={color}
+        stroke={borderColor ?? color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="1.6"
+        strokeWidth={borderWidth}
       />
       <Path
         d="M12.5 7.5L7.5 12.5"
@@ -149,35 +166,44 @@ const IconPaths = ({
 
 const AnimatedIconPaths = ({
   backgroundColor = colors.common.transparent,
+  borderColor = colors.background.white,
+  borderWidth = 1.6,
 }: {
   backgroundColor?: ColorValue;
+  borderColor?: ColorValue;
+  borderWidth?: number;
 }) => {
   const animatedColor = useAnimatedIconColor();
-  const animatedProps = useAnimatedProps(
+  const animatedCrossProps = useAnimatedProps(
     () => ({ stroke: animatedColor.value }),
     [],
+    animatedIconPropAdapter
+  );
+  const animatedBorderProps = useAnimatedProps(
+    () => ({ stroke: borderColor ?? animatedColor.value }),
+    [borderColor],
     animatedIconPropAdapter
   );
 
   return (
     <>
       <AnimatedPath
-        animatedProps={animatedProps}
+        animatedProps={animatedBorderProps}
         d="M9.99981 18.3334C14.6022 18.3334 18.3331 14.6024 18.3331 10.0001C18.3331 5.39769 14.6022 1.66675 9.99981 1.66675C5.39745 1.66675 1.6665 5.39769 1.6665 10.0001C1.6665 14.6024 5.39745 18.3334 9.99981 18.3334Z"
         fill={backgroundColor}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="1.6"
+        strokeWidth={borderWidth}
       />
       <AnimatedPath
-        animatedProps={animatedProps}
+        animatedProps={animatedCrossProps}
         d="M12.5 7.5L7.5 12.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="1.6"
       />
       <AnimatedPath
-        animatedProps={animatedProps}
+        animatedProps={animatedCrossProps}
         d="M7.5 7.5L12.5 12.5"
         strokeLinecap="round"
         strokeLinejoin="round"

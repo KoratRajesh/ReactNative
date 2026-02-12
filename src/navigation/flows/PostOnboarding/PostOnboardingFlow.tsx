@@ -53,6 +53,7 @@ import {
   UnderageScreen,
   UserProfileScreen,
   PhotoCaptionScreen,
+  PersonaSelectionScreen,
 } from './screens';
 
 import {
@@ -520,6 +521,14 @@ const screenConfig = [
     name: 'PhotoCaption',
     component: PhotoCaptionScreen,
   },
+  {
+    name: 'PersonaSelectionScreen',
+    component: PersonaSelectionScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+    },
+  },
 ] as const;
 
 const dropoffConfig: Record<
@@ -971,7 +980,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'religion_selection_card'
         );
         return {
           ...oldData,
@@ -1006,7 +1015,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'intrest_selection_card'
         );
         return {
           ...oldData,
@@ -1089,7 +1098,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'global_ai_search_card'
         );
         return {
           ...oldData,

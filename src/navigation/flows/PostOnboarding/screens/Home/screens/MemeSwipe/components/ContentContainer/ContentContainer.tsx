@@ -531,7 +531,10 @@ const ContentContainer = ({
           args.data.bucket === 'poke_intro_card' ||
           args.data.bucket === 'boost_intro_card' ||
           args.data.bucket === 'ai_for_profile_card' ||
-          args.data.bucket === 'ai_companion_intro_card'
+          args.data.bucket === 'ai_companion_intro_card' ||
+          args.data.bucket === 'religion_selection_card' ||
+          args.data.bucket === 'intrest_selection_card' ||
+          args.data.bucket === 'global_ai_search_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {
