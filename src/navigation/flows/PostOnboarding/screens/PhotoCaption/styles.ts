@@ -134,7 +134,6 @@ export default StyleSheet.create({
   },
   retryButton: {
     backgroundColor: colors.common.black,
-    borderColor: colors.red,
     borderRadius: 20,
     borderWidth: 1,
     paddingHorizontal: 12,

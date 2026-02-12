@@ -8,6 +8,7 @@ import {
   EndAIBotCallPayload,
   GetPersonasRawResponse,
   GetPersonasResponse,
+  GeneratePhotoCaptionsRawResponse,
   GetUserPromptFeedbackPayload,
   GetUserPromptFeedbackRawResponse,
   SendAIBotCallFeedbackPayload,
@@ -435,12 +436,51 @@ const sendAIBotCallFeedback = async (payload: SendAIBotCallFeedbackPayload) => {
   return success;
 };
 
+const generatePhotoCaptions = async ({
+  localPhoto,
+  photoUrl,
+}: {
+  localPhoto?: string;
+  photoUrl?: string;
+}) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let body: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let headers: any;
+  if (localPhoto) {
+    const formData = new FormData();
+    formData.append('image', {
+      uri: localPhoto,
+      type: 'image/jpeg',
+      name: 'image.jpeg',
+    });
+    body = formData;
+    headers = getHeaders({ media: true });
+  } else {
+    body = JSON.stringify({
+      photo_url: photoUrl,
+    });
+    headers = getHeaders({});
+  }
+
+  const { data } = await fetcher<GeneratePhotoCaptionsRawResponse>(
+    `${BASE_PATH}/profile-assistant/generate/photo-captions`,
+    {
+      method: 'POST',
+      body,
+      headers,
+    }
+  );
+  return data.captions;
+};
+
 export {
   clearConversation,
   createAIBotChatroom,
   createAIBotV2Chatroom,
   createChatRoom,
   endAIBotCall,
+  generatePhotoCaptions,
   getAIBotV2MessageSuggestions,
   getGeneiResponseLanguage,
   getPersonas,
