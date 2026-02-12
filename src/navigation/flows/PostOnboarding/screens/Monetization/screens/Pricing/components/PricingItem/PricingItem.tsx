@@ -166,12 +166,14 @@ const PricingItem = ({
     />
   ) : showAdvancedFilterUpsellCard ? (
     <PremiumProUpsell
+      type="SY_ADVANCED_FILTER"
       onPress={() =>
         onPressNudgeCard('SUBSCRIPTION_PLUS', 'SY_ADVANCED_FILTER')
       }
     />
   ) : showUnlimitedLikesUpsellCard ? (
     <PremiumProUpsell
+      type="SY_UNLIMITED_LIKES"
       onPress={() =>
         onPressNudgeCard('SUBSCRIPTION_PLUS', 'SY_UNLIMITED_LIKES')
       }
