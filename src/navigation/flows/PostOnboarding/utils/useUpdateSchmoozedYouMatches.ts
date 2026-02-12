@@ -7,7 +7,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import { getSingleSchmoozedYouMatch } from '@api';
-import type { MatchProfile } from '@api/v3/matches/types';
+import type { MatchProfile, SyMiniViewProfile } from '@api/v3/matches/types';
 import { useQueryClient } from '@providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator } from '@utils';
@@ -36,6 +36,16 @@ const useUpdateSchmoozedYouMatches = () => {
   const addMatchToOthers = useCallback(
     (matchData: MatchProfile) => {
       if (!matchData) return;
+      const transformedMatch = {
+        ...matchData,
+        matchCreatedAt: Date.now(),
+        cursor: '',
+        otherUserProfile: {
+          ...matchData.otherUserProfile,
+          profilePhotoUrl:
+            matchData.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+        },
+      } as unknown as SyMiniViewProfile;
       queryClient.setQueriesData<SchmoozedYouMatchesV2QueryData>(
         { queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches() },
         (data) => {
@@ -46,14 +56,7 @@ const useUpdateSchmoozedYouMatches = () => {
               if (index === data.bucketedSyMatches.length - 1) {
                 return {
                   ...bucket,
-                  matches: [
-                    ...bucket.matches,
-                    {
-                      ...matchData,
-                      matchCreatedAt: Date.now(),
-                      cursor: '',
-                    } as unknown as typeof bucket.matches[number],
-                  ],
+                  matches: [...bucket.matches, transformedMatch],
                 };
               }
               return bucket;
@@ -67,6 +70,16 @@ const useUpdateSchmoozedYouMatches = () => {
 
   const addMatchToRecents = useCallback(
     (matchData: MatchProfile) => {
+      const transformedMatch = {
+        ...matchData,
+        matchCreatedAt: Date.now(),
+        cursor: '',
+        otherUserProfile: {
+          ...matchData.otherUserProfile,
+          profilePhotoUrl:
+            matchData.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+        },
+      } as unknown as SyMiniViewProfile;
       const queryKey = QueryKeyGenerator.SchmoozedYouCache();
       queryClient.setQueryData<SchmoozedYouCacheData>(queryKey, (data) => {
         if (!data) return data;
@@ -91,14 +104,10 @@ const useUpdateSchmoozedYouMatches = () => {
           }
 
           // Add the new match as the first recent match
-          existingMatches.unshift(
-            matchData as unknown as typeof existingMatches[number]
-          );
+          existingMatches.unshift(transformedMatch);
         } else {
           // If there are fewer than 2 recent matches, simply add the new match to the front
-          existingMatches.unshift(
-            matchData as unknown as typeof existingMatches[number]
-          );
+          existingMatches.unshift(transformedMatch);
         }
 
         return {
