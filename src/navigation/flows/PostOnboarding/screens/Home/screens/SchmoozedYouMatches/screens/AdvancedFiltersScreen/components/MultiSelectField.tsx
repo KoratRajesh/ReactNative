@@ -49,8 +49,14 @@ const MultiSelectField = memo(
 
     const handleSave = useCallback(
       (value: string[]) => {
+        if (onInteractionStart) {
+          bottomSheetRef.current?.dismiss();
+          setTimeout(() => {
+            onInteractionStart();
+          }, 200);
+          return;
+        }
         onChange(value);
-        onInteractionStart?.();
       },
       [onChange, onInteractionStart]
     );
@@ -140,15 +146,14 @@ const SelectionSheet = memo(
 
     const onSelectValue = useCallback(
       (value: string) => {
-        setSelectedValues((prev) => {
-          const newSelected = prev.includes(value)
-            ? prev.filter((item) => item !== value)
-            : [...prev, value];
-          onSave(newSelected);
-          return newSelected;
-        });
+        const isSelected = selectedValues.includes(value);
+        const newSelected = isSelected
+          ? selectedValues.filter((item) => item !== value)
+          : [...selectedValues, value];
+        setSelectedValues(newSelected);
+        onSave(newSelected);
       },
-      [onSave]
+      [onSave, selectedValues]
     );
 
     const renderItem = useCallback(
@@ -171,11 +176,13 @@ const SelectionSheet = memo(
               >
                 {item.label}
               </StyledText>
-              <Checkbox
-                icon={<TickIcon color={colors.common.white} />}
-                isSelected={isSelected}
-                onPress={() => onSelectValue(item.value)}
-              />
+              <View pointerEvents="none">
+                <Checkbox
+                  icon={<TickIcon color={colors.common.white} />}
+                  isSelected={isSelected}
+                  onPress={() => {}}
+                />
+              </View>
             </Pressable>
             {!isLastItem && <View style={styles.separator} />}
           </View>

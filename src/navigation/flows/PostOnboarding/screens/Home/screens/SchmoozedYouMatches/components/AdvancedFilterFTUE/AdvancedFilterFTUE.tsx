@@ -89,7 +89,7 @@ const AdvancedFilterFTUE = ({
                   </View>
                 )}
                 <StyledText style={styles.whiteText} variant="h4">
-                  Advanced filter
+                  More filters
                 </StyledText>
               </View>
             </Pressable>

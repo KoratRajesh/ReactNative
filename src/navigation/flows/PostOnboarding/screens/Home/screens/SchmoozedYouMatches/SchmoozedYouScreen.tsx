@@ -1416,7 +1416,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     style={[styles.whiteText, { marginLeft: dimensions[2] }]}
                     variant="h4"
                   >
-                    Advanced filter
+                    More filters
                   </StyledText>
                 </View>
               </Animated.View>
