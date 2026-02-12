@@ -367,13 +367,24 @@ const ApiClient = async <TResponse>(
       const date = Date.now();
 
       // Use the same data format for both signature and request
-      let processedData: string | undefined;
+      let processedData: string | FormData | undefined;
       if (config?.body) {
-        processedData =
-          typeof config.body === 'string'
-            ? config.body
-            : JSON.stringify(config.body);
+        if (config.body instanceof FormData) {
+          processedData = config.body; // Pass FormData as-is
+        } else {
+          processedData =
+            typeof config.body === 'string'
+              ? config.body
+              : JSON.stringify(config.body);
+        }
       }
+      // let processedData: string | undefined;
+      // if (config?.body) {
+      //   processedData =
+      //     typeof config.body === 'string'
+      //       ? config.body
+      //       : JSON.stringify(config.body);
+      // }
 
       // Update request config with processed data
       const signatureConfig = {
@@ -397,6 +408,11 @@ const ApiClient = async <TResponse>(
         ClientSignature: clientSignature,
         Authorization: authToken || '',
       };
+      // Remove Content-Type for FormData — axios sets it with the correct boundary
+      if (config?.body instanceof FormData) {
+        delete headers['content-type'];
+        delete headers['Content-Type'];
+      }
       // Handle token refresh with proper error handling
       if (
         authToken &&
