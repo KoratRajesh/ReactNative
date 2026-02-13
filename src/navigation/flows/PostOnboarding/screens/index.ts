@@ -48,7 +48,7 @@ export { default as AdvancedFiltersScreen } from './Home/screens/SchmoozedYouMat
 export { default as FilteredAllProfilesScreen } from './Home/screens/SchmoozedYouMatches/screens/FilteredAllProfiles';
 export { default as InterestsScreen } from './Interests';
 export { default as PhotoCaptionScreen } from './PhotoCaption';
-
+export { default as PersonaSelectionScreen } from './Home/screens/AiBotV2/PersonaSelectionScreen';
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';
