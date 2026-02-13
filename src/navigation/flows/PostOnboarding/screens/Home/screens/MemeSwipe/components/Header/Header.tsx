@@ -38,11 +38,6 @@ const Header = () => {
   const navigation = useNavigation<NavigationProp>();
 
   const navigateToProfileScreen = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-      params: { addPhoto: true },
-    });
-    return;
     const openEditProfile = primitiveStorage.getBoolean(
       MetaInfoStorageKeys.OpenEditProfileFirstTime
     );
