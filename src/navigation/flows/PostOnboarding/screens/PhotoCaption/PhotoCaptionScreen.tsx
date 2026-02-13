@@ -69,6 +69,13 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   const { data: userDetails } = useUserDetailsQuery({});
   const queryClient = useQueryClient();
 
+  const flatListRef = useRef<FlatList>(null);
+  const [captionList, setCaptionList] = useState<string[]>([
+    initialPhotos[0]?.caption ?? '',
+  ]);
+  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const currentTextValues = useRef<Map<string, string>>(new Map());
+
   const [selectedPhotos, setSelectedPhotos] = useState<
     { uuid: string; uri: string; caption: string; userMediaId?: number }[]
   >(
@@ -127,14 +134,12 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
           return newMap;
         });
 
-        // Reset to first caption
         setCurrentPhotoCaptionIndex((prev) => {
           const newMap = new Map(prev);
           newMap.set(photo.uuid, 0);
           return newMap;
         });
 
-        // Scroll to first caption
         setTimeout(() => {
           flatListRef.current?.scrollToIndex({ index: 0, animated: true });
         }, 100);
@@ -146,11 +151,18 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const initialCaptions = new Map<string, string[]>();
     const initialIndices = new Map<string, number>();
     selectedPhotos.forEach((photo) => {
+      const hasSavedCaption = photo.caption && photo.caption.trim().length > 0;
       const photoKey = photo.uri || photo.userMediaId?.toString() || photo.uuid;
       const cachedCaptions = queryClient.getQueryData<string[]>(
         QueryKeyGenerator.PhotoCaptions(photoKey)
       );
-      initialCaptions.set(photo.uuid, cachedCaptions || [photo.caption || '']);
+      if (hasSavedCaption) {
+        initialCaptions.set(photo.uuid, [photo.caption]);
+      } else if (cachedCaptions && cachedCaptions.length > 0) {
+        initialCaptions.set(photo.uuid, cachedCaptions);
+      } else {
+        initialCaptions.set(photo.uuid, [photo.caption || '']);
+      }
       initialIndices.set(photo.uuid, 0);
     });
     setPhotoCaptions(initialCaptions);
@@ -173,7 +185,13 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         : allCaptions;
 
     setCaptionList(slicedCaptions);
-  }, [photoCaptions, selectedIndex, selectedPhotos, captionRetryCount]);
+  }, [
+    photoCaptions,
+    selectedIndex,
+    selectedPhotos,
+    captionRetryCount,
+    setCaptionList,
+  ]);
 
   //scroll to correct caption index when photo changes
   useEffect(() => {
@@ -183,14 +201,22 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const captionIdx = currentPhotoCaptionIndex.get(currentPhoto.uuid) || 0;
     sharedActiveIndex.value = captionIdx;
 
-    setTimeout(() => {
-      flatListRef.current?.scrollToIndex({
-        index: captionIdx,
-        animated: false,
-      });
-    }, 100);
+    if (captionIdx < captionList.length) {
+      setTimeout(() => {
+        try {
+          if (captionIdx < captionList.length) {
+            flatListRef.current?.scrollToIndex({
+              index: captionIdx,
+              animated: false,
+            });
+          }
+        } catch (error) {
+          console.warn('Scroll to index failed:', error);
+        }
+      }, 100);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedIndex]);
+  }, [selectedIndex, captionList, currentPhotoCaptionIndex, sharedActiveIndex]);
 
   //sync caption from selected caption index back to selectedPhotos
   useEffect(() => {
@@ -405,15 +431,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     };
   }, []);
 
-  const flatListRef = useRef<FlatList>(null);
-  const [captionList, setCaptionList] = useState<string[]>([
-    initialPhotos[0]?.caption ?? '',
-  ]);
-
-  const inputRefs = useRef<Array<TextInput | null>>([]);
-  // store current text values in ref to avoid re-renders
-  const currentTextValues = useRef<Map<string, string>>(new Map());
-
   // Sync TextInput values via ref to avoid remounting on photo change
   useEffect(() => {
     inputRefs.current.forEach((ref, index) => {
@@ -442,13 +459,19 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       sharedActiveIndex.value = index;
 
       setTimeout(() => {
-        flatListRef.current?.scrollToIndex({
-          index,
-          animated: true,
-        });
+        try {
+          if (flatListRef.current && index >= 0 && index < captionList.length) {
+            flatListRef.current?.scrollToIndex({
+              index,
+              animated: true,
+            });
+          }
+        } catch (error) {
+          console.warn('changeIndex scroll failed:', error);
+        }
       }, delay);
     },
-    [selectedIndex, selectedPhotos, sharedActiveIndex]
+    [selectedIndex, selectedPhotos, sharedActiveIndex, captionList]
   );
 
   const handleNext = useCallback(() => {
@@ -461,35 +484,67 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     if (index >= 0) changeIndex(index);
   }, [changeIndex, sharedActiveIndex]);
 
+  const onSuccessAIPlans = (
+    type: string,
+    label: string,
+    didBuyAnything?: boolean
+  ) => {
+    if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
+      setAiEnabled(true);
+    }
+  };
+
+  const { shouldShowRetry, showAiButton } = useMemo(() => {
+    if (!aiEnabled) return { shouldShowRetry: false, showAiButton: true };
+    const currentPhoto = selectedPhotos[selectedIndex];
+    if (!currentPhoto) return { shouldShowRetry: false, showAiButton: false };
+
+    const currentCaptions = photoCaptions.get(currentPhoto.uuid) || [];
+    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
+    // Don't use cachedCaptions here to decide 'Retry' state - treat session as fresh
+    const isAiUsed = currentCaptions.length > 1;
+
+    const hasMoreInState = currentCaptions.length > retryCount + 1;
+    const isLimitReached = captionList.length >= 3;
+
+    const canDoMore = hasMoreInState || retryCount < 2;
+
+    const showAiButton =
+      aiEnabled && !isPending && !isLimitReached && canDoMore;
+
+    const shouldShowRetry = isAiUsed && showAiButton;
+
+    return {
+      shouldShowRetry,
+      showAiButton,
+    };
+  }, [
+    aiEnabled,
+    captionRetryCount,
+    selectedIndex,
+    selectedPhotos,
+    captionList,
+    isPending,
+    photoCaptions,
+  ]);
+
   const handleRetryPress = useCallback(() => {
-    trackEvent('Use AI');
+    trackEvent(shouldShowRetry ? 'Retry' : 'Use AI');
+    if (!aiEnabled) {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Matchrec Success Nudge',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+      return;
+    }
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
     if (isPending) return;
-
-    const photoKey =
-      currentPhoto.uri ||
-      currentPhoto.userMediaId?.toString() ||
-      currentPhoto.uuid;
-    const cachedCaptions = queryClient.getQueryData<string[]>(
-      QueryKeyGenerator.PhotoCaptions(photoKey)
-    );
-
-    // 1. If we have it in cache but not in local state, load it first
-    const currentCaptionsInState = photoCaptions.get(currentPhoto.uuid) || [];
-    if (
-      cachedCaptions &&
-      cachedCaptions.length > 1 &&
-      currentCaptionsInState.length <= 1
-    ) {
-      setPhotoCaptions((prev) => {
-        const newMap = new Map(prev);
-        newMap.set(currentPhoto.uuid, cachedCaptions);
-        return newMap;
-      });
-      // Don't increment retryCount yet, just reveal the first one
-      return;
-    }
 
     const currentRetryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
     const currentCaptions = photoCaptions.get(currentPhoto.uuid) || [];
@@ -534,7 +589,9 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     trackEvent,
     photoCaptions,
     changeIndex,
-    queryClient,
+    aiEnabled,
+    navigation,
+    shouldShowRetry,
   ]);
 
   const handleTickPress = useCallback(() => {
@@ -587,48 +644,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       showLimitText: length >= CAPTION_MAX_LENGTH - 50,
     };
   }, [captionList, currentPhotoCaptionIndex, selectedIndex, selectedPhotos]);
-
-  const { shouldShowRetry, showAiButton } = useMemo(() => {
-    if (!aiEnabled) return { shouldShowRetry: false, showAiButton: false };
-    const currentPhoto = selectedPhotos[selectedIndex];
-    if (!currentPhoto) return { shouldShowRetry: false, showAiButton: false };
-
-    const photoKey =
-      currentPhoto.uri ||
-      currentPhoto.userMediaId?.toString() ||
-      currentPhoto.uuid;
-    const cachedCaptions = queryClient.getQueryData<string[]>(
-      QueryKeyGenerator.PhotoCaptions(photoKey)
-    );
-
-    const currentCaptions = photoCaptions.get(currentPhoto.uuid) || [];
-    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
-    const isAiUsed = !!cachedCaptions || currentCaptions.length > 1;
-
-    const hasMoreInState = currentCaptions.length > retryCount + 1;
-    const isLimitReached = captionList.length >= 3;
-
-    const canDoMore = hasMoreInState || retryCount < 2;
-
-    const showAiButton =
-      aiEnabled && !isPending && !isLimitReached && canDoMore;
-
-    const shouldShowRetry = isAiUsed && showAiButton;
-
-    return {
-      shouldShowRetry,
-      showAiButton,
-    };
-  }, [
-    aiEnabled,
-    captionRetryCount,
-    selectedIndex,
-    selectedPhotos,
-    captionList,
-    isPending,
-    queryClient,
-    photoCaptions,
-  ]);
 
   const [inputHeights, setInputHeights] = useState<Record<number, number>>({});
 
@@ -838,7 +853,11 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         id={photo.uuid}
         style={thumbnailWrapperStyle}
         onPress={() =>
-          isPlaceholder ? onPressAddImage() : setSelectedIndex(index)
+          isPending
+            ? undefined
+            : isPlaceholder
+            ? onPressAddImage()
+            : setSelectedIndex(index)
         }
       >
         <Show
@@ -933,6 +952,20 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
               showsHorizontalScrollIndicator={false}
               viewabilityConfig={viewabilityConfig}
               onViewableItemsChanged={onViewableItemsChanged}
+              onScrollToIndexFailed={(info) => {
+                setTimeout(() => {
+                  try {
+                    if (info.index < captionList.length) {
+                      flatListRef.current?.scrollToIndex({
+                        index: info.index,
+                        animated: false,
+                      });
+                    }
+                  } catch (e) {
+                    console.warn('onScrollToIndexFailed fallback failed', e);
+                  }
+                }, 100);
+              }}
             />
             {showLimitText ? (
               <StyledText style={styles.remainingCount} variant="b2-m">

@@ -75,6 +75,7 @@ export default StyleSheet.create({
     fontFamily: 'GT-Maru-Regular',
     fontSize: 14,
     lineHeight: 19,
+    padding: 0,
   },
   leftArrow: {
     padding: 4,
