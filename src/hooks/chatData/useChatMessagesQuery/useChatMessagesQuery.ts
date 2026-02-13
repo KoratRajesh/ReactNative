@@ -9,7 +9,6 @@ import { createSingleReadQuery } from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useRef, useCallback } from 'react';
 import { useSignInStatus } from '../../auth';
-import useRoomMessageSubscription from './useRoomMessageSubscription';
 import { saveLast20Messages, getLast20Messages } from './persistence';
 
 const REQUEST_RETRY_COUNT: number =
@@ -228,7 +227,7 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
   // 1. queryFn when fetching fresh data (line 112: saveLast20Messages)
   // 2. useRoomMessageSubscription when real-time updates occur (line 76: saveLast20Messages)
 
-  useRoomMessageSubscription(chatRoomId);
+  // useRoomMessageSubscription(chatRoomId);
 
   return chatMessagesQuery;
 };

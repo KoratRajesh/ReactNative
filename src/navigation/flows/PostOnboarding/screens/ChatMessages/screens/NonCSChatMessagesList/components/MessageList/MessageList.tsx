@@ -40,6 +40,7 @@ import Message from '../Message';
 import styles from './styles';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
 
 const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
   (
@@ -71,6 +72,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
       useChatMessagesQuery({
         chatRoomId,
       });
+    useRoomMessageSubscription(chatRoomId);
     const reportProfileRef = useRef<ReportSheetRef>(null);
     const [currMessageId, setCurrMessageId] = useState('');
     const seenMutationtimeout = useRef<ReturnType<typeof setTimeout> | null>(
@@ -103,50 +105,56 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
             msg.jsonMessage.senderId !== selfId
         );
 
-        // Get the lastReadInfo timestamp (when other user last read messages)
         const lastReadTimestamp = lastReadInfoMsg?.jsonMessage
           ? 'createdAt' in lastReadInfoMsg.jsonMessage
             ? lastReadInfoMsg.jsonMessage.createdAt
             : null
           : null;
 
-        let seenId: string | null = null;
-        let deliveredId: string | null = null;
+        // Find the most recent message (ignoring lastReadInfo and dateStamp)
+        const lastRealMessage = messagesData.find(
+          (m) => m.type !== 'lastReadInfo' && m.type !== 'dateStamp'
+        );
 
-        for (const msg of messagesData) {
-          if (msg.type === 'lastReadInfo') continue;
-          const jsonMessage = msg.jsonMessage;
-          if (!jsonMessage || !('senderId' in jsonMessage)) continue;
-          if (jsonMessage.senderId !== selfId) continue;
-          if ('isDeleted' in jsonMessage && jsonMessage.isDeleted) continue;
-
-          const messageTimestamp =
-            'createdAt' in jsonMessage ? jsonMessage.createdAt : null;
-          if (!messageTimestamp) continue;
-
-          if (lastReadTimestamp !== null) {
-            // Check if message is seen (created before lastReadInfo)
-            if (lastReadTimestamp && messageTimestamp <= lastReadTimestamp) {
-              if (!seenId) seenId = msg.messageId;
-            }
-            // Check if message is delivered but not seen (created after lastReadInfo)
-            else if (
-              lastReadTimestamp &&
-              messageTimestamp > lastReadTimestamp
-            ) {
-              if (!deliveredId) deliveredId = msg.messageId;
-            }
-          } else {
-            // No lastReadInfo, so find most recent delivered message
-            if (!deliveredId) deliveredId = msg.messageId;
-          }
-
-          if (seenId && deliveredId) break; // Found both, stop
+        if (!lastRealMessage) {
+          return {
+            mostRecentSeenMessageId: null,
+            mostRecentDeliveredMessageId: null,
+          };
         }
 
+        // If the last message is NOT from self, we don't show any status
+        if (lastRealMessage.jsonMessage?.senderId !== selfId) {
+          return {
+            mostRecentSeenMessageId: null,
+            mostRecentDeliveredMessageId: null,
+          };
+        }
+
+        const messageTimestamp = lastRealMessage.jsonMessage?.createdAt;
+
+        if (!messageTimestamp) {
+          return {
+            mostRecentSeenMessageId: null,
+            mostRecentDeliveredMessageId: null,
+          };
+        }
+
+        // If we have a read timestamp and the message was created before or at that time, it's SEEN
+        if (
+          lastReadTimestamp !== null &&
+          messageTimestamp <= lastReadTimestamp
+        ) {
+          return {
+            mostRecentSeenMessageId: lastRealMessage.messageId,
+            mostRecentDeliveredMessageId: null,
+          };
+        }
+
+        // Otherwise it is DELIVERED (sent)
         return {
-          mostRecentSeenMessageId: seenId,
-          mostRecentDeliveredMessageId: deliveredId,
+          mostRecentSeenMessageId: null,
+          mostRecentDeliveredMessageId: lastRealMessage.messageId,
         };
       }, [messagesData, isReadReceiptEnabled, selfId]);
 
@@ -786,9 +794,7 @@ const MessageItem = React.memo(
                   color: colors.typography.onyx,
                 }}
               >
-                {'seenAt' in jsonMessage
-                  ? categorizeTimeDifference(jsonMessage.seenAt)
-                  : 'Seen now'}
+                {categorizeTimeDifference(jsonMessage.createdAt)}
               </StyledText>
             </View>
           </Show>
@@ -889,9 +895,7 @@ const MessageItem = React.memo(
                 color: colors.typography.onyx,
               }}
             >
-              {'seenAt' in jsonMessage
-                ? categorizeTimeDifference(jsonMessage.seenAt)
-                : 'Seen now'}
+              {categorizeTimeDifference(jsonMessage.createdAt)}
             </StyledText>
           </View>
         </Show>
