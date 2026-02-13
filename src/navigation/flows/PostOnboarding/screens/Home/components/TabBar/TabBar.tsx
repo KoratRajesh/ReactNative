@@ -53,7 +53,7 @@ const TabBar = ({ navigation, state }: Props) => {
   const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
   const totalPendingReveledHistoryCount =
     revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
-  const { logEvent } = useGlobalAiSearchEvents();
+  const { logEvent, getCommonProperties } = useGlobalAiSearchEvents();
   const aiSearchTabIconAppearedEventSend = useRef(false);
   const searchTabSparkleColor =
     !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked) ||
@@ -111,7 +111,6 @@ const TabBar = ({ navigation, state }: Props) => {
     ...styles.tabBar,
     paddingBottom: Math.max(bottom, dimensions[6]) - BUTTON_HEIGHT / 2,
   };
-
   const renderedTabIcons = state.routes.map((route, index) => {
     const isActive = state.index === index;
 
@@ -126,6 +125,7 @@ const TabBar = ({ navigation, state }: Props) => {
         eventType: EventEnum.TabBar,
         eventName: 'Pressed on tab',
         properties: {
+          ...getCommonProperties(),
           tab:
             route.name === 'Insights' && userData?.gender != 'Male'
               ? 'AI Search'
