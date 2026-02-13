@@ -321,15 +321,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [localMatch?.otherUserProfile?.userMedia]);
 
   const eligible_for_ai_compliment = useMemo(
-    () =>
-      localMatch?.otherUserProfile.gender === 'Female' &&
-      userDetails?.gender === 'Male' &&
-      (config?.isAiComplimentEnabled ?? false),
-    [
-      config?.isAiComplimentEnabled,
-      localMatch?.otherUserProfile.gender,
-      userDetails?.gender,
-    ]
+    () => config?.isAiComplimentEnabled ?? false,
+    [config?.isAiComplimentEnabled]
   );
 
   const povList = useMemo(() => {

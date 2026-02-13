@@ -118,4 +118,6 @@ export enum MetaInfoStorageKeys {
   PokeMiniViewIds = 'meta.pokeMiniViewIds',
   PendingSessionDetails = 'meta.pendingSessionDetails',
   UnReactedRevealToastShown = 'meta.unReactedRevealToastShown',
+  SYAdvancedFilterFTUEShown = 'meta.SYAdvancedFilterFTUEShown',
+  AiComplimentAnalytics = 'meta.aiComplimentAnalytics',
 }

@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   },
   blurListWrap: {
     paddingBottom: 600,
-    paddingTop: dimensions[18],
+    paddingTop: dimensions[4],
   },
   blurProfileInfoWrap: {
     alignItems: 'center',
@@ -130,7 +130,17 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   getProfilesWrap: { alignItems: 'center', gap: 12, height: 80 },
-  getShortcut: { alignItems: 'center', gap: 12 },
+  getShortcut: {
+    alignSelf: 'center',
+    backgroundColor: colors.background.white,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    marginBottom: dimensions[3],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
+  getShortcutText: { color: colors.primary.yaleBlue },
   gradient: {
     ...StyleSheet.absoluteFillObject,
     transform: [{ rotate: '180deg' }],

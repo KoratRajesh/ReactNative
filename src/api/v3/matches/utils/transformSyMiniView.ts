@@ -15,9 +15,9 @@ const transformSyMiniView = (match: SyMiniViewRaw): SyMiniViewProfile => {
     matchDetails: {
       chatroomId: match.match_details.chatroom_id,
       humorMatchPercentage: match.match_details.humor_match_percentage,
-      otherUserStatus: match.match_details.other_user_status,
+      otherUserStatus: match.match_details.other_user_status ?? false,
       otherUserMeta: {
-        noteText: match.match_details.other_user_meta?.note_text,
+        noteText: match.match_details.other_user_meta?.note_text ?? '',
       },
       locationText: match.match_details.location_text,
     },
@@ -37,7 +37,7 @@ const transformSyMiniView = (match: SyMiniViewRaw): SyMiniViewProfile => {
         section: compliment.section,
       })),
       isSuperliked: match.match_user_actions.is_superliked,
-      hasCrush: match.match_user_actions.has_crush,
+      hasCrush: match.match_user_actions.has_crush ?? false,
       actionByUserId: match.match_user_actions.action_by_user_id,
       pokeNote: match.match_user_actions.poke_note,
     },
@@ -45,8 +45,7 @@ const transformSyMiniView = (match: SyMiniViewRaw): SyMiniViewProfile => {
       iconUrl: highlight.icon_url,
       text: highlight.text,
     })),
-    slotLimit: match.slot_limit,
-    slotPriority: match.slot_priority,
+    cursor: match.cursor,
   };
 };
 

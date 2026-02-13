@@ -94,6 +94,8 @@ const SubscriptionBalanceNudges = ({
       'aiCallSecond',
       'undoSnooze',
       'u1AiSearchReveal',
+      'syAdvancedFilter',
+      'syUnlimitedLikes',
     ];
 
     const items = availableItems.itemsAvailable;
@@ -512,13 +514,13 @@ const SubscriptionBalanceNudges = ({
         groupType: 'SY_ADVANCED_FILTER',
         suffix: 'Advanced Filter',
         logic: 'expires_at',
-        key: 'advancedFilters',
+        key: 'syAdvancedFilter',
       },
       {
         groupType: 'SY_UNLIMITED_LIKES',
         suffix: 'Unlimited Likes',
         logic: 'expires_at',
-        key: 'unlimitedLikes',
+        key: 'syUnlimitedLikes',
       },
       {
         groupType: 'U1_AI_SEARCH_REVEAL',

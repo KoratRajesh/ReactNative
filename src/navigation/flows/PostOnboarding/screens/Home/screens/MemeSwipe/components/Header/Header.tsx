@@ -237,9 +237,8 @@ const Header = () => {
           {userData?.gender === 'Male' && !userDataLoading ? (
             <Pressable
               onPress={() => {
-                // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
-                navigation.navigate('AIBot', {
-                  screen: 'PersonaSelectionScreen',
+                navigation.navigate('PersonaSelectionScreen', {
+                  isRoot: false,
                 });
               }}
             >

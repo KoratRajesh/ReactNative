@@ -14,6 +14,7 @@ import {
 import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
 
 import {
+  AdvancedFiltersScreen,
   AllChatsScreen,
   ArchivedChatsScreen,
   BehaviorScoreScreen,
@@ -25,6 +26,7 @@ import {
   DeleteScreen,
   DropoffOffersScreen,
   FAQScreen,
+  FilteredAllProfilesScreen,
   HiddenProfileBlocker,
   HomeScreen,
   InterestsScreen,
@@ -51,6 +53,7 @@ import {
   UnderageScreen,
   UserProfileScreen,
   PhotoCaptionScreen,
+  PersonaSelectionScreen,
 } from './screens';
 
 import {
@@ -500,6 +503,14 @@ const screenConfig = [
     component: RevealPendingMatchesScreen,
   },
   {
+    name: 'AdvancedFilters',
+    component: AdvancedFiltersScreen,
+  },
+  {
+    name: 'FilteredAllProfiles',
+    component: FilteredAllProfilesScreen,
+  },
+  {
     name: 'Interests',
     component: InterestsScreen,
     options: {
@@ -509,6 +520,14 @@ const screenConfig = [
   {
     name: 'PhotoCaption',
     component: PhotoCaptionScreen,
+  },
+  {
+    name: 'PersonaSelectionScreen',
+    component: PersonaSelectionScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+    },
   },
 ] as const;
 
@@ -961,7 +980,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'religion_selection_card'
         );
         return {
           ...oldData,
@@ -996,7 +1015,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'intrest_selection_card'
         );
         return {
           ...oldData,
@@ -1079,7 +1098,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'global_ai_search_card'
         );
         return {
           ...oldData,

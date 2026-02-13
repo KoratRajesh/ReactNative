@@ -171,7 +171,6 @@ const AISearchScreen = ({ navigation, route }) => {
               : item.matchUserActions.pokeNote
               ? 'Poked'
               : 'Liked';
-
           AnalyticsManager.logEvent({
             eventType: EventEnum.AISearchResult,
             eventName: 'Profile Clicked',
@@ -200,6 +199,9 @@ const AISearchScreen = ({ navigation, route }) => {
               ...getCommonProperties(),
               ai_search_type: source,
               source: sourceForEvent,
+              search_type: isQuickActionButtonClicked.current
+                ? 'quick_action_button'
+                : 'manual_input',
             },
           });
 
@@ -368,7 +370,6 @@ const AISearchScreen = ({ navigation, route }) => {
       const search_type = isQuickActionButtonClicked.current
         ? 'quick_action_button'
         : 'manual_input';
-      isQuickActionButtonClicked.current = false;
       logEvent(EventEnum.AISearchResult, 'Appeared', {
         no_of_results: data?.profiles?.length ?? 0,
         search_query: searchTerm,
@@ -399,6 +400,8 @@ const AISearchScreen = ({ navigation, route }) => {
   const currentSearchId = source === 'SCHMOOZED_YOU' ? searchId : queryId;
   const isSearchFetching =
     source === 'SCHMOOZED_YOU' ? isFetching : isGlobalSearchFetching;
+  const globalSearchProfilesLength = globalSearchData?.profiles.length;
+  const aiSearchResultsLength = aiSearchResults?.length;
   const feedbackSentRef = useRef<string[]>([]);
   const itemRefsMap = useRef<Map<number, View>>(new Map());
 
@@ -428,10 +431,13 @@ const AISearchScreen = ({ navigation, route }) => {
   const handleSubmit = (
     {
       isQuickAction = false,
+      query,
     }: {
       isQuickAction?: boolean;
+      query?: string;
     } = { isQuickAction: false }
   ) => {
+    const activeSearchTerm = query ?? searchTerm;
     const quickActionEvent = isQuickAction
       ? 'quick_action_button'
       : 'manual_input';
@@ -444,7 +450,7 @@ const AISearchScreen = ({ navigation, route }) => {
         ai_search_type: source,
         history_cta_visible: isSearchHistoryAvailable,
         pokeProfiles: pokeProfiles?.length,
-        query: searchTerm,
+        query: activeSearchTerm,
         source: sourceForEvent,
         search_type: quickActionEvent,
         syProfiles: syGrid.reduce(
@@ -457,11 +463,11 @@ const AISearchScreen = ({ navigation, route }) => {
       },
     });
     Keyboard.dismiss();
-    primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, searchTerm);
+    primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, activeSearchTerm);
     setInitialSearchView(false);
     setSearchCount((prev) => prev + 1);
     if (source === 'SCHMOOZED_YOU') {
-      saveSearchHistory(searchTerm);
+      saveSearchHistory(activeSearchTerm);
     }
   };
   const saveSearchHistory = useCallback(
@@ -535,10 +541,15 @@ const AISearchScreen = ({ navigation, route }) => {
   const { data: userData } = useUserDetailsQuery();
   const interestsCount = userData?.interests?.length ?? 0;
   const profileCompletion = userData?.profileCompletionPercentage ?? 0;
+  const improveVisibilityWidgetAppeared = useRef(false);
   useEffect(() => {
     if (searchCount === 0 || searchCount % 2 !== 0 || source !== 'GLOBAL') {
       return;
     }
+    if (improveVisibilityWidgetAppeared.current) {
+      return;
+    }
+    improveVisibilityWidgetAppeared.current = true;
     logEvent(EventEnum.AISearchResult, 'Improve Visibility Widget - Appeared', {
       search_query: searchTerm,
       history_cta_visible: isSearchHistoryAvailable,
@@ -548,6 +559,12 @@ const AISearchScreen = ({ navigation, route }) => {
           : aiSearchResults?.length ?? 0,
       ai_search_type: source,
       source: sourceForEvent,
+      visible_cta_title:
+        !interestsCount && profileCompletion < 60
+          ? 'both'
+          : !interestsCount
+          ? 'add interests'
+          : 'brush up your profile',
     });
   });
   const boostVisibilityWidget = useCallback(() => {
@@ -578,6 +595,21 @@ const AISearchScreen = ({ navigation, route }) => {
               hitSlop={{ top: dimensions[4], bottom: dimensions[4] }}
               style={styles.boostItemRow}
               onPress={() => {
+                logEvent(
+                  EventEnum.AISearchResult,
+                  'Improve Visibility Widget - Clicked',
+                  {
+                    search_query: searchTerm,
+                    history_cta_visible: isSearchHistoryAvailable,
+                    no_of_results:
+                      source === 'GLOBAL'
+                        ? globalSearchProfilesLength
+                        : aiSearchResultsLength ?? 0,
+                    ai_search_type: source,
+                    source: sourceForEvent,
+                    cta_title: 'Add your interests',
+                  }
+                );
                 navigation.navigate('Interests', {
                   mode: 'add',
                   source: 'Global Ai Search',
@@ -605,6 +637,21 @@ const AISearchScreen = ({ navigation, route }) => {
                 hitSlop={{ top: dimensions[4], bottom: dimensions[4] }}
                 style={styles.boostItemRow}
                 onPress={() => {
+                  logEvent(
+                    EventEnum.AISearchResult,
+                    'Improve Visibility Widget - Clicked',
+                    {
+                      search_query: searchTerm,
+                      history_cta_visible: isSearchHistoryAvailable,
+                      no_of_results:
+                        source === 'GLOBAL'
+                          ? globalSearchProfilesLength
+                          : aiSearchResultsLength ?? 0,
+                      ai_search_type: source,
+                      source: sourceForEvent,
+                      cta_title: 'Brush up your profile',
+                    }
+                  );
                   navigation.navigate('UserProfile', {
                     screen: 'UserProfileEdit',
                     params: {
@@ -633,7 +680,19 @@ const AISearchScreen = ({ navigation, route }) => {
         </View>
       </View>
     );
-  }, [interestsCount, searchCount, navigation, source, profileCompletion]);
+  }, [
+    interestsCount,
+    searchCount,
+    navigation,
+    source,
+    profileCompletion,
+    searchTerm,
+    isSearchHistoryAvailable,
+    globalSearchProfilesLength,
+    aiSearchResultsLength,
+    logEvent,
+    sourceForEvent,
+  ]);
   const renderFooter = useCallback(() => {
     if (
       feedbackSentRef.current.includes(currentSearchId || '') &&
@@ -814,6 +873,9 @@ const AISearchScreen = ({ navigation, route }) => {
                 screen: 'AI Search',
                 search_query: searchTerm,
                 other_user_id: item.userId,
+                search_type: isQuickActionButtonClicked.current
+                  ? 'quick_action_button'
+                  : 'manual_input',
               });
               logEvent(
                 EventEnum.AISearchResult,
@@ -825,6 +887,15 @@ const AISearchScreen = ({ navigation, route }) => {
                   screen: 'AI Search',
                   search_query: searchTerm,
                   other_user_id: item.userId,
+                  visible_cta_title:
+                    !interestsCount && profileCompletion < 60
+                      ? 'both'
+                      : !interestsCount
+                      ? 'add interests'
+                      : 'brush up your profile',
+                  search_type: isQuickActionButtonClicked.current
+                    ? 'quick_action_button'
+                    : 'manual_input',
                 }
               );
               if (
@@ -934,8 +1005,10 @@ const AISearchScreen = ({ navigation, route }) => {
       availableItems?.itemsAvailable.u1AiSearchReveal,
       globalSearchData?.profiles?.length,
       globalSearchData?.queryId,
+      interestsCount,
       logEvent,
       navigation,
+      profileCompletion,
       revealPendingMatchMutation,
       searchTerm,
       source,
@@ -1149,9 +1222,13 @@ const AISearchScreen = ({ navigation, route }) => {
     );
   }, []);
   const { top } = useSafeAreaInsets();
+  useEffect(() => {
+    if (initialSearchView) {
+      isQuickActionButtonClicked.current = false;
+    }
+  }, [initialSearchView]);
   return (
     <ScreenFrame>
-      {!!revealPendingMatchLoading && <LoadingModal />}
       <ImageBackground
         resizeMode="contain"
         style={styles.imageBackgroundContainer}
@@ -1346,7 +1423,10 @@ const AISearchScreen = ({ navigation, route }) => {
                               await new Promise((resolve) =>
                                 setTimeout(resolve, 500)
                               );
-                              handleSubmit({ isQuickAction: true });
+                              handleSubmit({
+                                isQuickAction: true,
+                                query: term,
+                              });
                               logEvent(
                                 EventEnum.AISearchScreen,
                                 'Quick Action Button',
@@ -1358,7 +1438,7 @@ const AISearchScreen = ({ navigation, route }) => {
                                     0
                                   ),
                                   pokeProfiles: pokeProfiles?.length,
-                                  search_query: searchTerm,
+                                  search_query: term,
                                   no_of_results: aiSearchResults?.length ?? 0,
                                   ai_search_type: source,
                                   source: sourceForEvent,
@@ -1546,6 +1626,14 @@ const AISearchScreen = ({ navigation, route }) => {
         <Suspense fallback={<View />}>
           <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
         </Suspense>
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={!!revealPendingMatchLoading}
+      >
+        <LoadingModal />
       </Modal>
     </ScreenFrame>
   );

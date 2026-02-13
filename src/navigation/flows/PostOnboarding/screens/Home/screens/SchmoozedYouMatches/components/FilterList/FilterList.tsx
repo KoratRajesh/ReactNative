@@ -1,9 +1,7 @@
-import { BottomModal, BottomModalRef, Chip } from '@components';
-import { FlatList, View } from 'react-native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { SchmoozedYouFilterFieldFlags, useSchmoozedYouMatchesV2 } from '@hooks';
+import { BottomModal, BottomModalRef, StyledText } from '@components';
+import { FlatList, Pressable, View } from 'react-native';
+import { SchmoozedYouFilterFieldFlags } from '@hooks';
 import { useCallback, useEffect } from 'react';
-
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
@@ -14,35 +12,43 @@ import { useFetchSyBucketData } from '@hooks';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
 import { useUserDetailsQuery } from '@hooks';
+import { colors } from '@foundation';
 
 const FilterList = ({
   setOneTimeRef,
   selectedChip,
   setSelectedChip,
+  activeFilterCount,
+  filterConfig,
 }: {
   setOneTimeRef: React.MutableRefObject<boolean>;
   selectedChip: string;
   setSelectedChip: (chip: string) => void;
+  activeFilterCount: number;
+  filterConfig?: {
+    filters: Array<{
+      labelName: string;
+      key: string;
+      selectedIconUrl: string | null;
+      unselectedIconUrl: string | null;
+      backendFilterKey: string | null;
+      mixpanelKey: string;
+      bottomSheetConfig: { description: string };
+      count: number;
+      countDisplayThreshold: number;
+    }>;
+  };
 }) => {
   const queryClient = useQueryClient();
   const flatlistRef = useRef<FlatList>(null);
   const { data: user } = useUserDetailsQuery();
   const { toggleFilter } = useFetchSyBucketData();
-  const { data } = useSchmoozedYouMatchesV2({
-    select: (data) => ({
-      filterConfig: data.filterConfig,
-    }),
-  });
   useEffect(() => {
     if (!setOneTimeRef.current) {
-      if (primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) !== 'all') {
-        primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'all');
-        toggleFilter('all');
-      }
       setSelectedChip('all');
     }
     setOneTimeRef.current = true;
-  }, [setOneTimeRef, setSelectedChip, toggleFilter]);
+  }, [setOneTimeRef, setSelectedChip]);
 
   const { data: verificationState } = useUserDetailsQuery({
     select: (data) => data.verificationState,
@@ -72,17 +78,8 @@ const FilterList = ({
   const shouldShowCount = useCallback(
     (itemKey: string) => {
       const isHometownFetching = fieldFillStatus?.isHometownFetching ?? false;
-      const isReligiousBeliefFetching =
-        fieldFillStatus?.isReligiousBeliefFetching ?? false;
-      const isDatingIntentionsFetching =
-        fieldFillStatus?.isDatingIntentionsFetching ?? false;
-
       const includeCountKeys = {
         only_with_hometown: !!user?.hometown && !isHometownFetching,
-        only_with_dating_intentions:
-          !!user?.datingIntentions && !isDatingIntentionsFetching,
-        only_with_religious_belief:
-          !!user?.religiousBelief && !isReligiousBeliefFetching,
       };
       return includeCountKeys[itemKey] ?? true;
     },
@@ -91,11 +88,7 @@ const FilterList = ({
 
   const isEmptyField = useCallback(
     (field: string) => {
-      const map = {
-        only_with_hometown: !user?.hometown,
-        only_with_religious_belief: !user?.religiousBelief,
-        only_with_dating_intentions: !user?.datingIntentions,
-      };
+      const map = { only_with_hometown: !user?.hometown };
       return map[field] ?? false;
     },
     [user]
@@ -103,59 +96,72 @@ const FilterList = ({
 
   const renderItem = useCallback(
     ({ item }) => {
+      const onPress = () => {
+        if (item.key === selectedChip) return;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.SchmoozedYouScreen,
+          eventName: 'Filter Clicked',
+          properties: {
+            filter: item.mixpanelKey,
+          },
+        });
+        if (item.key == 'only_verified_profiles') {
+          onPressCheckbox();
+        } else {
+          setSelectedChip(item.key);
+          if (!isEmptyField(item.key)) {
+            toggleFilter(item.key);
+          }
+        }
+      };
+
       const getDisplayCount = (count, threshold = 500) =>
         count > threshold ? `${threshold}+` : count.toString();
+
       const showCount = shouldShowCount(item.key);
+
       const title = showCount
         ? `${item.labelName} (${getDisplayCount(
             item.count,
             item.countDisplayThreshold
           )})`
         : item.labelName;
+
       return (
-        <View style={{ marginRight: 8 }}>
-          <Chip
-            iconPosition="left"
-            isSelected={selectedChip === item.key}
-            label={title}
-            size="md"
-            icon={
-              item.selectedIconUrl && item.unselectedIconUrl ? (
-                <FastImage
-                  source={{
-                    uri:
-                      selectedChip === item.key
-                        ? item.selectedIconUrl
-                        : item.unselectedIconUrl,
-                  }}
-                  style={{
-                    width: 16,
-                    height: 16,
-                  }}
-                />
-              ) : (
-                <View />
-              )
-            }
-            onPress={() => {
-              if (item.key === selectedChip) return;
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.SchmoozedYouScreen,
-                eventName: 'Filter Clicked',
-                properties: {
-                  filter: item.mixpanelKey,
-                },
-              });
-              if (item.key == 'only_verified_profiles') {
-                onPressCheckbox();
-              } else {
-                setSelectedChip(item.key);
-                if (!isEmptyField(item.key)) {
-                  toggleFilter(item.key);
-                }
-              }
-            }}
-          />
+        <View style={styles.chipContainer}>
+          <Pressable
+            key={item.key}
+            style={[
+              styles.chipWrap,
+              selectedChip === item.key
+                ? styles.selectedChipWrap
+                : styles.deSelectedChipWrap,
+            ]}
+            onPress={onPress}
+          >
+            {item.selectedIconUrl && item.unselectedIconUrl ? (
+              <FastImage
+                style={styles.icon}
+                source={{
+                  uri:
+                    selectedChip === item.key
+                      ? item.selectedIconUrl
+                      : item.unselectedIconUrl,
+                }}
+              />
+            ) : null}
+            <StyledText
+              variant="b2-m"
+              style={{
+                color:
+                  selectedChip === item.key
+                    ? colors.typography.vampireBlack
+                    : colors.typography.onyx,
+              }}
+            >
+              {title}
+            </StyledText>
+          </Pressable>
         </View>
       );
     },
@@ -170,15 +176,13 @@ const FilterList = ({
   );
   const verificationModalRef = useRef<BottomModalRef>(null);
 
-  const visibleFilters = data?.filterConfig?.filters.filter((filter) => {
+  const visibleFilters = filterConfig?.filters.filter((filter) => {
+    if (activeFilterCount > 0) return true;
     if (filter.count > 0) return true;
+    console.log('filter', filter.labelName);
     switch (filter.key) {
       case 'only_with_hometown':
         return fieldFillStatus?.isHometownUpdated ?? false;
-      case 'only_with_dating_intentions':
-        return fieldFillStatus?.isDatingIntentionsUpdated ?? false;
-      case 'only_with_religious_belief':
-        return fieldFillStatus?.isReligiousBeliefUpdated ?? false;
       default:
         return false;
     }

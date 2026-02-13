@@ -2,6 +2,7 @@ import { MatchRaw } from '@api/v3/matches/types';
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { AvailableItemRaw } from '../products/types';
+import { AdvancedFilters } from '@api/v5/matches/types';
 
 export interface InviteCrushAPIResponse {
   success: boolean;
@@ -86,14 +87,17 @@ interface ReactToMatchAPIRawPayload {
     | 'SCHMOOZED_YOU'
     | 'PENDING_MATCH'
     | 'PENDING_MATCH_SCM_YOU_REC'
-    | 'SHORTCUT';
+    | 'SHORTCUT'
+    | 'AI_SEARCH'
+    | 'U1_AI_SEARCH_REVEAL'
+    | 'U1_AI_SEARCH_PENDING';
   match_reaction: MatchReaction;
   nudge_to_verify_meta?: { is_nudged: boolean };
   /*
    Only required in pending match reactions and not is schmoozed you reactions
    */
   popular_profile_nudge_meta?: {
-    nudged_for: 'COMPLIMENT' | 'SUPERLIKE' | 'NA'; // The action for which the user was nudged
+    nudged_for: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
     user_action: 'SKIPPED' | 'REACTED' | 'NA'; // If reacted through nudge, send action accordingly, otherwise send SKIPPED
     nudge_prompted: boolean; // If the user has been prompted for nudge
   };
@@ -190,6 +194,10 @@ interface GetShowFeedbackAPIResponseRaw extends BaseAPIResponse {
   success: boolean;
   data: boolean;
 }
+interface AdvancedFiltersAPIResponse {
+  success: boolean;
+  data: AdvancedFilters;
+}
 
 interface GetShowFeedbackPayload extends BaseAPIPayload {
   otherUserId: number;
@@ -197,6 +205,23 @@ interface GetShowFeedbackPayload extends BaseAPIPayload {
 interface MatchFeedbackPayload extends BaseAPIPayload {
   payload: OtherUserFeedbackPayload;
   otherUserId: number;
+}
+
+interface SetAdvancedFiltersPayload {
+  min_age?: number;
+  max_age?: number;
+  min_height_inches?: number;
+  max_height_inches?: number;
+  max_distance_km?: number;
+  dating_intentions?: string[];
+  smoking_habit?: string[];
+  drinking_habit?: string[];
+  languages?: string[];
+  religious_belief?: string[];
+  allow_beyond_max_distance?: boolean;
+}
+interface AdvancedFiltersPayload extends BaseAPIPayload {
+  payload: SetAdvancedFiltersPayload;
 }
 
 type GetSyFiltersAPIResponse =
@@ -227,4 +252,7 @@ export type {
   ReactToMatchAPIResponse,
   ReactToMatchData,
   UpdateSyFiltersPayload,
+  SetAdvancedFiltersPayload,
+  AdvancedFiltersPayload,
+  AdvancedFiltersAPIResponse,
 };

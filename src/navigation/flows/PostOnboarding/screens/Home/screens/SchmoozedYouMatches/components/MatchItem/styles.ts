@@ -1,7 +1,7 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
-const imageWidth = (Dimensions.get('screen').width - 56) / 2;
+const imageWidth = (Dimensions.get('screen').width - 57) / 2;
 const aspectRatio = 159 / 233;
 const styles = StyleSheet.create({
   activeIndicator: {

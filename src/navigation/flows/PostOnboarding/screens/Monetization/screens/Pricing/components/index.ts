@@ -14,3 +14,4 @@ export { default as RocketPackageUpsell } from './RocketPackageUpsell';
 export { default as SaveChip } from './SaveChip';
 export { default as YouGotMatchInfoCard } from './YouGotMatchInfoCard';
 export { default as CancelAutoRenewalModal } from './CancelAutoRenewalModal';
+export { default as PremiumProUpsell } from './PremiumProUpsell';
