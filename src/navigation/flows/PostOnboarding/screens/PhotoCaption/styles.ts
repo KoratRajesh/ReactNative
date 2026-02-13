@@ -158,7 +158,7 @@ export default StyleSheet.create({
     bottom: 0,
     left: 0,
     position: 'absolute',
-    right: 0,
+    right: 10,
     top: 0,
   },
   textInputWrapper: {

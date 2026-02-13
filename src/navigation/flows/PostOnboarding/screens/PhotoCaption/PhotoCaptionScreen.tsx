@@ -134,6 +134,16 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
           return newMap;
         });
 
+        // Clear local edits and reset retry count for a fresh start
+        captions.forEach((_, index) => {
+          currentTextValues.current.delete(`${photo.uuid}-${index}`);
+        });
+        setCaptionRetryCount((prev) => {
+          const newMap = new Map(prev);
+          newMap.set(photo.uuid, 0);
+          return newMap;
+        });
+
         setCurrentPhotoCaptionIndex((prev) => {
           const newMap = new Map(prev);
           newMap.set(photo.uuid, 0);
@@ -248,12 +258,15 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
 
   const trackEvent = useCallback(
     (eventName: string, properties?: Record<string, unknown>) => {
+      const isAiUsed = Array.from(photoCaptions.values()).some(
+        (captions) => captions.length > 1
+      );
       const defaultProperties = {
         flow,
         is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
         is_profile_verified:
           userDetails?.verificationState === 'VERIFIED' ? 'yes' : 'no',
-        // is_ai_for_profile_used (yes / no)
+        is_ai_for_profile_used: isAiUsed ? 'yes' : 'no',
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PickingYourPhotos,
@@ -264,7 +277,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [isAiProfileLifetime, userDetails?.verificationState, flow]
+    [isAiProfileLifetime, userDetails?.verificationState, flow, photoCaptions]
   );
 
   const handleSave = useCallback(
@@ -530,7 +543,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
 
   const handleRetryPress = useCallback(() => {
     trackEvent(shouldShowRetry ? 'Retry' : 'Use AI');
-    if (!aiEnabled) {
+    if (!isAiProfileLifetime) {
       navigation.navigate('Monetization', {
         screen: 'AIPlansScreen',
         params: {
@@ -550,7 +563,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const currentCaptions = photoCaptions.get(currentPhoto.uuid) || [];
     const isAiUsedAlready = currentCaptions.length > 1;
 
-    // 2. If we have more captions in state than we are showing, reveal the next one
     if (currentCaptions.length > currentRetryCount + 1) {
       const nextRetryCount = currentRetryCount + 1;
       setCaptionRetryCount((prev) => {
@@ -558,15 +570,11 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         newMap.set(currentPhoto.uuid, nextRetryCount);
         return newMap;
       });
-      // Scroll to the new item with a longer delay to allow list to update
       changeIndex(nextRetryCount, 500);
       return;
     }
 
     if (currentRetryCount >= 2) return;
-
-    // 3. Increment retry count when calling API for an actual RETRY
-    // If we haven't used AI yet for this photo, don't increment yet so first result shows as index 0
     if (isAiUsedAlready) {
       setCaptionRetryCount((prev) => {
         const newMap = new Map(prev);
@@ -575,7 +583,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       });
     }
 
-    const isServerUrl = currentPhoto.uri.startsWith('http');
+    const isServerUrl = currentPhoto.userMediaId !== undefined;
     generateCaptionsMutation({
       localPhoto: isServerUrl ? undefined : currentPhoto.uri,
       photoUrl: isServerUrl ? currentPhoto.uri : undefined,
@@ -589,7 +597,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     trackEvent,
     photoCaptions,
     changeIndex,
-    aiEnabled,
+    isAiProfileLifetime,
     navigation,
     shouldShowRetry,
   ]);
@@ -603,16 +611,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       handleSave();
     }
   }, [handleSave, selectedIndex, selectedPhotos.length]);
-
-  // const {
-  //   // data: aiGeneratedData,
-  //   isFetching,
-  //   // refetchWithParams,
-  // } = useGetAIComplimentQuery({
-  //   otherUserId: -1,
-  //   enabled: true,
-  //   // enabled: showAICompliment && fromAICompliment,
-  // });
 
   const viewabilityConfig = { viewAreaCoveragePercentThreshold: 88 };
   const onViewableItemsChanged = useRef(({ viewableItems }) => {
@@ -667,18 +665,18 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
-    // Store in ref for immediate access without re-render
+    // store in ref for immediate access without re-render
     const key = `${currentPhoto.uuid}-${index}`;
     currentTextValues.current.set(key, newMessage);
 
-    // Instant sync to local state for immediate UI/count update
+    // instant sync to local state
     setCaptionList((prev) => {
       const newList = [...prev];
       newList[index] = newMessage;
       return newList;
     });
 
-    // Update photoCaptions instantly to keep it in sync with what's being typed
+    // update captions for keep it in sync
     setPhotoCaptions((prev) => {
       const newMap = new Map(prev);
       const uuid = currentPhoto.uuid;
@@ -689,7 +687,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       return newMap;
     });
 
-    // Debounce the actual state update to prevent flickering
+    // debounce for prevent flickering
     debouncedSetCompliment(newMessage);
   };
 
@@ -744,6 +742,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
             autoPlay
             cacheComposition
             loop
+            resizeMode="contain"
             source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
             style={styles.shimmerLottie}
           />
@@ -808,9 +807,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   );
 
   const positions = useSharedValue<Positions>(initialPositionsValue);
-
   const initialPositionRef = useRef<Positions>(initialPositionsValue);
-
   const isLoading = false;
 
   useEffect(() => {
@@ -967,7 +964,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                 }, 100);
               }}
             />
-            {showLimitText ? (
+            {!isPending && showLimitText ? (
               <StyledText style={styles.remainingCount} variant="b2-m">
                 {CAPTION_MAX_LENGTH - messageLength}
               </StyledText>

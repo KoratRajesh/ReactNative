@@ -443,24 +443,19 @@ const generatePhotoCaptions = async ({
   localPhoto?: string;
   photoUrl?: string;
 }) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let body: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let headers: any;
+  let body: FormData | string;
+  let headers: Record<string, string>;
   if (localPhoto) {
     const formData = new FormData();
     formData.append('image', {
       uri: localPhoto,
       type: 'image/jpeg',
       name: 'image.jpeg',
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any);
+    } as unknown as Blob);
     body = formData;
     headers = getHeaders({ media: true });
   } else {
-    body = {
-      photo_url: photoUrl,
-    };
+    body = JSON.stringify({ photo_url: photoUrl });
     headers = getHeaders({});
   }
 
