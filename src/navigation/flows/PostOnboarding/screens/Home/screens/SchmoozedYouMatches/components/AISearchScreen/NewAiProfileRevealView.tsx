@@ -69,7 +69,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
 import { getProducts } from 'react-native-iap';
-import { EventRegister } from 'react-native-event-listeners';
 
 const NewAiProfileRevealView = ({
   route,
@@ -185,7 +184,7 @@ const NewAiProfileRevealView = ({
             validity_type: planDetails.validityType,
           },
           screen_name: item.screenName ?? '',
-          source_name: 'Schmoozed You Screen',
+          source_name: 'Global Ai Search',
           time_spent_ms,
         };
         if (!isPaymentInPending.current) {
@@ -221,7 +220,7 @@ const NewAiProfileRevealView = ({
       const screen = item?.templateDetails?.headerText ?? '';
       const commonProps = {
         screen,
-        source: 'Schmoozed You Screen',
+        source: 'Global Ai Search',
         price: selectedPlans[0]?.productDetails?.price ?? 0,
         groupType: selectedPlans[0]?.productDetails?.groupType,
       };
@@ -249,7 +248,7 @@ const NewAiProfileRevealView = ({
       const screen = item?.templateDetails?.headerText ?? '';
       const commonProps = {
         screen,
-        source: 'Schmoozed You Screen',
+        source: 'Global Ai Search',
         offerType,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
@@ -405,7 +404,7 @@ const NewAiProfileRevealView = ({
           groupType: selectedPlan.productDetails?.groupType,
           product_sku_id: selectedPlan.productDetails?.productSkuId,
           base_plan_identifier: selectedPlan.productDetails?.basePlanIdentifier,
-          source: 'Schmoozed You Screen',
+          source: 'Global Ai Search',
           price: selectedPlan.productDetails?.price ?? 0,
           screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
