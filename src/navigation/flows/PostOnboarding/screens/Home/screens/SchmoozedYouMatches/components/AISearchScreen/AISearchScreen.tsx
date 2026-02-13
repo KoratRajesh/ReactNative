@@ -416,7 +416,15 @@ const AISearchScreen = ({ navigation, route }) => {
       searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [];
     return flattenedHistory.length > 0;
   }, [searchHistory.length, searchHistoryData?.pages, source]);
-
+  useEffect(() => {
+    if (route.params.query) {
+      setSearchTerm(route.params.query);
+      new Promise((resolve) => setTimeout(resolve, 500)).then(() => {
+        handleSubmit();
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const handleSubmit = (
     {
       isQuickAction = false,
@@ -1388,9 +1396,11 @@ const AISearchScreen = ({ navigation, route }) => {
                     }
                   >
                     <View
-                      style={{
-                        marginBottom: bottom,
-                      }}
+                      style={
+                        {
+                          // marginBottom: bottom,
+                        }
+                      }
                     >
                       {source === 'SCHMOOZED_YOU' ? (
                         <FlatList

@@ -1273,6 +1273,7 @@ const ShortcutProfilesScreen = ({
                   navigation.navigate('AISchmoozedYouSearch', {
                     source: 'GLOBAL',
                     sourceForEvent: 'CTA',
+                    query: randomSuggestion,
                   });
                 }}
               >
@@ -1309,6 +1310,7 @@ const ShortcutProfilesScreen = ({
             navigation.navigate('AISchmoozedYouSearch', {
               source: 'GLOBAL',
               sourceForEvent: 'CTA',
+              query: randomSuggestion,
             });
           }}
         >

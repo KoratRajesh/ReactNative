@@ -340,6 +340,7 @@ type PostOnboardingFlowStackParamList = {
       | 'CTA'
       | 'Nav Bar'
       | 'Schmoozed You';
+    query?: string;
   };
   NewAiProfileRevealView: { profile: Profile };
   RevealPendingMatches: undefined;
