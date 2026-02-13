@@ -14,8 +14,14 @@ export type Props = {
   ) => void;
   selectedState: SelectedPlan[];
   isOfferActive?: boolean;
-  onPressNudgeCard: (nudge: PurchasableGroupTypes) => void;
-  onNudgeAppeared: (nudge: PurchasableGroupTypes) => void;
+  onPressNudgeCard: (
+    nudge: PurchasableGroupTypes,
+    groupType?: PurchasableGroupTypes
+  ) => void;
+  onNudgeAppeared: (
+    nudge: PurchasableGroupTypes,
+    groupType?: PurchasableGroupTypes
+  ) => void;
   isScreenSelected: boolean;
   nudgeData: MatchTypeChatsModel;
 };

@@ -1,24 +1,16 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { BottomModalRef, BottomSheet, BottomSheetRef } from '@components';
 import { DatingGoalsFlowType, DatingIntentionFieldRef } from './types';
-import {
-  SchmoozedYouFilterFieldFlags,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import DatingIntentionSheet from '../../DatingIntentionSheet';
-import { QueryKeyGenerator } from '@utils';
 import Toast from 'react-native-toast-message';
-import { useQueryClient } from '@providers';
 
 const field = 'Dating goal';
 const DatingIntentionField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const queryClient = useQueryClient();
   const [screenFowType, setScreenFowType] = useState(
     DatingGoalsFlowType.normal
   );
@@ -66,19 +58,6 @@ const DatingIntentionField = (props, ref) => {
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
-    updateQueryData();
-  };
-
-  const updateQueryData = () => {
-    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
-      QueryKeyGenerator.SchmoozedYouFilterField(),
-      (prev: SchmoozedYouFilterFieldFlags) => {
-        return {
-          ...prev,
-          isDatingIntentionsChange: true,
-        };
-      }
-    );
   };
 
   useImperativeHandle(ref, () => ({ openSelectionSheet: onPressTile }));

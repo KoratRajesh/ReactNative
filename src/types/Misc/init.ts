@@ -245,6 +245,17 @@ interface Init_Raw {
   free_compliment_screen_max_view: number;
   is_ai_compliment_enabled: boolean;
   new_match_expiry_time_hours: number;
+  sy_advanced_filter_config: {
+    age_range: { min: number; max: number };
+    height_range_inches: { min: number; max: number };
+    max_distance_km: number;
+    dating_intentions_choices: { label: string; value: string }[];
+    smoking_habit_choices: { label: string; value: string }[];
+    drinking_habit_choices: { label: string; value: string }[];
+    languages_choices: { label: string; value: string }[];
+    religious_belief_choices: { label: string; value: string }[];
+    allow_beyond_max_distance: boolean;
+  };
   interest_categories: UserInterestCategoryRaw[];
 }
 

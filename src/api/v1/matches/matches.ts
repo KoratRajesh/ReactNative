@@ -31,6 +31,8 @@ import type {
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
   UpdateSyFiltersPayload,
+  AdvancedFiltersPayload,
+  AdvancedFiltersAPIResponse,
 } from './types';
 import {
   crushDataTransformer,
@@ -467,6 +469,30 @@ const updateUserFeedbackOnPendingNlsSearchResult = async ({
   return success;
 };
 
+const setAdvancedFilters = async ({
+  authToken,
+  payload,
+}: AdvancedFiltersPayload) => {
+  return await fetcher<AdvancedFiltersAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you/advanced-filters`,
+    {
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+
+const resetAdvancedFilters = async ({ authToken }: { authToken: string }) => {
+  return await fetcher<AdvancedFiltersAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you/advanced-filters/reset`,
+    {
+      headers: getHeaders({ authToken }),
+      method: 'POST',
+    }
+  );
+};
+
 export {
   boostProfile,
   callPokeFirstView,
@@ -490,4 +516,6 @@ export {
   sendMatchFeedback,
   updateSyFilters,
   updateUserFeedbackOnPendingNlsSearchResult,
+  setAdvancedFilters,
+  resetAdvancedFilters,
 };
