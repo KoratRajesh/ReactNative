@@ -421,6 +421,7 @@ const AISearchScreen = ({ navigation, route }) => {
   }, [searchHistory.length, searchHistoryData?.pages, source]);
   useEffect(() => {
     if (route.params.query) {
+      isSuggestedQuery.current = true;
       setSearchTerm(route.params.query);
       new Promise((resolve) => setTimeout(resolve, 500)).then(() => {
         handleSubmit();
