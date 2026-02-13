@@ -478,42 +478,14 @@ const ApiClient = async <TResponse>(
           throw error instanceof Error ? error : new Error(String(error));
         }
       }
-      console.log('headers', headers);
-      console.log('ApiClient request:', {
-        url: apiPath,
-        method: signatureConfig.method,
-        isFormData: processedData instanceof FormData,
-        headersKeys: Object.keys(headers),
-        contentType:
-          headers['Content-Type'] || headers['content-type'] || 'NOT SET',
-      });
-      if (processedData instanceof FormData) {
-        console.log('processed data', processedData);
-        const response = await fetch(apiPath, {
-          method: signatureConfig.method,
-          headers: (() => {
-            const h = { ...headers };
-            delete h['Content-Type'];
-            delete h['content-type'];
-            return h;
-          })(),
-          body: processedData,
-        });
-        return await response.json();
-      }
       const response = await axiosClient.request<TResponse>({
         url: apiPath,
         data: processedData,
         method: signatureConfig.method,
         headers: headers as any,
-        ...(processedData instanceof FormData && {
-          transformRequest: (data: any) => data,
-        }),
       });
-
       return response.data;
     } catch (error) {
-      console.log('errors', error);
       throw error;
     }
   } catch (err) {

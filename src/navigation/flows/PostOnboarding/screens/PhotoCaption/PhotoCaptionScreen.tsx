@@ -163,10 +163,17 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
-    const captions = photoCaptions.get(currentPhoto.uuid) || [''];
+    const allCaptions = photoCaptions.get(currentPhoto.uuid) || [''];
+    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
 
-    setCaptionList(captions);
-  }, [photoCaptions, selectedIndex, selectedPhotos]);
+    // Slice the list to only show up to current retry count
+    const slicedCaptions =
+      allCaptions.length > 1
+        ? allCaptions.slice(0, retryCount + 1)
+        : allCaptions;
+
+    setCaptionList(slicedCaptions);
+  }, [photoCaptions, selectedIndex, selectedPhotos, captionRetryCount]);
 
   //scroll to correct caption index when photo changes
   useEffect(() => {
@@ -398,77 +405,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     };
   }, []);
 
-  const handleRetryPress = useCallback(() => {
-    trackEvent('Use AI');
-    const currentPhoto = selectedPhotos[selectedIndex];
-    if (!currentPhoto) return;
-    if (isPending) return;
-
-    const photoKey =
-      currentPhoto.uri ||
-      currentPhoto.userMediaId?.toString() ||
-      currentPhoto.uuid;
-    const cachedCaptions = queryClient.getQueryData<string[]>(
-      QueryKeyGenerator.PhotoCaptions(photoKey)
-    );
-
-    if (cachedCaptions && cachedCaptions.length > 0) {
-      setPhotoCaptions((prev) => {
-        const newMap = new Map(prev);
-        newMap.set(currentPhoto.uuid, cachedCaptions);
-        return newMap;
-      });
-      setCurrentPhotoCaptionIndex((prev) => {
-        const newMap = new Map(prev);
-        newMap.set(currentPhoto.uuid, 0);
-        return newMap;
-      });
-      return;
-    }
-
-    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
-    if (retryCount >= 2) return;
-
-    setCaptionRetryCount((prev) => {
-      const newMap = new Map(prev);
-      newMap.set(currentPhoto.uuid, retryCount + 1);
-      return newMap;
-    });
-
-    const isServerUrl = currentPhoto.uri.startsWith('http');
-    generateCaptionsMutation({
-      localPhoto: isServerUrl ? undefined : currentPhoto.uri,
-      photoUrl: isServerUrl ? currentPhoto.uri : undefined,
-    });
-  }, [
-    captionRetryCount,
-    generateCaptionsMutation,
-    isPending,
-    selectedIndex,
-    selectedPhotos,
-    trackEvent,
-    queryClient,
-  ]);
-
-  const handleTickPress = useCallback(() => {
-    // move to next photo if available
-    if (selectedIndex < selectedPhotos.length - 1) {
-      setSelectedIndex(selectedIndex + 1);
-    } else {
-      //if last photo, save changes
-      handleSave();
-    }
-  }, [handleSave, selectedIndex, selectedPhotos.length]);
-
-  // const {
-  //   // data: aiGeneratedData,
-  //   isFetching,
-  //   // refetchWithParams,
-  // } = useGetAIComplimentQuery({
-  //   otherUserId: -1,
-  //   enabled: true,
-  //   // enabled: showAICompliment && fromAICompliment,
-  // });
   const flatListRef = useRef<FlatList>(null);
   const [captionList, setCaptionList] = useState<string[]>([
     initialPhotos[0]?.caption ?? '',
@@ -492,7 +428,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   }, [selectedIndex, captionList, selectedPhotos]);
 
   const changeIndex = useCallback(
-    (index: number) => {
+    (index: number, delay = 100) => {
       const currentPhoto = selectedPhotos[selectedIndex];
       if (!currentPhoto) return;
 
@@ -510,34 +446,116 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
           index,
           animated: true,
         });
-      }, 100);
+      }, delay);
     },
     [selectedIndex, selectedPhotos, sharedActiveIndex]
   );
 
-  const onPressLeftArrow = () => {
-    const index = sharedActiveIndex.value - 1;
-    if (index >= 0) changeIndex(index);
-  };
-
-  const onPressRightArrow = () => {
-    const index = sharedActiveIndex.value + 1;
-    if (captionList.length > index) changeIndex(index);
-  };
-
   const handleNext = useCallback(() => {
     const index = sharedActiveIndex.value + 1;
-    if (captionList.length > index) {
-      changeIndex(index);
-    }
+    if (captionList.length > index) changeIndex(index);
   }, [captionList.length, changeIndex, sharedActiveIndex]);
 
   const handlePrev = useCallback(() => {
     const index = sharedActiveIndex.value - 1;
-    if (index >= 0) {
-      changeIndex(index);
-    }
+    if (index >= 0) changeIndex(index);
   }, [changeIndex, sharedActiveIndex]);
+
+  const handleRetryPress = useCallback(() => {
+    trackEvent('Use AI');
+    const currentPhoto = selectedPhotos[selectedIndex];
+    if (!currentPhoto) return;
+    if (isPending) return;
+
+    const photoKey =
+      currentPhoto.uri ||
+      currentPhoto.userMediaId?.toString() ||
+      currentPhoto.uuid;
+    const cachedCaptions = queryClient.getQueryData<string[]>(
+      QueryKeyGenerator.PhotoCaptions(photoKey)
+    );
+
+    // 1. If we have it in cache but not in local state, load it first
+    const currentCaptionsInState = photoCaptions.get(currentPhoto.uuid) || [];
+    if (
+      cachedCaptions &&
+      cachedCaptions.length > 1 &&
+      currentCaptionsInState.length <= 1
+    ) {
+      setPhotoCaptions((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(currentPhoto.uuid, cachedCaptions);
+        return newMap;
+      });
+      // Don't increment retryCount yet, just reveal the first one
+      return;
+    }
+
+    const currentRetryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
+    const currentCaptions = photoCaptions.get(currentPhoto.uuid) || [];
+    const isAiUsedAlready = currentCaptions.length > 1;
+
+    // 2. If we have more captions in state than we are showing, reveal the next one
+    if (currentCaptions.length > currentRetryCount + 1) {
+      const nextRetryCount = currentRetryCount + 1;
+      setCaptionRetryCount((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(currentPhoto.uuid, nextRetryCount);
+        return newMap;
+      });
+      // Scroll to the new item with a longer delay to allow list to update
+      changeIndex(nextRetryCount, 500);
+      return;
+    }
+
+    if (currentRetryCount >= 2) return;
+
+    // 3. Increment retry count when calling API for an actual RETRY
+    // If we haven't used AI yet for this photo, don't increment yet so first result shows as index 0
+    if (isAiUsedAlready) {
+      setCaptionRetryCount((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(currentPhoto.uuid, currentRetryCount + 1);
+        return newMap;
+      });
+    }
+
+    const isServerUrl = currentPhoto.uri.startsWith('http');
+    generateCaptionsMutation({
+      localPhoto: isServerUrl ? undefined : currentPhoto.uri,
+      photoUrl: isServerUrl ? currentPhoto.uri : undefined,
+    });
+  }, [
+    captionRetryCount,
+    generateCaptionsMutation,
+    isPending,
+    selectedIndex,
+    selectedPhotos,
+    trackEvent,
+    photoCaptions,
+    changeIndex,
+    queryClient,
+  ]);
+
+  const handleTickPress = useCallback(() => {
+    // move to next photo if available
+    if (selectedIndex < selectedPhotos.length - 1) {
+      setSelectedIndex(selectedIndex + 1);
+    } else {
+      //if last photo, save changes
+      handleSave();
+    }
+  }, [handleSave, selectedIndex, selectedPhotos.length]);
+
+  // const {
+  //   // data: aiGeneratedData,
+  //   isFetching,
+  //   // refetchWithParams,
+  // } = useGetAIComplimentQuery({
+  //   otherUserId: -1,
+  //   enabled: true,
+  //   // enabled: showAICompliment && fromAICompliment,
+  // });
 
   const viewabilityConfig = { viewAreaCoveragePercentThreshold: 88 };
   const onViewableItemsChanged = useRef(({ viewableItems }) => {
@@ -570,10 +588,10 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     };
   }, [captionList, currentPhotoCaptionIndex, selectedIndex, selectedPhotos]);
 
-  const shouldShowRetry = useMemo(() => {
-    if (!aiEnabled) return false;
+  const { shouldShowRetry, showAiButton } = useMemo(() => {
+    if (!aiEnabled) return { shouldShowRetry: false, showAiButton: false };
     const currentPhoto = selectedPhotos[selectedIndex];
-    if (!currentPhoto) return false;
+    if (!currentPhoto) return { shouldShowRetry: false, showAiButton: false };
 
     const photoKey =
       currentPhoto.uri ||
@@ -583,19 +601,30 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       QueryKeyGenerator.PhotoCaptions(photoKey)
     );
 
-    const hasAiCaptions =
-      (photoCaptions.get(currentPhoto.uuid)?.length ?? 0) > 1 ||
-      (cachedCaptions?.length ?? 0) > 0;
-
-    if (!hasAiCaptions) return false;
-
+    const currentCaptions = photoCaptions.get(currentPhoto.uuid) || [];
     const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
-    return retryCount < 2 && !isPending;
+    const isAiUsed = !!cachedCaptions || currentCaptions.length > 1;
+
+    const hasMoreInState = currentCaptions.length > retryCount + 1;
+    const isLimitReached = captionList.length >= 3;
+
+    const canDoMore = hasMoreInState || retryCount < 2;
+
+    const showAiButton =
+      aiEnabled && !isPending && !isLimitReached && canDoMore;
+
+    const shouldShowRetry = isAiUsed && showAiButton;
+
+    return {
+      shouldShowRetry,
+      showAiButton,
+    };
   }, [
     aiEnabled,
     captionRetryCount,
     selectedIndex,
     selectedPhotos,
+    captionList,
     isPending,
     queryClient,
     photoCaptions,
@@ -674,13 +703,13 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         <TextInput
           key={stableKey}
           ref={setInputRef(index)}
-          blurOnSubmit
           multiline
           defaultValue={currentValue}
           maxLength={isPending ? 0 : CAPTION_MAX_LENGTH}
           numberOfLines={8}
           placeholder={`Caption this photo`}
           placeholderTextColor={colors.typography.onyx}
+          submitBehavior="blurAndSubmit"
           textAlignVertical="top"
           style={[
             styles.input,
@@ -910,47 +939,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                 {CAPTION_MAX_LENGTH - messageLength}
               </StyledText>
             ) : null}
-            <View style={styles.pageInfoWrap}>
-              <Show fallback={<View />} when={captionList.length > 1}>
-                <View style={styles.pageInfoInside}>
-                  <Pressable
-                    style={styles.leftArrow}
-                    onPress={onPressLeftArrow}
-                  >
-                    <ForwardIcon
-                      size={14}
-                      color={
-                        (currentPhotoCaptionIndex.get(
-                          currentPhoto?.uuid || ''
-                        ) || 0) > 0
-                          ? colors.primary.yaleBlue
-                          : colors.divider.dividerBlueDiv
-                      }
-                    />
-                  </Pressable>
-                  <StyledText variant="b2-m">{`${
-                    (currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ||
-                      0) + 1
-                  }/${captionList.length}`}</StyledText>
-                  <Pressable
-                    style={styles.rightArrow}
-                    onPress={onPressRightArrow}
-                  >
-                    <ForwardIcon
-                      size={14}
-                      color={
-                        (currentPhotoCaptionIndex.get(
-                          currentPhoto?.uuid || ''
-                        ) || 0) <
-                        captionList.length - 1
-                          ? colors.primary.yaleBlue
-                          : colors.divider.dividerBlueDiv
-                      }
-                    />
-                  </Pressable>
-                </View>
-              </Show>
-            </View>
             <View style={styles.controlsRow}>
               <Show when={aiEnabled}>
                 <View style={styles.pageIndicator}>
@@ -1001,34 +989,36 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                 </View>
               </Show>
               <View style={styles.actionButtons}>
-                <Pressable
-                  style={styles.retryButton}
-                  onPress={handleRetryPress}
-                >
-                  <View
-                    style={{
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                      gap: 4,
-                    }}
+                <Show when={showAiButton}>
+                  <Pressable
+                    style={styles.retryButton}
+                    onPress={handleRetryPress}
                   >
-                    {shouldShowRetry ? (
-                      <ReloadIcon color={colors.common.white} size={12} />
-                    ) : (
-                      <BotIcon
-                        color={colors.typography.blueDisabled}
-                        size={16}
-                      />
-                    )}
-                    <StyledText
-                      style={{ color: colors.typography.blueDisabled }}
-                      variant="b2-m"
+                    <View
+                      style={{
+                        alignItems: 'center',
+                        flexDirection: 'row',
+                        gap: 4,
+                      }}
                     >
-                      {shouldShowRetry ? 'Retry' : 'Use AI'}
-                    </StyledText>
-                  </View>
-                </Pressable>
-                <View style={styles.divider} />
+                      {shouldShowRetry ? (
+                        <ReloadIcon color={colors.common.white} size={12} />
+                      ) : (
+                        <BotIcon
+                          color={colors.typography.blueDisabled}
+                          size={16}
+                        />
+                      )}
+                      <StyledText
+                        style={{ color: colors.typography.blueDisabled }}
+                        variant="b2-m"
+                      >
+                        {shouldShowRetry ? 'Retry' : 'Use AI'}
+                      </StyledText>
+                    </View>
+                  </Pressable>
+                  <View style={styles.divider} />
+                </Show>
                 <TopNavIconButton
                   hideBorder
                   withBackground
