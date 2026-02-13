@@ -121,6 +121,7 @@ const AISearchScreen = ({ navigation, route }) => {
   );
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const isSuggestedQuery = useRef(false);
   const [initialSearchView, setInitialSearchView] = useState(true);
   const { getCommonProperties, logEvent } = useGlobalAiSearchEvents(source);
   const sourceForEvent = route.params?.sourceForEvent;
@@ -335,6 +336,7 @@ const AISearchScreen = ({ navigation, route }) => {
     allProfilesReacted,
   } = useGlobalAISearch({
     query: searchTerm,
+    isSuggestedQuery: isSuggestedQuery.current,
     enabled:
       searchTerm.length >= 2 &&
       !initialSearchView &&
@@ -405,6 +407,7 @@ const AISearchScreen = ({ navigation, route }) => {
 
   const [searchCount, setSearchCount] = useState(0);
   const handleSearch = (text: string) => {
+    isSuggestedQuery.current = false;
     setSearchTerm(text);
   };
 
@@ -416,6 +419,16 @@ const AISearchScreen = ({ navigation, route }) => {
       searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [];
     return flattenedHistory.length > 0;
   }, [searchHistory.length, searchHistoryData?.pages, source]);
+  useEffect(() => {
+    if (route.params.query) {
+      isSuggestedQuery.current = true;
+      setSearchTerm(route.params.query);
+      new Promise((resolve) => setTimeout(resolve, 500)).then(() => {
+        handleSubmit();
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const handleSubmit = (
     {
       isQuickAction = false,
@@ -1406,6 +1419,7 @@ const AISearchScreen = ({ navigation, route }) => {
                         <View style={styles.suggestionSectionContainer}>
                           <SuggestionSearchView
                             onSuggestionPress={async (term: string) => {
+                              isSuggestedQuery.current = true;
                               setSearchTerm(term);
                               await new Promise((resolve) =>
                                 setTimeout(resolve, 500)
@@ -1463,9 +1477,11 @@ const AISearchScreen = ({ navigation, route }) => {
                     }
                   >
                     <View
-                      style={{
-                        marginBottom: bottom,
-                      }}
+                      style={
+                        {
+                          // marginBottom: bottom,
+                        }
+                      }
                     >
                       {source === 'SCHMOOZED_YOU' ? (
                         <FlatList
