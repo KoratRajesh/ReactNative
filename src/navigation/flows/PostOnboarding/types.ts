@@ -339,6 +339,7 @@ type PostOnboardingFlowStackParamList = {
       | 'AISchmoozedYouSearch'
       | 'CTA'
       | 'Nav Bar'
+      | 'Meme Swipe'
       | 'Schmoozed You';
     query?: string;
   };

@@ -30,6 +30,7 @@ import CardStack from '../CardStack';
 import Constants from 'expo-constants';
 // import UndoSnoozeWidget from '../UndoSnoozeWidget';
 import FeedHeaderWidget from '../FeedHeaderWidget';
+import FeedHeaderWidgetV2 from '../FeedHeaderWidgetV2';
 // import BoostProfileWidget from '../BoostProfileWidget';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
@@ -714,6 +715,7 @@ const ContentContainer = ({
         onPressInsightWidget={onPressInsightWidget}
         onPressShortcutWidget={onPressShortcutWidget}
       />
+      <FeedHeaderWidgetV2 />
       {/* {!hidePokeHeader &&
         (pokeProfiles?.length ? (
           <PokeHeader

@@ -4,7 +4,7 @@ import { dimensions } from '@foundation';
 const styles = StyleSheet.create({
   contentWrapper: {
     flex: 1,
-    gap: dimensions[2],
+    gap: dimensions[1],
     paddingVertical: dimensions[2],
   },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
