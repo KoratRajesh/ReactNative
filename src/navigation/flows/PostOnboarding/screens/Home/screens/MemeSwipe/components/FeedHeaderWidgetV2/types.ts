@@ -15,4 +15,6 @@ export type ProductNugdeProps = {
   count?: number;
   descriptionOverride?: string;
   onTimerExpire?: () => void;
+  userGender?: string;
+  targetGender?: string;
 };

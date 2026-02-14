@@ -20,8 +20,11 @@ import {
   useUndoProfileQuery,
   useUserDetailsQuery,
   useMatchEquationQuery,
+  useFetchAvailableItems,
+  useShortcutConfigInfo,
+  useProfileBoostQuery,
 } from '@hooks';
-import { ReviewState } from '@types';
+// import { ReviewState } from '@types';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { getFetchMatchPercent } from '@utils';
@@ -35,6 +38,8 @@ const FeedHeaderWidgetV2 = () => {
   const { data: userDetails } = useUserDetailsQuery({});
   const { sections: syGrid } = useCalculateSyGrid();
   const { data: pokeProfilesData } = useToPokeProfiles();
+  const { data: availableItems } = useFetchAvailableItems();
+  const { eligiblePlans } = useShortcutConfigInfo();
   const { data: widgetDetails } = usePendingMatches({
     select: (data) => data.matchWidget,
   });
@@ -56,11 +61,11 @@ const FeedHeaderWidgetV2 = () => {
     }
   }, [widgetDetails]);
 
-  const reviewState = userDetails?.reviewState;
-  const hasBlockedMatchSuggestions =
-    reviewState === ReviewState.Challenged ||
-    reviewState === ReviewState.Rejected ||
-    reviewState === ReviewState.UnderReview;
+  // const reviewState = userDetails?.reviewState;
+  // const hasBlockedMatchSuggestions =
+  //   reviewState === ReviewState.Challenged ||
+  //   reviewState === ReviewState.Rejected ||
+  //   reviewState === ReviewState.UnderReview;
 
   const u2PokesCount = useMemo(() => {
     return syGrid?.find((item) => item.title === 'POKE')?.data?.length ?? 0;
@@ -102,17 +107,35 @@ const FeedHeaderWidgetV2 = () => {
     return () => clearInterval(timer);
   }, []);
 
+  const isHaveShortcuts = useMemo(
+    () => availableItems?.itemsAvailable?.shortcutProfile ?? 0 > 0,
+    [availableItems?.itemsAvailable?.shortcutProfile]
+  );
+  const isHaveAiSearch = useMemo(
+    () => availableItems?.itemsAvailable?.u1AiSearchReveal ?? 0 > 0,
+    [availableItems?.itemsAvailable?.u1AiSearchReveal]
+  );
+  const isShortcutAvailable = useMemo(() => {
+    return eligiblePlans.length > 0;
+  }, [eligiblePlans.length]);
+
+  const { data: profileBoostData } = useProfileBoostQuery();
+  const isProfileBoostActive =
+    profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
+
+  const souldBeMaleAndMatchWithFemaleOnly =
+    userDetails?.gender === 'Male' &&
+    userDetails?.matchWithGenders?.includes('Female') &&
+    userDetails?.matchWithGenders?.length === 1;
+
   // Priority widget logic with all requirements
   const activeWidget = useMemo(() => {
-    // const userGender = userDetails?.gender;
-    // const isMale = userGender === 'Male';
-
     // P1: FIRST_PROFILE_REC - Show until first profile rec comes
     const showMatchWidget =
-      !hasBlockedMatchSuggestions &&
+      // !hasBlockedMatchSuggestions &&
       !!widgetDetails?.widgetDetails?.showProgressBar;
-
-    if (hasBlockedMatchSuggestions || showMatchWidget) {
+    // if (hasBlockedMatchSuggestions || showMatchWidget) {
+    if (showMatchWidget) {
       return {
         type: 'FIRST_PROFILE_REC' as const,
         count: getFetchMatchPercent(
@@ -147,6 +170,9 @@ const FeedHeaderWidgetV2 = () => {
             ? undefined
             : pokeProfile?.otherUserProfile?.userMedia[0]?.photoUrl,
         count: u2PokesCount,
+        userGender: userDetails?.gender,
+        targetGender:
+          u2PokesCount > 0 ? undefined : pokeProfile?.otherUserProfile?.gender,
       };
     }
 
@@ -161,10 +187,9 @@ const FeedHeaderWidgetV2 = () => {
     }
 
     // P4: SHORTCUT trigger: If user doesn't have shortcut balance but has shortcut profiles available
-    // TODO: Add shortcut eligibility check when data is available
-    // if (isEligibleForShortcut && !hasShortcutBalance) {
-    //   return { type: 'SHORTCUT' as const };
-    // }
+    if (isShortcutAvailable && !isHaveShortcuts) {
+      return { type: 'SHORTCUT' as const };
+    }
 
     // P5: Rotating fallback widgets (AI Search, Interests, Religious Beliefs) Rotate every 30 seconds when nothing else to show These are shown when profile is filled and nothing else is available
     const hasInterests =
@@ -175,9 +200,8 @@ const FeedHeaderWidgetV2 = () => {
       'PEOPLE_FINDER' | 'INTEREST' | 'RELIGIOUS_BELIEFS'
     > = [];
 
-    // AI Search - Always available if not purchased
-    // TODO: Add purchase check
-    fallbackWidgets.push('PEOPLE_FINDER');
+    // AI Search - if not purchased
+    if (!isHaveAiSearch) fallbackWidgets.push('PEOPLE_FINDER');
 
     // Interests - If not filled
     if (!hasInterests) {
@@ -193,33 +217,40 @@ const FeedHeaderWidgetV2 = () => {
     if (fallbackWidgets.length > 0) {
       const currentWidget =
         fallbackWidgets[rotationIndex % fallbackWidgets.length];
-      return { type: currentWidget };
+      return { type: currentWidget, userGender: userDetails?.gender };
     }
-
     // P6: BOOST
-    return { type: 'BOOST' as const };
+    if (!isProfileBoostActive && souldBeMaleAndMatchWithFemaleOnly) {
+      return { type: 'BOOST' as const };
+    }
   }, [
-    hasBlockedMatchSuggestions,
-    widgetDetails?.widgetDetails?.showProgressBar,
-    widgetDetails?.widgetDetails.progressBarState?.widgetUserPhotos,
-    widgetDetails?.showWidget,
     u2PokesCount,
-    pokeProfiles.length,
-    isInsightRevealed,
     undoProfile,
-    userDetails?.religiousBelief,
-    // userDetails?.gender,
-    userDetails?.interests,
-    matchEquationData?.equation,
-    pokeProfile?.otherUserProfile?.firstName,
-    pokeProfile?.otherUserProfile?.userMedia,
-    remainingSwipeCount,
+    isHaveAiSearch,
     rotationIndex,
     undoDismissed,
+    isHaveShortcuts,
+    isInsightRevealed,
+    remainingSwipeCount,
+    isProfileBoostActive,
+    isShortcutAvailable,
+    pokeProfiles.length,
+    userDetails?.interests,
+    widgetDetails?.showWidget,
+    matchEquationData?.equation,
+    userDetails?.religiousBelief,
+    userDetails?.gender,
+    souldBeMaleAndMatchWithFemaleOnly,
+    pokeProfile?.otherUserProfile?.firstName,
+    pokeProfile?.otherUserProfile?.userMedia,
+    pokeProfile?.otherUserProfile?.gender,
+    widgetDetails?.widgetDetails?.showProgressBar,
+    widgetDetails?.widgetDetails.progressBarState?.widgetUserPhotos,
+    // hasBlockedMatchSuggestions,
   ]);
 
-  if (hasBlockedMatchSuggestions) return null;
-
+  // if (hasBlockedMatchSuggestions) return null;
+  if (!activeWidget) return null;
   return (
     <View>
       <ProductNugdeWidget {...activeWidget} />
@@ -235,6 +266,8 @@ const ProductNugdeWidget = ({
   count,
   descriptionOverride,
   onTimerExpire,
+  userGender,
+  targetGender,
 }: ProductNugdeProps) => {
   const navigation = useNavigation<NavigationProp>();
   const [timeLeft, setTimeLeft] = useState(UNDO_COUNTDOWN);
@@ -269,8 +302,19 @@ const ProductNugdeWidget = ({
         return `💙 UNDO SNOOZE`;
       case 'SHORTCUT':
         return `⏩ SHORTCUT`;
-      case 'POKE':
-        return count && count > 0 ? `👉 RECEIVED POKE` : `👉 POKE HER`;
+      case 'POKE': {
+        if (count && count > 0) {
+          return `👉 RECEIVED POKE`;
+        }
+        // Gender-specific poke text
+        const pronoun =
+          targetGender === 'Male'
+            ? 'HIM'
+            : targetGender === 'Female'
+            ? 'HER'
+            : 'THEM';
+        return `👉 POKE ${pronoun}`;
+      }
       case 'BOOST':
         return `🚀 PROFILE BOOST`;
       case 'PEOPLE_FINDER':
@@ -286,27 +330,44 @@ const ProductNugdeWidget = ({
       default:
         return ``;
     }
-  }, [count, type]);
+  }, [count, type, targetGender]);
 
   const description = useMemo(() => {
     if (descriptionOverride) return descriptionOverride;
+    const isMale = userGender === 'Male';
     switch (type) {
       case 'UNDO':
         return `Snoozed by mistake? Undo the snooze and see ${name} again.`;
       case 'SHORTCUT':
         return `Skip memes. See profiles directly with shortcut`;
-      case 'POKE':
-        return count && count > 0
-          ? `Somebody poked you! Check it out.`
-          : `${user2 ?? 'Someone'} viewed your profile but didn't react.`;
+      case 'POKE': {
+        if (count && count > 0) {
+          return `Somebody poked you! Check it out.`;
+        }
+        const pronoun =
+          targetGender === 'Male'
+            ? 'his'
+            : targetGender === 'Female'
+            ? 'her'
+            : 'their';
+        return `${
+          user2 ?? 'Someone'
+        } viewed your profile but didn't react. Poke ${pronoun} profile!`;
+      }
       case 'BOOST':
         return `Boost your profile to increase your chances of likes`;
       case 'PEOPLE_FINDER':
-        return `Find someone who meets every standard you set`;
+        return isMale
+          ? `Stop swiping. Find your THE ONE in a single search`
+          : `Find someone who meets every standard you set`;
       case 'INTEREST':
-        return `People discover profiles through interests. Add yours.`;
+        return isMale
+          ? `People discover profiles through interests. Add yours.`
+          : `Add your interests to attract the right match`;
       case 'RELIGIOUS_BELIEFS':
-        return `Add your beliefs to get better-aligned matches`;
+        return isMale
+          ? `Add your beliefs to get better-aligned matches`
+          : `Sharing your beliefs helps you find someone compatible`;
       case 'INSIGHT':
         return count && count <= 9
           ? `Just a few more memes to get your insight`
@@ -316,7 +377,7 @@ const ProductNugdeWidget = ({
       default:
         return '';
     }
-  }, [type, descriptionOverride, name, user2, count]);
+  }, [type, descriptionOverride, name, user2, count, targetGender, userGender]);
 
   const lockedInsightsBottomSheetRef = useRef<BottomSheetRef>(null);
   const onPressInsightWidget = useCallback(() => {
@@ -370,12 +431,24 @@ const ProductNugdeWidget = ({
         onPressShortcutWidget();
         break;
       case 'BOOST':
-      case 'FIRST_PROFILE_REC':
-      case 'INTEREST':
-      case 'RELIGIOUS_BELIEFS':
         navigation.navigate('UserProfile', {
           screen: 'UserProfileOverview',
-          params: type === 'BOOST' ? { openBoostProfile: true } : {},
+          params: { openBoostProfile: true },
+        });
+        break;
+      case 'INTEREST':
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: { openInterests: true, scrollToSection: 'insights' },
+        });
+        break;
+      case 'RELIGIOUS_BELIEFS':
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {
+            openReligiousBeliefs: true,
+            scrollToSection: 'religiousBeliefs',
+          },
         });
         break;
       case 'UNDO':

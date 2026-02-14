@@ -40,6 +40,7 @@ export type EditCardRef = {
   onAddPromt: () => void;
   onAddAboutMe: () => void;
   onAddInterest: () => void;
+  openReligiousBeliefs: () => void;
 };
 
 export enum AboutMeFields {

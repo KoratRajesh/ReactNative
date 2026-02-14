@@ -116,6 +116,7 @@ const Card = forwardRef<EditCardRef, Props>(
       hasLoaded: false,
       y: 0,
     });
+    const [interestsOffset, setInterestsOffset] = useState(0);
     const [workOffset, setWorkOffset] = useState(0);
     const [insightsOffset, setInsightsOffset] = useState({
       hasLoaded: false,
@@ -281,6 +282,18 @@ const Card = forwardRef<EditCardRef, Props>(
             animated: true,
           });
           break;
+        case 'interests':
+          scrollViewRef.current?.scrollTo({
+            y: interestsOffset + 200,
+            animated: true,
+          });
+          break;
+        case 'religiousBeliefs':
+          scrollViewRef.current?.scrollTo({
+            y: moreSectionsOffset.y + 200,
+            animated: true,
+          });
+          break;
         case 'aboutMe':
           moreSectionViewRef.current?.measure(
             (_, __, ___, ____, _____, pageY) => {
@@ -299,7 +312,13 @@ const Card = forwardRef<EditCardRef, Props>(
         default:
           break;
       }
-    }, [insightsOffset, moreSectionsOffset.y, scrollTo, workOffset]);
+    }, [
+      interestsOffset,
+      insightsOffset,
+      moreSectionsOffset.y,
+      scrollTo,
+      workOffset,
+    ]);
     useEffect(() => {
       if (!firstTimeRef.current) return;
       if (!moreSectionsOffset.hasLoaded) return;
@@ -557,10 +576,12 @@ const Card = forwardRef<EditCardRef, Props>(
           onAddAboutMe: () => openMoreAboutMeFields(),
           onAddPromt: () => promptsFieldRef.current?.onAddField(),
           onAddInterest: () => interestsFieldRef.current?.onAddField(),
+          onAddReligiousBeliefs: () => religionFieldRef.current?.onAddField(),
           onOpenDatingIntention: () =>
             datingIntentionFieldRef.current?.openSelectionSheet(
               DatingGoalsFlowType.notification
             ),
+          openReligiousBeliefs: () => religionFieldRef.current?.onAddField(),
         };
       },
       [openMoreAboutMeFields]
@@ -722,10 +743,16 @@ const Card = forwardRef<EditCardRef, Props>(
                 </>
               </Show>
               <View style={styles.sectionDivider} />
-              <InterestsField
-                ref={interestsFieldRef}
-                onAddYourInterests={navigateToAddYourInterests}
-              />
+              <View
+                onLayout={(e) => {
+                  setInterestsOffset(e.nativeEvent.layout.y);
+                }}
+              >
+                <InterestsField
+                  ref={interestsFieldRef}
+                  onAddYourInterests={navigateToAddYourInterests}
+                />
+              </View>
               <View
                 onLayout={(e) => {
                   setInsightsOffset({
