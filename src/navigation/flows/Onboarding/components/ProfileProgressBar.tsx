@@ -9,7 +9,7 @@ const ProfileProgressBar = ({ progress: profileProgress }: Props) => {
       borderColor={colors.common.transparent}
       color={colors.primary.yaleBlue}
       progress={(profileProgress * 100) / 13}
-      variant="sm"
+      variant="md"
     />
   );
 };
