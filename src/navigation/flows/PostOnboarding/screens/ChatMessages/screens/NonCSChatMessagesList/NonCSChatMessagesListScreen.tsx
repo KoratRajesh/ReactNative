@@ -47,11 +47,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import {
-  Message as ChatMessage,
-  ChatRoomUser,
-  PurchasableGroupTypes,
-} from '@types';
+import { ChatRoomUser, DBMessageV2, PurchasableGroupTypes } from '@types';
 import {
   KeyboardAdjustableFrame,
   MessagesPageHeader,
@@ -76,6 +72,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { FlashList } from '@shopify/flash-list';
 import {
   ReportFnProps,
   ReportSheetRef,
@@ -116,7 +113,6 @@ import { BlockUserMeta } from '@api/v1/users/block/types';
 import Clipboard from '@react-native-clipboard/clipboard';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
 import { NewGenieView } from './components/Genie';
 import { PreferenceTypes } from '../../../Preferences/types';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
@@ -186,7 +182,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
-  const [showLinearGradientBg, setShowLinearGradientBg] = useState(false);
 
   console.log(showLinearGradientBg);
 
@@ -577,11 +572,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const shownWeMet = useRef(false);
 
-  const listRef = useRef<FlatList<ChatMessage> | null>(null);
-
+  const listRef = useRef<FlashList<DBMessageV2>>(null);
   const scrollToBottom = useCallback(() => {
-    listRef.current?.scrollToOffset({ offset: 0, animated: true });
-  }, []);
+    setTimeout(() => {
+      listRef.current?.scrollToOffset({ offset: 0, animated: true });
+      lastReadMutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: false,
+      });
+    }, 500);
+  }, [chatRoomId, lastReadMutate]);
 
   const onPressArchive = useCallback(
     (from?: 'Bottom Sheet' | 'Top bar') => {
@@ -1011,11 +1011,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     //   eventName: 'Opened chatroom through safety box',
     // });
   }, [navigation]);
-  const scrollToIndexOrOffset = useCallback(({ index, offset }) => {
-    if (index) listRef.current?.scrollToIndex({ index, animated: true });
-    else if (offset)
-      listRef.current?.scrollToOffset({ offset, animated: true });
-  }, []);
+  const scrollToIndexOrOffset = useCallback(
+    ({ index, offset }: { index?: number; offset?: number }) => {
+      setTimeout(() => {
+        if (typeof index === 'number')
+          listRef.current?.scrollToIndex({ index, animated: true });
+        else if (typeof offset === 'number')
+          listRef.current?.scrollToOffset({ offset, animated: true });
+      }, 500);
+    },
+    []
+  );
   const onCloseDateSafetyModal = useCallback(() => {
     setIsDateSafetyModalVisible(false);
     initDataMutate({ isDateSafetyModalShown: true });
@@ -1678,7 +1684,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     },
     [chatRoomId, genieActionMutate, otherUserData?.userId]
   );
-
+  console.log('>>chatroomId', chatRoomId);
+  const onReportProfile = useCallback(
+    (data, meta) => onReportCallback(data, 'message', meta),
+    [onReportCallback]
+  );
   useEffect(() => {
     if (index === 1) {
       setPrefilledInput('');
@@ -1696,7 +1706,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     !showReadReceiptContainer &&
     !showSecondReadReceiptNudge;
 
-  console.log('onChangeText 3', onChangeText);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1754,33 +1763,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onProfilePress={_onProfilePress}
                 />
               </View>
-              {/* {!!showLinearGradientBg && index === 1 && (
-                <View
-                  style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
-                >
-                  <StyledText
-                    variant="c1-m"
-                    style={{
-                      textAlign: 'center',
-                      marginVertical: dimensions[3],
-                      marginHorizontal: dimensions[4],
-                    }}
-                  >
-                    Schmooze AI can help you craft messages
-                  </StyledText>
-                </View>
-              )} */}
-              {/* <Show when={showTimerHeader ? selectedTab === 0 : false}>
-              <View style={styles.timeLeftInfo}>
-                <TimerIcon />
-                <StyledText style={styles.timeHrInfo} variant="c1-m">
-                  {`Only ${hoursLeft} Hrs left!`}
-                  <StyledText style={styles.timeInfo} variant="c1-m">
-                    {` Text them first to break the ice!`}
-                  </StyledText>
-                </StyledText>
-              </View>
-            </Show> */}
             </View>
 
             {isDeleted ||
@@ -1798,7 +1780,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   chatRoomId={chatRoomId}
                   hoursLeft={hoursLeft}
                   isEmptyChat={isEmptyChat}
-                  isReadReceiptEnabled={isReadReceiptEnabled ?? false}
+                  isReadReceiptEnabled={isReadReceiptEnabled || false}
                   lastMessage={lastMessage}
                   lastReadTime={otherUserData?.lastReadTime ?? 0}
                   openPickupLineSheet={_openPickupLineSheet}
@@ -1812,9 +1794,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   showReceiptNudgeOnLastMsg={showLastMessageReadReceiptNudge}
                   showTimerHeader={showTimerHeader}
                   usermatchType={route.params.usermatchType}
-                  onReportProfile={(data, meta) =>
-                    onReportCallback(data, 'message', meta)
-                  }
+                  onReportProfile={onReportProfile}
                 />
                 <Show when={otherUserData?.userId === 18868}>
                   <InstagramFollowContainer />
@@ -1931,9 +1911,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                             showReceiptNudgeOnLastMsg={
                               showLastMessageReadReceiptNudge
                             }
-                            onReportProfile={(data, meta) =>
-                              onReportCallback(data, 'message', meta)
-                            }
+                            onReportProfile={onReportProfile}
                           />
                           <Show when={otherUserData?.userId === 18868}>
                             <InstagramFollowContainer />
@@ -2039,7 +2017,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                           otherUserData={otherUserData}
                           selectedTab={index}
                           selfId={selfUserId}
-                          setShowLinearGradientBg={setShowLinearGradientBg}
                           avatarUrl={
                             isDeleted
                               ? icon ?? ''
