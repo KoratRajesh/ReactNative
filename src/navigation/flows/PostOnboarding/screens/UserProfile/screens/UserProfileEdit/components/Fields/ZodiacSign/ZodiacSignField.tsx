@@ -93,7 +93,6 @@ const ZodiacSignField = ({ onSave }, ref) => {
     select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
   });
 
-  console.log('======>>>> zodiacSign: ', zodiacSign);
   const hasData = zodiacSign ? zodiacSign.length > 0 : false;
   const localZodiacValue = dob ? getSunSignFromDob(dob) : null;
   const displayZodiacSign = hasData ? zodiacSign : localZodiacValue ?? '';

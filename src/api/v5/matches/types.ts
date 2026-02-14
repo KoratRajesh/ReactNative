@@ -4,34 +4,38 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export type GetSchmoozedYouAPIPayload = {
   authToken: string;
-  refresh_buckets?: number[];
-
-  filter: string;
+  filter_chip?: string;
+  app_requested_refresh?: boolean;
+  // pagination params
+  search_after?: string; // cursor value from the last match in bucket
+  limit?: number;
+  bucket?: number; // bucket id
 };
+export type AdvancedFiltersRaw = {
+  min_age: number;
+  max_age: number;
+  min_height_inches: number;
+  max_height_inches: number;
+  allow_beyond_max_distance: boolean;
+  max_distance_km: number;
+  religious_belief: string[];
+  dating_intentions: string[];
+  smoking_habit: string[];
+  drinking_habit: string[];
+  languages: string[];
+};
+
 export type GetSchmoozedYouAPIResponse = {
   success: boolean;
   data: {
-    total_verified_profiles: number;
-    total_sy_matches_count: number;
-    bucketed_sy_matches: SyBucketRaw[];
-    total_counts: {
-      total_verified_profiles: number;
-      total_sy_matches_count: number;
-      total_active_today_count: number;
-      total_with_dating_intentions_count: number;
-      total_with_prompts_count: number;
-      total_with_hometown_count: number;
-      total_with_religious_belief_count: number;
-    };
     filter_config: {
-      count_display_threshold: number;
       filters: {
         label_name: string;
         key: string;
         count_display_threshold: number;
-        selected_icon_url: string;
-        unselected_icon_url: string;
-        backend_filter_key?: string;
+        selected_icon_url: string | null;
+        unselected_icon_url: string | null;
+        backend_filter_key: string | null;
         mixpanel_key: string;
         bottom_sheet_config: {
           description: string;
@@ -39,42 +43,36 @@ export type GetSchmoozedYouAPIResponse = {
         count: number;
       }[];
     };
+    bucketed_sy_matches: SyBucketRaw[];
+    user_has_unlimited_likes: boolean;
+    /* call API with `app_requested_refresh` set to true and refetch. */
+    refetch_after_secs: number;
+    /* complete reload Replace all data * - The app sends `app_requested_refresh=true` in the request */
+    app_should_hard_refresh: boolean;
+    advanced_filters: AdvancedFiltersRaw;
   };
 };
 
 export type SyBucketRaw = {
   name: string;
   id: number;
-  remaining_count: number;
+  has_more_after: boolean;
   matches: SyMiniViewRaw[];
-  slot_limit: number;
-  slot_priority: number;
+  unlocked_limit: number;
+  locked_limit: number;
 };
 
 export type SyMatchesResponse = {
   success: boolean;
   data: {
-    totalVerifiedProfiles: number;
-    totalSyMatchesCount: number;
-    bucketedSyMatches: SyBucket[];
-    // totalCounts: {
-    //   totalVerifiedProfiles: number;
-    //   totalSyMatchesCount: number;
-    //   totalActiveTodayCount: number;
-    //   totalWithDatingIntentionsCount: number;
-    //   totalWithPromptsCount: number;
-    //   totalWithHometownCount: number;
-    //   totalWithReligiousBeliefCount: number;
-    // };
     filterConfig: {
-      countDisplayThreshold: number;
       filters: {
         labelName: string;
         key: string;
         countDisplayThreshold: number;
-        selectedIconUrl: string;
-        unselectedIconUrl: string;
-        backendFilterKey?: string;
+        selectedIconUrl: string | null;
+        unselectedIconUrl: string | null;
+        backendFilterKey: string | null;
         mixpanelKey: string;
         bottomSheetConfig: {
           description: string;
@@ -82,6 +80,14 @@ export type SyMatchesResponse = {
         count: number;
       }[];
     };
+    bucketedSyMatches: SyBucket[];
+    userHasUnlimitedLikes: boolean;
+    /* call API with `app_requested_refresh` set to true and refetch. */
+    refetchAfterSecs: number;
+    /* complete reload Replace all data * - The app sends `app_requested_refresh=true` in the request */
+    appShouldHardRefresh: boolean;
+    advancedFilters: CamelCasedPropertiesDeep<AdvancedFiltersRaw>;
   };
 };
 export type SyBucket = CamelCasedPropertiesDeep<SyBucketRaw>;
+export type AdvancedFilters = CamelCasedPropertiesDeep<AdvancedFiltersRaw>;

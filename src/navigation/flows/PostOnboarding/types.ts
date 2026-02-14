@@ -1,4 +1,4 @@
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+import { MatchProfile, MatchUgcMemes, Profile } from '@api/v3/matches/types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 import type {
   ChatRoom,
@@ -90,7 +90,9 @@ const PostOnboardingFlowRoutes = [
   'MatchLocation',
   'AISchmoozedYouSearch',
   'AISchmoozedYouSearchHistory',
+  'NewAiProfileRevealView',
   'RevealPendingMatches',
+  'PhotoCaption',
 ] as const;
 
 type ShareableItem = {
@@ -207,7 +209,7 @@ type PostOnboardingFlowStackParamList = {
   MatchFUE: undefined;
   MediaPicker: {
     maxLimit: number;
-    onSelectPhotos: (photos: string[]) => void;
+    onSelectPhotos: (photos: string[]) => void | Promise<void>;
     isOnboarding: boolean;
     freestyleCrop?: boolean;
   };
@@ -294,7 +296,12 @@ type PostOnboardingFlowStackParamList = {
     aiSearchProfile?: MatchProfile;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
-  AiPhotoPickerInstructions: undefined;
+  AiPhotoPickerInstructions: {
+    maxLimit: number;
+    openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+    showSuccess?: boolean;
+    onSave?: (photos: string[]) => void;
+  };
   PokeCompliment: {
     section: SectionType;
     index: number;
@@ -308,6 +315,14 @@ type PostOnboardingFlowStackParamList = {
     openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
     isOnboarding?: boolean;
     onNoPhotoFound?: () => void;
+    onSave?: (photos: string[]) => void;
+  };
+  FullGalleryAccess: {
+    referenceImage: string;
+    openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+    isOnboarding?: boolean;
+    maxLimit: number;
+    onSave?: (photos: string[]) => void;
   };
   AISchmoozedYouSearchHistory: {
     onSearchWithHistory: (history: string) => void;
@@ -325,9 +340,43 @@ type PostOnboardingFlowStackParamList = {
       | 'CTA'
       | 'Nav Bar'
       | 'Schmoozed You';
+    query?: string;
   };
+  NewAiProfileRevealView: { profile: Profile };
   RevealPendingMatches: undefined;
-  Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
+  AdvancedFilters: {
+    source: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter';
+  };
+  FilteredAllProfiles: {
+    bucketId: number;
+    bucketName: string;
+    filterKey?: string;
+  };
+  Interests: {
+    mode: 'edit' | 'add';
+    source: 'My Profile' | 'Profile Preview' | 'Meme Swipe';
+  };
+  PhotoCaption: {
+    isUpdate: boolean;
+    flow: 'gallery' | 'camera' | 'ai_photo_picker';
+    photos: {
+      uri: string;
+      caption: string;
+      userMediaId?: number;
+      uuid: string;
+    }[];
+    onSave: (
+      photos: {
+        uri: string;
+        caption: string;
+        userMediaId?: number;
+        uuid: string;
+      }[],
+      options?: { openAddImage?: boolean }
+    ) => void;
+    selectedIndex?: number;
+  };
+  PersonaSelectionScreen: { isRoot?: boolean };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

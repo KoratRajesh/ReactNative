@@ -29,11 +29,22 @@ const styles = StyleSheet.create({
   offerText: {
     textAlign: 'center',
   },
+  planTextWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
+    marginTop: dimensions[2],
+  },
   plansWrapper: {
     flexDirection: 'row',
     gap: 16,
     marginLeft: 20,
     marginRight: 20,
+  },
+  plansWrapperSingle: {
+    marginLeft: 0,
+    marginRight: 0,
   },
   popularWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
   premiumImage: {
@@ -45,7 +56,17 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingTop: dimensions[3],
   },
+  pricingWrapperSingle: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
   saveWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
+  selectorText: {
+    color: colors.typography.blueDisabled_2,
+  },
+  selectorTextWrap: {
+    paddingHorizontal: 20,
+  },
   titleView: {
     alignItems: 'center',
     flexDirection: 'row',

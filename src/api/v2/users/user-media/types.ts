@@ -8,5 +8,6 @@ export interface UploadMediaPayload {
     publicId?: string;
     externalSource?: string;
     externalId?: string;
+    caption?: string | null;
   }[];
 }

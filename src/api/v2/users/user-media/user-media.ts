@@ -34,6 +34,7 @@ const uploadUserMedia = async ({
           human_face_review_state: HumanFaceReviewState;
           is_verified: boolean;
           verification_state: VerificationState;
+          caption?: string;
         }
       ];
     };
@@ -49,6 +50,7 @@ const uploadUserMedia = async ({
           cloudinary_public_id: item.publicId,
           external_id: item.externalId,
           external_source: item.externalSource,
+          caption: item.caption || null,
         };
       }),
     }),

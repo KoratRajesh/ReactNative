@@ -26,7 +26,6 @@ import {
 import {
   InterventionQueryData,
   LocalIntervention,
-  SchmoozedYouFilterFieldFlags,
   useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
@@ -831,7 +830,6 @@ const MemeSwipeScreen = () => {
     useUserDetailsMutation({
       onSuccess: () => {
         religiousBeliefSheetRef.current?.dismiss();
-        updateQueryData();
       },
       onError: () => {
         Toast.show({
@@ -840,17 +838,6 @@ const MemeSwipeScreen = () => {
         });
       },
     });
-  const updateQueryData = useCallback(() => {
-    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
-      QueryKeyGenerator.SchmoozedYouFilterField(),
-      (prev: SchmoozedYouFilterFieldFlags) => {
-        return {
-          ...prev,
-          isReligiousBeliefChange: true,
-        };
-      }
-    );
-  }, [queryClient]);
   const onSaveBelief = useCallback(
     (label: string) => {
       mutateAsync({ religiousBelief: label });

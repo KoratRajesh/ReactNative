@@ -77,7 +77,8 @@ const QueryKeyGenerator = {
   AllUsers: () => ['users'],
   MatchUsers: () => ['users', 'match'],
   SchmoozedYouMatches: () => ['match', 'schmoozedYou'],
-  SchmoozedYouBucketedMatches: () => ['match', 'schmoozedYou', 'bucketed'],
+  SchmoozedYouBucketedMatches: (filterKey?: string) =>
+    ['match', 'schmoozedYou', 'bucketed', filterKey].filter(Boolean),
   SchmoozedYouSingleMatch: (otherUserId: number) => [
     'match',
     'schmoozedYou',
@@ -269,6 +270,12 @@ const QueryKeyGenerator = {
     'reveal',
     'pending',
     'matches',
+  ],
+  PendingMatchSearchSuggestions: () => [
+    'pending',
+    'match',
+    'search',
+    'suggestions',
   ],
   DeeplinkInfo: () => ['deeplink', 'info'],
   ProfileFullData: () => ['profile', 'full', 'data'],

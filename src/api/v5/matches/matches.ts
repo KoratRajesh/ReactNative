@@ -6,28 +6,40 @@ import { fetcher, getHeaders } from '../../utils';
 
 import { transformSchmoozedYouData } from './utils';
 
-const PATH_PREFIX = '/v6/matches';
+const PATH_PREFIX = '/v7/matches';
 
 const getSchmoozedYouBucketedMatches = async ({
   authToken,
-  refresh_buckets,
-  // onlyVerifiedProfiles,
-  filter,
+  filter_chip,
+  app_requested_refresh,
+  search_after,
+  limit,
+  bucket,
 }: GetSchmoozedYouAPIPayload) => {
   // Construct the URL with query parameters
   let url = `${PATH_PREFIX}/schmoozed-you`;
-  if (refresh_buckets && refresh_buckets.length > 0) {
-    url += '?';
-    refresh_buckets.forEach((bucket, index) => {
-      url += `refresh_bucket=${bucket}`;
-      if (index < refresh_buckets.length - 1) {
-        url += '&';
-      }
-    });
-  }
+  let hasQueryParams = false;
 
-  // url += `&only_verified_profiles=${onlyVerifiedProfiles}`;
-  if (filter != '' && filter != null) url += `&${filter}=true`;
+  // Helper function to add query parameter
+  const addParam = (key: string, value: string | number) => {
+    if (!hasQueryParams) {
+      url += '?';
+      hasQueryParams = true;
+    } else {
+      url += '&';
+    }
+    url += `${key}=${value}`;
+  };
+
+  if (filter_chip != '' && filter_chip != null)
+    addParam('filter_chip', filter_chip);
+  if (app_requested_refresh) addParam('app_requested_refresh', 'true');
+
+  // Add pagination parameters
+  if (search_after) addParam('search_after', encodeURIComponent(search_after));
+  if (limit) addParam('limit', limit);
+  if (bucket !== undefined) addParam('bucket', bucket);
+
   const response = await fetcher<GetSchmoozedYouAPIResponse>(url, {
     headers: getHeaders({ authToken }),
   });

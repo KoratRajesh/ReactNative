@@ -1,9 +1,9 @@
-import type { ViewProps, ViewStyle } from 'react-native';
+import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 export interface Props extends ViewProps {
   shadowOffset?: {
     x: number;
     y: number;
   };
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }

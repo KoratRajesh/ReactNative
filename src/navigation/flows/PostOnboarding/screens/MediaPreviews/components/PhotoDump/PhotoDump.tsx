@@ -14,7 +14,9 @@ import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import Footer from '../Footer';
 import Header from '../Header';
+import { OtherUserMedia } from '@api/v3/matches/types';
 import { Props } from './types';
+import { Show, StyledText } from '@components';
 import styles from './styles';
 
 const { width } = Dimensions.get('window');
@@ -98,8 +100,10 @@ export const ZoomableImage = ({ uri, style }) => {
   return (
     <ReanimatedAnimated.View style={[style, { overflow: 'hidden' }]}>
       <GestureDetector gesture={composedGestures}>
-        <ReanimatedAnimated.View style={animatedStyle}>
-          <FastImage source={{ uri }} style={style} />
+        <ReanimatedAnimated.View
+          style={[{ flex: 1, overflow: 'hidden' }, animatedStyle]}
+        >
+          <FastImage resizeMode="cover" source={{ uri }} style={{ flex: 1 }} />
         </ReanimatedAnimated.View>
       </GestureDetector>
     </ReanimatedAnimated.View>
@@ -153,17 +157,35 @@ const PhotoDump = ({
     }
   }, [photos, index]);
 
-  const renderTile = ({ item }) => (
-    <ZoomableImage
-      uri={item.photoUrl}
-      style={[
-        styles.item,
-        {
-          width: itemWidth,
-        },
-      ]}
-    />
-  );
+  const hasAnyCaption = photos.some((p) => !!p.caption && p.caption.length > 0);
+  const totalItemHeight = 437 + (hasAnyCaption ? 71 : 0);
+  const renderTile = ({
+    item,
+    index,
+  }: {
+    item: OtherUserMedia;
+    index: number;
+  }) => {
+    const hasCaption = !!item.caption && item.caption.length > 0;
+    const isLast = index === photos.length - 1;
+    return (
+      <View style={{ height: totalItemHeight }}>
+        <Show when={hasCaption}>
+          <View style={[styles.captionView, { width: itemWidth }]}>
+            <StyledText style={styles.captionText}>{item.caption}</StyledText>
+          </View>
+        </Show>
+        <ZoomableImage
+          uri={item.photoUrl}
+          style={[
+            styles.item,
+            { marginTop: hasCaption ? -28 : 0 },
+            isLast && { marginRight: 0 },
+          ]}
+        />
+      </View>
+    );
+  };
 
   const onTapBackward = () => {
     flatlistRef.current?.scrollToOffset({
@@ -190,11 +212,11 @@ const PhotoDump = ({
       />
       <Animated.FlatList
         ref={flatlistRef}
-        disableIntervalMomentum // to scroll items one by one [VIMP]
+        disableIntervalMomentum
         horizontal
         pagingEnabled
         bounces={false}
-        contentContainerStyle={styles.scrollView}
+        contentContainerStyle={styles.contentContainerStyle}
         data={photos}
         decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
         keyboardShouldPersistTaps="handled"

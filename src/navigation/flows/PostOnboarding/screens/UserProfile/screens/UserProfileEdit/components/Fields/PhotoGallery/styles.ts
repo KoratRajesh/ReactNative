@@ -1,5 +1,6 @@
 import {
   borderRadii,
+  borderWidths,
   colors,
   dimensions,
   gridSystem,
@@ -7,6 +8,8 @@ import {
 } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
+
+const TILE_ASPECT_RATIO = 203 / 280;
 const styles = StyleSheet.create({
   blackBg: {
     ...StyleSheet.absoluteFillObject,
@@ -28,6 +31,43 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  captionText: {
+    color: colors.monoVariants.chillGrey_3,
+    paddingBottom: 28,
+  },
+  captionView: {
+    backgroundColor: colors.common.black,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.lg,
+    justifyContent: 'center',
+    padding: dimensions[3],
+    width: Dimensions.get('window').width - 40,
+  },
+  carouselAddCardWrapper: {
+    alignItems: 'center',
+    aspectRatio: TILE_ASPECT_RATIO,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.lg,
+    borderWidth: borderWidths.normal,
+    justifyContent: 'center',
+    paddingTop: dimensions[2],
+    width: 203,
+  },
+  carouselCard: {
+    flex: 1,
+  },
+  carouselCardWrapper: {
+    aspectRatio: TILE_ASPECT_RATIO,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.lg,
+    borderWidth: borderWidths.thin,
+    flex: 1,
+    overflow: 'hidden',
+    width: 203,
+  },
+  carouselContentCardName: { color: colors.typography.vampireBlack },
   contentWrapper: {
     flex: 1,
     flexDirection: 'column',
@@ -40,9 +80,20 @@ const styles = StyleSheet.create({
 
     marginHorizontal: dimensions[5],
   },
+  heading: { color: colors.typography.vampireBlack },
+  imageWrap: StyleSheet.absoluteFillObject,
   innerWrapper: {
     flexDirection: 'column',
     gap: dimensions[6],
+  },
+  listContent: {
+    gap: 17,
+    paddingHorizontal: dimensions[5],
+  },
+  mainTag: {
+    left: 8,
+    position: 'absolute',
+    top: 8,
   },
   metaText: {
     gap: dimensions[2],
@@ -53,11 +104,12 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[5],
   },
   previewImage: {
-    borderRadius: borderRadii.lg,
-    height: 437,
+    borderRadius: borderRadii.md,
+    flex: 1,
     width: Dimensions.get('window').width - 40,
   },
   previewWrap: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+  subHeading: { color: colors.typography.onyx },
   tagline: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
@@ -82,6 +134,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   titleHeaderWrapper: {
+    gap: dimensions[1],
     paddingHorizontal: 20,
   },
 });

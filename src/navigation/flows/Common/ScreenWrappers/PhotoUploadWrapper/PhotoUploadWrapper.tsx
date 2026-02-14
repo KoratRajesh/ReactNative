@@ -713,6 +713,7 @@ const PhotoUploadScreen = ({
           externalSource: 'INSTAGRAM',
           publicId: item?.publicId,
           uuid: idMap[item?.item.id ?? ''],
+          caption: item?.caption,
         } as TransformedData;
       });
 
@@ -746,6 +747,7 @@ const PhotoUploadScreen = ({
         publicId: image.publicId ?? '',
         externalId: image.externalId,
         externalSource: image.externalSource,
+        caption: image.caption,
       };
     }) as UserMedia[];
     const response = await mutateAsync({

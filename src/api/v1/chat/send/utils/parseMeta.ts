@@ -81,6 +81,7 @@ const profileSectionReplyTransformer = (
       url: compliment.meta.photoDump.url,
       id: compliment.meta.photoDump.id,
       thumbnail_url: compliment.meta.photoDump.thumbnailUrl,
+      caption: compliment.meta.photoDump.caption,
     };
   }
   // prompts

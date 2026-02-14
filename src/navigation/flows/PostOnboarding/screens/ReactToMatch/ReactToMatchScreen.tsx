@@ -68,7 +68,7 @@ import {
 import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
+import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/components';
 import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { Header, MatchSuccessModal } from './components';
@@ -365,9 +365,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           : 0;
       const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
       actionRef.current = type;
+      const filterKey =
+        primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
       const queryData =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-          QueryKeyGenerator.SchmoozedYouBucketedMatches()
+          QueryKeyGenerator.SchmoozedYouBucketedMatches(filterKey)
         );
       const mixpanelKey = queryData?.filterConfig.filters.find(
         (filter) =>

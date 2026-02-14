@@ -96,7 +96,7 @@ import { ShortcutNudgeModal } from './components';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 import Toast from 'react-native-toast-message';
-import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
+import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/components';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
@@ -2011,8 +2011,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onCloseComplimentScreen = useCallback(() => {
     if (
       route.params.type === 'pending' &&
-      localMatchData?.otherUserProfile.gender === 'Female' &&
-      userDetails?.gender === 'Male' &&
       (initData?.isAiComplimentEnabled ?? false)
     ) {
       const showModal =
@@ -2033,9 +2031,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [
     isNudgeEligible,
     route.params.type,
-    localMatchData?.otherUserProfile.gender,
     localMatchData?.otherUserProfile.userId,
-    userDetails?.gender,
     initData?.isAiComplimentEnabled,
     markNudgeShown,
   ]);
@@ -2204,19 +2200,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
           eligible_for_ai_compliment:
-            matchProfile?.otherUserProfile?.gender === 'Female' &&
-            userDetails?.gender === 'Male' &&
+            route.params.type === 'pending' &&
             (initData?.isAiComplimentEnabled ?? false),
         },
       });
     },
     [
-      incognitoStatus,
       userDetails?.sunsign,
-      userType,
-      userDetails?.gender,
-      initData?.isAiComplimentEnabled,
+      incognitoStatus,
       isFromGlobalSearch,
+      userType,
+      route.params.type,
+      initData?.isAiComplimentEnabled,
     ]
   );
 

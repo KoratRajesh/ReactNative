@@ -32,6 +32,14 @@ const styles = StyleSheet.create({
   },
   activeText: { color: colors.semantics.aquaGreen },
   background: { flex: 1 },
+  captionText: { color: colors.greenShades.gShadesGreen_3 },
+  captionView: {
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerGreenDiv,
+    borderRadius: borderRadii.lg,
+    padding: dimensions[3],
+    paddingBottom: dimensions[10],
+  },
   crushSheet: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
@@ -43,7 +51,6 @@ const styles = StyleSheet.create({
     height: 36,
     width: 173,
   },
-
   gradient: {
     alignItems: 'flex-start',
     bottom: 0,

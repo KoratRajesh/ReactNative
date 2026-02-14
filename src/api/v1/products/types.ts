@@ -31,8 +31,8 @@ export type AvailableItemRaw = {
     travel_pass?: number;
     u1_ai_search_reveal?: number;
     undo_snooze?: number;
-    unlimited_likes?: number;
-    advanced_filters?: number;
+    sy_unlimited_likes?: number;
+    sy_advanced_filter?: number;
     incognito_mode?: number;
     unlimited_rematch?: number;
     ai_bio_assistant?: number;
@@ -62,8 +62,8 @@ export type AvailableItemRaw = {
     travel_pass?: number;
     undo_snooze?: number;
     u1_ai_search_reveal?: number;
-    unlimited_likes?: number;
-    advanced_filters?: number;
+    sy_unlimited_likes?: number;
+    sy_advanced_filter?: number;
     incognito_mode?: number;
     unlimited_rematch?: number;
     ai_bio_assistant?: number;
@@ -71,8 +71,8 @@ export type AvailableItemRaw = {
   };
   items_expire_at?: {
     travel_pass?: number;
-    unlimited_likes?: number;
-    advanced_filters?: number;
+    sy_unlimited_likes?: number;
+    sy_advanced_filter?: number;
     undo_snooze?: number;
     incognito_mode?: number;
     ai_profile_assistant?: number;
@@ -164,8 +164,8 @@ export type AvailableItems = {
     undoSnooze: number;
     u1AiSearchReveal: number;
     aiProfileAssistant: number;
-    unlimitedLikes: number;
-    advancedFilters: number;
+    syUnlimitedLikes?: number;
+    syAdvancedFilter?: number;
     incognitoMode: number;
     unlimitedRematch: number;
     aiBioAssistant: number;
@@ -195,8 +195,8 @@ export type AvailableItems = {
     undoSnooze: number;
     u1AiSearchReveal: number;
     aiProfileAssistant: number;
-    unlimitedLikes: number;
-    advancedFilters: number;
+    syUnlimitedLikes?: number;
+    syAdvancedFilter?: number;
     incognitoMode: number;
     unlimitedRematch: number;
     aiBioAssistant: number;
@@ -251,8 +251,8 @@ export type AvailableItems = {
   hasPremium: boolean;
   itemsExpireAt?: {
     travelPass?: number;
-    unlimitedLikes?: number;
-    advancedFilters?: number;
+    syUnlimitedLikes?: number;
+    syAdvancedFilter?: number;
     undoSnooze?: number;
     incognitoMode?: number;
     aiProfileAssistant?: number;
@@ -412,6 +412,7 @@ export type ProfileLandingConfigRaw = {
     offer_type: string;
     bg_url?: string;
     offer_flow_name?: string;
+    display_text?: string;
   };
   boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
 };

@@ -267,8 +267,9 @@ const PhotoRender = ({
   }
   return (
     <>
-      <View style={{ marginLeft: 7 }}>
+      <View style={{ marginLeft: 0 }}>
         <SortableList
+          horizontalPadding={10}
           isEditingEnabled={!isLoading}
           positions={positions}
           onDragEnd={shuffleImages}

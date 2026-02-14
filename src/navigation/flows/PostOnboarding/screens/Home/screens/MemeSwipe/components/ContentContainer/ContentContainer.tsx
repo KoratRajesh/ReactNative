@@ -38,7 +38,7 @@ import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 // import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-// import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+// import { PokeHeader } from '../../../SchmoozedYouMatches/components';
 // import Header from './Header';
 import { Props } from './types';
 // import ShortcutWidget from '../ShortcutWidget';
@@ -483,6 +483,10 @@ const ContentContainer = ({
         // not required for now
       } else if (bucket === 'blind_date_survey_card') {
         //
+      } else if (bucket === 'religion_selection_card') {
+        //not required for now
+      } else if (bucket === 'intrest_selection_card') {
+        //not required for now
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -527,7 +531,10 @@ const ContentContainer = ({
           args.data.bucket === 'poke_intro_card' ||
           args.data.bucket === 'boost_intro_card' ||
           args.data.bucket === 'ai_for_profile_card' ||
-          args.data.bucket === 'ai_companion_intro_card'
+          args.data.bucket === 'ai_companion_intro_card' ||
+          args.data.bucket === 'religion_selection_card' ||
+          args.data.bucket === 'intrest_selection_card' ||
+          args.data.bucket === 'global_ai_search_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {

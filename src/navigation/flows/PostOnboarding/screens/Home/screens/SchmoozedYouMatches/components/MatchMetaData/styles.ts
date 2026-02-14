@@ -2,12 +2,17 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  activeIndicatorDot: {
+    aspectRatio: 1,
+    backgroundColor: colors.semantics.aquaGreen,
+    borderRadius: borderRadii.full,
+    height: 5,
+  },
   detailWrapper: {
     flexDirection: 'column',
     gap: 2,
-    paddingLeft: dimensions[1],
   },
-  flashText: { color: colors.common.white },
+  flashText: { color: colors.common.white, paddingLeft: dimensions[1] },
   gradientBg: {
     transform: [{ rotate: '180deg' }],
     ...StyleSheet.absoluteFillObject,
@@ -44,9 +49,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     flex: 1,
+    paddingLeft: dimensions[1],
     paddingRight: dimensions[2],
   },
+  pokedYouTagItemBlack: {
+    backgroundColor: colors.common.black_rgba,
+  },
   supervibeIcon: { aspectRatio: 1, height: dimensions[5] },
+  tagIcon: {
+    height: dimensions[3],
+    width: dimensions[3],
+  },
+  tagItem: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white_11,
+    borderRadius: borderRadii.md,
+    flexDirection: 'row',
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1.5],
+  },
+  tagItemFirst: {
+    marginLeft: 0,
+  },
+  tagItemNotFirst: {
+    marginLeft: dimensions[2],
+  },
+  tagText: {
+    color: colors.common.white,
+    marginLeft: dimensions[1],
+  },
   text: { color: colors.common.white },
   thunder: {
     aspectRatio: 0.76,
