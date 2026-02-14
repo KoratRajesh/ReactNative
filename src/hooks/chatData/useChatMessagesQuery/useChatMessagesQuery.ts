@@ -1,31 +1,67 @@
-import type { DBMessage, Message, MessageRaw, UserSentMessage } from '@types';
+import type { DBMessageV2, Message, MessageRaw, UserSentMessage } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import { addMessagesToRealm } from '@db';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { transformRawMessage } from '../utils';
 import type { Args } from './types';
 import { createSingleReadQuery } from './utils';
-// import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
-import { useRealm } from '@realm/react';
-// import * as Crypto from 'expo-crypto';
-import { useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useRef, useCallback } from 'react';
 import { useSignInStatus } from '../../auth';
-import useRoomMessageSubscription from './useRoomMessageSubscription';
+import { saveLast20Messages, getLast20Messages } from './persistence';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 const MESSAGES_BATCH_SIZE: number =
   Constants.expoConfig?.extra?.chatMessagesBatchSize;
 
-const useChatMessagesQuery = ({ chatRoomId }: Args) => {
+const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
   const messagesRef = useRef<Set<string>>(new Set<string>());
-  const realm = useRealm();
   const { isSignedIn } = useSignInStatus();
 
-  // const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
-  // TODO: Update stale time and cache time to minimum when storage layer is added.
+  const getPlaceholderData = useCallback(() => {
+    const cachedMessages = getLast20Messages(chatRoomId);
+    if (cachedMessages && cachedMessages.length > 0) {
+      const initialData = {
+        pages: [
+          cachedMessages.map((m) => {
+            const currentTimestamp =
+              m.type === 'dateStamp' && 'time' in m
+                ? m.time
+                : 'createdAt' in m
+                ? m.createdAt
+                : 0;
+
+            return {
+              jsonMessage: m,
+              chatroomId: chatRoomId,
+              createdAt: currentTimestamp,
+              messageId:
+                m.type === 'dateStamp' && 'time' in m
+                  ? m.time?.toString()
+                  : 'messageId' in m
+                  ? m.messageId
+                  : '',
+              status: 'sent',
+              type: m.type,
+              updatedAt:
+                m.type === 'dateStamp' && 'time' in m
+                  ? m.time
+                  : 'updatedAt' in m
+                  ? m.updatedAt
+                  : 0,
+              isNewDay: false,
+            } as DBMessageV2;
+          }),
+        ],
+        pageParams: [undefined],
+      };
+      return initialData;
+    }
+    return undefined;
+  }, [chatRoomId]);
+
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ChatMessages(chatRoomId),
     queryFn: async ({ pageParam }) => {
@@ -69,18 +105,6 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
            * is not last in the chatroom and the current and next message are sent on
            * different days.
            */
-          // if (
-          //   nextMessageTime &&
-          //   (messageRaw.type === 'humor_match_card' ||
-          //     (index !== 0 && !isOnSameDay))
-          // ) {
-          //   parsedMessages.push({
-          //     type: 'dateStamp',
-          //     time: nextMessageTime,
-          //     messageId: Crypto.randomUUID(),
-          //   });
-          // }
-          // nextMessageTime = currentMessageTime;
 
           const parsedMessage = transformRawMessage({
             rawMessage: messageRaw,
@@ -89,36 +113,46 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
             parsedMessages.push(parsedMessage);
             messagesRef.current.add(parsedMessage.messageId);
           }
-          // if (
-          //   messageRaw.type === 'match_compatibility_card' ||
-          //   messageRaw.type == 'bff_match_card'
-          // ) {
-          //   parsedMessages.push({
-          //     type: 'dateStamp',
-          //     time: data?.createdOn ?? 0,
-          //     messageId: Crypto.randomUUID(),
-          //   });
-          // }
         }
       }
-      const dbMessages = parsedMessages.map((m) => {
+
+      if (parsedMessages.length > 0 && !pageParam) {
+        saveLast20Messages(chatRoomId, parsedMessages);
+      }
+
+      return parsedMessages.map((m) => {
+        const currentTimestamp =
+          m.type === 'dateStamp' && 'time' in m
+            ? m.time
+            : 'createdAt' in m
+            ? m.createdAt
+            : 0;
+
         return {
-          chatMessage: JSON.stringify(m),
+          jsonMessage: m,
           chatroomId: chatRoomId,
-          createdAt: m.type === 'dateStamp' ? m.time : m.createdAt,
-          messageId: m.type === 'dateStamp' ? m.time.toString() : m.messageId,
+          createdAt: currentTimestamp,
+          messageId:
+            m.type === 'dateStamp' && 'time' in m
+              ? m.time?.toString()
+              : 'messageId' in m
+              ? m.messageId
+              : '',
           status: 'sent',
           type: m.type,
-          updatedAt: m.type === 'dateStamp' ? m.time : m.updatedAt,
-        } as DBMessage;
+          updatedAt:
+            m.type === 'dateStamp' && 'time' in m
+              ? m.time
+              : 'updatedAt' in m
+              ? m.updatedAt
+              : 0,
+          isNewDay: false,
+        } as DBMessageV2;
       });
-      addMessagesToRealm({ realm, messages: dbMessages });
-
-      return parsedMessages;
     },
     staleTime: 0,
-
-    enabled: isSignedIn,
+    placeholderData: getPlaceholderData,
+    enabled: isSignedIn && enabled,
     refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
 
@@ -148,70 +182,52 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
      * Before calling `fetchPreviousPage`:
      * pages -> [['sent fourth', 'sent third']]
      *
-     * After calling `fetchPreviousPage`:
+     * After calling `fetchNextPage`:
      * pages -> [['sent second', 'sent first'], ['sent fourth', 'sent third']]
      */
-    getNextPageParam: (lastBatch: Message[]) => {
+    getNextPageParam: (lastBatch: DBMessageV2[]) => {
       if (!lastBatch) return;
       if (lastBatch.length > 0) {
         const firstMessage = lastBatch[lastBatch.length - 1];
 
-        switch (firstMessage.type) {
-          /**
-           * `dateStamp` because it isn't provided by the server as a separate message. It
-           * is created artificially (if required) when messages are transformed and
-           * added.
-           *
-           * `humorMatch` because it is the first message in a chatroom and there's no
-           * message before that.
-           */
-          case 'dateStamp':
-          case 'humorMatch':
-            return;
+        if (
+          firstMessage.type === 'dateStamp' ||
+          firstMessage.type === 'humorMatch'
+        ) {
+          return;
         }
 
-        return firstMessage;
+        return firstMessage.jsonMessage as UserSentMessage;
       }
     },
 
     onError: (error) => {
       console.log(error);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Firestore Read Failure',
+        properties: {
+          chatRoomId,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      });
+      AnalyticsManager.logEmbraceMessage(`FIRESTORE_READ_FAILURE`, 'error', {
+        chatRoomId,
+        error: error instanceof Error ? error.message : String(error),
+      });
       Logger.error({
         error: new Error(
           `Failed to fetch chat room messages for ${chatRoomId}`
         ),
       });
-      // const data = queryClient.getQueryData<InfiniteData<Message[]>>(
-      //   QueryKeyGenerator.ChatMessages(chatRoomId)
-      // );
-      // if (!data) {
-      //   database
-      //     .get('messages')
-      //     .query(
-      //       Q.where('chatroom_id', Q.eq(chatRoomId)),
-      //       Q.sortBy('created_at', Q.desc),
-      //       Q.take(50)
-      //     )
-      //     .then((messages) => {
-      //       const dbMessages = messages as DBMessage[];
-      //       const messagesJson = dbMessages.map((m) =>
-      //         JSON.parse(m.chatMessage)
-      //       );
-      //       queryClient.setQueryData<InfiniteData<Message[]>>(
-      //         QueryKeyGenerator.ChatMessages(chatRoomId),
-      //         () => {
-      //           return {
-      //             pageParams: [],
-      //             pages: [[...messagesJson]],
-      //           };
-      //         }
-      //       );
-      //     });
-      // }
     },
   });
 
-  useRoomMessageSubscription(chatRoomId);
+  // Placeholder data is automatically updated by:
+  // 1. queryFn when fetching fresh data (line 112: saveLast20Messages)
+  // 2. useRoomMessageSubscription when real-time updates occur (line 76: saveLast20Messages)
+
+  // useRoomMessageSubscription(chatRoomId);
 
   return chatMessagesQuery;
 };

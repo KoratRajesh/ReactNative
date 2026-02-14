@@ -13,6 +13,7 @@ import {
   parseContent,
   parseMeta,
 } from './utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const PATH_PREFIX = '/v1/chat/send';
 
@@ -22,7 +23,9 @@ const sendMessage = async ({
   chatRoomId,
   message,
   isRetry,
-}: SendMessageAPIPayload) => {
+}: SendMessageAPIPayload): Promise<
+  SendMessageAPIResponse['data'] | undefined
+> => {
   const contentType =
     message.type === 'profileSectionReply'
       ? 'text'
@@ -41,6 +44,11 @@ const sendMessage = async ({
     meta: parseMeta(message),
     meta_type: metaType,
     type: metaType ?? contentType,
+    sender_seq_num: message.senderSeqNum || 0,
+    appside_timestamp:
+      Date.now() +
+      (primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ??
+        0),
   };
   if (isRetry) {
     payload['created_at'] = message.createdAt;

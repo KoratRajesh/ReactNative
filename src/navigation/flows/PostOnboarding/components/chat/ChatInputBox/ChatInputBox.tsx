@@ -9,7 +9,7 @@ import {
   TextInputFocusEventData,
   View,
 } from 'react-native';
-import { colors, innerShadows } from '@foundation';
+import { colors, dimensions, innerShadows } from '@foundation';
 import {
   forwardRef,
   isValidElement,
@@ -148,6 +148,9 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
           ...(isBoxLessRounded ? styles.lessRoundedBox : null),
           ...(hasHeader ? styles.replyBox : null),
           ...{ borderColor: BORDER_COLOR },
+          ...(replyDetails?.message
+            ? { borderRadius: dimensions[4], paddingLeft: 0, paddingRight: 0 }
+            : {}),
         }}
       >
         {children}
@@ -194,12 +197,17 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
             <View />
           ) : (
             <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
-              <Pressable style={styles.sendButton} onPress={sendTextMessage}>
+              <Pressable
+                hitSlop={{ top: 16, bottom: 16, left: 10, right: 10 }}
+                style={styles.sendButton}
+                onPress={sendTextMessage}
+              >
                 <FastImage
                   source={require('@images/chat-screen/sendbutton.webp')}
                   style={{
                     width: 24,
                     height: 24,
+                    marginRight: replyDetails?.message ? 12 : 0,
                   }}
                 />
               </Pressable>

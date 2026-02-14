@@ -25,6 +25,8 @@ export * from './usePaginatedShortcutMatchQuery';
 export { default as usePaginatedShortcutMatchQuery } from './usePaginatedShortcutMatchQuery';
 export * from './usePendingMatches';
 export { default as usePendingMatches } from './usePendingMatches';
+export * from './usePendingMatchSearchSuggestionsQuery';
+export { default as usePendingMatchSearchSuggestionsQuery } from './usePendingMatchSearchSuggestionsQuery';
 export { default as usePendingNlsSearchFeedbackMutation } from './usePendingNlsSearchFeedbackMutation';
 export { default as usePokeFirstViewMutation } from './usePokeFirstViewMutation';
 export { default as useProfileBoostQuery } from './useProfileBoostQuery';

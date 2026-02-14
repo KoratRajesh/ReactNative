@@ -65,6 +65,7 @@ const InputBox = ({
 }: Props) => {
   const { data: chatMessages } = useChatMessagesQuery({
     chatRoomId,
+    enabled: false,
   });
   const navigation = useNavigation<NavigationProp>();
   const [replyDetails, dispatchReply] = useReply();
@@ -227,7 +228,6 @@ const InputBox = ({
       if (scrollToBottom) {
         scrollToBottom();
       }
-
       return;
     }
     const message = replyDetails.message
@@ -361,9 +361,7 @@ const InputBox = ({
             : false
         }
       >
-        {showNudge ? (
-          <View style={{ height: 24, width: 30 }} />
-        ) : coachButtonVariant === 'B' ? (
+        {coachButtonVariant === 'B' ? (
           <TopNavIconButton
             withBackground
             colorScheme="blue"

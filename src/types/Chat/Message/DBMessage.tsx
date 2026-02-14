@@ -7,6 +7,9 @@ export type DBMessage = {
   createdAt: number;
   updatedAt: number;
   type: string;
+  jsonMessage: ChatMessage;
+  appsideTimestamp?: number;
+  senderSeqNum?: number;
 };
 
 export type DBMessageV2 = DBMessage & {
