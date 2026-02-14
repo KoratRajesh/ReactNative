@@ -6,3 +6,4 @@ export { default as PricingScreen } from './Pricing';
 export { default as TravelPassScreen } from './TravelPass';
 export { default as PremiumTiersScreen } from './PremiumTiers';
 export { default as PremiumOffersScreen } from './PremiumOffers';
+export { default as PremiumNudgeScreen } from './PremiumNudge';
