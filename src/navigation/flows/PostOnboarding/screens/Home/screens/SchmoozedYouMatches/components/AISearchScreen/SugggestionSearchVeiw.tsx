@@ -2,7 +2,10 @@ import { StyledText } from '@components';
 import { SearchWithBlueSparkle } from '@components/oasis/Icon/Search/SearchIcon';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  usePendingMatchSearchSuggestionsQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 
 const SuggestionSearchView = ({
@@ -11,10 +14,12 @@ const SuggestionSearchView = ({
   onSuggestionPress: (term: string) => void;
 }) => {
   const { data: userData } = useUserDetailsQuery();
-  const { data: config } = useFetchInitData();
-  const placeholders =
-    config?.u1AiSearchPlaceholderSuggestions?.slice(0, 3) || [];
-
+  const { data: pendingMatchSearchSuggestions, isLoading } =
+    usePendingMatchSearchSuggestionsQuery();
+  if (isLoading) {
+    return null;
+  }
+  const placeholders = pendingMatchSearchSuggestions?.searchSuggestions || [];
   return (
     <View style={styles.container}>
       <FastImage

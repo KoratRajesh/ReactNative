@@ -23,10 +23,12 @@ interface Options<TData>
   > {
   select?: (data: QueryData) => TData;
   query: string;
+  isSuggestedQuery?: boolean;
 }
 
 const useGlobalAISearch = <T = QueryData>({
   query,
+  isSuggestedQuery,
   onError,
   onSuccess,
   enabled = false,
@@ -42,11 +44,12 @@ const useGlobalAISearch = <T = QueryData>({
         throw new Error('User not authenticated!');
       }
       if (!query) {
-        return [];
+        return [] as unknown as QueryData;
       }
 
       const data = await getAIGlobalSearchResults({
         searchTerm: query,
+        isSuggestedQuery,
       });
       return data;
     },
@@ -69,6 +72,19 @@ const useGlobalAISearch = <T = QueryData>({
       Logger.error({ error: error as Error });
     },
     onSuccess: (data) => {
+      const searchResults = data as unknown as QueryData;
+      if (
+        searchResults &&
+        !Array.isArray(searchResults) &&
+        searchResults.searchSuggestions?.length
+      ) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.PendingMatchSearchSuggestions(),
+          {
+            searchSuggestions: searchResults.searchSuggestions,
+          }
+        );
+      }
       if (onSuccess) {
         onSuccess(data);
       }
