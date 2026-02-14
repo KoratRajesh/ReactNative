@@ -10,7 +10,6 @@ import { useUserDetailsQuery } from '../userDetails';
 import { Logger } from '@utils';
 
 import type { ChatRoom } from '@types';
-import { getLast20Messages } from './useChatMessagesQuery/persistence';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
@@ -18,6 +17,7 @@ type MutationArgs = {
   chatRoomId: ChatRoom['chatRoomId'];
   isCustomerSupport: boolean;
   chatroomName?: string;
+  otherUserId?: number;
 };
 type Options = Omit<
   UseMutationOptions<void, unknown, MutationArgs, void>,
@@ -42,7 +42,12 @@ const useUpdateLastReadTimeMutation = ({
   });
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, isCustomerSupport, chatroomName }) => {
+    mutationFn: async ({
+      chatRoomId,
+      isCustomerSupport,
+      chatroomName,
+      otherUserId,
+    }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -69,9 +74,9 @@ const useUpdateLastReadTimeMutation = ({
               .doc(chatRoomId);
 
         // Check if we need to update lastReadInfo (only for non-customer support)
-        let shouldUpdateLastReadInfo = false;
+        let shouldUpdateLastReadInfo: boolean = false;
 
-        if (!isCustomerSupport) {
+        if (!isCustomerSupport && otherUserId) {
           const lastReadMessageRef = chatRoomQuery
             .collection('chats')
             .doc(`last_read_info_${userId}`);
@@ -84,25 +89,35 @@ const useUpdateLastReadTimeMutation = ({
           } else {
             const existingCreatedAt = existingLastReadInfo.created_at || 0;
 
-            // Use primitive storage to check for new messages instead of firestore query
-            const localMessages = getLast20Messages(chatRoomId);
-            const hasNewMessagesFromOtherUser = localMessages.some((msg) => {
+            try {
+              const lastMessageSnap = await chatRoomQuery
+                .collection('chats')
+                .where('sender', '==', otherUserId)
+                .orderBy('created_at', 'desc')
+                .limit(1)
+                .get();
+              const lastMessageOfOtherUser = lastMessageSnap.docs[0]?.data();
               const msgCreatedAt =
-                'createdAt' in msg ? (msg.createdAt as number) : 0;
-              const msgSenderId =
-                'senderId' in msg ? (msg.senderId as number) : 0;
+                'created_at' in lastMessageOfOtherUser
+                  ? (lastMessageOfOtherUser.created_at as number)
+                  : 0;
               const msgIsDeleted =
-                'isDeleted' in msg ? (msg.isDeleted as boolean) : false;
-
-              return (
-                msgCreatedAt > existingCreatedAt &&
-                !msgIsDeleted &&
-                msgSenderId !== 0 &&
-                msgSenderId !== userId
+                'is_deleted' in lastMessageOfOtherUser
+                  ? (lastMessageOfOtherUser.is_deleted as boolean)
+                  : false;
+              shouldUpdateLastReadInfo =
+                msgCreatedAt > existingCreatedAt && !msgIsDeleted;
+              console.log(
+                '>>shouldUpdateLastReadtime',
+                shouldUpdateLastReadInfo,
+                lastMessageOfOtherUser,
+                chatRoomId,
+                otherUserId,
+                existingLastReadInfo
               );
-            });
-
-            shouldUpdateLastReadInfo = hasNewMessagesFromOtherUser;
+            } catch (error) {
+              console.log('>>err', error);
+            }
           }
         }
 
