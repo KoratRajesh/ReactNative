@@ -9,6 +9,7 @@ import type {
   BFFMessage,
   HumorMatchMessage,
   IceBreakerMessage,
+  LastReadInfoMessage,
   MatchCompatibilityMessage,
   MemeDropMessage,
   PaywallMessage,
@@ -16,8 +17,9 @@ import type {
 
 import type { DateStampMessage } from './InterfaceFeedbackMessage';
 import { GenieMessageModel } from '@api/v1/chat/send/types';
+import { DBMessage } from '.';
 
-export type Message =
+export type Message = (
   | AskAQuestionMessage
   | DateStampMessage
   | HumorMatchMessage
@@ -31,3 +33,10 @@ export type Message =
   | CsQueryInitiationMessage
   | PaywallMessage
   | GenieMessageModel
+  | DBMessage
+  | LastReadInfoMessage
+) & {
+  jsonMessage?: Message;
+  appsideTimestamp?: number;
+  senderSeqNum?: number;
+};
