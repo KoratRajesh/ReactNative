@@ -72,7 +72,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { FlashList } from '@shopify/flash-list';
 import {
   ReportFnProps,
   ReportSheetRef,
@@ -113,6 +112,7 @@ import { BlockUserMeta } from '@api/v1/users/block/types';
 import Clipboard from '@react-native-clipboard/clipboard';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
+import { FlashList } from '@shopify/flash-list';
 import { NewGenieView } from './components/Genie';
 import { PreferenceTypes } from '../../../Preferences/types';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
@@ -182,8 +182,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
-
-  console.log(showLinearGradientBg);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
