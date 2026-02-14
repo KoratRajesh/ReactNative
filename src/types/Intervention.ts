@@ -4,6 +4,7 @@ import {
 } from '@api/v1/products/types';
 
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
+import { PurchasableGroupTypes } from './Product';
 
 export interface Intervention {
   api_fetch_meta: ApiFetchMeta;
@@ -63,5 +64,18 @@ export interface ModalMeta {
     free_bio_assistant_available?: boolean;
     price?: number;
     seconds_available?: number;
+    group_type?: PurchasableGroupTypes;
+    features_used?: PurchasableGroupTypes[];
+    chats_vibed?: number;
+    num_matches?: number;
+    hopium_score?: number;
+    num_days?: number;
+    total_chatrooms?: number;
+    stats?: {
+      type: string;
+      label: string;
+      value: string;
+      suffix: string;
+    }[];
   };
 }

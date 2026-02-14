@@ -95,6 +95,12 @@ export const PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR: Record<
   MAX: '#CFBCF0',
 };
 
+export const PREMIUM_NAME_TAG: Record<'LITE' | 'PRO' | 'MAX', string> = {
+  LITE: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/lite-badge.webp',
+  PRO: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/pro-badge.webp',
+  MAX: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/max-badge.webp',
+};
+
 export const PROFILE_LANDING_PREMIUM_BORDER_GRADIENT: Record<
   'LITE' | 'PRO' | 'MAX',
   readonly [ColorValue, ColorValue, ...ColorValue[]]

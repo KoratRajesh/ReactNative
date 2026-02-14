@@ -66,6 +66,7 @@ export type PremiumTiersFlowSourceName =
   | 'Tips Card'
   | 'Notification Click'
   | 'Incognito Mode Popup'
+  | 'Subscription Tier Nudge'
   | 'Upsell Nudge - Unlimited Likes'
   | 'Upsell Nudge - Advanced Filters'
   | 'FAQ';
