@@ -8,10 +8,11 @@ export type ProductNugdeProps = {
     | 'INTEREST'
     | 'RELIGIOUS_BELIEFS'
     | 'INSIGHT'
-    | 'FIX_PROFILE';
+    | 'FIRST_PROFILE_REC';
   user2?: string;
   name?: string;
   photoUrl?: string;
   count?: number;
   descriptionOverride?: string;
+  onTimerExpire?: () => void;
 };

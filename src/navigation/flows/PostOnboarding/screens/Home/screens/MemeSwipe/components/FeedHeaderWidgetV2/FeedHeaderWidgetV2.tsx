@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
 import {
+  BottomSheetRef,
   HighlightedText,
   ProgressBar,
   StyledText,
@@ -15,18 +16,18 @@ import FastImage from '@d11/react-native-fast-image';
 import {
   usePaginatedMemeInsightsQuery,
   usePendingMatches,
-  useProfileBoostQuery,
   useToPokeProfiles,
   useUndoProfileQuery,
   useUserDetailsQuery,
-  useFetchAvailableItems,
   useMatchEquationQuery,
 } from '@hooks';
 import { ReviewState } from '@types';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
-import { MemeSwipeCountManager } from '@managers';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { getFetchMatchPercent } from '@utils';
 import { ProductNugdeProps } from './types';
+import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const UNDO_COUNTDOWN = 8;
 
@@ -41,9 +42,7 @@ const FeedHeaderWidgetV2 = () => {
     insights_type: 'ALL',
     enabled: true,
   });
-  useProfileBoostQuery();
   const undoInfo = useUndoProfileQuery({});
-  useFetchAvailableItems();
   const { data: matchEquationData } = useMatchEquationQuery();
 
   useEffect(() => {
@@ -77,16 +76,45 @@ const FeedHeaderWidgetV2 = () => {
 
   const undoProfile = undoInfo?.pendingMatch;
 
-  // Priority Logic (P1 > P2 > P3 > P4 > P5 > P6 > P7)
+  // UNDO widget dismissal
+  const [undoDismissed, setUndoDismissed] = useState(false);
+  const [lastUndoProfileId, setLastUndoProfileId] = useState<number | null>(
+    null
+  );
+
+  // Reset dismissal when a new undo profile appears
+  useEffect(() => {
+    const currentUndoId = undoProfile?.otherUserProfile?.userId;
+    if (currentUndoId && currentUndoId !== lastUndoProfileId) {
+      setUndoDismissed(false);
+      setLastUndoProfileId(currentUndoId);
+    }
+  }, [undoProfile, lastUndoProfileId]);
+
+  // Fallback widgets rotation
+  const [rotationIndex, setRotationIndex] = useState(0);
+
+  // Rotate fallback widgets every 30 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setRotationIndex((prev) => (prev + 1) % 3);
+    }, 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Priority widget logic with all requirements
   const activeWidget = useMemo(() => {
-    // P1: Fix Profile (using MatchWidget logic)
+    // const userGender = userDetails?.gender;
+    // const isMale = userGender === 'Male';
+
+    // P1: FIRST_PROFILE_REC - Show until first profile rec comes
     const showMatchWidget =
       !hasBlockedMatchSuggestions &&
       !!widgetDetails?.widgetDetails?.showProgressBar;
 
     if (hasBlockedMatchSuggestions || showMatchWidget) {
       return {
-        type: 'FIX_PROFILE' as const,
+        type: 'FIRST_PROFILE_REC' as const,
         count: getFetchMatchPercent(
           MemeSwipeCountManager.swipeCount,
           matchEquationData?.equation ?? [10, 10]
@@ -96,7 +124,17 @@ const FeedHeaderWidgetV2 = () => {
       };
     }
 
-    // P3: Poke
+    // P2: UNDO - Highest priority when condition met trigger: Every time when user snoozes a profile rec dismiss: After 8 seconds (configured in UNDO_COUNTDOWN)
+    if (undoProfile && !undoDismissed) {
+      return {
+        type: 'UNDO' as const,
+        name: undoProfile.otherUserProfile.firstName,
+        photoUrl: undoProfile.otherUserProfile.userMedia[0].photoUrl,
+        onTimerExpire: () => setUndoDismissed(true),
+      };
+    }
+
+    // P2: POKE - High priority when available trigger: When poke profiles are available dismiss: In next session or if Undo widget condition met
     if (u2PokesCount > 0 || pokeProfiles.length > 0) {
       return {
         type: 'POKE' as const,
@@ -112,27 +150,54 @@ const FeedHeaderWidgetV2 = () => {
       };
     }
 
-    // P4: Schmooze Insight
-    if (!isInsightRevealed && !widgetDetails?.showWidget) {
+    // P3: Schmooze Personality (INSIGHT) trigger: After 80 swipes (men) / 30 swipes (women) dismiss: After 5 seconds or 3 meme swipes
+    const shouldShowInsight =
+      remainingSwipeCount <= 20 &&
+      !isInsightRevealed &&
+      !widgetDetails?.showWidget;
+
+    if (shouldShowInsight) {
       return { type: 'INSIGHT' as const, count: remainingSwipeCount };
     }
 
-    // P5: Undo
-    if (undoProfile) {
-      return {
-        type: 'UNDO' as const,
-        name: undoProfile.otherUserProfile.firstName,
-        photoUrl: undoProfile.otherUserProfile.userMedia[0].photoUrl,
-      };
+    // P4: SHORTCUT trigger: If user doesn't have shortcut balance but has shortcut profiles available
+    // TODO: Add shortcut eligibility check when data is available
+    // if (isEligibleForShortcut && !hasShortcutBalance) {
+    //   return { type: 'SHORTCUT' as const };
+    // }
+
+    // P5: Rotating fallback widgets (AI Search, Interests, Religious Beliefs) Rotate every 30 seconds when nothing else to show These are shown when profile is filled and nothing else is available
+    const hasInterests =
+      userDetails?.interests && userDetails.interests.length > 0;
+    const hasReligiousBelief = !!userDetails?.religiousBelief;
+    // Build rotation array based on what's not filled
+    const fallbackWidgets: Array<
+      'PEOPLE_FINDER' | 'INTEREST' | 'RELIGIOUS_BELIEFS'
+    > = [];
+
+    // AI Search - Always available if not purchased
+    // TODO: Add purchase check
+    fallbackWidgets.push('PEOPLE_FINDER');
+
+    // Interests - If not filled
+    if (!hasInterests) {
+      fallbackWidgets.push('INTEREST');
     }
 
-    // P6: Ask for Religion
-    if (!userDetails?.religiousBelief) {
-      return { type: 'RELIGIOUS_BELIEFS' as const };
+    // Religious Beliefs - If not filled
+    if (!hasReligiousBelief) {
+      fallbackWidgets.push('RELIGIOUS_BELIEFS');
     }
 
-    // P2: AI Search (Always available fallback)
-    return { type: 'PEOPLE_FINDER' as const };
+    // Get current widget from rotation
+    if (fallbackWidgets.length > 0) {
+      const currentWidget =
+        fallbackWidgets[rotationIndex % fallbackWidgets.length];
+      return { type: currentWidget };
+    }
+
+    // P6: BOOST
+    return { type: 'BOOST' as const };
   }, [
     hasBlockedMatchSuggestions,
     widgetDetails?.widgetDetails?.showProgressBar,
@@ -143,10 +208,14 @@ const FeedHeaderWidgetV2 = () => {
     isInsightRevealed,
     undoProfile,
     userDetails?.religiousBelief,
+    // userDetails?.gender,
+    userDetails?.interests,
     matchEquationData?.equation,
     pokeProfile?.otherUserProfile?.firstName,
     pokeProfile?.otherUserProfile?.userMedia,
     remainingSwipeCount,
+    rotationIndex,
+    undoDismissed,
   ]);
 
   if (hasBlockedMatchSuggestions) return null;
@@ -161,13 +230,20 @@ const FeedHeaderWidgetV2 = () => {
 const ProductNugdeWidget = ({
   type,
   user2,
-  name: nameProp,
-  photoUrl: photoUrlProp,
+  name = '',
+  photoUrl = '',
   count,
   descriptionOverride,
+  onTimerExpire,
 }: ProductNugdeProps) => {
   const navigation = useNavigation<NavigationProp>();
   const [timeLeft, setTimeLeft] = useState(UNDO_COUNTDOWN);
+
+  useEffect(() => {
+    if (type === 'UNDO') {
+      setTimeLeft(UNDO_COUNTDOWN);
+    }
+  }, [type]);
 
   useEffect(() => {
     if (timeLeft <= 0) return;
@@ -176,13 +252,16 @@ const ProductNugdeWidget = ({
         const newValue = prev - 0.1;
         if (newValue <= 0) {
           clearInterval(timer);
+          if (onTimerExpire) {
+            onTimerExpire();
+          }
           return 0;
         }
         return newValue;
       });
     }, 100);
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, [timeLeft, onTimerExpire]);
 
   const title = useMemo(() => {
     switch (type) {
@@ -202,18 +281,12 @@ const ProductNugdeWidget = ({
         return `🙂 ADD RELIGIOUS BELIEFS`;
       case 'INSIGHT':
         return `SCHMOOZE PERSONALITY`;
-      case 'FIX_PROFILE':
+      case 'FIRST_PROFILE_REC':
         return `🩵 SEE YOUR FIRST PROFILE`;
       default:
         return ``;
     }
   }, [count, type]);
-
-  const name = nameProp || 'Rajesh';
-
-  const defaultPhotoUrl =
-    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/excited-doge.webp';
-  const photoUrl = photoUrlProp || defaultPhotoUrl;
 
   const description = useMemo(() => {
     if (descriptionOverride) return descriptionOverride;
@@ -238,12 +311,49 @@ const ProductNugdeWidget = ({
         return count && count <= 9
           ? `Just a few more memes to get your insight`
           : `Every swipe brings you closer to a unique insight`;
-      case 'FIX_PROFILE':
+      case 'FIRST_PROFILE_REC':
         return `Swipe right and left to help us understand`;
       default:
         return '';
     }
   }, [type, descriptionOverride, name, user2, count]);
+
+  const lockedInsightsBottomSheetRef = useRef<BottomSheetRef>(null);
+  const onPressInsightWidget = useCallback(() => {
+    lockedInsightsBottomSheetRef.current?.present();
+  }, []);
+
+  // const u2_pokes_count = useMemo(() => {
+  //   return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
+  // }, [syGrid]);
+
+  const onPressShortcutWidget = useCallback(() => {
+    const variant = remoteConfig().getString('shortcut_widget_variant');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Shortcut Widget Clicked',
+      properties: {
+        variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
+      },
+    });
+    if (variant === 'A') {
+      navigation.navigate('Home', {
+        screen: 'Shortcut',
+        params: {},
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'SHORTCUT_PROFILE',
+          isSwipeable: true,
+          source: 'Feed Screen Widget',
+        },
+      });
+    }
+  }, [navigation]);
+
+  const onPressUndoWidget = useCallback(() => {}, []);
 
   const handlePress = () => {
     switch (type) {
@@ -256,8 +366,11 @@ const ProductNugdeWidget = ({
           sourceForEvent: 'Meme Swipe',
         });
         break;
+      case 'SHORTCUT':
+        onPressShortcutWidget();
+        break;
       case 'BOOST':
-      case 'FIX_PROFILE':
+      case 'FIRST_PROFILE_REC':
       case 'INTEREST':
       case 'RELIGIOUS_BELIEFS':
         navigation.navigate('UserProfile', {
@@ -266,7 +379,11 @@ const ProductNugdeWidget = ({
         });
         break;
       case 'UNDO':
+        onPressUndoWidget();
+        break;
       case 'INSIGHT':
+        onPressInsightWidget();
+        break;
       default:
         break;
     }
@@ -280,68 +397,73 @@ const ProductNugdeWidget = ({
   const progress =
     type === 'UNDO'
       ? (timeLeft / UNDO_COUNTDOWN) * 100
-      : type === 'FIX_PROFILE'
+      : type === 'FIRST_PROFILE_REC'
       ? count ?? 0
       : 100 - (count ?? 0);
 
   return (
-    <Pressable style={styles.wrapper} onPress={handlePress}>
-      {(type === 'INSIGHT' || type === 'FIX_PROFILE' || type === 'UNDO') && (
-        <View style={progressBarStyle}>
-          <ProgressBar
-            backgroundColor={colors.divider.dividerWhiteDiv}
-            progress={progress}
-            variant="xs"
-          />
-        </View>
-      )}
-      {type === 'FIX_PROFILE' || type === 'INSIGHT' ? (
-        <View style={styles.insightWrap}>
-          <StyledText style={styles.insightText} variant="c1-m">
-            {title}
-          </StyledText>
-          <HighlightedText
-            exactMatch
-            color={colors.primary.yaleBlue}
-            colorVariant="b2-m"
-            coloredWords={[name]}
-            normalColor={colors.typography.vampireBlack}
-            style={styles.infoText}
-            text={description}
-            variant="b2-m"
-          />
-        </View>
-      ) : (
-        <View style={styles.titleViewWrap}>
-          <View style={styles.titleWrap}>
-            <LinearGradient
-              colors={['#BDE3FC', '#EDF6FF']}
-              end={{ x: 1, y: 0 }}
-              start={{ x: 0, y: 0 }}
-              style={[styles.bgGradient, styles.gradientWidth]}
+    <>
+      <Pressable style={styles.wrapper} onPress={handlePress}>
+        {(type === 'INSIGHT' ||
+          type === 'FIRST_PROFILE_REC' ||
+          type === 'UNDO') && (
+          <View style={progressBarStyle}>
+            <ProgressBar
+              backgroundColor={colors.divider.dividerWhiteDiv}
+              isDamped={type !== 'UNDO'}
+              progress={progress}
+              variant="xs"
             />
-            <StyledText style={styles.title} variant="c1-m">
+          </View>
+        )}
+        {type === 'FIRST_PROFILE_REC' || type === 'INSIGHT' ? (
+          <View style={styles.insightWrap}>
+            <StyledText style={styles.insightText} variant="c1-m">
               {title}
             </StyledText>
+            <HighlightedText
+              exactMatch
+              color={colors.primary.yaleBlue}
+              colorVariant="b2-m"
+              coloredWords={[name]}
+              normalColor={colors.typography.vampireBlack}
+              style={styles.infoText}
+              text={description}
+              variant="b2-m"
+            />
           </View>
-          <HighlightedText
-            exactMatch
-            color={colors.primary.yaleBlue}
-            colorVariant="b2-m"
-            coloredWords={[name]}
-            normalColor={colors.typography.vampireBlack}
-            style={styles.infoText}
-            text={description}
-            variant="b2-m"
-          />
-        </View>
-      )}
-      <WidgetIcon photoUrl={photoUrl} type={type} />
-    </Pressable>
+        ) : (
+          <View style={styles.titleViewWrap}>
+            <View style={styles.titleWrap}>
+              <LinearGradient
+                colors={['#BDE3FC', '#EDF6FF']}
+                end={{ x: 1, y: 0 }}
+                start={{ x: 0, y: 0 }}
+                style={[styles.bgGradient, styles.gradientWidth]}
+              />
+              <StyledText style={styles.title} variant="c1-m">
+                {title}
+              </StyledText>
+            </View>
+            <HighlightedText
+              exactMatch
+              color={colors.primary.yaleBlue}
+              colorVariant="b2-m"
+              coloredWords={[name]}
+              normalColor={colors.typography.vampireBlack}
+              style={styles.infoText}
+              text={description}
+              variant="b2-m"
+            />
+          </View>
+        )}
+        <WidgetIcon photoUrl={photoUrl} type={type} />
+      </Pressable>
+      <LockedInsightsBottomSheet ref={lockedInsightsBottomSheetRef} />
+    </>
   );
 };
 
-// Widget Icon Component
 const WidgetIcon = ({
   photoUrl,
   type,
@@ -370,7 +492,7 @@ const WidgetIcon = ({
           />
         </View>
       );
-    case 'FIX_PROFILE':
+    case 'FIRST_PROFILE_REC':
       return (
         <View style={styles.imageWrap}>
           <FastImage
