@@ -168,6 +168,15 @@ const getDefaultExpiryTime = (): number => {
   return futureTimeMs;
 };
 
+const checkIsFormData = (data: any): boolean => {
+  return (
+    data instanceof FormData ||
+    (data &&
+      typeof data === 'object' &&
+      typeof (data as any).append === 'function')
+  );
+};
+
 // Improved pending requests management with cleanup
 const pendingRequests = new Map<string, PendingRequest>();
 
@@ -194,11 +203,7 @@ const getRequestKey = (config: AxiosRequestConfig): string => {
   }
 
   const { url, method, data, params, headers } = config;
-  const isFormData =
-    data instanceof FormData ||
-    (data &&
-      typeof data === 'object' &&
-      typeof (data as any).append === 'function');
+  const isFormData = checkIsFormData(data);
   const body = isFormData
     ? `FormData:${Date.now()}`
     : typeof data === 'string'
@@ -255,11 +260,7 @@ const createRequestSignature = (
     .join('&');
 
   let bodyString = '';
-  const isFormData =
-    config.data instanceof FormData ||
-    (config.data &&
-      typeof config.data === 'object' &&
-      typeof (config.data as any).append === 'function');
+  const isFormData = checkIsFormData(config.data);
   if (config.data && !isFormData) {
     if (typeof config.data === 'string') {
       try {
@@ -383,11 +384,7 @@ const ApiClient = async <TResponse>(
       // Use the same data format for both signature and request
       let processedData: string | FormData | undefined;
       if (config?.body) {
-        const isFormDataBody =
-          config.body instanceof FormData ||
-          (config.body &&
-            typeof config.body === 'object' &&
-            typeof (config.body as any).append === 'function');
+        const isFormDataBody = checkIsFormData(config.body);
         if (isFormDataBody) {
           processedData = config.body as any; // Pass FormData as-is
           console.log('processed data', processedData);
@@ -429,25 +426,13 @@ const ApiClient = async <TResponse>(
         Authorization: authToken || '',
       };
       // Remove Content-Type for FormData — axios sets it with the correct boundary
-      const isFormDataFinal =
-        config?.body instanceof FormData ||
-        (config?.body &&
-          typeof config?.body === 'object' &&
-          typeof (config?.body as any)?.append === 'function');
+      const isFormDataFinal = checkIsFormData(config?.body);
       if (isFormDataFinal) {
         delete headers['content-type'];
         delete headers['Content-Type'];
         if (processedData instanceof FormData) {
           headers['Content-Type'] = 'multipart/form-data';
         }
-        console.log('ApiClient request: 1', {
-          url: apiPath,
-          method: signatureConfig.method,
-          isFormData: processedData instanceof FormData,
-          headersKeys: Object.keys(headers),
-          contentType:
-            headers['Content-Type'] || headers['content-type'] || 'NOT SET',
-        });
       }
 
       // Handle token refresh with proper error handling
