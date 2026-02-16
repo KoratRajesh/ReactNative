@@ -128,7 +128,7 @@ const FeedHeaderWidgetV2 = () => {
     userDetails?.matchWithGenders?.includes('Female') &&
     userDetails?.matchWithGenders?.length === 1;
 
-  // Priority widget logic with all requirements
+  // Priority widget logic
   const activeWidget = useMemo(() => {
     // P1: FIRST_PROFILE_REC - Show until first profile rec comes
     const showMatchWidget =
@@ -177,11 +177,7 @@ const FeedHeaderWidgetV2 = () => {
     }
 
     // P3: Schmooze Personality (INSIGHT) trigger: After 80 swipes (men) / 30 swipes (women) dismiss: After 5 seconds or 3 meme swipes
-    const shouldShowInsight =
-      remainingSwipeCount <= 20 &&
-      !isInsightRevealed &&
-      !widgetDetails?.showWidget;
-
+    const shouldShowInsight = remainingSwipeCount <= 20 && !isInsightRevealed;
     if (shouldShowInsight) {
       return { type: 'INSIGHT' as const, count: remainingSwipeCount };
     }
@@ -236,7 +232,6 @@ const FeedHeaderWidgetV2 = () => {
     isShortcutAvailable,
     pokeProfiles.length,
     userDetails?.interests,
-    widgetDetails?.showWidget,
     matchEquationData?.equation,
     userDetails?.religiousBelief,
     userDetails?.gender,
@@ -306,7 +301,6 @@ const ProductNugdeWidget = ({
         if (count && count > 0) {
           return `👉 RECEIVED POKE`;
         }
-        // Gender-specific poke text
         const pronoun =
           targetGender === 'Male'
             ? 'HIM'
@@ -383,10 +377,6 @@ const ProductNugdeWidget = ({
   const onPressInsightWidget = useCallback(() => {
     lockedInsightsBottomSheetRef.current?.present();
   }, []);
-
-  // const u2_pokes_count = useMemo(() => {
-  //   return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
-  // }, [syGrid]);
 
   const onPressShortcutWidget = useCallback(() => {
     const variant = remoteConfig().getString('shortcut_widget_variant');
