@@ -168,6 +168,15 @@ const getDefaultExpiryTime = (): number => {
   return futureTimeMs;
 };
 
+const checkIsFormData = (data: any): boolean => {
+  return (
+    data instanceof FormData ||
+    (data &&
+      typeof data === 'object' &&
+      typeof (data as any).append === 'function')
+  );
+};
+
 // Improved pending requests management with cleanup
 const pendingRequests = new Map<string, PendingRequest>();
 
@@ -194,7 +203,12 @@ const getRequestKey = (config: AxiosRequestConfig): string => {
   }
 
   const { url, method, data, params, headers } = config;
-  const body = typeof data === 'string' ? data : JSON.stringify(data || {});
+  const isFormData = checkIsFormData(data);
+  const body = isFormData
+    ? `FormData:${Date.now()}`
+    : typeof data === 'string'
+    ? data
+    : JSON.stringify(data || {});
   const query =
     typeof params === 'string' ? params : JSON.stringify(params || {});
 
@@ -246,7 +260,8 @@ const createRequestSignature = (
     .join('&');
 
   let bodyString = '';
-  if (config.data) {
+  const isFormData = checkIsFormData(config.data);
+  if (config.data && !isFormData) {
     if (typeof config.data === 'string') {
       try {
         const parsedData = JSON.parse(config.data);
@@ -367,13 +382,26 @@ const ApiClient = async <TResponse>(
       const date = Date.now();
 
       // Use the same data format for both signature and request
-      let processedData: string | undefined;
+      let processedData: string | FormData | undefined;
       if (config?.body) {
-        processedData =
-          typeof config.body === 'string'
-            ? config.body
-            : JSON.stringify(config.body);
+        const isFormDataBody = checkIsFormData(config.body);
+        if (isFormDataBody) {
+          processedData = config.body as any; // Pass FormData as-is
+          console.log('processed data', processedData);
+        } else {
+          processedData =
+            typeof config.body === 'string'
+              ? config.body
+              : JSON.stringify(config.body);
+        }
       }
+      // let processedData: string | undefined;
+      // if (config?.body) {
+      //   processedData =
+      //     typeof config.body === 'string'
+      //       ? config.body
+      //       : JSON.stringify(config.body);
+      // }
 
       // Update request config with processed data
       const signatureConfig = {
@@ -397,6 +425,16 @@ const ApiClient = async <TResponse>(
         ClientSignature: clientSignature,
         Authorization: authToken || '',
       };
+      // Remove Content-Type for FormData — axios sets it with the correct boundary
+      const isFormDataFinal = checkIsFormData(config?.body);
+      if (isFormDataFinal) {
+        delete headers['content-type'];
+        delete headers['Content-Type'];
+        if (processedData instanceof FormData) {
+          headers['Content-Type'] = 'multipart/form-data';
+        }
+      }
+
       // Handle token refresh with proper error handling
       if (
         authToken &&
@@ -425,14 +463,12 @@ const ApiClient = async <TResponse>(
           throw error instanceof Error ? error : new Error(String(error));
         }
       }
-
       const response = await axiosClient.request<TResponse>({
         url: apiPath,
         data: processedData,
         method: signatureConfig.method,
-        headers: headers,
+        headers: headers as any,
       });
-
       return response.data;
     } catch (error) {
       throw error;

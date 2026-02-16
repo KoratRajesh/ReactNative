@@ -27,7 +27,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     navigation.navigate('Profession');
   };
   const navigateToCameraCapture = (callback: (uri: string) => void) => {
-    navigation.navigate('CameraCapture', { callback: callback });
+    navigation.navigate('CameraCapture', { compress: 0.9, callback: callback });
   };
 
   return (

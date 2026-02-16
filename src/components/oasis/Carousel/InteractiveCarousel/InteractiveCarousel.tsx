@@ -251,6 +251,7 @@ const InteractiveCarousel = ({
         imageList={data.map((img) => ({
           uri: img.uri,
           contentBlurhash: img.contentBlurhash,
+          caption: img.caption,
         }))}
         onClose={closeModal}
         onIndexChange={() => {}}

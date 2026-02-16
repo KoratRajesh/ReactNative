@@ -1,8 +1,4 @@
-/**
- * A modal component that displays a list of images in a horizontal carousel along with bullets.
- * This component should be used only for images and not videos.
- * In case of videos, use the MediaListModal which is a similar component but supports videos as well.
- */
+import { useRef, useState, useEffect, useMemo } from 'react';
 import {
   Dimensions,
   Modal,
@@ -10,29 +6,38 @@ import {
   View,
   Image,
   StyleSheet,
+  FlatList,
 } from 'react-native';
-import { PageCarousel, Show, StyledText } from '@components';
+import { Show, StyledText } from '@components';
+import { Blurhash } from 'react-native-blurhash';
+import FastImage from '@d11/react-native-fast-image';
 
 import styles from './styles';
 import { colors } from '@foundation';
 
 import type { Props } from './types';
-import { useState } from 'react';
-import { Blurhash } from 'react-native-blurhash';
-import FastImage from '@d11/react-native-fast-image';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
 const carouselWidth = SCREEN_WIDTH;
+
 const ImageListModal = ({
   imageList,
   isVisible,
-  visibleTileIndex = 0,
   onClose,
-  type,
   title,
+  type,
+  visibleTileIndex = 0,
 }: Omit<Props, 'changeIndex'>) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(visibleTileIndex);
+  const flatListRef = useRef<FlatList>(null);
+
+  useEffect(() => {
+    if (isVisible) {
+      setCurrentIndex(visibleTileIndex);
+    }
+  }, [isVisible, visibleTileIndex]);
+
   return (
     <Modal
       statusBarTranslucent
@@ -49,24 +54,52 @@ const ImageListModal = ({
           {title}
         </StyledText>
         <View style={styles.carouselWrapper}>
-          <PageCarousel
-            bulletColor={colors.common.white}
-            bulletCount={imageList.length}
+          <FlatList
+            ref={flatListRef}
+            horizontal
+            pagingEnabled
+            data={imageList}
             initialScrollIndex={visibleTileIndex}
-            width={carouselWidth}
-            onActiveBulletIndexChange={(index) => setCurrentIndex(index)}
-          >
-            {imageList.map((item, index) => {
+            keyExtractor={(item) => item.uri}
+            showsHorizontalScrollIndicator={false}
+            getItemLayout={(_, index) => ({
+              length: carouselWidth,
+              offset: carouselWidth * index,
+              index,
+            })}
+            renderItem={({ item }) => {
+              const hasCaption = !!item.caption && item.caption.length > 0;
               return (
                 <RenderItem
-                  key={item.uri}
+                  hasCaption={hasCaption}
                   item={item}
-                  playVideo={currentIndex == index}
                   type={type as string}
                 />
               );
-            })}
-          </PageCarousel>
+            }}
+            onMomentumScrollEnd={(event) => {
+              const index = Math.round(
+                event.nativeEvent.contentOffset.x / carouselWidth
+              );
+              setCurrentIndex(index);
+            }}
+          />
+          <View style={styles.paginationContainer}>
+            {imageList.map((item, index) => (
+              <View
+                key={item.uri}
+                style={{
+                  height: 6,
+                  width: 6,
+                  borderRadius: 3,
+                  backgroundColor:
+                    currentIndex === index
+                      ? colors.common.white
+                      : colors.common.white + '66',
+                }}
+              />
+            ))}
+          </View>
         </View>
       </View>
     </Modal>
@@ -78,41 +111,64 @@ export default ImageListModal;
 const RenderItem = ({
   item,
   type,
+  flowVariant,
+  hasCaption,
 }: {
-  item: { uri: string; contentBlurhash?: string };
+  item: { uri: string; contentBlurhash?: string; caption?: string };
   type: string;
-  // eslint-disable-next-line react/boolean-prop-naming
-  playVideo?: boolean;
+  flowVariant?: 'blue' | 'green';
+  hasCaption: boolean;
 }) => {
   const hasBlurhash = !!item.contentBlurhash;
-
-  //TODO handle blur
+  const imageSource = useMemo(() => ({ uri: item.uri || '' }), [item.uri]);
 
   return (
-    <Pressable style={styles.tileWrapper}>
-      <Show
-        when={!hasBlurhash}
-        fallback={
-          <Blurhash
-            blurhash={item.contentBlurhash as string}
-            style={StyleSheet.absoluteFillObject}
-          />
-        }
-      >
-        <Show when={type !== 'image/gif'}>
-          <Image
-            blurRadius={75}
-            resizeMode="cover"
-            source={{ uri: item.uri }}
-            style={styles.tileCover}
-          />
-        </Show>
+    <View style={styles.tileWrapper}>
+      <Show when={hasCaption}>
+        <View
+          style={[
+            styles.captionView,
+            {
+              borderWidth: flowVariant === 'green' ? 1.2 : 0,
+            },
+          ]}
+        >
+          <StyledText style={styles.captionText}>{item.caption}</StyledText>
+        </View>
       </Show>
-      <FastImage
-        resizeMode="contain"
-        source={{ uri: item.uri }}
-        style={styles.tileImage}
-      />
-    </Pressable>
+      <View style={{ flex: 1, marginTop: hasCaption ? -28 : 0 }}>
+        <Pressable
+          style={{
+            flex: 1,
+            overflow: 'hidden',
+            borderRadius: 16,
+          }}
+        >
+          <Show
+            when={!hasBlurhash}
+            fallback={
+              <Blurhash
+                blurhash={item.contentBlurhash as string}
+                style={StyleSheet.absoluteFillObject}
+              />
+            }
+          >
+            <Show when={type !== 'image/gif'}>
+              <Image
+                blurRadius={75}
+                resizeMode="cover"
+                source={imageSource}
+                style={styles.tileCover}
+              />
+            </Show>
+          </Show>
+          <FastImage
+            resizeMode="contain"
+            source={imageSource}
+            style={styles.tileImage}
+          />
+        </Pressable>
+      </View>
+    </View>
   );
 };

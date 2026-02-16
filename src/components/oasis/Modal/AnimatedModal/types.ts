@@ -6,5 +6,6 @@ export type Props = ModalProps & {
   onClose?: () => void;
   showBlur?: boolean;
   imageRatio?: number;
+  caption?: string;
 };
 export type AnimatedModalRef = Modal;
