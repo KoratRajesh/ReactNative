@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet } from 'react-native';
-import { colors, dimensions, gridSystem, stroke } from '@foundation';
+import { colors, dimensions, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
@@ -15,9 +15,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
-    paddingHorizontal: dimensions[1],
+    paddingHorizontal: dimensions[2.5],
   },
-  replyAndDividerWrapper: { gap: dimensions[3] },
+  replyAndDividerWrapper: {
+    gap: dimensions[3],
+    padding: dimensions[2],
+    paddingBottom: 0,
+  },
   shadowWrapper: {
     elevation: 25,
     shadowColor: colors.common.black,

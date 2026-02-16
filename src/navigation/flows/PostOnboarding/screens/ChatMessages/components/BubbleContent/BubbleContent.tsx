@@ -285,7 +285,7 @@ const BubbleContent = ({
             height,
             width,
           },
-          UpdateMode.Never
+          UpdateMode.Modified
         );
       });
     },
