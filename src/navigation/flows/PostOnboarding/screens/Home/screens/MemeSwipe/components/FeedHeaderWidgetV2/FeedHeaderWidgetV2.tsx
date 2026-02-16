@@ -178,7 +178,7 @@ const FeedHeaderWidgetV2 = () => {
     }
 
     // P3: Schmooze Personality (INSIGHT) trigger: After 80 swipes (men) / 30 swipes (women) dismiss: After 5 seconds or 3 meme swipes
-    const shouldShowInsight = remainingSwipeCount <= 20 && !isInsightRevealed;
+    const shouldShowInsight = remainingSwipeCount <= 10 && !isInsightRevealed;
     if (shouldShowInsight) {
       return { type: 'INSIGHT' as const, count: remainingSwipeCount };
     }
@@ -525,7 +525,7 @@ const ProductNugdeWidget = ({
           <View style={styles.titleViewWrap}>
             <View style={styles.titleWrap}>
               <LinearGradient
-                colors={['#BDE3FC', '#EDF6FF']}
+                colors={['#CEEBFF', '#F5FAFF']}
                 end={{ x: 1, y: 0 }}
                 start={{ x: 0, y: 0 }}
                 style={[styles.bgGradient, styles.gradientWidth]}
@@ -538,7 +538,7 @@ const ProductNugdeWidget = ({
               exactMatch
               color={colors.primary.yaleBlue}
               colorVariant="b2-m"
-              coloredWords={[name]}
+              coloredWords={[name, 'THE ONE']}
               normalColor={colors.typography.vampireBlack}
               style={styles.infoText}
               text={description}

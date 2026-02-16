@@ -64,8 +64,8 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[2],
   },
   interestIcon: {
-    height: 40,
-    width: 43,
+    height: 44,
+    width: 48,
   },
   peopleFinderIcon: {
     height: 40,
@@ -143,9 +143,12 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderBottomLeftRadius: borderRadii.md,
+    borderBottomRightRadius: borderRadii.md,
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: borderRadii.sm,
+    borderTopLeftRadius: borderRadii.xs,
+    borderTopRightRadius: borderRadii.md,
     borderWidth: 0.8,
     flexDirection: 'row',
     gap: 8,
