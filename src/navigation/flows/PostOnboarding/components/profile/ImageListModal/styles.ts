@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex, DesignSystem } from '@utils';
 const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
@@ -9,6 +9,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backgroundWrapper: { ...StyleSheet.absoluteFillObject },
+  captionText: {
+    color: colors.typography.onyx,
+    paddingBottom: 28,
+  },
+  captionView: {
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerGreenDiv,
+    borderRadius: borderRadii.lg,
+    justifyContent: 'center',
+    padding: dimensions[3],
+  },
   carouselWrapper: {
     aspectRatio: 4 / 5,
     width: '100%',
@@ -25,6 +36,7 @@ const styles = StyleSheet.create({
   tileWrapper: {
     flex: 1,
     overflow: 'hidden',
+    paddingHorizontal: 20,
     width: designSystem.screenWidth,
   },
 
