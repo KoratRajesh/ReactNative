@@ -32,6 +32,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { AIBotV2StackParamList } from './screens/Home/screens/AiBotV2/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -376,7 +377,7 @@ type PostOnboardingFlowStackParamList = {
     ) => void;
     selectedIndex?: number;
   };
-  PersonaSelectionScreen: { isRoot?: boolean };
+  PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 
