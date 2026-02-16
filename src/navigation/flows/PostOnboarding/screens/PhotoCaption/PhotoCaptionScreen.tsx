@@ -46,7 +46,7 @@ import {
 } from '@hooks';
 import { SaveYourChangesModal } from './components';
 import AnimatedLottieView from 'lottie-react-native';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@providers';
 
 const CAPTION_MAX_LENGTH = 120;
 const disableTick = '#34373A';
