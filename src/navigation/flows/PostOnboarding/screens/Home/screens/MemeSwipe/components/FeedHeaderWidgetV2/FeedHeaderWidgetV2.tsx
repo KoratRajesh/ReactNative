@@ -33,6 +33,7 @@ import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 import remoteConfig from '@react-native-firebase/remote-config';
 
 const UNDO_COUNTDOWN = 8;
+const ROTATE_WIDGETS_INTERVAL_MS = 10000;
 
 const FeedHeaderWidgetV2 = () => {
   const { data: userDetails } = useUserDetailsQuery({});
@@ -103,7 +104,7 @@ const FeedHeaderWidgetV2 = () => {
   useEffect(() => {
     const timer = setInterval(() => {
       setRotationIndex((prev) => (prev + 1) % 3);
-    }, 10000);
+    }, ROTATE_WIDGETS_INTERVAL_MS);
     return () => clearInterval(timer);
   }, []);
 
@@ -187,7 +188,7 @@ const FeedHeaderWidgetV2 = () => {
       return { type: 'SHORTCUT' as const };
     }
 
-    // P5: Rotating fallback widgets (AI Search, Interests, Religious Beliefs) Rotate every 30 seconds when nothing else to show These are shown when profile is filled and nothing else is available
+    // P5: Rotating widgets (AI Search, Interests, Religious Beliefs) Rotate every ROTATE_WIDGETS_INTERVAL_MS when nothing else to show These are shown when profile is filled and nothing else is available
     const hasInterests =
       userDetails?.interests && userDetails.interests.length > 0;
     const hasReligiousBelief = !!userDetails?.religiousBelief;
@@ -404,7 +405,32 @@ const ProductNugdeWidget = ({
     }
   }, [navigation]);
 
-  const onPressUndoWidget = useCallback(() => {}, []);
+  const undoInfo = useUndoProfileQuery({});
+  const { data: availableItems } = useFetchAvailableItems();
+  const undoProfile = undoInfo?.pendingMatch;
+  const undoVariant = undoInfo?.userVariant ?? 'A';
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const onPressUndoWidget = useCallback(() => {
+    if (undoProfile) {
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Meme Card',
+          },
+        });
+        return;
+      }
+      navigation.navigate('MatchSuggestion', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        undoFrom: 'meme-swipe',
+        undoProfile: undoProfile,
+      });
+    }
+  }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
 
   const handlePress = () => {
     switch (type) {
@@ -429,7 +455,7 @@ const ProductNugdeWidget = ({
       case 'INTEREST':
         navigation.navigate('UserProfile', {
           screen: 'UserProfileEdit',
-          params: { openInterests: true, scrollToSection: 'insights' },
+          params: { openInterests: true, scrollToSection: 'interests' },
         });
         break;
       case 'RELIGIOUS_BELIEFS':
