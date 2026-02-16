@@ -53,7 +53,6 @@ import {
   UnderageScreen,
   UserProfileScreen,
   PhotoCaptionScreen,
-  PersonaSelectionScreen,
 } from './screens';
 
 import {
@@ -230,6 +229,7 @@ import {
 import { TravelPassExpiredModal } from './screens/MatchLocation/components';
 import { OneDayOffer } from './screens/Monetization/components';
 import { RevealPendingMatchesScreen } from './screens/RevealPendingMatches';
+import { AIBotFlow } from './screens/Home/screens';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -523,7 +523,7 @@ const screenConfig = [
   },
   {
     name: 'PersonaSelectionScreen',
-    component: PersonaSelectionScreen,
+    component: AIBotFlow,
     options: {
       animation: 'slide_from_bottom',
       animationDuration: 300,

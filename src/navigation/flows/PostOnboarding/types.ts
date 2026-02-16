@@ -25,6 +25,7 @@ import type {
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 
+import { AIBotV2StackParamList } from './screens/Home/screens/AiBotV2/types';
 import { FetchFlowProductsResponse } from '@api/v1/products/types';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -377,7 +378,7 @@ type PostOnboardingFlowStackParamList = {
     ) => void;
     selectedIndex?: number;
   };
-  PersonaSelectionScreen: { isRoot?: boolean };
+  PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 
