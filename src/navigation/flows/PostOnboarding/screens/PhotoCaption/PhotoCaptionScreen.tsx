@@ -601,7 +601,8 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       });
     }
 
-    const isServerUrl = currentPhoto.userMediaId !== undefined;
+    // Check if URI is actually a server URL (http/https) or a local file path
+    const isServerUrl = currentPhoto.uri.startsWith('http');
     generateCaptionsMutation({
       localPhoto: isServerUrl ? undefined : currentPhoto.uri,
       photoUrl: isServerUrl ? currentPhoto.uri : undefined,
