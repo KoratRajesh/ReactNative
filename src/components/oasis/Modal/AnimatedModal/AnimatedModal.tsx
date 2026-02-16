@@ -15,10 +15,14 @@ import Show from '../../Show';
 
 import { AnimatedModalRef, Props } from './types';
 import styles from './styles';
+import StyledText from '@components/oasis/StyledText';
 const deviceHeight = Dimensions.get('screen').height;
 
 const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
-  ({ uri, onClose, showBlur = true, imageRatio = 1, ...props }, ref) => {
+  (
+    { uri, onClose, showBlur = true, imageRatio = 1, caption, ...props },
+    ref
+  ) => {
     const animtion = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
     const [expanded, setExpanded] = useState(false);
 
@@ -78,6 +82,7 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
         onClose();
       }
     };
+    const hasCaption = (caption ?? '').length > 0;
     return (
       <Modal
         ref={ref}
@@ -101,6 +106,7 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
                     aspectRatio: imageRatio,
                     width: '100%',
                     alignItems: 'center',
+                    paddingHorizontal: 20,
                   }
                 : null,
               {
@@ -109,6 +115,13 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
               },
             ]}
           >
+            <Show when={hasCaption}>
+              <View style={styles.captionView}>
+                <StyledText style={styles.captionText} variant="b2-m">
+                  {caption ?? ''}
+                </StyledText>
+              </View>
+            </Show>
             <Show when={showBlur}>
               <Image
                 blurRadius={75}
@@ -123,7 +136,14 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
             <FastImage
               resizeMode="contain"
               source={{ uri }}
-              style={[styles.image, { aspectRatio: imageRatio }]}
+              style={[
+                styles.image,
+                {
+                  aspectRatio: imageRatio,
+                  marginTop: hasCaption ? -28 : 0,
+                  borderRadius: 20,
+                },
+              ]}
             />
           </Animated.View>
         </View>

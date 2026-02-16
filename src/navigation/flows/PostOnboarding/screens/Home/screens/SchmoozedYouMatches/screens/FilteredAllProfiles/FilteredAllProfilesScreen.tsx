@@ -45,7 +45,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { colors, dimensions } from '@foundation';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, FlashListRef } from '@shopify/flash-list';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import { queryClient } from '@providers';
@@ -67,7 +67,8 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[14]),
   };
-  const flashListRef = useRef<FlashList<FilteredFlatListItem>>(null);
+  const flashListRef = useRef<FlashListRef<FilteredFlatListItem>>(null);
+
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
   const isGoingToReactToMatchRef = useRef(false);
   const previousScrollY = useRef(0);
@@ -192,11 +193,13 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   }, [syData?.advancedFilters]);
 
   const goToFilterScreen = useCallback(
-    (from?: 'FTUE' | 'FAB' | 'TOP_BAR' | 'EMPTY_FILTER') => {
+    (type: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter') => {
       logEvent(EventEnum.SchmoozedYouScreen, 'Preferences screen', {
-        from,
+        type,
       });
-      navigation.navigate('AdvancedFilters');
+      navigation.navigate('AdvancedFilters', {
+        source: type,
+      });
     },
     [logEvent, navigation]
   );
@@ -582,14 +585,14 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
                 {activeFilterCount > 0 && <View style={styles.filterDot} />}
               </View>
             }
-            onPress={() => goToFilterScreen('TOP_BAR')}
+            onPress={() => goToFilterScreen('top_nav')}
           />
         </View>
         <Show
           when={flattenedSyData.length > 0}
           fallback={
             <EmptyFilterData
-              onTapEditFilter={() => goToFilterScreen('EMPTY_FILTER')}
+              onTapEditFilter={() => goToFilterScreen('edit_filter')}
             />
           }
         >
@@ -597,7 +600,6 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
             ref={flashListRef}
             contentContainerStyle={styles.contentContainerStyle}
             data={flattenedSyData}
-            estimatedItemSize={250}
             numColumns={NUM_COLS}
             renderItem={renderListItem}
             scrollEventThrottle={16}
@@ -622,7 +624,7 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
         <Show when={!showFilterFTUENudge}>
           <Pressable
             style={styles.filterIconWrapper}
-            onPress={() => goToFilterScreen('FAB')}
+            onPress={() => goToFilterScreen('floating_button')}
           >
             <View
               style={[styles.filterIcon, activeFilterCount > 0 && { gap: 12 }]}

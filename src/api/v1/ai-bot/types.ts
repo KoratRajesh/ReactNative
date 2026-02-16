@@ -130,3 +130,10 @@ export type SendAIBotCallFeedbackPayload = {
   feedback_text?: string;
   feedback_reasons?: string[];
 };
+
+export type GeneratePhotoCaptionsRawResponse = {
+  success: boolean;
+  data: {
+    captions: string[];
+  };
+};
