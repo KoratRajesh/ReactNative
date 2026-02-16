@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import * as FileSystem from 'expo-file-system';
 import {
   BackIcon,
   BackWithShaftIcon,
@@ -153,6 +154,23 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         setTimeout(() => {
           flatListRef.current?.scrollToIndex({ index: 0, animated: true });
         }, 100);
+      },
+      onError: async (error, variables) => {
+        let imageSize: number | undefined = undefined;
+        const photoUri = variables.localPhoto;
+        if (photoUri) {
+          const info = await FileSystem.getInfoAsync(photoUri);
+          if (info.exists) {
+            imageSize = info.size;
+          }
+        }
+        trackEvent('Generate Caption Failed', {
+          error: JSON.stringify(error),
+          imageSize: imageSize
+            ? `${(imageSize / (1024 * 1024)).toFixed(2)} MB`
+            : undefined,
+          image_path: variables.photoUrl ?? variables.localPhoto ?? '',
+        });
       },
     });
 
