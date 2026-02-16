@@ -101,7 +101,7 @@ import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage
 import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
 import { useNavigation } from '@react-navigation/native';
 
-const THRESHOLD_MESSAGES = 50;
+const THRESHOLD_MESSAGES = 20;
 // Enable LayoutAnimation on Android
 if (
   Platform.OS === 'android' &&
@@ -130,7 +130,6 @@ const NewGenieView = forwardRef<
       actionType,
       messageId,
       clearAiHelperCallback,
-      setShowLinearGradientBg,
     },
     ref
   ) => {
@@ -187,6 +186,7 @@ const NewGenieView = forwardRef<
       fetchNextPage: fetchNextPageChatMessages,
     } = useChatMessagesQuery({
       chatRoomId,
+      enabled: false,
     });
     const topChatMessages = useMemo(() => {
       return chatMessages?.pages?.flat() || [];
@@ -421,9 +421,8 @@ const NewGenieView = forwardRef<
         useNativeDriver: true,
       }).start(() => {
         setShowAskAiBottomSheet(false);
-        setShowLinearGradientBg?.(false);
       });
-    }, [opacity, setShowLinearGradientBg]);
+    }, [opacity]);
     useEffect(() => {
       if (actionType && messageId) {
         switch (actionType) {
@@ -480,13 +479,12 @@ const NewGenieView = forwardRef<
 
     const openAskAiBottomSheet = useCallback(() => {
       setShowAskAiBottomSheet(true);
-      !messages?.length && setShowLinearGradientBg?.(true);
       Animated.timing(opacity, {
         toValue: 1,
         duration: 300,
         useNativeDriver: true,
       }).start();
-    }, [messages?.length, opacity, setShowLinearGradientBg]);
+    }, [opacity]);
 
     useEffect(() => {
       if (selectedTab == 1 && !messages?.length && !isLoading) {
@@ -2071,7 +2069,6 @@ const AskAiBottomSheet = React.memo(
                 alignSelf: 'center',
                 alignItems: 'center',
                 height: 198,
-                aspectRatio: 303 / 198,
                 overflow: 'hidden',
                 marginBottom: dimensions[6],
                 padding: dimensions[3],
@@ -2079,7 +2076,7 @@ const AskAiBottomSheet = React.memo(
               }}
             >
               <FastImage
-                resizeMode="cover"
+                resizeMode="stretch"
                 source={require('@images/chat-screen/dating-coach-bg.webp')}
                 style={styles.bgWrap}
               />
@@ -2235,7 +2232,7 @@ const AskAiBottomSheet = React.memo(
                     borderRadius: 15,
                     padding: dimensions[4],
                     backgroundColor: notRepliedToPreviousMesssage
-                      ? colors.monoVariants.chillGrey_1
+                      ? colors.primary.blueShadesBlue_11
                       : colors.background.white,
                     borderWidth: notRepliedToPreviousMesssage ? 0 : 1.2,
                     borderColor: colors.divider.dividerWhiteDiv,
@@ -2293,7 +2290,7 @@ const AskAiBottomSheet = React.memo(
                     borderRadius: 15,
                     padding: dimensions[4],
                     backgroundColor: notRepliedToPreviousMesssage
-                      ? colors.monoVariants.chillGrey_1
+                      ? colors.primary.blueShadesBlue_11
                       : colors.background.white,
                     borderWidth: notRepliedToPreviousMesssage ? 0 : 1.2,
                     borderColor: colors.divider.dividerWhiteDiv,

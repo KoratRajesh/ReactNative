@@ -14,6 +14,7 @@ import {
 import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
 
 import {
+  AdvancedFiltersScreen,
   AllChatsScreen,
   ArchivedChatsScreen,
   BehaviorScoreScreen,
@@ -25,6 +26,7 @@ import {
   DeleteScreen,
   DropoffOffersScreen,
   FAQScreen,
+  FilteredAllProfilesScreen,
   HiddenProfileBlocker,
   HomeScreen,
   InterestsScreen,
@@ -50,6 +52,7 @@ import {
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
+  PhotoCaptionScreen,
 } from './screens';
 
 import {
@@ -220,11 +223,13 @@ import { EventRegister } from 'react-native-event-listeners';
 import { CurrentLocationModal } from './screens/Home/screens/MemeSwipe/components';
 import {
   AISearchScreen,
+  NewAiProfileRevealView,
   SearchHistoryScreen,
 } from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 import { TravelPassExpiredModal } from './screens/MatchLocation/components';
 import { OneDayOffer } from './screens/Monetization/components';
 import { RevealPendingMatchesScreen } from './screens/RevealPendingMatches';
+import { AIBotFlow } from './screens/Home/screens';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -486,6 +491,10 @@ const screenConfig = [
     component: SearchHistoryScreen,
   },
   {
+    name: 'NewAiProfileRevealView',
+    component: NewAiProfileRevealView,
+  },
+  {
     name: 'WebView',
     component: WebViewScreen,
   },
@@ -494,10 +503,30 @@ const screenConfig = [
     component: RevealPendingMatchesScreen,
   },
   {
+    name: 'AdvancedFilters',
+    component: AdvancedFiltersScreen,
+  },
+  {
+    name: 'FilteredAllProfiles',
+    component: FilteredAllProfilesScreen,
+  },
+  {
     name: 'Interests',
     component: InterestsScreen,
     options: {
       animation: 'slide_from_bottom',
+    },
+  },
+  {
+    name: 'PhotoCaption',
+    component: PhotoCaptionScreen,
+  },
+  {
+    name: 'PersonaSelectionScreen',
+    component: AIBotFlow,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
     },
   },
 ] as const;
@@ -929,6 +958,81 @@ const PostOnboardingFlow = () => {
     behaviorScoreToast.hide();
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   }, [navigation]);
+  const insertRelegionSelectionCard = useCallback(() => {
+    const religionCard: MemeSwipeableItem = {
+      id: -17,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'religion_selection_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'religion_selection_card'
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            religionCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+  const insertIntrestSelectionCard = useCallback(() => {
+    const intrestCard: MemeSwipeableItem = {
+      id: -18,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'intrest_selection_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'intrest_selection_card'
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            intrestCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     insertRelegionSelectionCard();
+  //   }, 1000);
+  // }, [insertRelegionSelectionCard]);
   const shortcutActivity = useCallback(
     async (isForCreate: boolean) => {
       await refetchProfiles();
@@ -994,7 +1098,7 @@ const PostOnboardingFlow = () => {
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
+          (item) => item.bucket !== 'global_ai_search_card'
         );
         return {
           ...oldData,
@@ -1125,6 +1229,24 @@ const PostOnboardingFlow = () => {
             offerType: type,
           });
         }
+      }
+    },
+    [navigation]
+  );
+
+  const showPremiumNudge = useCallback(
+    (interventionData: Intervention) => {
+      const subType = interventionData.subtype;
+      if (
+        subType === 'ACTIVE_SUB' ||
+        subType === 'EXPIRED_SUB' ||
+        subType === 'POWER_USER' ||
+        subType === 'HOPIUM'
+      ) {
+        navigation.navigate('Monetization', {
+          screen: 'PremiumNudge',
+          params: { data: interventionData },
+        });
       }
     },
     [navigation]
@@ -1840,6 +1962,16 @@ const PostOnboardingFlow = () => {
             consumeCurrentIntervention();
             processNextIntervention();
           }
+        } else if (interventionData.type == 'PROFILE_UPDATE_MEME_CARD') {
+          if (interventionData.subtype === 'RELIGIOUS_BELIEF') {
+            insertRelegionSelectionCard();
+            consumeCurrentIntervention();
+            processNextIntervention();
+          } else if (interventionData.subtype === 'USER_INTERESTS') {
+            insertIntrestSelectionCard();
+            consumeCurrentIntervention();
+            processNextIntervention();
+          }
         } else if (interventionData.type === 'MATCH_EXHAUSTED') {
           addExpandMatchFilterCard();
           consumeCurrentIntervention();
@@ -1926,6 +2058,9 @@ const PostOnboardingFlow = () => {
         } else if (interventionData.type === 'USER_BEHAVIOUR') {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();
+        } else if (interventionData.type === 'PREMIUM_NUDGE') {
+          showPremiumNudge(interventionData);
+          consumeCurrentIntervention();
         } else if (
           interventionData.type === 'DROP_OFF_OFFER' &&
           interventionData.subtype === 'SHORTCUT_PROFILE'
@@ -1992,19 +2127,18 @@ const PostOnboardingFlow = () => {
       }
     },
     [
-      refetchAvailableItems,
-      addExpandMatchFilterCard,
-      chatroomCreatedData.showModal,
-      client,
+      showPremiumNudge,
       consumeCurrentIntervention,
+      client,
       refetch,
       logMatchLocationEvent,
+      processNextIntervention,
       peekIntervention,
       handleChatroomIntervention,
       consumeIntervention,
       dequeueIntervention,
       fetchApiFromIntervention,
-      processNextIntervention,
+      chatroomCreatedData.showModal,
       user?.gender,
       facebookMutate,
       navigation,
@@ -2012,6 +2146,9 @@ const PostOnboardingFlow = () => {
       snapchatMutate,
       shortcutActivity,
       handleGlobalAiSearchMemecard,
+      insertRelegionSelectionCard,
+      insertIntrestSelectionCard,
+      addExpandMatchFilterCard,
       onFreeComplimentAdd,
       refetchAllProducts,
       renewalOfferIntevation,
@@ -2019,6 +2156,7 @@ const PostOnboardingFlow = () => {
       shortcutDropOoffOffer,
       showDropoffOfferTrigger,
       showDayOfferModal,
+      refetchAvailableItems,
     ]
   );
 
@@ -2148,10 +2286,13 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (routes: any, profile?: UserProfile) => {
       const currentRoute = routes[routes.length - 1];
+      const nestedScreenName =
+        currentRoute.params?.screen ||
+        currentRoute.state?.routes?.[currentRoute.state?.index ?? 0]?.name;
 
       if (
         currentRoute.name === 'ChatMessages' &&
-        currentRoute.params?.screen === 'CsAdminMessages'
+        nestedScreenName === 'CsAdminMessages'
       ) {
         setIsBlockerModalVisible(false);
         return;

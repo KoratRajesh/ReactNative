@@ -34,6 +34,12 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
+  loaderWrapper: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    height: dimensions[13],
+    justifyContent: 'center',
+  },
   wrapper: {
     flex: 1,
   },

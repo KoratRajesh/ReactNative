@@ -66,6 +66,8 @@ interface SendMessageAPIRawPayload {
   type: ContentTypeRaw | MetaTypeRaw;
   conversation_id?: string;
   bot_type?: string;
+  appside_timestamp?: number;
+  sender_seq_num?: number;
 }
 
 export interface ProfileSectionReplyMetaRaw {
@@ -107,6 +109,7 @@ export interface ProfileSectionReplyMetaRaw {
       id?: number;
       url: string;
       thumbnail_url?: string;
+      caption?: string;
     };
     prompts?: {
       prompt: string;
@@ -234,6 +237,8 @@ type GenieMessageModel = {
     }[];
   };
   sender: number;
+  appsideTimestamp?: number;
+  senderSeqNum?: number;
   parentMessageId: string;
   matchChatRoomId?: string;
   chatroomId?: string;
@@ -243,6 +248,8 @@ type GenieMessageModel = {
   requestId?: string;
   responseGroupId?: string;
   groupClass?: string;
+  type?: string;
+  time?: number;
 };
 type CreateGenieChatRoomParams = {
   matchChatRoomId: string;
@@ -277,6 +284,8 @@ type GenieMessageModelRaw = {
   created_at: number;
   updated_at: number;
   request_id?: string;
+  appside_timestamp?: number;
+  sender_seq_num?: number;
   content: {
     header: string;
     media?: {

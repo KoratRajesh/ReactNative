@@ -1,8 +1,8 @@
 import type { AskAQuestion, IceBreaker } from '../MessageMeta';
 
-import { Compliment } from '@types';
 import type { Media } from '../Content';
 import type { MessageBase } from './MessageBase';
+import { Compliment } from '@types';
 
 interface AskAQuestionMessage extends MessageBase {
   content: AskAQuestion;
@@ -72,6 +72,7 @@ interface BFFMessage extends MessageBase {
     };
   };
 }
+
 interface MatchUserActionMessage extends MessageBase {
   type: 'matchUserAction';
   meta: {
@@ -80,6 +81,15 @@ interface MatchUserActionMessage extends MessageBase {
       isSuperliked: boolean;
     };
   };
+}
+
+interface LastReadInfoMessage extends MessageBase {
+  type: 'lastReadInfo';
+  firstName: string;
+  profilePicData: string;
+  userId: number;
+  messageId: string;
+  senderId: number;
 }
 
 export type {
@@ -91,4 +101,5 @@ export type {
   MatchUserActionMessage,
   BFFMessage,
   PaywallMessage,
+  LastReadInfoMessage,
 };

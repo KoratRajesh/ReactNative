@@ -151,8 +151,7 @@ export interface SyMiniViewRaw {
   match_details: MatchDetailsRaw;
   match_user_actions: MatchUserActionsRaw;
   match_profile_highlights: { icon_url: string; text: string }[];
-  slot_limit: number;
-  slot_priority: number;
+  cursor: string;
 }
 
 export interface PokeSuggestionMetaRaw {
@@ -173,7 +172,7 @@ export interface InviteYourCrushDetailsRaw {
 export interface MatchUserActionsRaw {
   compliments: ComplimentRaw[];
   is_superliked: boolean;
-  has_crush: boolean;
+  has_crush?: boolean;
   action_by_user_id?: number;
   poke_note?: string | null;
 }
@@ -212,11 +211,11 @@ interface PovRaw {
 export interface MatchDetailsRaw {
   humor_match_percentage: number;
   chatroom_id: string;
-  other_user_status: boolean;
-  other_user_meta: OtherUserMetaRaw;
+  other_user_status?: boolean;
+  other_user_meta?: OtherUserMetaRaw;
   distance?: number;
-  location_text: string;
-  is_using_travel_pass: boolean;
+  location_text?: string;
+  is_using_travel_pass?: boolean;
 }
 
 export interface OtherUserMetaRaw {
@@ -305,6 +304,7 @@ export interface UserMediaRaw {
   media_type: string;
   content_blurhash: string;
   thumbnail_url: string;
+  caption?: string;
 }
 
 export interface WatchlistRaw {
@@ -320,6 +320,7 @@ export type GlobalSerchMiniProfilesRaw = {
   profiles: ProfileRaw[];
   bottom_sheet_meta: BottomSheetMetaRaw;
   query_id: string;
+  search_suggestions: string[];
 };
 export type ProfileRaw = {
   user_id: number;
@@ -331,6 +332,8 @@ export type ProfileRaw = {
   dob: Date;
   is_profile_verified: boolean;
   revealed: boolean;
+  pronouns: string[];
+  location_text: string;
 };
 export type GlobalAISerchHistoryResponseRaw = {
   search_history: SearchHistoryRaw[];

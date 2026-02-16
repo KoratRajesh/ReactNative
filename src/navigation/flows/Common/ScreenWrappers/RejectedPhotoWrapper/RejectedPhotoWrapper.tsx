@@ -394,6 +394,7 @@ const RejectedPhotoUploadScreen = ({
         </Modal>
         <BottomSheet ref={optionsBottomSheetRef}>
           <UploadingOptionsModal
+            showAiPhotoOption={false}
             onCameraPress={() => {
               onCameraPress();
               navigatePhotoUplaod();
@@ -407,6 +408,7 @@ const RejectedPhotoUploadScreen = ({
         <BottomModal ref={photoAssistantModalRef}>
           <PhotoAssistantModal
             onPress={() => {
+              firstPlusClickRef.current = false;
               photoAssistantModalRef.current?.dismiss();
               onPressPlusButton();
             }}

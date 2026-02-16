@@ -35,6 +35,8 @@ const metaData = {
   U1_AI_SEARCH_REVEAL: 'People finder',
   SUBSCRIPTION_PLUS: 'PREMIUM PRO',
   SUBSCRIPTION_VIP: 'PREMIUM MAX',
+  SY_ADVANCED_FILTER: 'Advanced filters',
+  SY_UNLIMITED_LIKES: 'Unlimited likes',
 };
 
 const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {

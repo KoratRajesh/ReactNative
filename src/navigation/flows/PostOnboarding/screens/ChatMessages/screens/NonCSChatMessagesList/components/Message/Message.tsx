@@ -184,7 +184,6 @@ const Message = ({
           <StyledText variant="b2-m">{data.content.text}</StyledText>
         </View>
       );
-
     default:
       // TODO: Remove this when other types are added.
       return <StyledText>{data.type}</StyledText>;
@@ -396,5 +395,5 @@ const UserSentMessageWithGesture = ({
     </ChatGestureDetector>
   );
 };
-
+Message.displayName = 'Message';
 export default Message;

@@ -5,11 +5,7 @@ import {
   BottomSheet,
   BottomSheetRef,
 } from '@components';
-import {
-  SchmoozedYouFilterFieldFlags,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import {
   deleteButtonAnalyticsFn,
   editTileAnalyticsFn,
@@ -23,16 +19,13 @@ import { FieldRef } from '../types';
 import { FlowName } from '@api/v1/auth/types';
 import MoreSectionSheet from '../../MoreSectionSheet';
 import { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import Toast from 'react-native-toast-message';
-import { useQueryClient } from '@providers';
 
 const field = 'Religious beliefs';
 const ReligionField = ({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const queryClient = useQueryClient();
   const { data: religiousBelief = '' } = useUserDetailsQuery({
     select: (data) => data.religiousBelief,
   });
@@ -44,7 +37,6 @@ const ReligionField = ({ onSave }, ref) => {
     onSuccess: () => {
       bottomSheetRef.current?.dismiss();
       if (hasData) onSave();
-      updateQueryData();
     },
     onError: () => {
       Toast.show({
@@ -53,18 +45,6 @@ const ReligionField = ({ onSave }, ref) => {
       });
     },
   });
-
-  const updateQueryData = () => {
-    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
-      QueryKeyGenerator.SchmoozedYouFilterField(),
-      (prev: SchmoozedYouFilterFieldFlags) => {
-        return {
-          ...prev,
-          isReligiousBeliefChange: true,
-        };
-      }
-    );
-  };
 
   const openMenuSheet = () => {
     menuSheetRef.current?.present();

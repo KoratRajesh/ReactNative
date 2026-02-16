@@ -13,25 +13,51 @@ export const animationConfig = {
   duration: 350,
 };
 
-export const getPosition = (index: number, aspectRatio = 1, COL = 2) => {
+export const getPosition = (
+  index: number,
+  aspectRatio = 1,
+  COL = 2,
+  horizontalPadding = 0,
+  gap = MARGIN,
+  containerWidth?: number
+) => {
   'worklet';
+  const effectiveWidth = containerWidth ?? width;
+  const availableWidth =
+    effectiveWidth - horizontalPadding * 2 - gap * (COL - 1);
+  const SIZE = availableWidth / COL;
+  const cardHeight = SIZE / aspectRatio;
   const row = Math.floor(index / COL);
   const col = index % COL;
-  const SIZE = width / COL - MARGIN;
-  const cardHeight = SIZE / aspectRatio;
   return {
-    x: col * SIZE,
-    y: row * cardHeight,
+    x: horizontalPadding + col * (SIZE + gap),
+    y: row * (cardHeight + gap),
   };
 };
 
-export const getNewIndex = (tx: number, ty: number, max: number, COL = 2) => {
+export const getNewIndex = (
+  tx: number,
+  ty: number,
+  max: number,
+  COL = 2,
+  horizontalPadding = 0,
+  gap = MARGIN,
+  aspectRatio = 1,
+  containerWidth?: number
+) => {
   'worklet';
-  const SIZE = width / COL - MARGIN;
-  const x = Math.round(tx / SIZE) * SIZE;
-  const y = Math.round(ty / SIZE) * SIZE;
-  const row = Math.max(y, 0) / SIZE;
-  const col = Math.max(x, 0) / SIZE;
-  const newIndex = Math.min(row * COL + col, max);
-  return newIndex;
+  const effectiveWidth = containerWidth ?? width;
+  const availableWidth =
+    effectiveWidth - horizontalPadding * 2 - gap * (COL - 1);
+  const SIZE = availableWidth / COL;
+  const cardHeight = SIZE / aspectRatio;
+
+  const x = tx - horizontalPadding;
+  const y = ty;
+
+  const col = Math.round(x / (SIZE + gap));
+  const row = Math.round(y / (cardHeight + gap));
+
+  const newIndex = Math.min(row * COL + col, max - 1);
+  return Math.max(newIndex, 0);
 };

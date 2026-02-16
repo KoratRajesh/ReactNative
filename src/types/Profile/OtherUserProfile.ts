@@ -110,6 +110,7 @@ interface UserMediaRaw {
   user_media_id: number;
   media_type: string;
   content_blurhash: string;
+  caption?: string;
 }
 
 interface WatchlistRaw {

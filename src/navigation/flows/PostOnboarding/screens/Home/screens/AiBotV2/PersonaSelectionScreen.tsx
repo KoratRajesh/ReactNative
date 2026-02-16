@@ -45,7 +45,12 @@ import {
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 
 import { AIBotV2StackParamList } from './types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -60,6 +65,7 @@ import { primitiveStorage } from '@storage';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import CrossCircle from '@components/oasis/Icon/CrossCircle';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -98,6 +104,9 @@ const PersonaSelectionScreen = () => {
   const { data: initData } = useFetchInitData();
   const navigation =
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
+  const route =
+    useRoute<RouteProp<AIBotV2StackParamList, 'PersonaSelectionScreen'>>();
+  const { isRoot = false } = route.params ?? {};
   const [selectedAgentIndex, setSelectedAgentIndex] = useState<number>(0);
   const [displayTextIndex, setDisplayTextIndex] = useState<number>(0);
   const carouselRef = useRef<ICarouselInstance>(null);
@@ -535,7 +544,40 @@ const PersonaSelectionScreen = () => {
             paddingTop: top + dimensions[6],
           }}
         >
-          <OutlinedText variant="h2-pro">Choose your AI companion</OutlinedText>
+          {isRoot ? (
+            <OutlinedText variant="h2-pro">
+              Choose your AI companion
+            </OutlinedText>
+          ) : (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginLeft: dimensions[5],
+                alignSelf: 'flex-start',
+                gap: dimensions[3],
+                marginBottom: dimensions[2],
+              }}
+            >
+              <TouchableOpacity
+                hitSlop={16}
+                onPress={() => navigation.goBack()}
+              >
+                <CrossCircle
+                  borderColor={colors.primary.blueShadesBlue_1}
+                  borderWidth={1.2}
+                  color={colors.common.white}
+                  size={dimensions[8]}
+                />
+              </TouchableOpacity>
+              <StyledText
+                style={{ color: colors.common.white }}
+                variant="b-ultra"
+              >
+                Choose your AI companion
+              </StyledText>
+            </View>
+          )}
           <View
             style={{
               flexDirection: 'row',

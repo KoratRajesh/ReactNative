@@ -85,8 +85,16 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const isFocused = useIsFocused();
   const interestsCount = userData?.interests?.length ?? 0;
 
+  const { data: userMedia = [] } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+    notifyOnChangeProps: ['data'],
+  });
+
   useEffect(() => {
     if (!openedRef.current) {
+      const hasCaption =
+        userMedia?.some((item) => !!item.caption?.trim()) ?? false;
+      const photosCount = userMedia?.length ?? 0;
       openedRef.current = true;
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,
@@ -95,6 +103,9 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           onboarding_mode: userData?.flowName,
           interests_section_state: interestsCount > 0 ? 'edit' : 'add',
           no_of_interests: interestsCount,
+          source: route.params?.openFrom,
+          caption_added: hasCaption ? 'yes' : 'no',
+          photo_added: photosCount > 0 ? 'yes' : 'no',
         },
       });
     }
@@ -120,7 +131,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         },
       });
     }
-  }, [data, isFocused, userData?.flowName, interestsCount]);
+  }, [
+    data,
+    isFocused,
+    userData?.flowName,
+    interestsCount,
+    route.params?.openFrom,
+    userMedia,
+  ]);
 
   const getChangeStatus = (oldValue?: string, newValue?: string) => {
     if (!oldValue && newValue) return 1; // Added
@@ -132,10 +150,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     useState(false);
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
-  const { data: userMedia = [] } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
-    notifyOnChangeProps: ['data'],
-  });
 
   const getCachedReferencePhoto = async () => {
     const cachedReferencePhoto =

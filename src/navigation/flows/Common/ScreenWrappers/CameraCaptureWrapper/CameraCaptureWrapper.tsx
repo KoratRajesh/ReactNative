@@ -1,6 +1,12 @@
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import { CrossIcon, FlipIcon, ScreenFrame, Show } from '@components';
-import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
@@ -26,13 +32,15 @@ const CameraCaptureWrapper = ({
   };
   const camera = useRef<Camera>(null);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
+  const [isCapturing, setIsCapturing] = useState(false);
   const device = useCameraDevice(isFrontCamera ? 'front' : 'back');
   const isFocused = useIsFocused();
 
   const takePhoto = async () => {
-    if (!camera.current) return;
+    if (!camera.current || isCapturing) return;
 
     try {
+      setIsCapturing(true);
       const photo = await camera.current.takePhoto({
         flash: 'off',
       });
@@ -45,6 +53,8 @@ const CameraCaptureWrapper = ({
       onTakePhoto(rotatedPhoto.uri);
     } catch (error) {
       console.error('Failed to take photo:', error);
+    } finally {
+      setIsCapturing(false);
     }
   };
 
@@ -79,11 +89,20 @@ const CameraCaptureWrapper = ({
             source={require('@images/profile-verification-screen/shutter.webp')}
             style={[styles.footerImage, { opacity: 0 }]}
           />
-          <Pressable onPress={takePhoto}>
-            <FastImage
-              source={require('@images/profile-verification-screen/shutter.webp')}
-              style={styles.footerImage}
-            />
+          <Pressable disabled={isCapturing} onPress={takePhoto}>
+            <Show
+              when={!isCapturing}
+              fallback={
+                <View style={styles.loaderWrapper}>
+                  <ActivityIndicator color={colors.common.white} size="large" />
+                </View>
+              }
+            >
+              <FastImage
+                source={require('@images/profile-verification-screen/shutter.webp')}
+                style={styles.footerImage}
+              />
+            </Show>
           </Pressable>
           <Pressable style={styles.flipWrapper} onPress={toggleCareType}>
             <FlipIcon color={colors.common.white} size={dimensions[6.5]} />

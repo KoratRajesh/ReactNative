@@ -17,6 +17,8 @@ interface Props extends AccessibilityProps {
   withBackground?: boolean;
   showShadow?: boolean;
   hideBorder?: boolean;
+  bgColor?: string;
+  pressedBg?: string;
   hitSlop?: {
     top: number;
     bottom: number;

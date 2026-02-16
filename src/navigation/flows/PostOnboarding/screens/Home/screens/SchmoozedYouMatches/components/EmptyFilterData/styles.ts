@@ -1,20 +1,24 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  buttonWrap: { width: '100%' },
+  buttonText: {
+    color: colors.primary.yaleBlue,
+  },
+  buttonWrap: {
+    backgroundColor: colors.common.white,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.2,
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
   catBox: {
     alignSelf: 'center',
-    aspectRatio: 166 / 142,
-    height: 142,
+    aspectRatio: 1,
+    height: dimensions[25],
   },
-  infoWrap: { gap: dimensions[2] },
-  insideWrap: { gap: dimensions[3] },
-  subtitleText: { color: colors.typography.onyx, textAlign: 'center' },
-  titleText: {
-    color: colors.typography.vampireBlack,
-    textAlign: 'center',
-  },
+  titleText: { color: colors.typography.onyx, textAlign: 'center' },
   wrapper: {
     alignItems: 'center',
     flex: 1,

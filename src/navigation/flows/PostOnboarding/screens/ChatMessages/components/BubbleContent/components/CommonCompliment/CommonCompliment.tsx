@@ -3,12 +3,19 @@
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { Props } from './types';
-import { Image } from 'react-native';
-import { Show } from '@components';
+import { Image, View } from 'react-native';
+import { Show, StyledText } from '@components';
 
-const CommonCompliment = ({ assetAspectRatio, url, isVideo }: Props) => {
+const CommonCompliment = ({
+  assetAspectRatio,
+  caption,
+  url,
+  isVideo,
+  isSelfMessage = false,
+}: Props) => {
+  const hasCaption = (caption ?? '').length > 0;
   return (
-    <>
+    <View>
       <Image
         blurRadius={50}
         resizeMode="cover"
@@ -20,10 +27,17 @@ const CommonCompliment = ({ assetAspectRatio, url, isVideo }: Props) => {
       />
       <FastImage
         resizeMode="contain"
-        style={[styles.complimentAsset, { aspectRatio: assetAspectRatio }]}
         source={{
           uri: url,
         }}
+        style={[
+          styles.complimentAsset,
+          { aspectRatio: assetAspectRatio },
+          hasCaption && {
+            borderBottomLeftRadius: 0,
+            borderBottomRightRadius: 0,
+          },
+        ]}
       />
       <Show when={isVideo}>
         <FastImage
@@ -31,7 +45,16 @@ const CommonCompliment = ({ assetAspectRatio, url, isVideo }: Props) => {
           style={styles.playIcon}
         />
       </Show>
-    </>
+      <Show when={hasCaption}>
+        <View
+          style={[styles.captionView, isSelfMessage && styles.selfCaptionView]}
+        >
+          <StyledText style={styles.captionText} variant="b2-m">
+            {caption}
+          </StyledText>
+        </View>
+      </Show>
+    </View>
   );
 };
 

@@ -24,7 +24,6 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
-    paddingBottom: 6,
   },
 });
 

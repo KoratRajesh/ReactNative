@@ -312,16 +312,17 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return Math.round((intersection.size / union.size) * 100) / 100;
   };
 
+  const hasCaption = useMemo(() => {
+    return (
+      localMatch?.otherUserProfile?.userMedia?.some(
+        (item) => !!item.caption?.trim()
+      ) ?? false
+    );
+  }, [localMatch?.otherUserProfile?.userMedia]);
+
   const eligible_for_ai_compliment = useMemo(
-    () =>
-      localMatch?.otherUserProfile.gender === 'Female' &&
-      userDetails?.gender === 'Male' &&
-      (config?.isAiComplimentEnabled ?? false),
-    [
-      config?.isAiComplimentEnabled,
-      localMatch?.otherUserProfile.gender,
-      userDetails?.gender,
-    ]
+    () => config?.isAiComplimentEnabled ?? false,
+    [config?.isAiComplimentEnabled]
   );
 
   const povList = useMemo(() => {
@@ -457,10 +458,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
       has_supervibe_balance:
         (availableItems?.itemsAvailable?.superlike ?? 0) > 0,
+      caption_added: hasCaption ? 'yes' : 'no',
     };
   }, [
     availableItems?.itemsAvailable?.compliment,
     availableItems?.itemsAvailable?.superlike,
+    hasCaption,
     localMatch?.otherUserProfile,
     route.params.nudgePrompted,
     userDetails?.gender,
@@ -635,6 +638,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         screen_ab_exp_name: 'ai_compliment_variant',
         screen_ab_platform: 'Firebase',
         eligible_for_ai_compliment: eligible_for_ai_compliment,
+        caption_added: hasCaption ? 'yes' : 'no',
       });
       isOpenPurchaseScreen.current = true;
       navigation.navigate('Monetization', {
@@ -858,6 +862,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     >
       <View style={styles.wrapper}>
         <ComplimentHeader
+          captionAdded={hasCaption}
           navigateToPrevScreen={navigateToPrevScreen}
           eligibleForAiCompliment={
             localMatch?.otherUserProfile?.gender === 'Female' &&

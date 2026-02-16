@@ -122,6 +122,7 @@ const ViewProfileSheet = ({
                 data.userMedia.length > 0
                   ? data.userMedia[0]?.photoUrl || ''
                   : '',
+              caption: data.userMedia[0]?.caption ?? '',
             }}
           >
             <BasicUserDetails

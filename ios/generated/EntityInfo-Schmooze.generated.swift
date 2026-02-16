@@ -68,7 +68,7 @@ extension ImageEmbedding {
     ///
     /// You may want to use this in queries to specify fetch conditions, for example:
     ///
-    ///     box.query { ImageEmbedding.embeddings.isNotNil() }
+    ///     box.query { ImageEmbedding.embeddings.isGreaterThan(value) }
     internal static var embeddings: Property<ImageEmbedding, HnswIndexPropertyType, Void> { return Property<ImageEmbedding, HnswIndexPropertyType, Void>(propertyId: 7, isPrimaryKey: false) }
     /// Generated entity property information.
     ///

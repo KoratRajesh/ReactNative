@@ -156,6 +156,8 @@ const CardContent = ({
             )
           : 0;
       const profileData = data?.otherUserProfile;
+      const hasCaption =
+        profileData?.userMedia?.some((item) => !!item.caption?.trim()) ?? false;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
@@ -179,6 +181,7 @@ const CardContent = ({
           time_spent,
           has_compliment_balance:
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
+          caption_added: hasCaption ? 'yes' : 'no',
         },
       });
     },
@@ -204,17 +207,8 @@ const CardContent = ({
     useMatchRecEligibleNudgeTrigger();
 
   const showAICompliment = useMemo(
-    () =>
-      otherUserProfile.gender === 'Female' &&
-      userDetails?.gender === 'Male' &&
-      matchType === 'pending' &&
-      (config?.isAiComplimentEnabled ?? false),
-    [
-      config?.isAiComplimentEnabled,
-      matchType,
-      otherUserProfile.gender,
-      userDetails?.gender,
-    ]
+    () => matchType === 'pending' && (config?.isAiComplimentEnabled ?? false),
+    [config?.isAiComplimentEnabled, matchType]
   );
 
   const onCloseComplimentScreen = useCallback(() => {
@@ -463,6 +457,7 @@ const CardContent = ({
             mediaDetails={{
               url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+              caption: otherUserProfile.userMedia[0]?.caption,
             }}
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
@@ -534,6 +529,7 @@ const CardContent = ({
                 contentBlurhash: media.contentBlurhash,
                 photoUrl: media.photoUrl,
                 photoId: media.userMediaId,
+                caption: media.caption,
               }))}
               onAddPhotosQuickly={onAddPhotosQuickly}
               onPressPhoto={(index) => onTapPhotos(index + 1)}

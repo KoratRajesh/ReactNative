@@ -298,6 +298,23 @@ export function convertKeysToCamel<T>(obj: T): unknown {
   }
   return obj;
 }
+
+function camelToSnake(str: string): string {
+  return str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+}
+
+export function convertKeysToSnake<T>(obj: T): unknown {
+  if (Array.isArray(obj)) {
+    return obj.map(convertKeysToSnake);
+  } else if (obj !== null && typeof obj === 'object') {
+    return Object.entries(obj).reduce((acc, [key, value]) => {
+      const snakeKey = camelToSnake(key);
+      acc[snakeKey] = convertKeysToSnake(value);
+      return acc;
+    }, {} as Record<string, unknown>);
+  }
+  return obj;
+}
 // Format timestamp to "Expires on 3 Dec, 03:00 AM"
 export const formatExpiryDate = (timestamp: number) => {
   const date = new Date(timestamp);

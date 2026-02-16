@@ -22,6 +22,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   usePaginatedShortcutMatchQuery,
+  usePendingMatchSearchSuggestionsQuery,
   useProfileBoostQuery,
   useShortcutBluredInfo,
   useShortcutConfigInfo,
@@ -73,7 +74,7 @@ import {
   ProfileBoostActivationScreen,
 } from '../../../ProfileBoost';
 import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { TooltipUndoTips } from '../SchmoozedYouMatches/SchmoozedYouScreen';
+import { TooltipUndoTips } from '../SchmoozedYouMatches/components';
 import {
   RocketPackageGuideModal,
   ShortcutProfileQuickAction,
@@ -86,6 +87,7 @@ import {
   ShortcutScreenNavigationProp,
   UserClickedNotifyMe,
 } from './types';
+import { Dimensions } from 'react-native';
 
 const height = 20;
 const gradientColors = [
@@ -601,6 +603,16 @@ const ShortcutProfilesScreen = ({
     return eligiblePlans.length > 0;
   }, [eligiblePlans.length]);
 
+  const { data: suggestionsData } = usePendingMatchSearchSuggestionsQuery();
+  const randomSuggestion = useMemo(() => {
+    if (suggestionsData?.searchSuggestions?.length) {
+      return suggestionsData.searchSuggestions[
+        Math.floor(Math.random() * suggestionsData.searchSuggestions.length)
+      ];
+    }
+    return 'Short girl, movie lover';
+  }, [suggestionsData]);
+
   const blurredData: string[] = useMemo(() => {
     if (!profilesList?.pages?.length) return [];
     return profilesList.pages.flatMap((page) => page.blurredPhotos ?? []);
@@ -651,6 +663,12 @@ const ShortcutProfilesScreen = ({
   const [searchWidgetHeight, setSearchWidgetHeight] = useState<number>(0);
   const searchWidgetRef = useRef<View>(null);
 
+  // Scroll tracking for floating AI search text animation
+  const scrollY = useRef(0);
+  const [textContainerWidth, setTextContainerWidth] = useState(0);
+  const animatedWidth = useSharedValue(0); // Start at 0, will be set after measurement
+  const lastAnimationTime = useRef(0); // Track last animation time for debounce
+
   const shouldShowWidget =
     isShortcutAvailable && totalProfiles === filteredData.length;
 
@@ -660,19 +678,43 @@ const ShortcutProfilesScreen = ({
 
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, layoutMeasurement, contentSize } =
+        event.nativeEvent;
+      const currentScrollY = contentOffset.y;
+      const scrollDelta = currentScrollY - scrollY.current;
+
+      // Debounce: Only animate if 1 second has passed since last animation
+      const now = Date.now();
+      const timeSinceLastAnimation = now - lastAnimationTime.current;
+
+      if (timeSinceLastAnimation >= 1000 && textContainerWidth > 0) {
+        // Animate text based on scroll direction
+        if (scrollDelta > 10) {
+          // Scrolling down - hide text (decrease width to 0)
+          animatedWidth.value = withTiming(0, { duration: 300 });
+          lastAnimationTime.current = now;
+        } else if (scrollDelta < -10) {
+          // Scrolling up - show text (increase width to full)
+          animatedWidth.value = withTiming(textContainerWidth, {
+            duration: 300,
+          });
+          lastAnimationTime.current = now;
+        }
+      }
+
+      scrollY.current = currentScrollY;
+
+      // Widget visibility logic
       if (!shouldShowWidget) {
         if (isSearchWidgetVisible) setIsSearchWidgetVisible(false);
         return;
       }
 
-      const { contentOffset, layoutMeasurement, contentSize } =
-        event.nativeEvent;
-      const scrollY = contentOffset.y;
       const viewHeight = layoutMeasurement.height;
       const contentHeight = contentSize.height;
 
       const widgetTopY = contentHeight - searchWidgetHeight;
-      const viewportBottomY = scrollY + viewHeight;
+      const viewportBottomY = currentScrollY + viewHeight;
 
       const isVisible = viewportBottomY > widgetTopY + 10;
 
@@ -680,7 +722,13 @@ const ShortcutProfilesScreen = ({
         setIsSearchWidgetVisible(isVisible);
       }
     },
-    [isSearchWidgetVisible, searchWidgetHeight, shouldShowWidget]
+    [
+      isSearchWidgetVisible,
+      searchWidgetHeight,
+      shouldShowWidget,
+      animatedWidth,
+      textContainerWidth,
+    ]
   );
 
   useEffect(() => {
@@ -1168,6 +1216,7 @@ const ShortcutProfilesScreen = ({
       setShowSearchNudge(true);
     }
   }, []);
+
   const ctaAppearedEventSent = useRef(false);
   const { logEvent } = useGlobalAiSearchEvents();
   useEffect(() => {
@@ -1176,9 +1225,10 @@ const ShortcutProfilesScreen = ({
       ctaAppearedEventSent.current = true;
     }
   }, [logEvent, showSearchNudge]);
+  const widthSetRefTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   return (
     <ScreenFrame>
-      <Modal transparent animationType="fade" visible={showSearchNudge}>
+      <Modal transparent animationType="fade" visible={false}>
         <Pressable
           style={styles.gradientBg}
           onPress={() => {
@@ -1223,6 +1273,7 @@ const ShortcutProfilesScreen = ({
                   navigation.navigate('AISchmoozedYouSearch', {
                     source: 'GLOBAL',
                     sourceForEvent: 'CTA',
+                    query: randomSuggestion,
                   });
                 }}
               >
@@ -1235,6 +1286,17 @@ const ShortcutProfilesScreen = ({
                     source={require('@lottie/common/ai-search-icon.json')}
                     style={styles.lottieIcon}
                   />
+                  <StyledText
+                    ellipsizeMode="tail"
+                    numberOfLines={1}
+                    variant="h4"
+                    style={{
+                      color: colors.typography.typoWhite,
+                      marginLeft: dimensions[2],
+                    }}
+                  >
+                    {randomSuggestion}
+                  </StyledText>
                 </View>
               </Pressable>
             </View>
@@ -1248,6 +1310,7 @@ const ShortcutProfilesScreen = ({
             navigation.navigate('AISchmoozedYouSearch', {
               source: 'GLOBAL',
               sourceForEvent: 'CTA',
+              query: randomSuggestion,
             });
           }}
         >
@@ -1255,7 +1318,7 @@ const ShortcutProfilesScreen = ({
             colors={['#0D3B5C', '#0E5E91']}
             end={{ x: 0, y: 0 }}
             start={{ x: 0, y: 1 }}
-            style={styles.floatingAiSearchGradient}
+            style={[styles.floatingAiSearchGradient, { overflow: 'hidden' }]}
           >
             <AnimatedLottieView
               autoPlay
@@ -1265,6 +1328,41 @@ const ShortcutProfilesScreen = ({
               source={require('@lottie/common/ai-search-icon.json')}
               style={styles.lottieIcon}
             />
+            <Animated.View
+              style={useAnimatedStyle(() => ({
+                width: textContainerWidth > 0 ? animatedWidth.value : undefined,
+                overflow: 'hidden',
+              }))}
+            >
+              <View
+                onLayout={(event) => {
+                  const { width } = event.nativeEvent.layout;
+                  if (width > 0 && textContainerWidth === 0) {
+                    if (widthSetRefTimeout.current) {
+                      clearTimeout(widthSetRefTimeout.current);
+                    }
+                    widthSetRefTimeout.current = setTimeout(() => {
+                      setTextContainerWidth(width);
+                      // Set initial animated width to measured width
+                      animatedWidth.value = width;
+                    }, 500);
+                  }
+                }}
+              >
+                <StyledText
+                  ellipsizeMode="tail"
+                  numberOfLines={1}
+                  variant="h4"
+                  style={{
+                    color: colors.typography.typoWhite,
+                    marginLeft: dimensions[1],
+                    maxWidth: Dimensions.get('window').width * 0.75,
+                  }}
+                >
+                  {randomSuggestion}
+                </StyledText>
+              </View>
+            </Animated.View>
           </LinearGradient>
         </Pressable>
       </Show>
@@ -1297,7 +1395,7 @@ const ShortcutProfilesScreen = ({
             <View>
               <View style={styles.infoHeaderWrap}>
                 <LinearGradient
-                  colors={['#EDF6FF', '#B5DDF7']}
+                  colors={['#B5DDF7', '#DEEDF7']}
                   style={styles.topGradientBg}
                 />
                 <View style={[styles.headerNoBg, wrapperStyle]}>
@@ -1312,14 +1410,14 @@ const ShortcutProfilesScreen = ({
                   Your Shortcut is ready, don’t miss this chance to see all
                   profiles
                 </StyledText>
-                <View style={styles.getShortcut}>
-                  <PrimaryButton
-                    borderWidth={0}
-                    label="Get Shortcut"
-                    size="md"
-                    onPress={onPressGetShortcut}
-                  />
-                </View>
+                <Pressable
+                  style={styles.getShortcut}
+                  onPress={onPressGetShortcut}
+                >
+                  <StyledText style={styles.getShortcutText}>
+                    Get Shortcut
+                  </StyledText>
+                </Pressable>
               </View>
               <View>
                 <FlatList
@@ -1349,20 +1447,6 @@ const ShortcutProfilesScreen = ({
                   )}
                   onScroll={handleScroll}
                 />
-                <View style={styles.arcWrap}>
-                  <Svg
-                    height="100%"
-                    preserveAspectRatio="none"
-                    viewBox="0 0 1 1"
-                    width="100%"
-                  >
-                    <Path
-                      d="M 0,0 H 1 V 1 H 0 Z M 0,1 Q 0.5,0 1,1 Z"
-                      fill={'#B6DDF7'}
-                      fillRule="evenodd"
-                    />
-                  </Svg>
-                </View>
               </View>
             </View>
           }

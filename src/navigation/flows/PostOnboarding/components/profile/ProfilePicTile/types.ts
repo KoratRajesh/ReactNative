@@ -10,6 +10,7 @@ export interface Props {
     url: string;
     blurHash: string;
     photoId?: number;
+    caption?: string;
   };
   openUgcSheet?: () => void;
   scrollPercent?: SharedValue<number>;

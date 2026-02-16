@@ -15,38 +15,50 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { getAge } from '@utils';
+import { ActiveTag } from '../MatchMetaData/MatchMetaData';
 
 const PokedYou = ({
+  title,
   data,
   seeAllPokedYou,
   navigateToMatchScreen,
 }: {
+  title: string;
   data: SyMiniViewProfile[];
   seeAllPokedYou: () => void;
   navigateToMatchScreen: (index: number, item?: MatchProfile) => void;
 }) => {
   if (!data?.length) return null;
   return (
-    <LinearGradient
-      colors={gradientColors.pokedYou}
-      {...gradientProps.pokedYou}
-      style={styles.pokedYouContainer}
-    >
+    <View style={styles.pokedYouWrap}>
+      <LinearGradient
+        colors={gradientColors.pokedYou}
+        {...gradientProps.pokedYou}
+        style={styles.bgGradient}
+      />
       <View style={styles.pokedYouHeader}>
         <View style={styles.pokedYouTitleRow}>
           <FastImage
-            source={require('@images/poke/poke.webp')}
+            source={require('@images/poke/poke_blue.webp')}
             style={styles.pokedYouIcon}
           />
-          <StyledText style={styles.pokedYouTitleText} variant="h2">
-            Poked you
+          <StyledText style={styles.headerTitleText} variant="h4">
+            {title}
           </StyledText>
         </View>
-        <StyledText variant="b2-i">
-          Schmooze if they match your vibe!
-        </StyledText>
+        <Show when={data.length > 6}>
+          <Pressable style={styles.viewAllWrap} onPress={seeAllPokedYou}>
+            <StyledText style={styles.viewAllText} variant="b2-m">
+              View all
+            </StyledText>
+            <ArrowIcon
+              color={colors.primary.yaleBlue}
+              size={12}
+              strokeWidth={2}
+            />
+          </Pressable>
+        </Show>
       </View>
-      <View style={styles.pokedYouSpacer} />
       <ScrollView
         horizontal
         contentContainerStyle={styles.pokedYouScrollContent}
@@ -54,6 +66,7 @@ const PokedYou = ({
       >
         {data.slice(0, 6).map((item, index) => {
           const shouldRenderBlurView = index >= 5;
+          const isVerified = item.otherUserProfile.isProfileVerified;
           return (
             <React.Fragment
               key={item.otherUserProfile.userId + index.toString()}
@@ -96,9 +109,12 @@ const PokedYou = ({
                           {item.otherUserProfile.firstName},{' '}
                           {getAge(new Date(item.otherUserProfile.dob))}
                         </StyledText>
-                        <FastImage
-                          source={require('@images/profile-verification-screen/verified-icon.webp')}
-                        />
+                        <Show when={isVerified}>
+                          <FastImage
+                            source={require('@images/profile-verification-screen/verified-icon.webp')}
+                            style={styles.verifiedIcon}
+                          />
+                        </Show>
                       </View>
 
                       <ScrollView
@@ -165,7 +181,7 @@ const PokedYou = ({
           );
         })}
       </ScrollView>
-    </LinearGradient>
+    </View>
   );
 };
 
@@ -184,7 +200,7 @@ const ItemBlurView = ({
       style={styles.blurView}
       tint="dark"
     >
-      <View style={styles.blurViewContainer}>
+      <View>
         <StyledText style={styles.blurViewText} variant="b2-m">
           View all who poked you!
         </StyledText>
@@ -199,18 +215,5 @@ const ItemBlurView = ({
         </TouchableOpacity>
       </View>
     </BlurView>
-  );
-};
-
-const ActiveTag = ({ title }: { title: string }) => {
-  return (
-    <Pressable
-      style={[styles.tagItemFirst, styles.tagItem, styles.pokedYouTagItemBlack]}
-    >
-      <View style={styles.activeIndicatorDot} />
-      <StyledText style={styles.tagText} variant="c1-m">
-        {title}
-      </StyledText>
-    </Pressable>
   );
 };

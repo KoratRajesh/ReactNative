@@ -8,7 +8,7 @@ export const AIBotV2Routes = [
 ] as const;
 export type AIBotV2Route = typeof AIBotV2Routes[number];
 export type AIBotV2StackParamList = {
-  PersonaSelectionScreen: undefined;
+  PersonaSelectionScreen: { isRoot?: boolean };
   ChatScreen: {
     chatroomId: string;
     selectedAgentIndex: number;

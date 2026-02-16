@@ -1,4 +1,4 @@
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+import { MatchProfile, MatchUgcMemes, Profile } from '@api/v3/matches/types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 import type {
   ChatRoom,
@@ -32,6 +32,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { AIBotV2StackParamList } from './screens/Home/screens/AiBotV2/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -90,7 +91,9 @@ const PostOnboardingFlowRoutes = [
   'MatchLocation',
   'AISchmoozedYouSearch',
   'AISchmoozedYouSearchHistory',
+  'NewAiProfileRevealView',
   'RevealPendingMatches',
+  'PhotoCaption',
 ] as const;
 
 type ShareableItem = {
@@ -207,7 +210,7 @@ type PostOnboardingFlowStackParamList = {
   MatchFUE: undefined;
   MediaPicker: {
     maxLimit: number;
-    onSelectPhotos: (photos: string[]) => void;
+    onSelectPhotos: (photos: string[]) => void | Promise<void>;
     isOnboarding: boolean;
     freestyleCrop?: boolean;
   };
@@ -294,7 +297,12 @@ type PostOnboardingFlowStackParamList = {
     aiSearchProfile?: MatchProfile;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
-  AiPhotoPickerInstructions: undefined;
+  AiPhotoPickerInstructions: {
+    maxLimit: number;
+    openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+    showSuccess?: boolean;
+    onSave?: (photos: string[]) => void;
+  };
   PokeCompliment: {
     section: SectionType;
     index: number;
@@ -308,6 +316,14 @@ type PostOnboardingFlowStackParamList = {
     openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
     isOnboarding?: boolean;
     onNoPhotoFound?: () => void;
+    onSave?: (photos: string[]) => void;
+  };
+  FullGalleryAccess: {
+    referenceImage: string;
+    openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+    isOnboarding?: boolean;
+    maxLimit: number;
+    onSave?: (photos: string[]) => void;
   };
   AISchmoozedYouSearchHistory: {
     onSearchWithHistory: (history: string) => void;
@@ -325,9 +341,43 @@ type PostOnboardingFlowStackParamList = {
       | 'CTA'
       | 'Nav Bar'
       | 'Schmoozed You';
+    query?: string;
   };
+  NewAiProfileRevealView: { profile: Profile };
   RevealPendingMatches: undefined;
-  Interests: { mode: 'edit' | 'add'; source: 'My Profile' | 'Profile Preview' };
+  AdvancedFilters: {
+    source: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter';
+  };
+  FilteredAllProfiles: {
+    bucketId: number;
+    bucketName: string;
+    filterKey?: string;
+  };
+  Interests: {
+    mode: 'edit' | 'add';
+    source: 'My Profile' | 'Profile Preview' | 'Meme Swipe';
+  };
+  PhotoCaption: {
+    isUpdate: boolean;
+    flow: 'gallery' | 'camera' | 'ai_photo_picker';
+    photos: {
+      uri: string;
+      caption: string;
+      userMediaId?: number;
+      uuid: string;
+    }[];
+    onSave: (
+      photos: {
+        uri: string;
+        caption: string;
+        userMediaId?: number;
+        uuid: string;
+      }[],
+      options?: { openAddImage?: boolean }
+    ) => void;
+    selectedIndex?: number;
+  };
+  PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

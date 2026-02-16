@@ -146,6 +146,7 @@ const usePhotoQuery = ({ initialData }: Options) => {
         status: 'success',
         uuid: item.userMediaId.toString(),
         id: item.userMediaId,
+        caption: item.caption,
       })
     );
     return { selectedPhotos: newSelectedPhotos };

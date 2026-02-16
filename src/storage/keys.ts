@@ -120,4 +120,7 @@ export enum MetaInfoStorageKeys {
   UnReactedRevealToastShown = 'meta.unReactedRevealToastShown',
   ReferralNudgeLifetimeShowCount = 'meta.referralNudgeLifetimeShowCount',
   ReferralNudgeLastShownTs = 'meta.referralNudgeLastShownTs',
+  SenderSeqNumber = 'meta.senderSeqNumber',
+  SYAdvancedFilterFTUEShown = 'meta.SYAdvancedFilterFTUEShown',
+  AiComplimentAnalytics = 'meta.aiComplimentAnalytics',
 }

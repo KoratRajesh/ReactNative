@@ -43,6 +43,7 @@ export interface ComplimentRaw {
       id?: number;
       url: string;
       thumbnail_url?: string;
+      caption?: string;
     };
     prompts?: {
       prompt: string;

@@ -74,7 +74,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       humorMatchPercentage: match_details.humor_match_percentage,
       locationText: match_details.location_text,
       otherUserMeta: {
-        noteText: match_details.other_user_meta?.note_text,
+        noteText: match_details.other_user_meta?.note_text ?? '',
       },
       otherUserStatus: match_details.other_user_status,
       distance: match_details.distance ?? -1,
@@ -160,6 +160,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
           userMediaId: media.user_media_id,
           contentBlurhash: media.content_blurhash,
           thumbnailUrl: media.thumbnail_url ?? '',
+          caption: media.caption,
         };
       }),
       watchlist: other_user_profile.watchlist?.map((watchlistRaw) => {

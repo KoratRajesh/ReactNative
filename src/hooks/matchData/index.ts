@@ -25,6 +25,8 @@ export * from './usePaginatedShortcutMatchQuery';
 export { default as usePaginatedShortcutMatchQuery } from './usePaginatedShortcutMatchQuery';
 export * from './usePendingMatches';
 export { default as usePendingMatches } from './usePendingMatches';
+export * from './usePendingMatchSearchSuggestionsQuery';
+export { default as usePendingMatchSearchSuggestionsQuery } from './usePendingMatchSearchSuggestionsQuery';
 export { default as usePendingNlsSearchFeedbackMutation } from './usePendingNlsSearchFeedbackMutation';
 export { default as usePokeFirstViewMutation } from './usePokeFirstViewMutation';
 export { default as useProfileBoostQuery } from './useProfileBoostQuery';
@@ -48,3 +50,6 @@ export { default as useTwoXMemePendingMatches } from './useTwoXMemePendingMatche
 export { default as useUndoProfileQuery } from './useUndoProfileQuery';
 export { default as useUpdateSYFilters } from './useUpdateSYFilters';
 export { default as useAiComplimentActionMutation } from './useAIComplimentActionMutation';
+export { default as useSYSetAdvancedFiltersMutation } from './useSYAdvancedFiltersMutation';
+export { default as useAdvancedFilterResetMutation } from './useAdvancedFilterResetMutation';
+export { default as useSchmoozedYouRefetch } from './useSchmoozedYouRefetch';

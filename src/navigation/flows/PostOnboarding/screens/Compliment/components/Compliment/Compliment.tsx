@@ -24,6 +24,7 @@ import {
 } from '@hooks';
 import { FlatList, Keyboard, Pressable, TextInput, View } from 'react-native';
 import { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, debounce, normalizedWordSimilarity } from '@utils';
 import { colors, dimensions } from '@foundation';
 
@@ -527,6 +528,9 @@ const Compliment = ({
       newMessage.trim().length === 0 &&
       suggestionId
     ) {
+      // Clear analytics data from storage when text is cleared
+      primitiveStorage.delete(MetaInfoStorageKeys.AiComplimentAnalytics);
+
       aiComplimentActionMutation({
         action: 'CLEARED_TEXT',
         suggestionId: suggestionId,
@@ -627,12 +631,18 @@ const Compliment = ({
           : normalizedWordSimilarity(originalText, currentText);
         const action = isUnedited ? 'SENT_WITHOUT_EDIT' : 'SENT_WITH_EDIT';
 
-        aiComplimentActionMutation({
+        const analyticsPayload = {
           action,
           suggestionId,
           otherUserId: matchUserId,
-          sent_similarity_score: similarityScore,
-        });
+          sentSimilarityScore: similarityScore,
+        };
+
+        // Save analytics data to storage for reactToMatchMutation
+        primitiveStorage.set(
+          MetaInfoStorageKeys.AiComplimentAnalytics,
+          JSON.stringify(analyticsPayload)
+        );
       }
     }
 

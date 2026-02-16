@@ -10,6 +10,8 @@ const PhotoMenuSheet = ({
   updateCTA,
   previewCTA,
   showRemove = true,
+  captionCTA,
+  captionState,
 }: Props) => {
   return (
     <View>
@@ -21,9 +23,17 @@ const PhotoMenuSheet = ({
       <View style={styles.divider} />
       <Pressable style={styles.optionWrapper} onPress={updateCTA}>
         <StyledText style={styles.option} variant="b1-m">
-          Update photo
+          Change photo
         </StyledText>
       </Pressable>
+      <Show when={captionState !== 'NONE'}>
+        <View style={styles.divider} />
+        <Pressable style={styles.optionWrapper} onPress={captionCTA}>
+          <StyledText style={styles.option} variant="b1-m">
+            {captionState === 'ADD' ? 'Add caption' : 'Edit caption'}
+          </StyledText>
+        </Pressable>
+      </Show>
       <Show when={showRemove}>
         <View style={styles.divider} />
         <Pressable style={styles.optionWrapper} onPress={removeCTA}>
