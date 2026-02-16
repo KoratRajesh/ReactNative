@@ -411,6 +411,7 @@ export enum EventEnum {
 
   MyInterestsScreen = 'My Interests Screen',
   CustomInterestsBottomSheet = 'Custom Interests Bottom Sheet',
+  SubscriptionTierNudge = 'Subscription Tier Nudge',
   UnlimitedLikesBS = 'Unlimited Likes BS',
   AdvancedFiltersScreen = 'Advanced Filters Screen',
 }

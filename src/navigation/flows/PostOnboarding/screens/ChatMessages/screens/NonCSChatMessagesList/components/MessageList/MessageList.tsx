@@ -11,8 +11,9 @@ import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { Message as ChatMessage, DBMessage, DBMessageV2 } from '@types';
-import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { Message as ChatMessage, DBMessageV2 } from '@types';
+import { useUpdateLastReadTimeMutation } from '@hooks';
+import { convertBase100ToHex } from '@utils';
 import {
   forwardRef,
   useCallback,
@@ -23,26 +24,25 @@ import {
 } from 'react';
 import {
   ActivityIndicator,
-  Animated,
   AppState,
   AppStateStatus,
-  FlatList,
   Pressable,
   View,
 } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { useUpdateLastReadTimeMutation } from '@hooks';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import { useRealm } from '@realm/react';
 import React from 'react';
 import Message from '../Message';
 import styles from './styles';
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
 
-const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
+const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
   (
     {
       chatRoomId,
@@ -50,7 +50,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       otherUserName,
       selfId,
       avatarUrl,
-      lastReadTime,
       isReadReceiptEnabled,
       scrollToIndexOrOffset,
       onReportProfile,
@@ -68,72 +67,153 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     },
     listRef
   ) => {
-    const { data, fetchNextPage, isFetching, hasNextPage, isLoading } =
+    const { data, fetchNextPage, isFetching, hasNextPage, isFetchingNextPage } =
       useChatMessagesQuery({
         chatRoomId,
       });
+    useRoomMessageSubscription(chatRoomId);
     const reportProfileRef = useRef<ReportSheetRef>(null);
+    const [currMessageId, setCurrMessageId] = useState('');
+    const seenMutationtimeout = useRef<ReturnType<typeof setTimeout> | null>(
+      null
+    );
+    const prevMessagesLengthRef = useRef<number>(0);
+    const [highlightIndex, setHighlightIndex] = useState(-1);
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();
-    const [highlightIndex, setHighlightIndex] = useState(-1);
-    const realm = useRealm();
 
-    const [messages, setMessages] = useState([] as DBMessage[]);
-    const [currMessageId, setCurrMessageId] = useState('');
-    const messageSnapshotCache = useRef<Map<string, any>>(new Map()); // eslint-disable-line
-    const createStableSnapshot = (realmMessages: DBMessage[]) => {
-      const newCache = new Map();
-      const snapshot = realmMessages.map((msg, index) => {
-        const current = `${msg.messageId}-${msg.updatedAt}`;
-        const prev = `${realmMessages?.[index - 1]?.messageId || ''}-${
-          realmMessages?.[index - 1]?.updatedAt || ''
-        }`;
-        const next = `${realmMessages?.[index + 1]?.messageId || ''}-${
-          realmMessages?.[index + 1]?.updatedAt || ''
-        }`;
-        const cacheKey = `${current}_${prev}_${next}`; //`${msg.messageId}-${msg.updatedAt}`;
-        const cached = messageSnapshotCache.current.get(cacheKey);
+    const messagesData = useMemo(() => {
+      const flatMessages = data?.pages.flat() || [];
+      return flatMessages;
+    }, [data?.pages]);
 
-        if (cached) {
-          newCache.set(cacheKey, cached);
-          return cached;
-        }
-        const jsonMessage = JSON.parse(msg.chatMessage || '{}') as ChatMessage;
-        const isDateStamp = msg.type === 'dateStamp';
-        const isNewDay =
-          msg.type === 'matchCompatibility' ||
-          (index < realmMessages.length &&
-            !isDateStamp &&
-            !getIsOnSameDay(
-              msg.createdAt,
-              realmMessages[index + 1]?.createdAt ?? 0
-            ));
-        const newSnapshot = {
-          ...msg,
-          chatMessage: msg.chatMessage,
-          updatedAt: msg.updatedAt,
-          isNewDay,
-          jsonMessage,
+    const {
+      mostRecentSeenMessageId,
+      mostRecentDeliveredMessageId,
+      lastReadInfoMsg,
+    } = useMemo(() => {
+      if (!isReadReceiptEnabled || messagesData.length === 0) {
+        return {
+          mostRecentSeenMessageId: null,
+          mostRecentDeliveredMessageId: null,
         };
-        newCache.set(cacheKey, newSnapshot);
-        return newSnapshot;
-      });
+      }
 
-      messageSnapshotCache.current = newCache;
-      return snapshot;
-    };
+      let mostRecentSeenMessageId: string | null = null;
+      let mostRecentDeliveredMessageId: string | null = null;
+
+      const lastReadInfoMsg = messagesData.find(
+        (msg) =>
+          msg.jsonMessage?.type === 'lastReadInfo' &&
+          'senderId' in msg.jsonMessage &&
+          msg.jsonMessage.senderId !== selfId
+      );
+
+      const lastReadTimestamp = lastReadInfoMsg?.jsonMessage
+        ? 'createdAt' in lastReadInfoMsg.jsonMessage
+          ? lastReadInfoMsg.jsonMessage.createdAt
+          : null
+        : null;
+
+      // Optimize: Single pass loop backwards to find status messages
+      let foundSeen = false;
+      let foundDelivered = false;
+      let encounteredOtherUserMessage = false;
+
+      // Iterate backwards from the end of the list
+      for (let i = 0; i < messagesData.length; i++) {
+        const msg = messagesData[i];
+
+        // Skip non-message types
+        if (msg.type === 'lastReadInfo' || msg.type === 'dateStamp') continue;
+
+        const jsonMsg = msg.jsonMessage;
+        if (!jsonMsg || !('senderId' in jsonMsg)) continue;
+
+        // If we encounter a message from the other user, it means they replied.
+        // Any "Seen" status before this reply is implicit and should be suppressed.
+        if (jsonMsg.senderId !== selfId) {
+          encounteredOtherUserMessage = true;
+          continue;
+        }
+
+        // Message is from self
+        const messageTimestamp = jsonMsg.createdAt;
+
+        // Check for Delivered status (first message from self not seen)
+        if (
+          !foundDelivered &&
+          (lastReadTimestamp === null || messageTimestamp > lastReadTimestamp)
+        ) {
+          mostRecentDeliveredMessageId = msg.messageId;
+          foundDelivered = true;
+        }
+
+        // Check for Seen status (first message from self that is seen)
+        if (
+          !foundSeen &&
+          lastReadTimestamp !== null &&
+          messageTimestamp <= lastReadTimestamp
+        ) {
+          // Only show Seen if the other user hasn't replied since then
+          if (!encounteredOtherUserMessage) {
+            mostRecentSeenMessageId = msg.messageId;
+          }
+          foundSeen = true;
+        }
+
+        // Optimization: If we found both or determined we don't need to look further, break
+        // We can break if we found both statuses.
+        // Note: references to "mostRecent" mean "latest in time".
+        // Since we iterate backwards (latest first), the first one we find is the "most recent".
+        if (foundDelivered && foundSeen) break;
+      }
+
+      return {
+        mostRecentSeenMessageId,
+        mostRecentDeliveredMessageId,
+        lastReadInfoMsg,
+      };
+    }, [messagesData, isReadReceiptEnabled, selfId]);
+
+    let messages = messagesData;
+    messages = useMemo(() => {
+      const isSameDay = (t1?: number, t2?: number): boolean => {
+        if (!t1 || !t2) return false;
+        return new Date(t1).toDateString() === new Date(t2).toDateString();
+      };
+
+      return messages.map((msg, index) => {
+        if (msg.type === 'lastReadInfo') return msg;
+
+        // Find the next chronologically older message that is actually displayed
+        let nextDisplayedIndex = index + 1;
+        while (
+          nextDisplayedIndex < messages.length &&
+          messages[nextDisplayedIndex].type === 'lastReadInfo'
+        ) {
+          nextDisplayedIndex++;
+        }
+
+        const isNewDayMessage =
+          nextDisplayedIndex === messages.length ||
+          !isSameDay(msg.createdAt, messages[nextDisplayedIndex].createdAt);
+
+        if (isNewDayMessage !== msg.isNewDay) {
+          return {
+            ...msg,
+            isNewDay: isNewDayMessage,
+          };
+        }
+        return msg;
+      });
+    }, [messages]);
+
+    const prevFirstMessageIdRef = useRef<string | undefined>(
+      messages[0]?.messageId
+    );
+
     useEffect(() => {
-      const messageList = Array.from(messages);
-      messageList[0] = { ...messageList[0] };
-      messageList[1] = { ...messageList[1] };
-      setMessages(messageList);
-    }, [lastReadTime]); // eslint-disable-line
-    const seenMutationtimeout = useRef<number | null>(null);
-    useEffect(() => {
-      const messageObject = realm.objects('Message');
-      const filteredObjects = messageObject
-        .filtered('chatroomId == $0', chatRoomId)
-        .sorted('createdAt', true);
       if (appState === 'active') {
         if (seenMutationtimeout.current) {
           clearTimeout(seenMutationtimeout.current);
@@ -142,34 +222,11 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           mutate({
             chatRoomId: chatRoomId,
             isCustomerSupport: false,
+            otherUserId: otherUserId,
           });
         }, 500);
       }
-      setMessages(
-        createStableSnapshot(
-          Array.from(filteredObjects) as unknown as DBMessage[]
-        )
-      );
-      filteredObjects.addListener((collection) => {
-        const snapshot = createStableSnapshot(
-          Array.from(collection) as unknown as DBMessage[]
-        );
-        setMessages(snapshot);
-        if (appState === 'active') {
-          if (seenMutationtimeout.current) {
-            clearTimeout(seenMutationtimeout.current);
-          }
-          seenMutationtimeout.current = setTimeout(() => {
-            mutate({
-              chatRoomId: chatRoomId,
-              isCustomerSupport: false,
-            });
-          }, 500);
-        }
-      });
-      return () => filteredObjects.removeAllListeners();
-    }, [appState, chatRoomId, mutate, realm]);
-    const messagesList = data?.pages.flat(1) ?? [];
+    }, [appState, chatRoomId, mutate, otherUserId]);
     const bottomSheetRef = useRef<BottomSheetRef>(null);
 
     const onClickAppAction = useCallback((action: string) => {
@@ -191,7 +248,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       );
     }, []);
 
-    const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
+    const isLastMessageVisible = messages.length === 0 && !!lastMessage;
     const isDeleted =
       (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
       false;
@@ -199,49 +256,12 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const messageKey = messages?.[0] ? `${messages[0].messageId}` : null;
     const lastMyMessageId = useMemo(() => {
       if (!showReceiptNudgeOnLastMsg || !messageKey) return null;
-      const lastMsg = messages[0];
-      if (!lastMsg?.chatMessage) return null;
-
-      try {
-        const json = JSON.parse(lastMsg.chatMessage) as ChatMessage;
-        return json?.senderId === selfId ? lastMsg.messageId ?? null : null;
-      } catch {
-        return null;
-      }
+      const lastMsg = messages.find((msg) => msg.type !== 'lastReadInfo');
+      // Cast to any to access senderId which might not exist on all Message types (e.g. DateStamp)
+      return lastMsg?.jsonMessage?.senderId === selfId
+        ? lastMsg?.messageId ?? null
+        : null;
     }, [messageKey, messages, selfId, showReceiptNudgeOnLastMsg]);
-
-    /*const readReceiptNudgeView = useMemo(() => {
-      if (!showReceiptNudgeOnLastMsg) return undefined;
-      return (
-        <Pressable
-          style={styles.readReceiptNudgeView}
-          onPress={() => readReceiptOption?.onPress('msg')}
-        >
-          <FastImage
-            source={require('@images/common/read-receipt-icon.webp')}
-            style={styles.readReceiptIcon}
-          />
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: readReceiptOption?.isPurchased
-                ? colors.primary.yaleBlue
-                : colors.typography.blueDisabled_2,
-            }}
-          >
-            {readReceiptOption?.belowMsgTitle ?? ''}
-          </StyledText>
-          <ArrowIcon
-            size={10}
-            color={
-              readReceiptOption?.isPurchased
-                ? colors.primary.yaleBlue
-                : colors.typography.blueDisabled_2
-            }
-          />
-        </Pressable>
-      );
-    }, [readReceiptOption, showReceiptNudgeOnLastMsg]);*/
 
     const onPressReply = useCallback(
       (parentMessageId: string) => {
@@ -258,70 +278,100 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [messages, scrollToIndexOrOffset]
     );
+    useEffect(() => {
+      const currentFirstMessageId = messages[0]?.messageId;
+      if (prevMessagesLengthRef.current !== messages.length) {
+        mutate({
+          chatRoomId: chatRoomId,
+          isCustomerSupport: false,
+          otherUserId: otherUserId,
+        });
+
+        const isNewMessage =
+          currentFirstMessageId !== prevFirstMessageIdRef.current;
+
+        if (isNewMessage) {
+          scrollToIndexOrOffset({ offset: 0 });
+        }
+
+        prevMessagesLengthRef.current = messages.length;
+        prevFirstMessageIdRef.current = currentFirstMessageId;
+      }
+    }, [messages, mutate, chatRoomId, scrollToIndexOrOffset, otherUserId]);
     const renderItem = useCallback(
       ({ item, index }: { item: DBMessageV2; index: number }) => {
+        if (item.type === 'lastReadInfo') return null;
         return (
-          <MessageItem
-            _aiHelperCallback={_aiHelperCallback}
-            avatarUrl={avatarUrl}
-            chatRoomId={chatRoomId}
-            highlightIndex={highlightIndex}
-            hoursLeft={hoursLeft}
-            index={index}
-            isDeleted={isDeleted}
-            isEmptyChat={isEmptyChat}
-            isReadReceiptEnabled={isReadReceiptEnabled}
-            item={item}
-            lastMyMessageId={lastMyMessageId}
-            lastReadTime={lastReadTime}
-            openPickupLineSheet={openPickupLineSheet}
-            openReportSheets={openReportSheets}
-            otherUserId={otherUserId}
-            otherUserName={otherUserName}
-            readReceiptOption={readReceiptOption}
-            rematchInfo={rematchInfo}
-            selfId={selfId}
-            showAiPickupline={showAiPickupline}
-            showReceiptNudgeOnLastMsg={showReceiptNudgeOnLastMsg}
-            showTimerHeader={showTimerHeader}
-            usermatchType={usermatchType}
-            onClickAppAction={onClickAppAction}
-            onPressReply={onPressReply}
-          />
+          <View style={{ transform: [{ scaleY: -1 }] }}>
+            <MessageItem
+              _aiHelperCallback={_aiHelperCallback}
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              hoursLeft={hoursLeft}
+              isDeleted={isDeleted}
+              isEmptyChat={isEmptyChat}
+              isHighlighted={index === highlightIndex}
+              isMyLastMsg={item.messageId === lastMyMessageId}
+              isReadReceiptEnabled={isReadReceiptEnabled}
+              item={item}
+              mostRecentDeliveredMessageId={mostRecentDeliveredMessageId}
+              mostRecentSeenMessageId={mostRecentSeenMessageId}
+              openPickupLineSheet={openPickupLineSheet}
+              openReportSheets={openReportSheets}
+              otherUserId={otherUserId}
+              otherUserName={otherUserName}
+              readReceiptOption={readReceiptOption}
+              rematchInfo={rematchInfo}
+              scrollToIndexOrOffset={scrollToIndexOrOffset}
+              selfId={selfId}
+              showAiPickupline={showAiPickupline}
+              showReceiptNudgeOnLastMsg={showReceiptNudgeOnLastMsg}
+              showTimerHeader={showTimerHeader}
+              usermatchType={usermatchType}
+              lastReadTime={
+                lastReadInfoMsg?.jsonMessage?.createdAt || Date.now()
+              }
+              onClickAppAction={onClickAppAction}
+              onPressReply={onPressReply}
+            />
+          </View>
         );
       },
       [
         _aiHelperCallback,
         avatarUrl,
         chatRoomId,
-        highlightIndex,
         hoursLeft,
         isDeleted,
         isEmptyChat,
-        isReadReceiptEnabled,
+        highlightIndex,
         lastMyMessageId,
-        lastReadTime,
-        onClickAppAction,
-        onPressReply,
+        isReadReceiptEnabled,
+        lastReadInfoMsg?.jsonMessage?.createdAt,
+        mostRecentDeliveredMessageId,
+        mostRecentSeenMessageId,
         openPickupLineSheet,
         openReportSheets,
+        otherUserId,
         otherUserName,
         readReceiptOption,
         rematchInfo,
+        scrollToIndexOrOffset,
         selfId,
         showAiPickupline,
         showReceiptNudgeOnLastMsg,
         showTimerHeader,
         usermatchType,
-        otherUserId,
+        onClickAppAction,
+        onPressReply,
       ]
     );
     const keyExtractor = useCallback((item) => {
       if (!item) return '';
       return (
         item.messageId +
-        (item.updateAt?.toString() || '') +
-        (item.createAt?.toString() || '')
+        (item.updatedAt?.toString() || '') +
+        (item.createdAt?.toString() || '')
       );
     }, []);
 
@@ -329,7 +379,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       (data: ReportFnProps) => {
         const message = messages.find((msg) => msg.messageId === currMessageId);
         if (!message || !currMessageId) return;
-        const jsonMessage = JSON.parse(message.chatMessage) as ChatMessage;
+        const jsonMessage = message.jsonMessage;
         if (onReportProfile && jsonMessage) {
           let content: string = '';
           switch (jsonMessage.type) {
@@ -359,37 +409,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [currMessageId, messages, onReportProfile]
     );
-    const _onScroll = useCallback(
-      (event) => {
-        if (
-          isclosetobottom({
-            contentoffset: event.nativeEvent.contentOffset,
-            contentsize: event.nativeEvent.contentSize,
-            layoutmeasurement: event.nativeEvent.layoutMeasurement,
-          })
-        ) {
-          if (!isFetching && hasNextPage) {
-            fetchNextPage();
-          }
-        }
-      },
-      [fetchNextPage, hasNextPage, isFetching]
-    );
-    const _onScrollToIndexFailed = useCallback(
-      (info) => {
-        scrollToIndexOrOffset({
-          offset: info.averageItemLength * info.index,
-        });
-        setTimeout(() => {
-          if (messages.length !== 0 && listRef !== null) {
-            scrollToIndexOrOffset({
-              index: info.index,
-            });
-          }
-        }, 100);
-      },
-      [listRef, messages.length, scrollToIndexOrOffset]
-    );
+
+    const _onEndReached = useCallback(() => {
+      if (!isFetching && hasNextPage) {
+        fetchNextPage();
+      }
+    }, [fetchNextPage, hasNextPage, isFetching]);
+
     const _onViewableItemsChanged = useCallback(
       ({ viewableItems }) => {
         if (viewableItems.map((i) => i.index).includes(highlightIndex)) {
@@ -411,64 +437,23 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       return () => listener.remove();
     }, []);
 
+    const isFlashListScrolled = useRef<boolean>(false);
     useEffect(() => {
-      if (appState === 'active') {
-        if (seenMutationtimeout.current) {
-          clearTimeout(seenMutationtimeout.current);
+      if (messages?.length && !isFlashListScrolled.current) {
+        if (listRef && typeof listRef !== 'function' && listRef.current) {
+          listRef.current.scrollToOffset({ offset: 100, animated: true });
+          setTimeout(() => {
+            if (listRef && typeof listRef !== 'function' && listRef.current) {
+              listRef.current.scrollToOffset({ offset: 0, animated: true });
+            }
+          }, 50);
+          isFlashListScrolled.current = true;
         }
-        seenMutationtimeout.current = setTimeout(() => {
-          mutate({
-            chatRoomId: chatRoomId,
-            isCustomerSupport: false,
-          });
-        }, 500);
       }
-    }, [appState, chatRoomId, mutate]);
-
-    if (!messages) {
-      return (
-        <View
-          style={{
-            flex: 1,
-          }}
-        >
-          <View
-            style={{
-              position: 'absolute',
-              bottom: 20,
-              left: '48%',
-            }}
-          >
-            <ActivityIndicator
-              color={colors.typography.vampireBlack}
-              style={styles.spinnerWrapper}
-            />
-          </View>
-        </View>
-      );
-    }
-    const isclosetobottom = ({
-      layoutmeasurement,
-      contentoffset,
-      contentsize,
-    }) => {
-      const paddingtobottom = 180; //distance from the bottom you want it to trigger.
-
-      return (
-        layoutmeasurement.height + contentoffset.y >=
-        contentsize.height - paddingtobottom
-      );
-    };
-    if (isLoading) {
-      return (
-        <View style={{ flex: 1 }}>
-          <ActivityIndicator
-            color={colors.typography.vampireBlack}
-            style={styles.spinnerWrapper}
-          />
-        </View>
-      );
-    }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [messages]);
+    const renderStartTime = useRef(Date.now());
+    const initialRenderDone = useRef<boolean>(false);
     return (
       <>
         <Show
@@ -476,22 +461,34 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           when={messages.length > 0}
         >
           <>
-            <FlatList
+            <FlashList
               ref={listRef}
-              inverted
               contentContainerStyle={styles.list}
               data={messages}
               keyExtractor={keyExtractor}
               keyboardShouldPersistTaps="handled"
-              maxToRenderPerBatch={30}
               renderItem={renderItem}
-              scrollEventThrottle={16}
               showsVerticalScrollIndicator={false}
-              onScroll={_onScroll}
-              onScrollToIndexFailed={_onScrollToIndexFailed}
+              style={{ flex: 1, transform: [{ scaleY: -1 }] }}
+              onEndReached={_onEndReached}
+              onEndReachedThreshold={0.5}
               onViewableItemsChanged={_onViewableItemsChanged}
+              onLayout={() => {
+                if (messages?.length && !initialRenderDone.current) {
+                  const renderTime = Date.now() - renderStartTime.current;
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Chatroom,
+                    eventName: 'Chatroom Open to Render Complete',
+                    properties: {
+                      chatRoomId,
+                      renderTime,
+                    },
+                  });
+                  initialRenderDone.current = true;
+                }
+              }}
             />
-            <Show when={isFetching}>
+            <Show when={isFetchingNextPage}>
               <View
                 style={{
                   position: 'absolute',
@@ -518,6 +515,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     selfUserId={selfId}
                     showTimerHeader={showTimerHeader}
                     usermatchType={usermatchType}
+                    onPressReply={() => onPressReply('')}
                     onReportProfile={openReportSheets}
                   />
                 </Show>
@@ -540,56 +538,23 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   }
 );
 
-const AnimatedView = React.memo(
-  ({ children }: { children: React.ReactNode }) => {
-    const translateY = useRef(new Animated.Value(80)).current;
-    const opacity = useRef(new Animated.Value(0)).current;
-
-    useEffect(() => {
-      Animated.parallel([
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }, [translateY, opacity]);
-
-    return (
-      <Animated.View
-        style={{
-          transform: [{ translateY: translateY }],
-          opacity: opacity,
-        }}
-      >
-        {children}
-      </Animated.View>
-    );
-  }
-);
-
 export default MessageList;
 
 type MessageItemProps = Props & {
   item: DBMessageV2;
-  index: number;
   onPressReply: (parentMessageId: string) => void;
-  lastMyMessageId: string | null;
-  highlightIndex: number;
   isDeleted: boolean;
   onClickAppAction: (action: string) => void;
   openReportSheets: (messageId: string) => void;
+  isMyLastMsg: boolean;
+  isHighlighted: boolean;
+  mostRecentSeenMessageId: string | null;
+  mostRecentDeliveredMessageId: string | null;
 };
 
 const MessageItem = React.memo(
   ({
     item,
-    index,
     selfId,
     _aiHelperCallback,
     avatarUrl,
@@ -598,11 +563,8 @@ const MessageItem = React.memo(
     readReceiptOption,
     rematchInfo,
     usermatchType,
-    lastReadTime,
     isReadReceiptEnabled,
     onPressReply,
-    lastMyMessageId,
-    highlightIndex,
     isDeleted,
     onClickAppAction,
     openReportSheets,
@@ -611,31 +573,40 @@ const MessageItem = React.memo(
     isEmptyChat,
     hoursLeft = 0,
     otherUserId,
+    isMyLastMsg,
+    isHighlighted,
+    mostRecentSeenMessageId,
+    mostRecentDeliveredMessageId,
+    lastReadTime,
   }: MessageItemProps) => {
-    const markedSeenRef = useRef(false);
-    const hasOtherUserSentMessage = useRef(false);
-    const hasMarkedDelivered = useRef(false);
+    console.log('>>mostRecentSeenMessageId', {
+      mostRecentSeenMessageId,
+      mostRecentDeliveredMessageId,
+    });
     // Clone the message to avoid mutating the cached object
-    const jsonMessage = { ...item.jsonMessage } as ChatMessage;
+    const jsonMessage = useMemo(
+      () => ({ ...item.jsonMessage } as ChatMessage),
+      [item.jsonMessage]
+    );
+
     const parentMessageId =
-      jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply'
-        ? jsonMessage.reply.messageId
+      'type' in jsonMessage &&
+      (jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply')
+        ? jsonMessage?.reply?.messageId
         : '';
-    const isLastMessage = index === 0;
-    const isMyLastMsg = item.messageId === lastMyMessageId;
+
     const messageWrapperStyle = {
       width: '100%',
-      backgroundColor:
-        index === highlightIndex
-          ? colors.common.black + convertBase100ToHex(16)
-          : colors.common.transparent,
+      backgroundColor: isHighlighted
+        ? colors.common.black + convertBase100ToHex(16)
+        : colors.common.transparent,
       paddingLeft: ![
         'askAQuestion',
         'matchCompatibility',
         'dateStamp',
         'bffMatch',
       ].includes(jsonMessage.type)
-        ? jsonMessage.senderId != selfId
+        ? (jsonMessage as unknown as Record<string, unknown>).senderId != selfId
           ? 12
           : 0
         : 0,
@@ -645,93 +616,44 @@ const MessageItem = React.memo(
         'dateStamp',
         'bffMatch',
       ].includes(jsonMessage.type)
-        ? jsonMessage.senderId === selfId
+        ? (jsonMessage as unknown as Record<string, unknown>).senderId ===
+          selfId
           ? 12
           : 0
         : 0,
       gap: 12,
       marginTop: 12,
     };
+
     const pressReply = useCallback(() => {
       onPressReply(parentMessageId);
     }, [onPressReply, parentMessageId]);
-    if (index === 0) {
-      markedSeenRef.current = false;
-      hasOtherUserSentMessage.current = false;
-      hasMarkedDelivered.current = false;
-    }
 
-    if ('senderId' in jsonMessage && 'createdAt' in jsonMessage) {
-      if (
-        jsonMessage.createdAt > lastReadTime &&
-        jsonMessage.senderId === selfId &&
-        !hasMarkedDelivered.current &&
-        isReadReceiptEnabled
-      ) {
-        jsonMessage.showDelivered = true;
-        hasMarkedDelivered.current = true;
-      }
-
-      if (jsonMessage.senderId !== selfId) {
-        hasOtherUserSentMessage.current = true;
-      }
-    }
-    const categorizeTimeDifference = useCallback((timestamp) => {
-      const now = Date.now(); // Current time in milliseconds
-      const differenceInSeconds = Math.floor((now - timestamp) / 1000); // Convert timestamp to milliseconds and calculate difference in seconds
+    const categorizeTimeDifference = useCallback((timestamp: number) => {
+      if (!timestamp) return 'Seen now';
+      const now = Date.now();
+      const differenceInSeconds = Math.floor((now - timestamp) / 1000);
       const diffMinutes = Math.floor(differenceInSeconds / 60);
       const diffHours = Math.floor(diffMinutes / 60);
       const diffDays = Math.floor(diffHours / 24);
       const diffMonths = Math.floor(diffDays / 30.44);
       const diffYears = Math.floor(diffDays / 365.25);
+
       if (differenceInSeconds < 60) {
         return 'Seen now';
       } else if (differenceInSeconds < 3600) {
-        // 60 minutes
         return `Seen ${diffMinutes}m ago`;
       } else if (differenceInSeconds < 86400) {
-        // 24 hours
         return `Seen ${diffHours} ${diffHours > 1 ? `hrs` : 'hr'} ago`;
       } else if (differenceInSeconds < 2592000) {
-        // 30 days
         return `Seen ${diffDays} ${diffDays > 1 ? `days` : 'day'} ago`;
       } else if (differenceInSeconds < 31536000) {
-        // 12 months
         return `Seen ${diffMonths} ${diffMonths > 1 ? 'months' : 'month'} ago`;
       } else {
         return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
       }
     }, []);
-    if ('senderId' in jsonMessage) {
-      if (index === 0) {
-        if (
-          lastReadTime > jsonMessage.createdAt &&
-          jsonMessage.senderId === selfId &&
-          !markedSeenRef.current &&
-          !hasOtherUserSentMessage.current &&
-          isReadReceiptEnabled
-        ) {
-          jsonMessage.showSeen = true;
-          jsonMessage.seenAt = lastReadTime;
-          markedSeenRef.current = true;
-        }
-      } else if (index != 0) {
-        if (
-          jsonMessage.senderId === selfId &&
-          !markedSeenRef.current &&
-          !hasOtherUserSentMessage.current
-        ) {
-          const time = jsonMessage.createdAt;
 
-          const hasNotReadNextMessage = lastReadTime > time;
-          if (hasNotReadNextMessage && isReadReceiptEnabled) {
-            jsonMessage.showSeen = true;
-            jsonMessage.seenAt = lastReadTime;
-            markedSeenRef.current = true;
-          }
-        }
-      }
-    }
     const readReceiptNudgeView = useMemo(() => {
       if (!showReceiptNudgeOnLastMsg) return undefined;
       return (
@@ -764,6 +686,75 @@ const MessageItem = React.memo(
         </Pressable>
       );
     }, [readReceiptOption, showReceiptNudgeOnLastMsg]);
+
+    // Determine if message is from self
+    const isMyMessage = useMemo(
+      () => 'senderId' in jsonMessage && jsonMessage.senderId === selfId,
+      [jsonMessage, selfId]
+    );
+
+    // Determine if message is deleted
+    const isMessageDeleted = useMemo(
+      () => 'isDeleted' in jsonMessage && jsonMessage.isDeleted,
+      [jsonMessage]
+    );
+
+    // Determine if we should show "seen" status
+    // Seen takes precedence over delivered
+    const shouldShowSeen = useMemo(() => {
+      if (!isReadReceiptEnabled || !isMyMessage || isMessageDeleted) {
+        return false;
+      }
+      return item.messageId === mostRecentSeenMessageId;
+    }, [
+      isReadReceiptEnabled,
+      isMyMessage,
+      isMessageDeleted,
+      item,
+      mostRecentSeenMessageId,
+    ]);
+
+    // Determine if we should show "delivered" status
+    // Only show if "seen" is not being shown
+    const shouldShowDelivered = useMemo(() => {
+      if (
+        !isReadReceiptEnabled ||
+        !isMyMessage ||
+        isMessageDeleted ||
+        shouldShowSeen
+      ) {
+        return false;
+      }
+
+      const isDelivered = item.messageId === mostRecentDeliveredMessageId;
+
+      if (isDelivered) {
+        console.log('>>Delivered check optimized:', {
+          messageId: item.messageId,
+          mostRecentDeliveredMessageId,
+        });
+      }
+
+      return isDelivered;
+    }, [
+      isReadReceiptEnabled,
+      isMyMessage,
+      isMessageDeleted,
+      shouldShowSeen,
+      item.messageId,
+      mostRecentDeliveredMessageId,
+    ]);
+
+    // Determine if we should show lastReadInfo "seen" indicator
+    const shouldShowLastReadInfo = useMemo(() => {
+      if (!isReadReceiptEnabled) return false;
+      return (
+        jsonMessage.type === 'lastReadInfo' &&
+        'senderId' in jsonMessage &&
+        jsonMessage.senderId !== selfId
+      );
+    }, [isReadReceiptEnabled, jsonMessage, selfId]);
+
     if (item.isNewDay) {
       const messageContent = (
         <View style={messageWrapperStyle}>
@@ -810,14 +801,28 @@ const MessageItem = React.memo(
             onPressReply={pressReply}
             onReportProfile={openReportSheets}
           />
-          <Show
-            when={
-              'showDelivered' in jsonMessage &&
-              (jsonMessage.showDelivered ?? false)
-                ? jsonMessage.sendStatus === 'sent'
-                : false
-            }
-          >
+          <Show when={shouldShowSeen}>
+            <View
+              style={{
+                gap: 4,
+                flexDirection: 'row',
+                justifyContent: 'flex-end',
+                top: -4,
+              }}
+            >
+              <ReadIcon />
+              <StyledText
+                variant="c1-m"
+                style={{
+                  alignSelf: 'flex-end',
+                  color: colors.typography.onyx,
+                }}
+              >
+                {categorizeTimeDifference(jsonMessage.createdAt)}
+              </StyledText>
+            </View>
+          </Show>
+          <Show when={shouldShowDelivered}>
             <View
               style={{
                 gap: 4,
@@ -840,42 +845,18 @@ const MessageItem = React.memo(
           </Show>
           <Show
             when={
-              'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)
-                ? jsonMessage.sendStatus === 'sent'
-                : false
+              isMyLastMsg && 'senderId' in jsonMessage
+                ? jsonMessage.senderId === selfId
+                : null
             }
           >
-            <View
-              style={{
-                gap: 4,
-                flexDirection: 'row',
-                justifyContent: 'flex-end',
-                top: -4,
-                right: 12,
-              }}
-            >
-              <ReadIcon />
-              <StyledText
-                variant="c1-m"
-                style={{
-                  alignSelf: 'flex-end',
-                  color: colors.typography.onyx,
-                }}
-              >
-                {'seenAt' in jsonMessage
-                  ? categorizeTimeDifference(jsonMessage.seenAt)
-                  : 0}
-              </StyledText>
-            </View>
+            {readReceiptNudgeView}
           </Show>
-          <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
         </View>
       );
-      if (isLastMessage) {
-        return <AnimatedView>{messageContent}</AnimatedView>;
-      }
       return messageContent;
     }
+
     const messageContent = (
       <View style={messageWrapperStyle}>
         <Message
@@ -898,13 +879,7 @@ const MessageItem = React.memo(
           onPressReply={pressReply}
           onReportProfile={openReportSheets}
         />
-        <Show
-          when={
-            'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)
-              ? jsonMessage.sendStatus === 'sent' && index === 0
-              : false
-          }
-        >
+        <Show when={shouldShowLastReadInfo}>
           <View
             style={{
               gap: 4,
@@ -921,27 +896,38 @@ const MessageItem = React.memo(
                 color: colors.typography.onyx,
               }}
             >
-              {'seenAt' in jsonMessage
-                ? categorizeTimeDifference(jsonMessage.seenAt)
-                : 0}
+              {categorizeTimeDifference(lastReadTime)}
             </StyledText>
           </View>
         </Show>
-        <Show
-          when={
-            'showDelivered' in jsonMessage &&
-            (jsonMessage.showDelivered ?? false)
-              ? jsonMessage.sendStatus === 'sent' && index === 0
-              : false
-          }
-        >
+        <Show when={shouldShowSeen}>
           <View
             style={{
               gap: 4,
               flexDirection: 'row',
               justifyContent: 'flex-end',
               top: -4,
-              right: 12,
+            }}
+          >
+            <ReadIcon />
+            <StyledText
+              variant="c1-m"
+              style={{
+                alignSelf: 'flex-end',
+                color: colors.typography.onyx,
+              }}
+            >
+              {categorizeTimeDifference(lastReadTime)}
+            </StyledText>
+          </View>
+        </Show>
+        <Show when={shouldShowDelivered}>
+          <View
+            style={{
+              gap: 4,
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+              top: -4,
             }}
           >
             <DeliveredIcon />
@@ -956,18 +942,26 @@ const MessageItem = React.memo(
             </StyledText>
           </View>
         </Show>
-        <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
+        <Show
+          when={
+            isMyLastMsg && 'senderId' in jsonMessage
+              ? jsonMessage.senderId === selfId
+              : null
+          }
+        >
+          {readReceiptNudgeView}
+        </Show>
       </View>
     );
-    if (isLastMessage) {
-      return <AnimatedView>{messageContent}</AnimatedView>;
-    }
     return messageContent;
   },
   (prevProps, nextProps) => {
     const isEqual =
       prevProps.item === nextProps.item &&
-      prevProps.item.updatedAt === nextProps.item.updatedAt;
+      prevProps.item.updatedAt === nextProps.item.updatedAt &&
+      prevProps.isReadReceiptEnabled === nextProps.isReadReceiptEnabled;
     return isEqual;
   }
 );
+
+MessageItem.displayName = 'MessageItem';

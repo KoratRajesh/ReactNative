@@ -320,6 +320,7 @@ export type GlobalSerchMiniProfilesRaw = {
   profiles: ProfileRaw[];
   bottom_sheet_meta: BottomSheetMetaRaw;
   query_id: string;
+  search_suggestions: string[];
 };
 export type ProfileRaw = {
   user_id: number;

@@ -13,7 +13,7 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'react-native';
 import ImageCropPicker from 'react-native-image-crop-picker';
-import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import compressImageToMaxSize from '@utils/media/compressImageToMaxSize';
 
 const MediaCaptionScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -75,10 +75,10 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
                   />
                 }
                 onPress={async () => {
-                  const res = await manipulateAsync(localImage, [], {
-                    format: SaveFormat.JPEG,
+                  const compressedImagePath = await compressImageToMaxSize({
+                    imagePath: localImage,
                   });
-                  onSubmitCaption(res.uri, text);
+                  onSubmitCaption(compressedImagePath, text);
                   navigateToPrevScreen();
                 }}
               />
