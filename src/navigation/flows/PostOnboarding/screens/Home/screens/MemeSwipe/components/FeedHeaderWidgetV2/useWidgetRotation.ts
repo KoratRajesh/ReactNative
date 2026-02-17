@@ -2,8 +2,8 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { FeedWidgetType, ProductNugdeProps } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
-const INTERRUPT_DURATION = 5;
-const REGULAR_WIDGET_DURATION = 40;
+const INTERRUPT_DURATION = 8;
+const REGULAR_WIDGET_DURATION = 50;
 
 const WIDGET_ROTATION_STATE_KEY = MetaInfoStorageKeys.MemeScreenWidgetStateKey;
 const SHOWN_WIDGETS_KEY = MetaInfoStorageKeys.MemeScreenShownWidgetKey;

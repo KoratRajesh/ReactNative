@@ -80,7 +80,22 @@ const FeedHeaderWidgetV2 = () => {
   const isInsightRevealed =
     !lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount !== 0;
 
-  const undoProfile = undoInfo?.pendingMatch;
+  const isFirstLoad = useRef(true);
+  const ignoredUndoId = useRef<number | null>(null);
+
+  if (isFirstLoad.current && undoInfo !== undefined) {
+    if (undoInfo?.pendingMatch) {
+      ignoredUndoId.current = undoInfo.pendingMatch.otherUserProfile.userId;
+    }
+    isFirstLoad.current = false;
+  }
+  const undoProfile = useMemo(() => {
+    const profile = undoInfo?.pendingMatch;
+    if (profile?.otherUserProfile?.userId === ignoredUndoId.current) {
+      return null;
+    }
+    return profile;
+  }, [undoInfo]);
 
   // UNDO widget dismissal
   const [undoDismissed, setUndoDismissed] = useState(false);
