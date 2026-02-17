@@ -121,6 +121,7 @@ export const transformFlowDetailItems = (
         upgradeText: product.upgrade_text,
         disabledText: product.disabled_text,
         priceWithoutProration: product.price_without_proration,
+        psSubReplacementMode: product.ps_sub_replacement_mode,
         abExperiment: product.ab_experiment
           ? {
               abPlatform: product.ab_experiment.ab_platform,
@@ -152,6 +153,7 @@ const transformFlowProducts = (
             offerType: premium_offer_bubble_meta.offer_type,
             bgUrl: premium_offer_bubble_meta?.bg_url,
             offerFlowName: premium_offer_bubble_meta?.offer_flow_name,
+            offerGroupType: premium_offer_bubble_meta?.offer_group_type,
             displayText: premium_offer_bubble_meta?.display_text,
           }
         : undefined,

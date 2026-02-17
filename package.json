@@ -30,7 +30,9 @@
     "update:staging": "APP_VARIANT=staging eas update --channel staging",
     "update:prod": "APP_VARIANT=production eas update --channel production",
     "open:android": "open -a \"Android Studio\" android",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+      "eas-build-pre-install": "echo 'Pre-install hook'",
+    "eas-build-post-install": "cd android && ./gradlew generateCodegenArtifactsFromSchema || true && cd .."
   },
   "dependencies": {
     "@_schmoozedating/expo-liveness-detection": "^1.0.0",
@@ -115,13 +117,14 @@
     "react-native-gesture-handler": "^2.25.0",
     "react-native-get-random-values": "~1.11.0",
     "react-native-hyperlink": "^0.0.22",
-    "react-native-iap": "^12.10.5",
+    "react-native-iap": "^14.7.6",
     "react-native-image-crop-picker": "^0.41.2",
     "react-native-in-app-review": "^4.3.3",
     "react-native-inappbrowser-reborn": "^3.7.0",
     "react-native-installer-package-name": "^1.0.0",
     "react-native-keyboard-controller": "1.16.7",
     "react-native-mmkv": "3.2.0",
+    "react-native-nitro-modules": "^0.33.2",
     "react-native-otp-verify": "^1.1.6",
     "react-native-pager-view": "^6.8.1",
     "react-native-reanimated": "^3.17.5",

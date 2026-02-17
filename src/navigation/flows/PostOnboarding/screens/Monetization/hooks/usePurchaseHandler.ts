@@ -1,17 +1,17 @@
-import { Alert, EmitterSubscription, Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ErrorCode,
-  ProductPurchase,
+  EventSubscription,
+  ProductSubscriptionAndroid,
+  Purchase,
   PurchaseError,
-  SubscriptionAndroid,
-  SubscriptionOfferAndroid,
-  SubscriptionPurchase,
+  SubscriptionOffer,
+  SubscriptionProductReplacementParamsAndroid,
+  fetchProducts,
   getAvailablePurchases,
-  getSubscriptions,
   purchaseErrorListener,
   purchaseUpdatedListener,
-  ReplacementModesAndroid,
   useIAP,
 } from 'react-native-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -42,7 +42,7 @@ const usePurchaseHandler = (
   onError?: (error: string, pending: boolean, errorCode: string) => void,
   source?: string
 ) => {
-  const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
+  const { finishTransaction, requestPurchase } = useIAP();
   const { refetch: refetchProducts } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
@@ -53,7 +53,7 @@ const usePurchaseHandler = (
     select: (data) => data.showGooglePlayPaymentModal,
   });
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);
-  const transactionIdRef = useRef<string>();
+  const transactionIdRef = useRef<string>('');
 
   const { mutateAsync: playStoreMutation } = useVerifyPurchasePlayStoreMutation(
     {
@@ -143,7 +143,7 @@ const usePurchaseHandler = (
   });
 
   const verifyPurchase = useCallback(
-    async (purchase: SubscriptionPurchase | ProductPurchase) => {
+    async (purchase: Purchase) => {
       console.log(
         'reached verify purchase',
         purchase.productId,
@@ -157,12 +157,12 @@ const usePurchaseHandler = (
       const transactionDetails = {
         product_id: purchase.productId,
         transaction_date: purchase.transactionDate,
-        transaction_id: purchase.transactionId,
+        transaction_id: purchase.transactionId ?? undefined,
       };
       const orderDetails = {
         purchase_time: purchase.transactionDate,
-        purchase_token: purchase.purchaseToken,
-        order_id: purchase.transactionId,
+        purchase_token: purchase.purchaseToken ?? undefined,
+        order_id: purchase.transactionId ?? undefined,
       };
       const payload = {
         product_details: productDetails,
@@ -240,29 +240,30 @@ const usePurchaseHandler = (
   );
 
   const handlePayment = useCallback(
-    async (purchase: SubscriptionPurchase | ProductPurchase) => {
+    async (purchase: Purchase) => {
       console.log(
         'reached handle payment, txn id -> \n',
         purchase.transactionId
       );
       if (purchase.transactionId === transactionIdRef.current) return;
 
-      transactionIdRef.current = purchase.transactionId;
-      const receipt = purchase.transactionReceipt;
+      transactionIdRef.current = purchase.transactionId || '';
+      // In v14, transactionReceipt has been removed, use purchaseToken for validation
+      const receipt = purchase.purchaseToken;
       if (receipt) {
         await verifyPurchase(purchase);
-        console.log('receipt', receipt[1]);
       }
     },
     [verifyPurchase]
   );
   const handlePaymentError = useCallback(
     (error: PurchaseError) => {
+      console.log('>>error', error.message);
       if (onError) {
         onError(
-          errorMessages[error.code || ErrorCode.E_UNKNOWN],
-          error.code === ErrorCode.E_DEFERRED_PAYMENT ||
-            error.code === ErrorCode.E_NOT_ENDED,
+          errorMessages[(error.code || ErrorCode.Unknown) as string],
+          error.code === ErrorCode.DeferredPayment ||
+            error.code === ErrorCode.NotEnded,
           error.code ?? ''
         );
       }
@@ -270,8 +271,8 @@ const usePurchaseHandler = (
     [onError]
   );
 
-  const purchaseSubscriptionRef = useRef<EmitterSubscription | null>();
-  const purchaseErrorSubscriptionRef = useRef<EmitterSubscription | null>();
+  const purchaseSubscriptionRef = useRef<EventSubscription | null>(null);
+  const purchaseErrorSubscriptionRef = useRef<EventSubscription | null>(null);
   useEffect(() => {
     if (Platform.OS === 'android') {
       // flushFailedPurchasesCachedAsPendingAndroid()
@@ -308,7 +309,8 @@ const usePurchaseHandler = (
     };
   }, [flow, handlePayment, handlePaymentError]);
 
-  const initiatePurchase = async (skuId: string) => {
+  const initiatePurchase = async (skuId: string, offerId?: string) => {
+    console.log('>>offerId', offerId);
     if (Platform.OS === 'android' && config) {
       Alert.alert(
         'Caution!',
@@ -318,14 +320,29 @@ const usePurchaseHandler = (
       await new Promise((resolve) => setTimeout(resolve, 3000));
     }
 
-    const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
     const { deviceKey } = await getDeviceKey();
+    const products = await fetchProducts({
+      skus: [skuId],
+      type: 'in-app',
+    });
+    const product = products?.[0];
+    console.log('>>product', product);
+    const offer = (product as ProductSubscriptionAndroid)?.discountOffers?.find(
+      (item) => item.id === offerId ?? ''
+    );
+    console.log('>>offer', offer);
     if (Platform.OS === 'android') {
       try {
         await requestPurchase({
-          ...itemSkus,
-          obfuscatedAccountIdAndroid: deviceKey,
-          obfuscatedProfileIdAndroid: userUuid,
+          type: 'in-app',
+          request: {
+            google: {
+              skus: [skuId],
+              obfuscatedAccountId: deviceKey,
+              obfuscatedProfileId: userUuid,
+              offerToken: offer?.offerTokenAndroid || undefined,
+            },
+          },
         });
       } catch (err) {
         console.log('===>', err);
@@ -334,11 +351,16 @@ const usePurchaseHandler = (
     } else if (Platform.OS === 'ios') {
       try {
         const purchase = await requestPurchase({
-          appAccountToken: userUuid,
-          ...itemSkus,
+          type: 'in-app',
+          request: {
+            ios: {
+              sku: skuId,
+              appAccountToken: userUuid,
+            },
+          },
         });
         if (purchase && flow == 'ai') {
-          handlePayment(purchase as ProductPurchase);
+          handlePayment(purchase as Purchase);
         }
       } catch (e) {
         handlePaymentError(e);
@@ -351,7 +373,8 @@ const usePurchaseHandler = (
     skuId: string,
     basePlanId: string,
     offerId?: string,
-    iosOfferDetails?: OfferSignature
+    iosOfferDetails?: OfferSignature,
+    psSubReplacementMode?: number
   ) => {
     try {
       if (Platform.OS === 'android' && config) {
@@ -364,64 +387,118 @@ const usePurchaseHandler = (
         await new Promise((resolve) => setTimeout(resolve, 3000));
       }
       const { deviceKey } = await getDeviceKey();
-      const subscriptions = await getSubscriptions({ skus: [skuId] });
+      const subscriptions = await fetchProducts({
+        skus: [skuId],
+        type: 'subs',
+      });
       let activePurchaseToken = '';
+      // let activeProductId = '';
       if (Platform.OS === 'android') {
         try {
           const availablePurchases = await getAvailablePurchases();
-          // const activeSubscription = availablePurchases.find(
-          //   (p) => p.productId !== skuId && p.purchaseToken
-          // );
           if (availablePurchases.length > 0) {
             activePurchaseToken = availablePurchases[0].purchaseToken!;
+            // activeProductId = availablePurchases[0].productId;
           }
         } catch (e) {
           console.log('Error fetching available purchases', e);
         }
       }
       if (Platform.OS === 'android') {
-        const subscription = subscriptions[0] as SubscriptionAndroid;
-        let subscriptionItem: SubscriptionOfferAndroid | undefined;
+        if (!subscriptions || subscriptions.length === 0) {
+          throw new Error('No subscription found for the given SKU');
+        }
+        const subscription = subscriptions[0] as ProductSubscriptionAndroid;
+        let subscriptionItem: SubscriptionOffer | undefined;
         if (offerId) {
-          subscriptionItem = subscription.subscriptionOfferDetails.find(
-            (item) => item.basePlanId === basePlanId && item.offerId === offerId
+          subscriptionItem = subscription.subscriptionOffers.find(
+            (item) =>
+              item.basePlanIdAndroid === basePlanId && item.id === offerId
           );
         } else {
-          subscriptionItem = subscription.subscriptionOfferDetails.find(
-            (item) => item.basePlanId === basePlanId && item.offerId === null
+          // When no offerId, find the base plan offer (where id matches basePlanId)
+          subscriptionItem = subscription.subscriptionOffers.find(
+            (item) =>
+              item.basePlanIdAndroid === basePlanId && item.id === basePlanId
           );
         }
         let offerToken = '';
         if (subscriptionItem) {
-          offerToken = subscriptionItem.offerToken;
+          offerToken = subscriptionItem.offerTokenAndroid ?? '';
         }
-        await requestSubscription({
-          sku: skuId,
+        const googleRequest: {
+          skus: string[];
+          subscriptionOffers: Array<{ offerToken: string; sku: string }>;
+          obfuscatedAccountId: string;
+          obfuscatedProfileId: string | undefined;
+          isOfferPersonalized: boolean;
+          subscriptionProductReplacementParams?: SubscriptionProductReplacementParamsAndroid;
+          purchaseToken?: string;
+          replacementMode?: number;
+        } = {
+          skus: [skuId],
           subscriptionOffers: [{ offerToken: offerToken, sku: skuId }],
-          obfuscatedAccountIdAndroid: deviceKey,
-          obfuscatedProfileIdAndroid: userUuid,
+          obfuscatedAccountId: deviceKey,
+          obfuscatedProfileId: userUuid,
           isOfferPersonalized: true,
-          purchaseTokenAndroid: activePurchaseToken || undefined,
-          replacementModeAndroid: activePurchaseToken
-            ? ReplacementModesAndroid.CHARGE_PRORATED_PRICE
-            : undefined,
+          purchaseToken: activePurchaseToken || undefined,
+          replacementMode: psSubReplacementMode ?? undefined,
+        };
+
+        // Only add replacement params if there's an active subscription to replace
+        // if (activePurchaseToken && activeProductId) {
+        //   googleRequest.subscriptionProductReplacementParams = {
+        //     oldProductId: activeProductId,
+        //     replacementMode:
+        //       'charge-prorated-price' as SubscriptionReplacementModeAndroid,
+        //   };
+
+        //   // Track subscription replacement event
+        //   AnalyticsManager.logEvent({
+        //     eventType: EventEnum.Purchase,
+        //     eventName: 'subscription initiated',
+        //     properties: {
+        //       source: source,
+        //       oldProductId: activeProductId,
+        //       newProductId: skuId,
+        //       basePlanId: basePlanId,
+        //       offerId: offerId,
+        //       replacementMode: 'charge-prorated-price',
+        //       googleRequest,
+        //       activePurchaseToken,
+        //       activeProductId,
+        //     },
+        //   });
+        // }
+
+        console.log('>>payload', googleRequest);
+        await requestPurchase({
+          type: 'subs',
+          request: {
+            google: googleRequest,
+          },
         });
       } else if (Platform.OS === 'ios') {
-        const res = await requestSubscription({
-          sku: skuId,
-          appAccountToken: userUuid,
-          withOffer: iosOfferDetails
-            ? {
-                signature: iosOfferDetails.signature,
-                identifier: offerId ?? '',
-                keyIdentifier: iosOfferDetails.keyId,
-                nonce: iosOfferDetails.nonce,
-                timestamp: iosOfferDetails.timestamp,
-              }
-            : undefined,
+        const res = await requestPurchase({
+          type: 'subs',
+          request: {
+            ios: {
+              sku: skuId,
+              appAccountToken: userUuid,
+              withOffer: iosOfferDetails
+                ? {
+                    signature: iosOfferDetails.signature,
+                    identifier: offerId ?? '',
+                    keyIdentifier: iosOfferDetails.keyId,
+                    nonce: iosOfferDetails.nonce,
+                    timestamp: iosOfferDetails.timestamp,
+                  }
+                : undefined,
+            },
+          },
         });
         if (flow === 'premium-discount' && Platform.OS === 'ios') {
-          handlePayment(res as SubscriptionPurchase);
+          handlePayment(res as Purchase);
         }
       }
     } catch (error) {

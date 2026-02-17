@@ -41,7 +41,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -482,7 +482,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
     }
   }, [purchaseProducts]);
 
@@ -502,6 +502,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     try {
       const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
       const productSkuId = selectedBasePlan?.productSkuId ?? '';
+      const psSubReplacementMode = selectedBasePlan?.psSubReplacementMode;
       setHasInitiatedPurchase(true);
       setCurrentGroupType(selectedBasePlan?.groupType);
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
@@ -537,7 +538,8 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
               productSkuId,
               basePlanIdentifier,
               offerIdentifier,
-              iosOfferDetails
+              iosOfferDetails,
+              undefined
             );
           }
         } else {
@@ -546,18 +548,20 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            undefined
+            undefined,
+            psSubReplacementMode
           );
         }
       } else {
         startLoading();
-        initiatePurchase(productSkuId);
+        initiatePurchase(productSkuId, offerIdentifier);
       }
     } catch (e) {
       console.log('>>e', e);
     }
   }, [
     buttonLabel,
+    selectedBasePlan?.psSubReplacementMode,
     selectedBasePlan?.productSkuId,
     selectedBasePlan?.basePlanIdentifier,
     selectedBasePlan?.offerIdentifier,

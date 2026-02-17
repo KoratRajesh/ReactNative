@@ -1,3 +1,4 @@
+# Dependencies & caches (EAS installs these)
 node_modules/
 .expo/
 dist/
@@ -9,11 +10,33 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
+
+# Git history (often 1GB+)
+.git/
+
+# Native build artifacts (EAS builds from source)
+android/build/
+android/.gradle/
+android/app/build/
+android/.kotlin/
+ios/Pods/
+ios/build/
+*.xcuserstate
+
+# Docs & tooling (not needed for build)
 .DS_Store
 lint-staged.config.mjs
 .husky/
 .storybook/
 .vscode/
+.idea/
+.cursor/
+docs/
 dev-clients/
+
+# Build outputs & logs
 *.ipa
 *.apk
+*.log
+coverage/
+.nyc_output/

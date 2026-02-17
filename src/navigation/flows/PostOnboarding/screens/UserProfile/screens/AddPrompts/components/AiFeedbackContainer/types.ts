@@ -5,6 +5,7 @@ export type Props = {
     isWaitingForUserInput: boolean;
   };
   aiFeedback: string;
+  answerType?: 'feedback' | 'answer_suggestion';
   isFeedbackLoading: boolean;
   getFeedback: () => void;
   prompt: string;

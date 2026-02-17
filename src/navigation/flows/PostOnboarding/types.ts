@@ -1,15 +1,3 @@
-import { MatchProfile, MatchUgcMemes, Profile } from '@api/v3/matches/types';
-import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
-import type {
-  ChatRoom,
-  DateStampMessage,
-  DropoffOffersSourceName,
-  Intervention,
-  MatchActionType,
-  Message,
-  PurchasableGroupTypes,
-  PurchaseFlowSourceName,
-} from '@types';
 import type {
   BehaviorScoreScreenStackParamList,
   ChatMessagesScreenStackParamList,
@@ -24,15 +12,28 @@ import type {
   UnderageScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
+import type {
+  ChatRoom,
+  DateStampMessage,
+  DropoffOffersSourceName,
+  Intervention,
+  MatchActionType,
+  Message,
+  PurchasableGroupTypes,
+  PurchaseFlowSourceName,
+} from '@types';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 
-import { SectionType } from '@api/v1';
-import { FetchFlowProductsResponse } from '@api/v1/products/types';
-import type { NavigatorScreenParams } from '@react-navigation/native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
-import { MonetizationFlowStackParamList } from './screens/Monetization';
-import { PreferenceTypes } from './screens/Preferences/types';
 import { AIBotV2StackParamList } from './screens/Home/screens/AiBotV2/types';
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import { MonetizationFlowStackParamList } from './screens/Monetization';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import { PreferenceTypes } from './screens/Preferences/types';
+import { Profile } from '@api/v3/matches/types';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { SectionType } from '@api/v1';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {

@@ -8,3 +8,16 @@ index 2a55193..412b138 100644
  Detector_compileSdkVersion=28
  Detector_buildToolsVersion=28.0.3
  Detector_targetSdkVersion=28
+diff --git a/node_modules/react-native-detector/android/src/main/java/com/reactnativedetector/ScreenshotDetectionDelegate.kt b/node_modules/react-native-detector/android/src/main/java/com/reactnativedetector/ScreenshotDetectionDelegate.kt
+index b8964d3..c62b6e2 100644
+--- a/node_modules/react-native-detector/android/src/main/java/com/reactnativedetector/ScreenshotDetectionDelegate.kt
++++ b/node_modules/react-native-detector/android/src/main/java/com/reactnativedetector/ScreenshotDetectionDelegate.kt
+@@ -57,7 +57,7 @@ class ScreenshotDetectionDelegate(val context: Context, val listener: Screenshot
+     }
+ 
+     private fun isScreenshotPath(path: String?): Boolean {
+-        return path != null && path.toLowerCase().contains("screenshots") && previousPath != path
++        return path != null && path.lowercase().contains("screenshots") && previousPath != path
+     }
+ 
+     private fun getFilePathFromContentResolver(context: Context, uri: Uri): String? {

@@ -5,26 +5,6 @@ import {
 } from '../../../ProfileBoost';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { InitData, PurchasableGroupTypes } from '@types';
-import React, {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
   Animated,
   Dimensions,
   Modal,
@@ -53,6 +33,27 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
+import { InitData, PurchasableGroupTypes } from '@types';
+import {
+  InviteConnectionsBottomSheet,
+  MemeOfficerCard,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Props, SessionLevelInfo } from './types';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import React, {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -74,11 +75,10 @@ import { QueryKeyGenerator } from '@utils';
 import { ScrollView } from 'react-native-gesture-handler';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { createSelector } from 'reselect';
-import styles from './styles';
 import { deepLinkToSubscriptions } from 'react-native-iap';
+import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Props, SessionLevelInfo } from './types';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -458,7 +458,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     setIsCancelAutoRenewalVisible(false);
   };
   const onPressCancelAutoRenewal = useCallback(() => {
-    deepLinkToSubscriptions({ sku: otherActiveRenewable?.skuId });
+    deepLinkToSubscriptions({ skuAndroid: otherActiveRenewable?.skuId });
     setIsCancelAutoRenewalVisible(false);
   }, [otherActiveRenewable?.skuId]);
 
@@ -839,7 +839,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     totalBoost > 0 ||
     total1DayBoost > 0 ||
     (profileBoostData && profileBoostData.profileBoostEndTs > Date.now());
-
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -934,7 +933,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             discount={offerdiscountPercentage}
             dismissModal={dismissDiscountOffer}
             offerDisplayText={offerDisplayText}
-            offerGroupType="SUBSCRIPTION_PLUS"
+            offerGroupType={premiumOfferBubbleMeta?.offerGroupType}
             subTitle={
               offerEndTime ? (
                 <Timer

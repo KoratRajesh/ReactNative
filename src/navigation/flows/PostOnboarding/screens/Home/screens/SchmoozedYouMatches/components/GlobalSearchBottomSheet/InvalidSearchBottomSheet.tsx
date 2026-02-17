@@ -1,18 +1,18 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-
+import { BellIcon, PrimaryButton, StyledText, TickIcon } from '@components';
 import {
   BottomSheetMeta,
   BottomSheetMetaType,
   CtaType,
 } from '@api/v3/matches/types';
-import { BellIcon, PrimaryButton, StyledText, TickIcon } from '@components';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useState } from 'react';
+
 import Arrow from '@components/oasis/Icon/Arrow';
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
 import { MatchLocationCard } from '@navigation/flows/PostOnboarding/screens/Preferences/components/Settings/components';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import { useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
 
 export const InvalidSearchBottomSheet = ({
   bottomSheetMeta,
@@ -120,7 +120,7 @@ export const InvalidSearchBottomSheet = ({
       {!!bottomSheetMeta?.notifyMeBoxMeta?.show && (
         <View style={styles.notifyMeBox}>
           <StyledText style={styles.centeredText} variant="b2-m">
-            Preference saved. Set an alert, and we'll notify you when we find a
+            Preference saved. Set an alert, and we&apos;ll notify you when we find a
             match.
           </StyledText>
           <PrimaryButton

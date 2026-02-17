@@ -8,7 +8,7 @@ import { ProductDetails } from '@api/v1/products/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { Props } from './types';
 import { StyledText } from '@components';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import styles from './styles';
 import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 
@@ -55,7 +55,7 @@ const AIPurchaseSheet = ({
 
   useEffect(() => {
     if (aiProducts) {
-      getProducts({ skus: aiProducts.map((item) => item.productSkuId) });
+      fetchProducts({ skus: aiProducts.map((item) => item.productSkuId) });
     }
   }, [aiProducts, currentPersona]);
 
@@ -82,7 +82,7 @@ const AIPurchaseSheet = ({
       onPurchaseStart();
       setCurrentPlan(plan);
       setTimeout(() => {
-        initiatePurchase(plan.productSkuId);
+        initiatePurchase(plan.productSkuId, plan.offerIdentifier);
       }, 100);
     },
     [currentPersona, initiatePurchase, onPurchaseStart]

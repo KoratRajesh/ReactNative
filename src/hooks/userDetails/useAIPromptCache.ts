@@ -1,9 +1,8 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
+import Constants from 'expo-constants';
+import { useQueryClient } from '@providers';
 import { useSignInStatus } from '@hooks';
 
 const REQUEST_RETRY_COUNT: number =
@@ -14,6 +13,7 @@ type QueryData = {
     prompt: string;
     response: string;
     aiFeedback: string;
+    answerType: 'feedback' | 'answer_suggestion';
   }[];
 };
 interface Options<TData>
