@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  Easing,
+  runOnJS,
+} from 'react-native-reanimated';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
@@ -24,16 +31,15 @@ import {
   useShortcutConfigInfo,
   useProfileBoostQuery,
 } from '@hooks';
-// import { ReviewState } from '@types';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { getFetchMatchPercent } from '@utils';
 import { ProductNugdeProps } from './types';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { useWidgetRotation } from './useWidgetRotation';
 
 const UNDO_COUNTDOWN = 8;
-const ROTATE_WIDGETS_INTERVAL_MS = 10000;
 
 const FeedHeaderWidgetV2 = () => {
   const { data: userDetails } = useUserDetailsQuery({});
@@ -61,12 +67,6 @@ const FeedHeaderWidgetV2 = () => {
       MemeSwipeCountManager.initialize(progressBarState?.memeSwipes ?? 0);
     }
   }, [widgetDetails]);
-
-  // const reviewState = userDetails?.reviewState;
-  // const hasBlockedMatchSuggestions =
-  //   reviewState === ReviewState.Challenged ||
-  //   reviewState === ReviewState.Rejected ||
-  //   reviewState === ReviewState.UnderReview;
 
   const u2PokesCount = useMemo(() => {
     return syGrid?.find((item) => item.title === 'POKE')?.data?.length ?? 0;
@@ -97,17 +97,6 @@ const FeedHeaderWidgetV2 = () => {
     }
   }, [undoProfile, lastUndoProfileId]);
 
-  // Fallback widgets rotation
-  const [rotationIndex, setRotationIndex] = useState(0);
-
-  // Rotate fallback widgets every 30 seconds
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setRotationIndex((prev) => (prev + 1) % 3);
-    }, ROTATE_WIDGETS_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, []);
-
   const isHaveShortcuts = useMemo(
     () => availableItems?.itemsAvailable?.shortcutProfile ?? 0 > 0,
     [availableItems?.itemsAvailable?.shortcutProfile]
@@ -129,38 +118,29 @@ const FeedHeaderWidgetV2 = () => {
     userDetails?.matchWithGenders?.includes('Female') &&
     userDetails?.matchWithGenders?.length === 1;
 
-  // Priority widget logic
-  const activeWidget = useMemo(() => {
-    // P1: FIRST_PROFILE_REC - Show until first profile rec comes
-    const showMatchWidget =
-      // !hasBlockedMatchSuggestions &&
-      !!widgetDetails?.widgetDetails?.showProgressBar;
-    // if (hasBlockedMatchSuggestions || showMatchWidget) {
+  // Collect all eligible widgets for rotation (OG Cycle - P0 to P8)
+  const eligibleWidgets = useMemo(() => {
+    const widgets: ProductNugdeProps[] = [];
+    const isWoman = userDetails?.gender === 'Female';
+    const swipeCount = MemeSwipeCountManager.swipeCount;
+
+    // P0: Profile Nudge (Show until first profile rec comes)
+    const showMatchWidget = !!widgetDetails?.widgetDetails?.showProgressBar;
     if (showMatchWidget) {
-      return {
+      widgets.push({
         type: 'FIRST_PROFILE_REC' as const,
         count: getFetchMatchPercent(
-          MemeSwipeCountManager.swipeCount,
+          swipeCount,
           matchEquationData?.equation ?? [10, 10]
         ),
         photoUrl:
           widgetDetails?.widgetDetails.progressBarState?.widgetUserPhotos?.[0],
-      };
+      });
     }
 
-    // P2: UNDO - Highest priority when condition met trigger: Every time when user snoozes a profile rec dismiss: After 8 seconds (configured in UNDO_COUNTDOWN)
-    if (undoProfile && !undoDismissed) {
-      return {
-        type: 'UNDO' as const,
-        name: undoProfile.otherUserProfile.firstName,
-        photoUrl: undoProfile.otherUserProfile.userMedia[0].photoUrl,
-        onTimerExpire: () => setUndoDismissed(true),
-      };
-    }
-
-    // P2: POKE - High priority when available trigger: When poke profiles are available dismiss: In next session or if Undo widget condition met
+    // P2: Poke
     if (u2PokesCount > 0 || pokeProfiles.length > 0) {
-      return {
+      widgets.push({
         type: 'POKE' as const,
         user2:
           u2PokesCount > 0
@@ -174,82 +154,252 @@ const FeedHeaderWidgetV2 = () => {
         userGender: userDetails?.gender,
         targetGender:
           u2PokesCount > 0 ? undefined : pokeProfile?.otherUserProfile?.gender,
-      };
+      });
     }
 
-    // P3: Schmooze Personality (INSIGHT) trigger: After 80 swipes (men) / 30 swipes (women) dismiss: After 5 seconds or 3 meme swipes
-    const shouldShowInsight = remainingSwipeCount <= 10 && !isInsightRevealed;
-    if (shouldShowInsight) {
-      return { type: 'INSIGHT' as const, count: remainingSwipeCount };
+    // P3: Personality (Regular Rotation within specific swipe range)
+    const isPersonalityInRange = isWoman
+      ? remainingSwipeCount >= 40
+      : remainingSwipeCount >= 90;
+    if (isPersonalityInRange && remainingSwipeCount > 0 && !isInsightRevealed) {
+      widgets.push({
+        type: 'INSIGHT' as const,
+        count: remainingSwipeCount,
+        isStatic: true,
+      });
     }
 
-    // P4: SHORTCUT trigger: If user doesn't have shortcut balance but has shortcut profiles available
+    // P4: Shortcut
     if (isShortcutAvailable && !isHaveShortcuts) {
-      return { type: 'SHORTCUT' as const };
+      widgets.push({
+        type: 'SHORTCUT' as const,
+      });
     }
 
-    // P5: Rotating widgets (AI Search, Interests, Religious Beliefs) Rotate every ROTATE_WIDGETS_INTERVAL_MS when nothing else to show These are shown when profile is filled and nothing else is available
+    // P5: AI Search (PEOPLE_FINDER) - if not purchased
+    if (!isHaveAiSearch) {
+      widgets.push({
+        type: 'PEOPLE_FINDER' as const,
+        userGender: userDetails?.gender,
+      });
+    }
+
+    // P6: Interest - If not filled
     const hasInterests =
       userDetails?.interests && userDetails.interests.length > 0;
-    const hasReligiousBelief = !!userDetails?.religiousBelief;
-    // Build rotation array based on what's not filled
-    const fallbackWidgets: Array<
-      'PEOPLE_FINDER' | 'INTEREST' | 'RELIGIOUS_BELIEFS'
-    > = [];
-
-    // AI Search - if not purchased
-    if (!isHaveAiSearch) fallbackWidgets.push('PEOPLE_FINDER');
-
-    // Interests - If not filled
     if (!hasInterests) {
-      fallbackWidgets.push('INTEREST');
+      widgets.push({
+        type: 'INTEREST' as const,
+        userGender: userDetails?.gender,
+      });
     }
 
-    // Religious Beliefs - If not filled
+    // P7: RB (Religious Beliefs) - If not filled
+    const hasReligiousBelief = !!userDetails?.religiousBelief;
     if (!hasReligiousBelief) {
-      fallbackWidgets.push('RELIGIOUS_BELIEFS');
+      widgets.push({
+        type: 'RELIGIOUS_BELIEFS' as const,
+        userGender: userDetails?.gender,
+      });
     }
 
-    // Get current widget from rotation
-    if (fallbackWidgets.length > 0) {
-      const currentWidget =
-        fallbackWidgets[rotationIndex % fallbackWidgets.length];
-      return { type: currentWidget, userGender: userDetails?.gender };
-    }
-    // P6: BOOST
+    // P8: Boost - Add if eligible
     if (!isProfileBoostActive && souldBeMaleAndMatchWithFemaleOnly) {
-      return { type: 'BOOST' as const };
+      widgets.push({ type: 'BOOST' as const });
     }
+
+    return widgets;
   }, [
-    u2PokesCount,
-    undoProfile,
-    isHaveAiSearch,
-    rotationIndex,
-    undoDismissed,
-    isHaveShortcuts,
-    isInsightRevealed,
-    remainingSwipeCount,
-    isProfileBoostActive,
-    isShortcutAvailable,
-    pokeProfiles.length,
-    userDetails?.interests,
-    matchEquationData?.equation,
-    userDetails?.religiousBelief,
     userDetails?.gender,
+    userDetails?.interests,
+    userDetails?.religiousBelief,
+    widgetDetails?.widgetDetails?.showProgressBar,
+    widgetDetails?.widgetDetails.progressBarState?.widgetUserPhotos,
+    u2PokesCount,
+    pokeProfiles.length,
+    remainingSwipeCount,
+    isInsightRevealed,
+    isShortcutAvailable,
+    isHaveShortcuts,
+    isHaveAiSearch,
+    isProfileBoostActive,
     souldBeMaleAndMatchWithFemaleOnly,
+    matchEquationData?.equation,
     pokeProfile?.otherUserProfile?.firstName,
     pokeProfile?.otherUserProfile?.userMedia,
     pokeProfile?.otherUserProfile?.gender,
-    widgetDetails?.widgetDetails?.showProgressBar,
-    widgetDetails?.widgetDetails.progressBarState?.widgetUserPhotos,
-    // hasBlockedMatchSuggestions,
   ]);
+
+  // Check for interrupt widgets (Overwrite Logic - UNDO or FIRST INSIGHT)
+  const interruptWidget = useMemo<ProductNugdeProps | null>(() => {
+    // Overwrite Logic 1: Undo Snooze
+    if (undoProfile && !undoDismissed) {
+      return {
+        type: 'UNDO' as const,
+        name: undoProfile.otherUserProfile.firstName,
+        photoUrl: undoProfile.otherUserProfile.userMedia[0].photoUrl,
+        onTimerExpire: () => setUndoDismissed(true),
+      };
+    }
+
+    // Overwrite Logic 2: Schmooze Personality (Specific Swipe Trigger)
+    const isWoman = userDetails?.gender === 'Female';
+    const isOverwriteTrigger = isWoman
+      ? remainingSwipeCount === 25
+      : remainingSwipeCount === 45;
+
+    if (isOverwriteTrigger && remainingSwipeCount > 0 && !isInsightRevealed) {
+      return { type: 'INSIGHT' as const, count: remainingSwipeCount };
+    }
+
+    return null;
+  }, [
+    undoProfile,
+    undoDismissed,
+    userDetails?.gender,
+    remainingSwipeCount,
+    isInsightRevealed,
+  ]);
+
+  // Use the widget rotation hook
+  const { currentWidget: rotatedWidget } = useWidgetRotation({
+    eligibleWidgets,
+    interruptWidget,
+  });
+
+  // Display the active widget (P0 to P8 or Overwrite)
+  const activeWidget = rotatedWidget;
 
   // if (hasBlockedMatchSuggestions) return null;
   if (!activeWidget) return null;
+
   return (
     <View>
-      <ProductNugdeWidget {...activeWidget} />
+      <AnimatedWidgetWrapper activeWidget={activeWidget} />
+    </View>
+  );
+};
+
+// Animated wrapper component to handle fade transitions
+const AnimatedWidgetWrapper = ({
+  activeWidget,
+}: {
+  activeWidget: ProductNugdeProps;
+}) => {
+  const [displayWidget, setDisplayWidget] =
+    useState<ProductNugdeProps>(activeWidget);
+  const [previousWidget, setPreviousWidget] =
+    useState<ProductNugdeProps | null>(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const displayOpacity = useSharedValue(1);
+  const previousOpacity = useSharedValue(0);
+  const displayTranslateX = useSharedValue(0);
+  const previousTranslateX = useSharedValue(0);
+
+  useEffect(() => {
+    // Check if widget type changed
+    if (displayWidget.type !== activeWidget.type) {
+      // Store current as previous
+      setPreviousWidget(displayWidget);
+      setIsTransitioning(true);
+
+      // Use requestAnimationFrame to ensure previous widget is rendered first
+      requestAnimationFrame(() => {
+        // Setup positions for slide animation
+        displayTranslateX.value = 400; // New widget starts from right
+        previousTranslateX.value = 0; // Old widget at center
+        displayOpacity.value = 0;
+        previousOpacity.value = 1;
+
+        // Update display widget after animation values are set
+        setDisplayWidget(activeWidget);
+
+        // Start animations immediately after state update
+        requestAnimationFrame(() => {
+          // Animate slide + fade
+          displayTranslateX.value = withTiming(0, {
+            duration: 300,
+            easing: Easing.inOut(Easing.ease),
+          });
+
+          previousTranslateX.value = withTiming(-400, {
+            duration: 300,
+            easing: Easing.inOut(Easing.ease),
+          });
+
+          displayOpacity.value = withTiming(1, {
+            duration: 300,
+            easing: Easing.inOut(Easing.ease),
+          });
+
+          previousOpacity.value = withTiming(
+            0,
+            {
+              duration: 300,
+              easing: Easing.inOut(Easing.ease),
+            },
+            (finished) => {
+              if (finished) {
+                runOnJS(setIsTransitioning)(false);
+                runOnJS(setPreviousWidget)(null);
+              }
+            }
+          );
+        });
+      });
+    } else {
+      setDisplayWidget(activeWidget);
+    }
+  }, [
+    activeWidget,
+    displayWidget.type,
+    displayOpacity,
+    previousOpacity,
+    displayTranslateX,
+    previousTranslateX,
+    displayWidget,
+  ]);
+
+  const displayAnimatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: displayOpacity.value,
+      transform: [{ translateX: displayTranslateX.value }],
+    };
+  });
+
+  const previousAnimatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: previousOpacity.value,
+      transform: [{ translateX: previousTranslateX.value }],
+    };
+  });
+
+  return (
+    <View style={{ overflow: 'hidden' }}>
+      {isTransitioning && previousWidget ? (
+        <>
+          {/* Previous widget - base layer, fades out while sliding */}
+          <Animated.View style={previousAnimatedStyle}>
+            <ProductNugdeWidget {...previousWidget} />
+          </Animated.View>
+
+          {/* Display widget - overlay, fades in while sliding */}
+          <Animated.View
+            style={[
+              { position: 'absolute', top: 0, left: 0, right: 0 },
+              displayAnimatedStyle,
+            ]}
+          >
+            <ProductNugdeWidget {...displayWidget} />
+          </Animated.View>
+        </>
+      ) : (
+        //no transition - just show display widget without animation
+        <View>
+          <ProductNugdeWidget {...displayWidget} />
+        </View>
+      )}
     </View>
   );
 };

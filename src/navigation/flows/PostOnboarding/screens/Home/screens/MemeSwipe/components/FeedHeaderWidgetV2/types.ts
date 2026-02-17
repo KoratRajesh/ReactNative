@@ -1,14 +1,16 @@
+export type FeedWidgetType =
+  | 'POKE'
+  | 'BOOST'
+  | 'SHORTCUT'
+  | 'UNDO'
+  | 'PEOPLE_FINDER'
+  | 'INTEREST'
+  | 'RELIGIOUS_BELIEFS'
+  | 'INSIGHT'
+  | 'FIRST_PROFILE_REC';
+
 export type ProductNugdeProps = {
-  type:
-    | 'POKE'
-    | 'BOOST'
-    | 'SHORTCUT'
-    | 'UNDO'
-    | 'PEOPLE_FINDER'
-    | 'INTEREST'
-    | 'RELIGIOUS_BELIEFS'
-    | 'INSIGHT'
-    | 'FIRST_PROFILE_REC';
+  type: FeedWidgetType;
   user2?: string;
   name?: string;
   photoUrl?: string;
@@ -17,4 +19,5 @@ export type ProductNugdeProps = {
   onTimerExpire?: () => void;
   userGender?: string;
   targetGender?: string;
+  isStatic?: boolean;
 };

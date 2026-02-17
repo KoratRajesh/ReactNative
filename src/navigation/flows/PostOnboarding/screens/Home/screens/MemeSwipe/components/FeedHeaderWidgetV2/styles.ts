@@ -3,18 +3,6 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bgGradient: StyleSheet.absoluteFillObject,
-  blurView: {
-    flex: 1,
-  },
-  blurViewWrap: {
-    borderRadius: borderRadii.sm,
-    bottom: 0,
-    left: 0,
-    overflow: 'hidden',
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
   boostIcon: {
     height: 40,
     width: 40,
@@ -23,9 +11,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     height: 40,
     width: 40,
-  },
-  fullWidthWidget: {
-    height: 70,
   },
   gradientWidth: {
     width: 170,
@@ -125,21 +110,6 @@ const styles = StyleSheet.create({
     height: 24,
     justifyContent: 'center',
     position: 'absolute',
-  },
-  undoWidget: {
-    borderBottomRightRadius: 0,
-    borderRightWidth: 0,
-    borderTopRightRadius: 0,
-    flex: 1,
-  },
-  undoWrap: {
-    bottom: 0,
-    justifyContent: 'center',
-    left: 20,
-    minHeight: 50,
-    position: 'absolute',
-    right: 0,
-    top: 0,
   },
   wrapper: {
     alignItems: 'center',
