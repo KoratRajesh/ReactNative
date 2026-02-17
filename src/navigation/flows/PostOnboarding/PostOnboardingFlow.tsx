@@ -1646,6 +1646,7 @@ const PostOnboardingFlow = () => {
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 body: interventionData.modal_meta.body_1,
+                body2: interventionData.modal_meta.body_2,
                 showModal: chatroomCreatedData.showModal
                   ? false
                   : interventionData.modal_meta.show_modal,
@@ -4182,7 +4183,6 @@ const PostOnboardingFlow = () => {
   };
   // Initialize chatrooms_v2 listener (singleton pattern ensures only one listener)
   useChatRoomsV2Listener();
-
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>
@@ -4230,6 +4230,7 @@ const PostOnboardingFlow = () => {
         >
           <ReferredModal
             body1={isReferralModalVisible.body}
+            body2={isReferralModalVisible.body2 || ''}
             title={isReferralModalVisible.title}
             onClose={() => {
               setIsReferralModalVisible((prev) => ({

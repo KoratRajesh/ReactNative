@@ -22,6 +22,9 @@ export type ReferralRaw = {
   cta: string;
   share_message: string;
   is_eligible: boolean;
+  misc_info: string;
+  shared_profiles: { name: string; profile_pic: string }[];
+  bottom_sheet_header: string;
 };
 
 export type FetchReferralCardResponse = {

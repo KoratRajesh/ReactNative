@@ -14,7 +14,7 @@ import { colors } from '@foundation';
 import styles from './styles';
 import React, { useEffect } from 'react';
 
-const ReferredModal = ({ title, body1, onClose }: Props) => {
+const ReferredModal = ({ title, body1, body2, onClose }: Props) => {
   const { data: obfuscatedReferrerId } = useUserDetailsQuery({
     select: (data) => data?.obfuscatedReferrerId,
   });
@@ -90,18 +90,19 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
       return <React.Fragment key={`text-${part}`}>{part}</React.Fragment>;
     });
   };
-
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <View style={styles.modalWrapper}>
-        <FastImage
-          resizeMode="cover"
-          style={styles.image}
-          source={{
-            uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/referral/normalinvite.webp',
-          }}
-        />
+        {body2 ? (
+          <FastImage
+            resizeMode="cover"
+            style={styles.image}
+            source={{
+              uri: body2,
+            }}
+          />
+        ) : null}
         <View style={styles.textWrapper}>
           <StyledText style={{ textAlign: 'center' }} variant="h3">
             {title}

@@ -311,7 +311,7 @@ const ApiClient = async <TResponse>(
     if (remoteBaseUrl && remoteBaseUrl.includes('https://')) {
       baseUrl = remoteBaseUrl;
     }
-    apiPath = `${apiOrigin ?? baseUrl}${path}`;
+    apiPath = `${'https://vhagar.schmooze.tech' ?? baseUrl}${path}`;
 
     const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>
       apiPath.toString().includes(preLoginPath)

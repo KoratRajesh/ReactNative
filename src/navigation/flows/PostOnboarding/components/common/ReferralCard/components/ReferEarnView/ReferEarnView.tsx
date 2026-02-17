@@ -20,13 +20,10 @@ const ReferEarnView = () => {
     invitedCount == 0 ? 10 : Math.min((invitedCount / maxCount) * 100, 100);
   const title = data?.title ?? '';
   const subtitle = data?.subtitle ?? '';
-  const isEligible = invitedCount > 0; //data?.isEligible ?? false;
-  const giftUrl = data?.giftImageUrl ?? '';
-  const friendsList = [
-    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/referral/normalinvite.webp',
-    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/referral/normalinvite.webp',
-    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/referral/normalinvite.webp',
-  ];
+  const isEligible = data?.isEligible ?? false;
+  const giftUrl = data?.icon ?? '';
+  const friendsList =
+    data?.sharedProfiles?.map((item) => item.profilePic) ?? [];
 
   const friendsListIcon = friendsList.slice(0, 3).map((item, index) => (
     <FastImage

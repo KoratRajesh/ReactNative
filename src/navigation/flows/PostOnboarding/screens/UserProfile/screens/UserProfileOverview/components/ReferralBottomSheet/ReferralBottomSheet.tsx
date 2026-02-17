@@ -7,6 +7,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import {
+  openNativeShareSheet,
   shareToInstagramDirect,
   shareToWhatsapp,
 } from '@hooks/memeData/useShareMemeMutation/utils';
@@ -25,16 +26,16 @@ const supportedPlatforms = {
 
 const ReferralBottomSheet = ({
   source,
-  isChatNudge,
-}: {
+}: // isChatNudge,
+{
   source: 'Profile Landing Page' | 'Chats' | 'Meme Screen' | 'Preferences';
   isChatNudge?: boolean;
 }) => {
   const { data } = useUserDetailsQuery();
-  const { data: progressBarDetails } = useFetchReferralCard({
-    select: (data) => data.progressBarDetails,
-  });
-
+  const { data: referralCardData } = useFetchReferralCard();
+  const progressBarDetails = referralCardData?.progressBarDetails;
+  const boldSubtitle = referralCardData?.bottomSheetSubtitle.split('$')[1];
+  const normalSubtitle = referralCardData?.bottomSheetSubtitle.split('$')[2];
   const { data: message } = useFetchReferralCard({
     select: (data) => data.shareMessage,
   });
@@ -82,11 +83,12 @@ const ReferralBottomSheet = ({
           eventName: 'Invite friends share link',
           properties: {
             platform: item.name,
+            source,
           },
         });
       }
     },
-    [data?.obfuscatedReferrerId, message]
+    [data?.obfuscatedReferrerId, message, source]
   );
 
   useEffect(() => {
@@ -115,8 +117,34 @@ const ReferralBottomSheet = ({
     (platform) => supportedPlatforms[platform.name]
   );
 
-  const onPressMore = () => {
-    console.log(source);
+  const onPressMore = async () => {
+    setShowLoader(true);
+    const url = AnalyticsManager.generateAdjustInviteLink(
+      `rid_${data?.obfuscatedReferrerId}`,
+      AppsFlyerCampaignEnum.ReferToWinInvite
+    );
+
+    if (url) {
+      setShowLoader(false);
+      await openNativeShareSheet({
+        shareUrl: url,
+        type: 'image',
+        isLocal: false, // Not local file
+        message,
+        url,
+      });
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
+        eventName: 'Invite friends share link',
+        properties: {
+          platform: 'More',
+          source,
+        },
+      });
+    } else {
+      setShowLoader(false);
+    }
   };
   return (
     <>
@@ -130,13 +158,11 @@ const ReferralBottomSheet = ({
               style={styles.gradient}
             />
             <StyledText style={styles.rewardText} variant="c1-m">
-              🎁 847 users won FREE Pokes today
+              {referralCardData.miscInfo}
             </StyledText>
           </View>
           <StyledText variant="h3">
-            {isChatNudge
-              ? 'Invite and help your single friend find a match'
-              : 'Invite to Schmooze'}
+            {referralCardData.bottomSheetHeader}
           </StyledText>
         </View>
         <View style={styles.refferInfoWrap}>
@@ -147,8 +173,10 @@ const ReferralBottomSheet = ({
           <View style={styles.refferInfo}>
             <FastImage
               resizeMode="contain"
-              source={require('@images/common/question.webp')}
               style={styles.giftIcon}
+              source={{
+                uri: referralCardData.icon,
+              }}
             />
             <StyledText
               variant="b2-b"
@@ -157,12 +185,12 @@ const ReferralBottomSheet = ({
                 textAlign: 'center',
               }}
             >
-              Refer 2 friends.{' '}
+              {boldSubtitle}
               <StyledText
                 style={{ color: colors.typography.onyx }}
                 variant="b2-m"
               >
-                You both get FREE Pokes once they join Schmooze.
+                {normalSubtitle}
               </StyledText>
             </StyledText>
             {progressBarDetails ? (

@@ -48,6 +48,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
     showModal: false,
     item_type: '',
     body: '',
+    body2: '',
   });
 
   const [chatroomCreatedData, setChatroomCreatedData] =
@@ -153,6 +154,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
                   setIsReferralModalVisible((prev) => ({
                     ...prev,
                     body: interventionData.modal_meta.body_1,
+                    body2: interventionData.modal_meta.body_2,
                     showModal: chatroomCreatedData.showModal
                       ? false
                       : interventionData.modal_meta.show_modal,
@@ -416,6 +418,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
       <Modal transparent visible={isReferralModalVisible.showModal}>
         <ReferredModal
           body1={isReferralModalVisible.body}
+          body2={isReferralModalVisible.body2}
           title={isReferralModalVisible.title}
           onClose={() =>
             setIsReferralModalVisible((prev) => ({ ...prev, showModal: false }))
@@ -456,6 +459,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
       <Modal transparent visible={isReferralModalVisible.showModal}>
         <ReferredModal
           body1={isReferralModalVisible.body}
+          body2={isReferralModalVisible.body2}
           title={isReferralModalVisible.title}
           onClose={() =>
             setIsReferralModalVisible((prev) => ({ ...prev, showModal: false }))
