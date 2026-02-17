@@ -18,7 +18,7 @@ const useAiProfileFeatureStatus = () => {
       const diffInMs = expiresAt - Date.now();
       return Math.floor(diffInMs / (1000 * 60 * 60 * 24));
     }
-    if (available > 0) return available;
+    if (available > 0) return 99999;
     return null;
   }, [
     availableItems?.itemsAvailable.aiPhotoPicker,

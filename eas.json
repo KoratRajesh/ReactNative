@@ -6,7 +6,8 @@
     "staging": {
       "channel": "staging",
       "env": {
-        "APP_VARIANT": "staging"
+        "APP_VARIANT": "staging",
+        "EAS_BUILD_DISABLE_BUNDLE_JAVASCRIPT_STEP": "1"
       },
       "android": {
         "buildType": "apk"
@@ -36,7 +37,11 @@
     "production": {
       "channel": "production",
       "env": {
-        "APP_VARIANT": "production"
+        "APP_VARIANT": "production",
+        "EAS_BUILD_DISABLE_BUNDLE_JAVASCRIPT_STEP": "1"
+      },
+      "android": {
+        "buildType": "apk"
       }
     }
     // "production:preview": {

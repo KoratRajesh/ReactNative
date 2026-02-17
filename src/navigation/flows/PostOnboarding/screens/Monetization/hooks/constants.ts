@@ -1,35 +1,35 @@
 import { ErrorCode } from 'react-native-iap';
 
-export const errorMessages: Record<ErrorCode, string> = {
-  [ErrorCode.E_UNKNOWN]: 'Oops! Something went wrong. Please try again later.',
-  [ErrorCode.E_USER_CANCELLED]: 'Payment cancelled. No charges were made.',
-  [ErrorCode.E_USER_ERROR]:
+export const errorMessages: Partial<Record<ErrorCode, string>> = {
+  [ErrorCode.Unknown]: 'Oops! Something went wrong. Please try again later.',
+  [ErrorCode.UserCancelled]: 'Payment cancelled. No charges were made.',
+  [ErrorCode.UserError]:
     'There is a problem with your payment method. Please check your settings and try again.',
-  [ErrorCode.E_ITEM_UNAVAILABLE]:
+  [ErrorCode.ItemUnavailable]:
     'The item you requested is not available for purchase at this time.',
-  [ErrorCode.E_REMOTE_ERROR]:
+  [ErrorCode.RemoteError]:
     'We are experiencing technical difficulties. Please try again later.',
-  [ErrorCode.E_NETWORK_ERROR]:
+  [ErrorCode.NetworkError]:
     'There is a problem with your internet connection. Please check and try again.',
-  [ErrorCode.E_SERVICE_ERROR]:
+  [ErrorCode.ServiceError]:
     'Oops! Something went wrong. Please try again later.',
-  [ErrorCode.E_RECEIPT_FAILED]:
+  [ErrorCode.ReceiptFailed]:
     'There was an issue verifying the payment. Please contact support.',
-  [ErrorCode.E_RECEIPT_FINISHED_FAILED]:
+  [ErrorCode.ReceiptFinishedFailed]:
     'There was an issue verifying the payment. Please contact support.',
-  [ErrorCode.E_NOT_PREPARED]:
+  [ErrorCode.NotPrepared]:
     'Oops! Something went wrong. Please try again later.',
-  [ErrorCode.E_NOT_ENDED]:
+  [ErrorCode.NotEnded]:
     "Your transaction is currently being processed. We'll notify you about the status soon",
-  [ErrorCode.E_ALREADY_OWNED]:
+  [ErrorCode.AlreadyOwned]:
     'You have an existing purchase in progress or already have an active subscription. Please contact support.',
-  [ErrorCode.E_DEVELOPER_ERROR]:
+  [ErrorCode.DeveloperError]:
     'Oops! Something went wrong. Please try again later.',
-  [ErrorCode.E_BILLING_RESPONSE_JSON_PARSE_ERROR]:
+  [ErrorCode.BillingResponseJsonParseError]:
     'There was a problem processing your payment. Please try again later.',
-  [ErrorCode.E_DEFERRED_PAYMENT]:
+  [ErrorCode.DeferredPayment]:
     "Your transaction is currently being processed. We'll notify you about the status soon",
-  [ErrorCode.E_INTERRUPTED]: 'Payment interrupted. No charges were made.',
-  [ErrorCode.E_IAP_NOT_AVAILABLE]:
+  [ErrorCode.Interrupted]: 'Payment interrupted. No charges were made.',
+  [ErrorCode.IapNotAvailable]:
     'In-app purchases are not available on your device.',
 };

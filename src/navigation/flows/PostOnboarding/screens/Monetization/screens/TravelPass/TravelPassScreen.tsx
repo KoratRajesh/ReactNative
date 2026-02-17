@@ -40,7 +40,7 @@ import {
   View,
 } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { getSelectedPlanIdsForFlow } from '../../utils';
@@ -424,7 +424,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);
@@ -433,7 +433,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
     // callBuyButtonEvent();
     logPurchaseScreenEvents('Buy Button');
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
-    console.log('====>>>', productSkuId);
+    const psSubReplacementMode = selectedBasePlan?.psSubReplacementMode;
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
       const offerIdentifier = selectedBasePlan?.offerIdentifier;
@@ -456,7 +456,8 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -465,12 +466,13 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
           productSkuId,
           basePlanIdentifier,
           offerIdentifier,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedBasePlan?.offerIdentifier);
     }
   };
 

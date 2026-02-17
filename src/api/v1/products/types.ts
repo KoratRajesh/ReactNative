@@ -1,5 +1,5 @@
-import { PurchasableGroupTypes } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { PurchasableGroupTypes } from '@types';
 
 export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION' | 'PREMIUM_NUDGE';
 export type BaseFetchPayload = {
@@ -403,7 +403,6 @@ export type FetchFlowProductsRawResponse = {
     };
   };
 };
-
 export type ProfileLandingConfigRaw = {
   premium_offer_bubble_meta?: {
     show: boolean;
@@ -412,6 +411,11 @@ export type ProfileLandingConfigRaw = {
     offer_type: string;
     bg_url?: string;
     offer_flow_name?: string;
+    offer_group_type?:
+      | 'SUBSCRIPTION'
+      | 'SUBSCRIPTION_PLUS'
+      | 'SUBSCRIPTION_VIP'
+      | 'ALL';
     display_text?: string;
   };
   boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
@@ -531,6 +535,7 @@ export type ProductDetailsRaw = {
   upgrade_text?: string;
   disabled_text?: string;
   price_without_proration?: number;
+  ps_sub_replacement_mode?: number;
 };
 
 export type AbExperimentRaw = {
