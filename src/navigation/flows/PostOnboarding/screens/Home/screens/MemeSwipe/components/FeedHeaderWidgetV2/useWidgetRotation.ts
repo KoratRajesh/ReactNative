@@ -3,7 +3,14 @@ import { FeedWidgetType, ProductNugdeProps } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const INTERRUPT_DURATION = 8;
-const REGULAR_WIDGET_DURATION = 50;
+const REGULAR_WIDGET_DURATION_MALE = 20;
+const REGULAR_WIDGET_DURATION_FEMALE = 15;
+
+const getWidgetDuration = (userGender?: string) => {
+  return userGender === 'Female'
+    ? REGULAR_WIDGET_DURATION_FEMALE
+    : REGULAR_WIDGET_DURATION_MALE;
+};
 
 const WIDGET_ROTATION_STATE_KEY = MetaInfoStorageKeys.MemeScreenWidgetStateKey;
 const SHOWN_WIDGETS_KEY = MetaInfoStorageKeys.MemeScreenShownWidgetKey;
@@ -16,17 +23,22 @@ interface RotationState {
 interface UseWidgetRotationProps {
   eligibleWidgets: ProductNugdeProps[];
   interruptWidget: ProductNugdeProps | null; // UNDO or Personality Insight (Overwrite)
+  userGender?: string; //gender based rotation duration
 }
 
 export const useWidgetRotation = ({
   eligibleWidgets,
   interruptWidget,
+  userGender,
 }: UseWidgetRotationProps) => {
+  const REGULAR_WIDGET_DURATION = getWidgetDuration(userGender);
   const [currentWidgetIndex, setCurrentWidgetIndex] = useState(0);
   const [shownWidgets, setShownWidgets] = useState<Set<FeedWidgetType>>(
     new Set()
   );
-  const [remainingTime, setRemainingTime] = useState(REGULAR_WIDGET_DURATION);
+  const [remainingTime, setRemainingTime] = useState(() =>
+    getWidgetDuration(userGender)
+  );
 
   const currentIndexRef = useRef(0);
   const shownWidgetsRef = useRef<Set<FeedWidgetType>>(new Set());
@@ -121,7 +133,7 @@ export const useWidgetRotation = ({
       }
     };
     loadState();
-  }, [eligibleWidgets, eligibleWidgets.length]);
+  }, [eligibleWidgets, eligibleWidgets.length, REGULAR_WIDGET_DURATION]);
 
   const moveToNextWidget = useCallback(
     (forcedWidgets?: ProductNugdeProps[]) => {
@@ -158,7 +170,7 @@ export const useWidgetRotation = ({
         list[nextIndex].type
       );
     },
-    [eligibleWidgets]
+    [eligibleWidgets, REGULAR_WIDGET_DURATION]
   );
 
   //handle interrupt logic (Overwrite Logic)
@@ -201,7 +213,7 @@ export const useWidgetRotation = ({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [moveToNextWidget, eligibleWidgets]);
+  }, [moveToNextWidget, eligibleWidgets, REGULAR_WIDGET_DURATION]);
 
   // Persistent saving
   useEffect(() => {

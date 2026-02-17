@@ -30,6 +30,7 @@ import {
   useFetchAvailableItems,
   useShortcutConfigInfo,
   useProfileBoostQuery,
+  usePaginatedShortcutMatchQuery,
 } from '@hooks';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -83,12 +84,16 @@ const FeedHeaderWidgetV2 = () => {
   const isFirstLoad = useRef(true);
   const ignoredUndoId = useRef<number | null>(null);
 
-  if (isFirstLoad.current && undoInfo !== undefined) {
-    if (undoInfo?.pendingMatch) {
-      ignoredUndoId.current = undoInfo.pendingMatch.otherUserProfile.userId;
+  //ignore the first UNDO profile on app load to prevent flicker
+  useEffect(() => {
+    if (isFirstLoad.current && undoInfo !== undefined) {
+      if (undoInfo?.pendingMatch) {
+        ignoredUndoId.current = undoInfo.pendingMatch.otherUserProfile.userId;
+      }
+      isFirstLoad.current = false;
     }
-    isFirstLoad.current = false;
-  }
+  }, [undoInfo]);
+
   const undoProfile = useMemo(() => {
     const profile = undoInfo?.pendingMatch;
     if (profile?.otherUserProfile?.userId === ignoredUndoId.current) {
@@ -96,6 +101,16 @@ const FeedHeaderWidgetV2 = () => {
     }
     return profile;
   }, [undoInfo]);
+
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const { lastPage: shortcutProfilesLastPage } = useMemo(() => {
+    const pages = profilesList?.pages ?? [];
+    return { lastPage: pages.length ? pages[pages.length - 1] : undefined };
+  }, [profilesList?.pages]);
+
+  const isShortcutMinPostsInteracted = useMemo(() => {
+    return shortcutProfilesLastPage?.isShortcutMinPostsInteracted ?? false;
+  }, [shortcutProfilesLastPage?.isShortcutMinPostsInteracted]);
 
   // UNDO widget dismissal
   const [undoDismissed, setUndoDismissed] = useState(false);
@@ -136,7 +151,6 @@ const FeedHeaderWidgetV2 = () => {
   // Collect all eligible widgets for rotation (OG Cycle - P0 to P8)
   const eligibleWidgets = useMemo(() => {
     const widgets: ProductNugdeProps[] = [];
-    const isWoman = userDetails?.gender === 'Female';
     const swipeCount = MemeSwipeCountManager.swipeCount;
 
     // P0: Profile Nudge (Show until first profile rec comes)
@@ -150,6 +164,7 @@ const FeedHeaderWidgetV2 = () => {
         ),
         photoUrl:
           widgetDetails?.widgetDetails.progressBarState?.widgetUserPhotos?.[0],
+        isStatic: true,
       });
     }
 
@@ -173,10 +188,9 @@ const FeedHeaderWidgetV2 = () => {
     }
 
     // P3: Personality (Regular Rotation within specific swipe range)
-    const isPersonalityInRange = isWoman
-      ? remainingSwipeCount >= 40
-      : remainingSwipeCount >= 90;
-    if (isPersonalityInRange && remainingSwipeCount > 0 && !isInsightRevealed) {
+    const isPersonalityInRange =
+      remainingSwipeCount > 0 && remainingSwipeCount <= 10;
+    if (isPersonalityInRange && !isInsightRevealed) {
       widgets.push({
         type: 'INSIGHT' as const,
         count: remainingSwipeCount,
@@ -185,7 +199,11 @@ const FeedHeaderWidgetV2 = () => {
     }
 
     // P4: Shortcut
-    if (isShortcutAvailable && !isHaveShortcuts) {
+    if (
+      isShortcutMinPostsInteracted &&
+      isShortcutAvailable &&
+      !isHaveShortcuts
+    ) {
       widgets.push({
         type: 'SHORTCUT' as const,
       });
@@ -238,6 +256,7 @@ const FeedHeaderWidgetV2 = () => {
     isHaveShortcuts,
     isHaveAiSearch,
     isProfileBoostActive,
+    isShortcutMinPostsInteracted,
     souldBeMaleAndMatchWithFemaleOnly,
     matchEquationData?.equation,
     pokeProfile?.otherUserProfile?.firstName,
@@ -260,8 +279,8 @@ const FeedHeaderWidgetV2 = () => {
     // Overwrite Logic 2: Schmooze Personality (Specific Swipe Trigger)
     const isWoman = userDetails?.gender === 'Female';
     const isOverwriteTrigger = isWoman
-      ? remainingSwipeCount === 25
-      : remainingSwipeCount === 45;
+      ? remainingSwipeCount === 30
+      : remainingSwipeCount === 50;
 
     if (isOverwriteTrigger && remainingSwipeCount > 0 && !isInsightRevealed) {
       return { type: 'INSIGHT' as const, count: remainingSwipeCount };
@@ -280,6 +299,7 @@ const FeedHeaderWidgetV2 = () => {
   const { currentWidget: rotatedWidget } = useWidgetRotation({
     eligibleWidgets,
     interruptWidget,
+    userGender: userDetails?.gender,
   });
 
   // Display the active widget (P0 to P8 or Overwrite)
@@ -306,15 +326,85 @@ const AnimatedWidgetWrapper = ({
   const [previousWidget, setPreviousWidget] =
     useState<ProductNugdeProps | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const isInitialMount = useRef(true);
+  const firstWidgetType = useRef<string | null>(null);
 
   const displayOpacity = useSharedValue(1);
   const previousOpacity = useSharedValue(0);
   const displayTranslateX = useSharedValue(0);
   const previousTranslateX = useSharedValue(0);
 
+  const lastLoggedType = useRef<string | null>(null);
   useEffect(() => {
+    if (lastLoggedType.current === displayWidget.type) return;
+    const getWidgetEventName = (type: ProductNugdeProps['type']) => {
+      switch (type) {
+        case 'FIRST_PROFILE_REC':
+          return 'First Profile Rec Widget Appeared';
+        case 'INSIGHT':
+          return 'Meme insight widget : Appeared';
+        case 'INTEREST':
+          return 'Interests Widget Appeared';
+        case 'RELIGIOUS_BELIEFS':
+          return 'Religious Beliefs Widget Appeared';
+        case 'UNDO':
+          return 'Undo Widget Appeared';
+        case 'POKE':
+          return 'Poke Widget Appeared';
+        case 'PEOPLE_FINDER':
+          return 'People Finder Widget Appeared';
+        case 'SHORTCUT':
+          return 'Shortcut Widget Appeared';
+        case 'BOOST':
+          return 'Boost Widget Appeared';
+        default:
+          return 'Widget Appeared';
+      }
+    };
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeScreenWidget,
+      eventName: getWidgetEventName(displayWidget.type),
+      properties: {
+        widget_type: displayWidget.type,
+      },
+    });
+    lastLoggedType.current = displayWidget.type;
+  }, [displayWidget.type]);
+
+  useEffect(() => {
+    // On initial mount, just set the widget without animation
+    if (isInitialMount.current) {
+      setDisplayWidget(activeWidget);
+      firstWidgetType.current = activeWidget.type;
+      isInitialMount.current = false;
+      return;
+    }
+
     // Check if widget type changed
     if (displayWidget.type !== activeWidget.type) {
+      // Check if this is a priority widget appearing (static or interrupt widgets)
+      // These should appear immediately without animation to prevent flicker
+      const isPriorityWidget =
+        activeWidget.type === 'FIRST_PROFILE_REC' ||
+        activeWidget.type === 'UNDO' ||
+        activeWidget.isStatic;
+
+      // If a priority widget appears and it wasn't the first widget we showed,
+      // it means data loaded late - show it immediately without animation
+      const isLateLoadingPriorityWidget =
+        isPriorityWidget && firstWidgetType.current !== activeWidget.type;
+
+      if (isLateLoadingPriorityWidget) {
+        // Priority widgets that appear after initial load should replace immediately
+        console.log(
+          `🔄 Late-loading priority widget: ${activeWidget.type} replacing ${displayWidget.type}`
+        );
+        setDisplayWidget(activeWidget);
+        setPreviousWidget(null);
+        setIsTransitioning(false);
+        return;
+      }
+
       // Store current as previous
       setPreviousWidget(displayWidget);
       setIsTransitioning(true);
@@ -597,7 +687,50 @@ const ProductNugdeWidget = ({
     }
   }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
 
+  // Get widget name for analytics
+  const getWidgetEventName = useCallback(
+    (eventAction: 'Appeared' | 'Clicked') => {
+      switch (type) {
+        case 'FIRST_PROFILE_REC':
+          return `First Profile Rec Widget ${eventAction}`;
+        case 'INSIGHT':
+          return `Meme insight widget : ${eventAction}`;
+        case 'INTEREST':
+          return `Interests Widget ${eventAction}`;
+        case 'RELIGIOUS_BELIEFS':
+          return `Religious Beliefs Widget ${eventAction}`;
+        case 'UNDO':
+          return `Undo Widget ${eventAction}`;
+        case 'POKE':
+          return `Poke Widget ${eventAction}`;
+        case 'PEOPLE_FINDER':
+          return `People Finder Widget ${eventAction}`;
+        case 'SHORTCUT':
+          return `Shortcut Widget ${eventAction}`;
+        case 'BOOST':
+          return `Boost Widget ${eventAction}`;
+        default:
+          return `Widget ${eventAction}`;
+      }
+    },
+    [type]
+  );
+
+  // Analytics logging is now handled at AnimatedWidgetWrapper level to prevent duplicates
+  // This component no longer logs "Appeared" events directly
+
+  const logClickEvent = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeScreenWidget,
+      eventName: getWidgetEventName('Clicked'),
+      properties: {
+        widget_type: type,
+      },
+    });
+  }, [type, getWidgetEventName]);
+
   const handlePress = () => {
+    logClickEvent();
     switch (type) {
       case 'POKE':
         navigation.navigate('SchmoozedYou');
@@ -703,7 +836,7 @@ const ProductNugdeWidget = ({
               exactMatch
               color={colors.primary.yaleBlue}
               colorVariant="b2-m"
-              coloredWords={[name, 'THE ONE']}
+              coloredWords={[name, 'your THE ONE']}
               normalColor={colors.typography.vampireBlack}
               style={styles.infoText}
               text={description}
