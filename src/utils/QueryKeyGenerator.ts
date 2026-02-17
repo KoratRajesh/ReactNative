@@ -283,6 +283,11 @@ const QueryKeyGenerator = {
   OpenedProfileRec: () => ['opened', 'profile', 'rec'],
   UndoSnoozeProfiles: () => ['undo', 'snooze', 'profiles'],
   ServerTimestamp: () => ['server', 'timestamp'],
+  PhotoCaptions: (photoIdOrPath: string) => [
+    'photo',
+    'captions',
+    photoIdOrPath,
+  ],
 } as const;
 
 export default QueryKeyGenerator;

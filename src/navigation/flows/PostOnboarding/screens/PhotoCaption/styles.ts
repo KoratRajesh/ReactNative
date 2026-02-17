@@ -75,6 +75,7 @@ export default StyleSheet.create({
     fontFamily: 'GT-Maru-Regular',
     fontSize: 14,
     lineHeight: 19,
+    padding: 0,
   },
   leftArrow: {
     padding: 4,
@@ -134,7 +135,6 @@ export default StyleSheet.create({
   },
   retryButton: {
     backgroundColor: colors.common.black,
-    borderColor: colors.red,
     borderRadius: 20,
     borderWidth: 1,
     paddingHorizontal: 12,
@@ -158,7 +158,7 @@ export default StyleSheet.create({
     bottom: 0,
     left: 0,
     position: 'absolute',
-    right: 0,
+    right: 10,
     top: 0,
   },
   textInputWrapper: {
