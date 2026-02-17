@@ -1044,17 +1044,17 @@ const AISearchScreen = ({ navigation, route }) => {
       },
     });
     if (undoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Schmoozed You Screen',
-          },
-        });
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   navigation.navigate('Monetization', {
+      //     screen: 'Pricing',
+      //     params: {
+      //       groupType: 'UNDO_SNOOZE',
+      //       isSwipeable: false,
+      //       source: 'Schmoozed You Screen',
+      //     },
+      //   });
+      //   return;
+      // }
       const action =
         undoProfile.matchUserActions.compliments.length > 0
           ? 'Complimented'

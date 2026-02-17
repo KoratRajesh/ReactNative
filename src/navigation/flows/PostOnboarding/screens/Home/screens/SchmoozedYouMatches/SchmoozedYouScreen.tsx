@@ -1187,18 +1187,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       undo_button_state: undoProfile ? 'enabled' : 'disabled',
     });
     if (undoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        skipOpenedEventRef.current = true;
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Schmoozed You Screen',
-          },
-        });
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   skipOpenedEventRef.current = true;
+      //   navigation.navigate('Monetization', {
+      //     screen: 'Pricing',
+      //     params: {
+      //       groupType: 'UNDO_SNOOZE',
+      //       isSwipeable: false,
+      //       source: 'Schmoozed You Screen',
+      //     },
+      //   });
+      //   return;
+      // }
       const action =
         undoProfile.matchUserActions.compliments.length > 0
           ? 'Complimented'

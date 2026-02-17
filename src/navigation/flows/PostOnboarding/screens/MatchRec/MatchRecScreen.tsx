@@ -2565,10 +2565,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       },
     });
     if (latestUndoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        openUndoPurchase();
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   openUndoPurchase();
+      //   return;
+      // }
       navigation.replace('MatchSuggestion', {
         type: 'pending',
         parent: 'meme-swipe',
@@ -2585,7 +2585,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     undoProfile,
     latestUndoProfile,
     navigation,
-    openUndoPurchase,
+    // openUndoPurchase,
     totalUndosLeft,
     undoVariant,
   ]);

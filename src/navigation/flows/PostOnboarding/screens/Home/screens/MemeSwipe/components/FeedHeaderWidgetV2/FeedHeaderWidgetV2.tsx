@@ -661,23 +661,23 @@ const ProductNugdeWidget = ({
   }, [navigation]);
 
   const undoInfo = useUndoProfileQuery({});
-  const { data: availableItems } = useFetchAvailableItems();
+  // const { data: availableItems } = useFetchAvailableItems();
   const undoProfile = undoInfo?.pendingMatch;
-  const undoVariant = undoInfo?.userVariant ?? 'A';
-  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  // const undoVariant = undoInfo?.userVariant ?? 'A';
+  // const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const onPressUndoWidget = useCallback(() => {
     if (undoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Meme Card',
-          },
-        });
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   navigation.navigate('Monetization', {
+      //     screen: 'Pricing',
+      //     params: {
+      //       groupType: 'UNDO_SNOOZE',
+      //       isSwipeable: false,
+      //       source: 'Meme Card',
+      //     },
+      //   });
+      //   return;
+      // }
       navigation.navigate('MatchSuggestion', {
         type: 'pending',
         parent: 'meme-swipe',
@@ -685,7 +685,7 @@ const ProductNugdeWidget = ({
         undoProfile: undoProfile,
       });
     }
-  }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
+  }, [navigation, undoProfile]);
 
   // Get widget name for analytics
   const getWidgetEventName = useCallback(
