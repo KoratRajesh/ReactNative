@@ -41,8 +41,6 @@
     "@aws-sdk/s3-request-presigner": "^3.556.0",
     "@d11/react-native-fast-image": "^8.9.2",
     "@elevenlabs/react-native": "^0.5.2",
-    "@embrace-io/react-native": "^6.0.2",
-    "@embrace-io/react-native-navigation": "^6.0.2",
     "@expo/config-plugins": "~10.0.0",
     "@getlimelight/sdk": "^0.3.1",
     "@giphy/react-native-sdk": "3.2.4",

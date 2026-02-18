@@ -1,15 +1,15 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import type { DBMessageV2, Message, MessageRaw, UserSentMessage } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { getLast20Messages, saveLast20Messages } from './persistence';
+import { useCallback, useRef } from 'react';
 
-import { useInfiniteQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-import { transformRawMessage } from '../utils';
 import type { Args } from './types';
+import Constants from 'expo-constants';
 import { createSingleReadQuery } from './utils';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useRef, useCallback } from 'react';
+import { transformRawMessage } from '../utils';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useSignInStatus } from '../../auth';
-import { saveLast20Messages, getLast20Messages } from './persistence';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -210,10 +210,6 @@ const useChatMessagesQuery = ({ chatRoomId, enabled = true }: Args) => {
           chatRoomId,
           error: error instanceof Error ? error.message : String(error),
         },
-      });
-      AnalyticsManager.logEmbraceMessage(`FIRESTORE_READ_FAILURE`, 'error', {
-        chatRoomId,
-        error: error instanceof Error ? error.message : String(error),
       });
       Logger.error({
         error: new Error(

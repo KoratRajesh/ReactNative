@@ -1,33 +1,34 @@
 import * as Haptics from 'expo-haptics';
 
-import { sendMessage, uploadImageToS3 } from '@api';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   InfiniteData,
   UseMutationOptions,
   useMutation,
 } from '@tanstack/react-query';
-import type { Message, MessageRaw } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import type { Message, MessageRaw } from '@types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   addNewMessageToPages,
   deleteMessageFromPages,
   findMessageInPages,
   updateMessageInPages,
 } from './utils';
+import { sendMessage, uploadImageToS3 } from '@api';
 
+import Toast from 'react-native-toast-message';
+import firestore from '@react-native-firebase/firestore';
+import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
-import Toast from 'react-native-toast-message';
-import { useAuth } from '../auth';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { useUserDetailsQuery } from '@hooks';
-import firestore from '@react-native-firebase/firestore';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
 // import { forceAddMessageToDB } from './useChatListQuery';
 
 type SendMessageApi = typeof sendMessage;
@@ -120,12 +121,7 @@ const useSendMessageMutation = ({
           type: 'send',
         },
       });
-      AnalyticsManager.logEmbraceMessage(`SEND_RTT`, 'info', {
-        chatRoomId,
-        messageId: message.messageId,
-        sendAt: (Date.now() + serverTimestampDelta).toString(),
-        type: 'send',
-      });
+
       inFlightMessages.current.add(message.messageId);
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
@@ -362,11 +358,6 @@ const useSendMessageMutation = ({
                 reason: 'timeout',
               },
             });
-            AnalyticsManager.logEmbraceMessage(`RETRY_OPTION_VISIBLE`, 'info', {
-              chatRoomId,
-              messageId: message.messageId,
-              reason: 'timeout',
-            });
           }
         }
         messageTimeouts.current.delete(message.messageId);
@@ -501,11 +492,6 @@ const useSendMessageMutation = ({
           messageId: message.messageId,
           error: error instanceof Error ? error.message : String(error),
         },
-      });
-      AnalyticsManager.logEmbraceMessage(`SEND_FAILURE`, 'error', {
-        chatRoomId,
-        messageId: message.messageId,
-        error: error instanceof Error ? error.message : String(error),
       });
 
       Logger.error({ error: error as Error });

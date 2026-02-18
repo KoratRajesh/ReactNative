@@ -172,7 +172,6 @@ import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
 
-import { setUserIdentifier } from '@embrace-io/react-native';
 import { constants } from '@foundation';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import usePaginatedMemeInsightsQuery, {
@@ -2831,8 +2830,6 @@ const PostOnboardingFlow = () => {
 
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
-
-      setUserIdentifier((user?.userId ?? 0).toString());
     }
   }, [user?.obfuscatedReferrerId, user?.userId]);
 
