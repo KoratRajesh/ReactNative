@@ -439,7 +439,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     } else {
       setEmptyNudgeCards(['boost']);
     }
-  }, [coachButtonVariant, isAiProfileLifetime]);
+  }, [isAiProfileLifetime]);
 
   useEffect(() => {
     if (emptyNudgeCards.length > 0 && isFocused) {
