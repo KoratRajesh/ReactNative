@@ -60,6 +60,10 @@ const styles = StyleSheet.create({
     height: 20,
     width: 20,
   },
+  progressBar: {
+    backgroundColor: colors.primary.yaleBlue,
+    height: 3,
+  },
   progressBarBottom: {
     bottom: 0,
   },

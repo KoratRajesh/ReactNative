@@ -6,6 +6,7 @@ import Animated, {
   withTiming,
   Easing,
   runOnJS,
+  cancelAnimation,
 } from 'react-native-reanimated';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
@@ -188,8 +189,7 @@ const FeedHeaderWidgetV2 = () => {
     }
 
     // P3: Personality (Regular Rotation within specific swipe range)
-    const isPersonalityInRange =
-      remainingSwipeCount > 0 && remainingSwipeCount <= 10;
+    const isPersonalityInRange = remainingSwipeCount <= 10;
     if (isPersonalityInRange && !isInsightRevealed) {
       widgets.push({
         type: 'INSIGHT' as const,
@@ -521,31 +521,50 @@ const ProductNugdeWidget = ({
   targetGender,
 }: ProductNugdeProps) => {
   const navigation = useNavigation<NavigationProp>();
-  const [timeLeft, setTimeLeft] = useState(UNDO_COUNTDOWN);
+  const undoProgress = useSharedValue(100);
+  const standardProgress = useMemo(() => {
+    if (type === 'FIRST_PROFILE_REC') {
+      return count ?? 0;
+    }
+    return 100 - (count ?? 0);
+  }, [count, type]);
+
+  const animatedProgressStyle = useAnimatedStyle(() => {
+    return {
+      width: `${Math.max(
+        0,
+        Math.min(100, undoProgress.value)
+      )}%` as `${number}%`,
+    };
+  });
+
+  const onTimerExpireRef = useRef(onTimerExpire);
+  useEffect(() => {
+    onTimerExpireRef.current = onTimerExpire;
+  }, [onTimerExpire]);
 
   useEffect(() => {
     if (type === 'UNDO') {
-      setTimeLeft(UNDO_COUNTDOWN);
-    }
-  }, [type]);
-
-  useEffect(() => {
-    if (timeLeft <= 0) return;
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        const newValue = prev - 0.1;
-        if (newValue <= 0) {
-          clearInterval(timer);
-          if (onTimerExpire) {
-            onTimerExpire();
+      // Only start the animation if it's not already running or at initial state
+      if (undoProgress.value === 100) {
+        undoProgress.value = withTiming(
+          0,
+          {
+            duration: UNDO_COUNTDOWN * 1000,
+            easing: Easing.linear,
+          },
+          (finished) => {
+            if (finished && onTimerExpireRef.current) {
+              runOnJS(onTimerExpireRef.current)();
+            }
           }
-          return 0;
-        }
-        return newValue;
-      });
-    }, 100);
-    return () => clearInterval(timer);
-  }, [timeLeft, onTimerExpire]);
+        );
+      }
+    } else {
+      cancelAnimation(undoProgress);
+      undoProgress.value = 100; // Reset for next time
+    }
+  }, [type, undoProgress]);
 
   const title = useMemo(() => {
     switch (type) {
@@ -619,9 +638,9 @@ const ProductNugdeWidget = ({
           ? `Add your beliefs to get better-aligned matches`
           : `Sharing your beliefs helps you find someone compatible`;
       case 'INSIGHT':
-        return count && count <= 9
-          ? `Just a few more memes to get your insight`
-          : `Every swipe brings you closer to a unique insight`;
+        return count && count >= 9
+          ? `Every swipe brings you closer to a unique insight`
+          : `Just a few more memes to get your insight`;
       case 'FIRST_PROFILE_REC':
         return `Swipe right and left to help us understand`;
       default:
@@ -781,13 +800,6 @@ const ProductNugdeWidget = ({
     type === 'UNDO' ? styles.progressBarBottom : styles.progressBarTop,
   ];
 
-  const progress =
-    type === 'UNDO'
-      ? (timeLeft / UNDO_COUNTDOWN) * 100
-      : type === 'FIRST_PROFILE_REC'
-      ? count ?? 0
-      : 100 - (count ?? 0);
-
   return (
     <>
       <Pressable style={styles.wrapper} onPress={handlePress}>
@@ -795,12 +807,17 @@ const ProductNugdeWidget = ({
           type === 'FIRST_PROFILE_REC' ||
           type === 'UNDO') && (
           <View style={progressBarStyle}>
-            <ProgressBar
-              backgroundColor={colors.divider.dividerWhiteDiv}
-              isDamped={type !== 'UNDO'}
-              progress={progress}
-              variant="xs"
-            />
+            {type === 'UNDO' ? (
+              <Animated.View
+                style={[styles.progressBar, animatedProgressStyle]}
+              />
+            ) : (
+              <ProgressBar
+                backgroundColor={colors.divider.dividerWhiteDiv}
+                progress={standardProgress}
+                variant="xs"
+              />
+            )}
           </View>
         )}
         {type === 'FIRST_PROFILE_REC' || type === 'INSIGHT' ? (
