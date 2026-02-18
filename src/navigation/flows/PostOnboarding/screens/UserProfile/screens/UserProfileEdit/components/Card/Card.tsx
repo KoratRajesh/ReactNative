@@ -576,7 +576,6 @@ const Card = forwardRef<EditCardRef, Props>(
           onAddAboutMe: () => openMoreAboutMeFields(),
           onAddPromt: () => promptsFieldRef.current?.onAddField(),
           onAddInterest: () => interestsFieldRef.current?.onAddField(),
-          onAddReligiousBeliefs: () => religionFieldRef.current?.onAddField(),
           onOpenDatingIntention: () =>
             datingIntentionFieldRef.current?.openSelectionSheet(
               DatingGoalsFlowType.notification
