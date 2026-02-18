@@ -16,7 +16,7 @@ const FirstLockedMatchesState = ({
       <ProgressBar
         backgroundColor={colors.divider.dividerWhiteDiv}
         progress={percentComplete == 0 ? 10 : percentComplete}
-        variant="xs"
+        variant="sm"
       />
     </View>
     <View style={styles.contentWrapper}>

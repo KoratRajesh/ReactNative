@@ -435,15 +435,11 @@ const NoSchmoozedYouMatchesLayer = () => {
   const [emptyNudgeCards, setEmptyNudgeCards] = useState<SyEmptyCard[]>([]);
   useEffect(() => {
     if (!isAiProfileLifetime) {
-      if (coachButtonVariant === 'A') {
-        setEmptyNudgeCards(['boost', 'ai-profile']);
-      } else {
-        setEmptyNudgeCards(['ai-profile', 'boost']);
-      }
+      setEmptyNudgeCards(['ai-profile', 'boost']);
     } else {
       setEmptyNudgeCards(['boost']);
     }
-  }, [coachButtonVariant, isAiProfileLifetime]);
+  }, [isAiProfileLifetime]);
 
   useEffect(() => {
     if (emptyNudgeCards.length > 0 && isFocused) {

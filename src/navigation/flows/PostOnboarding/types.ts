@@ -184,7 +184,7 @@ type PostOnboardingFlowStackParamList = {
     undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
     animation?: 'slide_from_bottom' | 'slide_from_left';
     globalSearchSelectedProfile?: MatchProfile;
-    screenType: 'U1_AI_SEARCH_REVEAL' | 'U1_AI_SEARCH_PENDING'; //add more for only these two required
+    screenType?: 'U1_AI_SEARCH_REVEAL' | 'U1_AI_SEARCH_PENDING'; //add more for only these two required
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -341,6 +341,7 @@ type PostOnboardingFlowStackParamList = {
       | 'AISchmoozedYouSearch'
       | 'CTA'
       | 'Nav Bar'
+      | 'Meme Swipe'
       | 'Schmoozed You';
     query?: string;
   };

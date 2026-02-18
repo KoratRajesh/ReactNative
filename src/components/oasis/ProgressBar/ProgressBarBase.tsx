@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import styles from './styles';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import type { ProgressBarBaseProps } from './types';
 
@@ -36,12 +36,7 @@ const ProgressBarBase = ({
     };
   });
 
-  const height =
-    variant == 'xs'
-      ? 4
-      : variant == 'sm'
-      ? dimensions[2] + 2 * borderWidths.zero
-      : dimensions[2] + 2 * borderWidths.normal;
+  const height = variant == 'xs' ? 3 : variant == 'sm' ? 4 : dimensions[2];
 
   return (
     <View style={[styles.wrapper, { height }, borderStyles]}>

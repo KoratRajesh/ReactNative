@@ -125,7 +125,7 @@ const LockedInsightsWidget = ({ onPress }) => {
         <ProgressBar
           backgroundColor={colors.divider.dividerWhiteDiv}
           progress={100 - (data?.pages?.[0]?.remainingSwipeCount ?? 0)}
-          variant="xs"
+          variant="sm"
         />
       </View>
       <View
@@ -147,8 +147,8 @@ const LockedInsightsWidget = ({ onPress }) => {
         <FastImage
           source={require('@images/meme-personality-insights/insights-body.webp')}
           style={{
-            width: 44,
-            height: 44,
+            width: 38,
+            height: 38,
           }}
         />
       </View>

@@ -253,7 +253,7 @@ const Header = React.memo(
               <ProgressBar
                 backgroundColor={colors.divider.dividerWhiteDiv}
                 progress={progress}
-                variant="xs"
+                variant="sm"
               />
             </View>
           )}
