@@ -16,11 +16,6 @@ import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
 // import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
-import {
-  setUserIdentifier,
-  logMessage,
-  addBreadcrumb,
-} from '@embrace-io/react-native';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
@@ -83,7 +78,7 @@ class AnalyticsManager {
         sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
       });
     }
-    setUserIdentifier(user_id.toString());
+
     this.webEngage.user.login(user_id.toString());
   };
 
@@ -113,18 +108,6 @@ class AnalyticsManager {
     if (this.eventCount % 5 == 0) {
       this.mixpanel.flush();
     }
-  };
-
-  static logEmbraceMessage = (
-    message: string,
-    severity: 'info' | 'warning' | 'error',
-    properties?: Record<string, string>
-  ) => {
-    logMessage(message, severity, properties, true);
-  };
-
-  static addEmbraceBreadcrumb = (message: string) => {
-    addBreadcrumb(message);
   };
 
   static resetProperties = () => {

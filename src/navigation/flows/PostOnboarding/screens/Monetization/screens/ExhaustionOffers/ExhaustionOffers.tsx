@@ -41,7 +41,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import { OfferCard } from './components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { debounce } from '@utils';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -363,7 +363,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOfferScreen,
         eventName: 'Appeared',
@@ -477,6 +477,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     setHasInitiatedPurchase(true);
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const psSubReplacementMode = selectedBasePlan?.psSubReplacementMode;
     const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
 
     logPurchaseScreenEvents('Buy Button', {
@@ -507,7 +508,8 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -516,18 +518,20 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
           productSkuId,
           basePlanIdentifier,
           offerIdentifier,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedBasePlan?.offerIdentifier);
     }
   }, [
     buttonLabel,
     selectedBasePlan?.offerIdentifier,
     selectedBasePlan?.productSkuId,
     selectedBasePlan?.basePlanIdentifier,
+    selectedBasePlan?.psSubReplacementMode,
     selectedBasePlan?.isOffer,
     selectedBasePlan?.offerCode,
     selectedBasePlan?.offerType,

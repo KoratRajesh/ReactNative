@@ -17,6 +17,7 @@ import {
   usePurchaseDropOffMutation,
   useShortcutConfigInfo,
   useUserDetailsQuery,
+  useVerifyPendingPurchasesMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { QueryKeyGenerator, convertBase100ToHex, debounce } from '@utils';
@@ -53,7 +54,11 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useFocusEffect } from '@react-navigation/native';
 import { PurchasableGroupTypes } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
+import {
+  fetchProducts,
+  finishTransaction,
+  getPendingTransactionsIOS,
+} from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import { Timer } from '../OffersScreen/OffersScreen';
@@ -311,6 +316,50 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
+
+  const isRedeemCodeOpened = useRef(false);
+  const { mutateAsync } = useVerifyPendingPurchasesMutation({});
+  const handlePendingPurchases = useCallback(async () => {
+    if (Platform.OS === 'ios') {
+      getPendingTransactionsIOS().then(async (purchases) => {
+        if (purchases.length === 0) {
+          return;
+        }
+        const transactionsList: {
+          product_id: string;
+          transaction_date: number;
+          transaction_id: string | undefined;
+        }[] = [];
+        purchases.forEach(async (purchase) => {
+          const transactionDetails = {
+            product_id: purchase.productId,
+            transaction_date: purchase.transactionDate,
+            transaction_id: purchase.transactionId,
+          };
+          transactionsList.push(transactionDetails);
+        });
+        try {
+          await mutateAsync({
+            payload: {
+              transaction_details: transactionsList,
+            },
+          });
+        } catch (error) {
+          console.error('appStoreMutation Error:', error);
+        }
+        purchases.forEach(async (purchase) => {
+          try {
+            await finishTransaction({
+              purchase,
+            });
+          } catch (error) {
+            console.log('finishTransaction Error:', error);
+          }
+        });
+      });
+    }
+  }, [mutateAsync]);
+
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -328,6 +377,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
           setTotalBackgroundTime((prev) => prev + timeSpent);
           backgroundStartTime.current = null;
         }
+        if (isRedeemCodeOpened.current) {
+          isRedeemCodeOpened.current = false;
+          handlePendingPurchases();
+        }
       }
       appState.current = nextAppState;
     };
@@ -338,7 +391,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return () => {
       subscription.remove();
     };
-  }, [totalBackgroundTime]);
+  }, [handlePendingPurchases]);
 
   const screenStartTimeRef = useRef<number>(0);
   useFocusEffect(
@@ -709,7 +762,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow(purchaseProducts);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);
@@ -757,6 +810,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     setHasInitiatedPurchase(true);
     const { validityCount, validityType } = getMetricsFromLabel(label);
     const productSkuId = productDetails?.productSkuId ?? '';
+    const psSubReplacementMode = productDetails?.psSubReplacementMode;
 
     setCurrentGroupType(productDetails?.groupType);
     logPurchaseScreenEvents('Buy Button', {
@@ -776,6 +830,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         const offerType = productDetails.offerType;
 
         if (offerType === 'CUSTOM_CODE' && offerCode) {
+          isRedeemCodeOpened.current = true;
           Linking.openURL(
             `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );
@@ -790,7 +845,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
             productSkuId,
             id,
             selectedOfferId ?? undefined,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -799,12 +855,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
           productSkuId,
           id,
           selectedOfferId ?? undefined,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedOfferId ?? undefined);
     }
   }, [
     selectedPlans,

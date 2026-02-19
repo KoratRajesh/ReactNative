@@ -293,6 +293,22 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
                 Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
               )
             : 0;
+        console.log('>>event properties', {
+          ...getCommonProperties(),
+          ...commonMixPanelProperties,
+          ...(properties ?? {}),
+          time_spent,
+          ai_search_type:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING'
+              ? 'GLOBAL_SEARCH'
+              : isFromAiSearch
+              ? 'MATCH_SEARCH'
+              : '',
+          is_revealed_profile:
+            screenType === 'U1_AI_SEARCH_REVEAL' ||
+            screenType === 'U1_AI_SEARCH_PENDING',
+        });
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,

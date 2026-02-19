@@ -1,7 +1,7 @@
 import {
   AIPromptCacheData,
-  useAiProfileFeatureStatus,
   useAIPromptFeedback,
+  useAiProfileFeatureStatus,
   useUserDetailsQuery,
 } from '@hooks';
 import AiFeedbackContainer, {
@@ -53,6 +53,9 @@ const AddBio = ({
   const textInputRef = useRef<TextInput>(null);
   const [tipsShown, setTipsShown] = useState(true);
   const [aiFeedback, setAiFeedback] = useState('');
+  const [answerType, setAnswerType] = useState<
+    'feedback' | 'answer_suggestion' | undefined
+  >(undefined);
   const isTypingFirstTime = useRef(!showFeedbackButton);
   const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
   const queryClient = useQueryClient();
@@ -93,6 +96,7 @@ const AddBio = ({
     useAIPromptFeedback({
       onSuccess: (data) => {
         setAiFeedback(data.feedback);
+        setAnswerType(data.answer_type);
         AnalyticsManager.logEvent({
           eventType: EventEnum.EditProfilePrompt,
           eventName: 'AI feedback generated',
@@ -279,6 +283,7 @@ const AddBio = ({
               <AiFeedbackContainer
                 ref={aiFeedbackContainerRef}
                 aiFeedback={aiFeedback}
+                answerType={answerType}
                 getFeedback={getFeedback}
                 isFeedbackLoading={isFeedbackLoading}
                 isOnboarding={isOnboarding}

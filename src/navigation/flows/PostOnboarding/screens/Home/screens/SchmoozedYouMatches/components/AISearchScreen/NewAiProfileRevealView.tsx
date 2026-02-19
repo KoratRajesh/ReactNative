@@ -1,57 +1,4 @@
-import { Profile } from '@api/v3/matches/types';
-import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
-import {
-  ArrowDivider,
-  CrossIcon,
-  PrimaryButton,
-  ScreenFrame,
-  Show,
-  StyledText,
-} from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import {
-  useFetchAvailableItems,
-  useFetchSingleFlowProducts,
-  usePurchaseDropOffMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import PriceCard from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PriceCard';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  useOfferUtils,
-  usePurchaseHandler,
-} from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
-import { SelectedPlan } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/types';
-import {
-  getMetricsFromLabel,
-  getSelectedPlanIdsForFlow,
-  getUniqueSkusForFlow,
-} from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
-import {
-  LoaderModal,
-  PaymentFailedModal,
-  PaymentPendingModal,
-  PaymentSuccessWithInfoModal,
-  SaveChip,
-  TermsOfUseModal,
-} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
-import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
-import {
-  RouteProp,
-  useFocusEffect,
-  useNavigation,
-} from '@react-navigation/native';
-import { debounce, getAge } from '@utils';
-import { LinearGradient } from 'expo-linear-gradient';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import {
   AppState,
   AppStateStatus,
@@ -66,9 +13,63 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  ArrowDivider,
+  CrossIcon,
+  PrimaryButton,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import {
+  LoaderModal,
+  PaymentFailedModal,
+  PaymentPendingModal,
+  PaymentSuccessWithInfoModal,
+  SaveChip,
+  TermsOfUseModal,
+} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { debounce, getAge } from '@utils';
+import {
+  getMetricsFromLabel,
+  getSelectedPlanIdsForFlow,
+  getUniqueSkusForFlow,
+} from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
+import {
+  useFetchAvailableItems,
+  useFetchSingleFlowProducts,
+  usePurchaseDropOffMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import {
+  useOfferUtils,
+  usePurchaseHandler,
+} from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
+
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
+import PriceCard from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PriceCard';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { Profile } from '@api/v3/matches/types';
+import { SelectedPlan } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/types';
+import { fetchProducts } from 'react-native-iap';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NewAiProfileRevealView = ({
   route,
@@ -333,7 +334,7 @@ const NewAiProfileRevealView = ({
   useEffect(() => {
     if (item && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow([item]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
   }, [item]);

@@ -22,7 +22,6 @@ import messaging from '@react-native-firebase/messaging';
 import { registerRootComponent } from 'expo';
 // import { documentDirectory } from 'expo-file-system';
 import { toastConfig } from '@components';
-import { withIAPContext } from 'react-native-iap';
 
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
@@ -114,4 +113,4 @@ const AppWithProviders = () => {
   );
 };
 
-export default registerRootComponent(withIAPContext(AppWithProviders));
+export default registerRootComponent(AppWithProviders);

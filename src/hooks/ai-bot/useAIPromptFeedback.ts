@@ -1,15 +1,14 @@
+import { AIPromptCacheData, useAIPromptCache } from '../userDetails';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { getUserPromptFeedback } from '@api';
 import { useAuth } from '../auth';
-import { useAIPromptCache, AIPromptCacheData } from '../userDetails';
 import { useQueryClient } from '@providers';
 
 type GetUserPromptFeedbackApi = typeof getUserPromptFeedback;
@@ -35,12 +34,14 @@ const useAIPromptFeedback = ({
   const handleInsertCache = (
     aiFeedback: string,
     response: string,
-    prompt: string
+    prompt: string,
+    answerType: 'feedback' | 'answer_suggestion'
   ) => {
     const cache = {
       aiFeedback,
       response,
       prompt,
+      answerType,
     };
 
     try {
@@ -76,7 +77,10 @@ const useAIPromptFeedback = ({
       );
 
       if (cachedItem) {
-        return { feedback: cachedItem.aiFeedback };
+        return {
+          feedback: cachedItem.aiFeedback,
+          answer_type: cachedItem.answerType,
+        };
       }
 
       return await getUserPromptFeedback({ authToken, ...payload });
@@ -87,7 +91,12 @@ const useAIPromptFeedback = ({
       }
     },
     onSuccess: (data, variables, context) => {
-      handleInsertCache(data.feedback, variables.response, variables.prompt);
+      handleInsertCache(
+        data.feedback,
+        variables.response,
+        variables.prompt,
+        data.answer_type
+      );
       if (onSuccess) {
         onSuccess(data, variables, context);
       }

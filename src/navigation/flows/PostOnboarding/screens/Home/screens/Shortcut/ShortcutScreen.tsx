@@ -1176,17 +1176,17 @@ const ShortcutProfilesScreen = ({
       },
     });
     if (undoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Shortcut screen',
-          },
-        });
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   navigation.navigate('Monetization', {
+      //     screen: 'Pricing',
+      //     params: {
+      //       groupType: 'UNDO_SNOOZE',
+      //       isSwipeable: false,
+      //       source: 'Shortcut screen',
+      //     },
+      //   });
+      //   return;
+      // }
       const isSchmooze = undoProfile?.matchDetails.otherUserStatus ?? false;
       if (isSchmooze) {
         navigation.navigate('ReactToMatch', {
