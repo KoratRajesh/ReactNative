@@ -250,6 +250,7 @@ export interface OtherUserProfileRaw {
   smoking_habit: string;
   languages: string[];
   bio_prompt_responses: Prompt[];
+  user_bio?: Prompt;
   popular_profile_meta: {
     is_popular_profile: boolean;
     body: string;

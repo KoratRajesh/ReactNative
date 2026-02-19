@@ -436,6 +436,7 @@ const CardContent = ({
   const isPopularProfile =
     variant !== 'blue' &&
     (otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false);
+  console.log('>>otherUserProfile', otherUserProfile);
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -481,10 +482,12 @@ const CardContent = ({
           </ProfilePicTile>
         </PaddedWrapper>
         <BioWidget
-          bioPromptResponses={otherUserProfile.bioPromptResponses}
           isPokeProfile={isPokeProfile}
           matchType={matchType}
           variant={variant}
+          bioPromptResponses={
+            otherUserProfile.userBio ? [otherUserProfile.userBio] : []
+          }
         />
         <Show when={matchCompatibility.showCard}>
           <View onLayout={_setPovCardDimensions}>
@@ -558,34 +561,6 @@ const CardContent = ({
           </PaddedWrapper>
         ) : null}
 
-        {otherUserProfile.bioPromptResponses.length > 0 ? (
-          <PaddedWrapper>
-            <PromptAnswerField
-              answer={otherUserProfile.bioPromptResponses[0].response}
-              index={0}
-              isPokeProfile={isPokeProfile}
-              matchType={matchType}
-              matchUserPic={otherUserProfile.userMedia[0]?.photoUrl ?? ''}
-              nudgeHighlightedWords={highlightedWords}
-              nudgeMessage={message}
-              prompt={otherUserProfile.bioPromptResponses[0].prompt}
-              showPromtNudge={showNudge}
-              variant={variant}
-            />
-          </PaddedWrapper>
-        ) : null}
-
-        {otherUserProfile.userMemeInsights.length > 0 ? (
-          <PaddedWrapper>
-            <PersonalityInsightsField
-              data={otherUserProfile.userMemeInsights}
-              matchType={matchType}
-              variant={variant}
-              onTapPreview={onTapInsights}
-            />
-          </PaddedWrapper>
-        ) : null}
-
         <Show
           when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}
         >
@@ -614,6 +589,22 @@ const CardContent = ({
           </PaddedWrapper>
         </Show>
 
+        {otherUserProfile.bioPromptResponses.length > 0 ? (
+          <PaddedWrapper>
+            <PromptAnswerField
+              answer={otherUserProfile.bioPromptResponses[0].response}
+              index={0}
+              isPokeProfile={isPokeProfile}
+              matchType={matchType}
+              matchUserPic={otherUserProfile.userMedia[0]?.photoUrl ?? ''}
+              nudgeHighlightedWords={highlightedWords}
+              nudgeMessage={message}
+              prompt={otherUserProfile.bioPromptResponses[0].prompt}
+              showPromtNudge={showNudge}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
         <Show when={getHasData(otherUserProfile.watchlist)}>
           <PaddedWrapper>
             <BingeListField
@@ -623,19 +614,6 @@ const CardContent = ({
               ownerName={otherUserProfile.firstName}
               variant={variant}
               onTapPreview={onTapBingelist}
-            />
-          </PaddedWrapper>
-        </Show>
-
-        <Show when={getHasData(otherUserProfile.artists)}>
-          <PaddedWrapper>
-            <MusicListField
-              data={otherUserProfile.artists}
-              isPokeProfile={isPokeProfile}
-              matchType={matchType}
-              ownerName={otherUserProfile.firstName}
-              variant={variant}
-              onTapPreview={onTapMusicList}
             />
           </PaddedWrapper>
         </Show>
@@ -651,6 +629,28 @@ const CardContent = ({
             />
           </PaddedWrapper>
         ) : null}
+        {otherUserProfile.userMemeInsights.length > 0 ? (
+          <PaddedWrapper>
+            <PersonalityInsightsField
+              data={otherUserProfile.userMemeInsights}
+              matchType={matchType}
+              variant={variant}
+              onTapPreview={onTapInsights}
+            />
+          </PaddedWrapper>
+        ) : null}
+        <Show when={getHasData(otherUserProfile.artists)}>
+          <PaddedWrapper>
+            <MusicListField
+              data={otherUserProfile.artists}
+              isPokeProfile={isPokeProfile}
+              matchType={matchType}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+              onTapPreview={onTapMusicList}
+            />
+          </PaddedWrapper>
+        </Show>
 
         <Show when={!!matchDetails.locationText}>
           <PaddedWrapper>

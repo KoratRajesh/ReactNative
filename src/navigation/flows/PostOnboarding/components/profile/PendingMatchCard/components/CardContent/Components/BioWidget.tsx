@@ -42,24 +42,23 @@ const BioWidget = ({
     [bioPromptResponses]
   );
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    const bioResponse =
+      bioPromptResponses.find(
+        (prompts) =>
+          prompts.prompt?.toLowerCase() === 'bio' && !prompts.isExternal
+      )?.response ?? '';
     return {
       complimentedOnAsset: {
         id: index,
         meta: {
-          bio: bioPromptResponses.find(
-            (prompts) =>
-              prompts.prompt?.toLowerCase() === 'bio' && !prompts.isExternal
-          )?.response,
+          bio: bioResponse,
           prompt: 'Bio',
         },
       },
       section: 'BIO',
       meta: {
         prompts: {
-          bio: bioPromptResponses.find(
-            (prompts) =>
-              prompts.prompt?.toLowerCase() === 'bio' && !prompts.isExternal
-          )?.response,
+          bio: bioResponse,
           prompt: 'Bio',
         },
       },
@@ -197,8 +196,11 @@ const BioWidget = ({
               Bio
             </StyledText>
             <StyledText variant="b1-m">
-              {bioPromptResponses.find((prompt) => prompt.prompt === 'Bio')
-                ?.response + '0s9is'}
+              {
+                bioPromptResponses.find(
+                  (prompt) => prompt.prompt?.toLowerCase() === 'bio'
+                )?.response
+              }
             </StyledText>
           </View>
         </View>

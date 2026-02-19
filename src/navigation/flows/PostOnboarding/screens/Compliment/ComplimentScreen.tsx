@@ -416,6 +416,15 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       });
     }
 
+    if (localMatch.otherUserProfile.userBio) {
+      sectionsMap.set('BIO', {
+        complimentDraft: getCompliment('BIO'),
+        id: 'BIO',
+        isSelected: selectedSection === 'BIO',
+        title: 'Bio',
+      });
+    }
+
     queryClient.setQueryData<LocalComplimentData>(
       QueryKeyGenerator.LocalComplimentData(),
       (prev: LocalComplimentData) => {

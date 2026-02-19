@@ -158,6 +158,12 @@ const RenderedComponent = ({
         />
       );
 
+    case 'BIO': {
+      const userBio = localMatch.otherUserProfile.userBio;
+      if (!userBio) return null;
+      return <Prompt bioPromptResponses={[userBio]} index={0} />;
+    }
+
     default:
       return null;
   }

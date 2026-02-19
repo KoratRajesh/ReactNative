@@ -41,6 +41,7 @@ interface BaseProfile {
   userMedia: UserMedia[];
   userUuid: string;
   work?: string;
+  userBio?: Prompt;
 }
 
 interface MatchProfile extends BaseProfile {
