@@ -60,6 +60,7 @@ import Tip from '@components/oasis/Tooltip/Tip';
 import UnfilledSections from '../UnfilledSections';
 import styles from './styles';
 import { useQueryClient } from '@providers';
+import BioWidget from '../Fields/BioWidget';
 
 const toolTipTextMap = {
   verify: 'Click here to verify yourself', //'Verify your photo',
@@ -658,6 +659,7 @@ const Card = forwardRef<EditCardRef, Props>(
               </View>
               <View ref={promptViewRef} style={styles.sectionDivider} />
               <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
+              <BioWidget />
               <PromptsField ref={promptsFieldRef} />
               <Show when={!isUnderAge}>
                 <>

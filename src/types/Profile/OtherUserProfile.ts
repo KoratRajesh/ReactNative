@@ -58,6 +58,7 @@ interface OtherUserProfileRaw {
   dob: Date;
   user_id: number;
   bio: string;
+  user_bio?: Prompt;
   first_name: string;
   gender: Gender;
   ugc_user_data: UgcUserDataRaw;

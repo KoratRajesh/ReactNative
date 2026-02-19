@@ -1,9 +1,5 @@
 import { ScrollIndicator, Show } from '@components';
-import {
-  useOtherUserDetailsQuery,
-  usePromptNudge,
-  useScrollPercent,
-} from '@hooks';
+import { useOtherUserDetailsQuery, useScrollPercent } from '@hooks';
 import {
   BasicUserDetails,
   ProfilePicTile,
@@ -37,6 +33,7 @@ import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 import { getHasData } from '../../utils';
 import styles from './styles';
+import { BioWidget } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/Components';
 
 const Card = ({
   userId,
@@ -114,12 +111,12 @@ const CardContent = ({
   );
   const moreSections = useMemo(
     () => ({
-      datingIntentions: otherUserProfile.datingIntentions,
       religiousBelief: otherUserProfile.religiousBelief,
       height: otherUserProfile.height,
       drinkingHabit: otherUserProfile.drinkingHabit,
       smokingHabit: otherUserProfile.smokingHabit,
       sunsign: otherUserProfile.sunsign,
+      datingIntentions: otherUserProfile.datingIntentions,
     }),
     [otherUserProfile]
   );
@@ -130,17 +127,6 @@ const CardContent = ({
     []
   );
 
-  const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
-    beforeMatch: false,
-  });
-  const showNudge = useMemo(
-    () => shouldShowPromptNudge(otherUserProfile),
-    [otherUserProfile, shouldShowPromptNudge]
-  );
-  const { message, highlightedWords } = useMemo(
-    () => getDynamicMessage(),
-    [getDynamicMessage]
-  );
   const hasMoreSections = hasValueNotUndefined(moreSections);
   const _setPovCardDimensions = useCallback(
     (e: LayoutChangeEvent) => {
@@ -236,7 +222,6 @@ const CardContent = ({
     });
   }, [navigation, otherUserProfile.userId, userData]);
   */
-
   return isBFF ? (
     <View style={styles.wrapper}>
       <PaddedWrapper>
@@ -280,7 +265,6 @@ const CardContent = ({
       >
         <PaddedWrapper>
           <ProfilePicTile
-            // activityStatus={otherUserProfile.activityStatus}
             compliment={null}
             isSuperLiked={false}
             name={otherUserProfile.firstName}
@@ -297,7 +281,6 @@ const CardContent = ({
             }
             onPressPhoto={() => onTapPhotos(0)}
           >
-            {/* give dummy values later */}
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
               isVerified={otherUserProfile.isProfileVerified}
@@ -306,7 +289,15 @@ const CardContent = ({
             />
           </ProfilePicTile>
         </PaddedWrapper>
-
+        <Show when={!!otherUserProfile.userBio}>
+          <BioWidget
+            showReplyButton
+            bioPromptResponses={[otherUserProfile.userBio!]}
+            isPokeProfile={false}
+            matchType={'schmooze'}
+            variant={'blue'}
+          />
+        </Show>
         {/* TODO: Add "X factor card" card, give dummy values later */}
         <Show when={matchCompatibility.showCard}>
           <View onLayout={_setPovCardDimensions}>
@@ -362,7 +353,47 @@ const CardContent = ({
             <MoreSectionsField moreSections={moreSections} variant={variant} />
           </PaddedWrapper>
         </Show>
-        {/* Bio & Prompt */}
+        {(otherUserProfile?.userInterests?.length ?? 0) > 0 ? (
+          <PaddedWrapper>
+            <InterestsListField
+              interests={otherUserProfile.userInterests}
+              matchType={'schmooze'}
+              showReplyButton={showReplyButton}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
+
+        {otherUserProfile.bioPromptResponses.length > 1 ? (
+          <PaddedWrapper>
+            <PromptAnswerField
+              index={1}
+              showReplyButton={showReplyButton}
+              variant={variant}
+              answer={
+                otherUserProfile.bioPromptResponses.find(
+                  (p) => p.prompt?.toLowerCase() !== 'bio'
+                )?.response || ''
+              }
+              prompt={
+                otherUserProfile.bioPromptResponses.find(
+                  (p) => p.prompt?.toLowerCase() !== 'bio'
+                )?.prompt || ''
+              }
+            />
+          </PaddedWrapper>
+        ) : null}
+        <Show when={getHasData(otherUserProfile.watchlist)}>
+          <PaddedWrapper>
+            <BingeListField
+              data={otherUserProfile.watchlist}
+              ownerName={otherUserProfile.firstName}
+              showReplyButton={showReplyButton}
+              variant="blue"
+              onTapPreview={onTapBingelist}
+            />
+          </PaddedWrapper>
+        </Show>
 
         {otherUserProfile.userMemeInsights.length > 0 ? (
           <PaddedWrapper>
@@ -394,7 +425,7 @@ const CardContent = ({
           </PaddedWrapper>
         </Show>
 
-        {otherUserProfile.bioPromptResponses.length > 0 ? (
+        {/* {otherUserProfile.bioPromptResponses.length > 0 ? (
           <PaddedWrapper>
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[0].response}
@@ -407,31 +438,8 @@ const CardContent = ({
               variant={variant}
             />
           </PaddedWrapper>
-        ) : null}
-        {(otherUserProfile?.userInterests?.length ?? 0) > 0 ? (
-          <PaddedWrapper>
-            <InterestsListField
-              interests={otherUserProfile.userInterests}
-              matchType={'schmooze'}
-              showReplyButton={showReplyButton}
-              variant={variant}
-            />
-          </PaddedWrapper>
-        ) : null}
+        ) : null} */}
         {/* Watchlist */}
-        <Show when={getHasData(otherUserProfile.watchlist)}>
-          <PaddedWrapper>
-            <BingeListField
-              data={otherUserProfile.watchlist}
-              ownerName={otherUserProfile.firstName}
-              showReplyButton={showReplyButton}
-              variant="blue"
-              onTapPreview={onTapBingelist}
-            />
-          </PaddedWrapper>
-        </Show>
-
-        {/* Music List */}
         <Show when={getHasData(otherUserProfile.artists)}>
           <PaddedWrapper>
             <MusicListField
@@ -443,18 +451,6 @@ const CardContent = ({
             />
           </PaddedWrapper>
         </Show>
-
-        {otherUserProfile.bioPromptResponses.length > 1 ? (
-          <PaddedWrapper>
-            <PromptAnswerField
-              answer={otherUserProfile.bioPromptResponses[1].response}
-              index={1}
-              prompt={otherUserProfile.bioPromptResponses[1].prompt}
-              showReplyButton={showReplyButton}
-              variant={variant}
-            />
-          </PaddedWrapper>
-        ) : null}
 
         {/* Location */}
         <PaddedWrapper>

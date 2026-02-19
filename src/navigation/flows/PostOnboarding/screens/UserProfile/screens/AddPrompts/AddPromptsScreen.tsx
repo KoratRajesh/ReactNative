@@ -43,6 +43,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     showToast,
     index,
     showFeedbackButton = false,
+    bioOnly = false,
   } = route.params;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const isPromtSave = useRef(false);
@@ -278,10 +279,11 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         <View style={styles.wrapper}>
           {renderComponent}
           <AddPromptsHeader
+            bioOnly={bioOnly}
             onPressBack={onPressBack}
             onPressHeader={onPressHeader}
           />
-          <Show when={!!showBackToMatch}>
+          <Show when={!!showBackToMatch && !bioOnly}>
             <Pressable style={styles.backToMatchWrap} onPress={onPressBack}>
               <FastImage
                 resizeMode="cover"

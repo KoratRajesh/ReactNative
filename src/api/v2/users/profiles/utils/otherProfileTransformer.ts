@@ -51,6 +51,13 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
         };
       }),
       bio: other_user_profile.bio,
+      userBio: (other_user_profile.bio_prompt_responses || [])
+        .map((p) => ({
+          prompt: p.prompt,
+          response: p.response,
+          isExternal: p.is_external,
+        }))
+        .find((bio) => !bio.isExternal && bio.prompt?.toLowerCase() === 'bio'),
       dob: other_user_profile.dob,
       firstName: other_user_profile.first_name,
       gender: other_user_profile.gender,

@@ -53,5 +53,6 @@ export type UserProfileScreenStackParamList = {
     onPromtSave?: (boolean) => void;
     showToast?: boolean;
     showFeedbackButton?: boolean;
+    bioOnly?: boolean;
   };
 };

@@ -49,6 +49,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
+import BioWidget from './Components/BioWidget';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -121,12 +122,12 @@ const CardContent = ({
     occupationalStatus: otherUserProfile.occupationalStatus,
   };
   const moreSections = {
-    datingIntentions: otherUserProfile.datingIntentions,
     religiousBelief: otherUserProfile.religiousBelief,
     height: otherUserProfile.height,
     drinkingHabit: otherUserProfile.drinkingHabit,
     smokingHabit: otherUserProfile.smokingHabit,
     sunsign: otherUserProfile.sunsign,
+    datingIntentions: otherUserProfile.datingIntentions,
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
@@ -435,7 +436,6 @@ const CardContent = ({
   const isPopularProfile =
     variant !== 'blue' &&
     (otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false);
-
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -480,6 +480,12 @@ const CardContent = ({
             />
           </ProfilePicTile>
         </PaddedWrapper>
+        <BioWidget
+          bioPromptResponses={otherUserProfile.bioPromptResponses}
+          isPokeProfile={isPokeProfile}
+          matchType={matchType}
+          variant={variant}
+        />
         <Show when={matchCompatibility.showCard}>
           <View onLayout={_setPovCardDimensions}>
             <HumorMatchCard
@@ -542,6 +548,15 @@ const CardContent = ({
             <MoreSectionsField moreSections={moreSections} variant={variant} />
           </PaddedWrapper>
         </Show>
+        {(otherUserProfile?.userInterests?.length ?? 0) > 0 ? (
+          <PaddedWrapper>
+            <InterestsListField
+              interests={otherUserProfile.userInterests}
+              matchType={matchType}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
 
         {otherUserProfile.bioPromptResponses.length > 0 ? (
           <PaddedWrapper>
@@ -555,15 +570,6 @@ const CardContent = ({
               nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               showPromtNudge={showNudge}
-              variant={variant}
-            />
-          </PaddedWrapper>
-        ) : null}
-        {(otherUserProfile?.userInterests?.length ?? 0) > 0 ? (
-          <PaddedWrapper>
-            <InterestsListField
-              interests={otherUserProfile.userInterests}
-              matchType={matchType}
               variant={variant}
             />
           </PaddedWrapper>

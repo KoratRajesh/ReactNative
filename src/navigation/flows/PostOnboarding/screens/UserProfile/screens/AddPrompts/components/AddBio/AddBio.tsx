@@ -15,9 +15,8 @@ import {
   InfoIcon,
   Show,
   StyledText,
-  TipsIcon,
 } from '@components';
-import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
+import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, debounce } from '@utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -28,7 +27,7 @@ import SavePromtFooter from '../SavePromtFooter';
 import TextArea from '../TextArea';
 import Tip from '@components/oasis/Tooltip/Tip';
 import WritingBioTipsSheet from '../WritingBioTipsSheet';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 
@@ -253,12 +252,6 @@ const AddBio = ({
   return (
     <>
       <View style={styles.wrapper}>
-        <View style={styles.header}>
-          <StyledText variant="h3">Bio</StyledText>
-          <Pressable style={styles.tipsIcon} onPress={onPressTips}>
-            <TipsIcon />
-          </Pressable>
-        </View>
         <View style={styles.textAreaWrap}>
           <View style={styles.textAreaContainer}>
             <TextArea
@@ -274,22 +267,31 @@ const AddBio = ({
               onChangeText={handleTextChange}
             />
           </View>
-          <Show when={!isOnboarding}>
-            <View>
-              <AiFeedbackContainer
-                ref={aiFeedbackContainerRef}
-                aiFeedback={aiFeedback}
-                getFeedback={getFeedback}
-                isFeedbackLoading={isFeedbackLoading}
-                isOnboarding={isOnboarding}
-                prompt={selectedPrompt}
-                response={bioText}
-                showFeedbackButton={showFeedbackButton}
-                uiState={uiState}
-                onPressUseThis={onPressUseThis}
-              />
-            </View>
-          </Show>
+          <View>
+            <AiFeedbackContainer
+              ref={aiFeedbackContainerRef}
+              aiFeedback={aiFeedback}
+              getFeedback={getFeedback}
+              isFeedbackLoading={isFeedbackLoading}
+              isOnboarding={isOnboarding}
+              prompt={selectedPrompt}
+              response={bioText}
+              showFeedbackButton={showFeedbackButton}
+              uiState={uiState}
+              onPressUseThis={onPressUseThis}
+            />
+          </View>
+          {!uiState.isButtonVisible && !uiState.isAiPromptVisible && (
+            <StyledText
+              variant="c1-i"
+              style={{
+                color: colors.typography.onyx,
+                marginHorizontal: dimensions[4],
+              }}
+            >
+              ✦ Profiles with a good Bio are 60% more likely to get matches.
+            </StyledText>
+          )}
         </View>
         {!isKeyboardVisible && uiState.isAiPromptVisible ? (
           <View style={styles.aiInfoText}>
