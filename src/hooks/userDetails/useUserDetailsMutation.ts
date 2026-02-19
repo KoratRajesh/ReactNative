@@ -87,9 +87,18 @@ const useUserDetailsMutation = ({
             userMedia: isVerification ? prevData.userMedia : userMedia,
             work: userData.work ?? prevData.work,
             isNameHidden: userData.isNameHidden ?? prevData.isNameHidden,
-            bioPromptResponses: userData.bioPromptResponses
+            bioPromptResponses: (userData.bioPromptResponses
               ? userData.bioPromptResponses
-              : prevData.bioPromptResponses,
+              : prevData.bioPromptResponses || []
+            ).filter(
+              (p) => !(p.prompt?.toLowerCase() === 'bio' && !p.is_external)
+            ),
+            userBio: userData.bioPromptResponses
+              ? userData.bioPromptResponses.find(
+                  (bio) =>
+                    !bio.is_external && bio.prompt?.toLowerCase() === 'bio'
+                )
+              : prevData.userBio,
             drinkingHabit: userData.drinkingHabit ?? prevData.drinkingHabit,
             smokingHabit: userData.smokingHabit ?? prevData.smokingHabit,
             height: userData.height ?? prevData.height,

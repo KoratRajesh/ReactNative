@@ -14,7 +14,7 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import MenuSheetContent from '../PromptAnswer/MenuSheetContent';
@@ -23,8 +23,9 @@ import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types'
 
 const BioWidget = () => {
   const navigation = useNavigation<EditProfileNavigationProp>();
-  const { data: bioPromptResponses = [] } = useUserDetailsQuery({
-    select: (data) => data.bioPromptResponses,
+
+  const { data: userBio } = useUserDetailsQuery({
+    select: (data) => data.userBio,
   });
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {},
@@ -36,10 +37,7 @@ const BioWidget = () => {
     },
   });
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const isBioAdded = useMemo(() => {
-    const promptsMap = bioPromptResponses?.map((prompt) => prompt.prompt) ?? [];
-    return promptsMap.includes('Bio');
-  }, [bioPromptResponses]);
+  const isBioAdded = !!userBio;
   const { isAiProfileLifetime } = useAiProfileFeatureStatus();
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -94,22 +92,19 @@ const BioWidget = () => {
           onboarding_mode: userData?.onboardingMode,
         },
       });
-      const bioIndex = bioPromptResponses.findIndex(
-        (prompt) => prompt.prompt === 'Bio'
-      );
       setTimeout(() => {
         navigation.navigate('AddPrompts', {
           type: BioPromtType.AddBio,
-          promt: bioPromptResponses[bioIndex]?.prompt,
-          index: bioIndex,
-          response: bioPromptResponses[bioIndex]?.response,
+          promt: 'Bio',
+          index: 0,
+          response: userBio?.response ?? '',
           bioOnly: true,
           onPromtSave: () => {},
           showFeedbackButton: calledFromAi,
         });
       }, 500);
     },
-    [bioPromptResponses, navigation, userData?.onboardingMode]
+    [userBio, navigation, userData?.onboardingMode]
   );
   const closeMenuAndDeleteResponses = useCallback(() => {
     menuSheetRef.current?.dismiss();
@@ -165,11 +160,12 @@ const BioWidget = () => {
           minHeight: 116,
           backgroundColor: colors.background.white,
           borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.background.arcticBlue,
+          borderWidth: 1.4,
+          borderColor: colors.divider.dividerBlueDiv,
           paddingHorizontal: dimensions[3],
           paddingVertical: dimensions[4],
           gap: dimensions[3],
+          borderStyle: 'dashed',
         }}
       >
         <View style={{ flexDirection: 'row' }}>
@@ -190,6 +186,7 @@ const BioWidget = () => {
                   width: 11.06,
                   height: 10.93,
                   borderRadius: 2.21,
+                  marginTop: dimensions[1],
                 }}
               />
             ))}
@@ -233,12 +230,7 @@ const BioWidget = () => {
                 >
                   Bio
                 </StyledText>
-                <StyledText variant="b1-m">
-                  {
-                    bioPromptResponses.find((prompt) => prompt.prompt === 'Bio')
-                      ?.response
-                  }
-                </StyledText>
+                <StyledText variant="b1-m">{userBio?.response}</StyledText>
               </View>
             )}
           </View>

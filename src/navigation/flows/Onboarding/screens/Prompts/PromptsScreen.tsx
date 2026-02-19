@@ -11,6 +11,7 @@ import { useProfileProgress } from '../../hooks';
 import { PickPrompt, SinglePrompt } from './components';
 import styles from './styles';
 import { type Props } from './types';
+import BioWidget from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/BioWidget';
 
 const MAX_PROMPTS = 2;
 
@@ -112,8 +113,9 @@ const PromptsScreen = ({ navigation }: Props) => {
             like you
           </StyledText>
         </View>
-        {renderPrompts}
-        {renderAddCards}
+        {/* {renderPrompts} */}
+        {/* {renderAddCards} */}
+        <BioWidget />
         <View
           style={[
             styles.buttonWrapper,
