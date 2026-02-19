@@ -40,6 +40,10 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
       if (!userData?.interests?.length) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemeCard,
+          eventName: 'Interests selection card appeared',
+        });
         setShowIntrestCard(true);
       } else {
         queryClient.setQueryData(
@@ -68,7 +72,7 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
     if (isFirstCard) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeCard,
-        eventName: 'Global AI Search appeared',
+        eventName: 'Religion appeared',
       });
       Animated.timing(progressAnim, {
         toValue: 0,
