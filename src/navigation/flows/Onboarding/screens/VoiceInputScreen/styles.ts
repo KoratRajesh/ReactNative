@@ -32,11 +32,10 @@ const styles = StyleSheet.create({
     right: 0,
   },
   container: {
-    height: 500,
+    width: '100%',
   },
   contentInside: {
     borderRadius: dimensions[10],
-    flex: 1,
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
@@ -74,6 +73,9 @@ const styles = StyleSheet.create({
     height: dimensions[8],
     justifyContent: 'center',
   },
+  infoText: {
+    color: colors.typography.typoSecondary,
+  },
   micAction: {
     alignItems: 'center',
     gap: dimensions[3],
@@ -94,9 +96,6 @@ const styles = StyleSheet.create({
     height: dimensions[15],
     justifyContent: 'center',
   },
-  micLabel: {
-    color: colors.typography.typoSecondary,
-  },
   pauseButton: {
     alignItems: 'center',
     backgroundColor: colors.red,
@@ -110,25 +109,24 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   pausedControls: {
-    flexDirection: 'row',
-    gap: dimensions[8],
+    gap: dimensions[4],
   },
-  resumeButton: {
-    alignItems: 'center',
+  pausedState: {
+    flexDirection: 'row',
     gap: dimensions[3],
   },
+  resumeButton: {},
   resumeIconInner: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.greenShades.gShadesGreen_9,
+    backgroundColor: colors.common.white_17,
     borderRadius: 35,
     height: dimensions[15],
     justifyContent: 'center',
     width: dimensions[15],
   },
   saveButton: {
-    alignItems: 'center',
-    gap: dimensions[3],
+    flex: 1,
   },
   saveIconInner: {
     alignItems: 'center',
@@ -159,9 +157,14 @@ const styles = StyleSheet.create({
     height: dimensions[15],
     justifyContent: 'center',
     padding: dimensions[3],
+    width: '100%',
   },
   statusText: {
     color: colors.typography.blueDisabled_2,
+  },
+  streamingTextContainer: {
+    padding: 0,
+    width: '100%',
   },
   tipWrapper: {
     alignSelf: 'center',

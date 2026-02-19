@@ -20,6 +20,7 @@ type Props = {
   languages: string[];
   onLangugageSave?: () => void;
   isSettingLanguage?: boolean;
+  onClose: () => void;
 };
 
 const LanguageSelectorModal = React.memo(
@@ -29,6 +30,7 @@ const LanguageSelectorModal = React.memo(
     onLangugageSave,
     languages,
     isSettingLanguage,
+    onClose,
   }: Props) => {
     const onPressChip = (language: string) => {
       if (
@@ -56,7 +58,7 @@ const LanguageSelectorModal = React.memo(
 
     return (
       <View style={styles.wrapper}>
-        <Pressable style={styles.bgWrap} onPress={() => {}}>
+        <Pressable style={styles.bgWrap} onPress={onClose}>
           <LinearGradient colors={gradientColors} style={styles.bgWrap} />
           <BlurView
             experimentalBlurMethod="dimezisBlurView"

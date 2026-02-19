@@ -6,14 +6,14 @@ import {
   LanguageIcon,
   PauseIcon,
   PlayIcon,
-  TickIcon,
+  PrimaryButton,
 } from '@components';
 import { View, ActivityIndicator, Pressable, Modal } from 'react-native';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useRef, useState, useEffect } from 'react';
+import { useCallback, useRef, useState, useEffect, useMemo } from 'react';
 import { useFetchInitData, useSetGenieLanguage } from '@hooks';
 import Animated, {
   useAnimatedStyle,
@@ -25,7 +25,7 @@ import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import { PipecatClient } from '@pipecat-ai/client-js';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
-import { LanguageSelectorModal } from './components';
+import { LanguageSelectorModal, TwoLineStreamingText } from './components';
 import Tip from '@components/oasis/Tooltip/Tip';
 
 const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/start_bot`;
@@ -74,17 +74,73 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
   const { data: languages = [] } = useFetchInitData({
     select: (data) => data.frequentlySelectedLanguages,
   });
+  const [savePressed, setSavePressed] = useState(false);
+  const lastBotTranscriptRef = useRef('');
+  const lastSentRef = useRef('');
+  const messageQueueRef = useRef<string[]>([]);
+  const isAnimatingRef = useRef(false);
+
+  const processQueue = useCallback(() => {
+    if (isAnimatingRef.current || messageQueueRef.current.length === 0) {
+      return;
+    }
+
+    const nextMessage = messageQueueRef.current.shift();
+    if (nextMessage) {
+      isAnimatingRef.current = true;
+      setBotMessage(nextMessage);
+    }
+  }, []);
+
+  const handleAnimationComplete = useCallback(() => {
+    isAnimatingRef.current = false;
+    processQueue();
+  }, [processQueue]);
+
+  const pcClient = useMemo(
+    () =>
+      new PipecatClient({
+        // @ts-expect-error - type mismatch between client-js and daily-transport
+        transport: new RNDailyTransport({
+          startVideoOff: true,
+        }),
+        enableMic: true,
+        enableCam: false,
+      }),
+    []
+  );
 
   useEffect(() => {
-    const pcClient = new PipecatClient({
-      // @ts-expect-error - type mismatch between client-js and daily-transport
-      transport: new RNDailyTransport(),
-      enableMic: true,
-      enableCam: false,
-    });
-
     pcClient.on('botStartedSpeaking', () => {
       setSessionStatus('speaking');
+    });
+
+    pcClient.on('botOutput', (data) => {
+      const text = data.text?.trim();
+      if (!text) {
+        return;
+      }
+
+      if (data.spoken === true) {
+        // Add to queue for sequential processing
+        // We check against lastSentRef to avoid duplicates from rapid events
+        if (text !== lastSentRef.current) {
+          lastSentRef.current = text;
+          messageQueueRef.current.push(text);
+          processQueue();
+        }
+      } else {
+        lastBotTranscriptRef.current = text;
+      }
+    });
+
+    pcClient.on('botTtsText', (data) => {
+      // We only use this for pre-caching to ensure TwoLineStreamingText
+      // is ready with the words when botStartedSpeaking triggers.
+      const text = data.text?.trim();
+      if (text) {
+        lastBotTranscriptRef.current = text;
+      }
     });
 
     pcClient.on('botStoppedSpeaking', () => {
@@ -93,11 +149,14 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
 
     pcClient.on('userStartedSpeaking', () => {
       setSessionStatus('listening');
-      setBotMessage('Riya is listening...');
+      // Clear queue when user starts speaking to show fresh response later
+      messageQueueRef.current = [];
+      lastSentRef.current = '';
+      isAnimatingRef.current = false;
     });
 
     pcClient.on('userStoppedSpeaking', () => {
-      setBotMessage('Riya is getting ready to speak...');
+      // Keep previous message context
     });
 
     pcClient.on('error', (error) => {
@@ -109,17 +168,21 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     return () => {
       pcClient.disconnect();
     };
-  }, []);
+  }, [pcClient, processQueue]);
 
   const startCall = async () => {
     if (!pipecatClientRef.current) return;
     try {
+      setBotMessage('Waiting to hear from you !');
+      lastBotTranscriptRef.current = '';
+      lastSentRef.current = '';
+      messageQueueRef.current = [];
+      isAnimatingRef.current = false;
       setSessionStatus('connecting');
       await pipecatClientRef.current.startBotAndConnect({
         endpoint: BOT_SERVER_URL,
       });
     } catch (error) {
-      console.error('Failed to connect to Pipecat:', error);
       setSessionStatus('idle');
     }
   };
@@ -127,7 +190,6 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
   const endCall = async () => {
     if (!pipecatClientRef.current) return;
     await pipecatClientRef.current.disconnect();
-    setSessionStatus('idle');
   };
 
   const onLangugageSave = useCallback(async () => {
@@ -143,28 +205,76 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     }
   }, [selectedLanguages, setGenieLanguageMutation]);
 
-  const onPressSkip = () => {
+  const navigateToNext = useCallback(() => {
+    pcClient.disconnect();
     navigation.navigate('NotificationPermission', { showProgress: true });
-  };
+  }, [navigation, pcClient]);
+
   const onPressLanguage = () => {
     setShowLanguageSelectionModal(true);
   };
 
-  const onPressClose = () => {
-    navigation.navigate('NotificationPermission', { showProgress: true });
-  };
-
-  const onToggleMic = () => {
-    if (sessionStatus === 'idle' || sessionStatus === 'paused') {
-      startCall();
+  const onToggleMic = async () => {
+    if (sessionStatus === 'idle') {
+      await startCall();
+    } else if (sessionStatus === 'paused') {
+      // Resume conversation
+      try {
+        await pcClient.enableMic(true);
+        setSessionStatus('listening');
+        lottieRef.current?.resume();
+      } catch (error) {
+        // Fallback if session expired
+        await startCall();
+      }
     } else {
-      endCall();
-      setSessionStatus('paused');
+      // Pause conversation (mute user info + stop bot if possible)
+      try {
+        setSessionStatus('paused');
+        lottieRef.current?.pause();
+        await pcClient.enableMic(false);
+      } catch (error) {
+        await endCall();
+        setSessionStatus('paused');
+      }
     }
   };
 
-  const onSave = () => {
-    navigation.navigate('NotificationPermission', { showProgress: true });
+  const onSave = async () => {
+    await endCall();
+    setSavePressed(true);
+  };
+
+  const onPressSkip = navigateToNext;
+  const onPressClose = navigateToNext;
+
+  const renderStatus = () => {
+    if (sessionStatus === 'connecting') {
+      return <ActivityIndicator color={colors.common.white} />;
+    }
+
+    if (sessionStatus === 'speaking' || sessionStatus === 'listening') {
+      return (
+        <TwoLineStreamingText
+          containerStyle={styles.streamingTextContainer}
+          delay={330}
+          subtitle={botMessage}
+          textStyle={styles.statusText}
+          onAnimationComplete={handleAnimationComplete}
+        />
+      );
+    }
+
+    const messages = {
+      paused: '⏸️ Audio is paused',
+      idle: 'Waiting to hear from you !',
+    };
+
+    return (
+      <StyledText numberOfLines={2} style={styles.statusText} variant="b2-m">
+        {messages[sessionStatus] || messages.idle}
+      </StyledText>
+    );
   };
 
   return (
@@ -198,7 +308,9 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
               />
               <View style={styles.contentInsideWrap}>
                 <StyledText style={styles.title} variant="h2">
-                  {type === 'match_maker'
+                  {savePressed
+                    ? `Riya captured your type`
+                    : type === 'match_maker'
                     ? `Talk to Riya. She’ll figure out your perfect match.`
                     : `Have anything to share? Tell me about yourself .`}
                 </StyledText>
@@ -226,52 +338,40 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
                         tipPosition="up"
                       />
                     </View>
-                    <View style={styles.statusContainer}>
-                      {sessionStatus === 'idle' && (
-                        <StyledText style={styles.statusText} variant="b2-m">
-                          Waiting to hear from you !
-                        </StyledText>
-                      )}
-                      {sessionStatus === 'connecting' && (
-                        <ActivityIndicator color={colors.common.white} />
-                      )}
-                      {sessionStatus === 'speaking' && (
-                        <StyledText style={styles.statusText} variant="b2-m">
-                          Hey! So tell me — what’s one thing that instantly
-                          makes you click with someone?
-                        </StyledText>
-                      )}
-                      {sessionStatus === 'listening' && (
-                        <StyledText style={styles.statusText} variant="b2-m">
-                          {botMessage}
-                        </StyledText>
-                      )}
-                    </View>
+                    {!savePressed && (
+                      <View style={styles.statusContainer}>
+                        {renderStatus()}
+                      </View>
+                    )}
                   </View>
                 </View>
               </View>
               <View style={styles.micButton}>
                 {sessionStatus === 'paused' ? (
                   <View style={styles.pausedControls}>
-                    <Pressable
-                      style={styles.resumeButton}
-                      onPress={onToggleMic}
-                    >
-                      <View style={styles.resumeIconInner}>
-                        <PlayIcon color={colors.primary.yaleBlue} size={24} />
+                    <View style={styles.pausedState}>
+                      <Pressable
+                        style={styles.resumeButton}
+                        onPress={onToggleMic}
+                      >
+                        <View style={styles.resumeIconInner}>
+                          <PlayIcon
+                            color={colors.background.tidalGreen}
+                            size={24}
+                          />
+                        </View>
+                      </Pressable>
+                      <View style={styles.saveButton}>
+                        <PrimaryButton
+                          label="Save"
+                          variant="green"
+                          onPress={onSave}
+                        />
                       </View>
-                      <StyledText style={styles.micLabel} variant="b2">
-                        Play
-                      </StyledText>
-                    </Pressable>
-                    <Pressable style={styles.saveButton} onPress={onSave}>
-                      <View style={styles.saveIconInner}>
-                        <TickIcon color={colors.primary.yaleBlue} size={24} />
-                      </View>
-                      <StyledText style={styles.micLabel} variant="b2">
-                        Save
-                      </StyledText>
-                    </Pressable>
+                    </View>
+                    <StyledText style={styles.infoText} variant="b2-m">
+                      Click save for Riya to find your ideal match
+                    </StyledText>
                   </View>
                 ) : (
                   <Pressable style={styles.micAction} onPress={onToggleMic}>
@@ -285,10 +385,10 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
                         <PauseIcon color={colors.primary.yaleBlue} size={24} />
                       )}
                     </View>
-                    <StyledText style={styles.micLabel} variant="b2">
+                    <StyledText style={styles.infoText} variant="b2">
                       {sessionStatus === 'idle'
-                        ? `Tap mic️ to talk`
-                        : `Done? Click to pause & save`}
+                        ? 'Tap mic to talk'
+                        : 'Done? Click to pause & save'}
                     </StyledText>
                   </Pressable>
                 )}
@@ -314,6 +414,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           isSettingLanguage={isSettingLanguage}
           languages={languages}
           selectedLanguages={selectedLanguages}
+          onClose={() => setShowLanguageSelectionModal(false)}
           onLanguageListChage={setSelectedLanguages}
           onLangugageSave={onLangugageSave}
         />
