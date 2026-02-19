@@ -72,7 +72,7 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
     if (isFirstCard) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeCard,
-        eventName: 'Religion appeared',
+        eventName: 'Religion selection card appeared',
       });
       Animated.timing(progressAnim, {
         toValue: 0,
@@ -126,6 +126,10 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
                 size="xl"
                 variant="blue"
                 onPress={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.MemeCard,
+                    eventName: 'Interests selection card clicked',
+                  });
                   navigation.navigate('Interests', {
                     mode: 'add',
                     source: 'Meme Swipe',
@@ -187,7 +191,13 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
                     alignItems: 'center',
                     gap: dimensions[1],
                   }}
-                  onPress={() => setSelectedItem(item)}
+                  onPress={() => {
+                    AnalyticsManager.logEvent({
+                      eventType: EventEnum.MemeCard,
+                      eventName: 'Religion selection card clicked',
+                    });
+                    setSelectedItem(item);
+                  }}
                 >
                   <StyledText
                     variant="b2"
