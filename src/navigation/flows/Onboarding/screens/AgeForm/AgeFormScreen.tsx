@@ -240,9 +240,8 @@ const AgeFormScreen = ({ navigation }: Props) => {
           AdjustEventTokenEnum.UnderageUser
         );
       } else {
-        navigation.navigate('NotificationPermission', {
-          showProgress: true,
-        });
+        navigation.navigate('MatchPreferences');
+        // navigation.navigate('NotificationPermission', { showProgress: true });
       }
     }
   }, [

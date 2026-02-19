@@ -3,13 +3,13 @@ import { FlowName } from '@api/v1/auth/types';
 export const config = {
   DatingIntention: {
     [FlowName.DEFAULT]: {
-      screen: 'OnboardingLocation',
+      screen: 'VoiceInput',
     },
     [FlowName.EXPLORE_MODE]: {
       screen: 'OnboardingLocation',
     },
     [FlowName.LOW_EFFORT]: {
-      screen: 'MemeVibe',
+      screen: 'VoiceInput',
     },
   },
   MemeLanguage: {
@@ -25,13 +25,13 @@ export const config = {
   },
   PhotoUpload: {
     [FlowName.DEFAULT]: {
-      screen: 'Prompts',
+      screen: 'MemeVibe',
     },
     [FlowName.EXPLORE_MODE]: {
       screen: 'MatchPreferences',
     },
     [FlowName.LOW_EFFORT]: {
-      screen: 'MatchPreferences',
+      screen: 'MemeVibe',
     },
   },
   Profession: {

@@ -43,6 +43,7 @@ export const OnboardingFlowRoutes = [
   'AppIntroVideo',
   'AiPhotoPickerInstructions',
   'FullGalleryAccess',
+  'VoiceInput',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -111,4 +112,8 @@ export type OnboardingFlowStackParamList = {
   NotificationPermission: { showProgress?: boolean };
   CameraCapture: { callback: (uri: string) => void };
   AiPhotoPickerInstructions: undefined;
+  VoiceInput: {
+    flow: 'onboarding' | 'profile';
+    type: 'match_maker' | 'yourself';
+  };
 };

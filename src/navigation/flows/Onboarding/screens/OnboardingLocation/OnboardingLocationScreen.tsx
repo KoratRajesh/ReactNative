@@ -73,11 +73,15 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         data.userMovesRegion.case === 'IN_TG' &&
         data.userMovesRegion.subCase === 'HV_TG'
       ) {
-        if (isAdUser) {
-          navigation.navigate('AppIntroVideo');
-        } else {
-          navigation.navigate('MemeVibeInit');
-        }
+        navigation.navigate('VoiceInput', {
+          flow: 'onboarding',
+          type: 'yourself',
+        });
+        // if (isAdUser) {
+        //   navigation.navigate('AppIntroVideo');
+        // } else {
+        //   navigation.navigate('MemeVibeInit');
+        // }
         // Toast.show({
         //   type: 'successToast',
         //   text1: `We're live in your city!`,

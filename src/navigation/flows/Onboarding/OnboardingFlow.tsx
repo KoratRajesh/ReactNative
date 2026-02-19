@@ -54,6 +54,7 @@ import {
   SchmoozeIntroScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
+  VoiceInputScreen,
 } from './screens';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 
@@ -467,6 +468,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={AiPhotoPickerInstructions}
               name="AiPhotoPickerInstructions"
+            />
+            <OnboardingFlowStack.Screen
+              component={VoiceInputScreen}
+              name="VoiceInput"
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>

@@ -13,7 +13,6 @@ import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { config } from '../../NavigationConfig';
 import { DatingGoals, DatingIntentionTile } from './components';
 import styles from './styles';
 import { Props } from './types';
@@ -61,7 +60,15 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       datingIntentions: selectedIntention?.title,
       ...storedValues,
     });
-    navigation.navigate(config.DatingIntention[flowName as string].screen);
+    // navigation.navigate(config.DatingIntention[flowName as string].screen);
+    if (flowName === FlowName.EXPLORE_MODE) {
+      navigation.navigate('OnboardingLocation');
+    } else {
+      navigation.navigate('VoiceInput', {
+        flow: 'onboarding',
+        type: 'match_maker',
+      });
+    }
   };
 
   const onSelectIntention = (item) => {
