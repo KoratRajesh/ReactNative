@@ -1051,7 +1051,10 @@ const PhotoUploadScreen = ({
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <View style={styles.progressWrapper}>
-            <ProfileProgressBar progress={isAdUser ? 5 : 7} />
+            <ProfileProgressBar
+              flowName={userData?.flowName}
+              stepName="PhotoUpload"
+            />
           </View>
           <ScrollView
             bounces={false}

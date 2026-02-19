@@ -21,6 +21,7 @@ const PromptsScreen = ({ navigation }: Props) => {
     select: (data) => ({
       firstImage: data.userMedia[0]?.photoUrl,
       prompts: data.bioPromptResponses,
+      flowName: data.flowName,
     }),
   });
   const increaseProgress = useProfileProgress(
@@ -104,7 +105,10 @@ const PromptsScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, wrapperStyle]}>
-        <ProfileProgressBar progress={8} />
+        <ProfileProgressBar
+          flowName={userDetails?.flowName}
+          stepName={'Prompts'}
+        />
         <View style={styles.metaText}>
           <StyledText variant="h3">👀 Add prompts, get noticed!</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">

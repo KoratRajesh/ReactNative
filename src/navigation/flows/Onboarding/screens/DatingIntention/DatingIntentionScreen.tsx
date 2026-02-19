@@ -127,7 +127,10 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.innerWrapper}>
           <View style={{ marginBottom: 4 }}>
-            <ProfileProgressBar progress={9} />
+            <ProfileProgressBar
+              flowName={userData?.flowName}
+              stepName="DatingIntention"
+            />
           </View>
           <View style={{ gap: dimensions[2], marginVertical: 4 }}>
             {getTitle()}

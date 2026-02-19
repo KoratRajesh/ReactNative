@@ -265,7 +265,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar progress={3} />
+          <ProfileProgressBar
+            flowName={userData?.flowName}
+            stepName="AgeForm"
+          />
           <View style={styles.metaText}>
             <StyledText variant="h3">When is your birthday?</StyledText>
             <StyledText

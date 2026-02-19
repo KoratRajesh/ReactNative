@@ -9,6 +9,7 @@ import {
   useMemeSeedsMutation,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -22,6 +23,7 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const buttonWrapperStyle = { paddingBottom: bottom + dimensions[4] };
+  const { data: userData } = useUserDetailsQuery();
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
@@ -107,7 +109,10 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
-          <ProfileProgressBar progress={10} />
+          <ProfileProgressBar
+            flowName={userData?.flowName}
+            stepName="MemeLanguage"
+          />
 
           <View style={styles.header}>
             <StyledText variant="h2">Filter your meme feed</StyledText>

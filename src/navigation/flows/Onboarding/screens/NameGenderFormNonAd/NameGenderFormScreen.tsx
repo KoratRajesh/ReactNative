@@ -13,7 +13,7 @@ import { NameField } from './components';
 import { styles } from './styles';
 import type { FieldRef, FormFieldRef, Props } from './types';
 
-import { OldUnderAgeDetails } from '@api/v1/auth/types';
+import { FlowName, OldUnderAgeDetails } from '@api/v1/auth/types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -118,7 +118,10 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     <KeyboardAdjustableFrame>
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar progress={1} />
+          <ProfileProgressBar
+            flowName={FlowName.DEFAULT}
+            stepName="NameGenderFormNonAd"
+          />
           <View style={styles.metaText}>
             <StyledText variant="h3">👋🏽 {`What's your first name?`}</StyledText>
           </View>

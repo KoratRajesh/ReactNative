@@ -18,6 +18,7 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
     <MatchPreferencesWrapper
       hideLoading
       flow="onboarding"
+      flowName={userData?.flowName}
       submitHandler={submitHandler}
     />
   );
