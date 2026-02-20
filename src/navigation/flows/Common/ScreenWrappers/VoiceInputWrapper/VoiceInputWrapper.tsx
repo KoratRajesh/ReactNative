@@ -332,6 +332,7 @@ const VoiceInputWrapper = ({
       await pipecatClientRef.current.startBotAndConnect({
         endpoint: BOT_SERVER_URL,
         headers: headers,
+        requestData: JSON.stringify({ interview_type: type }),
       });
     } catch (error) {
       setSessionStatus('idle');
