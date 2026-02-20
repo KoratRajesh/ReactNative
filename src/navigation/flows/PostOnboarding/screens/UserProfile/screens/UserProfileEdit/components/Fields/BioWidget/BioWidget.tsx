@@ -121,7 +121,7 @@ const BioWidget = () => {
 
   return (
     <TouchableOpacity
-      style={{ paddingVertical: 12, paddingHorizontal: 8 }}
+      style={{ paddingVertical: 12 }}
       onPress={onBioWidgetPress}
     >
       <View
@@ -143,8 +143,8 @@ const BioWidget = () => {
         style={{
           position: 'absolute',
           top: 12,
-          left: dimensions[4],
-          right: dimensions[4],
+          left: dimensions[2],
+          right: dimensions[2],
           bottom: 12,
           backgroundColor: colors.background.arcticBlue_1,
           borderRadius: 16,

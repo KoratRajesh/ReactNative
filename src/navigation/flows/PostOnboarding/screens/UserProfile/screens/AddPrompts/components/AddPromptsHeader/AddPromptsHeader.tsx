@@ -20,10 +20,13 @@ const AddPromptsHeader = ({
   onPressBack,
   onPressHeader,
   bioOnly = false,
+  onTipsIconLayout,
 }: Props) => {
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
+  const tipsIconRef = useRef<View>(null);
   const { top } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
+
   const onPressTips = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
@@ -34,6 +37,15 @@ const AddPromptsHeader = ({
       bioTipsSheetRef.current?.present();
     }, 100);
   }, []);
+
+  const handleTipsIconLayout = useCallback(() => {
+    tipsIconRef.current?.measure((x, y, width, height, pageX, pageY) => {
+      if (onTipsIconLayout) {
+        onTipsIconLayout({ x: pageX, y: pageY, width, height });
+      }
+    });
+  }, [onTipsIconLayout]);
+
   return (
     <View style={styles.headerWrap}>
       {!bioOnly ? (
@@ -105,12 +117,14 @@ const AddPromptsHeader = ({
           >
             <OutlinedText>Bio</OutlinedText>
             <Pressable
+              ref={tipsIconRef}
               hitSlop={dimensions[4]}
               style={{
                 paddingHorizontal: 8,
                 paddingVertical: 4,
                 marginRight: dimensions[2],
               }}
+              onLayout={handleTipsIconLayout}
               onPress={onPressTips}
             >
               <TipsIcon />

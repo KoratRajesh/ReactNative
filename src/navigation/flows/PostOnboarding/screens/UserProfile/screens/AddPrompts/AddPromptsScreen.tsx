@@ -14,7 +14,12 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
+import { IconRect } from './components/AddPromptsHeader/types';
 import {
   AddBio,
   AddPromptsHeader,
@@ -24,14 +29,16 @@ import {
 } from './components';
 
 import FastImage from '@d11/react-native-fast-image';
-import { gradients } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 import { Prompt } from '@types';
 import Toast from 'react-native-toast-message';
 import AddPromptSheetContent from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
 import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
 import AddPromtAnswer from './components/AddPromtAnswer';
+import Tip from '@components/oasis/Tooltip/Tip';
 import styles from './styles';
 import { Props } from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
   const {
@@ -49,6 +56,8 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
   const [currentPromtType, setCurrentPromtType] = useState(type ?? '');
+  const [tipsIconRect, setTipsIconRect] = useState<IconRect | null>(null);
+  const [tipsShown, setTipsShown] = useState(true);
   const { height } = useKeyboardInsets();
   const animatedPaddingStyle = useAnimatedStyle(() => ({
     paddingBottom: Math.max(0, height.value),
@@ -160,6 +169,29 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       eventName: 'Bio Hint Clicked',
     });
   };
+
+  const onTipsIconLayout = useCallback((rect: IconRect) => {
+    setTipsIconRect(rect);
+  }, []);
+
+  useEffect(() => {
+    if (!bioOnly) return;
+    const bioTipsShown =
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.BioTipsShown) ?? false;
+    const timeout1 = setTimeout(() => {
+      setTipsShown(bioTipsShown);
+    }, 1500);
+    const timeout2 = !bioTipsShown
+      ? setTimeout(() => {
+          primitiveStorage.set(MetaInfoStorageKeys.BioTipsShown, true);
+          setTipsShown(true);
+        }, 4000)
+      : undefined;
+    return () => {
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
+    };
+  }, [bioOnly]);
 
   const saveAnswerAndCloseSheet = useCallback(
     ({ answer, prompt, isExternal }) => {
@@ -282,6 +314,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             bioOnly={bioOnly}
             onPressBack={onPressBack}
             onPressHeader={onPressHeader}
+            onTipsIconLayout={onTipsIconLayout}
           />
           <Show when={!!showBackToMatch && !bioOnly}>
             <Pressable style={styles.backToMatchWrap} onPress={onPressBack}>
@@ -304,6 +337,44 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
+      {tipsIconRect && !tipsShown ? (
+        <Animated.View
+          entering={FadeIn.duration(500)}
+          exiting={FadeOut.duration(150)}
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: tipsIconRect.y + tipsIconRect.height + dimensions[3],
+            right: 8,
+            zIndex: 100,
+          }}
+        >
+          <View
+            style={{
+              position: 'absolute',
+              bottom: '100%',
+              right: 16,
+            }}
+          >
+            <Tip color={colors.common.black} size={dimensions[1]} />
+          </View>
+          <View
+            style={{
+              backgroundColor: colors.common.black,
+              borderRadius: 999,
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+            }}
+          >
+            <StyledText
+              style={{ color: colors.primary.blueShadesBlue_8 }}
+              variant="b2-m"
+            >
+              What should I write in Bio?
+            </StyledText>
+          </View>
+        </Animated.View>
+      ) : null}
     </Animated.View>
   );
 };
