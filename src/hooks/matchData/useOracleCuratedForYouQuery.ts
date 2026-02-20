@@ -11,10 +11,10 @@ import {
 } from '@utils';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getOracleGlobalSearchResults } from '@api';
+import { getOracleCuratedForYou } from '@api';
 import { useCallback, useMemo } from 'react';
 
-type APIResponse = Awaited<ReturnType<typeof getOracleGlobalSearchResults>>;
+type APIResponse = Awaited<ReturnType<typeof getOracleCuratedForYou>>;
 type QueryData = APIResponse;
 interface Options<TData>
   extends Omit<
@@ -22,13 +22,9 @@ interface Options<TData>
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
   select?: (data: QueryData) => TData;
-  query: string;
-  isSuggestedQuery?: boolean;
 }
 
-const useOracleGlobalAISearch = <T = QueryData>({
-  query,
-  isSuggestedQuery,
+const useOracleCuratedForYou = <T = QueryData>({
   onError,
   onSuccess,
   enabled = false,
@@ -38,19 +34,12 @@ const useOracleGlobalAISearch = <T = QueryData>({
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
   const fetchSessionQuery = useQuery({
-    queryKey: QueryKeyGenerator.AIGlobalSearchResults(query),
+    queryKey: QueryKeyGenerator.OracleCuratedForYou(),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      if (!query) {
-        return [] as unknown as QueryData;
-      }
-
-      const data = await getOracleGlobalSearchResults({
-        searchTerm: query,
-        isSuggestedQuery,
-      });
+      const data = await getOracleCuratedForYou();
       return data;
     },
     enabled: enabled && isSignedIn,
@@ -72,19 +61,19 @@ const useOracleGlobalAISearch = <T = QueryData>({
       Logger.error({ error: error as Error });
     },
     onSuccess: (data) => {
-      const searchResults = data as unknown as QueryData;
-      if (
-        searchResults &&
-        !Array.isArray(searchResults) &&
-        searchResults.searchSuggestions?.length
-      ) {
-        queryClient.setQueryData(
-          QueryKeyGenerator.PendingMatchSearchSuggestions(),
-          {
-            searchSuggestions: searchResults.searchSuggestions,
-          }
-        );
-      }
+      // const searchResults = data as unknown as QueryData;
+      // if (
+      //   searchResults &&
+      //   !Array.isArray(searchResults) &&
+      //   searchResults.searchSuggestions?.length
+      // ) {
+      //   queryClient.setQueryData(
+      //     QueryKeyGenerator.PendingMatchSearchSuggestions(),
+      //     {
+      //       searchSuggestions: searchResults.searchSuggestions,
+      //     }
+      //   );
+      // }
       if (onSuccess) {
         onSuccess(data);
       }
@@ -151,6 +140,6 @@ const useOracleGlobalAISearch = <T = QueryData>({
   };
 };
 export type AIGlobalSearchResultsQueryData = Awaited<
-  ReturnType<typeof getOracleGlobalSearchResults>
+  ReturnType<typeof getOracleCuratedForYou>
 >;
-export default useOracleGlobalAISearch;
+export default useOracleCuratedForYou;

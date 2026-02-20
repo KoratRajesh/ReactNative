@@ -37,8 +37,8 @@ const useOracleRevealPendingMatchMutation = ({
   }
 
   const mutation = useMutation({
-    mutationFn: async ({ userId, u1AiSearchId }: MutationArgs) => {
-      return await revealOraclePendingMatch({ userId, u1AiSearchId });
+    mutationFn: async ({ userId }: MutationArgs) => {
+      return await revealOraclePendingMatch({ userId });
     },
 
     onSuccess: (data, variables, context) => {

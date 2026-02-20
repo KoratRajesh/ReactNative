@@ -13,7 +13,7 @@ import { ProfileSection } from './components';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
-import { useUserDetailsQuery } from '@hooks';
+import { useOracleCuratedForYouQuery, useUserDetailsQuery } from '@hooks';
 import { useTabBarScrollHandler } from '../../providers/TabBarVisibilityProvider';
 
 const MeetScreen = ({ navigation }: Props) => {
@@ -27,7 +27,8 @@ const MeetScreen = ({ navigation }: Props) => {
   );
 
   // const { data: appconfig } = useFetchInitData();
-  // const { data: bucketData } = useSchmoozedYouMatchesV2();
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  console.log('curatedForYou', curatedForYou);
   const { data: userProfile } = useUserDetailsQuery();
   const urls = userProfile?.userMedia?.map((media) => media.photoUrl) ?? [];
   const sections = [

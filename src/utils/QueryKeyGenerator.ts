@@ -263,6 +263,7 @@ const QueryKeyGenerator = {
     'results',
     searchTerm,
   ],
+  OracleCuratedForYou: () => ['oracle', 'curated', 'for', 'you'],
   AIGlobalSearchHistory: () => ['ai', 'global', 'search', 'history'],
   AIGlobalRevealPendingMatches: () => [
     'ai',

@@ -316,6 +316,12 @@ export interface WatchlistRaw {
   thumbnail_url: string;
   type: 'movies' | 'tv_shows';
 }
+export type OracleCuratedForYouRaw = {
+  profiles: ProfileRaw[];
+  bottom_sheet_meta: BottomSheetMetaRaw;
+  query_id: string;
+  search_suggestions: string[];
+};
 export type GlobalSerchMiniProfilesRaw = {
   profiles: ProfileRaw[];
   bottom_sheet_meta: BottomSheetMetaRaw;
@@ -384,6 +390,8 @@ export type SearchHistory = CamelCasedPropertiesDeep<SearchHistoryRaw>;
 export type Profile = CamelCasedPropertiesDeep<ProfileRaw>;
 export type GlobalSerchMiniProfiles =
   CamelCasedPropertiesDeep<GlobalSerchMiniProfilesRaw>;
+export type OracleCuratedForYou =
+  CamelCasedPropertiesDeep<OracleCuratedForYouRaw>;
 export type GratificationMeta = CamelCasedPropertiesDeep<GratificationMetaRaw>;
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;

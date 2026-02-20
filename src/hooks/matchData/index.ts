@@ -53,3 +53,4 @@ export { default as useAiComplimentActionMutation } from './useAIComplimentActio
 export { default as useSYSetAdvancedFiltersMutation } from './useSYAdvancedFiltersMutation';
 export { default as useAdvancedFilterResetMutation } from './useAdvancedFilterResetMutation';
 export { default as useSchmoozedYouRefetch } from './useSchmoozedYouRefetch';
+export { default as useOracleCuratedForYouQuery } from './useOracleCuratedForYouQuery';

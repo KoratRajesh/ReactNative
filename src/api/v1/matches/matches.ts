@@ -5,6 +5,8 @@ import {
   GlobalSerchMiniProfilesRaw,
   MatchProfile,
   MatchRaw,
+  OracleCuratedForYou,
+  OracleCuratedForYouRaw,
   SyMiniViewRaw,
   WidgetDetailsRaw,
 } from '@api/v3/matches/types';
@@ -353,29 +355,12 @@ const requestNotifyMe = async ({ queryId }: { queryId: string }) => {
 };
 
 //
-const getOracleGlobalSearchResults = async ({
-  searchTerm,
-  isSuggestedQuery,
-}: {
-  searchTerm: string;
-  isSuggestedQuery?: boolean;
-}) => {
-  const queryParams = new URLSearchParams({
-    query_text: searchTerm,
-  });
-
-  if (isSuggestedQuery !== undefined) {
-    queryParams.append('is_suggested_query', isSuggestedQuery.toString());
-  }
-
+const getOracleCuratedForYou = async () => {
   const response = await fetcher<{
-    data: GlobalSerchMiniProfilesRaw;
-  }>(
-    `${PATH_PREFIX}/pending-match/oracle/search-results?${queryParams.toString()}`,
-    {
-      method: 'GET',
-    }
-  );
+    data: OracleCuratedForYouRaw;
+  }>(`${PATH_PREFIX}/pending-match/oracle/curated-for-you`, {
+    method: 'GET',
+  });
   if (response.data.profiles) {
     response.data.profiles = response.data.profiles.map((profile) => {
       return {
@@ -384,7 +369,7 @@ const getOracleGlobalSearchResults = async ({
       };
     });
   }
-  return convertKeysToCamel(response.data) as GlobalSerchMiniProfiles;
+  return convertKeysToCamel(response.data) as OracleCuratedForYou;
 };
 
 const getOracleRevealPendingMatchesPaginated = async ({
@@ -433,21 +418,12 @@ const requestOracleNotifyMe = async ({ queryId }: { queryId: string }) => {
   return data;
 };
 
-const revealOraclePendingMatch = async ({
-  userId,
-  u1AiSearchId,
-}: {
-  userId: number;
-  u1AiSearchId: string;
-}) => {
+const revealOraclePendingMatch = async ({ userId }: { userId: number }) => {
   const response = await fetcher<{
     data: { pending_match: MatchRaw; purchased_item_details: AvailableItemRaw };
-  }>(
-    `${PATH_PREFIX}/pending-match/oracle/reveal/${userId}?u1_ai_search_id=${u1AiSearchId}`,
-    {
-      method: 'GET',
-    }
-  );
+  }>(`${PATH_PREFIX}/pending-match/oracle/reveal/${userId}`, {
+    method: 'GET',
+  });
 
   return {
     purchaseItemDetails: transformAvailableItemsData(
@@ -650,6 +626,6 @@ export {
   resetAdvancedFilters,
   requestOracleNotifyMe,
   revealOraclePendingMatch,
-  getOracleGlobalSearchResults,
+  getOracleCuratedForYou,
   getOracleRevealPendingMatchesPaginated,
 };
