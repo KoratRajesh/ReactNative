@@ -190,7 +190,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar
             flowName={userData?.flowName}
-            stepName="AgeFormNonAd"
+            stepName="AgeForm"
           />
           <View style={styles.metaText}>
             <StyledText variant="h3">🎂 When is your birthday?</StyledText>

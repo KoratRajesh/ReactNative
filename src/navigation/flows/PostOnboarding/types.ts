@@ -381,7 +381,7 @@ type PostOnboardingFlowStackParamList = {
     selectedIndex?: number;
   };
   PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
-  VoiceInput: { type: 'match_maker' | 'yourself' };
+  VoiceInput: { type: 'about_me' | 'ideal_match' };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

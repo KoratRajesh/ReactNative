@@ -11,6 +11,7 @@ const HomeScreenRoutes = [
   'AIBot',
   'Insights',
   'Shortcut',
+  'Meet',
 ] as const;
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
 
@@ -21,6 +22,7 @@ type HomeScreenTabParamList = {
   AIBot: undefined;
   Insights: undefined;
   Shortcut: { paymentSuccessGroupType?: PurchasableGroupTypes };
+  Meet: undefined;
 };
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;

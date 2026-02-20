@@ -352,6 +352,111 @@ const requestNotifyMe = async ({ queryId }: { queryId: string }) => {
   return data;
 };
 
+//
+const getOracleGlobalSearchResults = async ({
+  searchTerm,
+  isSuggestedQuery,
+}: {
+  searchTerm: string;
+  isSuggestedQuery?: boolean;
+}) => {
+  const queryParams = new URLSearchParams({
+    query_text: searchTerm,
+  });
+
+  if (isSuggestedQuery !== undefined) {
+    queryParams.append('is_suggested_query', isSuggestedQuery.toString());
+  }
+
+  const response = await fetcher<{
+    data: GlobalSerchMiniProfilesRaw;
+  }>(
+    `${PATH_PREFIX}/pending-match/oracle/search-results?${queryParams.toString()}`,
+    {
+      method: 'GET',
+    }
+  );
+  if (response.data.profiles) {
+    response.data.profiles = response.data.profiles.map((profile) => {
+      return {
+        ...profile,
+        revealed: false,
+      };
+    });
+  }
+  return convertKeysToCamel(response.data) as GlobalSerchMiniProfiles;
+};
+
+const getOracleRevealPendingMatchesPaginated = async ({
+  limit,
+  offset,
+}: {
+  limit?: number;
+  offset?: number;
+}) => {
+  // Build query string for pagination
+  const params = new URLSearchParams();
+  if (limit !== undefined) params.append('limit', limit.toString());
+  if (offset !== undefined) params.append('offset', offset.toString());
+  const queryString = params.toString();
+
+  const url = `${PATH_PREFIX}/pending-match/oracle/revealed-matches${
+    queryString ? `?${queryString}` : ''
+  }`;
+
+  const response = await fetcher<{
+    data: {
+      pending_matches: MatchRaw[];
+      pending_matches_total_count: number;
+    };
+  }>(url, {
+    method: 'GET',
+  });
+  const responseData = response.data || response;
+
+  return {
+    pendingMatches: (responseData.pending_matches || []).map(
+      transformSingleMatch
+    ),
+    pendingMatchesCountTotal: responseData.pending_matches_total_count,
+  };
+};
+
+const requestOracleNotifyMe = async ({ queryId }: { queryId: string }) => {
+  const { data } = await fetcher<{
+    data: {
+      success: boolean;
+    };
+  }>(`${PATH_PREFIX}/pending-match/oracle/notify-me/${queryId}`, {
+    method: 'GET',
+  });
+  return data;
+};
+
+const revealOraclePendingMatch = async ({
+  userId,
+  u1AiSearchId,
+}: {
+  userId: number;
+  u1AiSearchId: string;
+}) => {
+  const response = await fetcher<{
+    data: { pending_match: MatchRaw; purchased_item_details: AvailableItemRaw };
+  }>(
+    `${PATH_PREFIX}/pending-match/oracle/reveal/${userId}?u1_ai_search_id=${u1AiSearchId}`,
+    {
+      method: 'GET',
+    }
+  );
+
+  return {
+    purchaseItemDetails: transformAvailableItemsData(
+      response.data.purchased_item_details
+    ),
+    pendingMatch: transformSingleMatch(response.data.pending_match),
+  };
+};
+
 const getShouldShowMatchFeedback = async ({
   authToken,
   otherUserId,
@@ -543,4 +648,8 @@ export {
   updateUserFeedbackOnPendingNlsSearchResult,
   setAdvancedFilters,
   resetAdvancedFilters,
+  requestOracleNotifyMe,
+  revealOraclePendingMatch,
+  getOracleGlobalSearchResults,
+  getOracleRevealPendingMatchesPaginated,
 };

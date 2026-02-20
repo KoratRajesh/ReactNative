@@ -30,7 +30,7 @@ const ONBOARDING_FLOW_STEPS: Record<FlowName, OnboardingStepName[]> = {
   [FlowName.DEFAULT]: [
     'NameGenderFormNonAd',
     'GenderForm',
-    'AgeFormNonAd',
+    'AgeForm',
     'MatchPreferences',
     'DatingIntention',
     'NotificationPermission',
@@ -64,7 +64,7 @@ const ProfileProgressBar = ({
         return stepIndex + 1;
       }
     }
-    return 0;
+    return 15;
   };
   const currentStep = getProgress();
 

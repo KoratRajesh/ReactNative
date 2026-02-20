@@ -74,8 +74,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         data.userMovesRegion.subCase === 'HV_TG'
       ) {
         navigation.navigate('VoiceInput', {
-          flow: 'onboarding',
-          type: 'yourself',
+          type: 'about_me',
         });
         // if (isAdUser) {
         //   navigation.navigate('AppIntroVideo');
@@ -129,7 +128,10 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       data?.bypassLocationVersion === Application.nativeApplicationVersion &&
       !isAdUser
     ) {
-      navigation.navigate('MemeVibeInit');
+      // navigation.navigate('MemeVibeInit');
+      navigation.navigate('VoiceInput', {
+        type: 'about_me',
+      });
       return;
     }
     AnalyticsManager.logEvent({

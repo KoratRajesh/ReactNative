@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: dimensions[3],
     marginTop: dimensions[4],
+    minHeight: 80,
   },
   title: { color: colors.primary.yaleBlue },
   wrapper: {

@@ -1,0 +1,51 @@
+import { dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  bgOverlay: StyleSheet.absoluteFillObject,
+  contentWrapper: {
+    flex: 1,
+  },
+  curatedTitleText: {
+    textAlign: 'center',
+  },
+  curatedTitleWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
+    marginTop: dimensions[2],
+  },
+  header: {
+    alignItems: 'center',
+  },
+  headerWrapper: {
+    flexDirection: 'row',
+    gap: dimensions[3],
+    justifyContent: 'space-between',
+    marginBottom: dimensions[2],
+    paddingLeft: dimensions[5],
+    paddingRight: dimensions[3],
+    width: '100%',
+  },
+  headingWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
+  listContent: {
+    gap: dimensions[2],
+    paddingBottom: dimensions[10],
+    paddingTop: dimensions[4],
+  },
+  listWrapper: {
+    flex: 1,
+    gap: dimensions[5],
+  },
+  religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
+  wrapper: {
+    flex: 1,
+  },
+});
+
+export default styles;

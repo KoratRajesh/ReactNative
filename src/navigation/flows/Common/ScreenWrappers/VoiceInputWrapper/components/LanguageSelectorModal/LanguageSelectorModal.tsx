@@ -1,7 +1,7 @@
 import { Chip, PrimaryButton, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { BlurView } from 'expo-blur';
@@ -32,6 +32,14 @@ const LanguageSelectorModal = React.memo(
     isSettingLanguage,
     onClose,
   }: Props) => {
+    const [showList, setShowList] = useState(false);
+    useEffect(() => {
+      const timeout = setTimeout(() => {
+        setShowList(true);
+      }, 50);
+      return () => clearTimeout(timeout);
+    }, []);
+
     const onPressChip = (language: string) => {
       if (
         language?.toLowerCase() === 'english' &&
@@ -82,7 +90,7 @@ const LanguageSelectorModal = React.memo(
                 Which languages do you talk in?
               </StyledText>
             </View>
-            <View style={styles.languageList}>
+            <View style={[styles.languageList, { opacity: showList ? 1 : 0 }]}>
               {languages.map((language) => {
                 const isSelected = selectedLanguages?.includes(language);
                 const onPress = () => onPressChip(language);

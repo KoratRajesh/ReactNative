@@ -65,8 +65,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       navigation.navigate('OnboardingLocation');
     } else {
       navigation.navigate('VoiceInput', {
-        flow: 'onboarding',
-        type: 'match_maker',
+        type: 'ideal_match',
       });
     }
   };

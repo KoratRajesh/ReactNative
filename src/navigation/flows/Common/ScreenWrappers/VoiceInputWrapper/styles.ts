@@ -191,6 +191,10 @@ const styles = StyleSheet.create({
     color: colors.common.white,
     textAlign: 'center',
   },
+  whiteText: {
+    color: colors.common.white,
+    textAlign: 'center',
+  },
   wrapper: {
     alignItems: 'center',
     flex: 1,

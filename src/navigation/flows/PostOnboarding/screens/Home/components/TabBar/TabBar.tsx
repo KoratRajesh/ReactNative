@@ -12,6 +12,8 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useMemo, useRef, useState } from 'react';
 import { Dimensions, Modal, Pressable, View, ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
 
 import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
 import { colors, dimensions } from '@foundation';
@@ -25,6 +27,7 @@ import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
 import InsightsIcon from '../InsightsIcon';
 import ShortcutIcon from '../ShortcutIcon';
+import MeetIcon from '../MeetIcon';
 import type { TabBarIconProps } from '../types';
 import styles from './styles';
 import type { Props } from './types';
@@ -37,12 +40,18 @@ const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   AIBot: BotIcon,
   Insights: InsightsIcon,
   Shortcut: ShortcutIcon,
+  Meet: MeetIcon,
 };
 
 const BUTTON_HEIGHT = dimensions[8];
 const SCREEN_WIDTH = Dimensions.get('window').width;
 
 const TabBar = ({ navigation, state }: Props) => {
+  const { translateY } = useTabBarVisibility();
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+  }));
+
   const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] = useState(
     !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked)
   );
@@ -109,8 +118,20 @@ const TabBar = ({ navigation, state }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
-    paddingBottom: Math.max(bottom, dimensions[6]) - BUTTON_HEIGHT / 2,
+    paddingBottom: Math.max(bottom, dimensions[6]) - dimensions[8] / 2,
   };
+
+  const isMeetScreen = state.routes[state.index].name === 'Meet';
+
+  const absoluteStyle: ViewStyle = isMeetScreen
+    ? {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+      }
+    : {};
+
   const renderedTabIcons = state.routes.map((route, index) => {
     const isActive = state.index === index;
 
@@ -302,7 +323,9 @@ const TabBar = ({ navigation, state }: Props) => {
     if (isOnAIBot(2) || currentIndex === 3) return null;
   }
   return (
-    <View style={[styles.wrapper, footerStyle]}>
+    <Animated.View
+      style={[styles.wrapper, footerStyle, absoluteStyle, animatedStyle]}
+    >
       <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
       <Modal transparent visible={isSearchIconCopilotVisible}>
         <Pressable
@@ -359,7 +382,7 @@ const TabBar = ({ navigation, state }: Props) => {
           </View>
         </Pressable>
       </Modal>
-    </View>
+    </Animated.View>
   );
 };
 

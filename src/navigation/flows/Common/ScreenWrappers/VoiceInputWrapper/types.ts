@@ -1,6 +1,6 @@
 export interface VoiceInputWrapperProps {
   flow: 'onboarding' | 'profile';
-  type: 'match_maker' | 'yourself';
+  type: 'about_me' | 'ideal_match';
   onNavigateNext: () => void;
   onClose?: () => void;
 }
