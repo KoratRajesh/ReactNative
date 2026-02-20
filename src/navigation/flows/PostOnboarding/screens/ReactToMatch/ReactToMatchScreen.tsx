@@ -775,10 +775,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       },
     });
     if (undoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        openUndoPurchase();
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   openUndoPurchase();
+      //   return;
+      // }
       const action =
         undoProfile.matchUserActions.compliments.length > 0
           ? 'Complimented'

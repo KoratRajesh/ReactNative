@@ -31,6 +31,7 @@ import {
   useFetchSingleFlowProducts,
   useInterventionQueue,
   usePurchaseDropOffMutation,
+  useVerifyPendingPurchasesMutation,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import FastImage from '@d11/react-native-fast-image';
@@ -40,7 +41,11 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { PurchasableGroupTypes } from '@types';
 import React from 'react';
 import { debounce } from '@utils';
-import { getProducts } from 'react-native-iap';
+import {
+  fetchProducts,
+  finishTransaction,
+  getPendingTransactionsIOS,
+} from 'react-native-iap';
 import { getUniqueSkusForFlow } from '../../utils';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
@@ -194,6 +199,50 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
+
+  const isRedeemCodeOpened = useRef(false);
+  const { mutateAsync } = useVerifyPendingPurchasesMutation({});
+  const handlePendingPurchases = useCallback(async () => {
+    if (Platform.OS === 'ios') {
+      getPendingTransactionsIOS().then(async (purchases) => {
+        if (purchases.length === 0) {
+          return;
+        }
+        const transactionsList: {
+          product_id: string;
+          transaction_date: number;
+          transaction_id: string | undefined;
+        }[] = [];
+        purchases.forEach(async (purchase) => {
+          const transactionDetails = {
+            product_id: purchase.productId,
+            transaction_date: purchase.transactionDate,
+            transaction_id: purchase.transactionId,
+          };
+          transactionsList.push(transactionDetails);
+        });
+        try {
+          await mutateAsync({
+            payload: {
+              transaction_details: transactionsList,
+            },
+          });
+        } catch (error) {
+          console.error('appStoreMutation Error:', error);
+        }
+        purchases.forEach(async (purchase) => {
+          try {
+            await finishTransaction({
+              purchase,
+            });
+          } catch (error) {
+            console.log('finishTransaction Error:', error);
+          }
+        });
+      });
+    }
+  }, [mutateAsync]);
+
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -211,6 +260,10 @@ const OffersScreen = ({ navigation, route }: Props) => {
           setTotalBackgroundTime((prev) => prev + timeSpent);
           backgroundStartTime.current = null;
         }
+        if (isRedeemCodeOpened.current) {
+          isRedeemCodeOpened.current = false;
+          handlePendingPurchases();
+        }
       }
       appState.current = nextAppState;
     };
@@ -221,7 +274,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     return () => {
       subscription.remove();
     };
-  }, [totalBackgroundTime]);
+  }, [handlePendingPurchases]);
 
   const screenStartTimeRef = useRef<number>(0);
   useFocusEffect(
@@ -327,7 +380,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
     }
   }, [purchaseProducts]);
 
@@ -379,6 +432,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     callBuyButtonEvent();
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const psSubReplacementMode = selectedBasePlan?.psSubReplacementMode;
 
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
@@ -388,6 +442,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         const offerCode = selectedBasePlan?.offerCode;
         const offerType = selectedBasePlan?.offerType;
         if (offerType === 'CUSTOM_CODE' && offerCode) {
+          isRedeemCodeOpened.current = true;
           Linking.openURL(
             `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );
@@ -402,7 +457,8 @@ const OffersScreen = ({ navigation, route }: Props) => {
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -411,12 +467,13 @@ const OffersScreen = ({ navigation, route }: Props) => {
           productSkuId,
           basePlanIdentifier,
           offerIdentifier,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedBasePlan?.offerIdentifier);
     }
   };
 

@@ -94,7 +94,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
               <ProgressBar
                 borderColor={colors.common.transparent}
                 color={colors.primary.yaleBlue}
-                variant="sm"
+                variant="md"
                 progress={
                   progressBarDetails.invitedCount == 0
                     ? 10

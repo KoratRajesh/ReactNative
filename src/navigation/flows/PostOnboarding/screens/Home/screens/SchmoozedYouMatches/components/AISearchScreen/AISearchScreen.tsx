@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowDivider,
   ArrowIcon,
@@ -15,6 +16,31 @@ import {
   TickIcon,
   UndoIcon,
 } from '@components';
+import {
+  BottomSheetMetaType,
+  Profile,
+  SyMiniViewProfile,
+} from '@api/v3/matches/types';
+import {
+  Dimensions,
+  FlatList,
+  ImageBackground,
+  Keyboard,
+  Modal,
+  Pressable,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   borderRadii,
   borderWidths,
@@ -39,53 +65,28 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useFocusEffect } from '@react-navigation/native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import React, {
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Dimensions,
-  FlatList,
-  ImageBackground,
-  Keyboard,
-  Modal,
-  Pressable,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
 
-import {
-  BottomSheetMetaType,
-  Profile,
-  SyMiniViewProfile,
-} from '@api/v3/matches/types';
+import { EventRegister } from 'react-native-event-listeners';
 import FastImage from '@d11/react-native-fast-image';
-import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
-import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
-import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
-import { getAge } from '@utils';
+import { HeaderProfileButton } from '../../../../components';
+import { InvalidSearchBottomSheet } from '../GlobalSearchBottomSheet';
+import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { default as LottieView } from 'lottie-react-native';
-import { EventRegister } from 'react-native-event-listeners';
-import { TextInput } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
-import { useCalculateSyGrid } from '../../hooks';
-import { InvalidSearchBottomSheet } from '../GlobalSearchBottomSheet';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
+import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import Plus from '@components/oasis/Icon/Plus';
-import { HeaderProfileButton } from '../../../../components';
 import SuggestionSearchView from './SugggestionSearchVeiw';
+import { TextInput } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
+import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
+import { getAge } from '@utils';
+import { useCalculateSyGrid } from '../../hooks';
+import { useFocusEffect } from '@react-navigation/native';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-loading.json';
 
@@ -328,6 +329,16 @@ const AISearchScreen = ({ navigation, route }) => {
     };
   }, [navigation]);
   // Hook for Global AI Search
+
+  const isSearchHistoryAvailable = useMemo(() => {
+    if (source == 'SCHMOOZED_YOU') {
+      return searchHistory.length > 0;
+    }
+    const flattenedHistory =
+      searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [];
+    return flattenedHistory.length > 0;
+  }, [searchHistory.length, searchHistoryData?.pages, source]);
+
   const isQuickActionButtonClicked = useRef(false);
   const {
     data: globalSearchData,
@@ -411,14 +422,6 @@ const AISearchScreen = ({ navigation, route }) => {
     setSearchTerm(text);
   };
 
-  const isSearchHistoryAvailable = useMemo(() => {
-    if (source == 'SCHMOOZED_YOU') {
-      return searchHistory.length > 0;
-    }
-    const flattenedHistory =
-      searchHistoryData?.pages.flatMap((page) => page.searchHistory) || [];
-    return flattenedHistory.length > 0;
-  }, [searchHistory.length, searchHistoryData?.pages, source]);
   useEffect(() => {
     if (route.params.query) {
       isSuggestedQuery.current = true;
@@ -1041,17 +1044,17 @@ const AISearchScreen = ({ navigation, route }) => {
       },
     });
     if (undoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Schmoozed You Screen',
-          },
-        });
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   navigation.navigate('Monetization', {
+      //     screen: 'Pricing',
+      //     params: {
+      //       groupType: 'UNDO_SNOOZE',
+      //       isSwipeable: false,
+      //       source: 'Schmoozed You Screen',
+      //     },
+      //   });
+      //   return;
+      // }
       const action =
         undoProfile.matchUserActions.compliments.length > 0
           ? 'Complimented'

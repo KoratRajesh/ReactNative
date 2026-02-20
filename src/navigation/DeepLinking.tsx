@@ -20,12 +20,10 @@ import {
   removeDeepLinkListener,
 } from '@utils/deepLinkingUtils';
 
-import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
 import { EventRegister } from 'react-native-event-listeners';
 import { QueryKeyGenerator } from '@utils';
 import { logTimeOnMixpanel } from './helpers';
 import { setNavigationRef } from './NavigationService';
-import { useEmbrace } from '@embrace-io/react-native';
 import { useQueryClient } from '@providers';
 
 // import Constants from 'expo-constants';
@@ -56,12 +54,6 @@ export type TimeRef = {
 };
 
 const DeepLinking = ({ children }: Props) => {
-  useEmbrace({
-    ios: {
-      appId: '9TV2M',
-      disableAutomaticViewCapture: true,
-    },
-  });
   const navigationRefVal = useNavigationContainerRef();
   const navigationRef = useRef(navigationRefVal);
   const queryClient = useQueryClient();
@@ -342,20 +334,7 @@ const DeepLinking = ({ children }: Props) => {
       onReady={onReady}
       onStateChange={onStateChange}
     >
-      {/* <TouchableOpacity style={{height:200,width:200,backgroundColor:'red'}}
-      onPress={()=>EventRegister.emit('deeplink',{url:'schmooze://pricing?filter="all"&showFilterNudge=true',componentId:'MatchProfile'})}
-      >
-        <StyledText>Go to</StyledText>
-      </TouchableOpacity>  */}
-      <EmbraceNavigationTracker
-        ref={navigationRef}
-
-        // screenAttributes={{
-
-        // }}
-      >
-        {children}
-      </EmbraceNavigationTracker>
+      {children}
     </NavigationContainer>
   );
 };

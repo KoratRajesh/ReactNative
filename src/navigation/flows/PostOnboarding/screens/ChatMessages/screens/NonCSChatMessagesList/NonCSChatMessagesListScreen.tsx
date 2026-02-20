@@ -72,7 +72,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { FlashList } from '@shopify/flash-list';
 import {
   ReportFnProps,
   ReportSheetRef,
@@ -113,6 +112,7 @@ import { BlockUserMeta } from '@api/v1/users/block/types';
 import Clipboard from '@react-native-clipboard/clipboard';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
+import { FlashList } from '@shopify/flash-list';
 import { NewGenieView } from './components/Genie';
 import { PreferenceTypes } from '../../../Preferences/types';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
@@ -124,11 +124,11 @@ import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/Susp
 import { TabView } from 'react-native-tab-view';
 import Toast from 'react-native-toast-message';
 import firestore from '@react-native-firebase/firestore';
+import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import remoteConfig from '@react-native-firebase/remote-config';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 

@@ -156,7 +156,7 @@ const SchmoozedYouSheet = ({
               color={colors.greenShades.greenDull1}
               isDamped={false}
               progress={progress}
-              variant="xs"
+              variant="sm"
             />
           </Show>
         </View>

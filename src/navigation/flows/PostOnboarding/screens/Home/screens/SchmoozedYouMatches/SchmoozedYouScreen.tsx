@@ -72,7 +72,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 import { defaultFilters } from './screens/AdvancedFiltersScreen/AdvancedFiltersScreen';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, FlashListRef } from '@shopify/flash-list';
 import { HeaderProfileButton } from '../../components';
 import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
 import { MatchProfile } from '@api/v3/matches/types';
@@ -123,7 +123,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
   );
-  const sectionListRef = useRef<FlashList<SyFlatListItem>>(null);
+  const sectionListRef = useRef<FlashListRef<SyFlatListItem>>(null);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]), zIndex: 1 };
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
@@ -1187,18 +1187,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       undo_button_state: undoProfile ? 'enabled' : 'disabled',
     });
     if (undoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        skipOpenedEventRef.current = true;
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Schmoozed You Screen',
-          },
-        });
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   skipOpenedEventRef.current = true;
+      //   navigation.navigate('Monetization', {
+      //     screen: 'Pricing',
+      //     params: {
+      //       groupType: 'UNDO_SNOOZE',
+      //       isSwipeable: false,
+      //       source: 'Schmoozed You Screen',
+      //     },
+      //   });
+      //   return;
+      // }
       const action =
         undoProfile.matchUserActions.compliments.length > 0
           ? 'Complimented'
@@ -1337,7 +1337,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     ref={sectionListRef}
                     contentContainerStyle={styles.contentContainerStyle}
                     data={flattenedSyData}
-                    estimatedItemSize={250}
                     getItemType={getItemType}
                     keyExtractor={keyExtractor}
                     numColumns={2}

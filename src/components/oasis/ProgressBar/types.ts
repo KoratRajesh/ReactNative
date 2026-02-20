@@ -5,7 +5,7 @@ export interface Props {
   borderColor?: ColorValue;
   color?: ColorValue;
   progress: number | SharedValue<number>;
-  variant?: 'sm' | 'md' | 'lg' | 'xs';
+  variant?: 'sm' | 'md' | 'xs';
   backgroundColor?: ColorValue;
   borderRadius?: number;
   isDamped?: boolean;
@@ -15,7 +15,7 @@ export interface ProgressBarBaseProps {
   borderColor?: ColorValue;
   color?: ColorValue;
   progress: SharedValue<number>;
-  variant: 'sm' | 'md' | 'lg' | 'xs';
+  variant: 'sm' | 'md' | 'xs';
   backgroundColor?: ColorValue;
   borderRadius?: number;
 }

@@ -36,7 +36,7 @@ import {
 import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { debounce } from '@utils';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import { getUniqueSkusForFlow } from '../../utils';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -85,17 +85,16 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const abExpVariant = useMemo(() => {
-    return 'A'; //Temporary
-    // return abExperiment?.abExpVariant;
-  }, []);
-
-  const { callPurchaseDropOffAPI, purchaseTrackerRef } = useDropOffTracking({
-    flowName,
-    index: 0,
-    screenName: purchaseProducts?.screenName ?? '',
-    selectedPlans: selectedBasePlan ? [selectedBasePlan] : [],
-    source: route.params.source ?? '',
-  });
+    return abExperiment?.abExpVariant ?? 'B';
+  }, [abExperiment?.abExpVariant]);
+  const { callPurchaseDropOffAPI, purchaseTrackerRef, isRedeemCodeOpened } =
+    useDropOffTracking({
+      flowName,
+      index: 0,
+      screenName: purchaseProducts?.screenName ?? '',
+      selectedPlans: selectedBasePlan ? [selectedBasePlan] : [],
+      source: route.params.source ?? '',
+    });
 
   const { sendEvents } = useSendAdEvents();
   const {
@@ -305,7 +304,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
     }
   }, [purchaseProducts]);
 
@@ -329,24 +328,15 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   );
   const calledOpenEven = useRef(false);
   useEffect(() => {
-    if (!calledOpenEven.current && purchaseProducts && abExperiment) {
+    if (!calledOpenEven.current && purchaseProducts && abExpVariant) {
       calledOpenEven.current = true;
       setTimeout(() => {
-        // logPurchaseScreenEvents(
-        //   abExperiment?.abExpVariant === 'A'
-        //     ? 'Screen Opened'
-        //     : 'Offer Screen Opened'
-        // );
-        logPurchaseScreenEvents('Screen Opened');
+        logPurchaseScreenEvents(
+          abExpVariant === 'A' ? 'Screen Opened' : 'Offer Screen Opened'
+        );
       }, 500);
     }
-  }, [
-    abExperiment,
-    abExperiment?.abExpVariant,
-    logPurchaseScreenEvents,
-    purchaseProducts,
-  ]);
-
+  }, [abExpVariant, logPurchaseScreenEvents, purchaseProducts]);
   const onPressGetPremium = () => {
     purchaseTrackerRef.current = true;
     navigation.goBack();
@@ -379,6 +369,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const onPressBuyButton = async () => {
     logPurchaseScreenEvents('Buy Button');
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const psSubReplacementMode = selectedBasePlan?.psSubReplacementMode;
 
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
@@ -388,6 +379,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
         const offerCode = selectedBasePlan?.offerCode;
         const offerType = selectedBasePlan?.offerType;
         if (offerType === 'CUSTOM_CODE' && offerCode) {
+          isRedeemCodeOpened.current = true;
           Linking.openURL(
             `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );
@@ -402,7 +394,8 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -411,12 +404,13 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
           productSkuId,
           basePlanIdentifier,
           offerIdentifier,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedBasePlan?.offerIdentifier);
     }
   };
 
@@ -660,21 +654,72 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                       style={styles.overlay}
                       tint="systemChromeMaterialLight"
                     />
-                    <FastImage
-                      resizeMode="contain"
-                      source={ICON_MAP['SUBSCRIPTION']}
-                      style={styles.premiumIcons}
-                    />
-                    <FastImage
-                      resizeMode="contain"
-                      source={ICON_MAP['SUBSCRIPTION_PLUS']}
-                      style={styles.premiumIcons}
-                    />
-                    <FastImage
-                      resizeMode="contain"
-                      source={ICON_MAP['SUBSCRIPTION_VIP']}
-                      style={styles.premiumIcons}
-                    />
+                    <Pressable
+                      onPress={() => {
+                        purchaseTrackerRef.current = true;
+                        navigation.goBack();
+                        logPurchaseScreenEvents('Premium Icon Click', {
+                          tier: 'LITE',
+                        });
+                        navigation.navigate('Monetization', {
+                          screen: 'PremiumTiers',
+                          params: {
+                            groupType: 'SUBSCRIPTION',
+                            source: 'Profile Landing Page',
+                          },
+                        });
+                      }}
+                    >
+                      <FastImage
+                        resizeMode="contain"
+                        source={ICON_MAP['SUBSCRIPTION']}
+                        style={styles.premiumIcons}
+                      />
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        purchaseTrackerRef.current = true;
+                        navigation.goBack();
+                        logPurchaseScreenEvents('Premium Icon Click', {
+                          tier: 'PRO',
+                        });
+                        navigation.navigate('Monetization', {
+                          screen: 'PremiumTiers',
+                          params: {
+                            groupType: 'SUBSCRIPTION_PLUS',
+                            source: 'Profile Landing Page',
+                          },
+                        });
+                      }}
+                    >
+                      <FastImage
+                        resizeMode="contain"
+                        source={ICON_MAP['SUBSCRIPTION_PLUS']}
+                        style={styles.premiumIcons}
+                      />
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        purchaseTrackerRef.current = true;
+                        navigation.goBack();
+                        logPurchaseScreenEvents('Premium Icon Click', {
+                          tier: 'MAX',
+                        });
+                        navigation.navigate('Monetization', {
+                          screen: 'PremiumTiers',
+                          params: {
+                            groupType: 'SUBSCRIPTION_VIP',
+                            source: 'Profile Landing Page',
+                          },
+                        });
+                      }}
+                    >
+                      <FastImage
+                        resizeMode="contain"
+                        source={ICON_MAP['SUBSCRIPTION_VIP']}
+                        style={styles.premiumIcons}
+                      />
+                    </Pressable>
                   </View>
                   <View>
                     <StyledText style={styles.offText} variant="h-ultra-max">

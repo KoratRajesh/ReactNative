@@ -29,6 +29,7 @@ export type GetUserPromptFeedbackRawResponse = {
   success: boolean;
   data: {
     feedback: string;
+    answer_type: 'feedback' | 'answer_suggestion';
   };
 };
 
@@ -128,4 +129,11 @@ export type SendAIBotCallFeedbackPayload = {
   feedback_type: 'like' | 'dislike';
   feedback_text?: string;
   feedback_reasons?: string[];
+};
+
+export type GeneratePhotoCaptionsRawResponse = {
+  success: boolean;
+  data: {
+    captions: string[];
+  };
 };

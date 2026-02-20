@@ -136,7 +136,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
                 cancel_reason: selectedChip,
                 entitlement_id: data?.entitlementId as number,
               });
-              deepLinkToSubscriptions({ sku: data?.skuId });
+              deepLinkToSubscriptions({ skuAndroid: data?.skuId });
               navigateToPreviousScreen();
             }}
           />
@@ -155,7 +155,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
                 cancel_reason: selectedChip,
                 entitlement_id: data?.entitlementId as number,
               });
-              deepLinkToSubscriptions({ sku: data?.skuId });
+              deepLinkToSubscriptions({ skuAndroid: data?.skuId });
               navigateToPreviousScreen();
             }}
           />

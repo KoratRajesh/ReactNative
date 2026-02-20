@@ -520,6 +520,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     if (route.params.openSelfProfile) {
       viewProfileRef.current?.present();
     }
+    if (route.params.openInterests) {
+      editCardRef.current?.onAddInterest();
+    }
+    if (route.params.openReligiousBeliefs) {
+      editCardRef.current?.openReligiousBeliefs();
+    }
     if (route.params.openDatingIntentions) {
       editCardRef.current?.onOpenDatingIntention();
     }
@@ -532,6 +538,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     route.params.addPhoto,
     route.params.openCompletetionModal,
     route.params.openDatingIntentions,
+    route.params.openInterests,
+    route.params.openReligiousBeliefs,
     route.params.openSelfProfile,
   ]);
   useEffect(() => {

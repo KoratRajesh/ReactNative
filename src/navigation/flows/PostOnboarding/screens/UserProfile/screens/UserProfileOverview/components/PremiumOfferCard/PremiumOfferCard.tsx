@@ -20,6 +20,8 @@ const PremiumOfferCard = ({
       ? 'Premium MAX'
       : offerGroupType === 'SUBSCRIPTION_PLUS'
       ? 'Premium PRO'
+      : offerGroupType === 'ALL'
+      ? 'All Premium'
       : 'Premium LITE';
   return (
     <View style={styles.wrapper}>

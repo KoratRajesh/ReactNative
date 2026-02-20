@@ -15,12 +15,9 @@ import { colors, dimensions } from '@foundation';
 import AnimatedLottieView from 'lottie-react-native';
 import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
-// import { GrowthBookProvider } from '@growthbook/growthbook-react';
 import { Show } from '@components';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useInit } from '@hooks';
-
-// import growthbook from '@api/utils/GrowthBook';
 
 if (__DEV__) {
   import('../reactotron.config');
@@ -56,15 +53,8 @@ const App = () => {
     UIManager.setLayoutAnimationEnabledExperimental(true);
   }
   useEffect(() => {
-    // const initGrowthBook = async () => {
-    //   growthbook.init({ streaming: true });
-    //   growthbook.setAttributes({
-    //     userId: userData?.userId?.toString() ?? '',
-    //   });
-    // };
     if (isInitComplete) {
       onFetchUpdateAsync();
-      // initGrowthBook();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isInitComplete]);
@@ -77,11 +67,9 @@ const App = () => {
         barStyle="dark-content"
       />
       <Show fallback={<HomePageLoadingView />} when={isInitComplete}>
-        {/* <GrowthBookProvider growthbook={growthbook}> */}
         <DeepLinking>
           <Navigator />
         </DeepLinking>
-        {/* </GrowthBookProvider> */}
       </Show>
     </View>
   );

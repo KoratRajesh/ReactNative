@@ -18,6 +18,8 @@ export type EditProfileSectionEnum =
   | 'verify'
   | 'profession'
   | 'insights'
+  | 'interests'
+  | 'religiousBeliefs'
   | 'hometown';
 
 export type UserProfileScreenStackParamList = {
@@ -30,6 +32,8 @@ export type UserProfileScreenStackParamList = {
     openSelfProfile?: boolean;
     openDatingIntentions?: boolean;
     openFrom?: 'profile_landing' | 'Global Ai Search' | undefined;
+    openReligiousBeliefs?: boolean;
+    openInterests?: boolean;
   };
   UserProfileOverview: {
     initialCard?: PurchasableGroupTypes;

@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
+import { AppState, AppStateStatus, Platform } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { usePurchaseDropOffMutation } from '@hooks';
+import {
+  usePurchaseDropOffMutation,
+  useVerifyPendingPurchasesMutation,
+} from '@hooks';
 import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
+import { finishTransaction, getPendingTransactionsIOS } from 'react-native-iap';
 
 interface UseDropOffTrackingProps {
   flowName: string;
@@ -27,6 +31,49 @@ const useDropOffTracking = ({
   const isPaymentInPending = useRef(false);
   const purchaseTrackerRef = useRef(false);
 
+  const isRedeemCodeOpened = useRef(false);
+  const { mutateAsync } = useVerifyPendingPurchasesMutation({});
+  const handlePendingPurchases = useCallback(async () => {
+    if (Platform.OS === 'ios') {
+      getPendingTransactionsIOS().then(async (purchases) => {
+        if (purchases.length === 0) {
+          return;
+        }
+        const transactionsList: {
+          product_id: string;
+          transaction_date: number;
+          transaction_id: string | undefined;
+        }[] = [];
+        purchases.forEach(async (purchase) => {
+          const transactionDetails = {
+            product_id: purchase.productId,
+            transaction_date: purchase.transactionDate,
+            transaction_id: purchase.transactionId,
+          };
+          transactionsList.push(transactionDetails);
+        });
+        try {
+          await mutateAsync({
+            payload: {
+              transaction_details: transactionsList,
+            },
+          });
+        } catch (error) {
+          console.error('appStoreMutation Error:', error);
+        }
+        purchases.forEach(async (purchase) => {
+          try {
+            await finishTransaction({
+              purchase,
+            });
+          } catch (error) {
+            console.log('finishTransaction Error:', error);
+          }
+        });
+      });
+    }
+  }, [mutateAsync]);
+
   useFocusEffect(
     useCallback(() => {
       if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
@@ -50,6 +97,10 @@ const useDropOffTracking = ({
           setTotalBackgroundTime((prev) => prev + timeSpent);
           backgroundStartTime.current = null;
         }
+        if (isRedeemCodeOpened.current) {
+          isRedeemCodeOpened.current = false;
+          handlePendingPurchases();
+        }
       }
       appState.current = nextAppState;
     };
@@ -60,7 +111,7 @@ const useDropOffTracking = ({
     return () => {
       subscription.remove();
     };
-  }, []);
+  }, [handlePendingPurchases]);
 
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
@@ -115,6 +166,7 @@ const useDropOffTracking = ({
     callPurchaseDropOffAPI,
     isPaymentInPending,
     purchaseTrackerRef,
+    isRedeemCodeOpened,
   };
 };
 export default useDropOffTracking;

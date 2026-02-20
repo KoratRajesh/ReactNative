@@ -156,7 +156,7 @@ import {
   endConnection,
   finishTransaction,
   getAvailablePurchases,
-  getPendingPurchasesIOS,
+  getPendingTransactionsIOS,
   initConnection,
 } from 'react-native-iap';
 import {
@@ -172,7 +172,6 @@ import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
 
-import { setUserIdentifier } from '@embrace-io/react-native';
 import { constants } from '@foundation';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import usePaginatedMemeInsightsQuery, {
@@ -2831,8 +2830,6 @@ const PostOnboardingFlow = () => {
 
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
-
-      setUserIdentifier((user?.userId ?? 0).toString());
     }
   }, [user?.obfuscatedReferrerId, user?.userId]);
 
@@ -3716,7 +3713,7 @@ const PostOnboardingFlow = () => {
 
   const handlePendingPurchases = useCallback(async () => {
     if (Platform.OS === 'ios') {
-      getPendingPurchasesIOS().then(async (purchases) => {
+      getPendingTransactionsIOS().then(async (purchases) => {
         if (purchases.length === 0) {
           return;
         }

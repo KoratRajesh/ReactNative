@@ -39,7 +39,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
         }
 
         if #available(iOS 10.0, *) {
-            EmbraceInitializer.start()
+          
             UNUserNotificationCenter.current().delegate = self
         }
 

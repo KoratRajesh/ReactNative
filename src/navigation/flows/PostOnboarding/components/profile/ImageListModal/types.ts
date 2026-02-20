@@ -1,5 +1,5 @@
 export interface Props {
-  imageList: { uri: string; contentBlurhash?: string }[];
+  imageList: { uri: string; contentBlurhash?: string; caption?: string }[];
   isVisible: boolean;
   title: string;
   visibleTileIndex?: number;

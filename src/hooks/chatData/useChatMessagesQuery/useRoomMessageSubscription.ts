@@ -1,21 +1,23 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import type { ChatRoomUser, DBMessage, Message, MessageRaw } from '@types';
+import { Logger, QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   deleteMessageFromPages,
   transformRawMessage,
   updateMessageInPages,
 } from '../utils';
-import { saveLast20Messages } from './persistence';
-import type { ChatRoomUser, DBMessage, Message, MessageRaw } from '@types';
+import { useEffect, useMemo, useRef } from 'react';
+
+import Constants from 'expo-constants';
 import { InfiniteData } from '@tanstack/react-query';
-import { Logger, QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
+import { saveLast20Messages } from './persistence';
+import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
 import { useQueryClient } from '@providers';
 import { useSignInStatus } from '../../auth';
-import { AnalyticsManager, EventEnum } from '@managers';
-import Constants from 'expo-constants';
 import { useUserDetailsQuery } from '@hooks';
-import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
 const MESSAGES_BATCH_SIZE: number =
   Constants.expoConfig?.extra?.chatMessagesBatchSize;
 /**
@@ -83,14 +85,6 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
         .collection('chats')
         .where('updated_at', '>', time);
 
-      AnalyticsManager.logEmbraceMessage(
-        'FIRESTORE_LISTENER_ATTACHED',
-        'info',
-        {
-          chatRoomId,
-        }
-      );
-
       const unsubscribe = query.onSnapshot(
         async (snapshot) => {
           const queryKey = QueryKeyGenerator.ChatMessages(chatRoomId);
@@ -137,16 +131,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                         : 'other_user_render',
                   },
                 });
-                AnalyticsManager.logEmbraceMessage(`RECEIVE_RTT`, 'info', {
-                  chatRoomId,
-                  messageId: messageUpdate.messageId,
-                  rtt: rtt.toString(),
-                  type: 'receive',
-                  receiveType:
-                    userData?.userId === messageUpdate.senderId
-                      ? 'self_render'
-                      : 'other_user_render',
-                });
+
                 // console.log('>>here', messageUpdate, {
                 //   eventType: EventEnum.Chatroom,
                 //   eventName: 'Send to Receive RTT',
@@ -345,14 +330,6 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
         },
         (error) => {
           console.log('>>here', error);
-          AnalyticsManager.logEmbraceMessage(
-            'FIRESTORE_LISTENER_ERROR',
-            'error',
-            {
-              chatRoomId,
-              error: error.message,
-            }
-          );
           Logger.error({ error });
         },
         //completionCallback
@@ -362,13 +339,6 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
       );
 
       return () => {
-        AnalyticsManager.logEmbraceMessage(
-          'FIRESTORE_LISTENER_DETACHED',
-          'info',
-          {
-            chatRoomId,
-          }
-        );
         unsubscribe();
       };
     }
