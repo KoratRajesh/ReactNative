@@ -3,10 +3,11 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { memo, useReducer } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
+import { Profile } from '@api/v3/matches/types';
 
 interface Props {
-  profile: string;
-  onPress: (profile: string) => void;
+  profile: Profile;
+  onPress: (profile: Profile) => void;
 }
 
 const CARD_WIDTH = 140;
@@ -19,14 +20,14 @@ const ProfileCard = ({ profile, onPress }: Props) => {
     <Pressable style={styles.container} onPress={() => onPress(profile)}>
       <View style={styles.imageWrapper}>
         <FastImage
-          source={{ uri: profile }}
+          source={{ uri: profile.profilePhotoUrl }}
           style={StyleSheet.absoluteFillObject}
           onLoad={markImageAsLoaded}
         />
         {!isImageLoaded && <View style={styles.imagePlaceholder} />}
         <View style={styles.overlay}>
           <StyledText numberOfLines={1} style={styles.nameText} variant="b2-m">
-            {`'Hello 22'`}
+            {profile.firstName}
           </StyledText>
         </View>
       </View>

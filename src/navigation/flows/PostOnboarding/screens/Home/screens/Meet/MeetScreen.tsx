@@ -13,8 +13,9 @@ import { ProfileSection } from './components';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
-import { useOracleCuratedForYouQuery, useUserDetailsQuery } from '@hooks';
+import { useOracleCuratedForYouQuery } from '@hooks';
 import { useTabBarScrollHandler } from '../../providers/TabBarVisibilityProvider';
+import { Profile } from '@api/v3/matches/types';
 
 const MeetScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -28,27 +29,27 @@ const MeetScreen = ({ navigation }: Props) => {
 
   // const { data: appconfig } = useFetchInitData();
   const { data: curatedForYou } = useOracleCuratedForYouQuery({});
-  console.log('curatedForYou', curatedForYou);
-  const { data: userProfile } = useUserDetailsQuery();
-  const urls = userProfile?.userMedia?.map((media) => media.photoUrl) ?? [];
-  const sections = [
-    {
-      title: '<Category header>1',
-      list: urls,
-    },
-    {
-      title: '<Category header>2',
-      list: urls,
-    },
-    {
-      title: '<Category header>3',
-      list: urls,
-    },
-    {
-      title: '<Category header>4',
-      list: urls,
-    },
-  ];
+  // console.log('curatedForYou', curatedForYou);
+  // const { data: userProfile } = useUserDetailsQuery();
+  // const urls = userProfile?.userMedia?.map((media) => media.photoUrl) ?? [];
+  // const sections = [
+  //   {
+  //     title: '<Category header>1',
+  //     list: urls,
+  //   },
+  //   {
+  //     title: '<Category header>2',
+  //     list: urls,
+  //   },
+  //   {
+  //     title: '<Category header>3',
+  //     list: urls,
+  //   },
+  //   {
+  //     title: '<Category header>4',
+  //     list: urls,
+  //   },
+  // ];
 
   // const { processNextIntervention, addIntervention } = useInterventionQueue();
   // const isFocused = useIsFocused();
@@ -57,7 +58,7 @@ const MeetScreen = ({ navigation }: Props) => {
   // });
 
   const onPressProfile = useCallback(
-    (profile: string) => {
+    (profile: Profile) => {
       console.log(profile);
       navigation.navigate('VoiceInput', { type: 'ideal_match' });
     },
@@ -67,8 +68,8 @@ const MeetScreen = ({ navigation }: Props) => {
   const renderSection = useCallback(
     ({ item }) => (
       <ProfileSection
-        profiles={item.list}
-        title={item.title}
+        profiles={item.profiles}
+        title={item.category}
         onPressProfile={onPressProfile}
       />
     ),
@@ -92,10 +93,7 @@ const MeetScreen = ({ navigation }: Props) => {
     []
   );
 
-  const keyExtractor = useCallback(
-    (item: { title: string }) => item.title.toString(),
-    []
-  );
+  const keyExtractor = useCallback((item) => item.category.toString(), []);
 
   return (
     <ScreenFrame>
@@ -118,7 +116,7 @@ const MeetScreen = ({ navigation }: Props) => {
           <Animated.FlatList
             // ListHeaderComponent={headerComponent}
             contentContainerStyle={styles.listContent}
-            data={sections}
+            data={curatedForYou}
             keyExtractor={keyExtractor}
             renderItem={renderSection}
             scrollEventThrottle={16}

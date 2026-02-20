@@ -3,22 +3,26 @@ import { memo, useCallback } from 'react';
 import ProfileCard from './ProfileCard';
 import { StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
+import { Profile } from '@api/v3/matches/types';
 
 interface Props {
   title: string;
-  profiles: string[];
-  onPressProfile: (profile: string) => void;
+  profiles: Profile[];
+  onPressProfile: (profile: Profile) => void;
 }
 
 const ProfileSection = ({ title, profiles, onPressProfile }: Props) => {
   const renderItem = useCallback(
-    ({ item }: { item: string }) => (
+    ({ item }: { item: Profile }) => (
       <ProfileCard profile={item} onPress={onPressProfile} />
     ),
     [onPressProfile]
   );
 
-  const keyExtractor = useCallback((item: string) => item.toString(), []);
+  const keyExtractor = useCallback(
+    (item: Profile) => item.firstName.toString(),
+    []
+  );
 
   return (
     <View style={styles.container}>

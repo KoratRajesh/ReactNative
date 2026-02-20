@@ -7,8 +7,18 @@ import {
   PlayIcon,
   PrimaryButton,
   StyledGradientText,
+  Show,
 } from '@components';
-import { View, ActivityIndicator, Pressable, Modal } from 'react-native';
+import { Audio } from 'expo-av';
+import {
+  View,
+  ActivityIndicator,
+  Pressable,
+  Modal,
+  Alert,
+  Linking,
+  Platform,
+} from 'react-native';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,6 +32,7 @@ import Animated, {
   withTiming,
   interpolate,
   Extrapolation,
+  FadeIn,
 } from 'react-native-reanimated';
 import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import { PipecatClient } from '@pipecat-ai/client-js';
@@ -30,8 +41,13 @@ import AnimatedLottieView from 'lottie-react-native';
 import { LanguageSelectorModal, TwoLineStreamingText } from './components';
 import Tip from '@components/oasis/Tooltip/Tip';
 import type { VoiceInputWrapperProps } from './types';
+import getCommonHeaders from '@api/utils/getCommonHeaders';
+import getClientSignature from '@api/utils/getClientSignature';
+import { primitiveStorage, StorageKeys } from '@storage';
+import { AxiosHeaders, AxiosRequestConfig } from 'axios';
+import CryptoJS from 'crypto-js';
 
-const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/start_bot`;
+const BOT_SERVER_URL = `https://vhagar.schmooze.tech/ai-voice/v1/bot/start_bot`;
 const ANIMATION_DURATION = 500;
 
 const VoiceInputWrapper = ({
@@ -201,8 +217,83 @@ const VoiceInputWrapper = ({
     };
   }, [pcClient, processQueue]);
 
+  const createRequestSignature = (
+    config: AxiosRequestConfig,
+    date: number
+  ): string => {
+    const url = new URL(config.url!, config.baseURL);
+    const method = config.method?.toUpperCase() || 'GET';
+
+    const sortedSearchParams = Array.from(url.searchParams.entries())
+      .sort(([k1, v1], [k2, v2]) => {
+        if (k1 === k2) {
+          return v1.localeCompare(v2);
+        }
+        return k1.localeCompare(k2);
+      })
+      .map(
+        ([key, value]) =>
+          `${decodeURIComponent(key)}=${decodeURIComponent(value)}`
+      )
+      .join('&');
+
+    let bodyString = '';
+    if (config.data) {
+      if (typeof config.data === 'string') {
+        try {
+          const parsedData = JSON.parse(config.data);
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const sortObject = (obj: any): any => {
+            if (Array.isArray(obj)) {
+              return obj.map(sortObject);
+            } else if (obj && typeof obj === 'object') {
+              return (
+                Object.keys(obj)
+                  .sort()
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  .reduce((result: any, key) => {
+                    result[key] = sortObject(obj[key]);
+                    return result;
+                  }, {})
+              );
+            }
+            return obj;
+          };
+          bodyString = JSON.stringify(sortObject(parsedData));
+        } catch {
+          bodyString = config.data;
+        }
+      } else {
+        bodyString = JSON.stringify(config.data);
+      }
+    }
+
+    const convertToUnicode = (str: string): string => {
+      // eslint-disable-next-line no-control-regex
+      return str.replace(/[^\u0000-\u007F]/g, (char) => {
+        return '\\u' + char.codePointAt(0)?.toString(16).padStart(4, '0');
+      });
+    };
+
+    const stringToSign = `${method}&${
+      config.url?.split('?')[0] || ''
+    }&${sortedSearchParams}&${
+      bodyString === '{}' ? '' : bodyString
+    }&${Math.floor(date / 1000)}&4fc6a4f3b1110317`;
+
+    const hmac = CryptoJS.HmacSHA256(
+      convertToUnicode(stringToSign),
+      'b00b89993af92d1b1963177261649fff22f09f06e286bc4d3b0a89baf4fbe7ea'
+    );
+
+    return hmac.toString(CryptoJS.enc.Hex);
+  };
+
   const startCall = async () => {
-    if (!pipecatClientRef.current) return;
+    if (!pipecatClientRef.current) {
+      console.warn('Pipecat client not initialized');
+      return;
+    }
     try {
       setBotMessage('Waiting to hear from you !');
       lastBotTranscriptRef.current = '';
@@ -210,8 +301,37 @@ const VoiceInputWrapper = ({
       messageQueueRef.current = [];
       isAnimatingRef.current = false;
       setSessionStatus('connecting');
+
+      const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+      const apiPath = BOT_SERVER_URL;
+      const processedData = JSON.stringify({ interview_type: type });
+
+      const requestConfig: AxiosRequestConfig = {
+        url: apiPath,
+        method: 'POST',
+        data: processedData,
+        headers: {
+          'Content-Type': 'application/json',
+        } as unknown as AxiosHeaders,
+      };
+      console.log('=====>>>', JSON.stringify(requestConfig));
+
+      const commonHeaders = await getCommonHeaders();
+      const date = Date.now();
+      const requestSignature = createRequestSignature(requestConfig, date);
+      const clientSignature = getClientSignature(date, requestSignature);
+
+      const headers = {
+        Accept: 'application/json',
+        ...commonHeaders,
+        ClientSignature: clientSignature,
+        Authorization: authToken || '',
+      };
+      console.log('=====>>>', JSON.stringify(headers));
+
       await pipecatClientRef.current.startBotAndConnect({
         endpoint: BOT_SERVER_URL,
+        headers: headers,
       });
     } catch (error) {
       setSessionStatus('idle');
@@ -245,18 +365,84 @@ const VoiceInputWrapper = ({
     setShowLanguageSelectionModal(true);
   };
 
+  const showPermissionDeniedAlert = useCallback(() => {
+    Alert.alert(
+      'Microphone access required',
+      'You must enable microphone access in your settings for voice recognition features',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Settings',
+          onPress: async () => {
+            if (Platform.OS === 'ios') {
+              await Linking.openURL('app-settings:');
+            } else {
+              await Linking.openSettings();
+            }
+          },
+        },
+      ],
+      { cancelable: false }
+    );
+  }, []);
+
+  const requestMicrophonePermission = useCallback(async () => {
+    try {
+      const { status: existingStatus, canAskAgain } =
+        await Audio.getPermissionsAsync();
+      let finalStatus = existingStatus;
+
+      if (finalStatus !== 'granted' && canAskAgain) {
+        const requestedStatus = await Audio.requestPermissionsAsync();
+        finalStatus = requestedStatus.status;
+      }
+
+      if (finalStatus === 'granted') {
+        return true;
+      } else {
+        showPermissionDeniedAlert();
+        return false;
+      }
+    } catch (error) {
+      console.error('Error requesting microphone permission:', error);
+      showPermissionDeniedAlert();
+      return false;
+    }
+  }, [showPermissionDeniedAlert]);
+
   const onToggleMic = async () => {
     if (sessionStatus === 'idle') {
-      await startCall();
+      setSessionStatus('connecting');
+      const hasPermission = await requestMicrophonePermission();
+      if (hasPermission) {
+        await startCall();
+      } else {
+        setSessionStatus('idle');
+      }
     } else if (sessionStatus === 'paused') {
       // Resume conversation
       try {
+        const hasPermission = await requestMicrophonePermission();
+        if (!hasPermission) return;
         await pcClient.enableMic(true);
+
+        // Unmute bot audio track as well
+        const tracks = pcClient.tracks();
+        if (tracks.bot?.audio) {
+          tracks.bot.audio.enabled = true;
+        }
+
         setSessionStatus('listening');
         lottieRef.current?.resume();
       } catch (error) {
         // Fallback if session expired
-        await startCall();
+        const hasPermission = await requestMicrophonePermission();
+        if (hasPermission) {
+          await startCall();
+        }
       }
     } else {
       // Pause conversation (mute user info + stop bot if possible)
@@ -264,6 +450,12 @@ const VoiceInputWrapper = ({
         setSessionStatus('paused');
         lottieRef.current?.pause();
         await pcClient.enableMic(false);
+
+        // Mute bot audio track immediately
+        const tracks = pcClient.tracks();
+        if (tracks.bot?.audio) {
+          tracks.bot.audio.enabled = false;
+        }
       } catch (error) {
         await endCall();
         setSessionStatus('paused');
@@ -273,7 +465,16 @@ const VoiceInputWrapper = ({
 
   const onSave = async () => {
     await endCall();
+    setSessionStatus('paused');
     setSavePressed(true);
+
+    if (flow === 'onboarding') {
+      navigateToNext();
+    }
+  };
+
+  const onNotifyMe = () => {
+    navigateToNext();
   };
 
   const onPressSkip = navigateToNext;
@@ -348,26 +549,34 @@ const VoiceInputWrapper = ({
               <View style={{ justifyContent: 'center' }}>
                 <Animated.View style={[animatedActiveStyle, { zIndex: 1 }]}>
                   <View style={styles.contentInsideWrap}>
-                    <StyledText style={styles.title} variant="h2">
-                      {savePressed
-                        ? `Riya captured your type`
-                        : type === 'match_maker'
-                        ? `Talk to Riya. She’ll figure out your perfect match.`
-                        : `Have anything to share? Tell me about yourself .`}
-                    </StyledText>
+                    <Animated.View
+                      key={savePressed ? 'saved' : 'active'}
+                      entering={FadeIn.duration(400)}
+                    >
+                      <StyledText style={styles.title} variant="h2">
+                        {savePressed
+                          ? `Riya captured your type`
+                          : type === 'ideal_match'
+                          ? `Talk to Riya. She’ll figure out your perfect match.`
+                          : `Have anything to share? Tell me about yourself .`}
+                      </StyledText>
+                    </Animated.View>
 
                     <View style={styles.avatarContainer}>
                       <AnimatedLottieView
                         ref={lottieRef}
-                        loop
                         cacheComposition={false}
+                        loop={!savePressed}
                         style={[styles.avatar, { height: 180 }]}
                         autoPlay={
-                          sessionStatus === 'speaking' ||
-                          sessionStatus === 'listening'
+                          !savePressed &&
+                          (sessionStatus === 'speaking' ||
+                            sessionStatus === 'listening')
                         }
                         source={
-                          sessionStatus === 'speaking'
+                          savePressed
+                            ? require('@lottie/voice-input/riya-listening.json')
+                            : sessionStatus === 'speaking'
                             ? require('@lottie/voice-input/riya-is-talking.json')
                             : require('@lottie/voice-input/riya-listening.json')
                         }
@@ -390,31 +599,63 @@ const VoiceInputWrapper = ({
 
                     <View style={styles.micButton}>
                       {sessionStatus === 'paused' ? (
-                        <View style={styles.pausedControls}>
-                          <View style={styles.pausedState}>
-                            <Pressable
-                              style={styles.resumeButton}
-                              onPress={onToggleMic}
+                        <Show
+                          when={!savePressed}
+                          fallback={
+                            <Animated.View
+                              entering={FadeIn.duration(400).delay(200)}
+                              style={styles.pausedControls}
                             >
-                              <View style={styles.resumeIconInner}>
-                                <PlayIcon
-                                  color={colors.background.tidalGreen}
-                                  size={24}
+                              <StyledText
+                                style={styles.whiteText}
+                                variant="b-ultra"
+                              >
+                                We let you know when we find a compatible
+                                profiles
+                              </StyledText>
+
+                              <View style={styles.pausedState}>
+                                <View style={styles.saveButton}>
+                                  <PrimaryButton
+                                    variant="green"
+                                    label={
+                                      flow === 'onboarding'
+                                        ? 'Next'
+                                        : 'Notify me'
+                                    }
+                                    onPress={onNotifyMe}
+                                  />
+                                </View>
+                              </View>
+                            </Animated.View>
+                          }
+                        >
+                          <View style={styles.pausedControls}>
+                            <View style={styles.pausedState}>
+                              <Pressable
+                                style={styles.resumeButton}
+                                onPress={onToggleMic}
+                              >
+                                <View style={styles.resumeIconInner}>
+                                  <PlayIcon
+                                    color={colors.background.tidalGreen}
+                                    size={24}
+                                  />
+                                </View>
+                              </Pressable>
+                              <View style={styles.saveButton}>
+                                <PrimaryButton
+                                  label="Save"
+                                  variant="green"
+                                  onPress={onSave}
                                 />
                               </View>
-                            </Pressable>
-                            <View style={styles.saveButton}>
-                              <PrimaryButton
-                                label="Save"
-                                variant="green"
-                                onPress={onSave}
-                              />
                             </View>
+                            <StyledText style={styles.infoText} variant="b2-m">
+                              Click save for Riya to find your ideal match
+                            </StyledText>
                           </View>
-                          <StyledText style={styles.infoText} variant="b2-m">
-                            Click save for Riya to find your ideal match
-                          </StyledText>
-                        </View>
+                        </Show>
                       ) : (
                         <Pressable
                           style={styles.micAction}

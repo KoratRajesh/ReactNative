@@ -316,11 +316,13 @@ export interface WatchlistRaw {
   thumbnail_url: string;
   type: 'movies' | 'tv_shows';
 }
+export type OracleCuratedForYouCategoriesRaw = {
+  categories: OracleCuratedForYouRaw[];
+};
 export type OracleCuratedForYouRaw = {
   profiles: ProfileRaw[];
-  bottom_sheet_meta: BottomSheetMetaRaw;
-  query_id: string;
-  search_suggestions: string[];
+  count: number;
+  category: string;
 };
 export type GlobalSerchMiniProfilesRaw = {
   profiles: ProfileRaw[];

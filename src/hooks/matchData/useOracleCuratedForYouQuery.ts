@@ -27,7 +27,7 @@ interface Options<TData>
 const useOracleCuratedForYou = <T = QueryData>({
   onError,
   onSuccess,
-  enabled = false,
+  enabled = true,
   ...options
 }: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
@@ -97,9 +97,9 @@ const useOracleCuratedForYou = <T = QueryData>({
       fetchSessionQuery.isSuccess &&
       'queryId' in data &&
       data.profiles !== undefined &&
-      data.profiles.length === 0 &&
-      data.bottomSheetMeta?.type !== 'NO_RESULTS_FOUND' &&
-      data.bottomSheetMeta?.type !== 'INVALID_SEARCH'
+      data.profiles.length === 0
+      // data.bottomSheetMeta?.type !== 'NO_RESULTS_FOUND' &&
+      // data.bottomSheetMeta?.type !== 'INVALID_SEARCH'
     );
   }, [fetchSessionQuery.data, fetchSessionQuery.isSuccess]);
 
