@@ -1,12 +1,13 @@
 import {
   BottomModal,
   BottomModalRef,
+  BotIcon,
   EditIcon,
   IconButton,
   PlusIcon,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
   useUserDetailsMutation,
@@ -14,8 +15,8 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useCallback, useRef } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { LayoutChangeEvent, Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import MenuSheetContent from '../PromptAnswer/MenuSheetContent';
 import Toast from 'react-native-toast-message';
@@ -45,6 +46,30 @@ const BioWidget = () => {
       onboardingMode: data.flowName,
     }),
   });
+
+  const DOT_HEIGHT = 11;
+  const DOT_MARGIN_TOP = 12;
+  const DOT_STRIDE = DOT_HEIGHT + DOT_MARGIN_TOP;
+  const MIN_DOTS = 3;
+
+  const [dotCount, setDotCount] = useState(MIN_DOTS);
+
+  const onTextContentLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      const height = e.nativeEvent.layout.height;
+      const computed = Math.ceil(height / DOT_STRIDE);
+      setDotCount(Math.max(MIN_DOTS, computed));
+    },
+    [DOT_STRIDE]
+  );
+
+  // Reset dots to minimum when bio is removed — the layout event won't
+  // fire again automatically since the view switches to the empty state.
+  useEffect(() => {
+    if (!isBioAdded) {
+      setDotCount(MIN_DOTS);
+    }
+  }, [isBioAdded]);
   const onPressEdit = useCallback(() => {
     menuSheetRef.current?.present();
   }, []);
@@ -119,166 +144,245 @@ const BioWidget = () => {
     });
   }, [mutateAsync, userData?.onboardingMode]);
 
+  const onPressWriteWithAi = useCallback(() => {
+    if (isAiProfileLifetime) {
+      closeMenuAndOpenAnswerScreen(true);
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Bio Widget Write With AI',
+          onSuccess: (
+            type: string,
+            _label: string,
+            didBuyAnything?: boolean
+          ) => {
+            if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
+              setTimeout(() => closeMenuAndOpenAnswerScreen(true), 500);
+            }
+          },
+        },
+      });
+    }
+  }, [closeMenuAndOpenAnswerScreen, isAiProfileLifetime, navigation]);
+
   return (
-    <TouchableOpacity
-      style={{ paddingVertical: 12 }}
-      onPress={onBioWidgetPress}
-    >
-      <View
-        style={{
-          position: 'absolute',
-          top: 12,
-          left: dimensions[4],
-          right: dimensions[4],
-          bottom: 12,
-          backgroundColor: colors.background.arcticBlue_1,
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.background.arcticBlue,
-          transform: [{ rotate: '8deg' }],
-        }}
-      />
-
-      <View
-        style={{
-          position: 'absolute',
-          top: 12,
-          left: dimensions[2],
-          right: dimensions[2],
-          bottom: 12,
-          backgroundColor: colors.background.arcticBlue_1,
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.background.arcticBlue,
-          transform: [{ rotate: '4deg' }],
-        }}
-      />
-
-      <View
-        style={{
-          width: '100%',
-          minHeight: 116,
-          backgroundColor: colors.background.white,
-          borderRadius: 16,
-          borderWidth: 1.4,
-          borderColor: colors.divider.dividerBlueDiv,
-          paddingHorizontal: dimensions[3],
-          paddingVertical: dimensions[4],
-          gap: dimensions[3],
-          borderStyle: 'dashed',
-        }}
+    <View>
+      <StyledText variant="h3">Add a bio to introduce yourself</StyledText>
+      <Pressable
+        disabled={isBioAdded}
+        style={{ paddingTop: 12, marginTop: dimensions[4] }}
+        onPress={onBioWidgetPress}
       >
-        <View style={{ flexDirection: 'row' }}>
-          <View
-            style={{
-              justifyContent: 'space-between',
-              marginRight: dimensions[3],
-              alignItems: 'center',
-            }}
-          >
-            {[...Array(5)].map((_, index) => (
-              <LinearGradient
-                key={index.toString()}
-                colors={['#BED7E7', '#DEEDF7']}
-                end={{ x: 0, y: 0 }}
-                start={{ x: 1, y: 0 }}
-                style={{
-                  width: 11.06,
-                  height: 10.93,
-                  borderRadius: 2.21,
-                  marginTop: dimensions[1],
-                }}
-              />
-            ))}
-          </View>
-          <View style={{ flex: 1, flexGrow: 1 }}>
-            {!isBioAdded ? (
-              <View style={{ gap: dimensions[2] }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <IconButton
-                    icon={
-                      <PlusIcon
-                        color={colors.common.white}
-                        size={dimensions[3]}
-                      />
-                    }
-                  />
+        <View
+          style={{
+            position: 'absolute',
+            top: 12,
+            left: dimensions[4],
+            right: dimensions[4],
+            bottom: 100,
+            backgroundColor: colors.background.arcticBlue_1,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: colors.background.arcticBlue,
+            transform: [{ rotate: '8deg' }],
+            zIndex: 1,
+          }}
+        />
+
+        <View
+          style={{
+            position: 'absolute',
+            top: 12,
+            left: dimensions[2],
+            right: dimensions[2],
+            bottom: 100,
+            backgroundColor: colors.background.arcticBlue_1,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: colors.background.arcticBlue,
+            transform: [{ rotate: '4deg' }],
+            zIndex: 1,
+          }}
+        />
+
+        <View
+          style={{
+            width: '100%',
+            minHeight: 116,
+            backgroundColor: colors.background.white,
+            borderRadius: 16,
+            borderWidth: 1.4,
+            borderColor: colors.divider.dividerBlueDiv,
+            paddingHorizontal: dimensions[3],
+            paddingVertical: dimensions[4],
+            gap: dimensions[3],
+            borderStyle: 'dashed',
+            zIndex: 5,
+          }}
+        >
+          <View style={{ flexDirection: 'row' }}>
+            <View
+              style={{
+                justifyContent: 'flex-start',
+                marginRight: dimensions[3],
+                alignItems: 'center',
+              }}
+            >
+              {[...Array(dotCount)].map((_, index) => (
+                <LinearGradient
+                  key={index.toString()}
+                  colors={['#BED7E7', '#DEEDF7']}
+                  end={{ x: 0, y: 0 }}
+                  start={{ x: 1, y: 0 }}
+                  style={{
+                    width: 11.06,
+                    height: DOT_HEIGHT,
+                    borderRadius: 2.21,
+                    marginTop: index === 0 ? 0 : DOT_MARGIN_TOP,
+                  }}
+                />
+              ))}
+            </View>
+            <View
+              style={{ flex: 1, flexGrow: 1 }}
+              onLayout={onTextContentLayout}
+            >
+              {!isBioAdded ? (
+                <View style={{ gap: dimensions[2] }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <IconButton
+                      icon={
+                        <PlusIcon
+                          color={colors.common.white}
+                          size={dimensions[3]}
+                        />
+                      }
+                    />
+                    <StyledText
+                      variant="b-ultra"
+                      style={{
+                        color: colors.primary.yaleBlue,
+                        marginLeft: dimensions[2],
+                      }}
+                    >
+                      Bio
+                    </StyledText>
+                  </View>
+                  <StyledText
+                    style={{ color: colors.typography.tDisabled }}
+                    variant="b2-i"
+                  >
+                    Say something that feels like you. Keep it real.
+                  </StyledText>
+                </View>
+              ) : (
+                <View style={{ gap: dimensions[2] }}>
                   <StyledText
                     variant="b-ultra"
                     style={{
                       color: colors.primary.yaleBlue,
-                      marginLeft: dimensions[2],
                     }}
                   >
                     Bio
                   </StyledText>
+                  <StyledText variant="b1-m">{userBio?.response}</StyledText>
                 </View>
-                <StyledText
-                  style={{ color: colors.typography.tDisabled }}
-                  variant="b2-i"
-                >
-                  Say something that feels like you. Keep it real.
-                </StyledText>
-              </View>
-            ) : (
-              <View style={{ gap: dimensions[2] }}>
-                <StyledText
-                  variant="b-ultra"
-                  style={{
-                    color: colors.primary.yaleBlue,
-                  }}
-                >
-                  Bio
-                </StyledText>
-                <StyledText variant="b1-m">{userBio?.response}</StyledText>
-              </View>
-            )}
-          </View>
-        </View>
-        {!!isBioAdded && (
-          <View style={{ gap: dimensions[2] }}>
-            <View
-              style={{
-                height: 1.2,
-                backgroundColor: colors.divider.dividerWhiteDiv,
-              }}
-            />
-            <View
-              style={{
-                gap: dimensions[2],
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <EditIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-              <StyledText
-                style={{ color: colors.primary.yaleBlue }}
-                variant="b1-m"
-              >
-                Edit
-              </StyledText>
+              )}
             </View>
           </View>
-        )}
-      </View>
-      <BottomModal ref={menuSheetRef}>
-        <MenuSheetContent
-          options={['Edit answer', 'Remove this section']}
-          _colors={[
-            colors.typography.vampireBlack,
-            colors.semantics.cinnamonRed,
-          ]}
-          onOptionPress={(index) => {
-            if (index == 0) {
-              closeMenuAndOpenAnswerScreen(false);
-            } else if (index === 1) {
-              closeMenuAndDeleteResponses();
-            }
+          {!!isBioAdded && (
+            <Pressable
+              style={{ gap: dimensions[2] }}
+              onPress={onBioWidgetPress}
+            >
+              <View
+                style={{
+                  height: 1.2,
+                  backgroundColor: colors.divider.dividerWhiteDiv,
+                }}
+              />
+              <View
+                style={{
+                  gap: dimensions[2],
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <EditIcon
+                  color={colors.primary.yaleBlue}
+                  size={dimensions[4]}
+                />
+                <StyledText
+                  style={{ color: colors.primary.yaleBlue }}
+                  variant="b1-m"
+                >
+                  Edit
+                </StyledText>
+              </View>
+            </Pressable>
+          )}
+        </View>
+        <BottomModal ref={menuSheetRef}>
+          <MenuSheetContent
+            options={['Edit answer', 'Remove this section']}
+            _colors={[
+              colors.typography.vampireBlack,
+              colors.semantics.cinnamonRed,
+            ]}
+            onOptionPress={(index) => {
+              if (index == 0) {
+                closeMenuAndOpenAnswerScreen(false);
+              } else if (index === 1) {
+                closeMenuAndDeleteResponses();
+              }
+            }}
+          />
+        </BottomModal>
+
+        <Pressable
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 4,
+            borderRadius: borderRadii.md,
+            overflow: 'hidden',
+            padding: 10,
+            paddingTop: 50,
+            zIndex: 3,
+            marginTop: -40,
+            marginRight: 1,
+            marginLeft: 1,
           }}
-        />
-      </BottomModal>
-    </TouchableOpacity>
+          onPress={onPressWriteWithAi}
+        >
+          <LinearGradient
+            colors={['#03253A', '#093B5D']}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+            }}
+          />
+          <BotIcon color={colors.background.tidalGreen} size={12} />
+          <StyledText
+            variant="c1"
+            style={{
+              color: colors.background.tidalGreen,
+              letterSpacing: 1,
+            }}
+          >
+            {isBioAdded ? 'MAKE IT BETTER WITH AI' : 'WRITE WITH AI'}
+          </StyledText>
+        </Pressable>
+      </Pressable>
+    </View>
   );
 };
 

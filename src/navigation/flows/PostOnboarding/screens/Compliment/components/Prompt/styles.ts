@@ -11,6 +11,10 @@ const styles = StyleSheet.create({
   answer: {
     color: colors.typography.vampireBlack,
   },
+  bioPromptWrapper: {
+    height: undefined,
+    width: '90%',
+  },
   bottomWrapper: {
     justifyContent: 'flex-end',
     paddingHorizontal: 20,

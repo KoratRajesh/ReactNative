@@ -99,9 +99,11 @@ const Compliment = ({
 
   const callApiForNewData = useCallback(
     (section: SectionType, apiMeta: AiComplimentMeta) => {
-      console.log('call refetch api ==> ');
+      console.log('call refetch api ==>');
       typingKeyRef.current = '';
-      refetchWithParams(section, apiMeta);
+      const sec = section === 'BIO' ? 'PROMPTS' : section;
+
+      refetchWithParams(sec, apiMeta);
     },
     [refetchWithParams]
   );
@@ -185,7 +187,10 @@ const Compliment = ({
     const itemId = selectedAsset.id;
     const currentKey = `${section}-${itemId}`;
 
-    const itemData = aiGeneratedData?.[section]?.[itemId];
+    // The API is called with 'PROMPTS' when section is 'BIO' (see callApiForNewData),
+    // so the response is stored under 'PROMPTS' — use that key to read back.
+    const lookupSection = section === 'BIO' ? 'PROMPTS' : section;
+    const itemData = aiGeneratedData?.[lookupSection]?.[itemId];
     const apiData = itemData?.compliments ?? [];
     const updatedList = itemData?.updatedList ?? [];
 

@@ -95,10 +95,11 @@ const AddBio = ({
       },
     });
 
-  const saveBio = () => {
+  const saveBio = async () => {
     usedAI.current = true;
     Keyboard.dismiss();
     textInputRef.current?.blur();
+
     onSubmit && onSubmit({ answer: bioText, isExternal: false });
   };
 

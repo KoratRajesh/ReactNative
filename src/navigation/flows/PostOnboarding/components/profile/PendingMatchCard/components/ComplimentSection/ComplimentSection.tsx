@@ -1,7 +1,7 @@
 import { Animated, Easing, Pressable, View, ViewStyle } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import { IconButton, StyledText } from '@components';
 
@@ -126,9 +126,7 @@ const ComplimentSection = ({
     >
       <View style={styles.complimentView}>
         <View style={styles.container}>
-          <Animated.View
-            style={[styles.animatedWrapper, { transform: [{ translateY }] }]}
-          >
+          <Animated.View style={styles.animatedWrapper}>
             <StyledText style={styles.complimentText} variant="b1">
               {sentences[index]}
             </StyledText>

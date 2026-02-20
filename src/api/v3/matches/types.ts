@@ -266,6 +266,7 @@ export interface OtherUserProfileRaw {
   match_city: string;
   sunsign: string;
   user_interests: UserInterestRaw[];
+  allPrompts: Prompt[];
 }
 
 export interface ArtistRaw {

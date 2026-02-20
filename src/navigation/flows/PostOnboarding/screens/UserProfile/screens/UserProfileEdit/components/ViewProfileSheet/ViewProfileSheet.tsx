@@ -39,6 +39,7 @@ import { getAge } from '@utils';
 import styles from './styles';
 import { JSX, useMemo } from 'react';
 import { PersonalityInsightsField } from '../Fields';
+import { BioWidget } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/Components';
 
 type WatchList = Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
 
@@ -136,6 +137,13 @@ const ViewProfileSheet = ({
             />
           </ProfilePicTile>
         </PaddedWrapper>
+        <BioWidget
+          bioPromptResponses={data.userBio ? [data.userBio] : []}
+          isPokeProfile={false}
+          matchType={'pending'}
+          source={'self'}
+          variant={'green'}
+        />
         <Show
           when={
             !!profession.Work ||

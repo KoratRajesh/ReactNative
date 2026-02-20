@@ -696,6 +696,7 @@ const Card = forwardRef<EditCardRef, Props>(
               <View ref={promptViewRef} style={styles.sectionDivider} />
               <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
               <BioWidget />
+              <View ref={promptViewRef} style={styles.sectionDivider} />
               <PromptsField ref={promptsFieldRef} />
               <Show when={!isUnderAge}>
                 <>

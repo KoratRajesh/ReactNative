@@ -172,7 +172,6 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       listener();
     };
   }, [navigation]);
-
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

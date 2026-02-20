@@ -81,14 +81,14 @@ const AiPromptContainer = ({
       <View style={styles.textWrapper}>
         <View style={styles.titleWrapper}>
           <FastImage
-            source={require('@images/ai-bot-screen/ai-bot.webp')}
+            source={require('@images/chat-screen/dating-coach.webp')}
             style={{
               height: 16,
               width: 16,
             }}
           />
           <StyledText style={styles.title} variant="b2-m">
-            Schmooze AI suggests
+            Dating coach suggests
           </StyledText>
         </View>
         <StyledText variant="b2">{suggestionText}</StyledText>

@@ -30,7 +30,7 @@ const assetMapping = {
   'Upload photos': require('@assets/images/common/gallery.webp'),
   'Verify photo': require('@assets/images/common/verified.webp'),
   'About you': require('@assets/images/common/bio.webp'),
-  Bio: require('@assets/images/common/pronouns.webp'),
+  'Add bio': require('@assets/images/common/pronouns.webp'),
   'Add work / college': require('@assets/images/common/school.webp'),
   Hometown: require('@images/user-profile-edit-screen/hometown.webp'),
   'Dating goal': require('@images/user-profile-edit-screen/dating-intention.webp'),
@@ -141,7 +141,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
       }
 
       if (!userBio) {
-        addProfileField('bio', 'Bio', 'ADD', 'Bio');
+        addProfileField('bio', 'Add bio', 'ADD', 'Bio');
       }
 
       if (bioPromptResponses?.length < 2) {

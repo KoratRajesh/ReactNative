@@ -161,7 +161,25 @@ const RenderedComponent = ({
     case 'BIO': {
       const userBio = localMatch.otherUserProfile.userBio;
       if (!userBio) return null;
-      return <Prompt bioPromptResponses={[userBio]} index={0} />;
+      // Find the actual index of bio in the full raw array.
+      // allPrompts items are raw Prompt type with is_external (snake_case).
+      const allPrompts = localMatch.otherUserProfile.allPrompts ?? [];
+      console.log('>>allPrompts', allPrompts);
+      const bioOriginalIndex = allPrompts.findIndex(
+        (ap) => !ap.isExternal && ap.prompt?.toLowerCase() === 'bio'
+      );
+      return (
+        <Prompt
+          index={0}
+          type="BIO"
+          bioPromptResponses={[
+            {
+              ...userBio,
+              originalIndex: bioOriginalIndex,
+            },
+          ]}
+        />
+      );
     }
 
     default:

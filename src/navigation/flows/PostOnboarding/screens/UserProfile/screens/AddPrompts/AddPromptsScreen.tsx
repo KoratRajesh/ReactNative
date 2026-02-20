@@ -72,6 +72,10 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.bioPromptResponses,
   });
 
+  const { data: userBio } = useUserDetailsQuery({
+    select: (data) => data.userBio,
+  });
+
   const showBackToMatch = useMemo(() => {
     return (
       matchUserPic &&
@@ -205,9 +209,26 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         response: answer,
         ...(!!isExternal && { is_external: isExternal }),
       };
+
+      if (
+        userBio &&
+        !newPrompts.some(
+          (p) => !p.is_external && p.prompt?.toLowerCase() === 'bio'
+        )
+      ) {
+        newPrompts.push(userBio);
+      }
+
       mutateAsync({ bioPromptResponses: newPrompts });
     },
-    [handleEvent, bioPromptResponses, index, localPrompt.prompt, mutateAsync]
+    [
+      handleEvent,
+      bioPromptResponses,
+      index,
+      localPrompt.prompt,
+      mutateAsync,
+      userBio,
+    ]
   );
 
   const openAiPurchase = useCallback(() => {

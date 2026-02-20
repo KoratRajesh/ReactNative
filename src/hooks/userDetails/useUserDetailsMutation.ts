@@ -93,6 +93,9 @@ const useUserDetailsMutation = ({
             ).filter(
               (p) => !(p.prompt?.toLowerCase() === 'bio' && !p.is_external)
             ),
+            allPrompts: userData.bioPromptResponses
+              ? userData.bioPromptResponses
+              : prevData.allPrompts,
             userBio: userData.bioPromptResponses
               ? userData.bioPromptResponses.find(
                   (bio) =>

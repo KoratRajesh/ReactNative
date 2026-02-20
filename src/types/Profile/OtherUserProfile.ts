@@ -83,6 +83,7 @@ interface OtherUserProfileRaw {
   match_action_on_user_count?: number;
   sunsign: string;
   user_interests: UserInterestRaw[];
+  allPrompts: Prompt[];
 }
 
 interface ArtistRaw {
