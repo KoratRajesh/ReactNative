@@ -95,6 +95,7 @@ const PostOnboardingFlowRoutes = [
   'NewAiProfileRevealView',
   'RevealPendingMatches',
   'PhotoCaption',
+  'VoiceInput',
 ] as const;
 
 type ShareableItem = {
@@ -380,6 +381,7 @@ type PostOnboardingFlowStackParamList = {
     selectedIndex?: number;
   };
   PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
+  VoiceInput: { type: 'match_maker' | 'yourself' };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

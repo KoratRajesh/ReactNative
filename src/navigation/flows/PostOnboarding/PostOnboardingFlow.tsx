@@ -53,6 +53,7 @@ import {
   UnderageScreen,
   UserProfileScreen,
   PhotoCaptionScreen,
+  VoiceInputScreen,
 } from './screens';
 
 import {
@@ -526,6 +527,13 @@ const screenConfig = [
     options: {
       animation: 'slide_from_bottom',
       animationDuration: 300,
+    },
+  },
+  {
+    name: 'VoiceInput',
+    component: VoiceInputScreen,
+    options: {
+      animation: 'slide_from_bottom',
     },
   },
 ] as const;

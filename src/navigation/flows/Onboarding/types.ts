@@ -115,7 +115,6 @@ export type OnboardingFlowStackParamList = {
   CameraCapture: { callback: (uri: string) => void };
   AiPhotoPickerInstructions: undefined;
   VoiceInput: {
-    flow: 'onboarding' | 'profile';
     type: 'match_maker' | 'yourself';
   };
 };

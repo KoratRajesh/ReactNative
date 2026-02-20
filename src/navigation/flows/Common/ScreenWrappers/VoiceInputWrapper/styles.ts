@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -42,6 +42,15 @@ const styles = StyleSheet.create({
   contentInsideWrap: {
     gap: dimensions[3],
   },
+  contentIntroInside: {
+    borderRadius: dimensions[10],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[6],
+  },
+  contentIntroInsideWrap: {
+    gap: dimensions[3],
+    paddingVertical: dimensions[18],
+  },
   contentWrap: {
     marginHorizontal: dimensions[5],
     padding: 2,
@@ -76,6 +85,15 @@ const styles = StyleSheet.create({
   infoText: {
     color: colors.typography.typoSecondary,
   },
+  introInfo: {
+    alignItems: 'center',
+    gap: dimensions[2],
+  },
+  introSubtitleText: {
+    fontFamily: GTMaruFont.Medium,
+    textAlign: 'center',
+  },
+  introTileText: { color: colors.common.white, textAlign: 'center' },
   micAction: {
     alignItems: 'center',
     gap: dimensions[3],
