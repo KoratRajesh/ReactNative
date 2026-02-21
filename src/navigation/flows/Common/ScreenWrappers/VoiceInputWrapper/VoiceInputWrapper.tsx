@@ -327,8 +327,7 @@ const VoiceInputWrapper = ({
         ClientSignature: clientSignature,
         Authorization: authToken || '',
       };
-      console.log('=====>>>', JSON.stringify(headers));
-
+      await pipecatClientRef.current.initDevices();
       await pipecatClientRef.current.startBotAndConnect({
         endpoint: BOT_SERVER_URL,
         headers: new Headers(headers),
