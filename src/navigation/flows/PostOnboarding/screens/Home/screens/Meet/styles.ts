@@ -45,6 +45,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
+    paddingBottom: dimensions[5],
   },
   listContent: {
     gap: dimensions[6],
@@ -54,6 +55,14 @@ const styles = StyleSheet.create({
   listWrapper: {
     flex: 1,
     gap: dimensions[5],
+  },
+  meetIcon: {
+    bottom: dimensions[6],
+    height: dimensions[11],
+    opacity: 0.5,
+    position: 'absolute',
+    right: dimensions[5],
+    width: dimensions[13],
   },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
   wrapper: {

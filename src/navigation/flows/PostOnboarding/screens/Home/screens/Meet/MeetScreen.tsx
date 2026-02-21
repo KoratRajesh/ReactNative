@@ -28,6 +28,7 @@ import {
   useTabBarVisibility,
 } from '../../providers/TabBarVisibilityProvider';
 import { OracleCuratedForYouCategorie, Profile } from '@api/v3/matches/types';
+import FastImage from '@d11/react-native-fast-image';
 
 const MeetScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -236,6 +237,11 @@ const MeetScreen = ({ navigation }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Match maker</OutlinedText>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/common/meet.webp')}
+                style={styles.meetIcon}
+              />
             </View>
           </View>
         </View>
