@@ -64,6 +64,7 @@ export type OnboardingFlowStackParamList = {
     maxLimit: number;
     onSelectPhotos: (photos: string[]) => void;
     isOnboarding: boolean;
+    source?: string;
   };
   MemeLanguage: undefined;
   MemePreferenceResults: undefined;
@@ -73,6 +74,7 @@ export type OnboardingFlowStackParamList = {
     promt: string;
     response: string;
     index: number;
+    source?: string;
   };
   MemeSwipeFUE: undefined;
   MemeVibe: undefined;

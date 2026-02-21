@@ -22,7 +22,13 @@ import MenuSheetContent from '../PromptAnswer/MenuSheetContent';
 import Toast from 'react-native-toast-message';
 import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types';
 
-const BioWidget = () => {
+const BioWidget = ({
+  logEvent,
+  source,
+}: {
+  logEvent?: () => void;
+  source?: string;
+}) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
 
   const { data: userBio } = useUserDetailsQuery({
@@ -126,10 +132,11 @@ const BioWidget = () => {
           bioOnly: true,
           onPromtSave: () => {},
           showFeedbackButton: calledFromAi,
+          source,
         });
       }, 500);
     },
-    [userBio, navigation, userData?.onboardingMode]
+    [userBio, navigation, userData?.onboardingMode, source]
   );
   const closeMenuAndDeleteResponses = useCallback(() => {
     menuSheetRef.current?.dismiss();
@@ -174,7 +181,11 @@ const BioWidget = () => {
       <Pressable
         disabled={isBioAdded}
         style={{ paddingTop: 12, marginTop: dimensions[4] }}
-        onPress={onBioWidgetPress}
+        onPress={() => {
+          onBioWidgetPress();
+
+          logEvent?.();
+        }}
       >
         <View
           style={{

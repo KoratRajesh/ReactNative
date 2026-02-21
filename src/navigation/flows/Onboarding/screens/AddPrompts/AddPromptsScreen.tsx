@@ -15,7 +15,13 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
-  const { promt, response } = route.params;
+  const { promt, response, source } = route.params;
+
+  const onboardingEventType = useMemo(() => {
+    return source === 'Onboarding'
+      ? EventEnum.OnboardingBio
+      : EventEnum.OnboardingPrompts;
+  }, [source]);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[14]) };
@@ -45,15 +51,15 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const onTipsClick = () => {
+  const onTipsClick = useCallback(() => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPrompts,
+      eventType: onboardingEventType,
       eventName: 'Prompt Type',
       properties: {
         action: 'info_icon',
       },
     });
-  };
+  }, [onboardingEventType]);
 
   const onPressBack = () => {
     if (navigation.canGoBack()) {
@@ -61,39 +67,45 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const onSelectPromt = useCallback((prompt: string, type: BioPromtType) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPrompts,
-      eventName: 'Prompt List',
-      properties: {
-        action: 'prompt_selected',
-        type: prompt,
-      },
-    });
-    promtTypeRef.current = type;
-    setLocalPrompt({ prompt: prompt, response: '' });
-    if (prompt === 'Bio') {
-      setCurrentPromtType(BioPromtType.AddBio);
-    } else {
-      setCurrentPromtType(BioPromtType.AddPromtAnswer);
-    }
-  }, []);
+  const onSelectPromt = useCallback(
+    (prompt: string, type: BioPromtType) => {
+      AnalyticsManager.logEvent({
+        eventType: onboardingEventType,
+        eventName: 'Prompt List',
+        properties: {
+          action: 'prompt_selected',
+          type: prompt,
+        },
+      });
+      promtTypeRef.current = type;
+      setLocalPrompt({ prompt: prompt, response: '' });
+      if (prompt === 'Bio') {
+        setCurrentPromtType(BioPromtType.AddBio);
+      } else {
+        setCurrentPromtType(BioPromtType.AddPromtAnswer);
+      }
+    },
+    [onboardingEventType]
+  );
 
-  const onSelectCategory = (name: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPrompts,
-      eventName: 'Prompt List',
-      properties: {
-        action: 'category_selected',
-        category_name: name,
-      },
-    });
-  };
+  const onSelectCategory = useCallback(
+    (name: string) => {
+      AnalyticsManager.logEvent({
+        eventType: onboardingEventType,
+        eventName: 'Prompt List',
+        properties: {
+          action: 'category_selected',
+          category_name: name,
+        },
+      });
+    },
+    [onboardingEventType]
+  );
 
   const saveAnswerAndCloseSheet = useCallback(
     ({ answer, prompt }) => {
       AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingPrompts,
+        eventType: onboardingEventType,
         eventName: 'Prompt Type',
         properties: {
           action: 'save',
@@ -111,7 +123,13 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       };
       mutateAsync({ bioPromptResponses: newPrompts, isOnboarding: true });
     },
-    [bioPromptResponses, route.params, localPrompt, mutateAsync]
+    [
+      bioPromptResponses,
+      route.params,
+      localPrompt,
+      mutateAsync,
+      onboardingEventType,
+    ]
   );
 
   const renderComponent = useMemo(() => {
@@ -158,6 +176,8 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     isLoading,
     localPrompt,
     saveAnswerAndCloseSheet,
+    onSelectCategory,
+    onTipsClick,
   ]);
 
   useEffect(() => {

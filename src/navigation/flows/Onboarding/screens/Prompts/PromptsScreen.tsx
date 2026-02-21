@@ -86,12 +86,16 @@ const PromptsScreen = ({ navigation }: Props) => {
 
   const onSubmit = async () => {
     increaseProgress();
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.OnboardingPrompts,
+    //   eventName: `${buttonLabel} button`,
+    //   properties: {
+    //     prompts_added: totalPrompts,
+    //   },
+    // });
     AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPrompts,
-      eventName: `${buttonLabel} button`,
-      properties: {
-        prompts_added: totalPrompts,
-      },
+      eventType: EventEnum.OnboardingBio,
+      eventName: `Continue button`,
     });
     mutateAsync({
       isOnboarding: true,
@@ -101,7 +105,12 @@ const PromptsScreen = ({ navigation }: Props) => {
       profilePic: userDetails?.firstImage ?? '',
     });
   };
-
+  const logEvent = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBio,
+      eventName: 'Add bio clicked',
+    });
+  };
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, wrapperStyle]}>
@@ -115,7 +124,7 @@ const PromptsScreen = ({ navigation }: Props) => {
         </View>
         {/* {renderPrompts} */}
         {/* {renderAddCards} */}
-        <BioWidget />
+        <BioWidget logEvent={logEvent} source="Onboarding" />
         <View
           style={[
             styles.buttonWrapper,

@@ -51,7 +51,14 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     index,
     showFeedbackButton = false,
     bioOnly = false,
+    source,
   } = route.params;
+
+  const eventType = useMemo(() => {
+    return source === 'Onboarding'
+      ? EventEnum.OnboardingBio
+      : EventEnum.EditProfilePrompt;
+  }, [source]);
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
@@ -154,7 +161,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
 
   const handleEvent = useCallback(() => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePrompt,
+      eventType: eventType,
       eventName: 'Save Button',
       properties: {
         onboarding_mode: userData?.flowName,
@@ -165,14 +172,14 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         ...(showToast && { from: 'u1_match_rec' }),
       },
     });
-  }, [showToast, userData?.flowName]);
+  }, [showToast, userData?.flowName, eventType]);
 
-  const onTipsClick = () => {
+  const onTipsClick = useCallback(() => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePrompt,
+      eventType: eventType,
       eventName: 'Bio Hint Clicked',
     });
-  };
+  }, [eventType]);
 
   const onTipsIconLayout = useCallback((rect: IconRect) => {
     setTipsIconRect(rect);
@@ -308,6 +315,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     saveAnswerAndCloseSheet,
     openAiPurchase,
     onSelectPromt,
+    onTipsClick,
   ]);
 
   // Keyboard listeners replaced by useKeyboardInsets hook

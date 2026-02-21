@@ -119,6 +119,7 @@ export enum EventEnum {
   OnboardingMemeVibe = 'Onboarding Meme Vibe',
   OnboardingNotification = 'Onboarding Notifications',
   OnboardingPrompts = 'Onboarding Prompts',
+  OnboardingBio = 'Onboarding Bio',
   OnboardingSchmoozeGuide = 'Onboarding Schmooze guide',
   OnboardingWelcomeScreen = 'Onboarding Welcome screen',
   OnboardingDatingIntention = 'Onboarding Dating Intention',

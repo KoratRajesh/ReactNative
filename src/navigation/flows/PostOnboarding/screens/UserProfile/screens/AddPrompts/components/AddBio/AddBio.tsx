@@ -12,7 +12,7 @@ import { BottomSheet, BottomSheetRef, InfoIcon, StyledText } from '@components';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, debounce } from '@utils';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
 import Constants from 'expo-constants';
@@ -38,6 +38,11 @@ const AddBio = ({
 }: AnswerFormProps) => {
   const selectedPrompt = 'Bio';
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
+
+  const eventType = useMemo(() => {
+    return isOnboarding ? EventEnum.OnboardingBio : EventEnum.EditProfilePrompt;
+  }, [isOnboarding]);
+
   const [bioText, setBioText] = useState(initialAnswer);
   const isBelowTen = bioText.trim().length < 10;
   const textInputRef = useRef<TextInput>(null);
@@ -87,7 +92,7 @@ const AddBio = ({
         setAiFeedback(data.feedback);
         setAnswerType(data.answer_type);
         AnalyticsManager.logEvent({
-          eventType: EventEnum.EditProfilePrompt,
+          eventType: eventType,
           eventName: 'AI feedback generated',
           properties: { prompt: selectedPrompt, response: bioText, aiFeedback },
         });
@@ -159,7 +164,7 @@ const AddBio = ({
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
     AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePrompt,
+      eventType: eventType,
       eventName: 'Get ai feedback',
       properties: {
         prompt: selectedPrompt,
@@ -186,6 +191,7 @@ const AddBio = ({
     isAiProfileLifetime,
     isOnboarding,
     openAiPurchase,
+    eventType,
     userData?.verificationState,
   ]);
 
