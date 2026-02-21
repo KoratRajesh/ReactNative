@@ -1,8 +1,6 @@
-import { Dimensions, StyleSheet } from 'react-native';
-import introLottie from '@lottie/Onboarding/vibe-check-women.json';
+import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
-const { width } = Dimensions.get('window');
 const styles = StyleSheet.create({
   bgGradient: {
     height: '100%',
@@ -25,10 +23,16 @@ const styles = StyleSheet.create({
     color: colors.primary.yaleBlue,
   },
   lottie: {
-    aspectRatio: introLottie.w / introLottie.h,
+    height: '100%',
+    left: 0,
     position: 'absolute',
+    right: 0,
     top: 0,
-    width: width,
+    width: '100%',
+    // aspectRatio: introLottie.w / introLottie.h,
+    // position: 'absolute',
+    // top: 0,
+    // width: width,
   },
   wrapper: {
     backgroundColor: colors.background.white,
