@@ -54,6 +54,7 @@ import {
   UserProfileScreen,
   PhotoCaptionScreen,
   VoiceInputScreen,
+  RevealOraclePendingMatchesScreen,
 } from './screens';
 
 import {
@@ -502,6 +503,10 @@ const screenConfig = [
   {
     name: 'RevealPendingMatches',
     component: RevealPendingMatchesScreen,
+  },
+  {
+    name: 'RevealOraclePendingMatches',
+    component: RevealOraclePendingMatchesScreen,
   },
   {
     name: 'AdvancedFilters',

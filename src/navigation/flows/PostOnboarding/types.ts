@@ -94,6 +94,7 @@ const PostOnboardingFlowRoutes = [
   'AISchmoozedYouSearchHistory',
   'NewAiProfileRevealView',
   'RevealPendingMatches',
+  'RevealOraclePendingMatches',
   'PhotoCaption',
   'VoiceInput',
 ] as const;
@@ -352,6 +353,7 @@ type PostOnboardingFlowStackParamList = {
   };
   NewAiProfileRevealView: { profile: Profile };
   RevealPendingMatches: undefined;
+  RevealOraclePendingMatches: undefined;
   AdvancedFilters: {
     source: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter';
   };

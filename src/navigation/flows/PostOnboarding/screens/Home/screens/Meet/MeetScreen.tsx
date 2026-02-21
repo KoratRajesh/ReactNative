@@ -3,11 +3,13 @@ import Animated, { withTiming } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ArrowDivider,
+  ArrowIcon,
   MicOnIcon,
   OutlinedText,
   ScreenFrame,
   Show,
   StyledGradientText,
+  StyledText,
 } from '@components';
 import { memo, useCallback, useMemo, useRef, useEffect } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -33,7 +35,11 @@ import {
   useTabBarScrollHandler,
   useTabBarVisibility,
 } from '../../providers/TabBarVisibilityProvider';
-import { OracleCuratedForYouCategorie, Profile } from '@api/v3/matches/types';
+import {
+  MatchProfile,
+  OracleCuratedForYouCategorie,
+  Profile,
+} from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
 
 const MeetScreen = ({ navigation }: Props) => {
@@ -55,12 +61,16 @@ const MeetScreen = ({ navigation }: Props) => {
   );
   const { data: curatedForYou, isLoading } = useOracleCuratedForYouQuery({});
 
-  const { mutateAsync: revealMatchMutation, isLoading: revealMatchLoading } =
+  const { mutateAsync: revealMatchMutation } =
     useOracleRevealPendingMatchMutation({});
   const { data: revealPendingMatches } = useOracleRevealPendingMatchesPaginated(
     {}
   );
-  console.log('===>>>', revealPendingMatches);
+  const revealedProfilesCount = useMemo(
+    () => revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal ?? 0,
+    [revealPendingMatches?.pages]
+  );
+
   const { mutate: viewProfile } = useViewProfileMutation({});
   const visibleProfilesRef = useRef<Set<number>>(new Set());
   const trackingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -144,22 +154,30 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressProfile = useCallback(
     async (profile: Profile) => {
-      console.log(profile);
-      console.log(revealMatchLoading);
+      if (profile.revealed) {
+        navigation.navigate('MatchSuggestion', {
+          type: 'pending',
+          parent: 'meme-swipe',
+          animation: 'slide_from_bottom',
+          globalSearchSelectedProfile: {
+            otherUserProfile: profile,
+          } as unknown as MatchProfile,
+          screenType: 'U1_ORACLE_CURATED_PENDING',
+        });
+        return;
+      }
       const data = await revealMatchMutation({
         userId: profile.userId,
       });
-      console.log(data);
       navigation.navigate('MatchSuggestion', {
         type: 'pending',
         parent: 'meme-swipe',
         animation: 'slide_from_bottom',
         globalSearchSelectedProfile: data.pendingMatch,
         screenType: 'U1_ORACLE_CURATED_REVEAL',
-        // undoFrom: '',
       });
     },
-    [navigation, revealMatchLoading, revealMatchMutation]
+    [navigation, revealMatchMutation]
   );
 
   const renderSection = useCallback(
@@ -175,31 +193,69 @@ const MeetScreen = ({ navigation }: Props) => {
     [onPressProfile, trackProfile]
   );
 
+  const onPressRevealedProfiles = useCallback(() => {
+    navigation.navigate('RevealOraclePendingMatches');
+    // logEvent(EventEnum.AISearchScreen, 'Unreacted Revealed Profiles CTA');
+  }, [navigation]);
+
   const headerComponent = useMemo(
     () => (
-      <View style={styles.curatedTitleWrapper}>
-        <ArrowDivider width={60} />
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/common/green-leaf.webp')}
-          style={styles.leftLeaf}
-        />
-        <StyledGradientText
-          colors={['#E1F5A2', '#8DCFA3']}
-          style={styles.curatedTitleText}
-          variant="h2"
-        >
-          Curated profiles
-        </StyledGradientText>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/common/green-leaf.webp')}
-          style={styles.rightLeaf}
-        />
-        <ArrowDivider width={60} />
+      <View style={styles.headerContainer}>
+        <Show when={revealedProfilesCount > 0}>
+          <Pressable
+            style={styles.revealedProfilesButton}
+            onPress={onPressRevealedProfiles}
+          >
+            <View style={styles.revealedProfilesLeftContent}>
+              {revealPendingMatches?.pages?.[0]?.pendingMatches
+                ?.slice(0, 2)
+                .map((match, index) => (
+                  <FastImage
+                    key={match.otherUserProfile.userId}
+                    source={{
+                      uri: match.otherUserProfile.userMedia[0]?.photoUrl,
+                    }}
+                    style={[
+                      styles.revealedProfileAvatar,
+                      index === 1 && styles.revealedProfileAvatarOverlap,
+                    ]}
+                  />
+                ))}
+              <StyledText style={styles.revealedProfilesText} variant="b-ultra">
+                {`Revealed profiles (${revealedProfilesCount})`}
+              </StyledText>
+            </View>
+            <ArrowIcon color={colors.primary.yaleBlue} />
+          </Pressable>
+        </Show>
+        <View style={styles.curatedTitleWrapper}>
+          <ArrowDivider width={60} />
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/common/green-leaf.webp')}
+            style={styles.leftLeaf}
+          />
+          <StyledGradientText
+            colors={['#E1F5A2', '#8DCFA3']}
+            style={styles.curatedTitleText}
+            variant="h2"
+          >
+            Curated profiles
+          </StyledGradientText>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/common/green-leaf.webp')}
+            style={styles.rightLeaf}
+          />
+          <ArrowDivider width={60} />
+        </View>
       </View>
     ),
-    []
+    [
+      onPressRevealedProfiles,
+      revealPendingMatches?.pages,
+      revealedProfilesCount,
+    ]
   );
 
   const onPressFooter = useCallback(
@@ -219,6 +275,9 @@ const MeetScreen = ({ navigation }: Props) => {
   const footerComponent = useMemo(
     () => (
       <View style={styles.footerWrapper}>
+        <StyledText style={styles.footerText} variant="b2">
+          ⌛ Curated profiles will be refreshed everyday
+        </StyledText>
         <MeetFooterVoiceCard onPressFooter={onPressFooter} />
       </View>
     ),
@@ -271,7 +330,7 @@ const MeetScreen = ({ navigation }: Props) => {
           ) : (
             <Show
               fallback={<MeetEmptyState onPresHeader={onPresHeader} />}
-              when={hasCuratedProfiles}
+              when={!hasCuratedProfiles}
             >
               <Animated.FlatList
                 ListFooterComponent={footerComponent}

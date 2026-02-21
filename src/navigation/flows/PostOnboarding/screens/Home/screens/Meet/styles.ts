@@ -16,6 +16,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: dimensions[2],
   },
+  footerText: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white_8,
+    borderRadius: borderRadii.full,
+    color: colors.typography.blueDisabled,
+    marginVertical: dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+    textAlign: 'center',
+  },
   footerUpdateText: {
     color: colors.typography.typoSecondary,
     marginBottom: dimensions[8],
@@ -27,6 +37,9 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
+  },
+  headerContainer: {
+    gap: dimensions[6],
   },
   headerWrapper: {
     flexDirection: 'row',
@@ -65,6 +78,36 @@ const styles = StyleSheet.create({
     right: 20,
   },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
+  revealedProfileAvatar: {
+    borderColor: colors.greenShades.gShadesGreen_10,
+    borderRadius: 14,
+    borderWidth: 1.2,
+    height: 28,
+    width: 28,
+  },
+  revealedProfileAvatarOverlap: {
+    marginLeft: -dimensions[4],
+  },
+  revealedProfilesButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.greenShades.greenDull1,
+    borderRadius: borderRadii.sm,
+    borderWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[3],
+  },
+  revealedProfilesLeftContent: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  revealedProfilesText: {
+    color: colors.greenShades.gShadesGreen_2,
+  },
   rightLeaf: {
     height: 20,
     transform: [{ scaleX: -1 }],

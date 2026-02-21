@@ -29,7 +29,7 @@ const useOracleRevealPendingMatchMutation = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-  const { removeProfileFromCache } = useOracleCuratedForYouQuery({
+  const { setProfileRevealedInCache } = useOracleCuratedForYouQuery({
     enabled: false,
   });
   if (!authToken) {
@@ -45,7 +45,7 @@ const useOracleRevealPendingMatchMutation = ({
       if (onSuccess) {
         onSuccess(data, variables, context);
       }
-      removeProfileFromCache(data.pendingMatch.otherUserProfile.userId);
+      setProfileRevealedInCache(data.pendingMatch.otherUserProfile.userId);
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse['data'] | undefined) => {

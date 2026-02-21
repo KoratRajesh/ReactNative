@@ -78,7 +78,7 @@ const useOracleCuratedForYou = <T = QueryData>({
     ...options,
   });
 
-  const removeProfileFromCache = useCallback(
+  const setProfileRevealedInCache = useCallback(
     (userId: number) => {
       queryClient.setQueryData<QueryData>(
         QueryKeyGenerator.OracleCuratedForYou(),
@@ -89,10 +89,36 @@ const useOracleCuratedForYou = <T = QueryData>({
             ...oldData,
             categories: oldData.categories.map((category) => ({
               ...category,
-              profiles: category.profiles.filter(
-                (profile) => profile.userId !== userId
+              profiles: category.profiles.map((profile) =>
+                profile.userId === userId
+                  ? { ...profile, revealed: true }
+                  : profile
               ),
             })),
+          };
+        }
+      );
+    },
+    [queryClient]
+  );
+
+  const removeProfileFromCache = useCallback(
+    (userId: number) => {
+      queryClient.setQueryData<QueryData>(
+        QueryKeyGenerator.OracleCuratedForYou(),
+        (oldData) => {
+          if (!oldData || !oldData.categories) return oldData;
+
+          return {
+            ...oldData,
+            categories: oldData.categories
+              .map((category) => ({
+                ...category,
+                profiles: category.profiles.filter(
+                  (profile) => profile.userId !== userId
+                ),
+              }))
+              .filter((category) => category.profiles.length > 0),
           };
         }
       );
@@ -103,6 +129,7 @@ const useOracleCuratedForYou = <T = QueryData>({
   return {
     ...fetchSessionQuery,
     removeProfileFromCache,
+    setProfileRevealedInCache,
   };
 };
 export type AIGlobalSearchResultsQueryData = Awaited<
