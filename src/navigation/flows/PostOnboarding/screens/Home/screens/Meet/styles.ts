@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -30,11 +30,8 @@ const styles = StyleSheet.create({
   },
   headerWrapper: {
     flexDirection: 'row',
-    gap: dimensions[3],
     justifyContent: 'space-between',
     marginBottom: dimensions[2],
-    paddingLeft: dimensions[5],
-    paddingRight: dimensions[3],
     width: '100%',
   },
   headingWrapper: {
@@ -55,13 +52,17 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[5],
   },
-  meetIcon: {
-    bottom: dimensions[6],
-    height: dimensions[11],
-    opacity: 0.5,
+  microIconWrapper: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    borderColor: colors.common.white_11,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.2,
+    bottom: 12,
+    height: dimensions[8],
+    justifyContent: 'center',
     position: 'absolute',
-    right: dimensions[5],
-    width: dimensions[13],
+    right: 20,
   },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
   rightLeaf: {

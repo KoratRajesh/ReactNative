@@ -1,8 +1,9 @@
-import { View, ViewToken } from 'react-native';
+import { Pressable, View, ViewToken } from 'react-native';
 import Animated, { withTiming } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ArrowDivider,
+  MicOnIcon,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -17,7 +18,7 @@ import {
   MeetFooterVoiceCard,
   MeetEmptyState,
 } from './components';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { primitiveStorage } from '@storage';
 import { MetaInfoStorageKeys } from '@storage/keys';
@@ -208,6 +209,13 @@ const MeetScreen = ({ navigation }: Props) => {
     [navigation]
   );
 
+  const onPresHeader = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      navigation.navigate('VoiceInput', { type });
+    },
+    [navigation]
+  );
+
   const footerComponent = useMemo(
     () => (
       <View style={styles.footerWrapper}>
@@ -225,6 +233,14 @@ const MeetScreen = ({ navigation }: Props) => {
     return curatedForYou?.categories ?? [];
   }, [curatedForYou]);
 
+  const onPressMicIcon = useCallback(() => {
+    navigation.navigate('VoiceInput', { type: 'ideal_match' });
+  }, [navigation]);
+
+  const hasCuratedProfiles = useMemo(() => {
+    return (curatedForYou?.categories ?? []).length > 0;
+  }, [curatedForYou?.categories]);
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -238,19 +254,25 @@ const MeetScreen = ({ navigation }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Match maker</OutlinedText>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/common/meet.webp')}
-                style={styles.meetIcon}
-              />
             </View>
+            <Show fallback={null} when={hasCuratedProfiles}>
+              <Pressable
+                style={styles.microIconWrapper}
+                onPress={onPressMicIcon}
+              >
+                <MicOnIcon color={colors.background.tidalGreen} size={16} />
+              </Pressable>
+            </Show>
           </View>
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (
             <MeetShimmerList />
           ) : (
-            <Show fallback={<MeetEmptyState />} when={listData.length > 0}>
+            <Show
+              fallback={<MeetEmptyState onPresHeader={onPresHeader} />}
+              when={hasCuratedProfiles}
+            >
               <Animated.FlatList
                 ListFooterComponent={footerComponent}
                 ListHeaderComponent={headerComponent}

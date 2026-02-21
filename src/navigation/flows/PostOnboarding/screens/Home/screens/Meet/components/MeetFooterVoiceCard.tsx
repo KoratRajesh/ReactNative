@@ -18,6 +18,11 @@ const MeetFooterVoiceCard = ({
     setSelectedChip(type);
   }, []);
 
+  const title =
+    selectedChip === 'ideal_match'
+      ? "Talk to Riya. She'll figure out your perfect match."
+      : 'Tell Riya what people should know about you.';
+
   return (
     <View style={styles.wrapper}>
       <View style={{ alignItems: 'center' }}>
@@ -101,7 +106,7 @@ const MeetFooterVoiceCard = ({
           style={styles.botRiya}
         />
         <StyledText style={styles.contentInsideText} variant="b-ultra">
-          {`Tell Riya what people should know about you.`}
+          {title}
         </StyledText>
         <View style={styles.micAction}>
           <View pointerEvents="none" style={styles.micIconInner}>

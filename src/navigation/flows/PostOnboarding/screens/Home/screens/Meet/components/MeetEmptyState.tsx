@@ -11,7 +11,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-const MeetEmptyState = () => {
+const MeetEmptyState = ({
+  onPresHeader,
+}: {
+  onPresHeader: (type: 'ideal_match' | 'about_me') => void;
+}) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     'ideal_match'
   );
@@ -19,6 +23,15 @@ const MeetEmptyState = () => {
   const onPressOptionChip = useCallback((type: 'ideal_match' | 'about_me') => {
     setSelectedChip(type);
   }, []);
+
+  const title =
+    selectedChip === 'ideal_match'
+      ? "Talk to Riya. She'll figure out your perfect match."
+      : 'Tell Riya what people should know about you.';
+  const bottomInfo =
+    selectedChip === 'ideal_match'
+      ? `Riya uses this to find people you'll actually like.`
+      : `The better Riya knows you, the better she matches.`;
 
   return (
     <View style={styles.wrapper}>
@@ -84,7 +97,10 @@ const MeetEmptyState = () => {
           </Pressable>
         </View>
       </View>
-      <View style={styles.contentWrap}>
+      <Pressable
+        style={styles.contentWrap}
+        onPress={() => onPresHeader(selectedChip)}
+      >
         <LinearGradient
           colors={['rgba(13, 59, 92, 0.4)', 'rgba(13, 59, 92, 0.2)']}
           style={styles.bg1Gradient}
@@ -95,7 +111,7 @@ const MeetEmptyState = () => {
             style={styles.bg2Gradient}
           />
           <StyledText style={styles.contentInsideText} variant="h3">
-            {`Talk to Riya. She'll figure out your perfect match.`}
+            {title}
           </StyledText>
           <FastImage
             source={require('@images/common/bot-riya.webp')}
@@ -119,15 +135,14 @@ const MeetEmptyState = () => {
             </StyledText>
           </View>
         </View>
-      </View>
+      </Pressable>
       <View style={styles.descContainer}>
         <View style={styles.infoIconWrapper}>
           <InfoIcon color={colors.typography.typoSecondary} />
         </View>
-        <StyledText
-          style={styles.descText}
-          variant="b2"
-        >{`Riya uses this to find people you'll actually like.`}</StyledText>
+        <StyledText style={styles.descText} variant="b2">
+          {bottomInfo}
+        </StyledText>
       </View>
     </View>
   );

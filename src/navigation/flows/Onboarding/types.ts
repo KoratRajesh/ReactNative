@@ -114,7 +114,5 @@ export type OnboardingFlowStackParamList = {
   NotificationPermission: { showProgress?: boolean };
   CameraCapture: { callback: (uri: string) => void };
   AiPhotoPickerInstructions: undefined;
-  VoiceInput: {
-    type: 'about_me' | 'ideal_match';
-  };
+  VoiceInput: { type: 'about_me' | 'ideal_match' };
 };

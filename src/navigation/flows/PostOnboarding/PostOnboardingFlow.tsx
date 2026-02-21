@@ -533,9 +533,6 @@ const screenConfig = [
   {
     name: 'VoiceInput',
     component: VoiceInputScreen,
-    options: {
-      animation: 'slide_from_bottom',
-    },
   },
 ] as const;
 
