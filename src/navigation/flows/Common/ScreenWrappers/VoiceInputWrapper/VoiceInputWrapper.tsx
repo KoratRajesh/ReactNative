@@ -664,16 +664,33 @@ const VoiceInputWrapper = ({
             source={require('@images/common/voice-input-bg.webp')}
             style={styles.bgWrap}
           />
-          <AnimatedLottieView
-            autoPlay
-            loop={false}
-            source={require('@lottie/common/tick-mark.json')}
-            style={styles.successLottie}
-            onAnimationFinish={onAnimationFinish}
-          />
-          <StyledText style={styles.successText} variant="h2">
-            Riya captured your type
-          </StyledText>
+          {flow === 'onboarding' ? (
+            <>
+              <AnimatedLottieView
+                autoPlay
+                loop={false}
+                source={require('@lottie/common/tick-mark.json')}
+                style={styles.successLottie}
+                onAnimationFinish={onAnimationFinish}
+              />
+              <StyledText style={styles.successText} variant="h2">
+                Riya captured your type
+              </StyledText>
+            </>
+          ) : (
+            <>
+              <StyledText style={styles.successText} variant="h2">
+                Riya captured your type. Curating profiles...
+              </StyledText>
+              <AnimatedLottieView
+                autoPlay
+                loop={false}
+                source={require('@lottie/common/voice-search.json')}
+                style={styles.curatingLottie}
+                onAnimationFinish={onAnimationFinish}
+              />
+            </>
+          )}
         </View>
       </Modal>
       <Modal

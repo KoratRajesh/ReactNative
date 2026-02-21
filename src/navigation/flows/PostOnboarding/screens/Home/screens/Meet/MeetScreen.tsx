@@ -1,17 +1,22 @@
-import { Pressable, View, ViewToken } from 'react-native';
+import { View, ViewToken } from 'react-native';
 import Animated, { withTiming } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ArrowDivider,
   OutlinedText,
   ScreenFrame,
+  Show,
   StyledGradientText,
-  StyledText,
 } from '@components';
 import { memo, useCallback, useMemo, useRef, useEffect } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
-import { MeetShimmerList, ProfileSection } from './components';
+import {
+  MeetShimmerList,
+  ProfileSection,
+  MeetFooterVoiceCard,
+  MeetEmptyState,
+} from './components';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { primitiveStorage } from '@storage';
@@ -48,12 +53,6 @@ const MeetScreen = ({ navigation }: Props) => {
     [top]
   );
   const { data: curatedForYou, isLoading } = useOracleCuratedForYouQuery({});
-  // const queryClient = useQueryClient();
-  // const { processNextIntervention, addIntervention } = useInterventionQueue();
-  // const isFocused = useIsFocused();
-  // const { data: percentComplete = 10 } = useUserDetailsQuery({
-  //   select: (data) => data.profileCompletionPercentage,
-  // });
 
   const { mutateAsync: revealMatchMutation, isLoading: revealMatchLoading } =
     useOracleRevealPendingMatchMutation({});
@@ -179,6 +178,11 @@ const MeetScreen = ({ navigation }: Props) => {
     () => (
       <View style={styles.curatedTitleWrapper}>
         <ArrowDivider width={60} />
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/common/green-leaf.webp')}
+          style={styles.leftLeaf}
+        />
         <StyledGradientText
           colors={['#E1F5A2', '#8DCFA3']}
           style={styles.curatedTitleText}
@@ -186,6 +190,11 @@ const MeetScreen = ({ navigation }: Props) => {
         >
           Curated profiles
         </StyledGradientText>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/common/green-leaf.webp')}
+          style={styles.rightLeaf}
+        />
         <ArrowDivider width={60} />
       </View>
     ),
@@ -202,18 +211,7 @@ const MeetScreen = ({ navigation }: Props) => {
   const footerComponent = useMemo(
     () => (
       <View style={styles.footerWrapper}>
-        <Pressable
-          style={styles.footer}
-          onPress={() => onPressFooter('ideal_match')}
-        >
-          <StyledText>{`ideal_match`}</StyledText>
-        </Pressable>
-        <Pressable
-          style={styles.footer}
-          onPress={() => onPressFooter('about_me')}
-        >
-          <StyledText>{`about_me`}</StyledText>
-        </Pressable>
+        <MeetFooterVoiceCard onPressFooter={onPressFooter} />
       </View>
     ),
     [onPressFooter]
@@ -223,6 +221,9 @@ const MeetScreen = ({ navigation }: Props) => {
     (item: OracleCuratedForYouCategorie) => item.category.toString(),
     []
   );
+  const listData = useMemo(() => {
+    return curatedForYou?.categories ?? [];
+  }, [curatedForYou]);
 
   return (
     <ScreenFrame>
@@ -246,22 +247,24 @@ const MeetScreen = ({ navigation }: Props) => {
           </View>
         </View>
         <View style={styles.listWrapper}>
-          {footerComponent}
-          {headerComponent}
           {isLoading ? (
             <MeetShimmerList />
           ) : (
-            <Animated.FlatList
-              contentContainerStyle={styles.listContent}
-              data={curatedForYou?.categories ?? []}
-              keyExtractor={keyExtractor}
-              renderItem={renderSection}
-              scrollEventThrottle={16}
-              showsVerticalScrollIndicator={false}
-              viewabilityConfig={viewabilityConfig}
-              onScroll={scrollHandler}
-              onViewableItemsChanged={onViewableItemsChanged}
-            />
+            <Show fallback={<MeetEmptyState />} when={listData.length > 0}>
+              <Animated.FlatList
+                ListFooterComponent={footerComponent}
+                ListHeaderComponent={headerComponent}
+                contentContainerStyle={styles.listContent}
+                data={listData}
+                keyExtractor={keyExtractor}
+                renderItem={renderSection}
+                scrollEventThrottle={16}
+                showsVerticalScrollIndicator={false}
+                viewabilityConfig={viewabilityConfig}
+                onScroll={scrollHandler}
+                onViewableItemsChanged={onViewableItemsChanged}
+              />
+            </Show>
           )}
         </View>
       </View>

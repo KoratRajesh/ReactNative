@@ -11,7 +11,6 @@ const CARD_HEIGHT = 164;
 const ProfileCardShimmer = () => (
   <View style={styles.cardContainer}>
     <ShimmerPlaceholder style={styles.imageShimmer} />
-    <ShimmerPlaceholder style={styles.textShimmer} />
   </View>
 );
 
@@ -50,6 +49,7 @@ const styles = StyleSheet.create({
   container: {
     gap: dimensions[6],
     marginTop: dimensions[4],
+    opacity: 0.1,
   },
   imageShimmer: {
     borderRadius: borderRadii.md,
@@ -61,12 +61,6 @@ const styles = StyleSheet.create({
   },
   sectionContainer: {
     gap: dimensions[5],
-  },
-  textShimmer: {
-    borderRadius: borderRadii.sm,
-    height: 14,
-    marginLeft: dimensions[2],
-    width: '80%',
   },
   titleShimmer: {
     borderRadius: borderRadii.sm,

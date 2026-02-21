@@ -65,6 +65,10 @@ const styles = StyleSheet.create({
     marginHorizontal: dimensions[5],
     padding: 2,
   },
+  curatingLottie: {
+    height: dimensions[16],
+    width: '100%',
+  },
   flowerBorder: {
     alignItems: 'center',
     borderRadius: 75,
@@ -224,9 +228,11 @@ const styles = StyleSheet.create({
   },
   successLottie: {
     aspectRatio: 1,
-    height: dimensions[25],
+    height: dimensions[20],
   },
   successOverlay: {
+    gap: dimensions[8],
+    paddingHorizontal: dimensions[5],
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',

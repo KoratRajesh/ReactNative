@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -16,17 +16,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: dimensions[2],
   },
-  footer: {
-    alignItems: 'center',
-    backgroundColor: colors.background.tidalGreen,
-    borderRadius: borderRadii.full,
-    flex: 1,
-    padding: dimensions[2],
+  footerUpdateText: {
+    color: colors.typography.typoSecondary,
+    marginBottom: dimensions[8],
+    paddingHorizontal: dimensions[10],
+    textAlign: 'center',
   },
   footerWrapper: {
-    flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'space-between',
     paddingHorizontal: dimensions[5],
   },
   header: {
@@ -47,10 +43,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingBottom: dimensions[5],
   },
+  leftLeaf: {
+    height: 20,
+    width: 8,
+  },
   listContent: {
     gap: dimensions[6],
     paddingBottom: dimensions[20],
-    paddingTop: dimensions[4],
   },
   listWrapper: {
     flex: 1,
@@ -65,6 +64,11 @@ const styles = StyleSheet.create({
     width: dimensions[13],
   },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
+  rightLeaf: {
+    height: 20,
+    transform: [{ scaleX: -1 }],
+    width: 8,
+  },
   wrapper: {
     flex: 1,
   },
