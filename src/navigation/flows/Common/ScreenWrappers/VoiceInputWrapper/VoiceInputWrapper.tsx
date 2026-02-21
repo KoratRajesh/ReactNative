@@ -1,13 +1,10 @@
 import {
   ScreenFrame,
   StyledText,
-  CrossIcon,
-  LanguageIcon,
-  PauseIcon,
-  PlayIcon,
-  PrimaryButton,
   StyledGradientText,
-  Show,
+  LockIcon,
+  MuteIcon,
+  UnMuteIcon,
 } from '@components';
 import { Audio } from 'expo-av';
 import {
@@ -46,6 +43,7 @@ import getClientSignature from '@api/utils/getClientSignature';
 import { primitiveStorage, StorageKeys } from '@storage';
 import { AxiosHeaders, AxiosRequestConfig } from 'axios';
 import CryptoJS from 'crypto-js';
+import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
 
 const BOT_SERVER_URL = `https://vhagar.schmooze.tech/ai-voice/v1/bot/start_bot`;
 const ANIMATION_DURATION = 500;
@@ -60,9 +58,6 @@ const VoiceInputWrapper = ({
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
-
-  console.log('VoiceInput flow:', flow);
-
   const introAnim = useSharedValue(0);
 
   useEffect(() => {
@@ -78,8 +73,13 @@ const VoiceInputWrapper = ({
   }));
 
   const animatedBottomStyle = useAnimatedStyle(() => ({
-    opacity: introAnim.value,
-    transform: [{ translateY: (1 - introAnim.value) * 100 }],
+    opacity: interpolate(
+      introAnim.value,
+      [0.8, 1],
+      [0, 1],
+      Extrapolation.CLAMP
+    ),
+    transform: [{ translateY: (1 - introAnim.value) * 40 }],
   }));
 
   const animatedIntroStyle = useAnimatedStyle(() => ({
@@ -103,10 +103,12 @@ const VoiceInputWrapper = ({
   }));
 
   const [sessionStatus, setSessionStatus] = useState<
-    'idle' | 'speaking' | 'listening' | 'connecting' | 'paused'
+    'idle' | 'speaking' | 'listening' | 'connecting'
   >('idle');
 
   const [botMessage, setBotMessage] = useState('Waiting to hear from you !');
+  const [isMuted, setIsMuted] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [showLanguageSelectionModal, setShowLanguageSelectionModal] =
     useState(false);
   const { mutate: setGenieLanguageMutation, isLoading: isSettingLanguage } =
@@ -121,7 +123,6 @@ const VoiceInputWrapper = ({
   const { data: languages = [] } = useFetchInitData({
     select: (data) => data.frequentlySelectedLanguages,
   });
-  const [savePressed, setSavePressed] = useState(false);
   const lastBotTranscriptRef = useRef('');
   const lastSentRef = useRef('');
   const messageQueueRef = useRef<string[]>([]);
@@ -361,9 +362,9 @@ const VoiceInputWrapper = ({
     onNavigateNext();
   }, [onNavigateNext, pcClient]);
 
-  const onPressLanguage = () => {
-    setShowLanguageSelectionModal(true);
-  };
+  // const onPressLanguage = () => {
+  //   setShowLanguageSelectionModal(true);
+  // };
 
   const showPermissionDeniedAlert = useCallback(() => {
     Alert.alert(
@@ -422,59 +423,28 @@ const VoiceInputWrapper = ({
       } else {
         setSessionStatus('idle');
       }
-    } else if (sessionStatus === 'paused') {
-      // Resume conversation
-      try {
-        const hasPermission = await requestMicrophonePermission();
-        if (!hasPermission) return;
-        await pcClient.enableMic(true);
-
-        // Unmute bot audio track as well
-        const tracks = pcClient.tracks();
-        if (tracks.bot?.audio) {
-          tracks.bot.audio.enabled = true;
-        }
-
-        setSessionStatus('listening');
-        lottieRef.current?.resume();
-      } catch (error) {
-        // Fallback if session expired
-        const hasPermission = await requestMicrophonePermission();
-        if (hasPermission) {
-          await startCall();
-        }
-      }
-    } else {
-      // Pause conversation (mute user info + stop bot if possible)
-      try {
-        setSessionStatus('paused');
-        lottieRef.current?.pause();
-        await pcClient.enableMic(false);
-
-        // Mute bot audio track immediately
-        const tracks = pcClient.tracks();
-        if (tracks.bot?.audio) {
-          tracks.bot.audio.enabled = false;
-        }
-      } catch (error) {
-        await endCall();
-        setSessionStatus('paused');
-      }
     }
+  };
+
+  const onToggleMute = async () => {
+    const newMuted = !isMuted;
+    setIsMuted(newMuted);
+    pipecatClientRef.current?.enableMic(!newMuted);
+  };
+
+  const onStop = () => {
+    onSave();
   };
 
   const onSave = async () => {
     await endCall();
-    setSessionStatus('paused');
-    setSavePressed(true);
+    setShowSuccess(true);
+  };
 
+  const onAnimationFinish = () => {
     if (flow === 'onboarding') {
       navigateToNext();
     }
-  };
-
-  const onNotifyMe = () => {
-    navigateToNext();
   };
 
   const onPressSkip = navigateToNext;
@@ -498,7 +468,6 @@ const VoiceInputWrapper = ({
     }
 
     const messages = {
-      paused: '⏸️ Audio is paused',
       idle: 'Waiting to hear from you !',
     };
 
@@ -520,20 +489,15 @@ const VoiceInputWrapper = ({
         <Animated.View
           style={[styles.header, wrapperStyle, animatedHeaderStyle]}
         >
-          {flow === 'profile' && (
+          {flow === 'profile' ? (
             <Pressable style={styles.headerIcon} onPress={onPressClose}>
-              <CrossIcon color={colors.common.white} size={18} />
+              <BackWithShaft color={colors.common.white} size={18} />
+            </Pressable>
+          ) : (
+            <Pressable style={styles.skipButton} onPress={onPressSkip}>
+              <StyledText style={styles.skipText}>Skip</StyledText>
             </Pressable>
           )}
-          <Pressable
-            style={[
-              styles.headerIcon,
-              flow === 'onboarding' && { marginLeft: 'auto' },
-            ]}
-            onPress={onPressLanguage}
-          >
-            <LanguageIcon color={colors.common.white} size={18} />
-          </Pressable>
         </Animated.View>
         <View style={styles.container}>
           <View style={styles.contentWrap}>
@@ -550,14 +514,12 @@ const VoiceInputWrapper = ({
                 <Animated.View style={[animatedActiveStyle, { zIndex: 1 }]}>
                   <View style={styles.contentInsideWrap}>
                     <Animated.View
-                      key={savePressed ? 'saved' : 'active'}
+                      key={'active'}
                       entering={FadeIn.duration(400)}
                     >
                       <StyledText style={styles.title} variant="h2">
-                        {savePressed
-                          ? `Riya captured your type`
-                          : type === 'ideal_match'
-                          ? `Talk to Riya. She’ll figure out your perfect match.`
+                        {type === 'ideal_match'
+                          ? `Talk to Riya. She'll figure out your perfect match.`
                           : `Have anything to share? Tell me about yourself .`}
                       </StyledText>
                     </Animated.View>
@@ -565,152 +527,98 @@ const VoiceInputWrapper = ({
                     <View style={styles.avatarContainer}>
                       <AnimatedLottieView
                         ref={lottieRef}
+                        loop
                         cacheComposition={false}
-                        loop={!savePressed}
-                        style={[styles.avatar, { height: 180 }]}
+                        style={styles.avatar}
                         autoPlay={
-                          !savePressed &&
-                          (sessionStatus === 'speaking' ||
-                            sessionStatus === 'listening')
+                          sessionStatus === 'speaking' ||
+                          sessionStatus === 'listening'
                         }
                         source={
-                          savePressed
-                            ? require('@lottie/voice-input/riya-listening.json')
-                            : sessionStatus === 'speaking'
+                          sessionStatus === 'speaking'
                             ? require('@lottie/voice-input/riya-is-talking.json')
                             : require('@lottie/voice-input/riya-listening.json')
                         }
                       />
-                      <View>
-                        <View style={styles.tipWrapper}>
-                          <Tip
-                            color={colors.primary.blueShadesBlue_0}
-                            size={8}
-                            tipPosition="up"
-                          />
-                        </View>
-                        {!savePressed && (
-                          <View style={styles.statusContainer}>
-                            {renderStatus()}
+                      {sessionStatus !== 'idle' &&
+                        sessionStatus !== 'connecting' && (
+                          <View>
+                            <View style={styles.tipWrapper}>
+                              <Tip
+                                color={colors.primary.blueShadesBlue_0}
+                                size={8}
+                                tipPosition="up"
+                              />
+                            </View>
+                            <View style={styles.statusContainer}>
+                              {renderStatus()}
+                            </View>
                           </View>
                         )}
-                      </View>
                     </View>
-
                     <View style={styles.micButton}>
-                      {sessionStatus === 'paused' ? (
-                        <Show
-                          when={!savePressed}
-                          fallback={
-                            <Animated.View
-                              entering={FadeIn.duration(400).delay(200)}
-                              style={styles.pausedControls}
-                            >
-                              <StyledText
-                                style={styles.whiteText}
-                                variant="b-ultra"
-                              >
-                                We let you know when we find a compatible
-                                profiles
-                              </StyledText>
-
-                              <View style={styles.pausedState}>
-                                <View style={styles.saveButton}>
-                                  <PrimaryButton
-                                    variant="green"
-                                    label={
-                                      flow === 'onboarding'
-                                        ? 'Next'
-                                        : 'Notify me'
-                                    }
-                                    onPress={onNotifyMe}
-                                  />
-                                </View>
-                              </View>
-                            </Animated.View>
-                          }
-                        >
-                          <View style={styles.pausedControls}>
-                            <View style={styles.pausedState}>
-                              <Pressable
-                                style={styles.resumeButton}
-                                onPress={onToggleMic}
-                              >
-                                <View style={styles.resumeIconInner}>
-                                  <PlayIcon
-                                    color={colors.background.tidalGreen}
-                                    size={24}
-                                  />
-                                </View>
-                              </Pressable>
-                              <View style={styles.saveButton}>
-                                <PrimaryButton
-                                  label="Save"
-                                  variant="green"
-                                  onPress={onSave}
-                                />
-                              </View>
-                            </View>
-                            <StyledText style={styles.infoText} variant="b2-m">
-                              Click save for Riya to find your ideal match
-                            </StyledText>
-                          </View>
-                        </Show>
-                      ) : (
+                      {sessionStatus === 'connecting' ? (
+                        <ActivityIndicator
+                          color={colors.background.tidalGreen}
+                          size="large"
+                        />
+                      ) : sessionStatus === 'idle' ? (
                         <Pressable
                           style={styles.micAction}
                           onPress={onToggleMic}
                         >
-                          <View style={styles.micIconInner}>
-                            {sessionStatus === 'idle' ? (
-                              <FastImage
-                                source={require('@images/common/microphone.webp')}
-                                style={styles.micIcon}
-                              />
-                            ) : (
-                              <PauseIcon
-                                color={colors.primary.yaleBlue}
-                                size={24}
-                              />
-                            )}
+                          <View
+                            pointerEvents="none"
+                            style={styles.micIconInner}
+                          >
+                            <FastImage
+                              source={require('@images/common/microphone.webp')}
+                              style={styles.micIcon}
+                            />
                           </View>
                           <StyledText style={styles.infoText} variant="b2">
-                            {sessionStatus === 'idle'
-                              ? 'Tap mic to talk'
-                              : 'Done? Click to pause & save'}
+                            Tap mic to talk
                           </StyledText>
                         </Pressable>
+                      ) : (
+                        <View style={styles.activeControls}>
+                          <View style={styles.pausedState}>
+                            <Pressable
+                              style={styles.muteUnmuteIcon}
+                              onPress={onToggleMute}
+                            >
+                              {isMuted ? (
+                                <MuteIcon
+                                  color={colors.common.white}
+                                  size={24}
+                                />
+                              ) : (
+                                <UnMuteIcon
+                                  color={colors.semantics.cinnamonRedRed_1}
+                                  size={24}
+                                />
+                              )}
+                            </Pressable>
+                            <Pressable
+                              style={styles.saveIconInner}
+                              onPress={onStop}
+                            >
+                              <View style={styles.stopIcon} />
+                            </Pressable>
+                          </View>
+                        </View>
                       )}
                     </View>
                   </View>
                 </Animated.View>
-
                 <Animated.View
                   pointerEvents={introAnim.value > 0.5 ? 'none' : 'auto'}
-                  style={[
-                    animatedIntroStyle,
-                    {
-                      position: 'absolute',
-                      left: 0,
-                      right: 0,
-                      zIndex: 2,
-                    },
-                  ]}
+                  style={[animatedIntroStyle, styles.intro]}
                 >
                   <View style={styles.contentIntroInsideWrap}>
-                    <AnimatedLottieView
-                      loop
-                      cacheComposition={false}
-                      style={[styles.avatar, { height: 240 }]}
-                      autoPlay={
-                        sessionStatus === 'speaking' ||
-                        sessionStatus === 'listening'
-                      }
-                      source={
-                        sessionStatus === 'speaking'
-                          ? require('@lottie/voice-input/riya-is-talking.json')
-                          : require('@lottie/voice-input/riya-listening.json')
-                      }
+                    <FastImage
+                      source={require('@images/common/bot-riya.webp')}
+                      style={styles.botRiya}
                     />
                     <View style={styles.introInfo}>
                       <StyledText style={styles.introTileText} variant="h1">
@@ -730,16 +638,40 @@ const VoiceInputWrapper = ({
             </View>
           </View>
         </View>
-      </View>
-      {flow === 'onboarding' && (
-        <Animated.View style={[styles.bottomContainer, animatedBottomStyle]}>
-          <Pressable style={styles.skipButton} onPress={onPressSkip}>
-            <StyledText style={styles.skipText} variant="h4">
-              Skip
-            </StyledText>
-          </Pressable>
+        <Animated.View style={[styles.footer, animatedBottomStyle]}>
+          <LockIcon color={colors.typography.onyx} size={12} />
+          <StyledText style={styles.footerText} variant="b2">
+            Recordings stay private.
+          </StyledText>
         </Animated.View>
-      )}
+      </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showSuccess}
+      >
+        <View style={styles.successOverlay}>
+          <LinearGradient
+            colors={['#071F31', '#06131E']}
+            style={styles.bgWrap}
+          />
+          <FastImage
+            source={require('@images/common/voice-input-bg.webp')}
+            style={styles.bgWrap}
+          />
+          <AnimatedLottieView
+            autoPlay
+            loop={false}
+            source={require('@lottie/common/tick-mark.json')}
+            style={styles.successLottie}
+            onAnimationFinish={onAnimationFinish}
+          />
+          <StyledText style={styles.successText} variant="h2">
+            Riya captured your type
+          </StyledText>
+        </View>
+      </Modal>
       <Modal
         statusBarTranslucent
         transparent

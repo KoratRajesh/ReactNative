@@ -1,6 +1,8 @@
 import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import { StyleSheet } from 'react-native';
 
+const stopBorder = '#BA25123D';
+
 const styles = StyleSheet.create({
   activeControls: {
     alignItems: 'center',
@@ -22,6 +24,11 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[10] + 1,
   },
   bgWrap: StyleSheet.absoluteFillObject,
+  botRiya: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: 180,
+  },
   bottomContainer: {
     bottom: 0,
     left: 0,
@@ -62,6 +69,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 150,
   },
+  footer: {
+    alignSelf: 'center',
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.full,
+    bottom: 30,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+    position: 'absolute',
+  },
+  footerText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -84,6 +106,12 @@ const styles = StyleSheet.create({
   },
   infoText: {
     color: colors.typography.typoSecondary,
+  },
+  intro: {
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    zIndex: 2,
   },
   introInfo: {
     alignItems: 'center',
@@ -114,6 +142,15 @@ const styles = StyleSheet.create({
     height: dimensions[15],
     justifyContent: 'center',
   },
+  muteUnmuteIcon: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.background.iconGreyBackground,
+    borderRadius: 35,
+    height: dimensions[15],
+    justifyContent: 'center',
+    width: dimensions[15],
+  },
   pauseButton: {
     alignItems: 'center',
     backgroundColor: colors.red,
@@ -131,41 +168,32 @@ const styles = StyleSheet.create({
   },
   pausedState: {
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[15],
   },
   resumeButton: {},
-  resumeIconInner: {
-    alignItems: 'center',
-    aspectRatio: 1,
-    backgroundColor: colors.common.white_17,
-    borderRadius: 35,
-    height: dimensions[15],
-    justifyContent: 'center',
-    width: dimensions[15],
-  },
   saveButton: {
     flex: 1,
   },
   saveIconInner: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.others.fluorescentYellow,
-    borderRadius: 35,
+    backgroundColor: colors.greenShades.gShadesGreen_9,
+    borderRadius: borderRadii.full,
     height: dimensions[15],
     justifyContent: 'center',
     width: dimensions[15],
   },
   skipButton: {
     alignItems: 'center',
-    backgroundColor: colors.common.black,
-    borderColor: colors.divider.dividerDark,
-    borderRadius: 16,
-    borderWidth: 1.2,
-    height: 52,
+    backgroundColor: colors.common.black_20,
+    borderRadius: borderRadii.full,
     justifyContent: 'center',
+    marginLeft: 'auto',
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
   },
   skipText: {
-    color: colors.common.white,
+    color: colors.background.tidalGreen,
     textAlign: 'center',
   },
   statusContainer: {
@@ -180,9 +208,30 @@ const styles = StyleSheet.create({
   statusText: {
     color: colors.typography.blueDisabled_2,
   },
+  stopIcon: {
+    backgroundColor: colors.semantics.typoRed,
+    borderColor: stopBorder,
+    borderRadius: 6,
+    borderWidth: 6,
+    height: 30,
+    width: 30,
+  },
   streamingTextContainer: {
     padding: 0,
     width: '100%',
+  },
+  successLottie: {
+    aspectRatio: 1,
+    height: dimensions[25],
+  },
+  successOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  successText: {
+    color: colors.common.white,
+    textAlign: 'center',
   },
   tipWrapper: {
     alignSelf: 'center',

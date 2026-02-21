@@ -2133,8 +2133,8 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
           processNextIntervention();
         } else if (
-          interventionData.type === 'USER_MATCH_PERSONA' &&
-          interventionData.subtype === 'UPDATED'
+          interventionData.type === 'ORACLE' &&
+          interventionData.subtype === 'CURATED_REFRESH'
         ) {
           refetchOracleCuratedForYou();
           consumeCurrentIntervention();
