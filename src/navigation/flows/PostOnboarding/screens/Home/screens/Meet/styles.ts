@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -16,7 +16,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: dimensions[2],
   },
-  footer: { backgroundColor: colors.background.tidalGreen, height: 100 },
+  footer: {
+    alignItems: 'center',
+    backgroundColor: colors.background.tidalGreen,
+    borderRadius: borderRadii.full,
+    flex: 1,
+    padding: dimensions[2],
+  },
+  footerWrapper: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'space-between',
+    paddingHorizontal: dimensions[5],
+  },
   header: {
     alignItems: 'center',
   },

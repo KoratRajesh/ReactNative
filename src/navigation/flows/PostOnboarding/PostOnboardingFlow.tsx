@@ -137,6 +137,7 @@ import {
   useWeMetMutation,
   type InterventionQueryData,
   useChatRoomsV2Query,
+  useOracleCuratedForYouQuery,
 } from '@hooks';
 
 import {
@@ -938,6 +939,10 @@ const PostOnboardingFlow = () => {
 
   const { refetch: refetchAvailableItems, data: availableItems } =
     useFetchAvailableItems();
+
+  const { refetch: refetchOracleCuratedForYou } = useOracleCuratedForYouQuery({
+    enabled: false,
+  });
   const client = useQueryClient();
 
   const camalize = function camalize(str: string) {
@@ -2127,6 +2132,13 @@ const PostOnboardingFlow = () => {
           refetchAvailableItems();
           consumeCurrentIntervention();
           processNextIntervention();
+        } else if (
+          interventionData.type === 'USER_MATCH_PERSONA' &&
+          interventionData.subtype === 'UPDATED'
+        ) {
+          refetchOracleCuratedForYou();
+          consumeCurrentIntervention();
+          processNextIntervention();
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -2164,6 +2176,7 @@ const PostOnboardingFlow = () => {
       showDropoffOfferTrigger,
       showDayOfferModal,
       refetchAvailableItems,
+      refetchOracleCuratedForYou,
     ]
   );
 

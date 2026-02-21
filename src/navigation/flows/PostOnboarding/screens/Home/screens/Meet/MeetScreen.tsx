@@ -71,7 +71,7 @@ const MeetScreen = ({ navigation }: Props) => {
         parent: 'meme-swipe',
         animation: 'slide_from_bottom',
         globalSearchSelectedProfile: data.pendingMatch,
-        screenType: 'U1_AI_SEARCH_REVEAL',
+        screenType: 'ORACLE_CURATED',
         undoFrom: 'global-ai-search',
       });
     },
@@ -107,17 +107,29 @@ const MeetScreen = ({ navigation }: Props) => {
     []
   );
 
-  const onPressFooter = useCallback(() => {
-    navigation.navigate('VoiceInput', { type: 'ideal_match' });
-  }, [navigation]);
+  const onPressFooter = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      navigation.navigate('VoiceInput', { type });
+    },
+    [navigation]
+  );
 
   const footerComponent = useMemo(
     () => (
-      <Pressable style={styles.footer} onPress={onPressFooter}>
-        <StyledText>
-          {`Talk to Riya. She'll curate perfect match for you`}
-        </StyledText>
-      </Pressable>
+      <View style={styles.footerWrapper}>
+        <Pressable
+          style={styles.footer}
+          onPress={() => onPressFooter('ideal_match')}
+        >
+          <StyledText>{`ideal_match`}</StyledText>
+        </Pressable>
+        <Pressable
+          style={styles.footer}
+          onPress={() => onPressFooter('about_me')}
+        >
+          <StyledText>{`about_me`}</StyledText>
+        </Pressable>
+      </View>
     ),
     [onPressFooter]
   );
@@ -144,12 +156,12 @@ const MeetScreen = ({ navigation }: Props) => {
           </View>
         </View>
         <View style={styles.listWrapper}>
+          {footerComponent}
           {headerComponent}
           {isLoading ? (
             <MeetShimmerList />
           ) : (
             <Animated.FlatList
-              ListFooterComponent={footerComponent}
               contentContainerStyle={styles.listContent}
               data={curatedForYou?.categories ?? []}
               keyExtractor={keyExtractor}
