@@ -47,9 +47,14 @@ export const useTabBarScrollHandler = () => {
     onScroll: (event) => {
       const currentScrollY = event.contentOffset.y;
       const diff = currentScrollY - lastScrollY.value;
+      const { height: layoutHeight } = event.layoutMeasurement;
+      const { height: contentHeight } = event.contentSize;
 
       // When near top, ensure visible
       if (currentScrollY < 50) {
+        translateY.value = withTiming(0, { duration: 300 });
+      } else if (currentScrollY + layoutHeight >= contentHeight - 50) {
+        // Near bottom -> Show
         translateY.value = withTiming(0, { duration: 300 });
       } else if (diff > 10) {
         // Scrolling down -> Hide (slide down by 150 units)

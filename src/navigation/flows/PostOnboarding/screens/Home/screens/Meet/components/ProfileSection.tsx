@@ -1,5 +1,5 @@
-import { FlatList, StyleSheet, View } from 'react-native';
-import { memo, useCallback } from 'react';
+import { FlatList, StyleSheet, View, ViewToken } from 'react-native';
+import { memo, useCallback, useRef } from 'react';
 import ProfileCard from './ProfileCard';
 import { StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -10,9 +10,31 @@ interface Props {
   title: string;
   profiles: Profile[];
   onPressProfile: (profile: Profile) => void;
+  onProfileVisible: (id: number) => void;
 }
 
-const ProfileSection = ({ title, profiles, onPressProfile }: Props) => {
+const ProfileSection = ({
+  title,
+  profiles,
+  onPressProfile,
+  onProfileVisible,
+}: Props) => {
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: 1,
+  }).current;
+
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+      viewableItems.forEach(({ item }: { item: Profile }) => {
+        if (item) {
+          onProfileVisible(item.userId);
+        }
+      });
+    },
+    [onProfileVisible]
+  );
+
   const renderItem = useCallback(
     ({ item }: { item: Profile }) => (
       <ProfileCard profile={item} onPress={onPressProfile} />
@@ -21,7 +43,7 @@ const ProfileSection = ({ title, profiles, onPressProfile }: Props) => {
   );
 
   const keyExtractor = useCallback(
-    (item: Profile) => item.firstName.toString(),
+    (item: Profile) => item.firstName.toString() + item.userId,
     []
   );
 
@@ -37,7 +59,9 @@ const ProfileSection = ({ title, profiles, onPressProfile }: Props) => {
         maxToRenderPerBatch={5}
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
+        viewabilityConfig={viewabilityConfig}
         windowSize={5}
+        onViewableItemsChanged={onViewableItemsChanged}
       />
     </View>
   );

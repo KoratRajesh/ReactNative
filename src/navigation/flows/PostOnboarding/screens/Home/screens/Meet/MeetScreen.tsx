@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, ViewToken } from 'react-native';
 import Animated, { withTiming } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -8,17 +8,20 @@ import {
   StyledGradientText,
   StyledText,
 } from '@components';
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback, useMemo, useRef, useEffect } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import { MeetShimmerList, ProfileSection } from './components';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { primitiveStorage } from '@storage';
+import { MetaInfoStorageKeys } from '@storage/keys';
 import styles from './styles';
 import {
   useOracleCuratedForYouQuery,
   useOracleRevealPendingMatchesPaginated,
   useOracleRevealPendingMatchMutation,
+  useViewProfileMutation,
 } from '@hooks';
 import {
   useTabBarScrollHandler,
@@ -57,6 +60,86 @@ const MeetScreen = ({ navigation }: Props) => {
     {}
   );
   console.log('===>>>', revealPendingMatches);
+  const { mutate: viewProfile } = useViewProfileMutation({});
+  const visibleProfilesRef = useRef<Set<number>>(new Set());
+  const trackingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const flushTracking = useCallback(() => {
+    if (visibleProfilesRef.current.size === 0) return;
+
+    const idsString =
+      primitiveStorage.getString(MetaInfoStorageKeys.OracleCuratedViewIds) ??
+      '[]';
+    const idsArray = JSON.parse(idsString) as number[];
+    const newIdsToTrack: number[] = [];
+
+    visibleProfilesRef.current.forEach((id) => {
+      if (!idsArray.includes(id)) {
+        idsArray.push(id);
+        newIdsToTrack.push(id);
+      }
+    });
+
+    if (newIdsToTrack.length > 0) {
+      viewProfile({
+        payload: {
+          other_user_ids: newIdsToTrack,
+          flow_name: 'U1_ORACLE_CURATED_MINI_VIEW',
+        },
+      });
+      primitiveStorage.set(
+        MetaInfoStorageKeys.OracleCuratedViewIds,
+        JSON.stringify(idsArray)
+      );
+    }
+    visibleProfilesRef.current.clear();
+  }, [viewProfile]);
+
+  const trackProfile = useCallback(
+    (profileId: number) => {
+      visibleProfilesRef.current.add(profileId);
+      if (trackingTimeoutRef.current) {
+        clearTimeout(trackingTimeoutRef.current);
+      }
+      trackingTimeoutRef.current = setTimeout(flushTracking, 150);
+    },
+    [flushTracking]
+  );
+
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: 1,
+  }).current;
+
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+      viewableItems.forEach(
+        ({ item }: { item: OracleCuratedForYouCategorie }) => {
+          if (item && item.profiles) {
+            item.profiles.slice(0, 3).forEach((p) => trackProfile(p.userId));
+          }
+        }
+      );
+    },
+    [trackProfile]
+  );
+
+  useEffect(() => {
+    if (curatedForYou?.categories?.length) {
+      const timer = setTimeout(() => {
+        curatedForYou.categories.slice(0, 3).forEach((cat) => {
+          cat.profiles.slice(0, 3).forEach((p) => trackProfile(p.userId));
+        });
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [curatedForYou, trackProfile]);
+
+  useEffect(() => {
+    return () => {
+      if (trackingTimeoutRef.current) clearTimeout(trackingTimeoutRef.current);
+    };
+  }, []);
 
   const onPressProfile = useCallback(
     async (profile: Profile) => {
@@ -71,8 +154,8 @@ const MeetScreen = ({ navigation }: Props) => {
         parent: 'meme-swipe',
         animation: 'slide_from_bottom',
         globalSearchSelectedProfile: data.pendingMatch,
-        screenType: 'ORACLE_CURATED',
-        undoFrom: 'global-ai-search',
+        screenType: 'U1_ORACLE_CURATED_REVEAL',
+        // undoFrom: '',
       });
     },
     [navigation, revealMatchLoading, revealMatchMutation]
@@ -85,9 +168,10 @@ const MeetScreen = ({ navigation }: Props) => {
         title={item.category}
         totalCount={item.count}
         onPressProfile={onPressProfile}
+        onProfileVisible={trackProfile}
       />
     ),
-    [onPressProfile]
+    [onPressProfile, trackProfile]
   );
 
   const headerComponent = useMemo(
@@ -151,7 +235,7 @@ const MeetScreen = ({ navigation }: Props) => {
         <View style={[styles.header, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
-              <OutlinedText variant="h2-pro">Meet</OutlinedText>
+              <OutlinedText variant="h2-pro">Match maker</OutlinedText>
             </View>
           </View>
         </View>
@@ -168,7 +252,9 @@ const MeetScreen = ({ navigation }: Props) => {
               renderItem={renderSection}
               scrollEventThrottle={16}
               showsVerticalScrollIndicator={false}
+              viewabilityConfig={viewabilityConfig}
               onScroll={scrollHandler}
+              onViewableItemsChanged={onViewableItemsChanged}
             />
           )}
         </View>

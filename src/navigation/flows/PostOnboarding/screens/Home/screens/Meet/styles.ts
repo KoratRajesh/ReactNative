@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     gap: dimensions[6],
-    paddingBottom: dimensions[10],
+    paddingBottom: dimensions[20],
     paddingTop: dimensions[4],
   },
   listWrapper: {

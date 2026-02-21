@@ -188,7 +188,8 @@ type PostOnboardingFlowStackParamList = {
     screenType?:
       | 'U1_AI_SEARCH_REVEAL'
       | 'U1_AI_SEARCH_PENDING'
-      | 'ORACLE_CURATED'; //add more for only these two required
+      | 'U1_ORACLE_CURATED_REVEAL'
+      | 'U1_ORACLE_CURATED_PENDING';
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';

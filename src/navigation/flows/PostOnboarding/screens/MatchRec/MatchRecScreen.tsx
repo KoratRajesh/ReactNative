@@ -2396,6 +2396,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const screenTypeMap = {
       U1_AI_SEARCH_PENDING: 'U1_AIS_PENDING_FULL_VIEW',
       U1_AI_SEARCH_REVEAL: 'U1_AIS_REVEAL_FULL_VIEW',
+      U1_ORACLE_CURATED_REVEAL: 'U1_ORACLE_CURATED_FULL_VIEW',
+      U1_ORACLE_CURATED_PENDING: 'U1_ORACLE_CURATED_FULL_VIEW',
     };
     if (!callViewProfile.current && userId) {
       callViewProfile.current = true;
