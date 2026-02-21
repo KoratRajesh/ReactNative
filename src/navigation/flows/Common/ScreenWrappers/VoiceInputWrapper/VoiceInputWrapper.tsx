@@ -3,8 +3,8 @@ import {
   StyledText,
   StyledGradientText,
   LockIcon,
-  MuteIcon,
-  UnMuteIcon,
+  MicOffIcon,
+  MicOnIcon,
 } from '@components';
 import { Audio } from 'expo-av';
 import {
@@ -59,12 +59,18 @@ const VoiceInputWrapper = ({
     paddingTop: Math.max(top, dimensions[12]),
   };
   const introAnim = useSharedValue(0);
+  const [isIntroFinished, setIsIntroFinished] = useState(false);
 
   useEffect(() => {
     introAnim.value = withDelay(
       2000,
       withTiming(1, { duration: ANIMATION_DURATION })
     );
+
+    const timer = setTimeout(() => {
+      setIsIntroFinished(true);
+    }, 2000 + ANIMATION_DURATION);
+    return () => clearTimeout(timer);
   }, [introAnim]);
 
   const animatedHeaderStyle = useAnimatedStyle(() => ({
@@ -558,13 +564,19 @@ const VoiceInputWrapper = ({
                     </View>
                     <View style={styles.micButton}>
                       {sessionStatus === 'connecting' ? (
-                        <ActivityIndicator
-                          color={colors.background.tidalGreen}
-                          size="large"
-                        />
+                        <View style={styles.connecting}>
+                          <ActivityIndicator
+                            color={colors.background.tidalGreen}
+                            size="large"
+                          />
+                        </View>
                       ) : sessionStatus === 'idle' ? (
                         <Pressable
-                          style={styles.micAction}
+                          hitSlop={dimensions[5]}
+                          style={({ pressed }) => [
+                            styles.micAction,
+                            { opacity: pressed ? 0.7 : 1 },
+                          ]}
                           onPress={onToggleMic}
                         >
                           <View
@@ -587,17 +599,7 @@ const VoiceInputWrapper = ({
                               style={styles.muteUnmuteIcon}
                               onPress={onToggleMute}
                             >
-                              {isMuted ? (
-                                <MuteIcon
-                                  color={colors.common.white}
-                                  size={24}
-                                />
-                              ) : (
-                                <UnMuteIcon
-                                  color={colors.semantics.cinnamonRedRed_1}
-                                  size={24}
-                                />
-                              )}
+                              {isMuted ? <MicOffIcon /> : <MicOnIcon />}
                             </Pressable>
                             <Pressable
                               style={styles.saveIconInner}
@@ -611,29 +613,31 @@ const VoiceInputWrapper = ({
                     </View>
                   </View>
                 </Animated.View>
-                <Animated.View
-                  pointerEvents={introAnim.value > 0.5 ? 'none' : 'auto'}
-                  style={[animatedIntroStyle, styles.intro]}
-                >
-                  <View style={styles.contentIntroInsideWrap}>
-                    <FastImage
-                      source={require('@images/common/bot-riya.webp')}
-                      style={styles.botRiya}
-                    />
-                    <View style={styles.introInfo}>
-                      <StyledText style={styles.introTileText} variant="h1">
-                        I’m Riya
-                      </StyledText>
-                      <StyledGradientText
-                        colors={['#E1F5A2', '#8DCFA3']}
-                        style={styles.introSubtitleText}
-                        variant="h2"
-                      >
-                        Your personal match maker
-                      </StyledGradientText>
+                {!isIntroFinished && (
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[animatedIntroStyle, styles.intro]}
+                  >
+                    <View style={styles.contentIntroInsideWrap}>
+                      <FastImage
+                        source={require('@images/common/bot-riya.webp')}
+                        style={styles.botRiya}
+                      />
+                      <View style={styles.introInfo}>
+                        <StyledText style={styles.introTileText} variant="h1">
+                          I’m Riya
+                        </StyledText>
+                        <StyledGradientText
+                          colors={['#E1F5A2', '#8DCFA3']}
+                          style={styles.introSubtitleText}
+                          variant="h2"
+                        >
+                          Your personal match maker
+                        </StyledGradientText>
+                      </View>
                     </View>
-                  </View>
-                </Animated.View>
+                  </Animated.View>
+                )}
               </View>
             </View>
           </View>

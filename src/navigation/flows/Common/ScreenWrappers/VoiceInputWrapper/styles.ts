@@ -38,6 +38,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  connecting: {
+    paddingTop: dimensions[12],
+  },
   container: {
     width: '100%',
   },
@@ -111,7 +114,6 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
     right: 0,
-    zIndex: 2,
   },
   introInfo: {
     alignItems: 'center',
@@ -125,10 +127,10 @@ const styles = StyleSheet.create({
   micAction: {
     alignItems: 'center',
     gap: dimensions[3],
+    paddingTop: dimensions[10],
   },
   micButton: {
     alignItems: 'center',
-    paddingTop: dimensions[10],
   },
   micIcon: {
     aspectRatio: 1,
