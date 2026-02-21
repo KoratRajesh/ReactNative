@@ -316,10 +316,13 @@ export interface WatchlistRaw {
   thumbnail_url: string;
   type: 'movies' | 'tv_shows';
 }
-export type OracleCuratedForYouCategoriesRaw = {
-  categories: OracleCuratedForYouRaw[];
-};
 export type OracleCuratedForYouRaw = {
+  categories: OracleCuratedForYouCategorieRaw[];
+  capture_about_me: boolean;
+  capture_ideal_match: boolean;
+};
+
+export type OracleCuratedForYouCategorieRaw = {
   profiles: ProfileRaw[];
   count: number;
   category: string;
@@ -392,8 +395,8 @@ export type SearchHistory = CamelCasedPropertiesDeep<SearchHistoryRaw>;
 export type Profile = CamelCasedPropertiesDeep<ProfileRaw>;
 export type GlobalSerchMiniProfiles =
   CamelCasedPropertiesDeep<GlobalSerchMiniProfilesRaw>;
-export type OracleCuratedForYou =
-  CamelCasedPropertiesDeep<OracleCuratedForYouRaw>;
+export type OracleCuratedForYouCategorie =
+  CamelCasedPropertiesDeep<OracleCuratedForYouCategorieRaw>;
 export type GratificationMeta = CamelCasedPropertiesDeep<GratificationMetaRaw>;
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;

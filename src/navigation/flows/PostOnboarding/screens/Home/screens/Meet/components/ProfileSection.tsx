@@ -6,6 +6,7 @@ import { colors, dimensions } from '@foundation';
 import { Profile } from '@api/v3/matches/types';
 
 interface Props {
+  totalCount: number;
   title: string;
   profiles: Profile[];
   onPressProfile: (profile: Profile) => void;
@@ -29,7 +30,6 @@ const ProfileSection = ({ title, profiles, onPressProfile }: Props) => {
       <StyledText style={styles.title}>{title}</StyledText>
       <FlatList
         horizontal
-        removeClippedSubviews
         contentContainerStyle={styles.listContent}
         data={profiles}
         initialNumToRender={5}
@@ -48,11 +48,10 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
   },
   listContent: {
-    paddingLeft: dimensions[5],
+    paddingHorizontal: dimensions[5],
   },
   title: {
     color: colors.background.arcticBlue,
-    marginBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
 });

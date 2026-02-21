@@ -289,6 +289,7 @@ const QueryKeyGenerator = {
     'captions',
     photoIdOrPath,
   ],
+  OracleRevealPendingMatches: () => ['oracle', 'reveal', 'pending', 'matches'],
 } as const;
 
 export default QueryKeyGenerator;

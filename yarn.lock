@@ -2866,13 +2866,6 @@
     typed-emitter "^2.1.0"
     uuid "^10.0.0"
 
-"@pipecat-ai/client-react@^1.1.0":
-  version "1.1.0"
-  resolved "https://registry.yarnpkg.com/@pipecat-ai/client-react/-/client-react-1.1.0.tgz#003764dbf8f2ad20b235c73f743c85cfec8149c6"
-  integrity sha512-OfXd2vd8ooOE1I/7SwVnSPXz2UC/L2GlAMYVO40ClzoeeJidywcNfbqTO2ZDxcxvFf15tv4O9aAM3uPo4Ou13A==
-  dependencies:
-    jotai "^2.9.0"
-
 "@pipecat-ai/react-native-daily-transport@1.5.0":
   version "1.5.0"
   resolved "https://registry.yarnpkg.com/@pipecat-ai/react-native-daily-transport/-/react-native-daily-transport-1.5.0.tgz#3ccaf7847db0dffcce5fd3cd6a4a071e6497206f"
@@ -8866,11 +8859,6 @@ joi@^17.2.1:
     "@sideway/formula" "^3.0.1"
     "@sideway/pinpoint" "^2.0.0"
 
-jotai@^2.9.0:
-  version "2.18.0"
-  resolved "https://registry.yarnpkg.com/jotai/-/jotai-2.18.0.tgz#b62c682d8e7c20eb94a8a68eead4188359e66f31"
-  integrity sha512-XI38kGWAvtxAZ+cwHcTgJsd+kJOJGf3OfL4XYaXWZMZ7IIY8e53abpIHvtVn1eAgJ5dlgwlGFnP4psrZ/vZbtA==
-
 "js-tokens@^3.0.0 || ^4.0.0", js-tokens@^4.0.0:
   version "4.0.0"
   resolved "https://registry.yarnpkg.com/js-tokens/-/js-tokens-4.0.0.tgz#19203fb59991df98e3a287050d4647cdeaf32499"
@@ -11245,10 +11233,10 @@ react-native-ux-cam@6.0.6:
   resolved "https://registry.yarnpkg.com/react-native-ux-cam/-/react-native-ux-cam-6.0.6.tgz#365aa148496a58d21012e8ffe3cf6d58b3ddf8d9"
   integrity sha512-Feil9O93KCl2S3mqR8hP7qslFEjCmTC4EiqT7BHrrGj1Mg8VJp59Ro/weFJ0qwkGC7efBrjifkzww6aQ539UIw==
 
-react-native-video@6.13.0:
-  version "6.13.0"
-  resolved "https://registry.yarnpkg.com/react-native-video/-/react-native-video-6.13.0.tgz#c5161176fa3cbe78966ea1f26faa92503cbf475f"
-  integrity sha512-eY6jgLcmYKAAlAZhsZbp8wfCVrGu7jmUYTTspn8udN8j4jqr4Fq90ROOM/QegGkwNs4waclL0IkzGuq61kT4DQ==
+react-native-video@6.10.2:
+  version "6.10.2"
+  resolved "https://registry.yarnpkg.com/react-native-video/-/react-native-video-6.10.2.tgz#cf956f4d1140900e1fadfe994716db03a4e4da6f"
+  integrity sha512-ua/7mGZVJYe0pUh5tWccG4h+Jj3IGemGSwsc6E7HFV+nfvUfULtWuCth4dYDU1HPeuVW+aDlD660AnKD+mdS1w==
 
 react-native-view-shot@4.0.3:
   version "4.0.3"

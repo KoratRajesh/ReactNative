@@ -1,8 +1,4 @@
-import {
-  UseQueryOptions,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
@@ -12,7 +8,8 @@ import {
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getOracleCuratedForYou } from '@api';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
+import { useQueryClient } from '@providers';
 
 type APIResponse = Awaited<ReturnType<typeof getOracleCuratedForYou>>;
 type QueryData = APIResponse;
@@ -81,51 +78,21 @@ const useOracleCuratedForYou = <T = QueryData>({
     ...options,
   });
 
-  const allProfilesReacted = useMemo(() => {
-    const data = fetchSessionQuery.data as QueryData | undefined;
-
-    // If no data or data is empty array (no query case), return false
-    if (!data || Array.isArray(data)) {
-      return false;
-    }
-
-    // Check if we have a valid response structure with empty profiles
-    // BUT exclude the case where BE returned no results initially
-    // When BE returns no results, bottomSheetMeta.type will be 'NO_RESULTS_FOUND'
-    // When user reacts to all, profiles will be empty but bottomSheetMeta won't be 'NO_RESULTS_FOUND'
-    return (
-      fetchSessionQuery.isSuccess &&
-      'queryId' in data &&
-      data.profiles !== undefined &&
-      data.profiles.length === 0
-      // data.bottomSheetMeta?.type !== 'NO_RESULTS_FOUND' &&
-      // data.bottomSheetMeta?.type !== 'INVALID_SEARCH'
-    );
-  }, [fetchSessionQuery.data, fetchSessionQuery.isSuccess]);
-
   const removeProfileFromCache = useCallback(
     (userId: number) => {
-      const query = QueryKeyGenerator.AIGlobalSearchResults('');
-      query.pop();
-      queryClient.setQueriesData<AIGlobalSearchResultsQueryData>(
-        {
-          queryKey: query,
-          exact: false,
-        },
+      queryClient.setQueryData<QueryData>(
+        QueryKeyGenerator.OracleCuratedForYou(),
         (oldData) => {
-          if (!oldData || !oldData.profiles) return oldData;
+          if (!oldData || !oldData.categories) return oldData;
 
           return {
             ...oldData,
-            profiles: oldData.profiles.map((profile) => {
-              if (profile.userId === userId) {
-                return {
-                  ...profile,
-                  revealed: true,
-                };
-              }
-              return profile;
-            }),
+            categories: oldData.categories.map((category) => ({
+              ...category,
+              profiles: category.profiles.filter(
+                (profile) => profile.userId !== userId
+              ),
+            })),
           };
         }
       );
@@ -136,7 +103,6 @@ const useOracleCuratedForYou = <T = QueryData>({
   return {
     ...fetchSessionQuery,
     removeProfileFromCache,
-    allProfilesReacted,
   };
 };
 export type AIGlobalSearchResultsQueryData = Awaited<

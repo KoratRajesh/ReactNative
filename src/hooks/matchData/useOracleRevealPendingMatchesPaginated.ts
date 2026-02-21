@@ -41,7 +41,7 @@ const useOracleRevealPendingMatchesPaginated = ({
   const authToken = useAuth((auth) => auth.token);
 
   const fetchSessionQuery = useInfiniteQuery({
-    queryKey: QueryKeyGenerator.AIGlobalRevealPendingMatches(),
+    queryKey: QueryKeyGenerator.OracleRevealPendingMatches(),
     queryFn: async ({ pageParam = 0 }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');

@@ -5,8 +5,8 @@ import {
   GlobalSerchMiniProfilesRaw,
   MatchProfile,
   MatchRaw,
-  OracleCuratedForYou,
-  OracleCuratedForYouCategoriesRaw,
+  OracleCuratedForYouCategorie,
+  OracleCuratedForYouRaw,
   SyMiniViewRaw,
   WidgetDetailsRaw,
 } from '@api/v3/matches/types';
@@ -354,15 +354,20 @@ const requestNotifyMe = async ({ queryId }: { queryId: string }) => {
   return data;
 };
 
-//
 const getOracleCuratedForYou = async () => {
   const response = await fetcher<{
-    data: OracleCuratedForYouCategoriesRaw;
+    data: OracleCuratedForYouRaw;
   }>(`${PATH_PREFIX}/pending-match/oracle/curated-for-you`, {
     method: 'GET',
   });
 
-  return convertKeysToCamel(response.data.categories) as OracleCuratedForYou[];
+  return {
+    categories: convertKeysToCamel(
+      response.data.categories
+    ) as OracleCuratedForYouCategorie[],
+    captureAboutMe: response.data.capture_about_me,
+    captureIdealMatch: response.data.capture_ideal_match,
+  };
 };
 
 const getOracleRevealPendingMatchesPaginated = async ({

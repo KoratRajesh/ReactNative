@@ -54,3 +54,6 @@ export { default as useSYSetAdvancedFiltersMutation } from './useSYAdvancedFilte
 export { default as useAdvancedFilterResetMutation } from './useAdvancedFilterResetMutation';
 export { default as useSchmoozedYouRefetch } from './useSchmoozedYouRefetch';
 export { default as useOracleCuratedForYouQuery } from './useOracleCuratedForYouQuery';
+export { default as useOracleRevealPendingMatchMutation } from './useOracleRevealPendingMatchMutation';
+export { default as useOracleRevealPendingMatchesPaginated } from './useOracleRevealPendingMatchesPaginated';
+export { default as useOracleNotifyMeMutation } from './useOracleNotifyMeMutation';

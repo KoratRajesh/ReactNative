@@ -9,14 +9,13 @@ import {
 import { fetchAvailableItems, revealOraclePendingMatch } from '@api';
 import { useAuth } from '@hooks/auth';
 import { queryClient } from '@providers';
-import { useGlobalAISearch } from '.';
+import { useOracleCuratedForYouQuery } from '@hooks';
 
 type RevealPendingMatchApi = typeof revealOraclePendingMatch;
 type ApiReturnType = ReturnType<RevealPendingMatchApi>;
 
 type MutationArgs = {
   userId: number;
-  u1AiSearchId: string;
 };
 
 type Options = Omit<
@@ -30,8 +29,9 @@ const useOracleRevealPendingMatchMutation = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-  const { removeProfileFromCache: removeProfileFromGlobalSearchCache } =
-    useGlobalAISearch({ query: '', enabled: false });
+  const { removeProfileFromCache } = useOracleCuratedForYouQuery({
+    enabled: false,
+  });
   if (!authToken) {
     throw Error('User not authenticated!');
   }
@@ -45,9 +45,7 @@ const useOracleRevealPendingMatchMutation = ({
       if (onSuccess) {
         onSuccess(data, variables, context);
       }
-      removeProfileFromGlobalSearchCache(
-        data.pendingMatch.otherUserProfile.userId
-      );
+      removeProfileFromCache(data.pendingMatch.otherUserProfile.userId);
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse['data'] | undefined) => {

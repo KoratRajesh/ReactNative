@@ -1,75 +1,89 @@
-import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Pressable, View } from 'react-native';
+import Animated, { withTiming } from 'react-native-reanimated';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   ArrowDivider,
   OutlinedText,
   ScreenFrame,
   StyledGradientText,
+  StyledText,
 } from '@components';
 import { memo, useCallback, useMemo } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
-import { ProfileSection } from './components';
+import { MeetShimmerList, ProfileSection } from './components';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
-import { useOracleCuratedForYouQuery } from '@hooks';
-import { useTabBarScrollHandler } from '../../providers/TabBarVisibilityProvider';
-import { Profile } from '@api/v3/matches/types';
+import {
+  useOracleCuratedForYouQuery,
+  useOracleRevealPendingMatchesPaginated,
+  useOracleRevealPendingMatchMutation,
+} from '@hooks';
+import {
+  useTabBarScrollHandler,
+  useTabBarVisibility,
+} from '../../providers/TabBarVisibilityProvider';
+import { OracleCuratedForYouCategorie, Profile } from '@api/v3/matches/types';
 
 const MeetScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const scrollHandler = useTabBarScrollHandler();
-  // const queryClient = useQueryClient();
+
+  const { translateY } = useTabBarVisibility();
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        translateY.value = withTiming(0, { duration: 300 });
+      };
+    }, [translateY])
+  );
 
   const wrapperStyle = useMemo(
     () => ({ paddingTop: Math.max(top, dimensions[12]) }),
     [top]
   );
-
-  // const { data: appconfig } = useFetchInitData();
-  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
-  // console.log('curatedForYou', curatedForYou);
-  // const { data: userProfile } = useUserDetailsQuery();
-  // const urls = userProfile?.userMedia?.map((media) => media.photoUrl) ?? [];
-  // const sections = [
-  //   {
-  //     title: '<Category header>1',
-  //     list: urls,
-  //   },
-  //   {
-  //     title: '<Category header>2',
-  //     list: urls,
-  //   },
-  //   {
-  //     title: '<Category header>3',
-  //     list: urls,
-  //   },
-  //   {
-  //     title: '<Category header>4',
-  //     list: urls,
-  //   },
-  // ];
-
+  const { data: curatedForYou, isLoading } = useOracleCuratedForYouQuery({});
+  // const queryClient = useQueryClient();
   // const { processNextIntervention, addIntervention } = useInterventionQueue();
   // const isFocused = useIsFocused();
   // const { data: percentComplete = 10 } = useUserDetailsQuery({
   //   select: (data) => data.profileCompletionPercentage,
   // });
 
+  const { mutateAsync: revealMatchMutation, isLoading: revealMatchLoading } =
+    useOracleRevealPendingMatchMutation({});
+  const { data: revealPendingMatches } = useOracleRevealPendingMatchesPaginated(
+    {}
+  );
+  console.log('===>>>', revealPendingMatches);
+
   const onPressProfile = useCallback(
-    (profile: Profile) => {
+    async (profile: Profile) => {
       console.log(profile);
-      navigation.navigate('VoiceInput', { type: 'ideal_match' });
+      console.log(revealMatchLoading);
+      const data = await revealMatchMutation({
+        userId: profile.userId,
+      });
+      console.log(data);
+      navigation.navigate('MatchSuggestion', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        animation: 'slide_from_bottom',
+        globalSearchSelectedProfile: data.pendingMatch,
+        screenType: 'U1_AI_SEARCH_REVEAL',
+        undoFrom: 'global-ai-search',
+      });
     },
-    [navigation]
+    [navigation, revealMatchLoading, revealMatchMutation]
   );
 
   const renderSection = useCallback(
-    ({ item }) => (
+    ({ item }: { item: OracleCuratedForYouCategorie }) => (
       <ProfileSection
         profiles={item.profiles}
         title={item.category}
+        totalCount={item.count}
         onPressProfile={onPressProfile}
       />
     ),
@@ -93,7 +107,25 @@ const MeetScreen = ({ navigation }: Props) => {
     []
   );
 
-  const keyExtractor = useCallback((item) => item.category.toString(), []);
+  const onPressFooter = useCallback(() => {
+    navigation.navigate('VoiceInput', { type: 'ideal_match' });
+  }, [navigation]);
+
+  const footerComponent = useMemo(
+    () => (
+      <Pressable style={styles.footer} onPress={onPressFooter}>
+        <StyledText>
+          {`Talk to Riya. She'll curate perfect match for you`}
+        </StyledText>
+      </Pressable>
+    ),
+    [onPressFooter]
+  );
+
+  const keyExtractor = useCallback(
+    (item: OracleCuratedForYouCategorie) => item.category.toString(),
+    []
+  );
 
   return (
     <ScreenFrame>
@@ -113,16 +145,20 @@ const MeetScreen = ({ navigation }: Props) => {
         </View>
         <View style={styles.listWrapper}>
           {headerComponent}
-          <Animated.FlatList
-            // ListHeaderComponent={headerComponent}
-            contentContainerStyle={styles.listContent}
-            data={curatedForYou}
-            keyExtractor={keyExtractor}
-            renderItem={renderSection}
-            scrollEventThrottle={16}
-            showsVerticalScrollIndicator={false}
-            onScroll={scrollHandler}
-          />
+          {isLoading ? (
+            <MeetShimmerList />
+          ) : (
+            <Animated.FlatList
+              ListFooterComponent={footerComponent}
+              contentContainerStyle={styles.listContent}
+              data={curatedForYou?.categories ?? []}
+              keyExtractor={keyExtractor}
+              renderItem={renderSection}
+              scrollEventThrottle={16}
+              showsVerticalScrollIndicator={false}
+              onScroll={scrollHandler}
+            />
+          )}
         </View>
       </View>
     </ScreenFrame>
