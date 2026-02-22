@@ -35,6 +35,7 @@ import {
   useTabBarScrollHandler,
   useTabBarVisibility,
 } from '../../providers/TabBarVisibilityProvider';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   MatchProfile,
   OracleCuratedForYouCategorie,
@@ -64,6 +65,9 @@ const MeetScreen = ({ navigation }: Props) => {
     isLoading,
     refetch,
   } = useOracleCuratedForYouQuery({});
+
+  const captureAboutMe = curatedForYou?.captureAboutMe;
+  const captureIdealMatch = curatedForYou?.captureIdealMatch;
 
   const { mutateAsync: revealMatchMutation } =
     useOracleRevealPendingMatchMutation({});
@@ -158,6 +162,14 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressProfile = useCallback(
     async (profile: Profile) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AISearchResult,
+        eventName: 'Profile Clicked',
+        properties: {
+          other_user_id: profile.userId,
+          screen: 'Meet Screen',
+        },
+      });
       if (profile.revealed) {
         navigation.navigate('MatchSuggestion', {
           type: 'pending',
@@ -173,6 +185,14 @@ const MeetScreen = ({ navigation }: Props) => {
       const data = await revealMatchMutation({
         userId: profile.userId,
       });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.AISearchResult,
+      //   eventName: 'Profile Mini-Reveal - Clicked',
+      //   properties: {
+      //     other_user_id: profile.userId,
+      //     screen: 'Meet Screen',
+      //   },
+      // });
       navigation.navigate('MatchSuggestion', {
         type: 'pending',
         parent: 'meme-swipe',
@@ -282,10 +302,14 @@ const MeetScreen = ({ navigation }: Props) => {
         <StyledText style={styles.footerText} variant="b2">
           ⌛ Curated profiles will be refreshed everyday
         </StyledText>
-        <MeetFooterVoiceCard onPressFooter={onPressFooter} />
+        <MeetFooterVoiceCard
+          hasCaptureAboutMe={captureAboutMe}
+          hasCaptureIdealMatch={captureIdealMatch}
+          onPressFooter={onPressFooter}
+        />
       </View>
     ),
-    [onPressFooter]
+    [captureAboutMe, captureIdealMatch, onPressFooter]
   );
 
   const keyExtractor = useCallback(
@@ -336,8 +360,14 @@ const MeetScreen = ({ navigation }: Props) => {
             <MeetShimmerList />
           ) : (
             <Show
-              fallback={<MeetEmptyState onPresHeader={onPresHeader} />}
-              when={!hasCuratedProfiles}
+              when={hasCuratedProfiles}
+              fallback={
+                <MeetEmptyState
+                  hasCaptureAboutMe={captureAboutMe}
+                  hasCaptureIdealMatch={captureIdealMatch}
+                  onPresHeader={onPresHeader}
+                />
+              }
             >
               <Animated.FlatList
                 ListFooterComponent={footerComponent}

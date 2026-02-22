@@ -3,4 +3,9 @@ export interface VoiceInputWrapperProps {
   type: 'about_me' | 'ideal_match';
   onSuccess: () => void;
   onClose?: () => void;
+  onTapToSpeak?: () => void;
+  onMicrophoneAccess?: (granted: boolean) => void;
+  onContinue?: () => void;
+  onSelectLanguage?: () => void;
+  onError?: (error: string) => void;
 }

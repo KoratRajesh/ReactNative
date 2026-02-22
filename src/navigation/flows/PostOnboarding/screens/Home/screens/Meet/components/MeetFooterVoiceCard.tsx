@@ -7,21 +7,31 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 const MeetFooterVoiceCard = ({
   onPressFooter,
+  hasCaptureIdealMatch,
+  hasCaptureAboutMe,
 }: {
   onPressFooter: (type: 'ideal_match' | 'about_me') => void;
+  hasCaptureIdealMatch?: boolean;
+  hasCaptureAboutMe?: boolean;
 }) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
-    'ideal_match'
+    hasCaptureIdealMatch ? 'ideal_match' : 'about_me'
   );
 
   const onPressOptionChip = useCallback((type: 'ideal_match' | 'about_me') => {
     setSelectedChip(type);
   }, []);
 
+  if (!hasCaptureAboutMe && !hasCaptureIdealMatch) {
+    return null;
+  }
+
   const title =
     selectedChip === 'ideal_match'
       ? "Talk to Riya. She'll figure out your perfect match."
       : 'Tell Riya what people should know about you.';
+
+  const showToggle = hasCaptureIdealMatch && hasCaptureAboutMe;
 
   return (
     <View style={styles.wrapper}>
@@ -32,59 +42,61 @@ const MeetFooterVoiceCard = ({
         <StyledText style={styles.emptyStateText} variant="b1">
           Hi I’m Riya. Your wingwoman
         </StyledText>
-        <View style={styles.chipsContainer}>
-          <Pressable
-            style={[
-              styles.chip,
-              selectedChip === 'ideal_match' && styles.selectedChip,
-            ]}
-            onPress={() => onPressOptionChip('ideal_match')}
-          >
-            <HeartIcon
-              color={colors.common.white}
-              size={16}
-              fillColor={
-                selectedChip === 'ideal_match'
-                  ? colors.greenShades.matchRecCard
-                  : colors.monoVariants.chillGrey_5
-              }
-            />
-            <StyledText
-              variant="b2-m"
+        {!!showToggle && (
+          <View style={styles.chipsContainer}>
+            <Pressable
               style={[
-                styles.chipText,
-                selectedChip === 'ideal_match' && styles.selectedChipText,
+                styles.chip,
+                selectedChip === 'ideal_match' && styles.selectedChip,
               ]}
+              onPress={() => onPressOptionChip('ideal_match')}
             >
-              Your ideal match
-            </StyledText>
-          </Pressable>
-          <Pressable
-            style={[
-              styles.chip,
-              selectedChip === 'about_me' && styles.selectedChip,
-            ]}
-            onPress={() => onPressOptionChip('about_me')}
-          >
-            <UserIcon
-              size={16}
-              color={
-                selectedChip === 'about_me'
-                  ? colors.greenShades.matchRecCard
-                  : colors.monoVariants.chillGrey_5
-              }
-            />
-            <StyledText
-              variant="b2-m"
+              <HeartIcon
+                color={colors.common.white}
+                size={16}
+                fillColor={
+                  selectedChip === 'ideal_match'
+                    ? colors.greenShades.matchRecCard
+                    : colors.monoVariants.chillGrey_5
+                }
+              />
+              <StyledText
+                variant="b2-m"
+                style={[
+                  styles.chipText,
+                  selectedChip === 'ideal_match' && styles.selectedChipText,
+                ]}
+              >
+                Your ideal match
+              </StyledText>
+            </Pressable>
+            <Pressable
               style={[
-                styles.chipText,
-                selectedChip === 'about_me' && styles.selectedChipText,
+                styles.chip,
+                selectedChip === 'about_me' && styles.selectedChip,
               ]}
+              onPress={() => onPressOptionChip('about_me')}
             >
-              About yourself
-            </StyledText>
-          </Pressable>
-        </View>
+              <UserIcon
+                size={16}
+                color={
+                  selectedChip === 'about_me'
+                    ? colors.greenShades.matchRecCard
+                    : colors.monoVariants.chillGrey_5
+                }
+              />
+              <StyledText
+                variant="b2-m"
+                style={[
+                  styles.chipText,
+                  selectedChip === 'about_me' && styles.selectedChipText,
+                ]}
+              >
+                About yourself
+              </StyledText>
+            </Pressable>
+          </View>
+        )}
       </View>
       <StyledText style={styles.updateText} variant="b1">
         Update this. The better Riya knows you, the better she matches.

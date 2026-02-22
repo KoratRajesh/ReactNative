@@ -15,7 +15,9 @@ import {
   Alert,
   Linking,
   Platform,
+  BackHandler,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -52,6 +54,10 @@ const VoiceInputWrapper = ({
   type,
   onSuccess,
   onClose,
+  onTapToSpeak,
+  onMicrophoneAccess,
+  onContinue,
+  onError,
 }: VoiceInputWrapperProps) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -114,6 +120,15 @@ const VoiceInputWrapper = ({
   const [botMessage, setBotMessage] = useState('Waiting to hear from you !');
   const [isMuted, setIsMuted] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const isMountedRef = useRef(true);
+  const hasNavigatedRef = useRef(false);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   /*
   const [showLanguageSelectionModal, setShowLanguageSelectionModal] =
@@ -164,6 +179,28 @@ const VoiceInputWrapper = ({
         enableCam: false,
       }),
     []
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      hasNavigatedRef.current = false;
+      const onBackPress = () => {
+        hasNavigatedRef.current = true;
+        pcClient.disconnect();
+        return false;
+      };
+
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
+
+      return () => {
+        hasNavigatedRef.current = true;
+        subscription.remove();
+        pcClient.disconnect();
+      };
+    }, [pcClient])
   );
 
   useEffect(() => {
@@ -217,6 +254,8 @@ const VoiceInputWrapper = ({
 
     pcClient.on('error', (error) => {
       console.error('Pipecat error:', error);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onError?.((error as any)?.message || 'Unknown error');
       setSessionStatus('idle');
     });
 
@@ -224,7 +263,7 @@ const VoiceInputWrapper = ({
     return () => {
       pcClient.disconnect();
     };
-  }, [pcClient, processQueue]);
+  }, [pcClient, processQueue, onError]);
 
   const createRequestSignature = (
     config: AxiosRequestConfig,
@@ -299,8 +338,8 @@ const VoiceInputWrapper = ({
   };
 
   const startCall = async () => {
-    if (!pipecatClientRef.current) {
-      console.warn('Pipecat client not initialized');
+    if (!pipecatClientRef.current || !isMountedRef.current) {
+      console.warn('Pipecat client not initialized or unmounted');
       return;
     }
     try {
@@ -337,13 +376,21 @@ const VoiceInputWrapper = ({
         Authorization: authToken || '',
       };
       await pipecatClientRef.current.initDevices();
+      if (!isMountedRef.current || hasNavigatedRef.current) return;
       await pipecatClientRef.current.startBotAndConnect({
         endpoint: BOT_SERVER_URL,
         headers: new Headers(headers),
         requestData: { interview_type: type },
       });
+      if (!isMountedRef.current || hasNavigatedRef.current) {
+        pipecatClientRef.current.disconnect();
+      }
     } catch (error) {
-      setSessionStatus('idle');
+      if (isMountedRef.current) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onError?.((error as any)?.message || 'Failed to start call');
+        setSessionStatus('idle');
+      }
     }
   };
 
@@ -405,8 +452,10 @@ const VoiceInputWrapper = ({
       }
 
       if (finalStatus === 'granted') {
+        onMicrophoneAccess?.(true);
         return true;
       } else {
+        onMicrophoneAccess?.(false);
         showPermissionDeniedAlert();
         return false;
       }
@@ -415,10 +464,11 @@ const VoiceInputWrapper = ({
       showPermissionDeniedAlert();
       return false;
     }
-  }, [showPermissionDeniedAlert]);
+  }, [onMicrophoneAccess, showPermissionDeniedAlert]);
 
   const onToggleMic = async () => {
-    if (sessionStatus === 'idle') {
+    if (sessionStatus === 'idle' && !hasNavigatedRef.current) {
+      onTapToSpeak?.();
       setSessionStatus('connecting');
       const hasPermission = await requestMicrophonePermission();
       if (hasPermission) {
@@ -440,14 +490,33 @@ const VoiceInputWrapper = ({
   };
 
   const onSave = async () => {
+    onContinue?.();
     await endCall();
     setShowSuccess(true);
   };
 
   const onAnimationFinish = useCallback(() => {
+    if (hasNavigatedRef.current) return;
+    hasNavigatedRef.current = true;
     pcClient.disconnect();
     onSuccess();
   }, [onSuccess, pcClient]);
+
+  const handleClose = useCallback(() => {
+    if (hasNavigatedRef.current) return;
+    hasNavigatedRef.current = true;
+    pcClient.disconnect();
+    onClose?.();
+  }, [onClose, pcClient]);
+
+  useEffect(() => {
+    if (showSuccess && flow === 'profile') {
+      const timer = setTimeout(() => {
+        onAnimationFinish();
+      }, 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [showSuccess, flow, onAnimationFinish]);
 
   const renderStatus = () => {
     if (sessionStatus === 'connecting') {
@@ -489,11 +558,11 @@ const VoiceInputWrapper = ({
           style={[styles.header, wrapperStyle, animatedHeaderStyle]}
         >
           {flow === 'profile' ? (
-            <Pressable style={styles.headerIcon} onPress={onClose}>
+            <Pressable style={styles.headerIcon} onPress={handleClose}>
               <BackWithShaft color={colors.common.white} size={18} />
             </Pressable>
           ) : (
-            <Pressable style={styles.skipButton} onPress={onClose}>
+            <Pressable style={styles.skipButton} onPress={handleClose}>
               <StyledText style={styles.skipText}>Skip</StyledText>
             </Pressable>
           )}
@@ -677,10 +746,9 @@ const VoiceInputWrapper = ({
               </StyledText>
               <AnimatedLottieView
                 autoPlay
-                loop={false}
+                loop
                 source={require('@lottie/common/voice-search.json')}
                 style={styles.curatingLottie}
-                onAnimationFinish={onAnimationFinish}
               />
             </>
           )}
