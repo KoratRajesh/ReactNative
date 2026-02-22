@@ -74,7 +74,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         data.userMovesRegion.subCase === 'HV_TG'
       ) {
         navigation.navigate('VoiceInput', {
-          type: 'about_me',
+          type: 'ideal_match',
         });
         // if (isAdUser) {
         //   navigation.navigate('AppIntroVideo');
@@ -130,7 +130,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     ) {
       // navigation.navigate('MemeVibeInit');
       navigation.navigate('VoiceInput', {
-        type: 'about_me',
+        type: 'ideal_match',
       });
       return;
     }

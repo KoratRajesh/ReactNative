@@ -7,9 +7,9 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
   const { type } = route.params;
   const onNavigateNext = useCallback(() => {
     if (type === 'about_me') {
-      navigation.navigate('AppIntroVideo');
-    } else {
       navigation.navigate('NotificationPermission', { showProgress: true });
+    } else {
+      navigation.navigate('AppIntroVideo');
     }
   }, [navigation, type]);
 
