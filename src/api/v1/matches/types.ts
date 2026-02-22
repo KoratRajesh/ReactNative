@@ -30,7 +30,9 @@ interface ReactToMatchData {
     | 'SHORTCUT'
     | 'AI_SEARCH'
     | 'U1_AI_SEARCH_REVEAL'
-    | 'U1_AI_SEARCH_PENDING';
+    | 'U1_AI_SEARCH_PENDING'
+    | 'U1_ORACLE_CURATED_REVEAL'
+    | 'U1_ORACLE_CURATED_PENDING';
   matchReaction: MatchReaction;
   popularProfileNudgeMeta?: {
     nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
@@ -90,7 +92,9 @@ interface ReactToMatchAPIRawPayload {
     | 'SHORTCUT'
     | 'AI_SEARCH'
     | 'U1_AI_SEARCH_REVEAL'
-    | 'U1_AI_SEARCH_PENDING';
+    | 'U1_AI_SEARCH_PENDING'
+    | 'U1_ORACLE_CURATED_REVEAL'
+    | 'U1_ORACLE_CURATED_PENDING';
   match_reaction: MatchReaction;
   nudge_to_verify_meta?: { is_nudged: boolean };
   /*

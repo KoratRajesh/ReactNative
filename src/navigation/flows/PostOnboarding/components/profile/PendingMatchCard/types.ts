@@ -35,7 +35,11 @@ export interface Props {
   onClosePress?: () => void;
   onPressPopularTag?: () => void;
   undoFrom?: 'shortcut' | 'meme-swipe';
-  screenType?: 'U1_AI_SEARCH_REVEAL' | 'U1_AI_SEARCH_PENDING';
+  screenType?:
+    | 'U1_AI_SEARCH_REVEAL'
+    | 'U1_AI_SEARCH_PENDING'
+    | 'U1_ORACLE_CURATED_REVEAL'
+    | 'U1_ORACLE_CURATED_PENDING';
   isFromAiSearch?: boolean;
 }
 
