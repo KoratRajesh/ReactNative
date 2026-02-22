@@ -21,7 +21,6 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useRef, useState, useEffect, useMemo } from 'react';
-import { useFetchInitData, useSetGenieLanguage } from '@hooks';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -35,7 +34,7 @@ import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import { PipecatClient } from '@pipecat-ai/client-js';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
-import { LanguageSelectorModal, TwoLineStreamingText } from './components';
+import { TwoLineStreamingText } from './components';
 import Tip from '@components/oasis/Tooltip/Tip';
 import type { VoiceInputWrapperProps } from './types';
 import getCommonHeaders from '@api/utils/getCommonHeaders';
@@ -51,7 +50,7 @@ const ANIMATION_DURATION = 500;
 const VoiceInputWrapper = ({
   flow,
   type,
-  onNavigateNext,
+  onSuccess,
   onClose,
 }: VoiceInputWrapperProps) => {
   const { top } = useSafeAreaInsets();
@@ -115,6 +114,8 @@ const VoiceInputWrapper = ({
   const [botMessage, setBotMessage] = useState('Waiting to hear from you !');
   const [isMuted, setIsMuted] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+
+  /*
   const [showLanguageSelectionModal, setShowLanguageSelectionModal] =
     useState(false);
   const { mutate: setGenieLanguageMutation, isLoading: isSettingLanguage } =
@@ -122,13 +123,14 @@ const VoiceInputWrapper = ({
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([
     'English',
   ]);
+  const { data: languages = [] } = useFetchInitData({
+    select: (data) => data.frequentlySelectedLanguages,
+  });
+  */
 
   const pipecatClientRef = useRef<PipecatClient | null>(null);
   const lottieRef = useRef<AnimatedLottieView>(null);
 
-  const { data: languages = [] } = useFetchInitData({
-    select: (data) => data.frequentlySelectedLanguages,
-  });
   const lastBotTranscriptRef = useRef('');
   const lastSentRef = useRef('');
   const messageQueueRef = useRef<string[]>([]);
@@ -350,7 +352,7 @@ const VoiceInputWrapper = ({
     await pipecatClientRef.current.disconnect();
   };
 
-  const onLangugageSave = useCallback(async () => {
+  /*const onLangugageSave = useCallback(async () => {
     if (selectedLanguages && selectedLanguages.length > 0) {
       setGenieLanguageMutation(
         { languages: selectedLanguages },
@@ -363,14 +365,9 @@ const VoiceInputWrapper = ({
     }
   }, [selectedLanguages, setGenieLanguageMutation]);
 
-  const navigateToNext = useCallback(() => {
-    pcClient.disconnect();
-    onNavigateNext();
-  }, [onNavigateNext, pcClient]);
-
-  // const onPressLanguage = () => {
-  //   setShowLanguageSelectionModal(true);
-  // };
+  const onPressLanguage = () => {
+    setShowLanguageSelectionModal(true);
+  };*/
 
   const showPermissionDeniedAlert = useCallback(() => {
     Alert.alert(
@@ -447,14 +444,10 @@ const VoiceInputWrapper = ({
     setShowSuccess(true);
   };
 
-  const onAnimationFinish = () => {
-    if (flow === 'onboarding') {
-      navigateToNext();
-    }
-  };
-
-  const onPressSkip = navigateToNext;
-  const onPressClose = onClose || navigateToNext;
+  const onAnimationFinish = useCallback(() => {
+    pcClient.disconnect();
+    onSuccess();
+  }, [onSuccess, pcClient]);
 
   const renderStatus = () => {
     if (sessionStatus === 'connecting') {
@@ -496,11 +489,11 @@ const VoiceInputWrapper = ({
           style={[styles.header, wrapperStyle, animatedHeaderStyle]}
         >
           {flow === 'profile' ? (
-            <Pressable style={styles.headerIcon} onPress={onPressClose}>
+            <Pressable style={styles.headerIcon} onPress={onClose}>
               <BackWithShaft color={colors.common.white} size={18} />
             </Pressable>
           ) : (
-            <Pressable style={styles.skipButton} onPress={onPressSkip}>
+            <Pressable style={styles.skipButton} onPress={onClose}>
               <StyledText style={styles.skipText}>Skip</StyledText>
             </Pressable>
           )}
@@ -693,7 +686,7 @@ const VoiceInputWrapper = ({
           )}
         </View>
       </Modal>
-      <Modal
+      {/* <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -707,7 +700,7 @@ const VoiceInputWrapper = ({
           onLanguageListChage={setSelectedLanguages}
           onLangugageSave={onLangugageSave}
         />
-      </Modal>
+      </Modal> */}
     </ScreenFrame>
   );
 };

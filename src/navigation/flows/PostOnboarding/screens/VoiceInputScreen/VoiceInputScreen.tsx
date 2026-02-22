@@ -3,15 +3,14 @@ import { VoiceInputWrapper } from '../../../Common';
 import { useCallback } from 'react';
 
 const VoiceInputScreen = ({ navigation, route }: Props) => {
-  const { type } = route.params;
+  const { type, onSuccess } = route.params;
 
   const onNavigateNext = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
-    } else {
-      navigation.navigate('Home', { screen: 'MemeSwipe' });
+      onSuccess?.();
     }
-  }, [navigation]);
+  }, [navigation, onSuccess]);
 
   const onClose = useCallback(() => {
     onNavigateNext();
@@ -22,7 +21,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       flow={'profile'}
       type={type}
       onClose={onClose}
-      onNavigateNext={onNavigateNext}
+      onSuccess={onNavigateNext}
     />
   );
 };

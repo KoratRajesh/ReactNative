@@ -13,17 +13,13 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     }
   }, [navigation, type]);
 
-  const onClose = useCallback(() => {
-    onNavigateNext();
-  }, [onNavigateNext]);
-
   return (
     <View style={styles.flex1}>
       <VoiceInputWrapper
         flow={'onboarding'}
         type={type}
-        onClose={onClose}
-        onNavigateNext={onNavigateNext}
+        onClose={onNavigateNext}
+        onSuccess={onNavigateNext}
       />
     </View>
   );

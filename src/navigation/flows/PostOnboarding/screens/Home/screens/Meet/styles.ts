@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white_8,
     borderRadius: borderRadii.full,
     color: colors.typography.blueDisabled,
+    marginHorizontal: dimensions[5],
     marginVertical: dimensions[2],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
@@ -32,9 +33,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[10],
     textAlign: 'center',
   },
-  footerWrapper: {
-    paddingHorizontal: dimensions[5],
-  },
+  footerWrapper: {},
   header: {
     alignItems: 'center',
   },

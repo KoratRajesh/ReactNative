@@ -59,7 +59,11 @@ const MeetScreen = ({ navigation }: Props) => {
     () => ({ paddingTop: Math.max(top, dimensions[12]) }),
     [top]
   );
-  const { data: curatedForYou, isLoading } = useOracleCuratedForYouQuery({});
+  const {
+    data: curatedForYou,
+    isLoading,
+    refetch,
+  } = useOracleCuratedForYouQuery({});
 
   const { mutateAsync: revealMatchMutation } =
     useOracleRevealPendingMatchMutation({});
@@ -260,16 +264,16 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressFooter = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      navigation.navigate('VoiceInput', { type });
+      navigation.navigate('VoiceInput', { type, onSuccess: refetch });
     },
-    [navigation]
+    [navigation, refetch]
   );
 
   const onPresHeader = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      navigation.navigate('VoiceInput', { type });
+      navigation.navigate('VoiceInput', { type, onSuccess: refetch });
     },
-    [navigation]
+    [navigation, refetch]
   );
 
   const footerComponent = useMemo(
@@ -293,8 +297,11 @@ const MeetScreen = ({ navigation }: Props) => {
   }, [curatedForYou]);
 
   const onPressMicIcon = useCallback(() => {
-    navigation.navigate('VoiceInput', { type: 'ideal_match' });
-  }, [navigation]);
+    navigation.navigate('VoiceInput', {
+      type: 'ideal_match',
+      onSuccess: refetch,
+    });
+  }, [navigation, refetch]);
 
   const hasCuratedProfiles = useMemo(() => {
     return (curatedForYou?.categories ?? []).length > 0;

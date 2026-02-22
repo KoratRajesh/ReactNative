@@ -25,7 +25,7 @@ const MeetFooterVoiceCard = ({
 
   return (
     <View style={styles.wrapper}>
-      <View style={{ alignItems: 'center' }}>
+      <View style={styles.arrowDivider}>
         <ArrowDivider width={150} />
       </View>
       <View style={styles.emptyState}>
@@ -129,6 +129,9 @@ export default MeetFooterVoiceCard;
 const chipViewBg = '#051B23';
 const chipBg = '#FFFFFF05';
 const styles = StyleSheet.create({
+  arrowDivider: {
+    alignItems: 'center',
+  },
   bg1Gradient: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: borderRadii.lg,
@@ -215,6 +218,10 @@ const styles = StyleSheet.create({
   selectedChipText: {
     color: colors.greenShades.matchRecCard,
   },
-  updateText: { color: colors.background.blueDisabled, textAlign: 'center' },
+  updateText: {
+    color: colors.background.blueDisabled,
+    paddingHorizontal: dimensions[5],
+    textAlign: 'center',
+  },
   wrapper: { flex: 1, gap: 28, paddingVertical: dimensions[3] },
 });
