@@ -22,6 +22,23 @@ const ChipSection = ({ eligibleForAiCompliment, captionAdded }: Props) => {
   const firstTimeRef = useRef(true);
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
+  const sectionArray = Array.from(
+    localComplimentData?.complimentableSections ?? []
+  );
+
+  const scrollToTab = useCallback(
+    (index: number) => {
+      if (sectionArray.length > index) {
+        tabListRef.current?.scrollToIndex({
+          index,
+          animated: true,
+          viewPosition: 0.3,
+        });
+      }
+    },
+    [sectionArray.length]
+  );
+
   const onPressChip = useCallback(
     (id: SectionType, index: number) => {
       AnalyticsManager.logEvent({
@@ -61,11 +78,9 @@ const ChipSection = ({ eligibleForAiCompliment, captionAdded }: Props) => {
       eligibleForAiCompliment,
       localComplimentData,
       queryClient,
+      scrollToTab,
       userType,
     ]
-  );
-  const sectionArray = Array.from(
-    localComplimentData?.complimentableSections ?? []
   );
 
   useEffect(() => {
@@ -86,15 +101,7 @@ const ChipSection = ({ eligibleForAiCompliment, captionAdded }: Props) => {
         clearTimeout(timeout);
       };
     }
-  }, [sectionArray]);
-
-  const scrollToTab = (index: number) => {
-    tabListRef.current?.scrollToIndex({
-      index,
-      animated: true,
-      viewPosition: 0.3,
-    });
-  };
+  }, [scrollToTab, sectionArray]);
 
   const renderHeaderList = ({ item, index }: itemProps) => {
     const details = item[1];
@@ -120,6 +127,18 @@ const ChipSection = ({ eligibleForAiCompliment, captionAdded }: Props) => {
         keyboardShouldPersistTaps={'handled'}
         renderItem={renderHeaderList}
         showsHorizontalScrollIndicator={false}
+        onViewableItemsChanged={() => {}}
+        onScrollToIndexFailed={(info) => {
+          setTimeout(() => {
+            if (sectionArray.length > info.index) {
+              tabListRef.current?.scrollToIndex({
+                index: info.index,
+                animated: true,
+                viewPosition: 0.3,
+              });
+            }
+          }, 500);
+        }}
       />
     </View>
   );

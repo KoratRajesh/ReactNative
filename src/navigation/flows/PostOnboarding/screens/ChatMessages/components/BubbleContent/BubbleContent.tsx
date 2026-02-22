@@ -38,6 +38,7 @@ const aspectRatios = {
   PROMPTS: 3 / 4,
   WATCHLIST: 1,
   UGC_MEMES: 1,
+  BIO: 3 / 4,
 };
 
 const getComplimentUrl = (
@@ -467,6 +468,7 @@ const BubbleContent = ({
                 />
               );
               break;
+            case 'BIO':
             case 'PROMPTS':
               renderedMedia = (
                 <View

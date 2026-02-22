@@ -486,10 +486,12 @@ const Compliment = ({
       };
     });
     setTimeout(() => {
-      flatListRef.current?.scrollToIndex({
-        index: count,
-        animated: true,
-      });
+      if (complimentListRef.current.length > count) {
+        flatListRef.current?.scrollToIndex({
+          index: count,
+          animated: true,
+        });
+      }
     }, 500);
   };
 
@@ -712,10 +714,12 @@ const Compliment = ({
   const changeIndex = (index: number) => {
     setCurrentIndex(index);
     setTimeout(() => {
-      flatListRef.current?.scrollToIndex({
-        index,
-        animated: true,
-      });
+      if (complimentListRef.current.length > index) {
+        flatListRef.current?.scrollToIndex({
+          index,
+          animated: true,
+        });
+      }
     }, 100);
   };
 
@@ -733,6 +737,16 @@ const Compliment = ({
         showsHorizontalScrollIndicator={false}
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
+        onScrollToIndexFailed={(info) => {
+          setTimeout(() => {
+            if (complimentListRef.current.length > info.index) {
+              flatListRef.current?.scrollToIndex({
+                index: info.index,
+                animated: true,
+              });
+            }
+          }, 500);
+        }}
       />
       {showLimitText ? (
         <StyledText style={styles.remainingCount} variant="b2-m">

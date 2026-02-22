@@ -251,20 +251,7 @@ const BioWidget = ({
                 alignSelf: 'flex-end',
               }}
             >
-              <Show
-                when={showComplimentSection}
-                fallback={
-                  <Show when={showReplyButton}>
-                    <ReplyButtonView
-                      bgColor={'transparent'}
-                      borderRadius={16}
-                      meta={metaData}
-                      section="BIO"
-                      variant={variant}
-                    />
-                  </Show>
-                }
-              >
+              <Show when={showComplimentSection}>
                 <ComplimentSection
                   bgColor={'transparent'}
                   borderRadius={16}
@@ -276,6 +263,15 @@ const BioWidget = ({
             </View>
           </View>
         )}
+        <Show when={showReplyButton}>
+          <ReplyButtonView
+            bgColor={'transparent'}
+            borderRadius={16}
+            meta={metaData}
+            section="BIO"
+            variant={variant}
+          />
+        </Show>
       </View>
     </View>
   );

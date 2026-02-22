@@ -208,7 +208,6 @@ const AddPromtAnswer = ({
       }));
     }, 1000);
   };
-
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>

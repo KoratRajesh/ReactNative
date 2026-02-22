@@ -53,11 +53,10 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
       bio: other_user_profile.bio,
       allPrompts: other_user_profile.bio_prompt_responses,
       userBio: (other_user_profile.bio_prompt_responses || [])
-        .map((p, i) => ({
+        .map((p) => ({
           prompt: p.prompt,
           response: p.response,
           isExternal: p.is_external,
-          originalIndex: i,
         }))
         .find((bio) => !bio.isExternal && bio.prompt?.toLowerCase() === 'bio'),
       dob: other_user_profile.dob,
@@ -70,11 +69,10 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
       pronouns: other_user_profile.pronouns,
       school: other_user_profile.school,
       bioPromptResponses: (other_user_profile.bio_prompt_responses ?? [])
-        .map((p, i) => ({
+        .map((p) => ({
           prompt: p.prompt,
           response: p.response,
           isExternal: p.is_external,
-          originalIndex: i,
         }))
         .filter((p) => !p.isExternal && p.prompt?.toLowerCase() !== 'bio'),
       datingIntentions: other_user_profile.dating_intentions,

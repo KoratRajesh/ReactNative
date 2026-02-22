@@ -85,6 +85,9 @@ const PromptsField = (props, ref) => {
   const { data: prompts = [] } = useUserDetailsQuery({
     select: (data) => data.bioPromptResponses,
   });
+  const { data: userBio } = useUserDetailsQuery({
+    select: (data) => data.userBio,
+  });
 
   const isBioAdded = useMemo(() => {
     const promptsMap = prompts?.map((prompt) => prompt.prompt) ?? [];
@@ -167,6 +170,9 @@ const PromptsField = (props, ref) => {
     menuSheetRef.current?.dismiss();
     const newPrompts = [...prompts];
     newPrompts.splice(index, 1);
+    if (userBio) {
+      newPrompts.push(userBio);
+    }
     mutateAsync({ bioPromptResponses: newPrompts });
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,

@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   },
   bioPromptWrapper: {
     height: undefined,
-    width: '90%',
+    maxWidth: Dimensions.get('window').width * 0.7,
   },
   bottomWrapper: {
     justifyContent: 'flex-end',

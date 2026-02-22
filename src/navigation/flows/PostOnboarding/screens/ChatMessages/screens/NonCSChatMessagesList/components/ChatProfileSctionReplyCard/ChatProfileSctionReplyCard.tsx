@@ -17,6 +17,7 @@ export const textMap = {
   UGC_MEMES: 'Life in memes',
   USER_MEME_INSIGHTS: 'Schmooze personality',
   USER_INTERESTS: 'Interests',
+  BIO: 'Bio',
 };
 
 const ChatProfileSctionReplyCard = ({
@@ -34,7 +35,7 @@ const ChatProfileSctionReplyCard = ({
         <StyledText style={styles.textMessage} variant="b2-m">
           {title}
         </StyledText>
-        {section === 'PROMPTS' ? (
+        {section === 'PROMPTS' || section === 'BIO' ? (
           <FastImage
             resizeMode="contain"
             source={require('@images/common/quoteBlue.webp')}

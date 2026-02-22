@@ -202,32 +202,35 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       handleEvent();
       const formattedText = answer.replace(/\s/g, '');
       if (formattedText.length === 0) return;
-
+      if (bioOnly) {
+        const newPrompts = [...bioPromptResponses];
+        newPrompts.push({
+          prompt: prompt ?? localPrompt.prompt,
+          response: answer,
+        });
+        mutateAsync({ bioPromptResponses: newPrompts });
+        return;
+      }
       const newPrompts = [...bioPromptResponses];
-      newPrompts[index] = {
+      const newObj = {
         prompt: prompt ?? localPrompt.prompt,
         response: answer,
         ...(!!isExternal && { is_external: isExternal }),
       };
-
-      if (
-        userBio &&
-        !newPrompts.some(
-          (p) => !p.is_external && p.prompt?.toLowerCase() === 'bio'
-        )
-      ) {
+      newPrompts[index] = newObj;
+      if (userBio) {
         newPrompts.push(userBio);
       }
-
       mutateAsync({ bioPromptResponses: newPrompts });
     },
     [
       handleEvent,
+      bioOnly,
       bioPromptResponses,
+      userBio,
       index,
       localPrompt.prompt,
       mutateAsync,
-      userBio,
     ]
   );
 
@@ -325,7 +328,6 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       listener();
     };
   }, [navigation, onPromtSave]);
-
   return (
     <Animated.View style={[styles.keyboardAvoidingView, animatedPaddingStyle]}>
       <ScreenFrame shouldCloseKeyboard colors={gradients.primaryWhite}>

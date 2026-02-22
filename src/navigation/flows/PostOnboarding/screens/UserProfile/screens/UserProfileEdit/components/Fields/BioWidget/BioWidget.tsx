@@ -21,12 +21,16 @@ import { useNavigation } from '@react-navigation/native';
 import MenuSheetContent from '../PromptAnswer/MenuSheetContent';
 import Toast from 'react-native-toast-message';
 import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types';
+import { EditProfileNavigationProp } from '../../../types';
 
 const BioWidget = () => {
   const navigation = useNavigation<EditProfileNavigationProp>();
 
   const { data: userBio } = useUserDetailsQuery({
     select: (data) => data.userBio,
+  });
+  const { data: bioPromptResponses } = useUserDetailsQuery({
+    select: (data) => data.bioPromptResponses,
   });
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {},
@@ -133,7 +137,8 @@ const BioWidget = () => {
   );
   const closeMenuAndDeleteResponses = useCallback(() => {
     menuSheetRef.current?.dismiss();
-    mutateAsync({ bioPromptResponses: [] });
+
+    mutateAsync({ bioPromptResponses: bioPromptResponses });
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Option Selected',
@@ -142,7 +147,7 @@ const BioWidget = () => {
         onboarding_mode: userData?.onboardingMode,
       },
     });
-  }, [mutateAsync, userData?.onboardingMode]);
+  }, [bioPromptResponses, mutateAsync, userData?.onboardingMode]);
 
   const onPressWriteWithAi = useCallback(() => {
     if (isAiProfileLifetime) {

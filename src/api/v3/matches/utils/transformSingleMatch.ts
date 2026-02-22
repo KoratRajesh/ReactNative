@@ -125,15 +125,14 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       nudgeToVerify: other_user_profile.nudge_to_verify ?? false,
       allPrompts: other_user_profile.bio_prompt_responses,
       userBio: (other_user_profile.bio_prompt_responses || [])
-        .map((p, i) => ({
+        .map((p) => ({
           prompt: p.prompt,
           response: p.response,
           isExternal: p.is_external,
-          originalIndex: i,
         }))
         .find((bio) => !bio.isExternal && bio.prompt?.toLowerCase() === 'bio'),
       bioPromptResponses: (other_user_profile.bio_prompt_responses ?? [])
-        .map((p, i) => ({ ...p, originalIndex: i }))
+        .map((p) => ({ ...p }))
         .filter((p) => !(p.prompt?.toLowerCase() === 'bio' && !p.is_external)),
       datingIntentions: other_user_profile.dating_intentions,
       drinkingHabit: other_user_profile.drinking_habit,
