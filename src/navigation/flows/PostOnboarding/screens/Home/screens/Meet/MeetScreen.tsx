@@ -1,6 +1,5 @@
-import { Pressable, View, ViewToken } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { withTiming } from 'react-native-reanimated';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   ArrowDivider,
   ArrowIcon,
@@ -11,37 +10,39 @@ import {
   StyledGradientText,
   StyledText,
 } from '@components';
-import { memo, useCallback, useMemo, useRef, useEffect } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Props } from './types';
 import {
+  MatchProfile,
+  OracleCuratedForYouCategorie,
+  Profile,
+} from '@api/v3/matches/types';
+import {
+  MeetEmptyState,
+  MeetFooterVoiceCard,
   MeetShimmerList,
   ProfileSection,
-  MeetFooterVoiceCard,
-  MeetEmptyState,
 } from './components';
+import { Pressable, View, ViewToken } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { primitiveStorage } from '@storage';
-import { MetaInfoStorageKeys } from '@storage/keys';
-import styles from './styles';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   useOracleCuratedForYouQuery,
-  useOracleRevealPendingMatchesPaginated,
   useOracleRevealPendingMatchMutation,
+  useOracleRevealPendingMatchesPaginated,
   useViewProfileMutation,
 } from '@hooks';
 import {
   useTabBarScrollHandler,
   useTabBarVisibility,
 } from '../../providers/TabBarVisibilityProvider';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  MatchProfile,
-  OracleCuratedForYouCategorie,
-  Profile,
-} from '@api/v3/matches/types';
+
 import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { MetaInfoStorageKeys } from '@storage/keys';
+import { Props } from './types';
+import { primitiveStorage } from '@storage';
+import styles from './styles';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MeetScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -387,8 +388,8 @@ const MeetScreen = ({ navigation }: Props) => {
               when={hasCuratedProfiles}
               fallback={
                 <MeetEmptyState
-                  hasCaptureAboutMe={!captureAboutMe}
-                  hasCaptureIdealMatch={!captureIdealMatch}
+                  captureAboutMe={captureAboutMe}
+                  captureIdealMatch={captureIdealMatch}
                   onPresHeader={onPresHeader}
                 />
               }

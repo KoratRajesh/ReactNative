@@ -1,9 +1,10 @@
 import { ArrowDivider, HeartIcon, StyledText, UserIcon } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useCallback, useState } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const MeetFooterVoiceCard = ({
   onPressFooter,
@@ -22,7 +23,7 @@ const MeetFooterVoiceCard = ({
     setSelectedChip(type);
   }, []);
 
-  if (!hasCaptureAboutMe && !hasCaptureIdealMatch) {
+  if (hasCaptureAboutMe && hasCaptureIdealMatch) {
     return null;
   }
 
@@ -31,7 +32,7 @@ const MeetFooterVoiceCard = ({
       ? "Talk to Riya. She'll figure out your perfect match."
       : 'Tell Riya what people should know about you.';
 
-  const showToggle = hasCaptureIdealMatch && hasCaptureAboutMe;
+  const showToggle = !hasCaptureAboutMe && !hasCaptureIdealMatch;
 
   return (
     <View style={styles.wrapper}>

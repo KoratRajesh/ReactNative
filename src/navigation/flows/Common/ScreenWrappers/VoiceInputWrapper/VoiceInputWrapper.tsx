@@ -1,52 +1,53 @@
 import {
-  ScreenFrame,
-  StyledText,
-  StyledGradientText,
-  LockIcon,
-  MicOffIcon,
-  MicOnIcon,
-} from '@components';
-import { Audio } from 'expo-av';
-import {
-  View,
   ActivityIndicator,
-  Pressable,
-  Modal,
   Alert,
-  Linking,
-  Platform,
   BackHandler,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import styles from './styles';
-import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { colors, dimensions } from '@foundation';
-import { useCallback, useRef, useState, useEffect, useMemo } from 'react';
 import Animated, {
+  Extrapolation,
+  FadeIn,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withTiming,
-  interpolate,
-  Extrapolation,
-  FadeIn,
 } from 'react-native-reanimated';
-import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
-import { PipecatClient } from '@pipecat-ai/client-js';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AnimatedLottieView from 'lottie-react-native';
-import { TwoLineStreamingText } from './components';
-import Tip from '@components/oasis/Tooltip/Tip';
-import type { VoiceInputWrapperProps } from './types';
-import getCommonHeaders from '@api/utils/getCommonHeaders';
-import getClientSignature from '@api/utils/getClientSignature';
-import { primitiveStorage, StorageKeys } from '@storage';
 import { AxiosHeaders, AxiosRequestConfig } from 'axios';
-import CryptoJS from 'crypto-js';
-import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
+import {
+  LockIcon,
+  MicOffIcon,
+  MicOnIcon,
+  ScreenFrame,
+  StyledGradientText,
+  StyledText,
+} from '@components';
+import { StorageKeys, primitiveStorage } from '@storage';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-const BOT_SERVER_URL = `https://vhagar.schmooze.tech/ai-voice/v1/bot/start_bot`;
+import AnimatedLottieView from 'lottie-react-native';
+import { Audio } from 'expo-av';
+import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
+import CryptoJS from 'crypto-js';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PipecatClient } from '@pipecat-ai/client-js';
+import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
+import Tip from '@components/oasis/Tooltip/Tip';
+import { TwoLineStreamingText } from './components';
+import type { VoiceInputWrapperProps } from './types';
+import getClientSignature from '@api/utils/getClientSignature';
+import getCommonHeaders from '@api/utils/getCommonHeaders';
+import styles from './styles';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/start_bot`;
 const ANIMATION_DURATION = 500;
 
 const VoiceInputWrapper = ({

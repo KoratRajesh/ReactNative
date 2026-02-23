@@ -1,3 +1,4 @@
+/* eslint-disable react/boolean-prop-naming */
 import {
   HeartIcon,
   InfoIcon,
@@ -5,30 +6,31 @@ import {
   StyledText,
   UserIcon,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useCallback, useState } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const MeetEmptyState = ({
   onPresHeader,
-  hasCaptureIdealMatch,
-  hasCaptureAboutMe,
+  captureIdealMatch,
+  captureAboutMe,
 }: {
   onPresHeader: (type: 'ideal_match' | 'about_me') => void;
-  hasCaptureIdealMatch: boolean;
-  hasCaptureAboutMe: boolean;
+  captureIdealMatch: boolean;
+  captureAboutMe: boolean;
 }) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
-    hasCaptureIdealMatch ? 'ideal_match' : 'about_me'
+    captureIdealMatch ? 'ideal_match' : 'about_me'
   );
 
   const onPressOptionChip = useCallback((type: 'ideal_match' | 'about_me') => {
     setSelectedChip(type);
   }, []);
 
-  if (!hasCaptureAboutMe && !hasCaptureIdealMatch) {
+  if (!captureAboutMe && !captureIdealMatch) {
     return null;
   }
 
@@ -41,7 +43,7 @@ const MeetEmptyState = ({
       ? `Riya uses this to find people you'll actually like.`
       : `The better Riya knows you, the better she matches.`;
 
-  const showToggle = hasCaptureIdealMatch && hasCaptureAboutMe;
+  const showToggle = captureIdealMatch && captureAboutMe;
 
   return (
     <View style={styles.wrapper}>
