@@ -99,15 +99,11 @@ const Compliment = ({
 
   const callApiForNewData = useCallback(
     (section: SectionType, apiMeta: AiComplimentMeta) => {
-      console.log('call refetch api ==>');
       typingKeyRef.current = '';
-      const sec = section === 'BIO' ? 'PROMPTS' : section;
-
-      refetchWithParams(sec, apiMeta);
+      refetchWithParams(section, apiMeta);
     },
     [refetchWithParams]
   );
-
   const getComplimentData = useCallback(() => {
     if (!localComplimentData) return;
     const { complimentData, id: section } =
@@ -189,7 +185,7 @@ const Compliment = ({
 
     // The API is called with 'PROMPTS' when section is 'BIO' (see callApiForNewData),
     // so the response is stored under 'PROMPTS' — use that key to read back.
-    const lookupSection = section === 'BIO' ? 'PROMPTS' : section;
+    const lookupSection = section;
     const itemData = aiGeneratedData?.[lookupSection]?.[itemId];
     const apiData = itemData?.compliments ?? [];
     const updatedList = itemData?.updatedList ?? [];

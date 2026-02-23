@@ -1,5 +1,9 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { CommonCompliment, PersonalityInsightMsgCard } from './components';
+import {
+  BioReply,
+  CommonCompliment,
+  PersonalityInsightMsgCard,
+} from './components';
 // import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import type {
   Compliment,
@@ -469,6 +473,14 @@ const BubbleContent = ({
               );
               break;
             case 'BIO':
+              renderedMedia = (
+                <BioReply
+                  bio={complimentedOnAsset.meta?.bio}
+                  isSelfMessage={message.senderId === selfId}
+                  prompt={complimentedOnAsset.meta?.prompt}
+                />
+              );
+              break;
             case 'PROMPTS':
               renderedMedia = (
                 <View
@@ -1143,6 +1155,23 @@ const BubbleContent = ({
                 assetAspectRatio={aspectRatios[compliment.section]}
                 isVideo={isVideo}
                 url={url}
+              />
+            );
+            break;
+          case 'BIO':
+            renderedMedia = (
+              <BioReply
+                isSelfMessage={message.senderId === selfId}
+                bio={
+                  compliment.version == 0
+                    ? compliment.complimentedOnAsset.meta?.bio
+                    : compliment.meta?.prompts?.bio
+                }
+                prompt={
+                  compliment.version == 0
+                    ? compliment.complimentedOnAsset.meta?.prompt
+                    : compliment.meta?.prompts?.prompt
+                }
               />
             );
             break;
