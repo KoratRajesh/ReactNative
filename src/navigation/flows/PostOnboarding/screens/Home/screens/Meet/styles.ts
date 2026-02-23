@@ -76,6 +76,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 20,
   },
+  reactedtoallprofiles: {
+    color: colors.background.arcticBlue,
+    marginBottom: dimensions[6],
+    paddingHorizontal: dimensions[7],
+    textAlign: 'center',
+  },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
   revealedProfileAvatar: {
     borderColor: colors.greenShades.gShadesGreen_10,

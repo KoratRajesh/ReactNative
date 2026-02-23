@@ -66,8 +66,14 @@ const MeetScreen = ({ navigation }: Props) => {
     refetch,
   } = useOracleCuratedForYouQuery({});
 
-  const captureAboutMe = curatedForYou?.captureAboutMe;
-  const captureIdealMatch = curatedForYou?.captureIdealMatch;
+  // TODO: Verify capture logic. Currently:
+  // false (or missing) -> Show capture option ??
+  // true -> Hide capture option ??
+  const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
+  const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
+
+  //TODO: set condition for set true
+  const showReactedtoallprofiles = false;
 
   const { mutateAsync: revealMatchMutation } =
     useOracleRevealPendingMatchMutation({});
@@ -252,30 +258,33 @@ const MeetScreen = ({ navigation }: Props) => {
             <ArrowIcon color={colors.primary.yaleBlue} />
           </Pressable>
         </Show>
-        <View style={styles.curatedTitleWrapper}>
-          <ArrowDivider width={60} />
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/common/green-leaf.webp')}
-            style={styles.leftLeaf}
-          />
-          <StyledGradientText
-            colors={['#E1F5A2', '#8DCFA3']}
-            style={styles.curatedTitleText}
-            variant="h2"
-          >
-            Curated profiles
-          </StyledGradientText>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/common/green-leaf.webp')}
-            style={styles.rightLeaf}
-          />
-          <ArrowDivider width={60} />
-        </View>
+        <Show when={!showReactedtoallprofiles}>
+          <View style={styles.curatedTitleWrapper}>
+            <ArrowDivider width={60} />
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/common/green-leaf.webp')}
+              style={styles.leftLeaf}
+            />
+            <StyledGradientText
+              colors={['#E1F5A2', '#8DCFA3']}
+              style={styles.curatedTitleText}
+              variant="h2"
+            >
+              Curated profiles
+            </StyledGradientText>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/common/green-leaf.webp')}
+              style={styles.rightLeaf}
+            />
+            <ArrowDivider width={60} />
+          </View>
+        </Show>
       </View>
     ),
     [
+      showReactedtoallprofiles,
       onPressRevealedProfiles,
       revealPendingMatches?.pages,
       revealedProfilesCount,
@@ -299,17 +308,27 @@ const MeetScreen = ({ navigation }: Props) => {
   const footerComponent = useMemo(
     () => (
       <View style={styles.footerWrapper}>
-        <StyledText style={styles.footerText} variant="b2">
-          ⌛ Curated profiles will be refreshed everyday
-        </StyledText>
+        <Show
+          when={showReactedtoallprofiles}
+          fallback={
+            <StyledText style={styles.footerText} variant="b2">
+              ⌛ Curated profiles will be refreshed everyday
+            </StyledText>
+          }
+        >
+          <StyledText style={styles.reactedtoallprofiles} variant="b-ultra">
+            You reacted to all profiles for today, new profiles will be
+            refreshed everyday
+          </StyledText>
+        </Show>
         <MeetFooterVoiceCard
-          hasCaptureAboutMe={captureAboutMe}
-          hasCaptureIdealMatch={captureIdealMatch}
+          hasCaptureAboutMe={!captureAboutMe}
+          hasCaptureIdealMatch={!captureIdealMatch}
           onPressFooter={onPressFooter}
         />
       </View>
     ),
-    [captureAboutMe, captureIdealMatch, onPressFooter]
+    [captureAboutMe, captureIdealMatch, onPressFooter, showReactedtoallprofiles]
   );
 
   const keyExtractor = useCallback(
@@ -321,15 +340,20 @@ const MeetScreen = ({ navigation }: Props) => {
   }, [curatedForYou]);
 
   const onPressMicIcon = useCallback(() => {
+    const type = !captureIdealMatch ? 'ideal_match' : 'about_me';
     navigation.navigate('VoiceInput', {
-      type: 'ideal_match',
+      type,
       onSuccess: refetch,
     });
-  }, [navigation, refetch]);
+  }, [captureIdealMatch, navigation, refetch]);
 
   const hasCuratedProfiles = useMemo(() => {
     return (curatedForYou?.categories ?? []).length > 0;
   }, [curatedForYou?.categories]);
+
+  const showTopRightVoiceIcon = useMemo(() => {
+    return hasCuratedProfiles && (!captureAboutMe || !captureIdealMatch);
+  }, [captureAboutMe, captureIdealMatch, hasCuratedProfiles]);
 
   return (
     <ScreenFrame>
@@ -345,7 +369,7 @@ const MeetScreen = ({ navigation }: Props) => {
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Match maker</OutlinedText>
             </View>
-            <Show fallback={null} when={hasCuratedProfiles}>
+            <Show when={showTopRightVoiceIcon}>
               <Pressable
                 style={styles.microIconWrapper}
                 onPress={onPressMicIcon}
@@ -363,8 +387,8 @@ const MeetScreen = ({ navigation }: Props) => {
               when={hasCuratedProfiles}
               fallback={
                 <MeetEmptyState
-                  hasCaptureAboutMe={captureAboutMe}
-                  hasCaptureIdealMatch={captureIdealMatch}
+                  hasCaptureAboutMe={!captureAboutMe}
+                  hasCaptureIdealMatch={!captureIdealMatch}
                   onPresHeader={onPresHeader}
                 />
               }

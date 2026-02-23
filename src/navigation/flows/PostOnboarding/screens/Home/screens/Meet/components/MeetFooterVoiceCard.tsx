@@ -11,8 +11,8 @@ const MeetFooterVoiceCard = ({
   hasCaptureAboutMe,
 }: {
   onPressFooter: (type: 'ideal_match' | 'about_me') => void;
-  hasCaptureIdealMatch?: boolean;
-  hasCaptureAboutMe?: boolean;
+  hasCaptureIdealMatch: boolean;
+  hasCaptureAboutMe: boolean;
 }) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     hasCaptureIdealMatch ? 'ideal_match' : 'about_me'

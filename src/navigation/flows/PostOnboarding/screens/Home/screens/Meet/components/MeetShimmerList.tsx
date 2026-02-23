@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   },
   imageShimmer: {
     borderRadius: borderRadii.md,
-    height: CARD_HEIGHT - 20,
+    height: CARD_HEIGHT,
     width: CARD_WIDTH,
   },
   listContent: {
