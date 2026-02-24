@@ -55,7 +55,7 @@ const NoMatchesState = ({
               : colors.background.tidalGreen,
           }}
         >
-          {isNotifyClicked ? 'Notified' : 'Notify me'}
+          {isNotifyClicked ? 'Will notify you' : 'Notify me'}
         </StyledText>
       </Pressable>
       <View
