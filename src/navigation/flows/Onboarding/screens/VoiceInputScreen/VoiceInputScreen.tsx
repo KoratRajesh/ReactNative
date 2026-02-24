@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { StyleSheet, View } from 'react-native';
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 
 import { FlowName } from '@api/v1/auth/types';
 import type { Props } from './types';
@@ -43,10 +43,6 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     onNavigateNext();
   }, [onNavigateNext, logEvent]);
 
-  useEffect(() => {
-    logEvent('Appeared');
-  }, [logEvent]);
-
   return (
     <View style={styles.flex1}>
       <VoiceInputWrapper
@@ -54,7 +50,8 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         isResume={false}
         type={type}
         onClose={onSkipPress}
-        onContinue={() => logEvent('Continue button')}
+        onContinue={() => logEvent('Stop button')}
+        onIntroFinished={() => logEvent('Appeared')}
         onSelectLanguage={() => logEvent('Select Language')}
         onSuccess={onNavigateNext}
         onTapToSpeak={() => logEvent('Tap to Speak')}

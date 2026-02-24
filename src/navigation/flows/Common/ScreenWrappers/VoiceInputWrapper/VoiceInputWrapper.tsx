@@ -63,6 +63,7 @@ const VoiceInputWrapper = ({
   onError,
   isResume = false,
   startAutomatically = false,
+  onIntroFinished,
 }: VoiceInputWrapperProps) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -79,9 +80,10 @@ const VoiceInputWrapper = ({
 
     const timer = setTimeout(() => {
       setIsIntroFinished(true);
+      onIntroFinished?.();
     }, 2000 + ANIMATION_DURATION);
     return () => clearTimeout(timer);
-  }, [introAnim]);
+  }, [introAnim, onIntroFinished]);
 
   const animatedHeaderStyle = useAnimatedStyle(() => ({
     opacity: introAnim.value,

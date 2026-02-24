@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 
 import type { Props } from './types';
 import { VoiceInputWrapper } from '../../../Common';
@@ -34,10 +34,6 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     onNavigateNext();
   }, [onNavigateNext, logEvent]);
 
-  useEffect(() => {
-    logEvent('Appeared');
-  }, [logEvent]);
-
   return (
     <VoiceInputWrapper
       startAutomatically
@@ -46,6 +42,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       type={type}
       onClose={onClose}
       onContinue={() => logEvent('Stop button')}
+      onIntroFinished={() => logEvent('Appeared')}
       onTapToSpeak={() => logEvent('Tap to Speak')}
       onError={(error) => {
         logEvent('Error Appeared', { error });
