@@ -15,6 +15,14 @@ const styles = StyleSheet.create({
     height: 180,
   },
   avatarContainer: { gap: dimensions[1] },
+  betaTag: {
+    alignSelf: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_1,
+    borderRadius: borderRadii.full,
+    color: colors.greenShades.gShadesGreen_9,
+    paddingHorizontal: dimensions[1],
+    paddingVertical: dimensions[0.5],
+  },
   bg1Gradient: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: dimensions[10],

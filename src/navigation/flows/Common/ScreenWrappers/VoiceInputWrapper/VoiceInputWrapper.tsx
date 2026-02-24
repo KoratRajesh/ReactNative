@@ -811,6 +811,9 @@ const VoiceInputWrapper = ({
                     style={[animatedIntroStyle, styles.intro]}
                   >
                     <View style={styles.contentIntroInsideWrap}>
+                      <StyledText style={styles.betaTag} variant="c1-m">
+                        BETA
+                      </StyledText>
                       <FastImage
                         source={require('@images/common/bot-riya.webp')}
                         style={styles.botRiya}

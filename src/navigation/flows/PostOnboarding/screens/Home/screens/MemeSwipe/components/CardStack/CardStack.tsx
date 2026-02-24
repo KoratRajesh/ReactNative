@@ -421,7 +421,7 @@ const MemoizedCard = memo(
         case 'curated_profiles_card':
           isSwipeDisabled = true;
           enableAfterDelay = true;
-          renderedCard = <CuratedProfilesCard />;
+          renderedCard = <CuratedProfilesCard isFirstCard={isFirstCard} />;
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';

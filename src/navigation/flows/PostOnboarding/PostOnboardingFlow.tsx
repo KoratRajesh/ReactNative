@@ -942,9 +942,6 @@ const PostOnboardingFlow = () => {
   const { refetch: refetchAvailableItems, data: availableItems } =
     useFetchAvailableItems();
 
-  const { refetch: refetchOracleCuratedForYou } = useOracleCuratedForYouQuery({
-    enabled: false,
-  });
   const client = useQueryClient();
 
   const camalize = function camalize(str: string) {
@@ -1157,6 +1154,56 @@ const PostOnboardingFlow = () => {
       }
     );
   }, [client]);
+
+  const { data: curatedForYou, refetch: refetchOracleCuratedForYou } =
+    useOracleCuratedForYouQuery({});
+  const insertCuratedProfilesCard = useCallback(() => {
+    const curatedProfilesCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'curated_profiles_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'curated_profiles_card'
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            curatedProfilesCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
+  useEffect(() => {
+    if (
+      curatedForYou?.categories &&
+      curatedForYou.categories.length > 0 &&
+      config &&
+      !config.curatedProfilesIntroCardShown
+    ) {
+      insertCuratedProfilesCard();
+    }
+  }, [curatedForYou, config, insertCuratedProfilesCard]);
+
   useEffect(() => {
     if (
       !memeExaustCardInsertedRef.current &&

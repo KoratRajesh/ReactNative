@@ -1,106 +1,127 @@
 import {
   ArrowDivider,
-  CardFrame,
+  MatchMakerIcon,
   PrimaryButton,
   StyledGradientText,
   StyledText,
 } from '@components';
-import { Dimensions, StyleSheet, View } from 'react-native';
-import { colors, dimensions } from '@foundation';
-
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import MeetIcon from '../../../../components/MeetIcon';
 import { NavigationProp } from '../../types';
 import { useNavigation } from '@react-navigation/native';
 import { useOracleCuratedForYouQuery } from '@hooks';
+import CardFrame from '../CardFrame';
+import { Profile } from '@api/v3/matches/types';
+import { Animated, StyleSheet, View } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useEffect, useMemo, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const CuratedProfilesCard = () => {
+const CuratedProfilesCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
+  const progressAnim = useRef(new Animated.Value(100)).current;
+  const duration = 3000;
+
   const { data: curatedProfiles } = useOracleCuratedForYouQuery({});
-  const allProfiles = curatedProfiles?.categories
-    ?.flatMap((category) => category.profiles)
-    .slice(
-      0,
-      Math.min(
-        3,
-        curatedProfiles?.categories?.flatMap((category) => category.profiles)
-          .length ?? 0
-      )
-    );
+  const profiles = useMemo(() => {
+    const result: Profile[] = [];
+    const categories = curatedProfiles?.categories || [];
+    for (const category of categories) {
+      for (const profile of category.profiles) {
+        result.push(profile);
+        if (result.length >= 3) return result;
+      }
+    }
+    return result;
+  }, [curatedProfiles]);
+
+  useEffect(() => {
+    if (isFirstCard) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CuratedProfilesIntroCard,
+        eventName: 'Appeared',
+      });
+      Animated.timing(progressAnim, {
+        toValue: 0,
+        duration: duration,
+        useNativeDriver: false,
+      }).start();
+    }
+    return () => progressAnim.stopAnimation();
+  }, [isFirstCard, progressAnim, duration]);
+
   const navigation = useNavigation<NavigationProp>();
   const onPressSeeAllProfiles = () => {
     navigation.navigate('Meet');
   };
   return (
-    <CardFrame>
+    <CardFrame extraStyles={styles.cardFrame}>
       <View style={styles.wrapper}>
-        <LinearGradient
-          colors={['#0C526A', '#030707']}
-          locations={[0, 1]}
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            flexDirection: 'column',
-            justifyContent: 'center',
-            paddingHorizontal: 20,
-          }}
-        >
-          <StyledText
-            style={{ textAlign: 'center', color: colors.background.arcticBlue }}
-            variant="b-ultra"
-          >
-            Riya curated profiles for you
-          </StyledText>
-          <View style={styles.curatedTitleWrapper}>
-            <ArrowDivider width={60} />
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/common/green-leaf.webp')}
-              style={styles.leftLeaf}
-            />
-            <StyledGradientText
-              colors={['#E1F5A2', '#8DCFA3']}
-              style={styles.curatedTitleText}
-              variant="h2"
-            >
-              Curated profiles
-            </StyledGradientText>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/common/green-leaf.webp')}
-              style={styles.rightLeaf}
-            />
-            <ArrowDivider width={60} />
-          </View>
-          <View style={styles.profileImagesWrapper}>
-            {allProfiles?.map((profile) => (
-              <View key={profile.userId}>
-                <FastImage
-                  resizeMode="cover"
-                  source={{ uri: profile.profilePhotoUrl }}
-                  style={styles.profileImage}
-                />
-              </View>
-            ))}
-          </View>
-          <PrimaryButton
-            icon={<MeetIcon isActive />}
-            label="See all profiles"
-            size="lg"
-            textColor={colors.primary.yaleBlue}
-            variant="white"
-            onPress={onPressSeeAllProfiles}
+        <FastImage
+          source={require('@images/behaviour-score/rating-intro-card-bg.webp')}
+          style={styles.bgImage}
+        />
+        <View style={styles.progressContainer}>
+          <Animated.View
+            style={[
+              styles.progressBar,
+              {
+                width: progressAnim.interpolate({
+                  inputRange: [0, 100],
+                  outputRange: ['0%', '100%'],
+                }),
+              },
+            ]}
           />
-        </LinearGradient>
+        </View>
+        <StyledText style={styles.title} variant="b-ultra">
+          Riya curated profiles from previous conversation
+        </StyledText>
+        <View style={styles.curatedTitleWrapper}>
+          <ArrowDivider width={60} />
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/common/green-leaf.webp')}
+            style={styles.leftLeaf}
+          />
+          <StyledGradientText
+            colors={['#E1F5A2', '#8DCFA3']}
+            style={styles.curatedTitleText}
+            variant="h2"
+          >
+            Curated profiles
+          </StyledGradientText>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/common/green-leaf.webp')}
+            style={styles.rightLeaf}
+          />
+          <ArrowDivider width={60} />
+        </View>
+        <View style={styles.profileImagesWrapper}>
+          {profiles?.map((profile) => (
+            <FastImage
+              key={profile.userId}
+              resizeMode="cover"
+              source={{ uri: profile.profilePhotoUrl }}
+              style={styles.profileImage}
+            />
+          ))}
+        </View>
+        <PrimaryButton
+          icon={<MatchMakerIcon />}
+          label="See all profiles"
+          size="lg"
+          textColor={colors.primary.yaleBlue}
+          variant="white"
+          onPress={onPressSeeAllProfiles}
+        />
       </View>
     </CardFrame>
   );
 };
 
 const styles = StyleSheet.create({
+  bgImage: StyleSheet.absoluteFillObject,
+  cardFrame: { borderWidth: 0 },
   curatedTitleText: {
     textAlign: 'center',
   },
@@ -116,25 +137,40 @@ const styles = StyleSheet.create({
     width: 8,
   },
   profileImage: {
-    aspectRatio: 3 / 4,
-    borderRadius: 20,
-    height: (Dimensions.get('window').width - 40 - 40 - 20) / 3,
+    borderRadius: borderRadii.lg,
+    height: 120,
+    width: 96,
   },
   profileImagesWrapper: {
     flexDirection: 'row',
-    gap: 10,
+    gap: dimensions[4],
     justifyContent: 'center',
-    marginTop: 20,
+  },
+  progressBar: {
+    backgroundColor: colors.background.tidalGreen,
+    height: '100%',
+  },
+  progressContainer: {
+    backgroundColor: colors.common.transparent,
+    bottom: 0,
+    height: dimensions[1.5],
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
   },
   rightLeaf: {
     height: 20,
     transform: [{ scaleX: -1 }],
     width: 8,
   },
+  title: { color: colors.background.arcticBlue, textAlign: 'center' },
   wrapper: {
     alignItems: 'center',
     flex: 1,
+    gap: dimensions[10],
     justifyContent: 'center',
+    paddingHorizontal: dimensions[5],
   },
 });
 

@@ -359,6 +359,22 @@ const MeetScreen = ({ navigation }: Props) => {
     [navigation, refetch]
   );
 
+  const hasCuratedProfiles = useMemo(() => {
+    return (curatedForYou?.categories ?? []).length > 0;
+  }, [curatedForYou?.categories]);
+
+  const feedbackComponent = useMemo(
+    () =>
+      hasCuratedProfiles ? (
+        <Pressable style={styles.haveFeedback}>
+          <StyledText style={styles.haveFeedbackText} variant="h4">
+            Have feedback?
+          </StyledText>
+        </Pressable>
+      ) : null,
+    [hasCuratedProfiles]
+  );
+
   const footerComponent = useMemo(
     () => (
       <View style={styles.footerWrapper}>
@@ -370,20 +386,10 @@ const MeetScreen = ({ navigation }: Props) => {
             </StyledText>
           }
         >
-          <View
-            style={{
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
+          <View style={styles.reactedAllprofilesWrap}>
             <FastImage
               source={require('@images/common/GreenTick.webp')}
-              style={{
-                height: 44,
-                width: 44,
-                marginBottom: 12,
-              }}
+              style={styles.greenTick}
             />
             <StyledText style={styles.reactedtoallprofiles} variant="b-ultra">
               You reacted to all profiles for today, new profiles will be
@@ -396,9 +402,16 @@ const MeetScreen = ({ navigation }: Props) => {
           captureIdealMatch={captureIdealMatch}
           onPressFooter={onPressFooter}
         />
+        {feedbackComponent}
       </View>
     ),
-    [captureAboutMe, captureIdealMatch, onPressFooter, showReactedtoallprofiles]
+    [
+      captureAboutMe,
+      captureIdealMatch,
+      feedbackComponent,
+      onPressFooter,
+      showReactedtoallprofiles,
+    ]
   );
 
   const keyExtractor = useCallback(
@@ -408,10 +421,6 @@ const MeetScreen = ({ navigation }: Props) => {
   const listData = useMemo(() => {
     return curatedForYou?.categories ?? [];
   }, [curatedForYou]);
-
-  const hasCuratedProfiles = useMemo(() => {
-    return (curatedForYou?.categories ?? []).length > 0;
-  }, [curatedForYou?.categories]);
 
   return (
     <ScreenFrame>
@@ -425,7 +434,10 @@ const MeetScreen = ({ navigation }: Props) => {
         <View style={[styles.header, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
-              <OutlinedText variant="h2-pro">Matchmaker</OutlinedText>
+              <OutlinedText variant="h2-pro">Match maker</OutlinedText>
+              <StyledText style={styles.betaTag} variant="c1-m">
+                BETA
+              </StyledText>
             </View>
           </View>
         </View>
@@ -436,12 +448,7 @@ const MeetScreen = ({ navigation }: Props) => {
             <Show
               when={hasCuratedProfiles}
               fallback={
-                <View
-                  style={{
-                    flex: 1,
-                    gap: 12,
-                  }}
-                >
+                <View style={styles.emptyStateWrapper}>
                   <Show when={revealedProfilesCount > 0}>
                     <Pressable
                       style={styles.revealedProfilesButton}

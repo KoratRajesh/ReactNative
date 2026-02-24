@@ -474,6 +474,10 @@ const ContentContainer = ({
         //not required for now
       } else if (bucket === 'intrest_selection_card') {
         //not required for now
+      } else if (bucket === 'curated_profiles_card') {
+        initData({
+          curatedProfilesIntroCardShown: true,
+        });
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -521,7 +525,8 @@ const ContentContainer = ({
           args.data.bucket === 'ai_companion_intro_card' ||
           args.data.bucket === 'religion_selection_card' ||
           args.data.bucket === 'intrest_selection_card' ||
-          args.data.bucket === 'global_ai_search_card'
+          args.data.bucket === 'global_ai_search_card' ||
+          args.data.bucket === 'curated_profiles_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {

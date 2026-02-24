@@ -2,6 +2,14 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  betaTag: {
+    backgroundColor: colors.typography.vampireBlack,
+    borderRadius: borderRadii.full,
+    color: colors.background.tidalGreen,
+    marginTop: dimensions[1],
+    paddingHorizontal: dimensions[1],
+    paddingVertical: dimensions[0.5],
+  },
   bgOverlay: StyleSheet.absoluteFillObject,
   contentWrapper: {
     flex: 1,
@@ -15,6 +23,10 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'center',
     marginTop: dimensions[2],
+  },
+  emptyStateWrapper: {
+    flex: 1,
+    gap: dimensions[3],
   },
   footerText: {
     alignItems: 'center',
@@ -34,6 +46,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   footerWrapper: {},
+  greenTick: {
+    height: dimensions[11],
+    marginBottom: dimensions[3],
+    width: dimensions[11],
+  },
+  haveFeedback: {
+    alignItems: 'center',
+  },
+  haveFeedbackText: { color: colors.background.tidalGreen },
   header: {
     alignItems: 'center',
   },
@@ -48,7 +69,9 @@ const styles = StyleSheet.create({
   },
   headingWrapper: {
     alignItems: 'center',
+    flexDirection: 'row',
     flex: 1,
+    gap: dimensions[3],
     justifyContent: 'center',
     paddingBottom: dimensions[5],
   },
@@ -75,6 +98,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'absolute',
     right: 20,
+  },
+  reactedAllprofilesWrap: {
+    alignItems: 'center',
+    flexDirection: 'column',
+    justifyContent: 'center',
   },
   reactedtoallprofiles: {
     color: colors.background.arcticBlue,
