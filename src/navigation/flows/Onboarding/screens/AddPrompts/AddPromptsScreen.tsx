@@ -46,13 +46,20 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   });
 
   const onTipsClick = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPrompts,
-      eventName: 'Prompt Type',
-      properties: {
-        action: 'info_icon',
-      },
-    });
+    if (localPrompt.prompt === 'Bio') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBio,
+        eventName: 'Bio Hint Clicked',
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPrompts,
+        eventName: 'Prompt Type',
+        properties: {
+          action: 'info_icon',
+        },
+      });
+    }
   };
 
   const onPressBack = () => {
@@ -92,15 +99,17 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
 
   const saveAnswerAndCloseSheet = useCallback(
     ({ answer, prompt }) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingPrompts,
-        eventName: 'Prompt Type',
-        properties: {
-          action: 'save',
-          type: prompt,
-          prompt_text: answer,
-        },
-      });
+      if (prompt !== 'Bio') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingPrompts,
+          eventName: 'Prompt Type',
+          properties: {
+            action: 'save',
+            type: prompt,
+            prompt_text: answer,
+          },
+        });
+      }
       const formattedText = answer.replace(/\s/g, '');
       if (formattedText.length === 0) return;
 
@@ -153,11 +162,13 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         return <View />;
     }
   }, [
-    onSelectPromt,
     currentPromtType,
+    localPrompt.response,
+    localPrompt.prompt,
     isLoading,
-    localPrompt,
     saveAnswerAndCloseSheet,
+    onTipsClick,
+    onSelectPromt,
   ]);
 
   useEffect(() => {

@@ -3,6 +3,7 @@ import {
   useAIPromptFeedback,
   useAiProfileFeatureStatus,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
@@ -87,7 +88,9 @@ const AddBio = ({
         setAiFeedback(data.feedback);
         setAnswerType(data.answer_type);
         AnalyticsManager.logEvent({
-          eventType: EventEnum.EditProfilePrompt,
+          eventType: isOnboarding
+            ? EventEnum.OnboardingBio
+            : EventEnum.EditProfileBio,
           eventName: 'AI feedback generated',
           properties: { prompt: selectedPrompt, response: bioText, aiFeedback },
         });
@@ -95,10 +98,34 @@ const AddBio = ({
       },
     });
 
+  const { data: welcomeData } = useWelcomeApiQuery();
+
   const saveBio = async () => {
     usedAI.current = true;
     Keyboard.dismiss();
     textInputRef.current?.blur();
+
+    if (isOnboarding) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBio,
+        eventName: 'Continue button',
+        properties: {
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
+        },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfileBio,
+        eventName: 'Save Button',
+        properties: {
+          is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+          is_profile_verified:
+            userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+          is_ai_for_profile_used: usedAI.current ? 'yes' : 'no',
+        },
+      });
+    }
 
     onSubmit && onSubmit({ answer: bioText, isExternal: false });
   };
@@ -153,13 +180,16 @@ const AddBio = ({
     select: (data) => ({
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      flowName: data.flowName,
     }),
   });
 
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
     AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePrompt,
+      eventType: isOnboarding
+        ? EventEnum.OnboardingBio
+        : EventEnum.EditProfileBio,
       eventName: 'Get ai feedback',
       properties: {
         prompt: selectedPrompt,

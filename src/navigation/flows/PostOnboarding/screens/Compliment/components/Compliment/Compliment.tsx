@@ -183,8 +183,6 @@ const Compliment = ({
     const itemId = selectedAsset.id;
     const currentKey = `${section}-${itemId}`;
 
-    // The API is called with 'PROMPTS' when section is 'BIO' (see callApiForNewData),
-    // so the response is stored under 'PROMPTS' — use that key to read back.
     const lookupSection = section;
     const itemData = aiGeneratedData?.[lookupSection]?.[itemId];
     const apiData = itemData?.compliments ?? [];
@@ -367,6 +365,7 @@ const Compliment = ({
 
   const { skipProfileForType } = useMatchRecEligibleNudgeTrigger();
   const onTapMakeItBetter = () => {
+    console.log('>>localComplimentData', localComplimentData);
     skipProfileForType('AI_COMPLIMENT', matchUserId);
     if (forPoke) {
       AnalyticsManager.logEvent({

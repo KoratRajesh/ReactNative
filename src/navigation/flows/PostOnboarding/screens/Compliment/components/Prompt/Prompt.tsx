@@ -119,7 +119,7 @@ const Prompt = ({ bioPromptResponses, index, type }: Props) => {
             prompt,
           },
         },
-        section: 'PROMPTS',
+        section: type === 'BIO' ? 'BIO' : 'PROMPTS',
         meta: {
           prompts: {
             bio: response,
@@ -129,7 +129,7 @@ const Prompt = ({ bioPromptResponses, index, type }: Props) => {
       };
       updateComplimentData(compliment);
     },
-    [updateComplimentData]
+    [type, updateComplimentData]
   );
 
   const onViewableItemsChanged = useCallback(

@@ -169,7 +169,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
 
   const onTipsClick = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePrompt,
+      eventType: EventEnum.EditProfileBio,
       eventName: 'Bio Hint Clicked',
     });
   };
@@ -199,7 +199,9 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
 
   const saveAnswerAndCloseSheet = useCallback(
     ({ answer, prompt, isExternal }) => {
-      handleEvent();
+      if (prompt !== 'Bio') {
+        handleEvent();
+      }
       const formattedText = answer.replace(/\s/g, '');
       if (formattedText.length === 0) return;
       if (bioOnly) {

@@ -13,6 +13,7 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -23,7 +24,7 @@ import Toast from 'react-native-toast-message';
 import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types';
 import { EditProfileNavigationProp } from '../../../types';
 
-const BioWidget = () => {
+const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
 
   const { data: userBio } = useUserDetailsQuery({
@@ -83,6 +84,23 @@ const BioWidget = () => {
       return;
     }
     AnalyticsManager.logEvent({
+      eventType: isOnboarding
+        ? EventEnum.OnboardingBio
+        : EventEnum.EditProfileBio,
+      eventName: 'Add Bio',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+        is_profile_verified:
+          userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+        is_ai_for_profile_used:
+          primitiveStorage.getBoolean(
+            MetaInfoStorageKeys.UsedMakeItBetterPrompt
+          ) ?? false
+            ? 'yes'
+            : 'no',
+      },
+    });
+    AnalyticsManager.logEvent({
       eventType: EventEnum.PromptBottomSheet,
       eventName: 'Option selected',
       properties: {
@@ -94,17 +112,19 @@ const BioWidget = () => {
     });
     setTimeout(() => {
       navigation.navigate('AddPrompts', {
-        type: 'Add a bio',
+        type: 'Add a bio' as BioPromtType,
         promt: 'Bio',
         index: 0,
         response: '',
         onPromtSave: () => {},
         bioOnly: true,
+        isOnboarding: isOnboarding,
       });
     }, 250);
   }, [
     isAiProfileLifetime,
     isBioAdded,
+    isOnboarding,
     navigation,
     onPressEdit,
     userData?.onboardingMode,
@@ -114,40 +134,45 @@ const BioWidget = () => {
     (calledFromAi: boolean) => {
       menuSheetRef.current?.dismiss();
       AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePrompt,
-        eventName: 'Option Selected',
+        eventType: isOnboarding
+          ? EventEnum.OnboardingBio
+          : EventEnum.EditProfileBio,
+        eventName: 'Edit Bio',
         properties: {
-          option: 'Edit answer',
           onboarding_mode: userData?.onboardingMode,
         },
       });
+      const bioIndex = (bioPromptResponses ?? []).findIndex(
+        (prompt) => prompt.prompt === 'Bio'
+      );
       setTimeout(() => {
         navigation.navigate('AddPrompts', {
           type: BioPromtType.AddBio,
-          promt: 'Bio',
-          index: 0,
-          response: userBio?.response ?? '',
-          bioOnly: true,
+          promt: (bioPromptResponses ?? [])[bioIndex]?.prompt,
+          index: bioIndex,
+          response: (bioPromptResponses ?? [])[bioIndex]?.response,
           onPromtSave: () => {},
           showFeedbackButton: calledFromAi,
+          isOnboarding: isOnboarding,
         });
       }, 500);
     },
-    [userBio, navigation, userData?.onboardingMode]
+    [bioPromptResponses, navigation, userData?.onboardingMode, isOnboarding]
   );
   const closeMenuAndDeleteResponses = useCallback(() => {
     menuSheetRef.current?.dismiss();
 
     mutateAsync({ bioPromptResponses: bioPromptResponses });
     AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePrompt,
-      eventName: 'Option Selected',
+      eventType: isOnboarding
+        ? EventEnum.OnboardingBio
+        : EventEnum.EditProfileBio,
+      eventName: 'Remove Bio',
       properties: {
-        option: 'Remove this section',
         onboarding_mode: userData?.onboardingMode,
       },
     });
-  }, [bioPromptResponses, mutateAsync, userData?.onboardingMode]);
+  }, [bioPromptResponses, mutateAsync, userData?.onboardingMode, isOnboarding]);
 
   const onPressWriteWithAi = useCallback(() => {
     if (isAiProfileLifetime) {
@@ -158,7 +183,7 @@ const BioWidget = () => {
         params: {
           groupType: 'AI_PROFILE_ASSISTANT',
           isSwipeable: false,
-          source: 'Bio Widget Write With AI',
+          source: 'Add Prompts',
           onSuccess: (
             type: string,
             _label: string,
