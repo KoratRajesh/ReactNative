@@ -179,6 +179,13 @@ const MeetScreen = ({ navigation }: Props) => {
     return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
   }, [availableItems]);
 
+  const totalProfilesCount = useMemo(() => {
+    return (curatedForYou?.categories ?? []).reduce(
+      (acc, cat) => acc + (cat.count || cat.profiles?.length || 0),
+      0
+    );
+  }, [curatedForYou?.categories]);
+
   const logMeetScreenEvent = useCallback(
     (
       eventType: EventEnum,
@@ -192,13 +199,14 @@ const MeetScreen = ({ navigation }: Props) => {
           flow: 'match_maker',
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
+          no_of_profiles: totalProfilesCount,
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
           ...(properties ?? {}),
         },
       });
     },
-    [revealPendingMatches?.pages, totalReveals]
+    [revealPendingMatches?.pages, totalProfilesCount, totalReveals]
   );
 
   useFocusEffect(
@@ -209,6 +217,7 @@ const MeetScreen = ({ navigation }: Props) => {
       }
       if (isFocusedLoggedRef.current) return;
       logMeetScreenEvent(EventEnum.AISearchScreen, 'Appeared');
+      logMeetScreenEvent(EventEnum.MatchMakerProfiles, 'Appeared');
       isFocusedLoggedRef.current = true;
     }, [logMeetScreenEvent])
   );
@@ -252,13 +261,8 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressProfile = useCallback(
     async (profile: Profile) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.AISearchResult,
-        eventName: 'Profile Mini-Reveal - Clicked',
-        properties: {
-          other_user_id: profile.userId,
-          screen: 'Meet Screen',
-        },
+      logMeetScreenEvent(EventEnum.AISearchResult, 'Profile Clicked', {
+        other_user_id: profile.userId,
       });
       if (profile.revealed) {
         skipOpenedEventRef.current = true;
@@ -279,6 +283,13 @@ const MeetScreen = ({ navigation }: Props) => {
         availableItems?.itemsAvailable.u1AiSearchReveal <= 0
       ) {
         skipOpenedEventRef.current = true;
+        logMeetScreenEvent(
+          EventEnum.AISearchResult,
+          'Profile Mini-Reveal - Appeared',
+          {
+            other_user_id: profile.userId,
+          }
+        );
         navigation.navigate('NewAiProfileRevealView', {
           profile: profile,
           flow: 'match_maker',
@@ -314,6 +325,7 @@ const MeetScreen = ({ navigation }: Props) => {
       }
     },
     [
+      logMeetScreenEvent,
       availableItems?.itemsAvailable.u1AiSearchReveal,
       navigation,
       revealMatchMutation,
@@ -406,12 +418,24 @@ const MeetScreen = ({ navigation }: Props) => {
     ]
   );
 
+  const onSelectFooterQuestion = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      logMeetScreenEvent(EventEnum.AISearchResult, 'Select Question', {
+        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      });
+    },
+    [logMeetScreenEvent]
+  );
+
   const onPressFooter = useCallback(
     (type: 'ideal_match' | 'about_me') => {
+      logMeetScreenEvent(EventEnum.AISearchResult, 'Tap to Speak', {
+        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      });
       skipOpenedEventRef.current = true;
       navigation.navigate('ProfileVoiceInput', { type });
     },
-    [navigation]
+    [logMeetScreenEvent, navigation]
   );
 
   const onPresHeader = useCallback(
@@ -481,11 +505,13 @@ const MeetScreen = ({ navigation }: Props) => {
           captureAboutMe={captureAboutMe}
           captureIdealMatch={captureIdealMatch}
           onPressFooter={onPressFooter}
+          onSelectChip={onSelectFooterQuestion}
         />
         {feedbackComponent}
       </View>
     ),
     [
+      onSelectFooterQuestion,
       captureAboutMe,
       captureIdealMatch,
       feedbackComponent,
@@ -554,10 +580,7 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressNotifyMe = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Shortcut,
-      eventName: 'Notify CTA clicked',
-    });
+    logMeetScreenEvent(EventEnum.AISearchScreen, 'Notify CTA clicked');
 
     try {
       const currentStatus = await NotificationManager.getPermissionStatus();
@@ -579,7 +602,7 @@ const MeetScreen = ({ navigation }: Props) => {
     } catch (error) {
       // Logger.error({ error: error as Error });
     }
-  }, [authToken, handleGrant]);
+  }, [authToken, handleGrant, logMeetScreenEvent]);
 
   return (
     <ScreenFrame>
@@ -660,7 +683,7 @@ const MeetScreen = ({ navigation }: Props) => {
                           captureAboutMe={captureAboutMe}
                           captureIdealMatch={captureIdealMatch}
                           onPressFooter={onPressFooter}
-                          // onSelectChip={onSelectQuestion}
+                          onSelectChip={onSelectFooterQuestion}
                         />
                       </ScrollView>
                     }
