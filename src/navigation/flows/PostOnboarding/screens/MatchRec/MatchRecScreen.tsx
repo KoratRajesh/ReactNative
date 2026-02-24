@@ -264,6 +264,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const globalAisearchProfile = route.params.globalSearchSelectedProfile;
   const isFromGlobalSearch = globalAisearchProfile !== undefined;
   const screenType = route.params.screenType || '';
+  const flowName =
+    screenType === 'U1_ORACLE_CURATED_PENDING' ||
+    screenType === 'U1_ORACLE_CURATED_REVEAL'
+      ? 'match_maker'
+      : null;
   const profileId = route.params.exhaustionProfileId;
   const undoProfile = route.params.undoProfile;
 
@@ -412,11 +417,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         is_revealed_profile: isFromGlobalSearch,
         ...getCommonProperties(),
         ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
+        ...(flowName ? { flow: flowName } : {}),
       },
     });
     allowBackActionRef.current = true;
     navigation.goBack();
   }, [
+    flowName,
     getCommonProperties,
     isFromGlobalSearch,
     latestUndoProfile,
@@ -446,8 +453,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       popular_profile_nudge_shown: nudgePrompted,
       has_compliment_balance: complimentCount > 0,
       has_supervibe_balance: superLikeCount > 0,
+      ...(flowName ? { flow: flowName } : {}),
     };
   }, [
+    flowName,
     complimentCount,
     localMatchData?.otherUserProfile,
     twoXMemeProfile?.otherUserProfile,
@@ -640,6 +649,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       eventName: 'Fill your profile nudge Clicked',
       properties: {
         onboarding_mode: userDetails?.flowName,
+        ...(flowName ? { flow: flowName } : {}),
       },
     });
     navigation.navigate('UserProfile', {
@@ -648,7 +658,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         addPhoto: true,
       },
     });
-  }, [navigateBack, navigation, userDetails?.flowName]);
+  }, [navigateBack, navigation, userDetails?.flowName, flowName]);
 
   const onBoostPaymentSuccess = useCallback(
     (
@@ -1007,6 +1017,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       from_shortcut: shortcutProfile !== undefined,
       has_compliment_balance: complimentCount > 0,
       has_supervibe_balance: superLikeCount > 0,
+      ...(flowName ? { flow: flowName } : {}),
       //ADD UNDO INFO
       ...(shortcutProfile !== undefined && {
         screen_ab_exp_variant: shortcutUserVarient,
@@ -1026,6 +1037,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       are_zodiacs_same: areZodiacsSame,
     };
   }, [
+    flowName,
     complimentCount,
     localMatchData?.otherUserProfile,
     nudgePrompted,
@@ -1848,11 +1860,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           screen: 'MatchRec Screen',
           matchType:
             route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+          ...(flowName ? { flow: flowName } : {}),
         },
       });
     }
     ugcRef.current?.present();
-  }, [localMatchData, route.params.type]);
+  }, [localMatchData, route.params.type, flowName]);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -1884,10 +1897,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       properties: {
         matchType:
           route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+        ...(flowName ? { flow: flowName } : {}),
       },
     });
     verifiedRef.current?.present();
-  }, [route.params.type, show2XBlocker]);
+  }, [route.params.type, show2XBlocker, flowName]);
 
   const navigateToSwipeMemes = useCallback(() => {
     allowBackActionRef.current = true;
@@ -2199,6 +2213,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           are_zodiacs_same: areZodiacsSame,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
+          ...(flowName ? { flow: flowName } : {}),
           eligible_for_ai_compliment:
             route.params.type === 'pending' &&
             (initData?.isAiComplimentEnabled ?? false),
@@ -2206,6 +2221,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
     },
     [
+      flowName,
       userDetails?.sunsign,
       incognitoStatus,
       matchProfileData?.matchDetails?.locationText,
@@ -2564,6 +2580,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           : 'disabled',
         undo_ab_exp_variant: undoVariant,
         screen: 'MatchRec Screen',
+        ...(flowName ? { flow: flowName } : {}),
       },
     });
     if (latestUndoProfile) {
@@ -2582,6 +2599,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       setIsUndoInfoModalVisible(true);
     }
   }, [
+    flowName,
     shortcutProfile,
     undoFrom,
     undoProfile,

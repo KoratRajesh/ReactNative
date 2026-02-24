@@ -30,6 +30,7 @@ import {
   useAuth,
   useFetchAvailableItems,
   useOracleCuratedForYouQuery,
+  useOracleFeedbackMutation,
   useOracleNotifyMeMutation,
   useOracleRevealPendingMatchMutation,
   useOracleRevealPendingMatchesPaginated,
@@ -76,11 +77,7 @@ const MeetScreen = ({ navigation }: Props) => {
     () => ({ paddingTop: Math.max(top, dimensions[12]) }),
     [top]
   );
-  const {
-    data: curatedForYou,
-    isLoading,
-    refetch,
-  } = useOracleCuratedForYouQuery({});
+  const { data: curatedForYou, isLoading } = useOracleCuratedForYouQuery({});
 
   const [showCuratingProfiles, setShowCuratingProfiles] = useState(
     primitiveStorage.getBoolean(MetaInfoStorageKeys.ShowCuratingProfiles) ??
@@ -257,7 +254,7 @@ const MeetScreen = ({ navigation }: Props) => {
     async (profile: Profile) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AISearchResult,
-        eventName: 'Profile Clicked',
+        eventName: 'Profile Mini-Reveal - Clicked',
         properties: {
           other_user_id: profile.userId,
           screen: 'Meet Screen',
@@ -284,6 +281,7 @@ const MeetScreen = ({ navigation }: Props) => {
         skipOpenedEventRef.current = true;
         navigation.navigate('NewAiProfileRevealView', {
           profile: profile,
+          flow: 'match_maker',
           onBackPress: async () => {
             const data = await revealMatchMutation({
               userId: profile.userId,
@@ -411,9 +409,9 @@ const MeetScreen = ({ navigation }: Props) => {
   const onPressFooter = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type, onSuccess: refetch });
+      navigation.navigate('ProfileVoiceInput', { type });
     },
-    [navigation, refetch]
+    [navigation]
   );
 
   const onPresHeader = useCallback(
@@ -422,9 +420,9 @@ const MeetScreen = ({ navigation }: Props) => {
         question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type, onSuccess: refetch });
+      navigation.navigate('ProfileVoiceInput', { type });
     },
-    [logMeetScreenEvent, navigation, refetch]
+    [logMeetScreenEvent, navigation]
   );
 
   const hasCuratedProfiles = useMemo(() => {
@@ -504,20 +502,31 @@ const MeetScreen = ({ navigation }: Props) => {
     return curatedForYou?.categories ?? [];
   }, [curatedForYou]);
 
+  const { mutate: updateOracleFeedbackMutation, isLoading: isFeedbackLoading } =
+    useOracleFeedbackMutation({
+      onSuccess: () => {
+        Toast.show({
+          type: 'successToast',
+          text1: 'Feedback submitted!',
+          text2: 'Thanks for helping us improve',
+        });
+      },
+    });
   const feedbackSheetRef = useRef<BottomSheetRef>(null);
   const onSubmitFeedback = useCallback(
     (feedback: string) => {
+      if (isFeedbackLoading) return;
       logMeetScreenEvent(EventEnum.AISearchScreen, 'Feedback Submitted', {
         feedback,
       });
       feedbackSheetRef.current?.dismiss();
-      Toast.show({
-        type: 'successToast',
-        text1: 'Feedback submitted!',
-        text2: 'Thanks for helping us improve',
+      updateOracleFeedbackMutation({
+        payload: {
+          feedback_text: feedback.trim(),
+        },
       });
     },
-    [logMeetScreenEvent]
+    [isFeedbackLoading, logMeetScreenEvent, updateOracleFeedbackMutation]
   );
 
   const { mutateAsync: requestOracleNotifyMe } = useOracleNotifyMeMutation();
@@ -715,7 +724,7 @@ const MeetScreen = ({ navigation }: Props) => {
       <BottomSheet ref={feedbackSheetRef}>
         <PIAccuracyFeedbackSheet
           baseButtonLabel="Send feedback"
-          isLoading={false}
+          isLoading={isFeedbackLoading}
           placeholder="Help us improve"
           showSubtitle={false}
           title="Share your feedback"

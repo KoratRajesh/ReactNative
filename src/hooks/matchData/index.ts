@@ -57,3 +57,4 @@ export { default as useOracleCuratedForYouQuery } from './useOracleCuratedForYou
 export { default as useOracleRevealPendingMatchMutation } from './useOracleRevealPendingMatchMutation';
 export { default as useOracleRevealPendingMatchesPaginated } from './useOracleRevealPendingMatchesPaginated';
 export { default as useOracleNotifyMeMutation } from './useOracleNotifyMeMutation';
+export { default as useOracleFeedbackMutation } from './useOracleFeedbackMutation';

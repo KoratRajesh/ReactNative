@@ -2195,7 +2195,7 @@ const PostOnboardingFlow = () => {
         ) {
           navigation.navigate('ProfileVoiceInput', {
             type: 'about_me',
-            onSuccess: refetchOracleCuratedForYou,
+            // onSuccess: refetchOracleCuratedForYou,
           });
           consumeCurrentIntervention();
           processNextIntervention();

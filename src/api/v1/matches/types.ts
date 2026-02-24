@@ -193,6 +193,11 @@ interface UpdateSyFiltersPayload extends BaseAPIPayload {
     only_verified_profiles: boolean;
   };
 }
+interface UpdateOracleFeedbackPayload extends BaseAPIPayload {
+  payload: {
+    feedback_text: string;
+  };
+}
 
 interface GetShowFeedbackAPIResponseRaw extends BaseAPIResponse {
   success: boolean;
@@ -259,4 +264,5 @@ export type {
   SetAdvancedFiltersPayload,
   AdvancedFiltersPayload,
   AdvancedFiltersAPIResponse,
+  UpdateOracleFeedbackPayload,
 };

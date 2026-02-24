@@ -74,10 +74,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const NewAiProfileRevealView = ({
   route,
 }: {
-  route: RouteProp<{ params: { profile: Profile; onBackPress: () => void } }>;
+  route: RouteProp<{
+    params: { profile: Profile; onBackPress: () => void; flow?: string };
+  }>;
 }) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
-  const { profile, onBackPress } = route.params;
+  const { profile, onBackPress, flow } = route.params;
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
@@ -224,6 +226,7 @@ const NewAiProfileRevealView = ({
         source: 'Global Ai Search',
         price: selectedPlans[0]?.productDetails?.price ?? 0,
         groupType: selectedPlans[0]?.productDetails?.groupType,
+        ...(flow ? { flow } : {}),
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PaymentFailedPopup,
@@ -231,7 +234,7 @@ const NewAiProfileRevealView = ({
         properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [item, selectedPlans]
+    [item, selectedPlans, flow]
   );
 
   const offerType = useMemo(
@@ -254,6 +257,7 @@ const NewAiProfileRevealView = ({
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
+        ...(flow ? { flow } : {}),
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
@@ -261,7 +265,7 @@ const NewAiProfileRevealView = ({
         properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [abExperiment, item, offerType]
+    [abExperiment, item, offerType, flow]
   );
 
   const paymentSuccessBalance = useMemo(() => {
@@ -410,11 +414,12 @@ const NewAiProfileRevealView = ({
           screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
+          ...(flow ? { flow } : {}),
         },
       });
     }
     setSuccessWithInfoModalVisible(true);
-  }, [selectedPlans, abExperiment]);
+  }, [selectedPlans, abExperiment, flow]);
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {

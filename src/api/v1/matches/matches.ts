@@ -17,6 +17,7 @@ import type {
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
+  UpdateOracleFeedbackPayload,
   UpdateSyFiltersPayload,
 } from './types';
 import {
@@ -160,6 +161,19 @@ const updateSyFilters = async ({
 }: UpdateSyFiltersPayload) => {
   return await fetcher<BaseAPIResponse>(
     `${PATH_PREFIX}/schmoozed-you/filters`,
+    {
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+const updateOracleFeedback = async ({
+  authToken,
+  payload,
+}: UpdateOracleFeedbackPayload) => {
+  return await fetcher<BaseAPIResponse>(
+    `${PATH_PREFIX}/pending-match/oracle/feedback`,
     {
       headers: getHeaders({ authToken }),
       body: JSON.stringify(payload),
@@ -629,5 +643,6 @@ export {
   requestOracleNotifyMe,
   revealOraclePendingMatch,
   getOracleCuratedForYou,
+  updateOracleFeedback,
   getOracleRevealPendingMatchesPaginated,
 };
