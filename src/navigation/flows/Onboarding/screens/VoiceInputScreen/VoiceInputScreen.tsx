@@ -50,10 +50,9 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         isResume={false}
         type={type}
         onClose={onSkipPress}
-        onContinue={() => logEvent('Stop button')}
+        onContinue={(props) => logEvent('Stop button', props)}
         onIntroFinished={() => logEvent('Appeared')}
         onSelectLanguage={() => logEvent('Select Language')}
-        onSuccess={onNavigateNext}
         onTapToSpeak={() => logEvent('Tap to Speak')}
         onError={(error) => {
           logEvent('Error Appeared', { error });
@@ -62,6 +61,10 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           if (granted) {
             logEvent('Micrphone Access Granted');
           }
+        }}
+        onSuccess={(props) => {
+          logEvent('Completed', props);
+          onNavigateNext();
         }}
       />
     </View>

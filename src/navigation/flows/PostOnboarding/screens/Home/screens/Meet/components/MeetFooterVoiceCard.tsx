@@ -10,20 +10,26 @@ const MeetFooterVoiceCard = ({
   onPressFooter,
   captureIdealMatch,
   captureAboutMe,
+  onSelectChip,
 }: {
   onPressFooter: (type: 'ideal_match' | 'about_me') => void;
   // eslint-disable-next-line react/boolean-prop-naming
   captureIdealMatch: boolean;
   // eslint-disable-next-line react/boolean-prop-naming
   captureAboutMe: boolean;
+  onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
 }) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     captureIdealMatch ? 'ideal_match' : 'about_me'
   );
 
-  const onPressOptionChip = useCallback((type: 'ideal_match' | 'about_me') => {
-    setSelectedChip(type);
-  }, []);
+  const onPressOptionChip = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      setSelectedChip(type);
+      onSelectChip?.(type);
+    },
+    [onSelectChip]
+  );
 
   if (!captureAboutMe && !captureIdealMatch) {
     return null;

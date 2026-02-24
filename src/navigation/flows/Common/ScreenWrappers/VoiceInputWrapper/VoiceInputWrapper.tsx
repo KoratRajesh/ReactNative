@@ -142,6 +142,7 @@ const VoiceInputWrapper = ({
   const [showSuccess, setShowSuccess] = useState(false);
   const isMountedRef = useRef(true);
   const hasNavigatedRef = useRef(false);
+  const callStartTimeRef = useRef<number | null>(null);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -373,6 +374,9 @@ const VoiceInputWrapper = ({
 
     pcClient.on('connected', () => {
       setConnected(true);
+      if (!callStartTimeRef.current) {
+        callStartTimeRef.current = Date.now();
+      }
     });
 
     pcClient.on('disconnected', () => {
@@ -600,7 +604,9 @@ const VoiceInputWrapper = ({
       }
 
       if (finalStatus === 'granted') {
-        onMicrophoneAccess?.(true);
+        if (existingStatus !== 'granted') {
+          onMicrophoneAccess?.(true);
+        }
         return true;
       } else {
         onMicrophoneAccess?.(false);
@@ -644,7 +650,10 @@ const VoiceInputWrapper = ({
   };
 
   const onSave = async () => {
-    onContinue?.();
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onContinue?.({ call_duration: duration, session_id: sessionId.current });
     await endCall();
     setShowSuccess(true);
   };
@@ -653,7 +662,10 @@ const VoiceInputWrapper = ({
     if (hasNavigatedRef.current) return;
     hasNavigatedRef.current = true;
     pcClient.disconnect();
-    onSuccess();
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onSuccess({ call_duration: duration, session_id: sessionId.current });
   }, [onSuccess, pcClient]);
 
   const handleClose = useCallback(() => {

@@ -146,9 +146,16 @@ const styles = StyleSheet.create({
   },
   introSubtitleText: {
     fontFamily: GTMaruFont.Medium,
+    paddingHorizontal: dimensions[10],
     textAlign: 'center',
+    width: '100%',
   },
-  introTileText: { color: colors.common.white, textAlign: 'center' },
+  introTileText: {
+    color: colors.common.white,
+    paddingHorizontal: dimensions[10],
+    textAlign: 'center',
+    width: '100%',
+  },
   micAction: {
     alignItems: 'center',
     gap: dimensions[3],

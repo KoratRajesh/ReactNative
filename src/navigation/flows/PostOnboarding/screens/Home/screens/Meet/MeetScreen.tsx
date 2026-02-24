@@ -127,6 +127,15 @@ const MeetScreen = ({ navigation }: Props) => {
   const visibleProfilesRef = useRef<Set<number>>(new Set());
   const trackingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  const skipOpenedEventRef = useRef(false);
+  const isFocusedLoggedRef = useRef(false);
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('blur', () => {
+      isFocusedLoggedRef.current = false;
+    });
+    return unsubscribe;
+  }, [navigation]);
+
   const flushTracking = useCallback(() => {
     if (visibleProfilesRef.current.size === 0) return;
 
@@ -186,11 +195,25 @@ const MeetScreen = ({ navigation }: Props) => {
           flow: 'match_maker',
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
+          unreacted_revealed_profiles:
+            revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
           ...(properties ?? {}),
         },
       });
     },
-    [totalReveals]
+    [revealPendingMatches?.pages, totalReveals]
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      if (skipOpenedEventRef.current) {
+        skipOpenedEventRef.current = false;
+        return;
+      }
+      if (isFocusedLoggedRef.current) return;
+      logMeetScreenEvent(EventEnum.AISearchScreen, 'Appeared');
+      isFocusedLoggedRef.current = true;
+    }, [logMeetScreenEvent])
   );
 
   const viewabilityConfig = useRef({
@@ -241,6 +264,7 @@ const MeetScreen = ({ navigation }: Props) => {
         },
       });
       if (profile.revealed) {
+        skipOpenedEventRef.current = true;
         navigation.navigate('MatchSuggestion', {
           type: 'pending',
           parent: 'meme-swipe',
@@ -257,6 +281,7 @@ const MeetScreen = ({ navigation }: Props) => {
         !availableItems?.itemsAvailable?.u1AiSearchReveal ||
         availableItems?.itemsAvailable.u1AiSearchReveal <= 0
       ) {
+        skipOpenedEventRef.current = true;
         navigation.navigate('NewAiProfileRevealView', {
           profile: profile,
           onBackPress: async () => {
@@ -280,6 +305,7 @@ const MeetScreen = ({ navigation }: Props) => {
           userId: profile.userId,
         });
         setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
+        skipOpenedEventRef.current = true;
         navigation.navigate('MatchSuggestion', {
           type: 'pending',
           parent: 'meme-swipe',
@@ -311,9 +337,13 @@ const MeetScreen = ({ navigation }: Props) => {
   );
 
   const onPressRevealedProfiles = useCallback(() => {
+    skipOpenedEventRef.current = true;
+    logMeetScreenEvent(
+      EventEnum.AISearchScreen,
+      'Unreacted Revealed Profiles CTA'
+    );
     navigation.navigate('RevealOraclePendingMatches');
-    // logEvent(EventEnum.AISearchScreen, 'Unreacted Revealed Profiles CTA');
-  }, [navigation]);
+  }, [logMeetScreenEvent, navigation]);
 
   const headerComponent = useMemo(
     () => (
@@ -380,6 +410,7 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressFooter = useCallback(
     (type: 'ideal_match' | 'about_me') => {
+      skipOpenedEventRef.current = true;
       navigation.navigate('ProfileVoiceInput', { type, onSuccess: refetch });
     },
     [navigation, refetch]
@@ -387,9 +418,13 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPresHeader = useCallback(
     (type: 'ideal_match' | 'about_me') => {
+      logMeetScreenEvent(EventEnum.AISearchScreen, 'Tap to Speak', {
+        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      });
+      skipOpenedEventRef.current = true;
       navigation.navigate('ProfileVoiceInput', { type, onSuccess: refetch });
     },
-    [navigation, refetch]
+    [logMeetScreenEvent, navigation, refetch]
   );
 
   const hasCuratedProfiles = useMemo(() => {
@@ -400,6 +435,15 @@ const MeetScreen = ({ navigation }: Props) => {
     logMeetScreenEvent(EventEnum.AISearchScreen, 'Feedback CTA');
     feedbackSheetRef.current?.present();
   }, [logMeetScreenEvent]);
+
+  const onSelectQuestion = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      logMeetScreenEvent(EventEnum.AISearchScreen, 'Select Question', {
+        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      });
+    },
+    [logMeetScreenEvent]
+  );
 
   const feedbackComponent = useMemo(
     () =>
@@ -607,6 +651,7 @@ const MeetScreen = ({ navigation }: Props) => {
                           captureAboutMe={captureAboutMe}
                           captureIdealMatch={captureIdealMatch}
                           onPressFooter={onPressFooter}
+                          // onSelectChip={onSelectQuestion}
                         />
                       </ScrollView>
                     }
@@ -621,6 +666,7 @@ const MeetScreen = ({ navigation }: Props) => {
                               captureAboutMe={captureAboutMe}
                               captureIdealMatch={captureIdealMatch}
                               onPresHeader={onPresHeader}
+                              onSelectChip={onSelectQuestion}
                             />
                           }
                         >

@@ -17,18 +17,24 @@ const MeetEmptyState = ({
   onPresHeader,
   captureIdealMatch,
   captureAboutMe,
+  onSelectChip,
 }: {
   onPresHeader: (type: 'ideal_match' | 'about_me') => void;
   captureIdealMatch: boolean;
   captureAboutMe: boolean;
+  onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
 }) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     captureIdealMatch ? 'ideal_match' : 'about_me'
   );
 
-  const onPressOptionChip = useCallback((type: 'ideal_match' | 'about_me') => {
-    setSelectedChip(type);
-  }, []);
+  const onPressOptionChip = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      setSelectedChip(type);
+      onSelectChip?.(type);
+    },
+    [onSelectChip]
+  );
 
   if (!captureAboutMe && !captureIdealMatch) {
     return null;

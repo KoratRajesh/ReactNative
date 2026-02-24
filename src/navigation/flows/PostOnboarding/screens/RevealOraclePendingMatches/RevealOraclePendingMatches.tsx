@@ -13,6 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MatchItem } from '../Home/screens/SchmoozedYouMatches/components';
 import type { Props } from './types';
 import { useFocusEffect } from '@react-navigation/native';
+import { EventEnum } from '@managers';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 
 const NUM_COLS = 2;
 
@@ -40,7 +42,7 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
       navigation.goBack();
     }
   }, [isFetched, isFetching, navigation, profiles.length]);
-  //   const { logEvent } = useGlobalAiSearchEvents();
+  const { logEvent } = useGlobalAiSearchEvents();
 
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
@@ -57,10 +59,10 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
   const screenAppearedEventsSent = useRef(false);
   useEffect(() => {
     if (!screenAppearedEventsSent.current) {
-      //   logEvent(EventEnum.UnreactedRevealedProfiles, 'Appeared', {});
+      logEvent(EventEnum.UnreactedRevealedProfiles, 'Appeared');
       screenAppearedEventsSent.current = true;
     }
-  }, []);
+  }, [logEvent]);
 
   const renderItem = useCallback(
     ({ item, index }: { item: MatchProfile; index: number }) => {
@@ -74,7 +76,7 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
               globalSearchSelectedProfile: item,
               screenType: 'U1_ORACLE_CURATED_PENDING',
             });
-            // logEvent(EventEnum.UnreactedRevealedProfiles, 'Clicked', {});
+            logEvent(EventEnum.UnreactedRevealedProfiles, 'Clicked');
           }}
         >
           <MatchItem
@@ -88,7 +90,7 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
         </Pressable>
       );
     },
-    [navigation]
+    [navigation, logEvent]
   );
 
   return (
