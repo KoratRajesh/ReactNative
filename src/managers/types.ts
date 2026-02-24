@@ -416,5 +416,4 @@ export enum EventEnum {
   AdvancedFiltersScreen = 'Advanced Filters Screen',
   OnboardingDescribeMatch = 'Onboarding Describe Match',
   OnboardingTellMeAboutYou = 'Onboarding Tell me about you',
-  CuratedProfilesIntroCard = 'Curated Profiles Intro Card',
 }

@@ -8,12 +8,12 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import { useNavigation } from '@react-navigation/native';
-import { useOracleCuratedForYouQuery } from '@hooks';
+import { useFetchAvailableItems, useOracleCuratedForYouQuery } from '@hooks';
 import CardFrame from '../CardFrame';
 import { Profile } from '@api/v3/matches/types';
 import { Animated, Dimensions, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const CuratedProfilesCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
@@ -21,6 +21,25 @@ const CuratedProfilesCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
   const duration = 3000;
 
   const { data: curatedProfiles } = useOracleCuratedForYouQuery({});
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalReveals = useMemo(() => {
+    return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
+  }, [availableItems]);
+
+  const logEvent = useCallback(
+    (eventName: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeCard,
+        eventName,
+        properties: {
+          is_ai_search_bought: totalReveals > 0,
+          ai_search_balance: totalReveals,
+        },
+      });
+    },
+    [totalReveals]
+  );
+
   const profiles = useMemo(() => {
     const result: Profile[] = [];
     const categories = curatedProfiles?.categories || [];
@@ -35,10 +54,7 @@ const CuratedProfilesCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
 
   useEffect(() => {
     if (isFirstCard) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.CuratedProfilesIntroCard,
-        eventName: 'Appeared',
-      });
+      logEvent('Match Maker Card Appeared');
       Animated.timing(progressAnim, {
         toValue: 0,
         duration: duration,
@@ -46,10 +62,11 @@ const CuratedProfilesCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
       }).start();
     }
     return () => progressAnim.stopAnimation();
-  }, [isFirstCard, progressAnim, duration]);
+  }, [isFirstCard, progressAnim, duration, logEvent]);
 
   const navigation = useNavigation<NavigationProp>();
   const onPressSeeAllProfiles = () => {
+    logEvent('Match Maker Card Clicked');
     navigation.navigate('Meet');
   };
   return (

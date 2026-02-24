@@ -169,6 +169,30 @@ const MeetScreen = ({ navigation }: Props) => {
     [flushTracking]
   );
 
+  const totalReveals = useMemo(() => {
+    return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
+  }, [availableItems]);
+
+  const logMeetScreenEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType,
+        eventName,
+        properties: {
+          flow: 'match_maker',
+          is_ai_search_bought: totalReveals > 0,
+          ai_search_balance: totalReveals,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [totalReveals]
+  );
+
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 1,
@@ -373,8 +397,9 @@ const MeetScreen = ({ navigation }: Props) => {
   }, [curatedForYou?.categories]);
 
   const onPressHaveFeedback = useCallback(() => {
+    logMeetScreenEvent(EventEnum.AISearchScreen, 'Feedback CTA');
     feedbackSheetRef.current?.present();
-  }, []);
+  }, [logMeetScreenEvent]);
 
   const feedbackComponent = useMemo(
     () =>
@@ -436,19 +461,20 @@ const MeetScreen = ({ navigation }: Props) => {
   }, [curatedForYou]);
 
   const feedbackSheetRef = useRef<BottomSheetRef>(null);
-  const onSubmitFeedback = useCallback((feedback: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AIPhotoPickerFeedback,
-      eventName: 'Send Feedback',
-      properties: { feedback },
-    });
-    feedbackSheetRef.current?.dismiss();
-    Toast.show({
-      type: 'successToast',
-      text1: 'Feedback submitted!',
-      text2: 'Thanks for helping us improve',
-    });
-  }, []);
+  const onSubmitFeedback = useCallback(
+    (feedback: string) => {
+      logMeetScreenEvent(EventEnum.AISearchScreen, 'Feedback Submitted', {
+        feedback,
+      });
+      feedbackSheetRef.current?.dismiss();
+      Toast.show({
+        type: 'successToast',
+        text1: 'Feedback submitted!',
+        text2: 'Thanks for helping us improve',
+      });
+    },
+    [logMeetScreenEvent]
+  );
 
   const { mutateAsync: requestOracleNotifyMe } = useOracleNotifyMeMutation();
   const authToken = useAuth((auth) => auth.token);
@@ -457,9 +483,9 @@ const MeetScreen = ({ navigation }: Props) => {
   );
 
   useEffect(() => {
-    if (curatedForYou?.shouldEnableNotify === false) {
-      setIsNotifyClicked(true);
-      ClickedCuratedNotifyMe.clicked = true;
+    if (curatedForYou?.shouldEnableNotify === true) {
+      setIsNotifyClicked(false);
+      ClickedCuratedNotifyMe.clicked = false;
     }
   }, [curatedForYou?.shouldEnableNotify]);
 
