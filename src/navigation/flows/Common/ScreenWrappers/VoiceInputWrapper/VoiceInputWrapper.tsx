@@ -47,7 +47,7 @@ import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/start_bot`;
+const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;
 
 const VoiceInputWrapper = ({
@@ -59,6 +59,7 @@ const VoiceInputWrapper = ({
   onMicrophoneAccess,
   onContinue,
   onError,
+  isResume = false,
 }: VoiceInputWrapperProps) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -169,6 +170,8 @@ const VoiceInputWrapper = ({
     processQueue();
   }, [processQueue]);
 
+  const [connected, setConnected] = useState(false);
+
   const pcClient = useMemo(
     () =>
       new PipecatClient({
@@ -203,6 +206,85 @@ const VoiceInputWrapper = ({
       };
     }, [pcClient])
   );
+  const sessionId = useRef('');
+
+  const reconnectCall = useCallback(async () => {
+    if (!pipecatClientRef.current || !isMountedRef.current) {
+      console.warn('Pipecat client not initialized or unmounted');
+      return;
+    }
+    try {
+      setBotMessage('Waiting to hear from you !');
+      lastBotTranscriptRef.current = '';
+      lastSentRef.current = '';
+      messageQueueRef.current = [];
+      isAnimatingRef.current = false;
+      setSessionStatus('connecting');
+
+      const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+      const apiPath = BOT_SERVER_URL + 'reconnect';
+      const processedData = JSON.stringify({
+        interview_type: type,
+        session_id: sessionId.current,
+        resume: isResume,
+      });
+
+      const requestConfig: AxiosRequestConfig = {
+        url: apiPath,
+        method: 'POST',
+        data: processedData,
+        headers: {
+          'Content-Type': 'application/json',
+        } as unknown as AxiosHeaders,
+      };
+      console.log('=====>>>', JSON.stringify(requestConfig));
+
+      const commonHeaders = await getCommonHeaders();
+      const date = Date.now();
+      const requestSignature = createRequestSignature(requestConfig, date);
+      const clientSignature = getClientSignature(date, requestSignature);
+
+      const headers = {
+        Accept: 'application/json',
+        ...commonHeaders,
+        ClientSignature: clientSignature,
+        Authorization: authToken || '',
+      };
+      await pipecatClientRef.current.initDevices();
+      if (!isMountedRef.current || hasNavigatedRef.current) return;
+
+      const data = (await pipecatClientRef.current.startBot({
+        endpoint: BOT_SERVER_URL + 'reconnect',
+        headers: new Headers(headers),
+        requestData: {
+          interview_type: type,
+          session_id: sessionId.current,
+          resume: isResume || false,
+        },
+      })) as {
+        session_id: string;
+        room_url: string;
+        token: string;
+        status: string;
+        interview_type: string;
+        resumed_topics: string[];
+      };
+      sessionId.current = data.session_id;
+      console.log('=====>>> data', JSON.stringify(data));
+
+      await pipecatClientRef.current.connect(data);
+
+      setIsMuted(false);
+    } catch (error) {
+      if (isMountedRef.current) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onError?.((error as any)?.message || 'Failed to start call');
+        setSessionStatus('idle');
+      }
+    }
+  }, [type, isResume, onError]);
+
+  const reconnecting = useRef(false);
 
   useEffect(() => {
     pcClient.on('botStartedSpeaking', () => {
@@ -253,18 +335,45 @@ const VoiceInputWrapper = ({
       // Keep previous message context
     });
 
+    pcClient.on('botDisconnected', async () => {
+      console.log('Bot disconnected');
+      if (reconnecting.current) return;
+      reconnecting.current = true;
+      await pipecatClientRef.current?.disconnect();
+
+      await reconnectCall();
+      reconnecting.current = false;
+    });
+
+    pcClient.on('serverMessage', (message) => {
+      console.log('Server message:', message);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if ((message as any)?.type === 'call_concluded') {
+        setShowSuccess(true);
+      }
+    });
+
+    pcClient.on('connected', () => {
+      setConnected(true);
+    });
+
+    pcClient.on('disconnected', () => {
+      setConnected(false);
+    });
+
     pcClient.on('error', (error) => {
       console.error('Pipecat error:', error);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onError?.((error as any)?.message || 'Unknown error');
       setSessionStatus('idle');
+      setConnected(false);
     });
 
     pipecatClientRef.current = pcClient;
     return () => {
       pcClient.disconnect();
     };
-  }, [pcClient, processQueue, onError]);
+  }, [pcClient, processQueue, onError, reconnectCall, type, sessionId]);
 
   const createRequestSignature = (
     config: AxiosRequestConfig,
@@ -353,7 +462,10 @@ const VoiceInputWrapper = ({
 
       const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
       const apiPath = BOT_SERVER_URL;
-      const processedData = JSON.stringify({ interview_type: type });
+      const processedData = JSON.stringify({
+        interview_type: type,
+        resume: isResume,
+      });
 
       const requestConfig: AxiosRequestConfig = {
         url: apiPath,
@@ -378,11 +490,28 @@ const VoiceInputWrapper = ({
       };
       await pipecatClientRef.current.initDevices();
       if (!isMountedRef.current || hasNavigatedRef.current) return;
-      await pipecatClientRef.current.startBotAndConnect({
-        endpoint: BOT_SERVER_URL,
+      const data = (await pipecatClientRef.current.startBot({
+        endpoint: BOT_SERVER_URL + 'start_bot',
         headers: new Headers(headers),
-        requestData: { interview_type: type },
-      });
+        requestData: { interview_type: type, resume: isResume },
+      })) as {
+        session_id: string;
+        room_url: string;
+        token: string;
+        status: string;
+        interview_type: string;
+        resumed_topics: string[];
+      };
+      sessionId.current = data.session_id;
+      // setSessionId(data.session_id);
+      // console.log('=====>>> data', JSON.stringify(data));
+
+      await pipecatClientRef.current.connect(data);
+      // await pipecatClientRef.current.startBotAndConnect({
+      //   endpoint: BOT_SERVER_URL + 'start_bot',
+      //   headers: new Headers(headers),
+      //   requestData: { interview_type: type },
+      // });
       if (!isMountedRef.current || hasNavigatedRef.current) {
         pipecatClientRef.current.disconnect();
       }
@@ -562,11 +691,11 @@ const VoiceInputWrapper = ({
             <Pressable style={styles.headerIcon} onPress={handleClose}>
               <BackWithShaft color={colors.common.white} size={18} />
             </Pressable>
-          ) : (
+          ) : !connected ? (
             <Pressable style={styles.skipButton} onPress={handleClose}>
               <StyledText style={styles.skipText}>Skip</StyledText>
             </Pressable>
-          )}
+          ) : null}
         </Animated.View>
         <View style={styles.container}>
           <View style={styles.contentWrap}>

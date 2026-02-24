@@ -1,18 +1,26 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect } from 'react';
+
+import { FlowName } from '@api/v1/auth/types';
 import type { Props } from './types';
 import { VoiceInputWrapper } from '../../../Common';
-import { useCallback, useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { useUserDetailsQuery } from '@hooks';
 
 const VoiceInputScreen = ({ navigation, route }: Props) => {
   const { type } = route.params;
+  const { data: userData } = useUserDetailsQuery();
   const onNavigateNext = useCallback(() => {
     if (type === 'about_me') {
       navigation.navigate('NotificationPermission', { showProgress: true });
     } else {
-      navigation.navigate('AppIntroVideo');
+      if (userData?.flowName === FlowName.LOW_EFFORT) {
+        navigation.navigate('AppIntroVideo');
+      } else {
+        navigation.navigate('SchmoozeIntro');
+      }
     }
-  }, [navigation, type]);
+  }, [navigation, type, userData?.flowName]);
 
   const eventType =
     type === 'about_me'
@@ -43,6 +51,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     <View style={styles.flex1}>
       <VoiceInputWrapper
         flow={'onboarding'}
+        isResume={false}
         type={type}
         onClose={onSkipPress}
         onContinue={() => logEvent('Continue button')}

@@ -1,3 +1,10 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { Dimensions, Modal, Pressable, View, ViewStyle } from 'react-native';
+import { FC, useMemo, useRef, useState } from 'react';
+import { StorageKeys, primitiveStorage } from '@storage';
+import { StyledText, Triangle } from '@components';
+import { colors, dimensions } from '@foundation';
 import {
   useAIBotFeatureQuery,
   useFetchAvailableItems,
@@ -6,32 +13,24 @@ import {
   useProfileBoostQuery,
   useRevealPendingMatchesPaginated,
   useShortcutCurrentStatus,
-  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { FC, useMemo, useRef, useState } from 'react';
-import { Dimensions, Modal, Pressable, View, ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
 
-import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
-import { colors, dimensions } from '@foundation';
-import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
-import { StorageKeys, primitiveStorage } from '@storage';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { HomeScreenRoute } from '../../types';
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
+import type { HomeScreenRoute } from '../../types';
 import InsightsIcon from '../InsightsIcon';
-import ShortcutIcon from '../ShortcutIcon';
 import MeetIcon from '../MeetIcon';
+import type { Props } from './types';
+import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
+import ShortcutIcon from '../ShortcutIcon';
 import type { TabBarIconProps } from '../types';
 import styles from './styles';
-import type { Props } from './types';
-import { StyledText, Triangle } from '@components';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
 
 const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -52,9 +51,8 @@ const TabBar = ({ navigation, state }: Props) => {
     transform: [{ translateY: translateY.value }],
   }));
 
-  const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] = useState(
-    !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked)
-  );
+  const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] =
+    useState(false);
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
@@ -277,22 +275,22 @@ const TabBar = ({ navigation, state }: Props) => {
       </Pressable>
     );
   });
-  const getCurrentAIBotScreen = (tabIndex: number) => {
-    const routes = navigation.getState().routes;
-    if (!routes) return false;
-    const aibotTab = routes[tabIndex];
-    if (!aibotTab) return false;
-    if (aibotTab.state) {
-      const { routes: stackRoutes, index } = aibotTab.state;
-      const lastRoute = stackRoutes?.[index ?? 0];
-      return lastRoute?.name === 'PersonaSelectionScreen';
-    }
-    if (!aibotTab.params) {
-      return true;
-    }
-    return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
-  };
-  const shortcutTabVisible = useShortcutTabVisible();
+  // const getCurrentAIBotScreen = (tabIndex: number) => {
+  //   const routes = navigation.getState().routes;
+  //   if (!routes) return false;
+  //   const aibotTab = routes[tabIndex];
+  //   if (!aibotTab) return false;
+  //   if (aibotTab.state) {
+  //     const { routes: stackRoutes, index } = aibotTab.state;
+  //     const lastRoute = stackRoutes?.[index ?? 0];
+  //     return lastRoute?.name === 'PersonaSelectionScreen';
+  //   }
+  //   if (!aibotTab.params) {
+  //     return true;
+  //   }
+  //   return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
+  // };
+  // const shortcutTabVisible = useShortcutTabVisible();
 
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
@@ -305,23 +303,23 @@ const TabBar = ({ navigation, state }: Props) => {
       syRoute.state.routes[syRoute.state.routes.length - 1].name;
     return lastRouteName === 'ReactToMatch';
   }, [navigation]);
-  const currentIndex = state.index;
-  const isOnAIBot = (index: number) =>
-    currentIndex === index && !getCurrentAIBotScreen(index);
+  // const currentIndex = state.index;
+  // const isOnAIBot = (index: number) =>
+  //   currentIndex === index && !getCurrentAIBotScreen(index);
 
   if (isOnReactToMatch) return null;
-  if (shortcutTabVisible) {
-    // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
-    if (isOnAIBot(3)) return null;
-  } else if (userData?.gender != 'Male') {
-    // Non-male users: MemeSwipe, SchmoozedYou, Insights (Search), AIBot, ChatList
-    // AIBot is at index 3, Insights (Search) is at index 2
-    if (isOnAIBot(3) || currentIndex === 2) return null;
-  } else {
-    // Male users: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList
-    // AIBot is at index 2, Insights is at index 3
-    if (isOnAIBot(2) || currentIndex === 3) return null;
-  }
+  // if (shortcutTabVisible) {
+  //   // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
+  //   if (isOnAIBot(3)) return null;
+  // } else if (userData?.gender != 'Male') {
+  //   // Non-male users: MemeSwipe, SchmoozedYou, Insights (Search), AIBot, ChatList
+  //   // AIBot is at index 3, Insights (Search) is at index 2
+  //   if (isOnAIBot(3) || currentIndex === 2) return null;
+  // } else {
+  //   // Male users: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList
+  //   // AIBot is at index 2, Insights is at index 3
+  //   if (isOnAIBot(2) || currentIndex === 3) return null;
+  // }
   return (
     <Animated.View
       style={[styles.wrapper, footerStyle, absoluteStyle, animatedStyle]}

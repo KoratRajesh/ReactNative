@@ -1,4 +1,4 @@
-import { createContext, useContext, ReactNode, useMemo } from 'react';
+import { ReactNode, createContext, useContext, useMemo } from 'react';
 import {
   SharedValue,
   useAnimatedScrollHandler,
@@ -44,24 +44,32 @@ export const useTabBarScrollHandler = () => {
   const lastScrollY = useSharedValue(0);
 
   return useAnimatedScrollHandler({
+    onBeginDrag: (event) => {
+      // Sync lastScrollY when a new drag begins so diff is accurate
+      // even after switching between FlatList and ScrollView
+      lastScrollY.value = Math.max(0, event.contentOffset.y);
+    },
     onScroll: (event) => {
-      const currentScrollY = event.contentOffset.y;
+      const currentScrollY = Math.max(0, event.contentOffset.y);
       const diff = currentScrollY - lastScrollY.value;
       const { height: layoutHeight } = event.layoutMeasurement;
       const { height: contentHeight } = event.contentSize;
 
-      // When near top, ensure visible
-      if (currentScrollY < 50) {
-        translateY.value = withTiming(0, { duration: 300 });
-      } else if (currentScrollY + layoutHeight >= contentHeight - 50) {
-        // Near bottom -> Show
-        translateY.value = withTiming(0, { duration: 300 });
-      } else if (diff > 10) {
-        // Scrolling down -> Hide (slide down by 150 units)
+      if (currentScrollY <= 0) {
+        // At top — always show
+        translateY.value = withTiming(0, { duration: 200 });
+      } else if (
+        contentHeight > 0 &&
+        currentScrollY + layoutHeight >= contentHeight - 10
+      ) {
+        // At bottom — always show
+        translateY.value = withTiming(0, { duration: 200 });
+      } else if (diff > 2) {
+        // Scrolling down — hide
         translateY.value = withTiming(150, { duration: 300 });
-      } else if (diff < -10) {
-        // Scrolling up -> Show (slide up to 0)
-        translateY.value = withTiming(0, { duration: 300 });
+      } else if (diff < -2) {
+        // Scrolling up — show
+        translateY.value = withTiming(0, { duration: 200 });
       }
 
       lastScrollY.value = currentScrollY;

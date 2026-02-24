@@ -1,10 +1,15 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback, useEffect } from 'react';
+
 import type { Props } from './types';
 import { VoiceInputWrapper } from '../../../Common';
-import { useCallback, useEffect } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { useOracleCuratedForYouQuery } from '@hooks';
 
 const VoiceInputScreen = ({ navigation, route }: Props) => {
   const { type, onSuccess } = route.params;
+
+  const { data: oracleMatches } = useOracleCuratedForYouQuery({});
 
   const logEvent = useCallback(
     (eventName: string, properties?: Record<string, unknown>) => {
@@ -36,6 +41,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
   return (
     <VoiceInputWrapper
       flow={'profile'}
+      isResume={oracleMatches?.state !== 'NO_DATA'}
       type={type}
       onClose={onClose}
       onContinue={() => logEvent('Stop button')}
@@ -49,6 +55,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         }
       }}
       onSuccess={() => {
+        primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
         logEvent('Search Success - Appeared');
         onNavigateNext();
       }}

@@ -1,13 +1,13 @@
 import {
-  UseInfiniteQueryOptions,
-  useInfiniteQuery,
-} from '@tanstack/react-query';
-import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import {
+  UseInfiniteQueryOptions,
+  useInfiniteQuery,
+} from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getOracleRevealPendingMatchesPaginated } from '@api';
@@ -90,7 +90,7 @@ const useOracleRevealPendingMatchesPaginated = ({
   return fetchSessionQuery;
 };
 
-export type RevealPendingMatchesPaginatedQueryData = Awaited<
+export type OracleRevealPendingMatchesPaginatedQueryData = Awaited<
   ReturnType<typeof getOracleRevealPendingMatchesPaginated>
 >;
 

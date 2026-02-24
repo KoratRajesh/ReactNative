@@ -1,10 +1,10 @@
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getOracleCuratedForYou } from '@api';
@@ -132,7 +132,7 @@ const useOracleCuratedForYou = <T = QueryData>({
     setProfileRevealedInCache,
   };
 };
-export type AIGlobalSearchResultsQueryData = Awaited<
+export type OracleCuratedForYouQueryData = Awaited<
   ReturnType<typeof getOracleCuratedForYou>
 >;
 export default useOracleCuratedForYou;

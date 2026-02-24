@@ -8,22 +8,24 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 const MeetFooterVoiceCard = ({
   onPressFooter,
-  hasCaptureIdealMatch,
-  hasCaptureAboutMe,
+  captureIdealMatch,
+  captureAboutMe,
 }: {
   onPressFooter: (type: 'ideal_match' | 'about_me') => void;
-  hasCaptureIdealMatch: boolean;
-  hasCaptureAboutMe: boolean;
+  // eslint-disable-next-line react/boolean-prop-naming
+  captureIdealMatch: boolean;
+  // eslint-disable-next-line react/boolean-prop-naming
+  captureAboutMe: boolean;
 }) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
-    hasCaptureIdealMatch ? 'ideal_match' : 'about_me'
+    captureIdealMatch ? 'ideal_match' : 'about_me'
   );
 
   const onPressOptionChip = useCallback((type: 'ideal_match' | 'about_me') => {
     setSelectedChip(type);
   }, []);
 
-  if (hasCaptureAboutMe && hasCaptureIdealMatch) {
+  if (!captureAboutMe && !captureIdealMatch) {
     return null;
   }
 
@@ -32,7 +34,7 @@ const MeetFooterVoiceCard = ({
       ? "Talk to Riya. She'll figure out your perfect match."
       : 'Tell Riya what people should know about you.';
 
-  const showToggle = !hasCaptureAboutMe && !hasCaptureIdealMatch;
+  const showToggle = captureAboutMe && captureIdealMatch;
 
   return (
     <View style={styles.wrapper}>

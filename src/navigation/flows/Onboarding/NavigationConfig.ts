@@ -14,7 +14,7 @@ export const config = {
   },
   MemeLanguage: {
     [FlowName.DEFAULT]: {
-      screen: 'Permissions',
+      screen: 'OnboardingLocation',
     },
     [FlowName.EXPLORE_MODE]: {
       screen: 'OnboardingLocation',
@@ -25,13 +25,18 @@ export const config = {
   },
   PhotoUpload: {
     [FlowName.DEFAULT]: {
-      screen: 'MemeVibe',
+      screen: 'Prompts',
     },
     [FlowName.EXPLORE_MODE]: {
       screen: 'MatchPreferences',
     },
     [FlowName.LOW_EFFORT]: {
       screen: 'MemeVibe',
+      getParams: (userData) => {
+        return {
+          profilePic: userData?.profilePhotoUrl,
+        };
+      },
     },
   },
   Profession: {

@@ -124,4 +124,5 @@ export enum MetaInfoStorageKeys {
   AiComplimentAnalytics = 'meta.aiComplimentAnalytics',
   MemeScreenWidgetStateKey = 'meta.memeScreenWidgetStateKey',
   MemeScreenShownWidgetKey = 'meta.memeScreenShownWidgetKey',
+  ShowCuratingProfiles = 'meta.showCuratingProfiles',
 }

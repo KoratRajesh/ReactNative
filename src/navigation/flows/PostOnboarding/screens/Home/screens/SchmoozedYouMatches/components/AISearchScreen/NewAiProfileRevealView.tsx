@@ -641,7 +641,7 @@ const NewAiProfileRevealView = ({
                   alignItems: 'center',
                 }}
               >
-                {!!profile.pronouns && (
+                {!!profile.pronouns && profile.pronouns.length > 0 && (
                   <StyledText
                     numberOfLines={1}
                     variant="c1-m"
@@ -651,6 +651,7 @@ const NewAiProfileRevealView = ({
                       borderRadius: borderRadii.md,
                       color: colors.monoVariants.chillGrey_5,
                       backgroundColor: colors.monoVariants.chipBackground,
+                      marginRight: dimensions[2],
                     }}
                   >
                     {profile.pronouns?.[0]}
@@ -666,7 +667,7 @@ const NewAiProfileRevealView = ({
                       borderRadius: borderRadii.md,
                       color: colors.monoVariants.chillGrey_5,
                       backgroundColor: colors.monoVariants.chipBackground,
-                      marginLeft: dimensions[2],
+                      // marginLeft:  dimensions[2],
                     }}
                   >
                     {profile.locationText}

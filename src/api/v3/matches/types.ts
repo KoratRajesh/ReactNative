@@ -1,7 +1,7 @@
 import { ComplimentRaw, Gender, Prompt, UserInterestRaw } from '@types';
 
-import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 
 export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -320,6 +320,7 @@ export type OracleCuratedForYouRaw = {
   categories: OracleCuratedForYouCategorieRaw[];
   capture_about_me: boolean;
   capture_ideal_match: boolean;
+  state: 'NO_MATCHES' | 'HAS_MATCHES' | 'ALL_REACTED' | 'NO_DATA';
 };
 
 export type OracleCuratedForYouCategorieRaw = {

@@ -4,3 +4,4 @@ export { default as MeetShimmerList } from './MeetShimmerList';
 export { default as MeetFooterVoiceCard } from './MeetFooterVoiceCard';
 export { default as MeetEmptyState } from './MeetEmptyState';
 export { default as MeetSearchingState } from './MeetSearchingState';
+export { default as CuratingProfilesView } from './CuratingProfilesView';

@@ -1,5 +1,11 @@
-import { fetchAvailableItems, reactToMatch } from '@api';
-import { aiComplimentAction } from '@api/v1/match-assistant';
+import { InitData, MemeSwipeableItem, UserAppConfig } from '@types';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   PendingMatchQueryData,
   SYFiltersData,
@@ -12,26 +18,21 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
-import { InitData, MemeSwipeableItem, UserAppConfig } from '@types';
-import {
-  Logger,
-  QueryKeyGenerator,
-  retryCondition,
-  retryDelayCondition,
-} from '@utils';
+import { fetchAvailableItems, reactToMatch } from '@api';
 
-import { ReactToMatchData } from '@api/v1/matches/types';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { AnalyticsManager } from '@managers';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { useQueryClient } from '@providers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { useCallback } from 'react';
-import Toast from 'react-native-toast-message';
+import { AnalyticsManager } from '@managers';
+import { OracleCuratedForYouQueryData } from './useOracleCuratedForYouQuery';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import Toast from 'react-native-toast-message';
+import { aiComplimentAction } from '@api/v1/match-assistant';
+import { useCallback } from 'react';
+import { useQueryClient } from '@providers';
 
 type ReactToMatchApi = typeof reactToMatch;
 type ApiParams = Parameters<ReactToMatchApi>[0];
@@ -183,6 +184,24 @@ const useReactToMatchMutation = ({
         );
       },
     });
+  };
+
+  const updateOracleCuratedForYouData = (matchId: number) => {
+    queryClient.setQueryData<OracleCuratedForYouQueryData>(
+      QueryKeyGenerator.OracleCuratedForYou(),
+      (oldData) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          categories: oldData.categories.map((category) => ({
+            ...category,
+            profiles: category.profiles.filter(
+              (profile) => profile.userId !== matchId
+            ),
+          })),
+        };
+      }
+    );
   };
 
   const updateSchmoozedYouData = (
@@ -391,6 +410,8 @@ const useReactToMatchMutation = ({
             }
           );
         }
+      } else if (variables.payload.screenType === 'U1_ORACLE_CURATED_PENDING') {
+        updateOracleCuratedForYouData(variables.matchId);
       }
       if (onMutate) {
         onMutate(variables);

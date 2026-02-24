@@ -528,16 +528,16 @@ const screenConfig = [
     component: PhotoCaptionScreen,
   },
   {
+    name: 'ProfileVoiceInput',
+    component: VoiceInputScreen,
+  },
+  {
     name: 'PersonaSelectionScreen',
     component: AIBotFlow,
     options: {
       animation: 'slide_from_bottom',
       animationDuration: 300,
     },
-  },
-  {
-    name: 'VoiceInput',
-    component: VoiceInputScreen,
   },
 ] as const;
 
@@ -2138,7 +2138,18 @@ const PostOnboardingFlow = () => {
           interventionData.type === 'ORACLE' &&
           interventionData.subtype === 'CURATED_REFRESH'
         ) {
-          refetchOracleCuratedForYou();
+          await refetchOracleCuratedForYou();
+          primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, false);
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (
+          interventionData.type === 'ORACLE' &&
+          interventionData.subtype === 'SHOW_INTRO_OLD_USERS'
+        ) {
+          navigation.navigate('ProfileVoiceInput', {
+            type: 'about_me',
+            onSuccess: refetchOracleCuratedForYou,
+          });
           consumeCurrentIntervention();
           processNextIntervention();
         } else {

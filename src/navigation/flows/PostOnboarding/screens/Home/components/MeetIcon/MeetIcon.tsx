@@ -2,28 +2,28 @@ import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { borderRadii, colors } from '@foundation';
-import { useMemo } from 'react';
+
 import { StyledText } from '@components';
 import type { TabBarIconProps } from '../types';
-import { StyleSheet, View } from 'react-native';
-import { useSchmoozedYouMatchesV2 } from '@hooks';
+import { useMemo } from 'react';
+import { useOracleCuratedForYouQuery } from '@hooks';
 import { useTabBarIconAnimation } from '../../hooks';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const MeetIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
-  const { data } = useSchmoozedYouMatchesV2();
+  const { data } = useOracleCuratedForYouQuery({});
   const hasMatches = useMemo(() => {
     if (!data) return false;
-    return data.bucketedSyMatches.some((bucket) => bucket.matches.length > 0);
+    return data.categories.some((category) => category.profiles.length > 0);
   }, [data]);
 
   const count =
-    data?.filterConfig.filters.find((filter) => filter.key === 'all')?.count ??
-    0;
+    data?.categories.reduce((acc, category) => acc + category.count, 0) ?? 0;
 
   const shapeProps = useAnimatedProps(() => {
     return {

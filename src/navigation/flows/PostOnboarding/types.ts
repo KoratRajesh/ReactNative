@@ -96,7 +96,7 @@ const PostOnboardingFlowRoutes = [
   'RevealPendingMatches',
   'RevealOraclePendingMatches',
   'PhotoCaption',
-  'VoiceInput',
+  'ProfileVoiceInput',
 ] as const;
 
 type ShareableItem = {
@@ -387,7 +387,10 @@ type PostOnboardingFlowStackParamList = {
     selectedIndex?: number;
   };
   PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
-  VoiceInput: { type: 'about_me' | 'ideal_match'; onSuccess?: () => void };
+  ProfileVoiceInput: {
+    type: 'about_me' | 'ideal_match';
+    onSuccess?: () => void;
+  };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

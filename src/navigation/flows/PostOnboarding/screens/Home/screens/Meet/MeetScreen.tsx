@@ -3,7 +3,6 @@ import Animated, { withTiming } from 'react-native-reanimated';
 import {
   ArrowDivider,
   ArrowIcon,
-  MicOnIcon,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -11,20 +10,22 @@ import {
   StyledText,
 } from '@components';
 import {
-  MatchProfile,
-  OracleCuratedForYouCategorie,
-  Profile,
-} from '@api/v3/matches/types';
-import {
+  CuratingProfilesView,
   MeetEmptyState,
   MeetFooterVoiceCard,
   MeetShimmerList,
   ProfileSection,
 } from './components';
+import {
+  MatchProfile,
+  OracleCuratedForYouCategorie,
+  Profile,
+} from '@api/v3/matches/types';
 import { Pressable, View, ViewToken } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  useFetchAvailableItems,
   useOracleCuratedForYouQuery,
   useOracleRevealPendingMatchMutation,
   useOracleRevealPendingMatchesPaginated,
@@ -38,21 +39,26 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MetaInfoStorageKeys } from '@storage/keys';
+import NoMatchesState from './components/NoMatchesState';
 import { Props } from './types';
+import { ScrollView } from 'react-native-gesture-handler';
 import { primitiveStorage } from '@storage';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
+
 const MeetScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
+
   const scrollHandler = useTabBarScrollHandler();
 
   const { translateY } = useTabBarVisibility();
   useFocusEffect(
     useCallback(() => {
       return () => {
-        translateY.value = withTiming(0, { duration: 300 });
+        translateY.value = withTiming(1, { duration: 300 });
       };
     }, [translateY])
   );
@@ -67,15 +73,37 @@ const MeetScreen = ({ navigation }: Props) => {
     refetch,
   } = useOracleCuratedForYouQuery({});
 
+  const [showCuratingProfiles, setShowCuratingProfiles] = useState(
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.ShowCuratingProfiles) ??
+      false
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      const listener = primitiveStorage.addOnValueChangedListener((key) => {
+        if (key === MetaInfoStorageKeys.ShowCuratingProfiles) {
+          setShowCuratingProfiles(
+            primitiveStorage.getBoolean(
+              MetaInfoStorageKeys.ShowCuratingProfiles
+            ) ?? false
+          );
+        }
+      });
+
+      return () => {
+        listener.remove();
+      };
+    }, [])
+  );
   // TODO: Verify capture logic. Currently:
   // false (or missing) -> Show capture option ??
   // true -> Hide capture option ??
   const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
-
+  const state = curatedForYou?.state ?? 'ALL_REACTED';
   //TODO: set condition for set true
-  const showReactedtoallprofiles = false;
-
+  const showReactedtoallprofiles = state === 'ALL_REACTED';
+  const { data: availableItems } = useFetchAvailableItems({});
   const { mutateAsync: revealMatchMutation } =
     useOracleRevealPendingMatchMutation({});
   const { data: revealPendingMatches } = useOracleRevealPendingMatchesPaginated(
@@ -150,6 +178,8 @@ const MeetScreen = ({ navigation }: Props) => {
     [trackProfile]
   );
 
+  const [revealedProfiles, setRevealedProfiles] = useState<MatchProfile[]>([]);
+
   useEffect(() => {
     if (curatedForYou?.categories?.length) {
       const timer = setTimeout(() => {
@@ -182,33 +212,56 @@ const MeetScreen = ({ navigation }: Props) => {
           type: 'pending',
           parent: 'meme-swipe',
           animation: 'slide_from_bottom',
-          globalSearchSelectedProfile: {
-            otherUserProfile: profile,
-          } as unknown as MatchProfile,
+          globalSearchSelectedProfile: revealedProfiles.find(
+            (p) => p.otherUserProfile.userId === profile.userId
+          ),
           screenType: 'U1_ORACLE_CURATED_PENDING',
         });
         return;
       }
-      const data = await revealMatchMutation({
-        userId: profile.userId,
-      });
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.AISearchResult,
-      //   eventName: 'Profile Mini-Reveal - Clicked',
-      //   properties: {
-      //     other_user_id: profile.userId,
-      //     screen: 'Meet Screen',
-      //   },
-      // });
-      navigation.navigate('MatchSuggestion', {
-        type: 'pending',
-        parent: 'meme-swipe',
-        animation: 'slide_from_bottom',
-        globalSearchSelectedProfile: data.pendingMatch,
-        screenType: 'U1_ORACLE_CURATED_REVEAL',
-      });
+
+      if (
+        !availableItems?.itemsAvailable?.u1AiSearchReveal ||
+        availableItems?.itemsAvailable.u1AiSearchReveal <= 0
+      ) {
+        navigation.navigate('NewAiProfileRevealView', {
+          profile: profile,
+          onBackPress: async () => {
+            const data = await revealMatchMutation({
+              userId: profile.userId,
+            });
+            setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
+            navigation.navigate('MatchSuggestion', {
+              type: 'pending',
+              parent: 'meme-swipe',
+              animation: 'slide_from_bottom',
+              globalSearchSelectedProfile: data.pendingMatch,
+              screenType: 'U1_ORACLE_CURATED_REVEAL',
+              undoFrom: 'global-ai-search',
+            });
+          },
+        });
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        const data = await revealMatchMutation({
+          userId: profile.userId,
+        });
+        setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
+        navigation.navigate('MatchSuggestion', {
+          type: 'pending',
+          parent: 'meme-swipe',
+          animation: 'slide_from_bottom',
+          globalSearchSelectedProfile: data.pendingMatch,
+          screenType: 'U1_ORACLE_CURATED_REVEAL',
+        });
+      }
     },
-    [navigation, revealMatchMutation]
+    [
+      availableItems?.itemsAvailable.u1AiSearchReveal,
+      navigation,
+      revealMatchMutation,
+      revealedProfiles,
+    ]
   );
 
   const renderSection = useCallback(
@@ -294,14 +347,14 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressFooter = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      navigation.navigate('VoiceInput', { type, onSuccess: refetch });
+      navigation.navigate('ProfileVoiceInput', { type, onSuccess: refetch });
     },
     [navigation, refetch]
   );
 
   const onPresHeader = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      navigation.navigate('VoiceInput', { type, onSuccess: refetch });
+      navigation.navigate('ProfileVoiceInput', { type, onSuccess: refetch });
     },
     [navigation, refetch]
   );
@@ -317,14 +370,30 @@ const MeetScreen = ({ navigation }: Props) => {
             </StyledText>
           }
         >
-          <StyledText style={styles.reactedtoallprofiles} variant="b-ultra">
-            You reacted to all profiles for today, new profiles will be
-            refreshed everyday
-          </StyledText>
+          <View
+            style={{
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <FastImage
+              source={require('@images/common/GreenTick.webp')}
+              style={{
+                height: 44,
+                width: 44,
+                marginBottom: 12,
+              }}
+            />
+            <StyledText style={styles.reactedtoallprofiles} variant="b-ultra">
+              You reacted to all profiles for today, new profiles will be
+              refreshed everyday
+            </StyledText>
+          </View>
         </Show>
         <MeetFooterVoiceCard
-          hasCaptureAboutMe={!captureAboutMe}
-          hasCaptureIdealMatch={!captureIdealMatch}
+          captureAboutMe={captureAboutMe}
+          captureIdealMatch={captureIdealMatch}
           onPressFooter={onPressFooter}
         />
       </View>
@@ -340,21 +409,9 @@ const MeetScreen = ({ navigation }: Props) => {
     return curatedForYou?.categories ?? [];
   }, [curatedForYou]);
 
-  const onPressMicIcon = useCallback(() => {
-    const type = !captureIdealMatch ? 'ideal_match' : 'about_me';
-    navigation.navigate('VoiceInput', {
-      type,
-      onSuccess: refetch,
-    });
-  }, [captureIdealMatch, navigation, refetch]);
-
   const hasCuratedProfiles = useMemo(() => {
     return (curatedForYou?.categories ?? []).length > 0;
   }, [curatedForYou?.categories]);
-
-  const showTopRightVoiceIcon = useMemo(() => {
-    return hasCuratedProfiles && (!captureAboutMe || !captureIdealMatch);
-  }, [captureAboutMe, captureIdealMatch, hasCuratedProfiles]);
 
   return (
     <ScreenFrame>
@@ -368,16 +425,8 @@ const MeetScreen = ({ navigation }: Props) => {
         <View style={[styles.header, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
-              <OutlinedText variant="h2-pro">Match maker</OutlinedText>
+              <OutlinedText variant="h2-pro">Matchmaker</OutlinedText>
             </View>
-            <Show when={showTopRightVoiceIcon}>
-              <Pressable
-                style={styles.microIconWrapper}
-                onPress={onPressMicIcon}
-              >
-                <MicOnIcon color={colors.background.tidalGreen} size={16} />
-              </Pressable>
-            </Show>
           </View>
         </View>
         <View style={styles.listWrapper}>
@@ -387,11 +436,101 @@ const MeetScreen = ({ navigation }: Props) => {
             <Show
               when={hasCuratedProfiles}
               fallback={
-                <MeetEmptyState
-                  captureAboutMe={captureAboutMe}
-                  captureIdealMatch={captureIdealMatch}
-                  onPresHeader={onPresHeader}
-                />
+                <View
+                  style={{
+                    flex: 1,
+                    gap: 12,
+                  }}
+                >
+                  <Show when={revealedProfilesCount > 0}>
+                    <Pressable
+                      style={styles.revealedProfilesButton}
+                      onPress={onPressRevealedProfiles}
+                    >
+                      <View style={styles.revealedProfilesLeftContent}>
+                        {revealPendingMatches?.pages?.[0]?.pendingMatches
+                          ?.slice(0, 2)
+                          .map((match, index) => (
+                            <FastImage
+                              key={match.otherUserProfile.userId}
+                              source={{
+                                uri: match.otherUserProfile.userMedia[0]
+                                  ?.photoUrl,
+                              }}
+                              style={[
+                                styles.revealedProfileAvatar,
+                                index === 1 &&
+                                  styles.revealedProfileAvatarOverlap,
+                              ]}
+                            />
+                          ))}
+                        <StyledText
+                          style={styles.revealedProfilesText}
+                          variant="b-ultra"
+                        >
+                          {`Revealed profiles (${revealedProfilesCount})`}
+                        </StyledText>
+                      </View>
+                      <ArrowIcon color={colors.primary.yaleBlue} />
+                    </Pressable>
+                  </Show>
+                  <Show
+                    when={state != 'NO_MATCHES'}
+                    fallback={
+                      <ScrollView
+                        contentContainerStyle={{
+                          paddingBottom: 80,
+                        }}
+                        style={{
+                          flex: 1,
+                          gap: 12,
+                        }}
+                      >
+                        <NoMatchesState />
+                        <MeetFooterVoiceCard
+                          captureAboutMe={captureAboutMe}
+                          captureIdealMatch={captureIdealMatch}
+                          onPressFooter={onPressFooter}
+                        />
+                      </ScrollView>
+                    }
+                  >
+                    <Show
+                      when={showCuratingProfiles}
+                      fallback={
+                        <Show
+                          when={state !== 'NO_DATA'}
+                          fallback={
+                            <MeetEmptyState
+                              captureAboutMe={captureAboutMe}
+                              captureIdealMatch={captureIdealMatch}
+                              onPresHeader={onPresHeader}
+                            />
+                          }
+                        >
+                          <AnimatedScrollView
+                            contentContainerStyle={{ paddingBottom: 80 }}
+                            scrollEventThrottle={16}
+                            style={{ flex: 1 }}
+                            onScroll={scrollHandler}
+                          >
+                            {footerComponent}
+                          </AnimatedScrollView>
+                        </Show>
+                      }
+                    >
+                      <AnimatedScrollView
+                        contentContainerStyle={{ paddingBottom: 80 }}
+                        scrollEventThrottle={16}
+                        style={{ flex: 1 }}
+                        onScroll={scrollHandler}
+                      >
+                        <CuratingProfilesView />
+                        {footerComponent}
+                      </AnimatedScrollView>
+                    </Show>
+                  </Show>
+                </View>
               }
             >
               <Animated.FlatList

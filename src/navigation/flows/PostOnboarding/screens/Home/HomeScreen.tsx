@@ -5,6 +5,15 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
+  AIBotFlow,
+  ChatListScreen,
+  MeetScreen,
+  MemeSwipeScreen,
+  SchmoozedYouMatchesScreen,
+  ShortcutScreen,
+} from './screens';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -12,6 +21,26 @@ import {
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
+import {
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+  UpdateProfileIntervention,
+} from '../../interventions';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
+import {
+  EmailSuccessSheet,
+  MailNotificationPromptSheet,
+  ReferredModal,
+  SecureEmailSheet,
+} from '../../components';
+import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAiProfileFeatureStatus,
@@ -24,66 +53,38 @@ import {
   useInterventionDataQuery,
   useInterventionQueue,
   useMemeSeedsQueryV2,
+  useOracleCuratedForYouQuery,
   useSchmoozedYouCache,
   useShortcutTabVisible,
   useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
-import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import {
-  BottomTabNavigationOptions,
-  createBottomTabNavigator,
-} from '@react-navigation/bottom-tabs';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  EmailSuccessSheet,
-  MailNotificationPromptSheet,
-  ReferredModal,
-  SecureEmailSheet,
-} from '../../components';
-import {
-  ChatInterventionContent,
-  EditProfileIntervention,
-  NotificationIntervention,
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-  UpdateProfileIntervention,
-} from '../../interventions';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
-import { TabBarVisibilityProvider } from './providers/TabBarVisibilityProvider';
-import {
-  AIBotFlow,
-  ChatListScreen,
-  MeetScreen,
-  MemeSwipeScreen,
-  SchmoozedYouMatchesScreen,
-  ShortcutScreen,
-} from './screens';
-import type { HomeScreenTabParamList, Props } from './types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { getPostById } from '@api';
-import { colors } from '@foundation';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { navigate } from '@navigation/NavigationService';
-import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { PauseModeModal } from '@navigation/flows/Common';
-import { useQueryClient } from '@providers';
-import { useIsFocused } from '@react-navigation/native';
-import { InitData } from '@types';
-import { QueryKeyGenerator } from '@utils';
 import Constants from 'expo-constants';
-import { Modal } from 'react-native';
 import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenIntervention/EditProfileHiddenIntervention';
+import { InitData } from '@types';
+import { Modal } from 'react-native';
+import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
+import { QueryKeyGenerator } from '@utils';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { TabBarVisibilityProvider } from './providers/TabBarVisibilityProvider';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { colors } from '@foundation';
+import { getPostById } from '@api';
+import { navigate } from '@navigation/NavigationService';
+import { useIsFocused } from '@react-navigation/native';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { useQueryClient } from '@providers';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -114,6 +115,7 @@ const HomeScreen = ({ navigation }: Props) => {
     chatListType: 'friends',
     chatRoomType: 'both',
   });
+  useOracleCuratedForYouQuery({});
   // For setting initial visit counter for SchmoozedYouMatches
   useSchmoozedYouCache();
 
@@ -996,7 +998,7 @@ const HomeScreen = ({ navigation }: Props) => {
                   name="SchmoozedYou"
                 />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
-                <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
+                <HomeScreenTabs.Screen component={AIBotFlow} name="Insights" />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
                   name="ChatList"

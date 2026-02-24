@@ -1,21 +1,6 @@
-import {
-  GlobalAISerchHistoryResponse,
-  GlobalAISerchHistoryResponseRaw,
-  GlobalSerchMiniProfiles,
-  GlobalSerchMiniProfilesRaw,
-  MatchProfile,
-  MatchRaw,
-  OracleCuratedForYouCategorie,
-  OracleCuratedForYouRaw,
-  SyMiniViewRaw,
-  WidgetDetailsRaw,
-} from '@api/v3/matches/types';
-import {
-  transformSingleMatch,
-  transformWidgetState,
-} from '@api/v3/matches/utils';
-import { fetcher, getHeaders } from '../../utils';
 import type {
+  AdvancedFiltersAPIResponse,
+  AdvancedFiltersPayload,
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
@@ -33,20 +18,35 @@ import type {
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
   UpdateSyFiltersPayload,
-  AdvancedFiltersPayload,
-  AdvancedFiltersAPIResponse,
 } from './types';
+import {
+  GlobalAISerchHistoryResponse,
+  GlobalAISerchHistoryResponseRaw,
+  GlobalSerchMiniProfiles,
+  GlobalSerchMiniProfilesRaw,
+  MatchProfile,
+  MatchRaw,
+  OracleCuratedForYouCategorie,
+  OracleCuratedForYouRaw,
+  SyMiniViewRaw,
+  WidgetDetailsRaw,
+} from '@api/v3/matches/types';
 import {
   crushDataTransformer,
   transformMatchReactionData,
   transformSyFilters,
 } from './utils';
+import { fetcher, getHeaders } from '../../utils';
+import {
+  transformSingleMatch,
+  transformWidgetState,
+} from '@api/v3/matches/utils';
 
-import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
-import { convertKeysToCamel } from '@utils/utility';
 import { AvailableItemRaw } from '../products/types';
-import { transformAvailableItemsData } from '../products/utils';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { convertKeysToCamel } from '@utils/utility';
+import { transformAvailableItemsData } from '../products/utils';
+import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -367,6 +367,7 @@ const getOracleCuratedForYou = async () => {
     ) as OracleCuratedForYouCategorie[],
     captureAboutMe: response.data.capture_about_me,
     captureIdealMatch: response.data.capture_ideal_match,
+    state: response.data.state,
   };
 };
 

@@ -1,17 +1,17 @@
-import { ScreenFrame, StyledText } from '@components';
-import { useSendFacebookEventMutation, useUserDetailsQuery } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Animated as RNAnimated, View } from 'react-native';
+import { ScreenFrame, StyledText } from '@components';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSendFacebookEventMutation, useUserDetailsQuery } from '@hooks';
 
-import FastImage from '@d11/react-native-fast-image';
-import { AnalyticsManager } from '@managers';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { AnalyticsManager } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
+import FastImage from '@d11/react-native-fast-image';
 import { Gender } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
-import AnimatedLottieView from 'lottie-react-native';
 import { ProgressRing } from './components';
-import styles from './styles';
 import { Props } from './types';
+import styles from './styles';
 
 const introLottie = {
   Female: require('@lottie/Onboarding/women-intro.json'),
@@ -133,7 +133,7 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
   const navigateToIntroVibeCheckScreen = useCallback(() => {
     if (userDetails?.gender != 'Non-Binary') {
       AnalyticsManager.registerAdsEvent(
-        `${userDetails?.gender.toLowerCase()}_user_signed_up`
+        `${userDetails?.gender?.toLowerCase()}_user_signed_up`
       );
 
       AnalyticsManager.sendAppEventToAdjust(
