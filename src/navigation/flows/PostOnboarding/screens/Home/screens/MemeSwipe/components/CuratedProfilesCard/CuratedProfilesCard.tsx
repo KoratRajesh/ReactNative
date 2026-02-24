@@ -11,7 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useOracleCuratedForYouQuery } from '@hooks';
 import CardFrame from '../CardFrame';
 import { Profile } from '@api/v3/matches/types';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Dimensions, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useEffect, useMemo, useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -130,16 +130,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',
-    marginTop: dimensions[2],
   },
   leftLeaf: {
     height: 20,
     width: 8,
   },
   profileImage: {
+    aspectRatio: 96 / 120,
     borderRadius: borderRadii.lg,
-    height: 120,
-    width: 96,
+    width: (Dimensions.get('window').width - 88) / 3,
   },
   profileImagesWrapper: {
     flexDirection: 'row',
