@@ -2185,7 +2185,9 @@ const PostOnboardingFlow = () => {
           interventionData.type === 'ORACLE' &&
           interventionData.subtype === 'CURATED_REFRESH'
         ) {
-          await refetchOracleCuratedForYou();
+          client.invalidateQueries({
+            queryKey: QueryKeyGenerator.OracleCuratedForYou(),
+          });
           primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, false);
           consumeCurrentIntervention();
           processNextIntervention();
@@ -2236,7 +2238,6 @@ const PostOnboardingFlow = () => {
       showDropoffOfferTrigger,
       showDayOfferModal,
       refetchAvailableItems,
-      refetchOracleCuratedForYou,
     ]
   );
 

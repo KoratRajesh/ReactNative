@@ -86,6 +86,11 @@ const MeetScreen = ({ navigation }: Props) => {
 
   useFocusEffect(
     useCallback(() => {
+      // Sync state on focus to handle changes that happened while in background
+      setShowCuratingProfiles(
+        primitiveStorage.getBoolean(MetaInfoStorageKeys.ShowCuratingProfiles) ??
+          false
+      );
       const listener = primitiveStorage.addOnValueChangedListener((key) => {
         if (key === MetaInfoStorageKeys.ShowCuratingProfiles) {
           setShowCuratingProfiles(

@@ -50,6 +50,7 @@ const useOracleCuratedForYou = <T = QueryData>({
     },
     staleTime: 0,
     cacheTime: 0,
+    notifyOnChangeProps: 'all',
     onError: (error) => {
       if (onError) {
         onError(error);
