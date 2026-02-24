@@ -7,16 +7,14 @@ import { useAuth } from '@hooks/auth';
 type RequestNotifyMeApi = typeof requestOracleNotifyMe;
 type ApiReturnType = ReturnType<RequestNotifyMeApi>;
 
-type MutationArgs = {
-  queryId: string;
-};
+type MutationArgs = void;
 
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
 
-const useRequestNotifyMeMutation = ({
+const useOracleNotifyMeMutation = ({
   onError,
   onSuccess,
   ...options
@@ -28,8 +26,8 @@ const useRequestNotifyMeMutation = ({
   }
 
   const mutation = useMutation({
-    mutationFn: async ({ queryId }: MutationArgs) => {
-      return await requestOracleNotifyMe({ queryId });
+    mutationFn: async () => {
+      return await requestOracleNotifyMe({ authToken });
     },
 
     onSuccess: (data, variables, context) => {
@@ -59,4 +57,4 @@ const useRequestNotifyMeMutation = ({
   return mutation;
 };
 
-export default useRequestNotifyMeMutation;
+export default useOracleNotifyMeMutation;

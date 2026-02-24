@@ -11,3 +11,7 @@ export type Props = CompositeScreenProps<
 >;
 
 export type NavigationProp = Props['navigation'];
+
+export const ClickedCuratedNotifyMe = {
+  clicked: false,
+};

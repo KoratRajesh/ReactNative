@@ -47,6 +47,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { convertKeysToCamel } from '@utils/utility';
 import { transformAvailableItemsData } from '../products/utils';
 import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
+import { BasePayload } from '@api/misc/app/types';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -368,6 +369,7 @@ const getOracleCuratedForYou = async () => {
     captureAboutMe: response.data.capture_about_me,
     captureIdealMatch: response.data.capture_ideal_match,
     state: response.data.state,
+    shouldEnableNotify: response.data.should_enable_notify,
   };
 };
 
@@ -406,15 +408,16 @@ const getOracleRevealPendingMatchesPaginated = async ({
   };
 };
 
-const requestOracleNotifyMe = async ({ queryId }: { queryId: string }) => {
-  const { data } = await fetcher<{
-    data: {
-      success: boolean;
-    };
-  }>(`${PATH_PREFIX}/pending-match/oracle/notify-me/${queryId}`, {
-    method: 'GET',
-  });
-  return data;
+const requestOracleNotifyMe = async ({ authToken }: BasePayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/pending-match/oracle/notify-me`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({ should_notify: true }),
+    }
+  );
+  return success;
 };
 
 const revealOraclePendingMatch = async ({ userId }: { userId: number }) => {

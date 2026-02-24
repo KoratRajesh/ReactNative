@@ -19,9 +19,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { AxiosHeaders, AxiosRequestConfig } from 'axios';
 import {
+  LanguageIcon,
   LockIcon,
   MicOffIcon,
   MicOnIcon,
+  ReloadIcon,
   ScreenFrame,
   StyledGradientText,
   StyledText,
@@ -114,6 +116,19 @@ const VoiceInputWrapper = ({
       Extrapolation.CLAMP
     ),
     transform: [{ scale: 0.8 + introAnim.value * 0.2 }], // 0.8 -> 1.0
+  }));
+
+  const animatedContainerStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(
+          introAnim.value,
+          [0, 1],
+          [0, -dimensions[22]],
+          Extrapolation.CLAMP
+        ),
+      },
+    ],
   }));
 
   const [sessionStatus, setSessionStatus] = useState<
@@ -718,7 +733,7 @@ const VoiceInputWrapper = ({
             </Pressable>
           ) : null}
         </Animated.View>
-        <View style={styles.container}>
+        <Animated.View style={[styles.container, animatedContainerStyle]}>
           <View style={styles.contentWrap}>
             <LinearGradient
               colors={['rgba(13, 59, 92, 0.4)', 'rgba(13, 59, 92, 0.2)']}
@@ -832,7 +847,7 @@ const VoiceInputWrapper = ({
                     style={[animatedIntroStyle, styles.intro]}
                   >
                     <View style={styles.contentIntroInsideWrap}>
-                      <StyledText style={styles.betaTag} variant="c1-m">
+                      <StyledText style={styles.betaTag} variant="b1">
                         BETA
                       </StyledText>
                       <FastImage
@@ -857,12 +872,34 @@ const VoiceInputWrapper = ({
               </View>
             </View>
           </View>
-        </View>
+        </Animated.View>
         <Animated.View style={[styles.footer, animatedBottomStyle]}>
-          <LockIcon color={colors.typography.onyx} size={12} />
-          <StyledText style={styles.footerText} variant="b2">
-            Recordings stay private.
-          </StyledText>
+          <View style={styles.footerInfoWrap}>
+            <View style={styles.footerIconWrap}>
+              <LanguageIcon color={colors.typography.onyx} size={12} />
+            </View>
+            <StyledText style={styles.footerText} variant="b2-m">
+              {`Riya responds in English but she understands any language you speak.`}
+            </StyledText>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.footerInfoWrap}>
+            <View style={styles.footerIconWrap}>
+              <ReloadIcon color={colors.typography.onyx} size={12} />
+            </View>
+            <StyledText style={styles.footerText} variant="b2-m">
+              {`If the audio is unclear, tell Riya to "Repeat."`}
+            </StyledText>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.footerInfoWrap}>
+            <View style={styles.footerIconWrap}>
+              <LockIcon color={colors.typography.onyx} size={12} />
+            </View>
+            <StyledText style={styles.footerText} variant="b2-m">
+              {`Voice data stay private.`}
+            </StyledText>
+          </View>
         </Animated.View>
       </View>
       <Modal

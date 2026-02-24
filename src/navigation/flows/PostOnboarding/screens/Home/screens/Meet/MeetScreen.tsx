@@ -3,6 +3,8 @@ import Animated, { withTiming } from 'react-native-reanimated';
 import {
   ArrowDivider,
   ArrowIcon,
+  BottomSheet,
+  BottomSheetRef,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -25,8 +27,10 @@ import { Pressable, View, ViewToken } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  useAuth,
   useFetchAvailableItems,
   useOracleCuratedForYouQuery,
+  useOracleNotifyMeMutation,
   useOracleRevealPendingMatchMutation,
   useOracleRevealPendingMatchesPaginated,
   useViewProfileMutation,
@@ -40,12 +44,17 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MetaInfoStorageKeys } from '@storage/keys';
 import NoMatchesState from './components/NoMatchesState';
-import { Props } from './types';
+import { ClickedCuratedNotifyMe, Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import { primitiveStorage } from '@storage';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { openNotificationSettings } from '@utils';
+import * as Haptics from 'expo-haptics';
+import { NotificationManager } from '@managers';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import Toast from 'react-native-toast-message';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
@@ -363,16 +372,20 @@ const MeetScreen = ({ navigation }: Props) => {
     return (curatedForYou?.categories ?? []).length > 0;
   }, [curatedForYou?.categories]);
 
+  const onPressHaveFeedback = useCallback(() => {
+    feedbackSheetRef.current?.present();
+  }, []);
+
   const feedbackComponent = useMemo(
     () =>
       hasCuratedProfiles ? (
-        <Pressable style={styles.haveFeedback}>
+        <Pressable style={styles.haveFeedback} onPress={onPressHaveFeedback}>
           <StyledText style={styles.haveFeedbackText} variant="h4">
             Have feedback?
           </StyledText>
         </Pressable>
       ) : null,
-    [hasCuratedProfiles]
+    [hasCuratedProfiles, onPressHaveFeedback]
   );
 
   const footerComponent = useMemo(
@@ -421,6 +434,73 @@ const MeetScreen = ({ navigation }: Props) => {
   const listData = useMemo(() => {
     return curatedForYou?.categories ?? [];
   }, [curatedForYou]);
+
+  const feedbackSheetRef = useRef<BottomSheetRef>(null);
+  const onSubmitFeedback = useCallback((feedback: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIPhotoPickerFeedback,
+      eventName: 'Send Feedback',
+      properties: { feedback },
+    });
+    feedbackSheetRef.current?.dismiss();
+    Toast.show({
+      type: 'successToast',
+      text1: 'Feedback submitted!',
+      text2: 'Thanks for helping us improve',
+    });
+  }, []);
+
+  const { mutateAsync: requestOracleNotifyMe } = useOracleNotifyMeMutation();
+  const authToken = useAuth((auth) => auth.token);
+  const [isNotifyClicked, setIsNotifyClicked] = useState(
+    ClickedCuratedNotifyMe.clicked
+  );
+
+  useEffect(() => {
+    if (curatedForYou?.shouldEnableNotify === false) {
+      setIsNotifyClicked(true);
+      ClickedCuratedNotifyMe.clicked = true;
+    }
+  }, [curatedForYou?.shouldEnableNotify]);
+
+  const handleGrant = useCallback(async () => {
+    try {
+      await requestOracleNotifyMe();
+      ClickedCuratedNotifyMe.clicked = true;
+      setIsNotifyClicked(true);
+    } catch (error) {
+      // Logger.error({ error: error as Error });
+    }
+  }, [requestOracleNotifyMe]);
+
+  const onPressNotifyMe = useCallback(async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Notify CTA clicked',
+    });
+
+    try {
+      const currentStatus = await NotificationManager.getPermissionStatus();
+      if (currentStatus === 'GRANTED') {
+        return handleGrant();
+      }
+      if (authToken && currentStatus === 'NOT_PROMPTED') {
+        const status = await NotificationManager.requestPermission();
+        await NotificationManager.updatePreferencesOnServer({
+          isNotificationEnabled: status === 'GRANTED',
+          authToken,
+        });
+        if (status === 'GRANTED') {
+          return handleGrant();
+        }
+        return;
+      }
+      openNotificationSettings();
+    } catch (error) {
+      // Logger.error({ error: error as Error });
+    }
+  }, [authToken, handleGrant]);
 
   return (
     <ScreenFrame>
@@ -493,7 +573,10 @@ const MeetScreen = ({ navigation }: Props) => {
                           gap: 12,
                         }}
                       >
-                        <NoMatchesState />
+                        <NoMatchesState
+                          isNotifyClicked={isNotifyClicked}
+                          onPressNotifyMe={onPressNotifyMe}
+                        />
                         <MeetFooterVoiceCard
                           captureAboutMe={captureAboutMe}
                           captureIdealMatch={captureIdealMatch}
@@ -557,6 +640,17 @@ const MeetScreen = ({ navigation }: Props) => {
           )}
         </View>
       </View>
+      <BottomSheet ref={feedbackSheetRef}>
+        <PIAccuracyFeedbackSheet
+          baseButtonLabel="Send feedback"
+          isLoading={false}
+          placeholder="Help us improve"
+          showSubtitle={false}
+          title="Share your feedback"
+          titleVariant={'h4'}
+          onSubmit={onSubmitFeedback}
+        />
+      </BottomSheet>
     </ScreenFrame>
   );
 };

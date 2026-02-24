@@ -19,8 +19,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: colors.primary.blueShadesBlue_1,
     borderRadius: borderRadii.full,
-    color: colors.greenShades.gShadesGreen_9,
-    paddingHorizontal: dimensions[1],
+    color: colors.greenShades.gShadesGreen_8,
+    marginBottom: dimensions[0.5],
+    paddingHorizontal: dimensions[1.5],
     paddingVertical: dimensions[0.5],
   },
   bg1Gradient: {
@@ -50,10 +51,14 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[12],
   },
   container: {
+    flex: 1,
+    justifyContent: 'center',
     width: '100%',
   },
   contentInside: {
     borderRadius: dimensions[10],
+    justifyContent: 'center',
+    minHeight: 440,
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
@@ -77,6 +82,11 @@ const styles = StyleSheet.create({
     height: dimensions[16],
     width: '100%',
   },
+  divider: {
+    backgroundColor: colors.typography.onyx,
+    height: 1.2,
+    opacity: 0.16,
+  },
   flowerBorder: {
     alignItems: 'center',
     borderRadius: 75,
@@ -85,19 +95,22 @@ const styles = StyleSheet.create({
     width: 150,
   },
   footer: {
-    alignSelf: 'center',
-    backgroundColor: colors.common.black,
-    borderRadius: borderRadii.full,
     bottom: 30,
-    flexDirection: 'row',
-    gap: dimensions[2],
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[1],
+    gap: dimensions[3],
+    left: 0,
+    paddingHorizontal: dimensions[5],
     position: 'absolute',
+    right: 0,
+  },
+  footerIconWrap: {
+    paddingTop: 2.5,
+  },
+  footerInfoWrap: {
+    flexDirection: 'row',
+    gap: dimensions[3],
   },
   footerText: {
     color: colors.typography.onyx,
-    textAlign: 'center',
   },
   header: {
     flexDirection: 'row',

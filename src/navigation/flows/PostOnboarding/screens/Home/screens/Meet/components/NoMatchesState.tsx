@@ -1,10 +1,15 @@
-import { BellIcon, StyledText } from '@components';
-import { Dimensions, View } from 'react-native';
-
+import { BellIcon, StyledText, TickIcon } from '@components';
+import { Dimensions, Pressable, View } from 'react-native';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 
-const NoMatchesState = () => {
+const NoMatchesState = ({
+  onPressNotifyMe,
+  isNotifyClicked,
+}: {
+  onPressNotifyMe: () => void;
+  isNotifyClicked?: boolean;
+}) => {
   return (
     <View
       style={{
@@ -12,7 +17,8 @@ const NoMatchesState = () => {
         flex: 1,
         alignItems: 'center',
         paddingHorizontal: 20,
-        gap: 12,
+        gap: 20,
+        paddingTop: 8,
       }}
     >
       <StyledText
@@ -23,7 +29,8 @@ const NoMatchesState = () => {
       >
         Matches not available. They will be shown here once available.
       </StyledText>
-      <View
+      <Pressable
+        disabled={isNotifyClicked}
         style={{
           flexDirection: 'row',
           gap: 10,
@@ -32,17 +39,25 @@ const NoMatchesState = () => {
           padding: 12,
           borderRadius: 20,
           backgroundColor: colors.common.white + convertBase100ToHex(10),
+          opacity: isNotifyClicked ? 0.6 : 1,
         }}
+        onPress={onPressNotifyMe}
       >
-        <BellIcon color={colors.background.tidalGreen} />
+        {isNotifyClicked ? (
+          <TickIcon color={colors.typography.blueDisabled} />
+        ) : (
+          <BellIcon color={colors.background.tidalGreen} />
+        )}
         <StyledText
           style={{
-            color: colors.background.tidalGreen,
+            color: isNotifyClicked
+              ? colors.background.blueDisabled
+              : colors.background.tidalGreen,
           }}
         >
-          Notify me
+          {isNotifyClicked ? 'Notified' : 'Notify me'}
         </StyledText>
-      </View>
+      </Pressable>
       <View
         style={{
           flexDirection: 'row',
