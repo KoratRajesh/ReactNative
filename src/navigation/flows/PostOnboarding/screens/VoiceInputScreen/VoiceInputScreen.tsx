@@ -40,6 +40,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
 
   return (
     <VoiceInputWrapper
+      startAutomatically
       flow={'profile'}
       isResume={oracleMatches?.state !== 'NO_DATA'}
       type={type}

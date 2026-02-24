@@ -351,7 +351,7 @@ type PostOnboardingFlowStackParamList = {
       | 'Schmoozed You';
     query?: string;
   };
-  NewAiProfileRevealView: { profile: Profile };
+  NewAiProfileRevealView: { profile: Profile; onBackPress: () => void };
   RevealPendingMatches: undefined;
   RevealOraclePendingMatches: undefined;
   AdvancedFilters: {

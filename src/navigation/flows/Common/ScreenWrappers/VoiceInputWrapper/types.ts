@@ -9,4 +9,5 @@ export interface VoiceInputWrapperProps {
   onSelectLanguage?: () => void;
   onError?: (error: string) => void;
   isResume?: boolean;
+  startAutomatically?: boolean;
 }

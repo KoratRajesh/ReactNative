@@ -60,6 +60,31 @@ const MeetEmptyState = ({
             <Pressable
               style={[
                 styles.chip,
+                selectedChip === 'about_me' && styles.selectedChip,
+              ]}
+              onPress={() => onPressOptionChip('about_me')}
+            >
+              <UserIcon
+                size={16}
+                color={
+                  selectedChip === 'about_me'
+                    ? colors.greenShades.matchRecCard
+                    : colors.monoVariants.chillGrey_5
+                }
+              />
+              <StyledText
+                variant="b2-m"
+                style={[
+                  styles.chipText,
+                  selectedChip === 'about_me' && styles.selectedChipText,
+                ]}
+              >
+                About yourself
+              </StyledText>
+            </Pressable>
+            <Pressable
+              style={[
+                styles.chip,
                 selectedChip === 'ideal_match' && styles.selectedChip,
               ]}
               onPress={() => onPressOptionChip('ideal_match')}
@@ -81,31 +106,6 @@ const MeetEmptyState = ({
                 ]}
               >
                 Your ideal match
-              </StyledText>
-            </Pressable>
-            <Pressable
-              style={[
-                styles.chip,
-                selectedChip === 'about_me' && styles.selectedChip,
-              ]}
-              onPress={() => onPressOptionChip('about_me')}
-            >
-              <UserIcon
-                size={16}
-                color={
-                  selectedChip === 'about_me'
-                    ? colors.greenShades.matchRecCard
-                    : colors.monoVariants.chillGrey_5
-                }
-              />
-              <StyledText
-                variant="b2-m"
-                style={[
-                  styles.chipText,
-                  selectedChip === 'about_me' && styles.selectedChipText,
-                ]}
-              >
-                About yourself
               </StyledText>
             </Pressable>
           </View>

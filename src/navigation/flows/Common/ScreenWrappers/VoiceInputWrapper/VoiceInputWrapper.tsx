@@ -60,6 +60,7 @@ const VoiceInputWrapper = ({
   onContinue,
   onError,
   isResume = false,
+  startAutomatically = false,
 }: VoiceInputWrapperProps) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -447,7 +448,7 @@ const VoiceInputWrapper = ({
     return hmac.toString(CryptoJS.enc.Hex);
   };
 
-  const startCall = async () => {
+  const startCall = useCallback(async () => {
     if (!pipecatClientRef.current || !isMountedRef.current) {
       console.warn('Pipecat client not initialized or unmounted');
       return;
@@ -461,7 +462,7 @@ const VoiceInputWrapper = ({
       setSessionStatus('connecting');
 
       const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
-      const apiPath = BOT_SERVER_URL;
+      const apiPath = BOT_SERVER_URL + 'start_bot';
       const processedData = JSON.stringify({
         interview_type: type,
         resume: isResume,
@@ -522,7 +523,7 @@ const VoiceInputWrapper = ({
         setSessionStatus('idle');
       }
     }
-  };
+  }, [type, isResume, onError]);
 
   const endCall = async () => {
     if (!pipecatClientRef.current) return;
@@ -596,7 +597,7 @@ const VoiceInputWrapper = ({
     }
   }, [onMicrophoneAccess, showPermissionDeniedAlert]);
 
-  const onToggleMic = async () => {
+  const onToggleMic = useCallback(async () => {
     if (sessionStatus === 'idle' && !hasNavigatedRef.current) {
       onTapToSpeak?.();
       setSessionStatus('connecting');
@@ -607,7 +608,13 @@ const VoiceInputWrapper = ({
         setSessionStatus('idle');
       }
     }
-  };
+  }, [
+    sessionStatus,
+    hasNavigatedRef,
+    onTapToSpeak,
+    requestMicrophonePermission,
+    startCall,
+  ]);
 
   const onToggleMute = async () => {
     const newMuted = !isMuted;
@@ -647,6 +654,20 @@ const VoiceInputWrapper = ({
       return () => clearTimeout(timer);
     }
   }, [showSuccess, flow, onAnimationFinish]);
+
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    if (startAutomatically) {
+      if (!startedRef.current) {
+        startedRef.current = true;
+        setTimeout(() => {
+          onToggleMic();
+        }, 500);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startAutomatically]);
 
   const renderStatus = () => {
     if (sessionStatus === 'connecting') {
