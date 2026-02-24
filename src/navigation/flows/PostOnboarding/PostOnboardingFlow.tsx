@@ -3374,6 +3374,9 @@ const PostOnboardingFlow = () => {
           case 'purchased-items-refetch':
             handlePurchaseItemsRefetch(message);
             break;
+          case 'curated_screen':
+            refetchOracleCuratedForYou();
+            break;
           case 'schmoozed-you-match': {
             const userId = message.data['other_user_id'] as string;
             await handleSYRefetch(userId);
@@ -3433,6 +3436,7 @@ const PostOnboardingFlow = () => {
       notificationMutate,
       realm,
       refetch,
+      refetchOracleCuratedForYou,
       refetchAvailableCommunities,
     ]
   );
@@ -3466,6 +3470,11 @@ const PostOnboardingFlow = () => {
         switch (type) {
           case 'ENGAGEMENT_FREE_COMPLIMENT':
             handleFreeComplimentNotifKilledMode();
+            break;
+          case 'curated_screen':
+            navigation.navigate('Home', {
+              screen: 'Meet',
+            });
             break;
           case 'purchase-dropoff-trigger': {
             const productName = message.data['product-name'] as
@@ -3576,6 +3585,12 @@ const PostOnboardingFlow = () => {
             refetchPokeProfiles();
             navigateToSchmoozedYouMatches();
             break;
+          case 'curated_screen':
+            refetchOracleCuratedForYou();
+            navigation.navigate('Home', {
+              screen: 'Meet',
+            });
+            break;
           case 'purchased-items-refetch':
             handlePurchaseItemsRefetch(message);
             navigationCheckedforSchmoozedYou.current = true;
@@ -3642,6 +3657,7 @@ const PostOnboardingFlow = () => {
       handleSupportChatRouting,
       navigateToSchmoozedYouMatches,
       navigation,
+      refetchOracleCuratedForYou,
       notificationMutate,
       purchaseDropOffTrigger,
       refetch,
