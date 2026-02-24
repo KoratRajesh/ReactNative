@@ -1,24 +1,23 @@
-import { BackWithShaftIcon, ScreenFrame, TopNavIconButton } from '@components';
-import { KeyboardAvoidingView, Platform, View, ViewStyle } from 'react-native';
-import { colors, dimensions, gradients } from '@foundation';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import { Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { gradients } from '@foundation';
 import { BioPromtType, Props } from './types';
 import styles from './styles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { Prompt } from '@types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AddBio,
+  AddPromptsHeader,
   AddPromtAnswer,
   AllPrompts,
 } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/AddPrompts/components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import AddPromptSheetContent from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
-  const { promt, response } = route.params;
+  const { promt, response, bioOnly = false } = route.params;
 
-  const { top } = useSafeAreaInsets();
-  const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
   const [currentPromtType, setCurrentPromtType] = useState(
@@ -34,9 +33,15 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     response: response,
   });
 
-  const { data: bioPromptResponses = [] } = useUserDetailsQuery({
-    select: (data) => data.bioPromptResponses,
-  });
+  const { data: userData } = useUserDetailsQuery();
+  const bioPromptResponses = useMemo(
+    () => userData?.bioPromptResponses ?? [],
+    [userData?.bioPromptResponses]
+  );
+  const allPrompts = useMemo(
+    () => userData?.allPrompts ?? [],
+    [userData?.allPrompts]
+  );
 
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
@@ -45,7 +50,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const onTipsClick = () => {
+  const onTipsClick = useCallback(() => {
     if (localPrompt.prompt === 'Bio') {
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingBio,
@@ -60,7 +65,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         },
       });
     }
-  };
+  }, [localPrompt.prompt]);
 
   const onPressBack = () => {
     if (navigation.canGoBack()) {
@@ -98,7 +103,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   };
 
   const saveAnswerAndCloseSheet = useCallback(
-    ({ answer, prompt }) => {
+    ({ answer, prompt }: { answer: string; prompt: string }) => {
       if (prompt !== 'Bio') {
         AnalyticsManager.logEvent({
           eventType: EventEnum.OnboardingPrompts,
@@ -110,7 +115,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           },
         });
       }
-      const formattedText = answer.replace(/\s/g, '');
+      const formattedText = answer.replace(/\s/g, '') || '';
       if (formattedText.length === 0) return;
 
       const newPrompts = [...bioPromptResponses];
@@ -183,6 +188,31 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       listener();
     };
   }, [navigation]);
+
+  const addPromptSheetRef = useRef<BottomSheetRef>(null);
+
+  const onPressHeader = () => {
+    Keyboard.dismiss();
+    addPromptSheetRef.current?.present();
+  };
+
+  const isBioAdded = useMemo(() => {
+    const promptsMap = allPrompts?.map((prompt) => prompt.prompt) ?? [];
+    return promptsMap.includes('Bio');
+  }, [allPrompts]);
+
+  const selectPromptAndCloseSheet = (type: BioPromtType) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PromptBottomSheet,
+      eventName: 'Option selected',
+      properties: {
+        option: type,
+        is_ai_for_profile_purchased: false,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
+    });
+    addPromptSheetRef.current?.dismiss();
+  };
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -191,13 +221,20 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       <ScreenFrame shouldCloseKeyboard colors={gradients.primaryBlue}>
         <View style={styles.wrapper}>
           {renderComponent}
-          <View style={[styles.headerWrap, wrapperStyle]}>
-            <TopNavIconButton
-              icon={<BackWithShaftIcon color={colors.primary.yaleBlue} />}
-              onPress={onPressBack}
-            />
-          </View>
+          <AddPromptsHeader
+            bioOnly={bioOnly}
+            onPressBack={onPressBack}
+            onPressHeader={onPressHeader}
+            onTipsIconLayout={() => {}}
+          />
         </View>
+        <BottomSheet ref={addPromptSheetRef}>
+          <AddPromptSheetContent
+            showAiMode
+            showAddBio={isBioAdded}
+            onSelect={selectPromptAndCloseSheet}
+          />
+        </BottomSheet>
       </ScreenFrame>
     </KeyboardAvoidingView>
   );

@@ -1,5 +1,5 @@
 import { StyledText } from '@components';
-import { colors, gridSystem } from '@foundation';
+import { colors } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useState } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
@@ -11,10 +11,12 @@ const BioReply = ({
   prompt,
   bio,
   isSelfMessage,
+  width,
 }: {
   prompt?: string;
   bio?: string;
   isSelfMessage: boolean;
+  width?: number;
 }) => {
   const DOT_HEIGHT = 11;
   const DOT_MARGIN_TOP = 12;
@@ -40,7 +42,7 @@ const BioReply = ({
             ? colors.monoVariants.chillGrey_1
             : colors.greenShades.matchRecCard,
           flexDirection: 'row',
-          width: gridSystem.nestedGrid.getWidthByColumns(5),
+          width: width || undefined,
         },
       ]}
     >

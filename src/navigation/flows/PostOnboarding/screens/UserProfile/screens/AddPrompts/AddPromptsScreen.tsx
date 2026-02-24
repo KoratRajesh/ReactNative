@@ -72,6 +72,9 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.bioPromptResponses,
   });
 
+  const { data: allPrompts = [] } = useUserDetailsQuery({
+    select: (data) => data.allPrompts || [],
+  });
   const { data: userBio } = useUserDetailsQuery({
     select: (data) => data.userBio,
   });
@@ -85,9 +88,9 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   }, [matchUserPic, currentPromtType]);
 
   const isBioAdded = useMemo(() => {
-    const promptsMap = bioPromptResponses?.map((prompt) => prompt.prompt) ?? [];
+    const promptsMap = allPrompts?.map((prompt) => prompt.prompt) ?? [];
     return promptsMap.includes('Bio');
-  }, [bioPromptResponses]);
+  }, [allPrompts]);
 
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {

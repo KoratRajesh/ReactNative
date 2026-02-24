@@ -33,6 +33,9 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
   const { data: bioPromptResponses } = useUserDetailsQuery({
     select: (data) => data.bioPromptResponses,
   });
+  const { data: allPrompts } = useUserDetailsQuery({
+    select: (data) => data.allPrompts,
+  });
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {},
     onError: () => {
@@ -137,27 +140,36 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
         eventType: isOnboarding
           ? EventEnum.OnboardingBio
           : EventEnum.EditProfileBio,
-        eventName: 'Edit Bio',
+        eventName: 'Edit Bio - Edit',
         properties: {
           onboarding_mode: userData?.onboardingMode,
         },
       });
-      const bioIndex = (bioPromptResponses ?? []).findIndex(
-        (prompt) => prompt.prompt === 'Bio'
+      const bioIndex = (allPrompts ?? []).findIndex(
+        (prompt) => prompt.prompt === 'Bio' && !prompt.is_external
       );
+      if (bioIndex === -1) {
+        console.log('>>allPrompts', allPrompts);
+        Toast.show({
+          text1: 'Failed to save prompt and answer. Please try again later.',
+          type: 'warningToast',
+        });
+        return;
+      }
       setTimeout(() => {
         navigation.navigate('AddPrompts', {
           type: BioPromtType.AddBio,
-          promt: (bioPromptResponses ?? [])[bioIndex]?.prompt,
+          promt: (allPrompts ?? [])[bioIndex]?.prompt,
           index: bioIndex,
-          response: (bioPromptResponses ?? [])[bioIndex]?.response,
+          response: (allPrompts ?? [])[bioIndex]?.response,
           onPromtSave: () => {},
           showFeedbackButton: calledFromAi,
           isOnboarding: isOnboarding,
+          bioOnly: true,
         });
       }, 500);
     },
-    [bioPromptResponses, navigation, userData?.onboardingMode, isOnboarding]
+    [isOnboarding, userData?.onboardingMode, allPrompts, navigation]
   );
   const closeMenuAndDeleteResponses = useCallback(() => {
     menuSheetRef.current?.dismiss();
@@ -167,7 +179,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
       eventType: isOnboarding
         ? EventEnum.OnboardingBio
         : EventEnum.EditProfileBio,
-      eventName: 'Remove Bio',
+      eventName: 'Edit Bio - Remove',
       properties: {
         onboarding_mode: userData?.onboardingMode,
       },
@@ -200,7 +212,9 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
 
   return (
     <View>
-      <StyledText variant="h3">Add a bio to introduce yourself</StyledText>
+      {!isOnboarding && (
+        <StyledText variant="h3">Add a bio to introduce yourself</StyledText>
+      )}
       <Pressable
         disabled={isBioAdded}
         style={{ paddingTop: 12, marginTop: dimensions[4] }}
@@ -212,7 +226,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
             top: 12,
             left: dimensions[4],
             right: dimensions[4],
-            bottom: 100,
+            bottom: isOnboarding ? 0 : 100,
             backgroundColor: colors.background.arcticBlue_1,
             borderRadius: 16,
             borderWidth: 1,
@@ -228,7 +242,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
             top: 12,
             left: dimensions[2],
             right: dimensions[2],
-            bottom: 100,
+            bottom: isOnboarding ? 0 : 100,
             backgroundColor: colors.background.arcticBlue_1,
             borderRadius: 16,
             borderWidth: 1,
@@ -326,7 +340,16 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
           {!!isBioAdded && (
             <Pressable
               style={{ gap: dimensions[2] }}
-              onPress={onBioWidgetPress}
+              onPress={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.EditProfileBio,
+                  eventName: 'Edit Bio',
+                  properties: {
+                    onboarding_mode: userData?.onboardingMode,
+                  },
+                });
+                onBioWidgetPress();
+              }}
             >
               <View
                 style={{
@@ -373,44 +396,46 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
           />
         </BottomModal>
 
-        <Pressable
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 4,
-            borderRadius: borderRadii.md,
-            overflow: 'hidden',
-            padding: 10,
-            paddingTop: 50,
-            zIndex: 3,
-            marginTop: -40,
-            marginRight: 1,
-            marginLeft: 1,
-          }}
-          onPress={onPressWriteWithAi}
-        >
-          <LinearGradient
-            colors={['#03253A', '#093B5D']}
+        {!isOnboarding && (
+          <Pressable
             style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 4,
+              borderRadius: borderRadii.md,
+              overflow: 'hidden',
+              padding: 10,
+              paddingTop: 50,
+              zIndex: 3,
+              marginTop: -40,
+              marginRight: 1,
+              marginLeft: 1,
             }}
-          />
-          <BotIcon color={colors.background.tidalGreen} size={12} />
-          <StyledText
-            variant="c1"
-            style={{
-              color: colors.background.tidalGreen,
-              letterSpacing: 1,
-            }}
+            onPress={onPressWriteWithAi}
           >
-            {isBioAdded ? 'MAKE IT BETTER WITH AI' : 'WRITE WITH AI'}
-          </StyledText>
-        </Pressable>
+            <LinearGradient
+              colors={['#03253A', '#093B5D']}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+              }}
+            />
+            <BotIcon color={colors.background.tidalGreen} size={12} />
+            <StyledText
+              variant="c1"
+              style={{
+                color: colors.background.tidalGreen,
+                letterSpacing: 1,
+              }}
+            >
+              {isBioAdded ? 'MAKE IT BETTER WITH AI' : 'WRITE WITH AI'}
+            </StyledText>
+          </Pressable>
+        )}
       </Pressable>
     </View>
   );

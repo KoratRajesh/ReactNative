@@ -108,7 +108,7 @@ const AddBio = ({
     if (isOnboarding) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingBio,
-        eventName: 'Continue button',
+        eventName: 'Save button',
         properties: {
           source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
           onboarding_mode: userData?.flowName,
@@ -261,19 +261,21 @@ const AddBio = ({
             />
           </View>
           <View>
-            <AiFeedbackContainer
-              ref={aiFeedbackContainerRef}
-              aiFeedback={aiFeedback}
-              answerType={answerType}
-              getFeedback={getFeedback}
-              isFeedbackLoading={isFeedbackLoading}
-              isOnboarding={isOnboarding}
-              prompt={selectedPrompt}
-              response={bioText}
-              showFeedbackButton={showFeedbackButton}
-              uiState={uiState}
-              onPressUseThis={onPressUseThis}
-            />
+            {!isOnboarding && (
+              <AiFeedbackContainer
+                ref={aiFeedbackContainerRef}
+                aiFeedback={aiFeedback}
+                answerType={answerType}
+                getFeedback={getFeedback}
+                isFeedbackLoading={isFeedbackLoading}
+                isOnboarding={isOnboarding}
+                prompt={selectedPrompt}
+                response={bioText}
+                showFeedbackButton={showFeedbackButton}
+                uiState={uiState}
+                onPressUseThis={onPressUseThis}
+              />
+            )}
             {!uiState.isButtonVisible && !uiState.isAiPromptVisible && (
               <StyledText
                 variant="c1-i"

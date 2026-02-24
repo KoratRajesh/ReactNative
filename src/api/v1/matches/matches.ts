@@ -86,6 +86,16 @@ const reactToMatch = async ({
 }: ReactToMatchAPIPayload) => {
   const apiPayload: ReactToMatchAPIRawPayload =
     transformMatchReactionData(payload);
+  if (Array.isArray(apiPayload?.user_actions?.compliments)) {
+    apiPayload.user_actions.compliments =
+      apiPayload.user_actions.compliments.map((compliment) => {
+        return {
+          ...compliment,
+          section:
+            compliment.section === 'BIO' ? 'PROMPTS' : compliment.section,
+        };
+      });
+  }
   const { success, data } = await fetcher<ReactToMatchAPIResponse>(
     `${PATH_PREFIX}/${matchId}/action`,
     {

@@ -478,38 +478,50 @@ const BubbleContent = ({
                   bio={complimentedOnAsset.meta?.bio}
                   isSelfMessage={message.senderId === selfId}
                   prompt={complimentedOnAsset.meta?.prompt}
+                  width={gridSystem.nestedGrid.getWidthByColumns(5)}
                 />
               );
               break;
             case 'PROMPTS':
-              renderedMedia = (
-                <View
-                  style={[
-                    styles.promptsView,
-                    {
-                      backgroundColor:
-                        message.senderId === selfId
-                          ? colors.monoVariants.chillGrey_1
-                          : colors.greenShades.matchRecCard,
-                    },
-                  ]}
-                >
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/common/quoteGreen.webp')}
-                    style={styles.quotes}
+              if (complimentedOnAsset.meta?.prompt?.toLowerCase() === 'bio') {
+                renderedMedia = (
+                  <BioReply
+                    bio={complimentedOnAsset.meta?.bio}
+                    isSelfMessage={message.senderId === selfId}
+                    prompt={complimentedOnAsset.meta?.prompt}
+                    width={gridSystem.nestedGrid.getWidthByColumns(5)}
                   />
-                  <StyledText
-                    style={[styles.text, { color: colors.typography.onyx }]}
-                    variant="b2-mi"
+                );
+              } else {
+                renderedMedia = (
+                  <View
+                    style={[
+                      styles.promptsView,
+                      {
+                        backgroundColor:
+                          message.senderId === selfId
+                            ? colors.monoVariants.chillGrey_1
+                            : colors.greenShades.matchRecCard,
+                      },
+                    ]}
                   >
-                    {complimentedOnAsset.meta?.prompt}
-                  </StyledText>
-                  <StyledText style={styles.text} variant="b2-m">
-                    {complimentedOnAsset.meta?.bio}
-                  </StyledText>
-                </View>
-              );
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@images/common/quoteGreen.webp')}
+                      style={styles.quotes}
+                    />
+                    <StyledText
+                      style={[styles.text, { color: colors.typography.onyx }]}
+                      variant="b2-mi"
+                    >
+                      {complimentedOnAsset.meta?.prompt}
+                    </StyledText>
+                    <StyledText style={styles.text} variant="b2-m">
+                      {complimentedOnAsset.meta?.bio}
+                    </StyledText>
+                  </View>
+                );
+              }
               break;
             case 'POV_MEMES': {
               const url = complimentedOnAsset.url ?? '';
@@ -1176,38 +1188,51 @@ const BubbleContent = ({
             );
             break;
           case 'PROMPTS':
-            renderedMedia = (
-              <View
-                style={[
-                  styles.promptsView,
-                  {
-                    backgroundColor:
-                      message.senderId === selfId
-                        ? colors.monoVariants.chillGrey_1
-                        : colors.greenShades.matchRecCard,
-                  },
-                ]}
-              >
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/common/quoteGreen.webp')}
-                  style={styles.quotes}
+            if (
+              compliment.complimentedOnAsset.meta?.prompt?.toLowerCase() ===
+              'bio'
+            ) {
+              renderedMedia = (
+                <BioReply
+                  bio={compliment.complimentedOnAsset.meta?.bio}
+                  isSelfMessage={message.senderId === selfId}
+                  prompt={compliment.complimentedOnAsset.meta?.prompt}
                 />
-                <StyledText
-                  style={[styles.text, { color: colors.typography.onyx }]}
-                  variant="b2-mi"
+              );
+            } else {
+              renderedMedia = (
+                <View
+                  style={[
+                    styles.promptsView,
+                    {
+                      backgroundColor:
+                        message.senderId === selfId
+                          ? colors.monoVariants.chillGrey_1
+                          : colors.greenShades.matchRecCard,
+                    },
+                  ]}
                 >
-                  {compliment.version == 0
-                    ? compliment.complimentedOnAsset.meta?.prompt
-                    : compliment.meta?.prompts?.prompt}
-                </StyledText>
-                <StyledText style={styles.text} variant="b2-m">
-                  {compliment.version == 0
-                    ? compliment.complimentedOnAsset.meta?.bio
-                    : compliment.meta?.prompts?.bio}
-                </StyledText>
-              </View>
-            );
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/common/quoteGreen.webp')}
+                    style={styles.quotes}
+                  />
+                  <StyledText
+                    style={[styles.text, { color: colors.typography.onyx }]}
+                    variant="b2-mi"
+                  >
+                    {compliment.version == 0
+                      ? compliment.complimentedOnAsset.meta?.prompt
+                      : compliment.meta?.prompts?.prompt}
+                  </StyledText>
+                  <StyledText style={styles.text} variant="b2-m">
+                    {compliment.version == 0
+                      ? compliment.complimentedOnAsset.meta?.bio
+                      : compliment.meta?.prompts?.bio}
+                  </StyledText>
+                </View>
+              );
+            }
             break;
           case 'POV_MEMES': {
             let url = '';
