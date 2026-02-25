@@ -1,4 +1,5 @@
-import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
+import { GTMaruFont, borderRadii, colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const stopBorder = '#BA25123D';
@@ -74,8 +75,10 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     paddingVertical: dimensions[18],
   },
+
   contentWrap: {
     marginHorizontal: dimensions[5],
+    marginTop: dimensions[5],
     padding: 2,
   },
   curatingLottie: {
@@ -95,12 +98,16 @@ const styles = StyleSheet.create({
     width: 150,
   },
   footer: {
+    backgroundColor: colors.common.black,
+    borderRadius: dimensions[6],
     bottom: 30,
-    gap: dimensions[3],
-    left: 0,
-    paddingHorizontal: dimensions[5],
+    flexDirection: 'column',
+    gap: dimensions[2],
+    left: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[3],
     position: 'absolute',
-    right: 0,
+    right: dimensions[5],
   },
   footerIconWrap: {
     paddingTop: 2.5,
@@ -111,6 +118,7 @@ const styles = StyleSheet.create({
   },
   footerText: {
     color: colors.typography.onyx,
+    flex: 1,
   },
   header: {
     flexDirection: 'row',
@@ -143,6 +151,7 @@ const styles = StyleSheet.create({
   introInfo: {
     alignItems: 'center',
     gap: dimensions[2],
+    marginBottom: dimensions[2],
   },
   introSubtitleText: {
     fontFamily: GTMaruFont.Medium,

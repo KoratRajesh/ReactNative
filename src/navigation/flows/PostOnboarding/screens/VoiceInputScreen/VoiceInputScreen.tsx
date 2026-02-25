@@ -1,10 +1,10 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useCallback, useMemo } from 'react';
+import { useFetchAvailableItems, useOracleCuratedForYouQuery } from '@hooks';
 
 import type { Props } from './types';
 import { VoiceInputWrapper } from '../../../Common';
-import { useFetchAvailableItems, useOracleCuratedForYouQuery } from '@hooks';
 
 const VoiceInputScreen = ({ navigation, route }: Props) => {
   const { type, onSuccess } = route.params;

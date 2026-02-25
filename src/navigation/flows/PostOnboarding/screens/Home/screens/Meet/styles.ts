@@ -1,4 +1,5 @@
 import { borderRadii, colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -53,6 +54,7 @@ const styles = StyleSheet.create({
   },
   haveFeedback: {
     alignItems: 'center',
+    marginTop: dimensions[5],
   },
   haveFeedbackText: { color: colors.background.tidalGreen },
   header: {

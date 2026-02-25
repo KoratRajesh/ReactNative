@@ -37,9 +37,7 @@ const TwoLineStreamingText: React.FC<TwoLineStreamingTextProps> = ({
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lineHeightRef = useRef<number>(0);
   const containerWidthRef = useRef<number>(0);
-  const isScrollingRef = useRef(false);
   const textRef = useRef<Text>(null);
-  const previousLineCountRef = useRef<number>(0);
   const visibleLinesRef = useRef<LineData[]>([]);
 
   // Reset when subtitle changes
@@ -49,8 +47,6 @@ const TwoLineStreamingText: React.FC<TwoLineStreamingTextProps> = ({
       setVisibleLines([]);
       visibleLinesRef.current = [];
       wordIndexRef.current = 0;
-      isScrollingRef.current = false;
-      previousLineCountRef.current = 0;
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
@@ -64,8 +60,6 @@ const TwoLineStreamingText: React.FC<TwoLineStreamingTextProps> = ({
     setDisplayedWords([]);
     setVisibleLines([]);
     visibleLinesRef.current = [];
-    isScrollingRef.current = false;
-    previousLineCountRef.current = 0;
 
     // Stream words one by one
     const streamWord = () => {
@@ -149,29 +143,9 @@ const TwoLineStreamingText: React.FC<TwoLineStreamingTextProps> = ({
       });
     }
 
-    const currentLineCount = lines.length;
-    const previousLineCount = previousLineCountRef.current;
-
-    // Handle scrolling logic
-    if (currentLineCount <= 2) {
-      setVisibleLines(lines);
-      visibleLinesRef.current = lines;
-      isScrollingRef.current = false;
-      previousLineCountRef.current = currentLineCount;
-    } else if (currentLineCount > 2) {
-      const lastTwoLines = lines.slice(-2);
-
-      if (currentLineCount > previousLineCount && !isScrollingRef.current) {
-        isScrollingRef.current = true;
-        setVisibleLines(lastTwoLines);
-        visibleLinesRef.current = lastTwoLines;
-      } else if (!isScrollingRef.current) {
-        setVisibleLines(lastTwoLines);
-        visibleLinesRef.current = lastTwoLines;
-      }
-
-      previousLineCountRef.current = currentLineCount;
-    }
+    const visibleLines = lines.length <= 2 ? lines : lines.slice(-2);
+    setVisibleLines(visibleLines);
+    visibleLinesRef.current = visibleLines;
   }, [displayedWords, containerStyle, textStyle]);
 
   const renderLine = (

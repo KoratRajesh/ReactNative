@@ -66,9 +66,15 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       navigation.navigate('OnboardingLocation');
     } else {
       console.log('navigate to voice input about_me');
-      navigation.navigate('VoiceInput', {
-        type: 'about_me',
-      });
+      if (flowName === FlowName.LOW_EFFORT) {
+        navigation.navigate('NotificationPermission', {
+          showProgress: true,
+        });
+      } else {
+        navigation.navigate('VoiceInput', {
+          type: 'about_me',
+        });
+      }
     }
   };
 

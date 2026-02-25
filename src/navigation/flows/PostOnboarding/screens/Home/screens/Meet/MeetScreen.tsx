@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { withTiming } from 'react-native-reanimated';
 import {
@@ -11,6 +13,7 @@ import {
   StyledGradientText,
   StyledText,
 } from '@components';
+import { ClickedCuratedNotifyMe, Props } from './types';
 import {
   CuratingProfilesView,
   MeetEmptyState,
@@ -45,17 +48,15 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MetaInfoStorageKeys } from '@storage/keys';
 import NoMatchesState from './components/NoMatchesState';
-import { ClickedCuratedNotifyMe, Props } from './types';
+import { NotificationManager } from '@managers';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
+import { openNotificationSettings } from '@utils';
 import { primitiveStorage } from '@storage';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { openNotificationSettings } from '@utils';
-import * as Haptics from 'expo-haptics';
-import { NotificationManager } from '@managers';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import Toast from 'react-native-toast-message';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
@@ -621,9 +622,9 @@ const MeetScreen = ({ navigation }: Props) => {
         <View style={[styles.header, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
-              <OutlinedText variant="h2-pro">Match maker</OutlinedText>
+              <OutlinedText variant="h2-pro">Matchmaker</OutlinedText>
               <StyledText style={styles.betaTag} variant="c1-m">
-                BETA
+                BETA version
               </StyledText>
             </View>
           </View>

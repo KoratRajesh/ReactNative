@@ -37,8 +37,8 @@ const MeetFooterVoiceCard = ({
 
   const title =
     selectedChip === 'ideal_match'
-      ? "Talk to Riya. She'll figure out your perfect match."
-      : 'Tell Riya what people should know about you.';
+      ? 'Help Riya find your dream match.'
+      : 'Share your story with Riya.';
 
   const showToggle = captureAboutMe && captureIdealMatch;
 
@@ -48,9 +48,9 @@ const MeetFooterVoiceCard = ({
         <ArrowDivider width={150} />
       </View>
       <View style={styles.emptyState}>
-        <StyledText style={styles.emptyStateText} variant="b1">
+        {/* <StyledText style={styles.emptyStateText} variant="b1">
           Hi I’m Riya. Your wingwoman
-        </StyledText>
+        </StyledText> */}
         {!!showToggle && (
           <View style={styles.chipsContainer}>
             <Pressable
@@ -108,7 +108,7 @@ const MeetFooterVoiceCard = ({
         )}
       </View>
       <StyledText style={styles.updateText} variant="b1">
-        Update this. The better Riya knows you, the better she matches.
+        {`Riya's not satisfied - she wants to know more about you!`}
       </StyledText>
       <Pressable
         style={styles.contentWrap}

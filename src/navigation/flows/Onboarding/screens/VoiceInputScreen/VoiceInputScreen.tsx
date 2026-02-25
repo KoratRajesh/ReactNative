@@ -1,10 +1,10 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { StyleSheet, View } from 'react-native';
-import { useCallback } from 'react';
 
 import { FlowName } from '@api/v1/auth/types';
 import type { Props } from './types';
 import { VoiceInputWrapper } from '../../../Common';
+import { useCallback } from 'react';
 import { useUserDetailsQuery } from '@hooks';
 
 const VoiceInputScreen = ({ navigation, route }: Props) => {
@@ -50,10 +50,12 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         isResume={false}
         type={type}
         onClose={onSkipPress}
-        onContinue={(props) => logEvent('Stop button', props)}
         onIntroFinished={() => logEvent('Appeared')}
         onSelectLanguage={() => logEvent('Select Language')}
         onTapToSpeak={() => logEvent('Tap to Speak')}
+        onContinue={(props) => {
+          logEvent('Stop button', props);
+        }}
         onError={(error) => {
           logEvent('Error Appeared', { error });
         }}

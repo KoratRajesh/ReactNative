@@ -75,9 +75,13 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         data.userMovesRegion.case === 'IN_TG' &&
         data.userMovesRegion.subCase === 'HV_TG'
       ) {
-        navigation.navigate('VoiceInput', {
-          type: 'ideal_match',
-        });
+        if (isAdUser) {
+          navigation.navigate('AppIntroVideo');
+        } else {
+          navigation.navigate('VoiceInput', {
+            type: 'ideal_match',
+          });
+        }
         // if (isAdUser) {
         //   navigation.navigate('AppIntroVideo');
         // } else {

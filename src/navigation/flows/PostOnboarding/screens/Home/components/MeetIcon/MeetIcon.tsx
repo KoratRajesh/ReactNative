@@ -23,7 +23,10 @@ const MeetIcon = ({ isActive }: TabBarIconProps) => {
   }, [data]);
 
   const count =
-    data?.categories.reduce((acc, category) => acc + category.count, 0) ?? 0;
+    data?.categories.reduce(
+      (acc, category) => acc + category.profiles.length,
+      0
+    ) ?? 0;
 
   const shapeProps = useAnimatedProps(() => {
     return {

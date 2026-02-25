@@ -14,11 +14,11 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
   withTiming,
 } from 'react-native-reanimated';
 import { AxiosHeaders, AxiosRequestConfig } from 'axios';
 import {
+  BaseButton,
   LanguageIcon,
   LockIcon,
   MicOffIcon,
@@ -43,6 +43,7 @@ import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { TwoLineStreamingText } from './components';
 import type { VoiceInputWrapperProps } from './types';
+import { fetchRefreshToken } from '@api/utils/ApiClient';
 import getClientSignature from '@api/utils/getClientSignature';
 import getCommonHeaders from '@api/utils/getCommonHeaders';
 import styles from './styles';
@@ -51,6 +52,27 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;
+const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
+
+const ensureFreshAuthToken = async (): Promise<string> => {
+  const authToken = primitiveStorage.getString(StorageKeys.AuthToken) || '';
+  const authTokenExpiryTime = primitiveStorage.getNumber(
+    StorageKeys.AuthTokenExpiryTime
+  );
+  const refreshToken =
+    primitiveStorage.getString(StorageKeys.RefreshToken) || '';
+
+  if (
+    authToken &&
+    authTokenExpiryTime &&
+    Date.now() > authTokenExpiryTime - TOKEN_REFRESH_BUFFER_MS
+  ) {
+    const response = await fetchRefreshToken(authToken, refreshToken);
+    return response.authToken;
+  }
+
+  return authToken;
+};
 
 const VoiceInputWrapper = ({
   flow,
@@ -72,23 +94,30 @@ const VoiceInputWrapper = ({
   const introAnim = useSharedValue(0);
   const [isIntroFinished, setIsIntroFinished] = useState(false);
 
-  useEffect(() => {
-    introAnim.value = withDelay(
-      2000,
-      withTiming(1, { duration: ANIMATION_DURATION })
-    );
-
-    const timer = setTimeout(() => {
+  const onPressContinue = () => {
+    console.log('=====>>> onPressContinue');
+    introAnim.value = withTiming(1, { duration: ANIMATION_DURATION });
+    setTimeout(() => {
       setIsIntroFinished(true);
+      onToggleMic();
       onIntroFinished?.();
-    }, 2000 + ANIMATION_DURATION);
-    return () => clearTimeout(timer);
-  }, [introAnim, onIntroFinished]);
+    }, ANIMATION_DURATION);
+  };
 
-  const animatedHeaderStyle = useAnimatedStyle(() => ({
-    opacity: introAnim.value,
-    transform: [{ translateY: (1 - introAnim.value) * -100 }],
-  }));
+  useEffect(() => {
+    if (
+      (flow === 'onboarding' && type === 'ideal_match') ||
+      flow === 'profile'
+    ) {
+      setIsIntroFinished(true);
+      introAnim.value = withTiming(1, { duration: 200 });
+    }
+  }, [flow, type]);
+
+  // const animatedHeaderStyle = useAnimatedStyle(() => ({
+  //   opacity: introAnim.value,
+  //   transform: [{ translateY: (1 - introAnim.value) * -100 }],
+  // }));
 
   const animatedBottomStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -240,7 +269,7 @@ const VoiceInputWrapper = ({
       isAnimatingRef.current = false;
       setSessionStatus('connecting');
 
-      const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+      const authToken = await ensureFreshAuthToken();
       const apiPath = BOT_SERVER_URL + 'reconnect';
       const processedData = JSON.stringify({
         interview_type: type,
@@ -304,7 +333,33 @@ const VoiceInputWrapper = ({
   }, [type, isResume, onError]);
 
   const reconnecting = useRef(false);
+  const onSave = useCallback(async () => {
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    await endCall();
+    setShowSuccess(true);
+    if (flow === 'onboarding') {
+      setTimeout(() => {
+        onContinue?.({
+          call_duration: duration,
+          session_id: sessionId.current,
+        });
+        onSuccess?.();
+        setShowSuccess(false);
+      }, 700);
+    } else {
+      setTimeout(() => {
+        setShowSuccess(false);
+        onContinue?.({
+          call_duration: duration,
+          session_id: sessionId.current,
+        });
 
+        onSuccess?.();
+      }, 5000);
+    }
+  }, [onContinue]);
   useEffect(() => {
     pcClient.on('botStartedSpeaking', () => {
       setSessionStatus('speaking');
@@ -368,7 +423,7 @@ const VoiceInputWrapper = ({
       console.log('Server message:', message);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((message as any)?.type === 'call_concluded') {
-        setShowSuccess(true);
+        onSave();
       }
     });
 
@@ -395,7 +450,7 @@ const VoiceInputWrapper = ({
     return () => {
       pcClient.disconnect();
     };
-  }, [pcClient, processQueue, onError, reconnectCall, type, sessionId]);
+  }, [pcClient, processQueue, onError, reconnectCall, type, sessionId, onSave]);
 
   const createRequestSignature = (
     config: AxiosRequestConfig,
@@ -482,7 +537,7 @@ const VoiceInputWrapper = ({
       isAnimatingRef.current = false;
       setSessionStatus('connecting');
 
-      const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+      const authToken = await ensureFreshAuthToken();
       const apiPath = BOT_SERVER_URL + 'start_bot';
       const processedData = JSON.stringify({
         interview_type: type,
@@ -512,6 +567,7 @@ const VoiceInputWrapper = ({
       };
       await pipecatClientRef.current.initDevices();
       if (!isMountedRef.current || hasNavigatedRef.current) return;
+
       const data = (await pipecatClientRef.current.startBot({
         endpoint: BOT_SERVER_URL + 'start_bot',
         headers: new Headers(headers),
@@ -525,15 +581,9 @@ const VoiceInputWrapper = ({
         resumed_topics: string[];
       };
       sessionId.current = data.session_id;
-      // setSessionId(data.session_id);
-      // console.log('=====>>> data', JSON.stringify(data));
 
       await pipecatClientRef.current.connect(data);
-      // await pipecatClientRef.current.startBotAndConnect({
-      //   endpoint: BOT_SERVER_URL + 'start_bot',
-      //   headers: new Headers(headers),
-      //   requestData: { interview_type: type },
-      // });
+
       if (!isMountedRef.current || hasNavigatedRef.current) {
         pipecatClientRef.current.disconnect();
       }
@@ -649,15 +699,6 @@ const VoiceInputWrapper = ({
     onSave();
   };
 
-  const onSave = async () => {
-    const duration = callStartTimeRef.current
-      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
-      : 0;
-    onContinue?.({ call_duration: duration, session_id: sessionId.current });
-    await endCall();
-    setShowSuccess(true);
-  };
-
   const onAnimationFinish = useCallback(() => {
     if (hasNavigatedRef.current) return;
     hasNavigatedRef.current = true;
@@ -734,14 +775,15 @@ const VoiceInputWrapper = ({
           source={require('@images/common/voice-input-bg.webp')}
           style={styles.bgWrap}
         />
-        <Animated.View
-          style={[styles.header, wrapperStyle, animatedHeaderStyle]}
-        >
+
+        <Animated.View style={[styles.header, wrapperStyle]}>
           {flow === 'profile' ? (
             <Pressable style={styles.headerIcon} onPress={handleClose}>
               <BackWithShaft color={colors.common.white} size={18} />
             </Pressable>
-          ) : !connected ? (
+          ) : !connected &&
+            ((!isIntroFinished && type === 'about_me') ||
+              type === 'ideal_match') ? (
             <Pressable style={styles.skipButton} onPress={handleClose}>
               <StyledText style={styles.skipText}>Skip</StyledText>
             </Pressable>
@@ -767,8 +809,8 @@ const VoiceInputWrapper = ({
                     >
                       <StyledText style={styles.title} variant="h2">
                         {type === 'ideal_match'
-                          ? `Talk to Riya. She'll figure out your perfect match.`
-                          : `Have anything to share? Tell me about yourself .`}
+                          ? `Help Riya find your dream match.`
+                          : `Share your story with Riya.`}
                       </StyledText>
                     </Animated.View>
 
@@ -788,6 +830,9 @@ const VoiceInputWrapper = ({
                             : require('@lottie/voice-input/riya-listening.json')
                         }
                       />
+                      <StyledText style={styles.betaTag} variant="c1-m">
+                        BETA Version
+                      </StyledText>
                       {sessionStatus !== 'idle' &&
                         sessionStatus !== 'connecting' && (
                           <View>
@@ -857,28 +902,45 @@ const VoiceInputWrapper = ({
                 </Animated.View>
                 {!isIntroFinished && (
                   <Animated.View
-                    pointerEvents="none"
+                    pointerEvents="box-none"
                     style={[animatedIntroStyle, styles.intro]}
                   >
                     <View style={styles.contentIntroInsideWrap}>
-                      <StyledText style={styles.betaTag} variant="b1">
-                        BETA
-                      </StyledText>
-                      <FastImage
-                        source={require('@images/common/bot-riya.webp')}
-                        style={styles.botRiya}
-                      />
                       <View style={styles.introInfo}>
                         <StyledText style={styles.introTileText} variant="h1">
-                          I’m Riya
+                          Meet Riya 👋
                         </StyledText>
                         <StyledGradientText
                           colors={['#E1F5A2', '#8DCFA3']}
                           style={styles.introSubtitleText}
                           variant="h2"
                         >
-                          Your personal match maker
+                          Our AI matchmaker
                         </StyledGradientText>
+                      </View>
+                      <StyledText style={styles.betaTag} variant="c1-m">
+                        BETA Version
+                      </StyledText>
+                      <FastImage
+                        source={require('@images/common/bot-riya.webp')}
+                        style={styles.botRiya}
+                      />
+
+                      <StyledText
+                        variant="b2-m"
+                        style={{
+                          color: colors.common.white,
+                          textAlign: 'center',
+                        }}
+                      >
+                        The more she knows about you, the better she can help
+                        you find your perfect match.
+                      </StyledText>
+                      <View style={{ marginTop: dimensions[2], zIndex: 1000 }}>
+                        <BaseButton
+                          label="Talk to Riya"
+                          onPress={onPressContinue}
+                        />
                       </View>
                     </View>
                   </Animated.View>

@@ -1,13 +1,14 @@
 /* eslint-disable react/boolean-prop-naming */
 import {
+  BaseButton,
   HeartIcon,
-  InfoIcon,
   LockIcon,
+  StyledGradientText,
   StyledText,
   UserIcon,
 } from '@components';
+import { GTMaruFont, borderRadii, colors, dimensions } from '@foundation';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
 import { useCallback, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -40,27 +41,24 @@ const MeetEmptyState = ({
     return null;
   }
 
-  const title =
-    selectedChip === 'ideal_match'
-      ? "Talk to Riya. She'll figure out your perfect match."
-      : 'Tell Riya what people should know about you.';
-  const bottomInfo =
-    selectedChip === 'ideal_match'
-      ? `Riya uses this to find people you'll actually like.`
-      : `The better Riya knows you, the better she matches.`;
+  // const title =
+  //   selectedChip === 'ideal_match'
+  //     ? 'Help Riya find your dream match.'
+  //     : 'Share your story with Riya.';
+  // const bottomInfo =
+  //   selectedChip === 'ideal_match'
+  //     ? `Riya uses this to find people you'll actually like.`
+  //     : `The better Riya knows you, the better she matches.`;
 
   const showToggle = captureIdealMatch && captureAboutMe;
+
+  const onPressContinue = () => {
+    onPresHeader(selectedChip);
+  };
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.emptyState}>
-        <LinearGradient
-          colors={['#06272B', '#051820']}
-          style={styles.bgOverlay}
-        />
-        <StyledText style={styles.emptyStateText} variant="b1">
-          Hi I’m Riya. Your wingwoman
-        </StyledText>
         {!!showToggle && (
           <View style={styles.chipsContainer}>
             <Pressable
@@ -130,23 +128,46 @@ const MeetEmptyState = ({
             colors={['rgba(0, 0, 0, 0.8)', 'rgba(4, 17, 27, 0.6)']}
             style={styles.bg2Gradient}
           />
-          <StyledText style={styles.contentInsideText} variant="h3">
-            {title}
-          </StyledText>
-          <FastImage
-            source={require('@images/common/bot-riya.webp')}
-            style={styles.botRiya}
-          />
-          <View style={styles.micAction}>
-            <View pointerEvents="none" style={styles.micIconInner}>
-              <FastImage
-                source={require('@images/common/microphone.webp')}
-                style={styles.micIcon}
-              />
+          <View style={styles.contentIntroInsideWrap}>
+            <View style={styles.introInfo}>
+              <StyledText style={styles.introTileText} variant="h1">
+                Meet Riya 👋
+              </StyledText>
+              <StyledGradientText
+                colors={['#E1F5A2', '#8DCFA3']}
+                style={styles.introSubtitleText}
+                variant="h2"
+              >
+                Our AI matchmaker
+              </StyledGradientText>
             </View>
-            <StyledText style={styles.infoText} variant="b2">
-              Tap to talk
+            <StyledText style={styles.betaTag} variant="c1-m">
+              BETA Version
             </StyledText>
+            <FastImage
+              source={require('@images/common/bot-riya.webp')}
+              style={styles.botRiya}
+            />
+
+            <StyledText
+              variant="b2-m"
+              style={{
+                color: colors.common.white,
+                textAlign: 'center',
+              }}
+            >
+              The more she knows about you, the better she can help you find
+              your perfect match.
+            </StyledText>
+            <View
+              style={{
+                marginTop: dimensions[2],
+                zIndex: 1000,
+                marginHorizontal: dimensions[5],
+              }}
+            >
+              <BaseButton label="Talk to Riya" onPress={onPressContinue} />
+            </View>
           </View>
           <View style={styles.stayPrivate}>
             <LockIcon color={colors.typography.onyx} size={12} />
@@ -156,14 +177,14 @@ const MeetEmptyState = ({
           </View>
         </View>
       </Pressable>
-      <View style={styles.descContainer}>
+      {/* <View style={styles.descContainer}>
         <View style={styles.infoIconWrapper}>
           <InfoIcon color={colors.typography.typoSecondary} />
         </View>
         <StyledText style={styles.descText} variant="b2">
           {bottomInfo}
         </StyledText>
-      </View>
+      </View> */}
     </View>
   );
 };
@@ -173,6 +194,15 @@ export default MeetEmptyState;
 const chipViewBg = '#04111B';
 const chipBg = '#FFFFFF05';
 const styles = StyleSheet.create({
+  betaTag: {
+    alignSelf: 'center',
+    backgroundColor: colors.typography.vampireBlack,
+    borderRadius: borderRadii.full,
+    color: colors.background.tidalGreen,
+    marginTop: dimensions[1],
+    paddingHorizontal: dimensions[1],
+    paddingVertical: dimensions[0.5],
+  },
   bg1Gradient: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: dimensions[10],
@@ -181,7 +211,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     borderRadius: dimensions[10] + 1,
   },
-  bgOverlay: StyleSheet.absoluteFillObject,
+
   botRiya: {
     alignSelf: 'center',
     aspectRatio: 1,
@@ -212,26 +242,16 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     overflow: 'hidden',
   },
-  contentInsideText: {
-    color: colors.common.white,
-    paddingBottom: dimensions[4],
-    paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[6],
-    textAlign: 'center',
+
+  contentIntroInsideWrap: {
+    gap: dimensions[3],
+    paddingVertical: dimensions[4],
   },
   contentWrap: {
     marginHorizontal: dimensions[5],
     padding: 2,
   },
-  descContainer: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[2],
-    paddingHorizontal: dimensions[5],
-  },
-  descText: {
-    color: colors.typography.typoSecondary,
-  },
+
   emptyState: {
     borderBottomLeftRadius: borderRadii.lg,
     borderBottomRightRadius: borderRadii.lg,
@@ -242,33 +262,17 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[1],
     width: '100%',
   },
-  emptyStateText: {
-    color: colors.background.arcticBlue,
+
+  introInfo: {
+    alignItems: 'center',
+    gap: dimensions[2],
+    marginBottom: dimensions[2],
+  },
+  introSubtitleText: {
+    fontFamily: GTMaruFont.Medium,
     textAlign: 'center',
   },
-  infoIconWrapper: {
-    transform: [{ rotate: '180deg' }],
-  },
-  infoText: {
-    color: colors.typography.typoSecondary,
-  },
-  micAction: {
-    alignItems: 'center',
-    gap: dimensions[3],
-    paddingVertical: dimensions[2],
-  },
-  micIcon: {
-    aspectRatio: 1,
-    height: dimensions[8],
-  },
-  micIconInner: {
-    alignItems: 'center',
-    aspectRatio: 1,
-    backgroundColor: colors.greenShades.gShadesGreen_9,
-    borderRadius: 35,
-    height: dimensions[15],
-    justifyContent: 'center',
-  },
+  introTileText: { color: colors.common.white, textAlign: 'center' },
   selectedChip: {
     backgroundColor: colors.common.white_17,
   },
