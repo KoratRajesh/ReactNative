@@ -12,6 +12,7 @@ import {
   useAiProfileFeatureStatus,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -54,6 +55,8 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
       onboardingMode: data.flowName,
     }),
   });
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const source = welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic';
 
   const DOT_HEIGHT = 11;
   const DOT_MARGIN_TOP = 12;
@@ -87,24 +90,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
       return;
     }
     AnalyticsManager.logEvent({
-      eventType: isOnboarding
-        ? EventEnum.OnboardingBio
-        : EventEnum.EditProfileBio,
-      eventName: 'Add Bio',
-      properties: {
-        is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
-        is_profile_verified:
-          userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
-        is_ai_for_profile_used:
-          primitiveStorage.getBoolean(
-            MetaInfoStorageKeys.UsedMakeItBetterPrompt
-          ) ?? false
-            ? 'yes'
-            : 'no',
-      },
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PromptBottomSheet,
+      eventType: EventEnum.OnboardingBio,
       eventName: 'Option selected',
       properties: {
         option: 'Add a bio',
@@ -142,7 +128,17 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
           : EventEnum.EditProfileBio,
         eventName: 'Edit Bio - Edit',
         properties: {
+          source,
           onboarding_mode: userData?.onboardingMode,
+          is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+          is_profile_verified:
+            userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+          is_ai_for_profile_used:
+            primitiveStorage.getBoolean(
+              MetaInfoStorageKeys.UsedMakeItBetterPrompt
+            ) ?? false
+              ? 'yes'
+              : 'no',
         },
       });
       const bioIndex = (allPrompts ?? []).findIndex(
@@ -169,7 +165,15 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
         });
       }, 500);
     },
-    [isOnboarding, userData?.onboardingMode, allPrompts, navigation]
+    [
+      isOnboarding,
+      userData?.onboardingMode,
+      allPrompts,
+      navigation,
+      isAiProfileLifetime,
+      source,
+      userData?.verificationState,
+    ]
   );
   const closeMenuAndDeleteResponses = useCallback(() => {
     menuSheetRef.current?.dismiss();
@@ -181,10 +185,28 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
         : EventEnum.EditProfileBio,
       eventName: 'Edit Bio - Remove',
       properties: {
+        source,
         onboarding_mode: userData?.onboardingMode,
+        is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+        is_profile_verified:
+          userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+        is_ai_for_profile_used:
+          primitiveStorage.getBoolean(
+            MetaInfoStorageKeys.UsedMakeItBetterPrompt
+          ) ?? false
+            ? 'yes'
+            : 'no',
       },
     });
-  }, [bioPromptResponses, mutateAsync, userData?.onboardingMode, isOnboarding]);
+  }, [
+    bioPromptResponses,
+    mutateAsync,
+    userData?.onboardingMode,
+    isOnboarding,
+    source,
+    isAiProfileLifetime,
+    userData?.verificationState,
+  ]);
 
   const onPressWriteWithAi = useCallback(() => {
     if (isAiProfileLifetime) {
@@ -342,10 +364,24 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
               style={{ gap: dimensions[2] }}
               onPress={() => {
                 AnalyticsManager.logEvent({
-                  eventType: EventEnum.EditProfileBio,
-                  eventName: 'Edit Bio',
+                  eventType: isOnboarding
+                    ? EventEnum.OnboardingBio
+                    : EventEnum.EditProfileBio,
+                  eventName: isOnboarding ? 'Edit button' : 'Edit Bio',
                   properties: {
+                    source,
                     onboarding_mode: userData?.onboardingMode,
+                    is_ai_for_profile_purchased: isAiProfileLifetime
+                      ? 'yes'
+                      : 'no',
+                    is_profile_verified:
+                      userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+                    is_ai_for_profile_used:
+                      primitiveStorage.getBoolean(
+                        MetaInfoStorageKeys.UsedMakeItBetterPrompt
+                      ) ?? false
+                        ? 'yes'
+                        : 'no',
                   },
                 });
                 onBioWidgetPress();

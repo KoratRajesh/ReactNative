@@ -87,12 +87,24 @@ const AddBio = ({
       onSuccess: (data) => {
         setAiFeedback(data.feedback);
         setAnswerType(data.answer_type);
+        const source =
+          welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic';
         AnalyticsManager.logEvent({
           eventType: isOnboarding
             ? EventEnum.OnboardingBio
             : EventEnum.EditProfileBio,
           eventName: 'AI feedback generated',
-          properties: { prompt: selectedPrompt, response: bioText, aiFeedback },
+          properties: {
+            prompt: selectedPrompt,
+            response: bioText,
+            aiFeedback,
+            source,
+            onboarding_mode: userData?.flowName,
+            is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+            is_profile_verified:
+              userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+            is_ai_for_profile_used: usedAI.current ? 'yes' : 'no',
+          },
         });
         setUiState((prev) => ({ ...prev, isAiPromptVisible: true }));
       },
@@ -186,6 +198,7 @@ const AddBio = ({
 
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
+    const source = welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic';
     AnalyticsManager.logEvent({
       eventType: isOnboarding
         ? EventEnum.OnboardingBio
@@ -194,8 +207,12 @@ const AddBio = ({
       properties: {
         prompt: selectedPrompt,
         response: bioText,
-        is_ai_for_profile_purchased: isAiProfileLifetime,
-        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        source,
+        onboarding_mode: userData?.flowName,
+        is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+        is_profile_verified:
+          userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+        is_ai_for_profile_used: usedAI.current ? 'yes' : 'no',
       },
     });
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
@@ -217,6 +234,8 @@ const AddBio = ({
     isOnboarding,
     openAiPurchase,
     userData?.verificationState,
+    userData?.flowName,
+    welcomeData,
   ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
