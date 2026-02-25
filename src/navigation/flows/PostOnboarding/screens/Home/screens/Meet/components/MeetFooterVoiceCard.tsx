@@ -1,7 +1,7 @@
 import { ArrowDivider, HeartIcon, StyledText, UserIcon } from '@components';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,6 +22,14 @@ const MeetFooterVoiceCard = ({
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     captureIdealMatch ? 'ideal_match' : 'about_me'
   );
+
+  useEffect(() => {
+    if (captureIdealMatch && !captureAboutMe) {
+      setSelectedChip('ideal_match');
+    } else if (!captureIdealMatch && captureAboutMe) {
+      setSelectedChip('about_me');
+    }
+  }, [captureIdealMatch, captureAboutMe]);
 
   const onPressOptionChip = useCallback(
     (type: 'ideal_match' | 'about_me') => {
@@ -208,10 +216,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[3],
     paddingTop: dimensions[1],
     width: '100%',
-  },
-  emptyStateText: {
-    color: colors.background.arcticBlue,
-    textAlign: 'center',
   },
   infoText: {
     color: colors.typography.typoSecondary,
