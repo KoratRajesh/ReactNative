@@ -55,6 +55,7 @@ import {
   PhotoCaptionScreen,
   VoiceInputScreen,
   RevealOraclePendingMatchesScreen,
+  ProfileVoiceInputIntro,
 } from './screens';
 
 import {
@@ -530,6 +531,14 @@ const screenConfig = [
   {
     name: 'ProfileVoiceInput',
     component: VoiceInputScreen,
+  },
+  {
+    name: 'ProfileVoiceInputIntro',
+    component: ProfileVoiceInputIntro,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+    },
   },
   {
     name: 'PersonaSelectionScreen',
@@ -2195,9 +2204,11 @@ const PostOnboardingFlow = () => {
           interventionData.type === 'ORACLE' &&
           interventionData.subtype === 'SHOW_INTRO_OLD_USERS'
         ) {
-          navigation.navigate('ProfileVoiceInput', {
-            type: 'about_me',
-            // onSuccess: refetchOracleCuratedForYou,
+          const interviewType =
+            interventionData.modal_meta.other_meta?.interview_type ??
+            'about_me';
+          navigation.navigate('ProfileVoiceInputIntro', {
+            interviewType,
           });
           consumeCurrentIntervention();
           processNextIntervention();

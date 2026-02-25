@@ -395,6 +395,7 @@ type PostOnboardingFlowStackParamList = {
     type: 'about_me' | 'ideal_match';
     onSuccess?: () => void;
   };
+  ProfileVoiceInputIntro: { interviewType: 'about_me' | 'ideal_match' };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 
