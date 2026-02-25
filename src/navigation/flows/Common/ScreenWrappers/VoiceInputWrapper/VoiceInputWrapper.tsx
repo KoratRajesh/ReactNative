@@ -112,6 +112,7 @@ const VoiceInputWrapper = ({
       setIsIntroFinished(true);
       introAnim.value = withTiming(1, { duration: 200 });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow, type]);
 
   // const animatedHeaderStyle = useAnimatedStyle(() => ({
@@ -359,6 +360,7 @@ const VoiceInputWrapper = ({
         onSuccess?.();
       }, 5000);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onContinue]);
   useEffect(() => {
     pcClient.on('botStartedSpeaking', () => {
