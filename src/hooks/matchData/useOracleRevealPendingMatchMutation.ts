@@ -1,4 +1,8 @@
-import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+import {
+  InfiniteData,
+  UseMutationOptions,
+  useMutation,
+} from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
@@ -10,6 +14,7 @@ import { fetchAvailableItems, revealOraclePendingMatch } from '@api';
 import { useAuth } from '@hooks/auth';
 import { queryClient } from '@providers';
 import { useOracleCuratedForYouQuery } from '@hooks';
+import { OracleRevealPendingMatchesPaginatedQueryData } from './useOracleRevealPendingMatchesPaginated';
 
 type RevealPendingMatchApi = typeof revealOraclePendingMatch;
 type ApiReturnType = ReturnType<RevealPendingMatchApi>;
@@ -46,6 +51,43 @@ const useOracleRevealPendingMatchMutation = ({
         onSuccess(data, variables, context);
       }
       setProfileRevealedInCache(data.pendingMatch.otherUserProfile.userId);
+      // Update revealed matches cache
+      queryClient.setQueryData<
+        InfiniteData<OracleRevealPendingMatchesPaginatedQueryData>
+      >(QueryKeyGenerator.OracleRevealPendingMatches(), (oldData) => {
+        if (!oldData) return oldData;
+
+        // Check if the profile already exists in any page to prevent duplicates
+        const profileExists = oldData.pages.some((page) =>
+          page.pendingMatches?.some(
+            (p) =>
+              p.otherUserProfile.userId ===
+              data.pendingMatch.otherUserProfile.userId
+          )
+        );
+
+        if (profileExists) return oldData;
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page, index) => {
+            const newTotal = page.pendingMatchesCountTotal + 1;
+
+            if (index === 0) {
+              return {
+                ...page,
+                pendingMatches: [data.pendingMatch, ...page.pendingMatches],
+                pendingMatchesCountTotal: newTotal,
+              };
+            }
+            // Increment the count on all pages so pagination (getNextPageParam) doesn't break
+            return {
+              ...page,
+              pendingMatchesCountTotal: newTotal,
+            };
+          }),
+        };
+      });
+
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse['data'] | undefined) => {

@@ -11,8 +11,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MatchItem } from '../Home/screens/SchmoozedYouMatches/components';
-import type { Props } from './types';
-import { useFocusEffect } from '@react-navigation/native';
+import { Props } from './types';
 import { EventEnum } from '@managers';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 
@@ -26,7 +25,6 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    refetch,
     isFetched,
     isFetching,
   } = useOracleRevealPendingMatchesPaginated({});
@@ -48,13 +46,6 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 50,
   }).current;
-  useFocusEffect(
-    useCallback(() => {
-      setTimeout(() => {
-        refetch();
-      }, 2000);
-    }, [refetch])
-  );
 
   const screenAppearedEventsSent = useRef(false);
   useEffect(() => {

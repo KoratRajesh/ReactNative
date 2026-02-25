@@ -17,12 +17,17 @@ import {
   useInitDataMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+import {
+  InfiniteData,
+  UseMutationOptions,
+  useMutation,
+} from '@tanstack/react-query';
 import { fetchAvailableItems, reactToMatch } from '@api';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AnalyticsManager } from '@managers';
 import { OracleCuratedForYouQueryData } from './useOracleCuratedForYouQuery';
+import { OracleRevealPendingMatchesPaginatedQueryData } from './useOracleRevealPendingMatchesPaginated';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
@@ -186,6 +191,32 @@ const useReactToMatchMutation = ({
     });
   };
 
+  const updateOracleRevealPendingMatchesData = (matchId: number) => {
+    queryClient.setQueryData<
+      InfiniteData<OracleRevealPendingMatchesPaginatedQueryData>
+    >(QueryKeyGenerator.OracleRevealPendingMatches(), (oldData) => {
+      if (!oldData) return oldData;
+      return {
+        ...oldData,
+        pages: oldData.pages.map((page) => {
+          const filteredPending = page.pendingMatches?.filter(
+            (match) => match.otherUserProfile.userId !== matchId
+          );
+          const removedCount =
+            (page.pendingMatches?.length ?? 0) - (filteredPending?.length ?? 0);
+          return {
+            ...page,
+            pendingMatches: filteredPending,
+            pendingMatchesCountTotal: Math.max(
+              0,
+              page.pendingMatchesCountTotal - removedCount
+            ),
+          };
+        }),
+      };
+    });
+  };
+
   const updateOracleCuratedForYouData = (matchId: number) => {
     queryClient.setQueryData<OracleCuratedForYouQueryData>(
       QueryKeyGenerator.OracleCuratedForYou(),
@@ -193,12 +224,14 @@ const useReactToMatchMutation = ({
         if (!oldData) return oldData;
         return {
           ...oldData,
-          categories: oldData.categories.map((category) => ({
-            ...category,
-            profiles: category.profiles.filter(
-              (profile) => profile.userId !== matchId
-            ),
-          })),
+          categories: oldData.categories
+            .map((category) => ({
+              ...category,
+              profiles: category.profiles.filter(
+                (profile) => profile.userId !== matchId
+              ),
+            }))
+            .filter((category) => category.profiles.length > 0),
         };
       }
     );
@@ -410,8 +443,12 @@ const useReactToMatchMutation = ({
             }
           );
         }
-      } else if (variables.payload.screenType === 'U1_ORACLE_CURATED_PENDING') {
+      } else if (
+        variables.payload.screenType === 'U1_ORACLE_CURATED_PENDING' ||
+        variables.payload.screenType === 'U1_ORACLE_CURATED_REVEAL'
+      ) {
         updateOracleCuratedForYouData(variables.matchId);
+        updateOracleRevealPendingMatchesData(variables.matchId);
       }
       if (onMutate) {
         onMutate(variables);
