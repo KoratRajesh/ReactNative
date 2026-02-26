@@ -1456,23 +1456,23 @@ const PostOnboardingFlow = () => {
   const { data: configData } = useFetchInitData({});
   const openOracleShowIntro = useCallback(
     (interviewType: 'about_me' | 'ideal_match') => {
+      if (!configData?.userAppConfig) return;
       const shown =
-        configData?.userAppConfig?.curatedProfilesIntroCardShown ?? false;
+        configData?.userAppConfig?.curatedProfilesIntroCardShown ??
+        configData?.userAppConfig?.matchMakerIntroShown ??
+        false;
       if (shown) {
         processNextIntervention();
       } else {
-        initMutate({ matchMakerIntroShown: true });
+        initMutate({
+          matchMakerIntroShown: true,
+        });
         navigation.navigate('ProfileVoiceInputIntro', {
           interviewType,
         });
       }
     },
-    [
-      configData?.userAppConfig?.curatedProfilesIntroCardShown,
-      initMutate,
-      navigation,
-      processNextIntervention,
-    ]
+    [configData?.userAppConfig, initMutate, navigation, processNextIntervention]
   );
 
   const shortcutDropOoffOffer = useCallback(
@@ -2230,8 +2230,8 @@ const PostOnboardingFlow = () => {
           const interviewType =
             interventionData.modal_meta.other_meta?.interview_type ??
             'about_me';
-          openOracleShowIntro(interviewType);
           consumeCurrentIntervention();
+          openOracleShowIntro(interviewType);
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -2329,12 +2329,29 @@ const PostOnboardingFlow = () => {
     hasUploadedPhoto,
     config,
   ]);
+
+  const lastProcessedInterventionIdRef = useRef<string | null>(null);
+  const handleNextInterventionRef = useRef(handleNextIntervention);
+  useEffect(() => {
+    handleNextInterventionRef.current = handleNextIntervention;
+  }, [handleNextIntervention]);
+
   useEffect(() => {
     getGenieChatroomsCountAndSendAnalytics(user?.userId);
   }, [user?.userId]);
   useEffect(() => {
-    if (currentIntervention) handleNextIntervention(currentIntervention);
-  }, [currentIntervention, handleNextIntervention]);
+    if (currentIntervention) {
+      const id =
+        'intervention_id' in currentIntervention
+          ? currentIntervention.intervention_id ?? currentIntervention.type
+          : currentIntervention.type;
+      if (lastProcessedInterventionIdRef.current !== id) {
+        lastProcessedInterventionIdRef.current = id;
+        handleNextInterventionRef.current(currentIntervention);
+      }
+    }
+  }, [currentIntervention]);
+
   useEffect(() => {
     if (showMissingPhotoBlocker) {
       setShowHiddenProfileBlocker(true);
