@@ -506,8 +506,7 @@ const MeetScreen = ({ navigation }: Props) => {
               style={styles.greenTick}
             />
             <StyledText style={styles.reactedtoallprofiles} variant="b-ultra">
-              You reacted to all profiles for today, new profiles will be
-              refreshed everyday
+              You are all caught up now. Refresh tomorrow for more
             </StyledText>
           </View>
         </Show>

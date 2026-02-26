@@ -74,10 +74,17 @@ const styles = StyleSheet.create({
     height: dimensions[16],
     width: '100%',
   },
+  descText: {
+    color: colors.common.white,
+    textAlign: 'center',
+  },
   divider: {
     backgroundColor: colors.typography.onyx,
     height: 1.2,
     opacity: 0.16,
+  },
+  flex1: {
+    flex: 1,
   },
   footer: {
     borderRadius: dimensions[6],
@@ -119,6 +126,12 @@ const styles = StyleSheet.create({
     height: dimensions[8],
     justifyContent: 'center',
   },
+  infoText: {
+    color: colors.typography.typoSecondary,
+  },
+  insideWrap: {
+    justifyContent: 'center',
+  },
   intro: {
     width: '100%',
   },
@@ -136,6 +149,23 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     width: '100%',
   },
+  micAction: {
+    alignItems: 'center',
+    gap: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
+  micIcon: {
+    aspectRatio: 1,
+    height: dimensions[8],
+  },
+  micIconInner: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.greenShades.gShadesGreen_9,
+    borderRadius: 35,
+    height: dimensions[15],
+    justifyContent: 'center',
+  },
   muteUnmuteIcon: {
     alignItems: 'center',
     aspectRatio: 1,
@@ -148,6 +178,20 @@ const styles = StyleSheet.create({
   pausedState: {
     flexDirection: 'row',
     gap: dimensions[15],
+  },
+  privateRecordingText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  privateRecordingWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    height: dimensions[8],
+    justifyContent: 'center',
+    marginHorizontal: -dimensions[4],
+    marginTop: dimensions[2.5],
   },
   saveIconInner: {
     alignItems: 'center',
@@ -204,6 +248,7 @@ const styles = StyleSheet.create({
     padding: 0,
     width: '100%',
   },
+  successContentWrap: { alignItems: 'center', gap: dimensions[8] },
   successLottie: {
     aspectRatio: 1,
     height: dimensions[25],

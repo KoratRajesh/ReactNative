@@ -93,7 +93,9 @@ const CuratedProfilesCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
           Riya curated profiles from previous conversation
         </StyledText>
         <View style={styles.curatedTitleWrapper}>
-          <ArrowDivider width={60} />
+          <View style={{ opacity: 0.5 }}>
+            <ArrowDivider width={60} />
+          </View>
           <FastImage
             resizeMode="contain"
             source={require('@images/common/green-leaf.webp')}
@@ -102,7 +104,7 @@ const CuratedProfilesCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
           <StyledGradientText
             colors={['#E1F5A2', '#8DCFA3']}
             style={styles.curatedTitleText}
-            variant="h2"
+            variant="h3"
           >
             Curated profiles
           </StyledGradientText>
@@ -111,7 +113,9 @@ const CuratedProfilesCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
             source={require('@images/common/green-leaf.webp')}
             style={styles.rightLeaf}
           />
-          <ArrowDivider width={60} />
+          <View style={{ opacity: 0.5 }}>
+            <ArrowDivider width={60} />
+          </View>
         </View>
         <View style={styles.profileImagesWrapper}>
           {profiles?.map((profile) => (
@@ -146,7 +150,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
-    justifyContent: 'center',
   },
   leftLeaf: {
     height: 20,

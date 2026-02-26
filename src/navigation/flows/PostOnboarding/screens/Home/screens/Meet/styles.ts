@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'column',
     justifyContent: 'center',
+    paddingTop: dimensions[5],
   },
   reactedtoallprofiles: {
     color: colors.background.arcticBlue,
@@ -115,7 +116,7 @@ const styles = StyleSheet.create({
   },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
   revealedProfileAvatar: {
-    borderColor: colors.greenShades.gShadesGreen_10,
+    borderColor: colors.background.arcticBlue,
     borderRadius: 14,
     borderWidth: 1.2,
     height: 28,
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
   revealedProfilesButton: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
-    borderColor: colors.greenShades.greenDull1,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.sm,
     borderWidth: 1,
     flexDirection: 'row',
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   revealedProfilesText: {
-    color: colors.greenShades.gShadesGreen_2,
+    color: colors.primary.yaleBlue,
   },
   rightLeaf: {
     height: 20,

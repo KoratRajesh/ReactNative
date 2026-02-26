@@ -106,11 +106,10 @@ const VoiceInputWrapper = ({
     }, ANIMATION_DURATION);
   };
 
+  const isForOnboardingIdealMatch =
+    flow === 'onboarding' && type === 'ideal_match';
   useEffect(() => {
-    if (
-      (flow === 'onboarding' && type === 'ideal_match') ||
-      flow === 'profile'
-    ) {
+    if (isForOnboardingIdealMatch || flow === 'profile') {
       setIsIntroFinished(true);
       introAnim.value = withTiming(1, { duration: 200 });
     }
@@ -268,6 +267,9 @@ const VoiceInputWrapper = ({
     useCallback(() => {
       hasNavigatedRef.current = false;
       const onBackPress = () => {
+        if (flow === 'profile') {
+          return true;
+        }
         hasNavigatedRef.current = true;
         pcClient.disconnect();
         return false;
@@ -283,7 +285,7 @@ const VoiceInputWrapper = ({
         subscription.remove();
         pcClient.disconnect();
       };
-    }, [pcClient])
+    }, [flow, pcClient])
   );
   const sessionId = useRef('');
 
@@ -705,6 +707,11 @@ const VoiceInputWrapper = ({
     startCall,
   ]);
 
+  const onPressTapToTalk = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    onToggleMic();
+  }, [onToggleMic]);
+
   const onToggleMute = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     const newMuted = !isMuted;
@@ -796,11 +803,9 @@ const VoiceInputWrapper = ({
 
         <Animated.View style={[styles.header, wrapperStyle]}>
           {flow === 'profile' ? (
-            !connected && !isIntroFinished ? (
-              <Pressable style={styles.headerIcon} onPress={handleClose}>
-                <BackWithShaft color={colors.common.white} size={18} />
-              </Pressable>
-            ) : null
+            <Pressable style={styles.headerIcon} onPress={handleClose}>
+              <BackWithShaft color={colors.common.white} size={18} />
+            </Pressable>
           ) : !connected &&
             ((!isIntroFinished && type === 'about_me') ||
               type === 'ideal_match') ? (
@@ -816,7 +821,7 @@ const VoiceInputWrapper = ({
               colors={['#000000', '#000000', '#04111B']}
               style={styles.bgGradient}
             />
-            <View style={{ justifyContent: 'center' }}>
+            <View style={styles.insideWrap}>
               <Animated.View
                 pointerEvents={isIntroFinished ? 'auto' : 'none'}
                 style={[
@@ -831,7 +836,9 @@ const VoiceInputWrapper = ({
                   </StyledText>
                   <View style={styles.avatarContainer}>
                     <StyledText style={styles.title} variant="h2">
-                      {type === 'ideal_match'
+                      {isForOnboardingIdealMatch
+                        ? `Talk to Riya. She'll help you find your best match.`
+                        : type === 'ideal_match'
                         ? `Help Riya find your dream match.`
                         : `Share your story with Riya`}
                     </StyledText>
@@ -853,35 +860,58 @@ const VoiceInputWrapper = ({
                   </View>
                   {sessionStatus === 'idle' ||
                   sessionStatus === 'connecting' ? (
-                    <View style={styles.controllButton}>
-                      <View>
-                        <View style={styles.tipWrapper}>
-                          <Tip
-                            color={colors.primary.blueShadesBlue_0}
-                            size={8}
-                            tipPosition="up"
+                    sessionStatus === 'idle' && isForOnboardingIdealMatch ? (
+                      <Pressable
+                        style={styles.micAction}
+                        onPress={onPressTapToTalk}
+                      >
+                        <View pointerEvents="none" style={styles.micIconInner}>
+                          <FastImage
+                            source={require('@images/common/microphone.webp')}
+                            style={styles.micIcon}
                           />
                         </View>
-                        <View style={styles.shimmerContainer}>
-                          <Animated.View
-                            style={[styles.textLine1View, animatedPulseStyle]}
-                          />
-                          <Animated.View
-                            style={[styles.textLine2View, animatedPulseStyle]}
-                          />
+                        <StyledText style={styles.infoText} variant="b2">
+                          Tap to talk
+                        </StyledText>
+                      </Pressable>
+                    ) : (
+                      <View style={styles.controllButton}>
+                        <View>
+                          <View style={styles.tipWrapper}>
+                            <Tip
+                              color={colors.primary.blueShadesBlue_0}
+                              size={8}
+                              tipPosition="up"
+                            />
+                          </View>
+                          <View style={styles.shimmerContainer}>
+                            <Animated.View
+                              style={[styles.textLine1View, animatedPulseStyle]}
+                            />
+                            <Animated.View
+                              style={[styles.textLine2View, animatedPulseStyle]}
+                            />
+                          </View>
+                        </View>
+                        <View style={styles.activeControls}>
+                          <View style={styles.pausedState}>
+                            <Animated.View
+                              style={[
+                                styles.muteUnmuteIcon,
+                                animatedPulseStyle,
+                              ]}
+                            />
+                            <Animated.View
+                              style={[
+                                styles.muteUnmuteIcon,
+                                animatedPulseStyle,
+                              ]}
+                            />
+                          </View>
                         </View>
                       </View>
-                      <View style={styles.activeControls}>
-                        <View style={styles.pausedState}>
-                          <Animated.View
-                            style={[styles.muteUnmuteIcon, animatedPulseStyle]}
-                          />
-                          <Animated.View
-                            style={[styles.muteUnmuteIcon, animatedPulseStyle]}
-                          />
-                        </View>
-                      </View>
-                    </View>
+                    )
                   ) : (
                     <View style={styles.controllButton}>
                       <View>
@@ -945,13 +975,7 @@ const VoiceInputWrapper = ({
                       source={require('@images/common/bot-riya.webp')}
                       style={styles.botRiya}
                     />
-                    <StyledText
-                      variant="b2-m"
-                      style={{
-                        color: colors.common.white,
-                        textAlign: 'center',
-                      }}
-                    >
+                    <StyledText style={styles.descText} variant="b2-m">
                       The more she knows about you, the better she can help you
                       find your perfect match.
                     </StyledText>
@@ -959,25 +983,11 @@ const VoiceInputWrapper = ({
                       label="Talk to riya"
                       onPress={onPressContinue}
                     />
-                    <View
-                      style={{
-                        marginTop: dimensions[2.5],
-                        height: dimensions[8],
-                        justifyContent: 'center',
-                        backgroundColor: colors.common.black,
-                        marginHorizontal: -dimensions[4],
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: dimensions[2],
-                      }}
-                    >
+                    <View style={styles.privateRecordingWrap}>
                       <LockIcon color={colors.typography.onyx} size={12} />
                       <StyledText
+                        style={styles.privateRecordingText}
                         variant="b2"
-                        style={{
-                          color: colors.typography.onyx,
-                          textAlign: 'center',
-                        }}
                       >
                         Recordings stay private
                       </StyledText>
@@ -987,7 +997,7 @@ const VoiceInputWrapper = ({
               )}
             </View>
           </Animated.View>
-          <View style={{ flex: 1 }} />
+          <View style={styles.flex1} />
         </Animated.View>
         <Animated.View style={[styles.footer, animatedBottomStyle]}>
           <View style={styles.footerInfoWrap}>
@@ -1034,7 +1044,7 @@ const VoiceInputWrapper = ({
             style={styles.bgImage}
           />
           {flow === 'onboarding' ? (
-            <View style={{ gap: dimensions[8], alignItems: 'center' }}>
+            <View style={styles.successContentWrap}>
               <AnimatedLottieView
                 autoPlay
                 loop={false}
