@@ -6,13 +6,17 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
+import {
+  useChatMessagesQuery,
+  useChatRoomDetailsQuery,
+  useUpdateLastReadTimeMutation,
+} from '@hooks';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { FlashList } from '@shopify/flash-list';
 import { Message as ChatMessage, DBMessageV2 } from '@types';
-import { useUpdateLastReadTimeMutation } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import {
   forwardRef,
@@ -29,18 +33,17 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
+import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import React from 'react';
 import Message from '../Message';
 import styles from './styles';
 import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
 
 const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
   (
@@ -464,12 +467,14 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
               ref={listRef}
               contentContainerStyle={styles.list}
               data={messages}
-              getItemType={(item: DBMessageV2) => item.type}
               keyExtractor={keyExtractor}
               keyboardShouldPersistTaps="handled"
               renderItem={renderItem}
               showsVerticalScrollIndicator={false}
               style={{ flex: 1, transform: [{ scaleY: -1 }] }}
+              getItemType={(item: DBMessageV2) =>
+                item.type || 'unknown_message'
+              }
               onEndReached={_onEndReached}
               onEndReachedThreshold={0.5}
               onViewableItemsChanged={_onViewableItemsChanged}
