@@ -86,6 +86,7 @@ const VoiceInputWrapper = ({
   isResume = false,
   startAutomatically = false,
   onIntroFinished,
+  onContinueButtonPress,
 }: VoiceInputWrapperProps) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -95,7 +96,7 @@ const VoiceInputWrapper = ({
   const [isIntroFinished, setIsIntroFinished] = useState(false);
 
   const onPressContinue = () => {
-    console.log('=====>>> onPressContinue');
+    onContinueButtonPress?.();
     introAnim.value = withTiming(1, { duration: ANIMATION_DURATION });
     setTimeout(() => {
       setIsIntroFinished(true);
