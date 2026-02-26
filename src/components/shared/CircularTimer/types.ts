@@ -7,5 +7,6 @@ export type CircularTimerProps = {
   progressColor?: string;
   circleFillColor?: string;
   progressBgColor?: string;
+  borderColor?: string;
   crossStrokeWidth?: number;
 };

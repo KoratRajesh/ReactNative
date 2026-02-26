@@ -7,17 +7,19 @@ import {
   StyledText,
 } from '@components';
 import { borderRadii, dimensions } from '@foundation';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
-import { useInterventionQueue } from '@hooks';
+import { useFetchAvailableItems, useInterventionQueue } from '@hooks';
 import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ScrollView } from 'react-native-gesture-handler';
 
-const TIMER_SECONDS = 5;
+const TIMER_SECONDS = 4;
 
 const PremiumNudgeScreen = ({ navigation, route }: Props) => {
   const { interviewType } = route.params;
@@ -46,49 +48,36 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
     return navListener;
   }, [navigation, processNextIntervention]);
 
-  // const logEvent = useCallback(
-  //   (eventName: string) => {
-  //     AnalyticsManager.logEvent({
-  //       eventType: EventEnum.SubscriptionTierNudge,
-  //       eventName,
-  //       properties: {
-  //         nudge_type: groupType,
-  //         user_type: subtype,
-  //           product_previously_bought,
-  //         }),
-  //       },
-  //     });
-  //   },
-  //   [
-  //     groupType,
-  //     hopium_score,
-  //     no_of_chatrooms,
-  //     no_of_days,
-  //     no_of_matches,
-  //     product_previously_bought,
-  //     subtype,
-  //     total_chatrooms,
-  //   ]
-  // );
+  const lottieRef = useRef<AnimatedLottieView>(null);
 
-  // const onGetPremium = () => {
-  //   logEvent('Clicked');
-  //   isCloseEnable.current = true;
-  //   navigation.replace('Monetization', {
-  //     screen: 'PremiumTiers',
-  //     params: { groupType, source: 'Subscription Tier Nudge' },
-  //   });
-  // };
+  const { data: availableItems } = useFetchAvailableItems();
+  const logEvent = useCallback(
+    (eventName: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchMakerIntroScreen,
+        eventName,
+        properties: {
+          is_ai_search_bought:
+            (availableItems?.itemsAvailable?.u1AiSearchReveal || 0) > 0,
+          ai_search_balance:
+            availableItems?.itemsAvailable?.u1AiSearchReveal || 0,
+        },
+      });
+    },
+    [availableItems?.itemsAvailable?.u1AiSearchReveal]
+  );
 
-  // const firstTimeRef = useRef(true);
-  // useEffect(() => {
-  //   if (firstTimeRef.current) {
-  //     logEvent('Appeared');
-  //     firstTimeRef.current = false;
-  //   }
-  // }, [logEvent]);
+  const firstTimeRef = useRef(true);
+  useEffect(() => {
+    lottieRef.current?.play();
+    if (firstTimeRef.current) {
+      logEvent('Appeared');
+      firstTimeRef.current = false;
+    }
+  }, [logEvent]);
 
   const onPressTryNow = () => {
+    logEvent('Clicked');
     navigation.replace('ProfileVoiceInput', {
       type: interviewType ?? 'about_me',
     });
@@ -108,51 +97,55 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
         <View style={[styles.header, wrapperStyle]}>
           <View style={styles.timerWrap}>
             <CircularTimer
+              showCrossBorder
+              borderColor={colors.common.white_17}
               crossStrokeWidth={1.2}
               seconds={TIMER_SECONDS}
               onClose={onClose}
               onTimeout={onTimeout}
             />
           </View>
-          <OutlinedText variant="h2">MATCH MAKER</OutlinedText>
+          <OutlinedText variant="h2">Matchmaker</OutlinedText>
         </View>
-        <View style={styles.insideWrap}>
-          <AnimatedLottieView
-            autoPlay
-            cacheComposition
-            loop={false}
-            source={require('@lottie/common/voice-input-intro-2.json')}
-            style={styles.lottie}
-          />
-          <View style={styles.headerInfo}>
-            <StyledText style={styles.betaTag} variant="b2">
-              BETA
-            </StyledText>
-            <StyledText style={styles.headerTitle} variant="b-ultra">
-              Meet Riya, your AI wingwoman
-            </StyledText>
-          </View>
-          <View style={{ gap: 20 }}>
-            <View style={styles.infoWrap}>
-              <FastImage
-                source={require('@images/common/talk-to-riya.webp')}
-                style={styles.infoIcon}
-              />
-              <StyledText style={styles.infoTitle} variant="b1">
-                Talk to riya about your dream match & your type
+        <ScrollView style={styles.scrollView}>
+          <View style={styles.insideWrap}>
+            <AnimatedLottieView
+              ref={lottieRef}
+              cacheComposition
+              loop={false}
+              source={require('@lottie/common/voice-input-intro.json')}
+              style={styles.lottie}
+            />
+            <View style={styles.headerInfo}>
+              <StyledText style={styles.betaTag} variant="b2">
+                BETA version
+              </StyledText>
+              <StyledText style={styles.headerTitle} variant="b-ultra">
+                Meet Riya, Your AI Matchmaker
               </StyledText>
             </View>
-            <View style={styles.infoWrap}>
-              <FastImage
-                source={require('@images/common/handpicks-profiles.webp')}
-                style={styles.infoIcon}
-              />
-              <StyledText style={styles.infoTitle} variant="b1">
-                Talk to riya about your dream match & your type
-              </StyledText>
+            <View style={{ gap: 20 }}>
+              <View style={styles.infoWrap}>
+                <FastImage
+                  source={require('@images/common/talk-to-riya.webp')}
+                  style={styles.infoIcon}
+                />
+                <StyledText style={styles.infoTitle} variant="b1">
+                  Talk to riya about your story & dream match
+                </StyledText>
+              </View>
+              <View style={styles.infoWrap}>
+                <FastImage
+                  source={require('@images/common/handpicks-profiles.webp')}
+                  style={styles.infoIcon}
+                />
+                <StyledText style={styles.infoTitle} variant="b1">
+                  {`Riya will help you find your "Best match"`}
+                </StyledText>
+              </View>
             </View>
           </View>
-        </View>
+        </ScrollView>
         <View style={styles.bottomContainer}>
           <PrimaryButton
             label="Try now"
@@ -203,7 +196,7 @@ const styles = StyleSheet.create({
     backgroundColor: infoTileBg,
     borderRadius: borderRadii.md,
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[1],
     padding: dimensions[2],
   },
   insideWrap: {
@@ -215,6 +208,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     aspectRatio: 335 / 304,
     width: '100%',
+  },
+  scrollView: {
+    flex: 1,
   },
   timerWrap: {
     aspectRatio: 1,

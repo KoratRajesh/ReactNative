@@ -1,8 +1,9 @@
-import React, { useCallback, useId, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import type {
   NativeSyntheticEvent,
   TextLayoutEventData,
   TextLayoutLine,
+  TextStyle,
 } from 'react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, {
@@ -29,10 +30,15 @@ const StyledGradientText = ({
     lines: TextLayoutLine[];
   } | null>(null);
 
-  const textAlign = StyleSheet.flatten([style])?.textAlign || 'left';
+  const textAlign = (StyleSheet.flatten([style])?.textAlign ||
+    'left') as TextStyle['textAlign'];
   const gradientId = useId();
   const fontStyle = textVariants[variant];
-  const buffer = 16;
+  const buffer = 32;
+
+  useEffect(() => {
+    setLayoutInfo(null);
+  }, [children, variant, numberOfLines]);
 
   const handleTextLayout = useCallback(
     (e: NativeSyntheticEvent<TextLayoutEventData>) => {
@@ -54,8 +60,8 @@ const StyledGradientText = ({
   const extraStyle = useMemo(
     () => ({
       opacity: 0,
-      paddingHorizontal: textAlign === 'center' ? buffer / 2 : 0,
-      paddingRight: textAlign === 'center' ? 0 : buffer,
+      paddingHorizontal: buffer / 2,
+      textAlign,
     }),
     [textAlign, buffer]
   );
@@ -83,11 +89,13 @@ const StyledGradientText = ({
 
   const xValue = useMemo(() => {
     if (!layoutInfo) return 0;
-    return textAlign === 'center'
-      ? (layoutInfo.width + buffer) / 2
-      : textAlign === 'right'
-      ? layoutInfo.width
-      : 0;
+    if (textAlign === 'center') {
+      return (layoutInfo.width + buffer) / 2;
+    }
+    if (textAlign === 'right') {
+      return layoutInfo.width + buffer / 2;
+    }
+    return buffer / 2;
   }, [textAlign, layoutInfo, buffer]);
 
   return (

@@ -393,7 +393,9 @@ const MeetScreen = ({ navigation }: Props) => {
         </Show>
         <Show when={!showReactedtoallprofiles}>
           <View style={styles.curatedTitleWrapper}>
-            <ArrowDivider width={60} />
+            <View style={{ opacity: 0.5 }}>
+              <ArrowDivider width={50} />
+            </View>
             <FastImage
               resizeMode="contain"
               source={require('@images/common/green-leaf.webp')}
@@ -411,7 +413,9 @@ const MeetScreen = ({ navigation }: Props) => {
               source={require('@images/common/green-leaf.webp')}
               style={styles.rightLeaf}
             />
-            <ArrowDivider width={60} />
+            <View style={{ opacity: 0.5 }}>
+              <ArrowDivider width={50} />
+            </View>
           </View>
         </Show>
       </View>
@@ -492,7 +496,7 @@ const MeetScreen = ({ navigation }: Props) => {
           when={showReactedtoallprofiles}
           fallback={
             <StyledText style={styles.footerText} variant="b2">
-              ⌛ Curated profiles will be refreshed everyday
+              ⌛ Curated profiles will refresh every day
             </StyledText>
           }
         >
@@ -624,7 +628,7 @@ const MeetScreen = ({ navigation }: Props) => {
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Matchmaker</OutlinedText>
               <StyledText style={styles.betaTag} variant="c1-m">
-                BETA version
+                BETA
               </StyledText>
             </View>
           </View>

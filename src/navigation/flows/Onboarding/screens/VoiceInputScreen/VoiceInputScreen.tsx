@@ -4,12 +4,37 @@ import { StyleSheet, View } from 'react-native';
 import { FlowName } from '@api/v1/auth/types';
 import type { Props } from './types';
 import { VoiceInputWrapper } from '../../../Common';
-import { useCallback } from 'react';
-import { useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect } from 'react';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 const VoiceInputScreen = ({ navigation, route }: Props) => {
   const { type } = route.params;
   const { data: userData } = useUserDetailsQuery();
+
+  const { mutate: initData } = useInitDataMutation();
+  const { data: config } = useFetchInitData();
+  useEffect(() => {
+    const onboardingAboutMeOpened =
+      config?.userAppConfig?.onboardingAboutMeOpened ?? false;
+    const onboardingIdealMatchOpened =
+      config?.userAppConfig?.onboardingIdealMatchOpened ?? false;
+
+    if (type === 'about_me' && !onboardingAboutMeOpened) {
+      initData({ onboardingAboutMeOpened: true });
+    } else if (type === 'ideal_match' && !onboardingIdealMatchOpened) {
+      initData({ onboardingIdealMatchOpened: true });
+    }
+  }, [
+    config?.userAppConfig?.onboardingAboutMeOpened,
+    config?.userAppConfig?.onboardingIdealMatchOpened,
+    initData,
+    type,
+  ]);
+
   const onNavigateNext = useCallback(() => {
     if (type === 'about_me') {
       navigation.navigate('NotificationPermission', { showProgress: true });

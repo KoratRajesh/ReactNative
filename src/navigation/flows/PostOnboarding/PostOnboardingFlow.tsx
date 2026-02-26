@@ -1207,7 +1207,8 @@ const PostOnboardingFlow = () => {
       curatedForYou?.categories &&
       curatedForYou.categories.length > 0 &&
       config &&
-      !config.curatedProfilesIntroCardShown
+      !config.curatedProfilesIntroCardShown &&
+      !config.matchMakerIntroShown
     ) {
       insertCuratedProfilesCard();
     }
@@ -1450,6 +1451,28 @@ const PostOnboardingFlow = () => {
       }
     },
     [client, openBehaviourScore, showNudgeShortcutIntervention, updateScore]
+  );
+
+  const { data: configData } = useFetchInitData({});
+  const openOracleShowIntro = useCallback(
+    (interviewType: 'about_me' | 'ideal_match') => {
+      const shown =
+        configData?.userAppConfig?.curatedProfilesIntroCardShown ?? false;
+      if (shown) {
+        processNextIntervention();
+      } else {
+        initMutate({ matchMakerIntroShown: true });
+        navigation.navigate('ProfileVoiceInputIntro', {
+          interviewType,
+        });
+      }
+    },
+    [
+      configData?.userAppConfig?.curatedProfilesIntroCardShown,
+      initMutate,
+      navigation,
+      processNextIntervention,
+    ]
   );
 
   const shortcutDropOoffOffer = useCallback(
@@ -2207,11 +2230,8 @@ const PostOnboardingFlow = () => {
           const interviewType =
             interventionData.modal_meta.other_meta?.interview_type ??
             'about_me';
-          navigation.navigate('ProfileVoiceInputIntro', {
-            interviewType,
-          });
+          openOracleShowIntro(interviewType);
           consumeCurrentIntervention();
-          processNextIntervention();
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -2249,6 +2269,7 @@ const PostOnboardingFlow = () => {
       showDropoffOfferTrigger,
       showDayOfferModal,
       refetchAvailableItems,
+      openOracleShowIntro,
     ]
   );
 
@@ -2978,7 +2999,6 @@ const PostOnboardingFlow = () => {
     });
   }, [client]);
 
-  const { data: configData } = useFetchInitData({});
   //Free compliment expiry logic
 
   const onFreeComplimentExpire = useCallback(() => {

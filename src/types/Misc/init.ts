@@ -389,6 +389,9 @@ interface UserAppConfig {
   travelPassIntroCardShown: boolean;
   hideReferEarnInShareMeme: boolean;
   curatedProfilesIntroCardShown: boolean;
+  matchMakerIntroShown: boolean;
+  onboardingIdealMatchOpened: boolean;
+  onboardingAboutMeOpened: boolean;
 }
 
 interface Chat {

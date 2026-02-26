@@ -1,8 +1,8 @@
 /* eslint-disable react/boolean-prop-naming */
 import {
-  BaseButton,
   HeartIcon,
   LockIcon,
+  PrimaryButton,
   StyledGradientText,
   StyledText,
   UserIcon,
@@ -44,7 +44,7 @@ const MeetEmptyState = ({
   // const title =
   //   selectedChip === 'ideal_match'
   //     ? 'Help Riya find your dream match.'
-  //     : 'Share your story with Riya.';
+  //     : 'Share your story with Riya';
   // const bottomInfo =
   //   selectedChip === 'ideal_match'
   //     ? `Riya uses this to find people you'll actually like.`
@@ -166,13 +166,13 @@ const MeetEmptyState = ({
                 marginHorizontal: dimensions[5],
               }}
             >
-              <BaseButton label="Talk to Riya" onPress={onPressContinue} />
+              <PrimaryButton label="Talk to Riya" onPress={onPressContinue} />
             </View>
           </View>
           <View style={styles.stayPrivate}>
             <LockIcon color={colors.typography.onyx} size={12} />
             <StyledText style={styles.stayPrivateText} variant="b2">
-              {`Recordings stay private.`}
+              {`Recordings stay private`}
             </StyledText>
           </View>
         </View>
