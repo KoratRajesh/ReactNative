@@ -464,6 +464,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
               ref={listRef}
               contentContainerStyle={styles.list}
               data={messages}
+              getItemType={(item: DBMessageV2) => item.type}
               keyExtractor={keyExtractor}
               keyboardShouldPersistTaps="handled"
               renderItem={renderItem}
