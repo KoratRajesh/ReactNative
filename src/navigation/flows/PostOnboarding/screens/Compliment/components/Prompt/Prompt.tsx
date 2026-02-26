@@ -98,6 +98,16 @@ const Prompt = ({ bioPromptResponses, index, type }: Props) => {
   }).current;
   const { updateComplimentData } = useUpdateComplimentData();
   const firstTimeRef = useRef(true);
+  const prevTypeRef = useRef(type);
+
+  // Reset the first-time guard whenever the tab type changes (BIO ↔ PROMPTS).
+  // Both sections render the same <Prompt> component, so React reuses the
+  // instance and firstTimeRef.current would stay false—preventing
+  // setComplimentData from running and leaving complimentData stale.
+  if (prevTypeRef.current !== type) {
+    prevTypeRef.current = type;
+    firstTimeRef.current = true;
+  }
 
   const flatlistRef = useRef<FlatList>(null);
   const renderItem = ({ item }: { item: IPrompt }) => {
