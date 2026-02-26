@@ -29,7 +29,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { LegendList, LegendListRef } from '@legendapp/list';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
@@ -42,7 +42,7 @@ import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
 
-const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
+const MessageList = forwardRef<LegendListRef | null, Props>(
   (
     {
       chatRoomId,
@@ -460,7 +460,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
           when={messages.length > 0}
         >
           <>
-            <FlashList
+            <LegendList
               ref={listRef}
               contentContainerStyle={styles.list}
               data={messages}
