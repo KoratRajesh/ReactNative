@@ -6,13 +6,17 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
+import {
+  useChatMessagesQuery,
+  useChatRoomDetailsQuery,
+  useUpdateLastReadTimeMutation,
+} from '@hooks';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { FlashList } from '@shopify/flash-list';
 import { Message as ChatMessage, DBMessageV2 } from '@types';
-import { useUpdateLastReadTimeMutation } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import {
   forwardRef,
@@ -29,18 +33,17 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
+import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import React from 'react';
 import Message from '../Message';
 import styles from './styles';
 import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
 
 const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
   (
@@ -176,28 +179,27 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
       };
     }, [messagesData, isReadReceiptEnabled, selfId]);
 
-    let messages = messagesData;
-    messages = useMemo(() => {
+    const messages = useMemo(() => {
       const isSameDay = (t1?: number, t2?: number): boolean => {
         if (!t1 || !t2) return false;
         return new Date(t1).toDateString() === new Date(t2).toDateString();
       };
 
-      return messages.map((msg, index) => {
+      return messagesData.map((msg, index) => {
         if (msg.type === 'lastReadInfo') return msg;
 
         // Find the next chronologically older message that is actually displayed
         let nextDisplayedIndex = index + 1;
         while (
-          nextDisplayedIndex < messages.length &&
-          messages[nextDisplayedIndex].type === 'lastReadInfo'
+          nextDisplayedIndex < messagesData.length &&
+          messagesData[nextDisplayedIndex].type === 'lastReadInfo'
         ) {
           nextDisplayedIndex++;
         }
 
         const isNewDayMessage =
-          nextDisplayedIndex === messages.length ||
-          !isSameDay(msg.createdAt, messages[nextDisplayedIndex].createdAt);
+          nextDisplayedIndex === messagesData.length ||
+          !isSameDay(msg.createdAt, messagesData[nextDisplayedIndex].createdAt);
 
         if (isNewDayMessage !== msg.isNewDay) {
           return {
@@ -207,7 +209,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
         }
         return msg;
       });
-    }, [messages]);
+    }, [messagesData]);
 
     const prevFirstMessageIdRef = useRef<string | undefined>(
       messages[0]?.messageId
@@ -470,6 +472,9 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
               renderItem={renderItem}
               showsVerticalScrollIndicator={false}
               style={{ flex: 1, transform: [{ scaleY: -1 }] }}
+              getItemType={(item: DBMessageV2) =>
+                item.type || 'unknown_message'
+              }
               onEndReached={_onEndReached}
               onEndReachedThreshold={0.5}
               onViewableItemsChanged={_onViewableItemsChanged}
