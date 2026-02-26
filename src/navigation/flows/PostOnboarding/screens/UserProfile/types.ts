@@ -59,6 +59,5 @@ export type UserProfileScreenStackParamList = {
     showFeedbackButton?: boolean;
     bioOnly?: boolean;
     isOnboarding?: boolean;
-    source?: string;
   };
 };

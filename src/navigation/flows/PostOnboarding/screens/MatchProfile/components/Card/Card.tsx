@@ -1,5 +1,9 @@
 import { ScrollIndicator, Show } from '@components';
-import { useOtherUserDetailsQuery, useScrollPercent } from '@hooks';
+import {
+  useOtherUserDetailsQuery,
+  usePromptNudge,
+  useScrollPercent,
+} from '@hooks';
 import {
   BasicUserDetails,
   ProfilePicTile,
@@ -191,6 +195,17 @@ const CardContent = ({
   const onTapUgcMemes = (index: number) => {
     openPreviewScreen(index, 'UGC_MEMES');
   };
+  const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
+    beforeMatch: false,
+  });
+  const showNudge = useMemo(
+    () => shouldShowPromptNudge(otherUserProfile),
+    [otherUserProfile, shouldShowPromptNudge]
+  );
+  const { message, highlightedWords } = useMemo(
+    () => getDynamicMessage(),
+    [getDynamicMessage]
+  );
 
   /*
   const openPreviewScreen = useCallback(() => {
@@ -425,7 +440,7 @@ const CardContent = ({
           </PaddedWrapper>
         </Show>
 
-        {/* {otherUserProfile.bioPromptResponses.length > 0 ? (
+        {otherUserProfile.bioPromptResponses.length > 0 ? (
           <PaddedWrapper>
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[0].response}
@@ -438,7 +453,7 @@ const CardContent = ({
               variant={variant}
             />
           </PaddedWrapper>
-        ) : null} */}
+        ) : null}
         {/* Watchlist */}
         <Show when={getHasData(otherUserProfile.artists)}>
           <PaddedWrapper>

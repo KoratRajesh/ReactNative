@@ -7,7 +7,7 @@ import {
   PlusIcon,
   StyledText,
 } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
   useUserDetailsMutation,
@@ -24,6 +24,7 @@ import MenuSheetContent from '../PromptAnswer/MenuSheetContent';
 import Toast from 'react-native-toast-message';
 import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types';
 import { EditProfileNavigationProp } from '../../../types';
+import { styles } from './styles';
 
 const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
@@ -145,7 +146,6 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
         (prompt) => prompt.prompt === 'Bio' && !prompt.is_external
       );
       if (bioIndex === -1) {
-        console.log('>>allPrompts', allPrompts);
         Toast.show({
           text1: 'Failed to save prompt and answer. Please try again later.',
           type: 'warningToast',
@@ -239,86 +239,40 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
       )}
       <Pressable
         disabled={isBioAdded}
-        style={{ paddingTop: 12, marginTop: dimensions[4] }}
+        style={styles.container}
         onPress={onBioWidgetPress}
       >
         <View
-          style={{
-            position: 'absolute',
-            top: 12,
-            left: dimensions[4],
-            right: dimensions[4],
-            bottom: isOnboarding ? 0 : 100,
-            backgroundColor: colors.background.arcticBlue_1,
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: colors.background.arcticBlue,
-            transform: [{ rotate: '8deg' }],
-            zIndex: 1,
-          }}
+          style={[styles.cardBackground1, { bottom: isOnboarding ? 0 : 100 }]}
         />
 
         <View
-          style={{
-            position: 'absolute',
-            top: 12,
-            left: dimensions[2],
-            right: dimensions[2],
-            bottom: isOnboarding ? 0 : 100,
-            backgroundColor: colors.background.arcticBlue_1,
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: colors.background.arcticBlue,
-            transform: [{ rotate: '4deg' }],
-            zIndex: 1,
-          }}
+          style={[styles.cardBackground2, { bottom: isOnboarding ? 0 : 100 }]}
         />
 
-        <View
-          style={{
-            width: '100%',
-            minHeight: 116,
-            backgroundColor: colors.background.white,
-            borderRadius: 16,
-            borderWidth: 1.4,
-            borderColor: colors.divider.dividerBlueDiv,
-            paddingHorizontal: dimensions[3],
-            paddingVertical: dimensions[4],
-            gap: dimensions[3],
-            borderStyle: 'dashed',
-            zIndex: 5,
-          }}
-        >
-          <View style={{ flexDirection: 'row' }}>
-            <View
-              style={{
-                justifyContent: 'flex-start',
-                marginRight: dimensions[3],
-                alignItems: 'center',
-              }}
-            >
+        <View style={styles.cardMain}>
+          <View style={styles.cardMainContent}>
+            <View style={styles.dotsContainer}>
               {[...Array(dotCount)].map((_, index) => (
                 <LinearGradient
                   key={index.toString()}
                   colors={['#BED7E7', '#DEEDF7']}
                   end={{ x: 0, y: 0 }}
                   start={{ x: 1, y: 0 }}
-                  style={{
-                    width: 11.06,
-                    height: DOT_HEIGHT,
-                    borderRadius: 2.21,
-                    marginTop: index === 0 ? 0 : DOT_MARGIN_TOP,
-                  }}
+                  style={[
+                    styles.dot,
+                    {
+                      height: DOT_HEIGHT,
+                      marginTop: index === 0 ? 0 : DOT_MARGIN_TOP,
+                    },
+                  ]}
                 />
               ))}
             </View>
-            <View
-              style={{ flex: 1, flexGrow: 1 }}
-              onLayout={onTextContentLayout}
-            >
+            <View style={styles.textContent} onLayout={onTextContentLayout}>
               {!isBioAdded ? (
-                <View style={{ gap: dimensions[2] }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={styles.noBioWrapper}>
+                  <View style={styles.noBioHeader}>
                     <IconButton
                       icon={
                         <PlusIcon
@@ -327,31 +281,17 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
                         />
                       }
                     />
-                    <StyledText
-                      variant="b-ultra"
-                      style={{
-                        color: colors.primary.yaleBlue,
-                        marginLeft: dimensions[2],
-                      }}
-                    >
+                    <StyledText style={styles.bioTitle} variant="b-ultra">
                       Bio
                     </StyledText>
                   </View>
-                  <StyledText
-                    style={{ color: colors.typography.tDisabled }}
-                    variant="b2-i"
-                  >
+                  <StyledText style={styles.noBioSubtitle} variant="b2-i">
                     Say something that feels like you. Keep it real.
                   </StyledText>
                 </View>
               ) : (
-                <View style={{ gap: dimensions[2] }}>
-                  <StyledText
-                    variant="b-ultra"
-                    style={{
-                      color: colors.primary.yaleBlue,
-                    }}
-                  >
+                <View style={styles.bioWrapper}>
+                  <StyledText style={styles.bioTitleNoMargin} variant="b-ultra">
                     Bio
                   </StyledText>
                   <StyledText variant="b1-m">{userBio?.response}</StyledText>
@@ -361,7 +301,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
           </View>
           {!!isBioAdded && (
             <Pressable
-              style={{ gap: dimensions[2] }}
+              style={styles.editButtonWrapper}
               onPress={() => {
                 AnalyticsManager.logEvent({
                   eventType: isOnboarding
@@ -387,28 +327,13 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
                 onBioWidgetPress();
               }}
             >
-              <View
-                style={{
-                  height: 1.2,
-                  backgroundColor: colors.divider.dividerWhiteDiv,
-                }}
-              />
-              <View
-                style={{
-                  gap: dimensions[2],
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+              <View style={styles.divider} />
+              <View style={styles.editActionWrapper}>
                 <EditIcon
                   color={colors.primary.yaleBlue}
                   size={dimensions[4]}
                 />
-                <StyledText
-                  style={{ color: colors.primary.yaleBlue }}
-                  variant="b1-m"
-                >
+                <StyledText style={styles.editText} variant="b1-m">
                   Edit
                 </StyledText>
               </View>
@@ -434,40 +359,15 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
 
         {!isOnboarding && (
           <Pressable
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 4,
-              borderRadius: borderRadii.md,
-              overflow: 'hidden',
-              padding: 10,
-              paddingTop: 50,
-              zIndex: 3,
-              marginTop: -40,
-              marginRight: 1,
-              marginLeft: 1,
-            }}
+            style={styles.aiButtonWrapper}
             onPress={onPressWriteWithAi}
           >
             <LinearGradient
               colors={['#03253A', '#093B5D']}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-              }}
+              style={styles.aiButtonGradient}
             />
             <BotIcon color={colors.background.tidalGreen} size={12} />
-            <StyledText
-              variant="c1"
-              style={{
-                color: colors.background.tidalGreen,
-                letterSpacing: 1,
-              }}
-            >
+            <StyledText style={styles.aiButtonText} variant="c1">
               {isBioAdded ? 'MAKE IT BETTER WITH AI' : 'WRITE WITH AI'}
             </StyledText>
           </Pressable>

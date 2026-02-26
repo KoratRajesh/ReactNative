@@ -365,7 +365,6 @@ const Compliment = ({
 
   const { skipProfileForType } = useMatchRecEligibleNudgeTrigger();
   const onTapMakeItBetter = () => {
-    console.log('>>localComplimentData', localComplimentData);
     skipProfileForType('AI_COMPLIMENT', matchUserId);
     if (forPoke) {
       AnalyticsManager.logEvent({
@@ -428,7 +427,6 @@ const Compliment = ({
     if (!selectedAsset) return;
     const apiData =
       aiGeneratedData?.[section]?.[selectedAsset.id]?.compliments ?? [];
-    console.log('apiData', apiData);
     if (apiData.length === count) return;
 
     if (forPoke) {
@@ -664,7 +662,6 @@ const Compliment = ({
         },
       });
     }
-    console.log('currentText', currentText);
     onPressSend(currentText);
   };
 

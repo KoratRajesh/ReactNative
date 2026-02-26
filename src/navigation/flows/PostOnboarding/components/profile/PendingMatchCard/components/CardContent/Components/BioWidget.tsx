@@ -1,11 +1,13 @@
 import { Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useMemo, useState } from 'react';
-import { Dimensions, LayoutChangeEvent, View } from 'react-native';
+import { LayoutChangeEvent, View } from 'react-native';
 import { ComplimentSection, ReplyButtonView } from '../..';
 import { ProfileSectionReplyMeta } from '@types/Chat/Message/UserSentMessage';
 import FastImage from '@d11/react-native-fast-image';
+import { styles } from './styles';
+
 type BioWidgetPrompts = {
   prompt: string;
   response: string;
@@ -85,112 +87,65 @@ const BioWidget = ({
   if (!isBioAvailable) return null;
 
   return (
-    <View
-      style={{
-        paddingVertical: 12,
-        paddingHorizontal: dimensions[4],
-      }}
-    >
+    <View style={styles.container}>
       <View
-        style={{
-          position: 'absolute',
-          top: 12,
-          left: dimensions[8],
-          right: dimensions[8],
-          bottom: 12,
-          backgroundColor:
-            variant === 'blue'
-              ? colors.background.arcticBlue_1
-              : colors.background.tidalGreen_1,
-          borderRadius: 16,
-          borderWidth: 1.6,
-          borderColor:
-            variant === 'blue'
-              ? colors.background.arcticBlue
-              : colors.background.tidalGreen,
-          transform: [{ rotate: '8deg' }],
-        }}
+        style={[
+          styles.cardBackground1,
+          {
+            backgroundColor:
+              variant === 'blue'
+                ? colors.background.arcticBlue_1
+                : colors.background.tidalGreen_1,
+            borderColor:
+              variant === 'blue'
+                ? colors.background.arcticBlue
+                : colors.background.tidalGreen,
+          },
+        ]}
       />
 
       <View
-        style={{
-          position: 'absolute',
-          top: 12,
-          left: dimensions[6],
-          right: dimensions[6],
-          bottom: 12,
-          backgroundColor:
-            variant === 'blue'
-              ? colors.background.arcticBlue_1
-              : colors.background.tidalGreen_1,
-          borderRadius: 16,
-          borderWidth: 1.6,
-          borderColor:
-            variant === 'blue'
-              ? colors.background.arcticBlue
-              : colors.background.tidalGreen,
-          transform: [{ rotate: '4deg' }],
-        }}
+        style={[
+          styles.cardBackground2,
+          {
+            backgroundColor:
+              variant === 'blue'
+                ? colors.background.arcticBlue_1
+                : colors.background.tidalGreen_1,
+            borderColor:
+              variant === 'blue'
+                ? colors.background.arcticBlue
+                : colors.background.tidalGreen,
+          },
+        ]}
       />
 
       <View
-        style={{
-          width: '100%',
-          minHeight: 116,
-          backgroundColor: colors.background.white,
-          borderRadius: 16,
-          borderColor:
-            variant === 'blue'
-              ? colors.background.arcticBlue
-              : colors.background.tidalGreen,
-          borderWidth: 1.6,
-          gap: dimensions[3],
-          overflow: 'hidden',
-        }}
+        style={[
+          styles.cardMain,
+          {
+            borderColor:
+              variant === 'blue'
+                ? colors.background.arcticBlue
+                : colors.background.tidalGreen,
+          },
+        ]}
       >
         {variant === 'blue' ? (
           <FastImage
             resizeMode="cover"
             source={require('@images/common/blue-gradient.png')}
-            style={{
-              flex: 1,
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              // borderRadius: 16,
-            }}
+            style={styles.blueGradient}
           />
         ) : (
           <FastImage
             resizeMode="cover"
             source={require('@images/common/green-gradient.png')}
-            style={{
-              flex: 1,
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              borderRadius: 16,
-            }}
+            style={styles.greenGradient}
           />
         )}
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingHorizontal: dimensions[4],
-            paddingVertical: dimensions[4],
-          }}
-        >
-          <View
-            style={{
-              justifyContent: 'flex-start',
-              marginRight: dimensions[3],
-              alignItems: 'center',
-            }}
-          >
+        <View style={styles.rowContainer}>
+          <View style={styles.dotsContainer}>
             {[...Array(dotCount)].map((_, i) => (
               <LinearGradient
                 key={i.toString()}
@@ -201,16 +156,20 @@ const BioWidget = ({
                     ? ['#b2cada', '#b2cada']
                     : ['#CADE8A', '#CADE8A']
                 }
-                style={{
-                  width: 11.06,
-                  height: DOT_HEIGHT,
-                  borderRadius: 2.21,
-                  marginTop: i === 0 ? 0 : DOT_MARGIN_TOP,
-                }}
+                style={[
+                  styles.dot,
+                  {
+                    height: DOT_HEIGHT,
+                    marginTop: i === 0 ? 0 : DOT_MARGIN_TOP,
+                  },
+                ]}
               />
             ))}
           </View>
-          <View style={{ gap: dimensions[2] }} onLayout={onTextContentLayout}>
+          <View
+            style={styles.textContentContainer}
+            onLayout={onTextContentLayout}
+          >
             <StyledText
               variant="b-ultra"
               style={{
@@ -222,10 +181,7 @@ const BioWidget = ({
             >
               Bio
             </StyledText>
-            <StyledText
-              style={{ maxWidth: Dimensions.get('window').width * 0.75 }}
-              variant="b1-m"
-            >
+            <StyledText style={styles.responseText} variant="b1-m">
               {
                 bioPromptResponses.find(
                   (prompt) => prompt.prompt?.toLowerCase() === 'bio'
@@ -235,22 +191,9 @@ const BioWidget = ({
           </View>
         </View>
         {variant != 'blue' && source != 'self' && (
-          <View style={{}}>
-            <View
-              style={{
-                height: 1.2,
-                backgroundColor: colors.greenShades.greenDull2,
-              }}
-            />
-            <View
-              style={{
-                gap: dimensions[2],
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                alignSelf: 'flex-end',
-              }}
-            >
+          <View style={styles.dividerWrapper}>
+            <View style={styles.divider} />
+            <View style={styles.complimentRow}>
               <Show when={showComplimentSection}>
                 <ComplimentSection
                   bgColor={'transparent'}

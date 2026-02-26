@@ -96,7 +96,6 @@ const PromptsField = (props, ref) => {
 
   const totalPrompts = prompts.length;
   const onPressEdit = (item: Prompt, index: number) => {
-    console.log('>>item', item, index);
     setIndex(index);
     setLocalPrompt(item);
     menuSheetRef.current?.present();
@@ -122,7 +121,6 @@ const PromptsField = (props, ref) => {
     });
   };
   const renderPrompts = prompts.map((prompt, index) => {
-    // if (prompt.prompt === 'Bio') return null;
     return (
       <SinglePrompt
         key={prompt.prompt}

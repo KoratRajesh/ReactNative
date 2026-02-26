@@ -377,23 +377,10 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             zIndex: 100,
           }}
         >
-          <View
-            style={{
-              position: 'absolute',
-              bottom: '100%',
-              right: 16,
-            }}
-          >
+          <View style={styles.tipIconContainer}>
             <Tip color={colors.common.black} size={dimensions[1]} />
           </View>
-          <View
-            style={{
-              backgroundColor: colors.common.black,
-              borderRadius: 999,
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-            }}
-          >
+          <View style={styles.tipTextContainer}>
             <StyledText
               style={{ color: colors.primary.blueShadesBlue_8 }}
               variant="b2-m"
