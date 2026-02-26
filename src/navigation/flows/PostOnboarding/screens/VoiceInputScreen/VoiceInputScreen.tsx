@@ -55,8 +55,8 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       type={type}
       onClose={onClose}
       onContinue={(props) => logEvent('Stop button', props)}
+      onContinueButtonPress={() => logEvent('Continue button')}
       onIntroFinished={() => logEvent('Appeared')}
-      // onTapToSpeak={() => logEvent('Tap to Speak')}
       onError={(error) => {
         logEvent('Error Appeared', { error });
       }}

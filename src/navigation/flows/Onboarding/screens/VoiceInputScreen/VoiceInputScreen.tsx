@@ -75,6 +75,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         isResume={false}
         type={type}
         onClose={onSkipPress}
+        onContinueButtonPress={() => logEvent('Continue button')}
         onIntroFinished={() => logEvent('Appeared')}
         onSelectLanguage={() => logEvent('Select Language')}
         onTapToSpeak={() => logEvent('Tap to Speak')}

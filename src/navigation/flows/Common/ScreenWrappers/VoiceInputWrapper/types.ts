@@ -11,4 +11,5 @@ export interface VoiceInputWrapperProps {
   isResume?: boolean;
   startAutomatically?: boolean;
   onIntroFinished?: () => void;
+  onContinueButtonPress?: () => void;
 }
