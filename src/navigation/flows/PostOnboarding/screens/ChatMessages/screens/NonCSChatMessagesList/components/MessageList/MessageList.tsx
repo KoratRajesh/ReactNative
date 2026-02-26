@@ -176,28 +176,27 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
       };
     }, [messagesData, isReadReceiptEnabled, selfId]);
 
-    let messages = messagesData;
-    messages = useMemo(() => {
+    const messages = useMemo(() => {
       const isSameDay = (t1?: number, t2?: number): boolean => {
         if (!t1 || !t2) return false;
         return new Date(t1).toDateString() === new Date(t2).toDateString();
       };
 
-      return messages.map((msg, index) => {
+      return messagesData.map((msg, index) => {
         if (msg.type === 'lastReadInfo') return msg;
 
         // Find the next chronologically older message that is actually displayed
         let nextDisplayedIndex = index + 1;
         while (
-          nextDisplayedIndex < messages.length &&
-          messages[nextDisplayedIndex].type === 'lastReadInfo'
+          nextDisplayedIndex < messagesData.length &&
+          messagesData[nextDisplayedIndex].type === 'lastReadInfo'
         ) {
           nextDisplayedIndex++;
         }
 
         const isNewDayMessage =
-          nextDisplayedIndex === messages.length ||
-          !isSameDay(msg.createdAt, messages[nextDisplayedIndex].createdAt);
+          nextDisplayedIndex === messagesData.length ||
+          !isSameDay(msg.createdAt, messagesData[nextDisplayedIndex].createdAt);
 
         if (isNewDayMessage !== msg.isNewDay) {
           return {
@@ -207,7 +206,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
         }
         return msg;
       });
-    }, [messages]);
+    }, [messagesData]);
 
     const prevFirstMessageIdRef = useRef<string | undefined>(
       messages[0]?.messageId
