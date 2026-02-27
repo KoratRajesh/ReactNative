@@ -129,10 +129,7 @@ const MeetEmptyState = ({
           </View>
         )}
       </View>
-      <Pressable
-        style={styles.contentWrap}
-        onPress={() => onPresHeader(selectedChip)}
-      >
+      <View style={styles.contentWrap}>
         <LinearGradient
           colors={['#000000', '#000000', '#04111B']}
           style={styles.bgGradient}
@@ -173,7 +170,7 @@ const MeetEmptyState = ({
             </StyledText>
           </View>
         </View>
-      </Pressable>
+      </View>
       {/* <View style={styles.descContainer}>
         <View style={styles.infoIconWrapper}>
           <InfoIcon color={colors.typography.typoSecondary} />
