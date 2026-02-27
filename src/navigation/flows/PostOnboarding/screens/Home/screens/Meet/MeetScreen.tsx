@@ -193,11 +193,8 @@ const MeetScreen = ({ navigation }: Props) => {
   }, [curatedForYou?.categories]);
 
   const noOfInterviewTypes = useMemo(() => {
-    return (
-      (curatedForYou?.captureIdealMatch ? 1 : 0) +
-      (curatedForYou?.captureAboutMe ? 1 : 0)
-    );
-  }, [curatedForYou?.captureIdealMatch, curatedForYou?.captureAboutMe]);
+    return (captureIdealMatch ? 1 : 0) + (captureAboutMe ? 1 : 0);
+  }, [captureIdealMatch, captureAboutMe]);
 
   const logMeetScreenEvent = useCallback(
     async (
@@ -236,11 +233,11 @@ const MeetScreen = ({ navigation }: Props) => {
         skipOpenedEventRef.current = false;
         return;
       }
-      if (isFocusedLoggedRef.current) return;
+      if (isFocusedLoggedRef.current || isLoading || !curatedForYou) return;
       logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Appeared');
       logMeetScreenEvent(EventEnum.MatchMakerProfiles, 'Appeared');
       isFocusedLoggedRef.current = true;
-    }, [logMeetScreenEvent])
+    }, [isLoading, curatedForYou, logMeetScreenEvent])
   );
 
   const viewabilityConfig = useRef({
