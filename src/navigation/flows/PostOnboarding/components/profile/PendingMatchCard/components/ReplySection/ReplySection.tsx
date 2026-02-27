@@ -16,6 +16,7 @@ export const textMap = {
   UGC_MEMES: 'memes',
   USER_MEME_INSIGHTS: 'personality',
   USER_INTERESTS: 'interests',
+  BIO: 'bio',
 };
 
 const ReplySection = ({

@@ -1,6 +1,10 @@
 import { PrimaryButton, ScreenFrame, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Prompt } from '@types';
 import { useCallback, useMemo } from 'react';
@@ -11,6 +15,7 @@ import { useProfileProgress } from '../../hooks';
 import { PickPrompt, SinglePrompt } from './components';
 import styles from './styles';
 import { type Props } from './types';
+import BioWidget from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/BioWidget';
 
 const MAX_PROMPTS = 2;
 
@@ -83,13 +88,21 @@ const PromptsScreen = ({ navigation }: Props) => {
     );
   }, [onPressPickPrompt, totalPrompts]);
 
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      flowName: data.flowName,
+    }),
+  });
+
   const onSubmit = async () => {
     increaseProgress();
     AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPrompts,
+      eventType: EventEnum.OnboardingBio,
       eventName: `${buttonLabel} button`,
       properties: {
-        prompts_added: totalPrompts,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
       },
     });
     mutateAsync({
@@ -112,8 +125,9 @@ const PromptsScreen = ({ navigation }: Props) => {
             like you
           </StyledText>
         </View>
-        {renderPrompts}
-        {renderAddCards}
+        {/* {renderPrompts} */}
+        {/* {renderAddCards} */}
+        <BioWidget isOnboarding />
         <View
           style={[
             styles.buttonWrapper,

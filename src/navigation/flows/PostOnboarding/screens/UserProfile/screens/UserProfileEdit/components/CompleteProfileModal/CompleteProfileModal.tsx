@@ -30,6 +30,7 @@ const assetMapping = {
   'Upload photos': require('@assets/images/common/gallery.webp'),
   'Verify photo': require('@assets/images/common/verified.webp'),
   'About you': require('@assets/images/common/bio.webp'),
+  'Add bio': require('@assets/images/common/pronouns.webp'),
   'Add work / college': require('@assets/images/common/school.webp'),
   Hometown: require('@images/user-profile-edit-screen/hometown.webp'),
   'Dating goal': require('@images/user-profile-edit-screen/dating-intention.webp'),
@@ -66,6 +67,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
         datingIntentions,
         languages,
         bioPromptResponses,
+        userBio,
         watchlist,
         artists,
       } = profile;
@@ -138,6 +140,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
         addProfileField('languages', 'Languages', 'ADD', 'Languages', `0 of 1`);
       }
 
+      if (!userBio) {
+        addProfileField('bio', 'Add bio', 'ADD', 'Bio');
+      }
+
       if (bioPromptResponses?.length < 2) {
         addProfileField(
           'about_you',
@@ -173,8 +179,8 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
   }, [profile]);
   const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const list = aiProfileAssistantAvailable
-    ? ['upload_photos', 'about_you']
-    : ['about_you'];
+    ? ['upload_photos', 'bio', 'about_you']
+    : ['bio', 'about_you'];
 
   return (
     <View style={styles.wrapper}>
