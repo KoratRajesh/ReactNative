@@ -34,7 +34,7 @@ const AddPromtAnswer = ({
   openAiPurchase,
   isOnboarding = false,
 }: AnswerFormProps) => {
-  const [answer, setAnswer] = useState(initialAnswer);
+  const [answer, setAnswer] = useState(initialAnswer || '');
   const [aiFeedback, setAiFeedback] = useState('');
   const [answerType, setAnswerType] = useState<
     'feedback' | 'answer_suggestion' | undefined
@@ -208,7 +208,6 @@ const AddPromtAnswer = ({
       }));
     }, 1000);
   };
-
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>

@@ -95,7 +95,8 @@ export type ComplimentSections =
   | 'UGC_MEMES'
   | 'ARTISTS'
   | 'USER_INTERESTS'
-  | 'USER_MEME_INSIGHTS';
+  | 'USER_MEME_INSIGHTS'
+  | 'BIO';
 export interface ComplimentedOnAsset {
   id: number;
   url?: string;

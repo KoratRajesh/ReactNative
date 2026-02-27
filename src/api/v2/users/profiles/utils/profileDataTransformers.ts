@@ -118,8 +118,18 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     prompt: data.prompt,
     pronouns: data.pronouns,
     school: data.school,
+    allPrompts: data.bio_prompt_responses,
     drinkingHabit: data.drinking_habit,
-    bioPromptResponses: data.bio_prompt_responses ?? [],
+    userBio: (data.bio_prompt_responses || [])
+      .map((p) => ({
+        prompt: p.prompt,
+        response: p.response,
+        isExternal: p.is_external,
+      }))
+      .find((bio) => !bio.isExternal && bio.prompt?.toLowerCase() === 'bio'),
+    bioPromptResponses: (data.bio_prompt_responses ?? [])
+      .map((p) => ({ ...p }))
+      .filter((p) => !(p.prompt?.toLowerCase() === 'bio' && !p.is_external)),
     datingIntentions: data.dating_intentions,
     onboardingStatus: data.onboarding_status,
     religiousBelief: data.religious_belief,
@@ -373,7 +383,17 @@ const convertResToMatchProfileData = (
     languages: data.languages,
     isProfileVerified: data.is_profile_verified,
     badges: data.badges,
-    bioPromptResponses: data.bio_prompt_responses,
+    allPrompts: data.bio_prompt_responses,
+    userBio: (data.bio_prompt_responses || [])
+      .map((p) => ({
+        prompt: p.prompt,
+        response: p.response,
+        isExternal: p.is_external,
+      }))
+      .find((bio) => !bio.isExternal && bio.prompt?.toLowerCase() === 'bio'),
+    bioPromptResponses: (data.bio_prompt_responses ?? [])
+      .map((p) => ({ ...p }))
+      .filter((p) => !(p.prompt?.toLowerCase() === 'bio' && !p.is_external)),
     // TODO: Add match note
   };
 };

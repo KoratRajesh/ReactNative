@@ -8,7 +8,8 @@ export type SectionType =
   | 'ARTISTS'
   | 'UGC_MEMES'
   | 'USER_MEME_INSIGHTS'
-  | 'USER_INTERESTS';
+  | 'USER_INTERESTS'
+  | 'BIO';
 
 export type AiComplimentForMatchV3Raw = {
   data: AiComplimentForMatchDataRaw;

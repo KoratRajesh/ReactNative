@@ -22,7 +22,6 @@ const getComplimentForMatchV3 = async ({
   meta?: AiComplimentMeta;
   forPoke?: boolean;
 }) => {
-  const request = { section, meta };
   let sessionId = primitiveStorage.getString(
     MetaInfoStorageKeys.MatchSessionId
   );
@@ -35,19 +34,25 @@ const getComplimentForMatchV3 = async ({
     console.log('sessionId not found, generating new one');
     sessionId = ulid(Date.now()).toString();
   }
-  console.log('sessionId', sessionId);
   const { data } = await fetcher<AiComplimentForMatchV3Raw>(
     `${BASE_PATH}/compliment/generate`,
     {
       method: 'POST',
       body: JSON.stringify({
         other_user_id: otherUserId,
-        ...(section && meta && request),
+        meta: meta,
         for_poke: forPoke,
         session_id: sessionId,
+        section: section === 'BIO' ? 'PROMPTS' : section,
       }),
     }
   );
+
+  if (section === 'BIO' && data.PROMPTS) {
+    return {
+      [section]: data.PROMPTS,
+    };
+  }
 
   return data;
 };

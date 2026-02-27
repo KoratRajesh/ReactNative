@@ -1,5 +1,9 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { CommonCompliment, PersonalityInsightMsgCard } from './components';
+import {
+  BioReply,
+  CommonCompliment,
+  PersonalityInsightMsgCard,
+} from './components';
 // import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import type {
   Compliment,
@@ -38,6 +42,7 @@ const aspectRatios = {
   PROMPTS: 3 / 4,
   WATCHLIST: 1,
   UGC_MEMES: 1,
+  BIO: 3 / 4,
 };
 
 const getComplimentUrl = (
@@ -467,35 +472,56 @@ const BubbleContent = ({
                 />
               );
               break;
-            case 'PROMPTS':
+            case 'BIO':
               renderedMedia = (
-                <View
-                  style={[
-                    styles.promptsView,
-                    {
-                      backgroundColor:
-                        message.senderId === selfId
-                          ? colors.monoVariants.chillGrey_1
-                          : colors.greenShades.matchRecCard,
-                    },
-                  ]}
-                >
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/common/quoteGreen.webp')}
-                    style={styles.quotes}
-                  />
-                  <StyledText
-                    style={[styles.text, { color: colors.typography.onyx }]}
-                    variant="b2-mi"
-                  >
-                    {complimentedOnAsset.meta?.prompt}
-                  </StyledText>
-                  <StyledText style={styles.text} variant="b2-m">
-                    {complimentedOnAsset.meta?.bio}
-                  </StyledText>
-                </View>
+                <BioReply
+                  bio={complimentedOnAsset.meta?.bio}
+                  isSelfMessage={message.senderId === selfId}
+                  prompt={complimentedOnAsset.meta?.prompt}
+                  width={gridSystem.nestedGrid.getWidthByColumns(5)}
+                />
               );
+              break;
+            case 'PROMPTS':
+              if (complimentedOnAsset.meta?.prompt?.toLowerCase() === 'bio') {
+                renderedMedia = (
+                  <BioReply
+                    bio={complimentedOnAsset.meta?.bio}
+                    isSelfMessage={message.senderId === selfId}
+                    prompt={complimentedOnAsset.meta?.prompt}
+                    width={gridSystem.nestedGrid.getWidthByColumns(5)}
+                  />
+                );
+              } else {
+                renderedMedia = (
+                  <View
+                    style={[
+                      styles.promptsView,
+                      {
+                        backgroundColor:
+                          message.senderId === selfId
+                            ? colors.monoVariants.chillGrey_1
+                            : colors.greenShades.matchRecCard,
+                      },
+                    ]}
+                  >
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@images/common/quoteGreen.webp')}
+                      style={styles.quotes}
+                    />
+                    <StyledText
+                      style={[styles.text, { color: colors.typography.onyx }]}
+                      variant="b2-mi"
+                    >
+                      {complimentedOnAsset.meta?.prompt}
+                    </StyledText>
+                    <StyledText style={styles.text} variant="b2-m">
+                      {complimentedOnAsset.meta?.bio}
+                    </StyledText>
+                  </View>
+                );
+              }
               break;
             case 'POV_MEMES': {
               const url = complimentedOnAsset.url ?? '';
@@ -1144,39 +1170,69 @@ const BubbleContent = ({
               />
             );
             break;
-          case 'PROMPTS':
+          case 'BIO':
             renderedMedia = (
-              <View
-                style={[
-                  styles.promptsView,
-                  {
-                    backgroundColor:
-                      message.senderId === selfId
-                        ? colors.monoVariants.chillGrey_1
-                        : colors.greenShades.matchRecCard,
-                  },
-                ]}
-              >
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/common/quoteGreen.webp')}
-                  style={styles.quotes}
-                />
-                <StyledText
-                  style={[styles.text, { color: colors.typography.onyx }]}
-                  variant="b2-mi"
-                >
-                  {compliment.version == 0
-                    ? compliment.complimentedOnAsset.meta?.prompt
-                    : compliment.meta?.prompts?.prompt}
-                </StyledText>
-                <StyledText style={styles.text} variant="b2-m">
-                  {compliment.version == 0
+              <BioReply
+                isSelfMessage={message.senderId === selfId}
+                bio={
+                  compliment.version == 0
                     ? compliment.complimentedOnAsset.meta?.bio
-                    : compliment.meta?.prompts?.bio}
-                </StyledText>
-              </View>
+                    : compliment.meta?.prompts?.bio
+                }
+                prompt={
+                  compliment.version == 0
+                    ? compliment.complimentedOnAsset.meta?.prompt
+                    : compliment.meta?.prompts?.prompt
+                }
+              />
             );
+            break;
+          case 'PROMPTS':
+            if (
+              compliment.complimentedOnAsset.meta?.prompt?.toLowerCase() ===
+              'bio'
+            ) {
+              renderedMedia = (
+                <BioReply
+                  bio={compliment.complimentedOnAsset.meta?.bio}
+                  isSelfMessage={message.senderId === selfId}
+                  prompt={compliment.complimentedOnAsset.meta?.prompt}
+                />
+              );
+            } else {
+              renderedMedia = (
+                <View
+                  style={[
+                    styles.promptsView,
+                    {
+                      backgroundColor:
+                        message.senderId === selfId
+                          ? colors.monoVariants.chillGrey_1
+                          : colors.greenShades.matchRecCard,
+                    },
+                  ]}
+                >
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/common/quoteGreen.webp')}
+                    style={styles.quotes}
+                  />
+                  <StyledText
+                    style={[styles.text, { color: colors.typography.onyx }]}
+                    variant="b2-mi"
+                  >
+                    {compliment.version == 0
+                      ? compliment.complimentedOnAsset.meta?.prompt
+                      : compliment.meta?.prompts?.prompt}
+                  </StyledText>
+                  <StyledText style={styles.text} variant="b2-m">
+                    {compliment.version == 0
+                      ? compliment.complimentedOnAsset.meta?.bio
+                      : compliment.meta?.prompts?.bio}
+                  </StyledText>
+                </View>
+              );
+            }
             break;
           case 'POV_MEMES': {
             let url = '';

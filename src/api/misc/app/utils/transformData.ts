@@ -51,7 +51,10 @@ const transformInitData = (rawData: Init_Raw) => {
     datingIntentionChoicesWithDescription:
       rawData.dating_intention_choices_with_description,
     photoUploadInfo: rawData.photo_upload_info,
-    promptsWithCategories: rawData.prompts_with_categories,
+    promptsWithCategories: rawData.prompts_with_categories?.map((category) => ({
+      ...category,
+      prompts: category.prompts?.filter((p) => p !== 'Bio'),
+    })),
     bioGuide: rawData.bio_guide,
     isRekogFaceLivenessEnabled: rawData.is_rekog_face_liveness_enabled ?? false,
     credentials: {
@@ -234,7 +237,9 @@ const transformInitData = (rawData: Init_Raw) => {
       rawData.is_movie_tv_music_enabled_in_onboarding,
     isSpotifyConnectEnabled: rawData.is_spotify_connect_enabled,
     isReferralFlowEnabled: rawData.is_referral_flow_enabled,
-    askAQuestionPrompts: rawData.ask_a_question_prompts,
+    askAQuestionPrompts: rawData.ask_a_question_prompts?.filter(
+      (p) => p !== 'Bio'
+    ),
     isRelateAnimationEnabled: rawData.is_relate_animation_enabled,
     suggestedInterests: {
       artists: rawData.suggested_interests.artists.map((artist) => ({
@@ -261,7 +266,7 @@ const transformInitData = (rawData: Init_Raw) => {
       })
     ),
     isUgcEnabled: rawData.is_ugc_enabled ?? true,
-    prompt: rawData.prompt,
+    prompt: rawData.prompt?.filter((p) => p !== 'Bio'),
     pronouns: rawData.pronouns,
     reportPost: rawData.report_post,
     reportProfile: rawData.report_profile,

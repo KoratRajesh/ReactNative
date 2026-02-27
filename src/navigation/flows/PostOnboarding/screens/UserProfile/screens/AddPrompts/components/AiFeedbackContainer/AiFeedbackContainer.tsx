@@ -75,7 +75,6 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
       }),
       [triggerButtonAnimation, triggerTopAnimation]
     );
-
     return (
       <>
         <Show
@@ -90,10 +89,12 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
             ]}
           >
             <BaseButton
+              gap={2}
               icon={buttonIcon}
               isDisabled={uiState.isWaitingForUserInput}
               isLoading={isFeedbackLoading}
               label="Make it better"
+              paddingHorizontal={8}
               size="sm"
               variant="black"
               onPress={getFeedback}

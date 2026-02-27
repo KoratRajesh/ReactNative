@@ -34,6 +34,7 @@ export const EMPTY_AI_DATA: AiComplimentForMatchDataRaw = {
   UGC_MEMES: {},
   USER_MEME_INSIGHTS: {},
   USER_INTERESTS: {},
+  BIO: {},
 };
 
 const mergeComplimentData = (

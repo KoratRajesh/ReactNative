@@ -30,6 +30,8 @@ const BaseButton = ({
   variant = 'blue',
   iconPosition = 'left',
   textColor,
+  paddingHorizontal,
+  gap,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -112,8 +114,8 @@ const BaseButton = ({
 
             {
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
-              gap: size === 'xs' ? 4 : 8,
-              paddingHorizontal: size === 'xs' ? 8 : 20,
+              gap: gap ?? (size === 'xs' ? 4 : 8),
+              paddingHorizontal: paddingHorizontal ?? (size === 'xs' ? 8 : 20),
             },
             borderStyles,
           ]}

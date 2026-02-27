@@ -99,13 +99,11 @@ const Compliment = ({
 
   const callApiForNewData = useCallback(
     (section: SectionType, apiMeta: AiComplimentMeta) => {
-      console.log('call refetch api ==> ');
       typingKeyRef.current = '';
       refetchWithParams(section, apiMeta);
     },
     [refetchWithParams]
   );
-
   const getComplimentData = useCallback(() => {
     if (!localComplimentData) return;
     const { complimentData, id: section } =
@@ -185,7 +183,8 @@ const Compliment = ({
     const itemId = selectedAsset.id;
     const currentKey = `${section}-${itemId}`;
 
-    const itemData = aiGeneratedData?.[section]?.[itemId];
+    const lookupSection = section;
+    const itemData = aiGeneratedData?.[lookupSection]?.[itemId];
     const apiData = itemData?.compliments ?? [];
     const updatedList = itemData?.updatedList ?? [];
 
@@ -428,7 +427,6 @@ const Compliment = ({
     if (!selectedAsset) return;
     const apiData =
       aiGeneratedData?.[section]?.[selectedAsset.id]?.compliments ?? [];
-    console.log('apiData', apiData);
     if (apiData.length === count) return;
 
     if (forPoke) {
@@ -481,10 +479,12 @@ const Compliment = ({
       };
     });
     setTimeout(() => {
-      flatListRef.current?.scrollToIndex({
-        index: count,
-        animated: true,
-      });
+      if (complimentListRef.current.length > count) {
+        flatListRef.current?.scrollToIndex({
+          index: count,
+          animated: true,
+        });
+      }
     }, 500);
   };
 
@@ -662,7 +662,6 @@ const Compliment = ({
         },
       });
     }
-    console.log('currentText', currentText);
     onPressSend(currentText);
   };
 
@@ -707,10 +706,12 @@ const Compliment = ({
   const changeIndex = (index: number) => {
     setCurrentIndex(index);
     setTimeout(() => {
-      flatListRef.current?.scrollToIndex({
-        index,
-        animated: true,
-      });
+      if (complimentListRef.current.length > index) {
+        flatListRef.current?.scrollToIndex({
+          index,
+          animated: true,
+        });
+      }
     }, 100);
   };
 
@@ -728,6 +729,16 @@ const Compliment = ({
         showsHorizontalScrollIndicator={false}
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
+        onScrollToIndexFailed={(info) => {
+          setTimeout(() => {
+            if (complimentListRef.current.length > info.index) {
+              flatListRef.current?.scrollToIndex({
+                index: info.index,
+                animated: true,
+              });
+            }
+          }, 500);
+        }}
       />
       {showLimitText ? (
         <StyledText style={styles.remainingCount} variant="b2-m">

@@ -76,6 +76,9 @@ export type OnboardingFlowStackParamList = {
     promt: string;
     response: string;
     index: number;
+    isOnboarding?: boolean;
+    source?: string;
+    bioOnly?: boolean;
   };
   MemeSwipeFUE: undefined;
   MemeVibe: undefined;
