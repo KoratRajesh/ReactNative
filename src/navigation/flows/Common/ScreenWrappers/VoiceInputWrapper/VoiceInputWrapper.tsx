@@ -271,6 +271,14 @@ const VoiceInputWrapper = ({
         if (flow === 'profile') {
           return true;
         }
+        const duration = callStartTimeRef.current
+          ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+          : 0;
+        onSuccess?.({
+          call_duration: duration,
+          session_id: sessionId.current,
+          call_ended_by: 'swipe_back',
+        });
         hasNavigatedRef.current = true;
         pcClient.disconnect();
         return false;
@@ -286,7 +294,7 @@ const VoiceInputWrapper = ({
         subscription.remove();
         pcClient.disconnect();
       };
-    }, [flow, pcClient])
+    }, [flow, onSuccess, pcClient])
   );
   const sessionId = useRef('');
 
@@ -367,34 +375,37 @@ const VoiceInputWrapper = ({
   }, [type, isResume, onError]);
 
   const reconnecting = useRef(false);
-  const onSave = useCallback(async () => {
-    const duration = callStartTimeRef.current
-      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
-      : 0;
-    await endCall();
-    setShowSuccess(true);
-    if (flow === 'onboarding') {
-      setTimeout(() => {
-        onContinue?.({
-          call_duration: duration,
-          session_id: sessionId.current,
-        });
-        onSuccess?.();
-        setShowSuccess(false);
-      }, 700);
-    } else {
-      setTimeout(() => {
-        setShowSuccess(false);
-        onContinue?.({
-          call_duration: duration,
-          session_id: sessionId.current,
-        });
 
-        onSuccess?.();
-      }, 5000);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onContinue]);
+  const onSave = useCallback(
+    async (call_ended_by: string) => {
+      const duration = callStartTimeRef.current
+        ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+        : 0;
+      await endCall();
+      setShowSuccess(true);
+      if (flow === 'onboarding') {
+        setTimeout(() => {
+          onSuccess?.({
+            call_duration: duration,
+            session_id: sessionId.current,
+            call_ended_by,
+          });
+          setShowSuccess(false);
+        }, 700);
+      } else {
+        setTimeout(() => {
+          setShowSuccess(false);
+          onContinue?.({
+            call_duration: duration,
+            session_id: sessionId.current,
+          });
+
+          onSuccess?.();
+        }, 5000);
+      }
+    },
+    [flow, onContinue, onSuccess]
+  );
   useEffect(() => {
     pcClient.on('botStartedSpeaking', () => {
       setSessionStatus('speaking');
@@ -458,7 +469,7 @@ const VoiceInputWrapper = ({
       console.log('Server message:', message);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((message as any)?.type === 'call_concluded') {
-        onSave();
+        onSave('call_concluded');
       }
     });
 
@@ -691,7 +702,8 @@ const VoiceInputWrapper = ({
 
   const onToggleMic = useCallback(async () => {
     if (sessionStatus === 'idle' && !hasNavigatedRef.current) {
-      onTapToSpeak?.();
+      const { status: value } = await Audio.getPermissionsAsync();
+      onTapToSpeak?.({ microphone_access_status: value });
       setSessionStatus('connecting');
       const hasPermission = await requestMicrophonePermission();
       if (hasPermission) {
@@ -722,7 +734,14 @@ const VoiceInputWrapper = ({
 
   const onStop = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    onSave();
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onContinue?.({
+      call_duration: duration,
+      session_id: sessionId.current,
+    });
+    onSave('stop_button');
   };
 
   const onAnimationFinish = useCallback(() => {
