@@ -19,6 +19,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const MeetEmptyState = ({
   onPresHeader,
@@ -71,107 +72,111 @@ const MeetEmptyState = ({
   };
 
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.emptyState}>
-        {!!showToggle && (
-          <View style={styles.chipsContainer}>
-            <Pressable
-              style={[
-                styles.chip,
-                selectedChip === 'about_me' && styles.selectedChip,
-              ]}
-              onPress={() => onPressOptionChip('about_me')}
-            >
-              <UserIcon
-                size={16}
-                color={
-                  selectedChip === 'about_me'
-                    ? colors.greenShades.matchRecCard
-                    : colors.monoVariants.chillGrey_5
-                }
-              />
-              <StyledText
-                variant="b2-m"
+    <ScrollView
+      contentContainerStyle={styles.contentContainerStyle}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.wrapper}>
+        <View style={styles.emptyState}>
+          {!!showToggle && (
+            <View style={styles.chipsContainer}>
+              <Pressable
                 style={[
-                  styles.chipText,
-                  selectedChip === 'about_me' && styles.selectedChipText,
+                  styles.chip,
+                  selectedChip === 'about_me' && styles.selectedChip,
                 ]}
+                onPress={() => onPressOptionChip('about_me')}
               >
-                About yourself
-              </StyledText>
-            </Pressable>
-            <Pressable
-              style={[
-                styles.chip,
-                selectedChip === 'ideal_match' && styles.selectedChip,
-              ]}
-              onPress={() => onPressOptionChip('ideal_match')}
-            >
-              <HeartIcon
-                color={colors.common.white}
-                size={16}
-                fillColor={
-                  selectedChip === 'ideal_match'
-                    ? colors.greenShades.matchRecCard
-                    : colors.monoVariants.chillGrey_5
-                }
-              />
-              <StyledText
-                variant="b2-m"
+                <UserIcon
+                  size={16}
+                  color={
+                    selectedChip === 'about_me'
+                      ? colors.greenShades.matchRecCard
+                      : colors.monoVariants.chillGrey_5
+                  }
+                />
+                <StyledText
+                  variant="b2-m"
+                  style={[
+                    styles.chipText,
+                    selectedChip === 'about_me' && styles.selectedChipText,
+                  ]}
+                >
+                  About yourself
+                </StyledText>
+              </Pressable>
+              <Pressable
                 style={[
-                  styles.chipText,
-                  selectedChip === 'ideal_match' && styles.selectedChipText,
+                  styles.chip,
+                  selectedChip === 'ideal_match' && styles.selectedChip,
                 ]}
+                onPress={() => onPressOptionChip('ideal_match')}
               >
-                Your ideal match
-              </StyledText>
-            </Pressable>
-          </View>
-        )}
-      </View>
-      <View style={styles.contentWrap}>
-        <LinearGradient
-          colors={['#000000', '#000000', '#04111B']}
-          style={styles.bgGradient}
-        />
-        <View style={styles.contentIntroInsideWrap}>
-          <View style={styles.introInfo}>
-            <StyledText style={styles.introTileText} variant="h2">
-              Meet Riya
-            </StyledText>
-            <StyledGradientText
-              colors={['#E1F5A2', '#8DCFA3']}
-              style={styles.introSubtitleText}
-              variant="h2"
-            >
-              Our AI Matchmaker
-            </StyledGradientText>
-            <StyledText
-              style={[styles.betaTag, { marginTop: 16 }]}
-              variant="c1-m"
-            >
-              BETA Version
-            </StyledText>
-          </View>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/common/bot-riya.webp')}
-            style={styles.botRiya}
+                <HeartIcon
+                  color={colors.common.white}
+                  size={16}
+                  fillColor={
+                    selectedChip === 'ideal_match'
+                      ? colors.greenShades.matchRecCard
+                      : colors.monoVariants.chillGrey_5
+                  }
+                />
+                <StyledText
+                  variant="b2-m"
+                  style={[
+                    styles.chipText,
+                    selectedChip === 'ideal_match' && styles.selectedChipText,
+                  ]}
+                >
+                  Your ideal match
+                </StyledText>
+              </Pressable>
+            </View>
+          )}
+        </View>
+        <View style={styles.contentWrap}>
+          <LinearGradient
+            colors={['#000000', '#000000', '#04111B']}
+            style={styles.bgGradient}
           />
-          <StyledText style={styles.descText} variant="b2-m">
-            The more she knows about you, the better she can help you find your
-            perfect match.
-          </StyledText>
-          <PrimaryButton label="Talk to riya" onPress={onPressContinue} />
-          <View style={styles.privateRecordingWrap}>
-            <LockIcon color={colors.typography.onyx} size={12} />
-            <StyledText style={styles.privateRecordingText} variant="b2">
-              Recordings stay private
+          <View style={styles.contentIntroInsideWrap}>
+            <View style={styles.introInfo}>
+              <StyledText style={styles.introTileText} variant="h2">
+                Meet Riya
+              </StyledText>
+              <StyledGradientText
+                colors={['#E1F5A2', '#8DCFA3']}
+                style={styles.introSubtitleText}
+                variant="h2"
+              >
+                Our AI Matchmaker
+              </StyledGradientText>
+              <StyledText
+                style={[styles.betaTag, { marginTop: 16 }]}
+                variant="c1-m"
+              >
+                BETA Version
+              </StyledText>
+            </View>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/common/bot-riya.webp')}
+              style={styles.botRiya}
+            />
+            <StyledText style={styles.descText} variant="b2-m">
+              The more she knows about you, the better she can help you find
+              your perfect match.
             </StyledText>
+            <PrimaryButton label="Talk to riya" onPress={onPressContinue} />
+            <View style={styles.privateRecordingWrap}>
+              <LockIcon color={colors.typography.onyx} size={12} />
+              <StyledText style={styles.privateRecordingText} variant="b2">
+                Recordings stay private
+              </StyledText>
+            </View>
           </View>
         </View>
-      </View>
-      {/* <View style={styles.descContainer}>
+        {/* <View style={styles.descContainer}>
         <View style={styles.infoIconWrapper}>
           <InfoIcon color={colors.typography.typoSecondary} />
         </View>
@@ -179,7 +184,8 @@ const MeetEmptyState = ({
           {bottomInfo}
         </StyledText>
       </View> */}
-    </View>
+      </View>
+    </ScrollView>
   );
 };
 
@@ -224,6 +230,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
     padding: dimensions[2],
+  },
+  contentContainerStyle: {
+    paddingBottom: 80,
   },
   contentIntroInsideWrap: {
     gap: dimensions[7],
