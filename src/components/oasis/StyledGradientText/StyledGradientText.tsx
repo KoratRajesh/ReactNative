@@ -3,8 +3,9 @@ import type {
   NativeSyntheticEvent,
   TextLayoutEventData,
   TextLayoutLine,
+  TextStyle,
 } from 'react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Defs,
   LinearGradient,
@@ -29,7 +30,19 @@ const StyledGradientText = ({
     lines: TextLayoutLine[];
   } | null>(null);
 
-  const textAlign = StyleSheet.flatten([style])?.textAlign || 'left';
+  const [containerWidth, setContainerWidth] = useState(0);
+
+  const textAlign = useMemo(() => {
+    return (StyleSheet.flatten([style])?.textAlign ||
+      'left') as TextStyle['textAlign'];
+  }, [style]);
+
+  const minX = useMemo(() => {
+    if (!layoutInfo) {
+      return 0;
+    }
+    return Math.min(...layoutInfo.lines.map((l) => l.x));
+  }, [layoutInfo]);
   const gradientId = useId();
   const fontStyle = textVariants[variant];
   const buffer = 16;
@@ -51,72 +64,37 @@ const StyledGradientText = ({
     []
   );
 
-  const extraStyle = useMemo(
-    () => ({
-      opacity: 0,
-      paddingHorizontal: textAlign === 'center' ? buffer / 2 : 0,
-      paddingRight: textAlign === 'center' ? 0 : buffer,
-    }),
-    [textAlign, buffer]
-  );
-
-  const layoutWrap = useMemo(
-    () =>
-      ({
-        alignItems:
-          textAlign === 'center'
-            ? 'center'
-            : textAlign === 'right'
-            ? 'flex-end'
-            : 'flex-start',
-      } as const),
-    [textAlign]
-  );
-
-  const textAnchor = useMemo(() => {
-    return textAlign === 'center'
-      ? 'middle'
-      : textAlign === 'right'
-      ? 'end'
-      : 'start';
-  }, [textAlign]);
-
-  const xValue = useMemo(() => {
-    if (!layoutInfo) return 0;
-    return textAlign === 'center'
-      ? (layoutInfo.width + buffer) / 2
-      : textAlign === 'right'
-      ? layoutInfo.width
-      : 0;
-  }, [textAlign, layoutInfo, buffer]);
+  const handleLayout = useCallback((e: LayoutChangeEvent) => {
+    setContainerWidth(e.nativeEvent.layout.width);
+  }, []);
 
   return (
-    <View style={[style, { minHeight: fontStyle.lineHeight }]}>
+    <View
+      style={[style, { minHeight: fontStyle.lineHeight }]}
+      onLayout={handleLayout}
+    >
       {/* Invisible text to reserve space in layout */}
       <Text
         numberOfLines={numberOfLines}
-        style={[fontStyle, extraStyle]}
+        style={[fontStyle, { opacity: 0, paddingRight: buffer, textAlign }]}
         onTextLayout={handleTextLayout}
       >
         {children}
       </Text>
 
       {layoutInfo !== null && (
-        <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, layoutWrap]}
-        >
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Svg
             height={layoutInfo.height}
             style={{ overflow: 'visible' }}
-            width={layoutInfo.width + buffer}
+            width={containerWidth || layoutInfo.width + buffer}
           >
             <Defs>
               <LinearGradient
                 gradientUnits="userSpaceOnUse"
                 id={gradientId}
-                x1={`${start.x * layoutInfo.width}`}
-                x2={`${end.x * layoutInfo.width}`}
+                x1={`${minX + start.x * layoutInfo.width}`}
+                x2={`${minX + end.x * layoutInfo.width}`}
                 y1={`${start.y * layoutInfo.height}`}
                 y2={`${end.y * layoutInfo.height}`}
               >
@@ -133,15 +111,14 @@ const StyledGradientText = ({
                 })}
               </LinearGradient>
             </Defs>
-            {layoutInfo.lines.map((line, index) => (
+            {layoutInfo.lines.map((line) => (
               <SvgText
-                key={`${index}-${line.text}`}
+                key={`${line.text}-${line.y}`}
                 fill={`url(#${gradientId})`}
                 fontFamily={fontStyle.fontFamily}
                 fontSize={fontStyle.fontSize}
                 letterSpacing={fontStyle.letterSpacing}
-                textAnchor={textAnchor}
-                x={xValue}
+                x={line.x}
                 y={line.y + line.ascender}
               >
                 {line.text}

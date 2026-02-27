@@ -26,7 +26,7 @@ const ProfileCard = ({ profile, onPress }: Props) => {
         />
         {!isImageLoaded && <View style={styles.imagePlaceholder} />}
         <View style={styles.nameInfoWrap}>
-          <StyledText style={styles.nameText}>
+          <StyledText style={styles.nameText} variant="c1-m">
             {profile.firstName}, {getAge(new Date(profile.dob))}
           </StyledText>
           <Show when={profile.isProfileVerified}>
@@ -74,7 +74,7 @@ const ProfileCard = ({ profile, onPress }: Props) => {
 const styles = StyleSheet.create({
   container: {
     height: CARD_HEIGHT,
-    marginRight: dimensions[3],
+    marginRight: 14,
     overflow: 'hidden',
     width: CARD_WIDTH,
   },
@@ -89,13 +89,12 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     flex: 1,
-    gap: 2,
+    gap: 8,
   },
   nameInfoWrap: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[1],
-    paddingHorizontal: dimensions[2],
   },
   nameText: {
     color: colors.typography.tDisabled,

@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   curatedTitleWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[1],
     justifyContent: 'center',
     marginTop: dimensions[2],
   },
@@ -31,11 +31,12 @@ const styles = StyleSheet.create({
   },
   footerText: {
     alignItems: 'center',
+    alignSelf: 'center',
     backgroundColor: colors.common.white_8,
     borderRadius: borderRadii.full,
     color: colors.typography.blueDisabled,
     marginHorizontal: dimensions[5],
-    marginVertical: dimensions[2],
+    marginVertical: dimensions[5],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
     textAlign: 'center',
@@ -82,8 +83,8 @@ const styles = StyleSheet.create({
     width: 8,
   },
   listContent: {
-    gap: dimensions[6],
-    paddingBottom: dimensions[20],
+    gap: dimensions[7],
+    paddingBottom: dimensions[25],
   },
   listWrapper: {
     flex: 1,
@@ -105,6 +106,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'column',
     justifyContent: 'center',
+    paddingTop: dimensions[5],
   },
   reactedtoallprofiles: {
     color: colors.background.arcticBlue,
@@ -114,7 +116,7 @@ const styles = StyleSheet.create({
   },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
   revealedProfileAvatar: {
-    borderColor: colors.greenShades.gShadesGreen_10,
+    borderColor: colors.background.arcticBlue,
     borderRadius: 14,
     borderWidth: 1.2,
     height: 28,
@@ -126,7 +128,7 @@ const styles = StyleSheet.create({
   revealedProfilesButton: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
-    borderColor: colors.greenShades.greenDull1,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.sm,
     borderWidth: 1,
     flexDirection: 'row',
@@ -141,7 +143,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   revealedProfilesText: {
-    color: colors.greenShades.gShadesGreen_2,
+    color: colors.primary.yaleBlue,
   },
   rightLeaf: {
     height: 20,

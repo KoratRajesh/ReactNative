@@ -49,7 +49,9 @@ const ProfileSection = ({
 
   return (
     <View style={styles.container}>
-      <StyledText style={styles.title}>{title}</StyledText>
+      <StyledText style={styles.title} variant="b1">
+        {title}
+      </StyledText>
       <FlatList
         horizontal
         contentContainerStyle={styles.listContent}

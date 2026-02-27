@@ -2372,26 +2372,36 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
   }, [localMatchData, queryClient]);
 
+  const loggedEventsRef = useRef(new Set<string>());
   useEffect(() => {
+    const logOnce = (profile: MatchProfile, eventName?: string) => {
+      const key = `${profile.otherUserProfile.userId}_${
+        eventName || 'Profile Opened'
+      }`;
+      if (!loggedEventsRef.current.has(key)) {
+        logOpendEvent(profile, eventName);
+        loggedEventsRef.current.add(key);
+      }
+    };
     if (undoProfile) {
-      logOpendEvent(undoProfile);
+      logOnce(undoProfile);
       setLocalMatchData(undoProfile);
     } else if (pokeProfile) {
-      logOpendEvent(pokeProfile);
+      logOnce(pokeProfile);
       setLocalMatchData(pokeProfile);
       setAction('poke');
     } else if (profileId && twoXMemeProfile) {
-      logOpendEvent(twoXMemeProfile);
+      logOnce(twoXMemeProfile);
       setLocalMatchData(twoXMemeProfile);
     } else if (shortcutProfile) {
-      logOpendEvent(shortcutProfile);
+      logOnce(shortcutProfile);
       setLocalMatchData(shortcutProfile);
     } else if (globalAisearchProfile) {
-      logOpendEvent(globalAisearchProfile);
+      logOnce(globalAisearchProfile);
       setLocalMatchData(globalAisearchProfile);
     } else if (matchProfileData) {
-      logOpendEvent(matchProfileData);
-      logOpendEvent(matchProfileData, 'Opened Pending Match Card');
+      logOnce(matchProfileData);
+      logOnce(matchProfileData, 'Opened Pending Match Card');
       setLocalMatchData(matchProfileData);
       isNormalMatchRecRef.current = true;
     }

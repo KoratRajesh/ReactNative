@@ -43,7 +43,7 @@ import {
   useTabBarScrollHandler,
   useTabBarVisibility,
 } from '../../providers/TabBarVisibilityProvider';
-
+import { Audio } from 'expo-av';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MetaInfoStorageKeys } from '@storage/keys';
@@ -192,12 +192,17 @@ const MeetScreen = ({ navigation }: Props) => {
     );
   }, [curatedForYou?.categories]);
 
+  const noOfInterviewTypes = useMemo(() => {
+    return (captureIdealMatch ? 1 : 0) + (captureAboutMe ? 1 : 0);
+  }, [captureIdealMatch, captureAboutMe]);
+
   const logMeetScreenEvent = useCallback(
-    (
+    async (
       eventType: EventEnum,
       eventName: string,
       properties?: Record<string, unknown>
     ) => {
+      const { status: value } = await Audio.getPermissionsAsync();
       AnalyticsManager.logEvent({
         eventType,
         eventName,
@@ -206,13 +211,20 @@ const MeetScreen = ({ navigation }: Props) => {
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
           no_of_profiles: totalProfilesCount,
+          microphone_access_status: value,
+          no_of_interview_types: noOfInterviewTypes,
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
           ...(properties ?? {}),
         },
       });
     },
-    [revealPendingMatches?.pages, totalProfilesCount, totalReveals]
+    [
+      revealPendingMatches?.pages,
+      totalProfilesCount,
+      totalReveals,
+      noOfInterviewTypes,
+    ]
   );
 
   useFocusEffect(
@@ -221,11 +233,11 @@ const MeetScreen = ({ navigation }: Props) => {
         skipOpenedEventRef.current = false;
         return;
       }
-      if (isFocusedLoggedRef.current) return;
-      logMeetScreenEvent(EventEnum.AISearchScreen, 'Appeared');
+      if (isFocusedLoggedRef.current || isLoading || !curatedForYou) return;
+      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Appeared');
       logMeetScreenEvent(EventEnum.MatchMakerProfiles, 'Appeared');
       isFocusedLoggedRef.current = true;
-    }, [logMeetScreenEvent])
+    }, [isLoading, curatedForYou, logMeetScreenEvent])
   );
 
   const viewabilityConfig = useRef({
@@ -267,7 +279,7 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressProfile = useCallback(
     async (profile: Profile) => {
-      logMeetScreenEvent(EventEnum.AISearchResult, 'Profile Clicked', {
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
         other_user_id: profile.userId,
       });
       if (profile.revealed) {
@@ -290,7 +302,7 @@ const MeetScreen = ({ navigation }: Props) => {
       ) {
         skipOpenedEventRef.current = true;
         logMeetScreenEvent(
-          EventEnum.AISearchResult,
+          EventEnum.MatchMakerResult,
           'Profile Mini-Reveal - Appeared',
           {
             other_user_id: profile.userId,
@@ -355,7 +367,7 @@ const MeetScreen = ({ navigation }: Props) => {
   const onPressRevealedProfiles = useCallback(() => {
     skipOpenedEventRef.current = true;
     logMeetScreenEvent(
-      EventEnum.AISearchScreen,
+      EventEnum.MatchMakerScreen,
       'Unreacted Revealed Profiles CTA'
     );
     navigation.navigate('RevealOraclePendingMatches');
@@ -393,7 +405,9 @@ const MeetScreen = ({ navigation }: Props) => {
         </Show>
         <Show when={!showReactedtoallprofiles}>
           <View style={styles.curatedTitleWrapper}>
-            <ArrowDivider width={60} />
+            <View style={{ opacity: 0.5 }}>
+              <ArrowDivider width={50} />
+            </View>
             <FastImage
               resizeMode="contain"
               source={require('@images/common/green-leaf.webp')}
@@ -411,7 +425,9 @@ const MeetScreen = ({ navigation }: Props) => {
               source={require('@images/common/green-leaf.webp')}
               style={styles.rightLeaf}
             />
-            <ArrowDivider width={60} />
+            <View style={{ opacity: 0.5 }}>
+              <ArrowDivider width={50} />
+            </View>
           </View>
         </Show>
       </View>
@@ -426,8 +442,9 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onSelectFooterQuestion = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.AISearchResult, 'Select Question', {
-        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Select Question', {
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
     },
     [logMeetScreenEvent]
@@ -435,22 +452,27 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressFooter = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.AISearchResult, 'Tap to Speak', {
-        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type });
+      navigation.navigate('ProfileVoiceInput', {
+        type,
+        source: 'Match Maker Result',
+      });
     },
     [logMeetScreenEvent, navigation]
   );
 
   const onPresHeader = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.AISearchScreen, 'Tap to Speak', {
-        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Tap to Speak', {
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type });
+      navigation.navigate('ProfileVoiceInput', { type, source: 'Match Maker' });
     },
     [logMeetScreenEvent, navigation]
   );
@@ -460,14 +482,15 @@ const MeetScreen = ({ navigation }: Props) => {
   }, [curatedForYou?.categories]);
 
   const onPressHaveFeedback = useCallback(() => {
-    logMeetScreenEvent(EventEnum.AISearchScreen, 'Feedback CTA');
+    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA');
     feedbackSheetRef.current?.present();
   }, [logMeetScreenEvent]);
 
   const onSelectQuestion = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.AISearchScreen, 'Select Question', {
-        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Select Question', {
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
     },
     [logMeetScreenEvent]
@@ -492,7 +515,7 @@ const MeetScreen = ({ navigation }: Props) => {
           when={showReactedtoallprofiles}
           fallback={
             <StyledText style={styles.footerText} variant="b2">
-              ⌛ Curated profiles will be refreshed everyday
+              ⌛ Curated profiles will refresh every day
             </StyledText>
           }
         >
@@ -502,8 +525,7 @@ const MeetScreen = ({ navigation }: Props) => {
               style={styles.greenTick}
             />
             <StyledText style={styles.reactedtoallprofiles} variant="b-ultra">
-              You reacted to all profiles for today, new profiles will be
-              refreshed everyday
+              You are all caught up now. Refresh tomorrow for more
             </StyledText>
           </View>
         </Show>
@@ -548,7 +570,7 @@ const MeetScreen = ({ navigation }: Props) => {
   const onSubmitFeedback = useCallback(
     (feedback: string) => {
       if (isFeedbackLoading) return;
-      logMeetScreenEvent(EventEnum.AISearchScreen, 'Feedback Submitted', {
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback Submitted', {
         feedback,
       });
       feedbackSheetRef.current?.dismiss();
@@ -624,7 +646,7 @@ const MeetScreen = ({ navigation }: Props) => {
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Matchmaker</OutlinedText>
               <StyledText style={styles.betaTag} variant="c1-m">
-                BETA version
+                BETA
               </StyledText>
             </View>
           </View>

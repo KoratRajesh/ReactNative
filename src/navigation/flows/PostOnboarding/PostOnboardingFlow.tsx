@@ -55,6 +55,7 @@ import {
   PhotoCaptionScreen,
   VoiceInputScreen,
   RevealOraclePendingMatchesScreen,
+  ProfileVoiceInputIntro,
 } from './screens';
 
 import {
@@ -530,6 +531,14 @@ const screenConfig = [
   {
     name: 'ProfileVoiceInput',
     component: VoiceInputScreen,
+  },
+  {
+    name: 'ProfileVoiceInputIntro',
+    component: ProfileVoiceInputIntro,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+    },
   },
   {
     name: 'PersonaSelectionScreen',
@@ -1198,7 +1207,8 @@ const PostOnboardingFlow = () => {
       curatedForYou?.categories &&
       curatedForYou.categories.length > 0 &&
       config &&
-      !config.curatedProfilesIntroCardShown
+      !config.curatedProfilesIntroCardShown &&
+      !config.matchMakerIntroShown
     ) {
       insertCuratedProfilesCard();
     }
@@ -1474,6 +1484,7 @@ const PostOnboardingFlow = () => {
 
   const handleNextIntervention = useCallback(
     async (interventionData: Intervention | LocalIntervention) => {
+      console.log('====>>> interventionData', JSON.stringify(interventionData));
       if ('is_local' in interventionData && interventionData.is_local) {
         switch (interventionData.type) {
           case 'ADD_FREE_COMPLIMENT_CARD':
@@ -2195,12 +2206,22 @@ const PostOnboardingFlow = () => {
           interventionData.type === 'ORACLE' &&
           interventionData.subtype === 'SHOW_INTRO_OLD_USERS'
         ) {
-          navigation.navigate('ProfileVoiceInput', {
-            type: 'about_me',
-            // onSuccess: refetchOracleCuratedForYou,
-          });
+          const type = interventionData.modal_meta.other_meta?.interview_type;
+          const interviewType: 'about_me' | 'ideal_match' =
+            type === 'ideal_match' ? 'ideal_match' : 'about_me';
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showOracleIntro: {
+                  showIntervention: true,
+                  interviewType: interviewType,
+                },
+              };
+            }
+          );
           consumeCurrentIntervention();
-          processNextIntervention();
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -2297,12 +2318,14 @@ const PostOnboardingFlow = () => {
     hasUploadedPhoto,
     config,
   ]);
+
   useEffect(() => {
     getGenieChatroomsCountAndSendAnalytics(user?.userId);
   }, [user?.userId]);
   useEffect(() => {
     if (currentIntervention) handleNextIntervention(currentIntervention);
   }, [currentIntervention, handleNextIntervention]);
+
   useEffect(() => {
     if (showMissingPhotoBlocker) {
       setShowHiddenProfileBlocker(true);
@@ -2967,9 +2990,8 @@ const PostOnboardingFlow = () => {
     });
   }, [client]);
 
-  const { data: configData } = useFetchInitData({});
   //Free compliment expiry logic
-
+  const { data: configData } = useFetchInitData({});
   const onFreeComplimentExpire = useCallback(() => {
     initMutate({
       isFreeComplimentAvailable: false,
@@ -3141,7 +3163,7 @@ const PostOnboardingFlow = () => {
       configData?.userAppConfig?.freeComplimentCardShownDate ?? '';
     const shownCount =
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
-    const maxCount = configData.freeComplimentScreenMaxView ?? 0;
+    const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
     if (shownDate !== todayDateString && maxCount > shownCount) {
       const freeCompCard: MemeSwipeableItem = {
         id: -16,
@@ -3444,15 +3466,6 @@ const PostOnboardingFlow = () => {
 
   const { mutate: purchaseDropOffTrigger } =
     usePurchaseDropOffTriggerMutation();
-
-  //TODO: remove purchaseDropOffD10Trigger
-  // const { mutate: purchaseDropOffD10Trigger } = usePurchaseDropOffD10Mutation();
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     console.log('===>');
-  //     purchaseDropOffD10Trigger('superlike');
-  //   }, 5000);
-  // }, [purchaseDropOffD10Trigger]);
 
   const handleGetInitialNotification = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {

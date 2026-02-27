@@ -19,6 +19,7 @@ const NoMatchesState = ({
         paddingHorizontal: 20,
         gap: 20,
         paddingTop: 8,
+        paddingBottom: 20,
       }}
     >
       <StyledText
@@ -72,10 +73,7 @@ const NoMatchesState = ({
                 width: (Dimensions.get('window').width - 40 - 20) / 3,
                 aspectRatio: 3 / 4,
                 borderRadius: 20,
-                backgroundColor:
-                  item == 3
-                    ? colors.common.white + convertBase100ToHex(10)
-                    : colors.common.white + convertBase100ToHex(4),
+                backgroundColor: colors.common.white + convertBase100ToHex(10),
               }}
             />
           );

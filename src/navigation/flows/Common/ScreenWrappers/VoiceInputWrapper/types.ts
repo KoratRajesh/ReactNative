@@ -3,7 +3,7 @@ export interface VoiceInputWrapperProps {
   type: 'about_me' | 'ideal_match';
   onSuccess: (properties?: Record<string, unknown>) => void;
   onClose?: () => void;
-  onTapToSpeak?: () => void;
+  onTapToSpeak?: (properties?: Record<string, unknown>) => void;
   onMicrophoneAccess?: (granted: boolean) => void;
   onContinue?: (properties?: Record<string, unknown>) => void;
   onSelectLanguage?: () => void;

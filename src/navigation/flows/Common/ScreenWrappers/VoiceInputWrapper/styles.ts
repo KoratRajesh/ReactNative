@@ -1,111 +1,97 @@
-import { GTMaruFont, borderRadii, colors, dimensions } from '@foundation';
+import {
+  GTMaruFont,
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+} from '@foundation';
 
 import { StyleSheet } from 'react-native';
 
 const stopBorder = '#BA25123D';
+const textLineBg = '#D9D9D914';
 
 const styles = StyleSheet.create({
   activeControls: {
     alignItems: 'center',
-    gap: dimensions[2],
-    paddingTop: dimensions[10],
   },
   avatar: {
     alignSelf: 'center',
     aspectRatio: 1,
-    height: 180,
+    height: 140,
   },
-  avatarContainer: { gap: dimensions[1] },
+  avatarContainer: { gap: dimensions[3] },
   betaTag: {
     alignSelf: 'center',
     backgroundColor: colors.primary.blueShadesBlue_1,
     borderRadius: borderRadii.full,
     color: colors.greenShades.gShadesGreen_8,
-    marginBottom: dimensions[0.5],
     paddingHorizontal: dimensions[1.5],
     paddingVertical: dimensions[0.5],
   },
-  bg1Gradient: {
+  bgGradient: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: dimensions[10],
   },
-  bg2Gradient: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: dimensions[10] + 1,
+  bgImage: {
+    aspectRatio: 1.2,
+    left: 0,
+    opacity: 0.7,
+    position: 'absolute',
+    right: 0,
+    top: 0,
   },
   bgWrap: StyleSheet.absoluteFillObject,
   botRiya: {
     alignSelf: 'center',
     aspectRatio: 1,
-    height: 180,
-  },
-  bottomContainer: {
-    bottom: 0,
-    left: 0,
-    paddingBottom: dimensions[8],
-    paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[3],
-    position: 'absolute',
-    right: 0,
-  },
-  connecting: {
-    paddingTop: dimensions[12],
+    height: 160,
   },
   container: {
     flex: 1,
-    justifyContent: 'center',
     width: '100%',
   },
   contentInside: {
+    borderColor: colors.primary.blueShadesBlue_1,
     borderRadius: dimensions[10],
-    justifyContent: 'center',
-    minHeight: 440,
+    borderWidth: borderWidths.normal,
+    marginHorizontal: dimensions[5],
+    overflow: 'hidden',
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[6],
   },
   contentInsideWrap: {
     gap: dimensions[3],
-  },
-  contentIntroInside: {
-    borderRadius: dimensions[10],
-    paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
   contentIntroInsideWrap: {
-    gap: dimensions[3],
-    paddingVertical: dimensions[18],
+    gap: dimensions[7],
+    paddingTop: dimensions[6],
   },
-
-  contentWrap: {
-    marginHorizontal: dimensions[5],
-    marginTop: dimensions[5],
-    padding: 2,
+  controllButton: {
+    gap: dimensions[6],
   },
   curatingLottie: {
     height: dimensions[16],
     width: '100%',
+  },
+  descText: {
+    color: colors.common.white,
+    textAlign: 'center',
   },
   divider: {
     backgroundColor: colors.typography.onyx,
     height: 1.2,
     opacity: 0.16,
   },
-  flowerBorder: {
-    alignItems: 'center',
-    borderRadius: 75,
-    height: 150,
-    justifyContent: 'center',
-    width: 150,
+  flex1: {
+    flex: 1,
   },
   footer: {
-    backgroundColor: colors.common.black,
     borderRadius: dimensions[6],
     bottom: 30,
     flexDirection: 'column',
     gap: dimensions[2],
     left: dimensions[5],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
     position: 'absolute',
     right: dimensions[5],
   },
@@ -143,35 +129,30 @@ const styles = StyleSheet.create({
   infoText: {
     color: colors.typography.typoSecondary,
   },
+  insideWrap: {
+    justifyContent: 'center',
+  },
   intro: {
-    left: 0,
-    position: 'absolute',
-    right: 0,
+    width: '100%',
   },
   introInfo: {
     alignItems: 'center',
-    gap: dimensions[2],
-    marginBottom: dimensions[2],
+    gap: dimensions[1],
   },
   introSubtitleText: {
     fontFamily: GTMaruFont.Medium,
-    paddingHorizontal: dimensions[10],
     textAlign: 'center',
     width: '100%',
   },
   introTileText: {
     color: colors.common.white,
-    paddingHorizontal: dimensions[10],
     textAlign: 'center',
     width: '100%',
   },
   micAction: {
     alignItems: 'center',
     gap: dimensions[3],
-    paddingTop: dimensions[10],
-  },
-  micButton: {
-    alignItems: 'center',
+    paddingVertical: dimensions[2],
   },
   micIcon: {
     aspectRatio: 1,
@@ -194,28 +175,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: dimensions[15],
   },
-  pauseButton: {
-    alignItems: 'center',
-    backgroundColor: colors.red,
-    borderRadius: 30,
-    height: 60,
-    justifyContent: 'center',
-    width: 60,
-  },
-  pauseLabel: {
-    color: colors.primary.yaleBlue,
-    marginTop: 8,
-  },
-  pausedControls: {
-    gap: dimensions[4],
-  },
   pausedState: {
     flexDirection: 'row',
     gap: dimensions[15],
   },
-  resumeButton: {},
-  saveButton: {
-    flex: 1,
+  privateRecordingText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  privateRecordingWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    height: dimensions[8],
+    justifyContent: 'center',
+    marginHorizontal: -dimensions[4],
+    marginTop: dimensions[2.5],
   },
   saveIconInner: {
     alignItems: 'center',
@@ -225,6 +201,15 @@ const styles = StyleSheet.create({
     height: dimensions[15],
     justifyContent: 'center',
     width: dimensions[15],
+  },
+  shimmerContainer: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_0,
+    borderRadius: borderRadii.md,
+    gap: dimensions[3],
+    height: dimensions[15],
+    justifyContent: 'center',
+    width: '100%',
   },
   skipButton: {
     alignItems: 'center',
@@ -263,9 +248,10 @@ const styles = StyleSheet.create({
     padding: 0,
     width: '100%',
   },
+  successContentWrap: { alignItems: 'center', gap: dimensions[8] },
   successLottie: {
     aspectRatio: 1,
-    height: dimensions[20],
+    height: dimensions[25],
   },
   successOverlay: {
     gap: dimensions[8],
@@ -278,6 +264,18 @@ const styles = StyleSheet.create({
     color: colors.common.white,
     textAlign: 'center',
   },
+  textLine1View: {
+    backgroundColor: textLineBg,
+    borderRadius: 20,
+    height: 10,
+    width: '85%',
+  },
+  textLine2View: {
+    backgroundColor: textLineBg,
+    borderRadius: 20,
+    height: 10,
+    width: '70%',
+  },
   tipWrapper: {
     alignSelf: 'center',
   },
@@ -285,14 +283,9 @@ const styles = StyleSheet.create({
     color: colors.common.white,
     textAlign: 'center',
   },
-  whiteText: {
-    color: colors.common.white,
-    textAlign: 'center',
-  },
   wrapper: {
     alignItems: 'center',
     flex: 1,
-    justifyContent: 'center',
   },
 });
 

@@ -501,6 +501,34 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+    } else if (
+      interventionData?.showOracleIntro?.showIntervention &&
+      userAppConfig
+    ) {
+      const shownVoiceIntro =
+        (userAppConfig?.curatedProfilesIntroCardShown ?? false) ||
+        (userAppConfig?.matchMakerIntroShown ?? false);
+      if (shownVoiceIntro) {
+        processNextIntervention();
+      } else {
+        const interviewType =
+          interventionData?.showOracleIntro?.interviewType ?? 'about_me';
+        mutateAsync({ matchMakerIntroShown: true });
+        navigation.navigate('ProfileVoiceInputIntro', {
+          interviewType: interviewType,
+        });
+      }
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showOracleIntro: {
+              showIntervention: false,
+            },
+          };
+        }
+      );
     } else if (interventionData?.showPauseModeIntervention) {
       setShowPauseModal(true);
       client.setQueryData(
@@ -517,9 +545,9 @@ const HomeScreen = ({ navigation }: Props) => {
     ) {
       verifiedRef.current?.present();
       setVerifiedModalData({
-        name: interventionData?.verificationNudgePostMatchRec.name ?? '',
+        name: interventionData?.verificationNudgePostMatchRec?.name ?? '',
         photoUrl:
-          interventionData?.verificationNudgePostMatchRec.photoUrl ?? '',
+          interventionData?.verificationNudgePostMatchRec?.photoUrl ?? '',
       });
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
@@ -544,6 +572,9 @@ const HomeScreen = ({ navigation }: Props) => {
     isProfileNotCompleted,
     userInfo?.userMedia,
     hasPhoto,
+    userAppConfig,
+    processNextIntervention,
+    mutateAsync,
   ]);
 
   const onNotificationInterventionDismiss = useCallback(async () => {

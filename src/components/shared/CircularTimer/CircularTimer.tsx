@@ -16,6 +16,7 @@ const CircularTimer = ({
   circleFillColor = colors.common.black,
   progressColor = colors.background.tidalGreen,
   progressBgColor = colors.typography.onyx,
+  borderColor = colors.typography.onyx,
   crossStrokeWidth,
 }: CircularTimerProps) => {
   const [secondsLeft, setSecondsLeft] = useState(seconds);
@@ -59,12 +60,7 @@ const CircularTimer = ({
   if (showCloseIcon) {
     return (
       <Pressable onPress={onClose}>
-        <View
-          style={[
-            styles.crossBtnWrap,
-            showCrossBorder && { borderColor: colors.typography.onyx },
-          ]}
-        >
+        <View style={[styles.crossBtnWrap, showCrossBorder && { borderColor }]}>
           <CrossIcon
             color={crossIconColor}
             size={showCrossBorder ? dimensions[5] : dimensions[6]}

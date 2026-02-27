@@ -45,8 +45,8 @@ const MeetFooterVoiceCard = ({
 
   const title =
     selectedChip === 'ideal_match'
-      ? 'Help Riya find your dream match.'
-      : 'Share your story with Riya.';
+      ? `Riya will help you find your "Best match"`
+      : `Share your story with Riya`;
 
   const showToggle = captureAboutMe && captureIdealMatch;
 
@@ -56,9 +56,6 @@ const MeetFooterVoiceCard = ({
         <ArrowDivider width={150} />
       </View>
       <View style={styles.emptyState}>
-        {/* <StyledText style={styles.emptyStateText} variant="b1">
-          Hi I’m Riya. Your wingwoman
-        </StyledText> */}
         {!!showToggle && (
           <View style={styles.chipsContainer}>
             <Pressable
@@ -115,15 +112,21 @@ const MeetFooterVoiceCard = ({
           </View>
         )}
       </View>
-      <StyledText style={styles.updateText} variant="b1">
-        {`Riya's not satisfied - she wants to know more about you!`}
-      </StyledText>
+      <View style={styles.matchMaker}>
+        <StyledText style={styles.headeText} variant="b1">
+          YOUR MATCHMAKER
+        </StyledText>
+        <StyledText style={styles.updateText} variant="b1">
+          {`Update this. The better Riya knows you, the better she matches.`}
+        </StyledText>
+      </View>
       <Pressable
         style={styles.contentWrap}
         onPress={() => onPressFooter(selectedChip)}
       >
         <LinearGradient
-          colors={['rgba(13, 59, 92, 0.4)', 'rgba(13, 59, 92, 0.2)']}
+          colors={['#02090D', '#071C2C', '#082235']}
+          locations={[0, 0.6, 1]}
           style={styles.bg1Gradient}
         />
         <FastImage
@@ -160,15 +163,15 @@ const chipBg = '#FFFFFF05';
 const styles = StyleSheet.create({
   arrowDivider: {
     alignItems: 'center',
+    opacity: 0.5,
   },
   bg1Gradient: {
     ...StyleSheet.absoluteFillObject,
-    borderRadius: borderRadii.lg,
   },
   bgWrap: {
-    borderRadius: borderRadii.lg,
     bottom: 0,
     left: 0,
+    opacity: 0.5,
     position: 'absolute',
     right: 0,
     top: 0,
@@ -203,8 +206,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   contentWrap: {
+    borderRadius: 40,
     gap: dimensions[5],
     marginHorizontal: dimensions[5],
+    overflow: 'hidden',
     padding: dimensions[4],
   },
   emptyState: {
@@ -217,8 +222,19 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[1],
     width: '100%',
   },
+  headeText: {
+    color: colors.common.white,
+    letterSpacing: 2,
+    textAlign: 'center',
+  },
   infoText: {
     color: colors.typography.typoSecondary,
+  },
+  matchMaker: {
+    flex: 1,
+    gap: dimensions[3],
+    marginBottom: dimensions[5],
+    marginHorizontal: dimensions[5],
   },
   micAction: {
     alignItems: 'center',
@@ -244,9 +260,8 @@ const styles = StyleSheet.create({
     color: colors.greenShades.matchRecCard,
   },
   updateText: {
-    color: colors.background.blueDisabled,
-    paddingHorizontal: dimensions[5],
+    color: colors.typography.typoSecondary,
     textAlign: 'center',
   },
-  wrapper: { flex: 1, gap: 28, paddingVertical: dimensions[3] },
+  wrapper: { flex: 1, gap: 8, paddingVertical: dimensions[3] },
 });
