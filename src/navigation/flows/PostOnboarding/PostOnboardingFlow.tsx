@@ -1453,28 +1453,6 @@ const PostOnboardingFlow = () => {
     [client, openBehaviourScore, showNudgeShortcutIntervention, updateScore]
   );
 
-  const { data: configData } = useFetchInitData({});
-  const openOracleShowIntro = useCallback(
-    (interviewType: 'about_me' | 'ideal_match') => {
-      if (!configData?.userAppConfig) return;
-      const shown =
-        configData?.userAppConfig?.curatedProfilesIntroCardShown ??
-        configData?.userAppConfig?.matchMakerIntroShown ??
-        false;
-      if (shown) {
-        processNextIntervention();
-      } else {
-        initMutate({
-          matchMakerIntroShown: true,
-        });
-        navigation.navigate('ProfileVoiceInputIntro', {
-          interviewType,
-        });
-      }
-    },
-    [configData?.userAppConfig, initMutate, navigation, processNextIntervention]
-  );
-
   const shortcutDropOoffOffer = useCallback(
     async (interventionData: Intervention) => {
       const other_meta = interventionData.modal_meta.other_meta;
@@ -1506,6 +1484,7 @@ const PostOnboardingFlow = () => {
 
   const handleNextIntervention = useCallback(
     async (interventionData: Intervention | LocalIntervention) => {
+      console.log('====>>> interventionData', JSON.stringify(interventionData));
       if ('is_local' in interventionData && interventionData.is_local) {
         switch (interventionData.type) {
           case 'ADD_FREE_COMPLIMENT_CARD':
@@ -2227,11 +2206,22 @@ const PostOnboardingFlow = () => {
           interventionData.type === 'ORACLE' &&
           interventionData.subtype === 'SHOW_INTRO_OLD_USERS'
         ) {
-          const interviewType =
-            interventionData.modal_meta.other_meta?.interview_type ??
-            'about_me';
+          const type = interventionData.modal_meta.other_meta?.interview_type;
+          const interviewType: 'about_me' | 'ideal_match' =
+            type === 'ideal_match' ? 'ideal_match' : 'about_me';
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showOracleIntro: {
+                  showIntervention: true,
+                  interviewType: interviewType,
+                },
+              };
+            }
+          );
           consumeCurrentIntervention();
-          openOracleShowIntro(interviewType);
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -2269,7 +2259,6 @@ const PostOnboardingFlow = () => {
       showDropoffOfferTrigger,
       showDayOfferModal,
       refetchAvailableItems,
-      openOracleShowIntro,
     ]
   );
 
@@ -2330,27 +2319,12 @@ const PostOnboardingFlow = () => {
     config,
   ]);
 
-  const lastProcessedInterventionIdRef = useRef<string | null>(null);
-  const handleNextInterventionRef = useRef(handleNextIntervention);
-  useEffect(() => {
-    handleNextInterventionRef.current = handleNextIntervention;
-  }, [handleNextIntervention]);
-
   useEffect(() => {
     getGenieChatroomsCountAndSendAnalytics(user?.userId);
   }, [user?.userId]);
   useEffect(() => {
-    if (currentIntervention) {
-      const id =
-        'intervention_id' in currentIntervention
-          ? currentIntervention.intervention_id ?? currentIntervention.type
-          : currentIntervention.type;
-      if (lastProcessedInterventionIdRef.current !== id) {
-        lastProcessedInterventionIdRef.current = id;
-        handleNextInterventionRef.current(currentIntervention);
-      }
-    }
-  }, [currentIntervention]);
+    if (currentIntervention) handleNextIntervention(currentIntervention);
+  }, [currentIntervention, handleNextIntervention]);
 
   useEffect(() => {
     if (showMissingPhotoBlocker) {
@@ -3017,7 +2991,7 @@ const PostOnboardingFlow = () => {
   }, [client]);
 
   //Free compliment expiry logic
-
+  const { data: configData } = useFetchInitData({});
   const onFreeComplimentExpire = useCallback(() => {
     initMutate({
       isFreeComplimentAvailable: false,
@@ -3189,7 +3163,7 @@ const PostOnboardingFlow = () => {
       configData?.userAppConfig?.freeComplimentCardShownDate ?? '';
     const shownCount =
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
-    const maxCount = configData.freeComplimentScreenMaxView ?? 0;
+    const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
     if (shownDate !== todayDateString && maxCount > shownCount) {
       const freeCompCard: MemeSwipeableItem = {
         id: -16,
@@ -3492,15 +3466,6 @@ const PostOnboardingFlow = () => {
 
   const { mutate: purchaseDropOffTrigger } =
     usePurchaseDropOffTriggerMutation();
-
-  //TODO: remove purchaseDropOffD10Trigger
-  // const { mutate: purchaseDropOffD10Trigger } = usePurchaseDropOffD10Mutation();
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     console.log('===>');
-  //     purchaseDropOffD10Trigger('superlike');
-  //   }, 5000);
-  // }, [purchaseDropOffD10Trigger]);
 
   const handleGetInitialNotification = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
