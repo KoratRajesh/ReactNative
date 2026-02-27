@@ -201,7 +201,7 @@ type PostOnboardingFlowStackParamList = {
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
     undoProfile?: MatchProfile;
-    undoFrom?: 'shortcut' | 'meme-swipe';
+    undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';
@@ -394,6 +394,7 @@ type PostOnboardingFlowStackParamList = {
   ProfileVoiceInput: {
     type: 'about_me' | 'ideal_match';
     onSuccess?: () => void;
+    source: 'Match Maker Intro' | 'AI Search' | 'AI Search Result';
   };
   ProfileVoiceInputIntro: { interviewType: 'about_me' | 'ideal_match' };
 };

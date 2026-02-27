@@ -57,6 +57,7 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.MatchMakerIntroScreen,
         eventName,
         properties: {
+          interview_type: interviewType,
           is_ai_search_bought:
             (availableItems?.itemsAvailable?.u1AiSearchReveal || 0) > 0,
           ai_search_balance:
@@ -64,7 +65,7 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [availableItems?.itemsAvailable?.u1AiSearchReveal]
+    [availableItems?.itemsAvailable?.u1AiSearchReveal, interviewType]
   );
 
   const firstTimeRef = useRef(true);
@@ -80,6 +81,7 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
     logEvent('Clicked');
     navigation.replace('ProfileVoiceInput', {
       type: interviewType ?? 'about_me',
+      source: 'Match Maker Intro',
     });
   };
 

@@ -43,7 +43,7 @@ import {
   useTabBarScrollHandler,
   useTabBarVisibility,
 } from '../../providers/TabBarVisibilityProvider';
-
+import { Audio } from 'expo-av';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MetaInfoStorageKeys } from '@storage/keys';
@@ -193,11 +193,12 @@ const MeetScreen = ({ navigation }: Props) => {
   }, [curatedForYou?.categories]);
 
   const logMeetScreenEvent = useCallback(
-    (
+    async (
       eventType: EventEnum,
       eventName: string,
       properties?: Record<string, unknown>
     ) => {
+      const { status: value } = await Audio.getPermissionsAsync();
       AnalyticsManager.logEvent({
         eventType,
         eventName,
@@ -206,6 +207,7 @@ const MeetScreen = ({ navigation }: Props) => {
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
           no_of_profiles: totalProfilesCount,
+          microphone_access_status: value,
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
           ...(properties ?? {}),
@@ -431,7 +433,8 @@ const MeetScreen = ({ navigation }: Props) => {
   const onSelectFooterQuestion = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.AISearchResult, 'Select Question', {
-        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
     },
     [logMeetScreenEvent]
@@ -440,10 +443,14 @@ const MeetScreen = ({ navigation }: Props) => {
   const onPressFooter = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.AISearchResult, 'Tap to Speak', {
-        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type });
+      navigation.navigate('ProfileVoiceInput', {
+        type,
+        source: 'AI Search Result',
+      });
     },
     [logMeetScreenEvent, navigation]
   );
@@ -451,10 +458,11 @@ const MeetScreen = ({ navigation }: Props) => {
   const onPresHeader = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.AISearchScreen, 'Tap to Speak', {
-        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type });
+      navigation.navigate('ProfileVoiceInput', { type, source: 'AI Search' });
     },
     [logMeetScreenEvent, navigation]
   );
@@ -471,7 +479,8 @@ const MeetScreen = ({ navigation }: Props) => {
   const onSelectQuestion = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.AISearchScreen, 'Select Question', {
-        question: type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
     },
     [logMeetScreenEvent]

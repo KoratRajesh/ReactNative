@@ -277,7 +277,7 @@ const VoiceInputWrapper = ({
         onSuccess?.({
           call_duration: duration,
           session_id: sessionId.current,
-          call_ended_by: 'swipe_back',
+          call_ended_by: 'back_button',
         });
         hasNavigatedRef.current = true;
         pcClient.disconnect();
@@ -395,16 +395,15 @@ const VoiceInputWrapper = ({
       } else {
         setTimeout(() => {
           setShowSuccess(false);
-          onContinue?.({
+          onSuccess?.({
             call_duration: duration,
             session_id: sessionId.current,
+            call_ended_by,
           });
-
-          onSuccess?.();
         }, 5000);
       }
     },
-    [flow, onContinue, onSuccess]
+    [flow, onSuccess]
   );
   useEffect(() => {
     pcClient.on('botStartedSpeaking', () => {
@@ -758,8 +757,16 @@ const VoiceInputWrapper = ({
     if (hasNavigatedRef.current) return;
     hasNavigatedRef.current = true;
     pcClient.disconnect();
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
     onClose?.();
-  }, [onClose, pcClient]);
+    onSuccess?.({
+      call_duration: duration,
+      session_id: sessionId.current,
+      call_ended_by: 'back_button',
+    });
+  }, [onClose, onSuccess, pcClient]);
 
   useEffect(() => {
     if (showSuccess && flow === 'profile') {

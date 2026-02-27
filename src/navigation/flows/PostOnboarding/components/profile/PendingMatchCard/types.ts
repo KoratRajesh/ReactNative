@@ -34,7 +34,7 @@ export interface Props {
   isUndoProfile?: boolean;
   onClosePress?: () => void;
   onPressPopularTag?: () => void;
-  undoFrom?: 'shortcut' | 'meme-swipe';
+  undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
   screenType?:
     | 'U1_AI_SEARCH_REVEAL'
     | 'U1_AI_SEARCH_PENDING'

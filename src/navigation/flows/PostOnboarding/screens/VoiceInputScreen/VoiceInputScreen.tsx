@@ -1,13 +1,13 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFetchAvailableItems, useOracleCuratedForYouQuery } from '@hooks';
 
 import type { Props } from './types';
 import { VoiceInputWrapper } from '../../../Common';
 
 const VoiceInputScreen = ({ navigation, route }: Props) => {
-  const { type, onSuccess } = route.params;
+  const { type, onSuccess, source } = route.params;
 
   const { data: oracleMatches } = useOracleCuratedForYouQuery({});
   const { data: availableItems } = useFetchAvailableItems({});
@@ -21,18 +21,17 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.MatchMakerCall,
         eventName,
         properties: {
+          source,
           flow: 'match_maker',
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
-          question:
+          interview_type:
             type === 'about_me' ? 'Tell me about you' : 'Describe Match',
-          // source: 'AI Search',
-          // call_ended_by_user: yes / no
           ...(properties ?? {}),
         },
       });
     },
-    [totalReveals, type]
+    [source, totalReveals, type]
   );
 
   const onNavigateNext = useCallback(() => {
@@ -42,10 +41,63 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     }
   }, [navigation, onSuccess]);
 
-  const onClose = useCallback(() => {
-    logEvent('Back button');
-    onNavigateNext();
-  }, [onNavigateNext, logEvent]);
+  const onClose = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('Back button', props);
+      onNavigateNext();
+    },
+    [onNavigateNext, logEvent]
+  );
+
+  const screenOpenEventRef = useRef(false);
+  useEffect(() => {
+    if (screenOpenEventRef.current) return;
+    logEvent('Appeared');
+    screenOpenEventRef.current = true;
+  }, [logEvent]);
+
+  const onSelectLanguage = useCallback(() => {
+    logEvent('Select Language');
+  }, [logEvent]);
+
+  // const onTapToSpeak = useCallback(
+  //   (props?: Record<string, unknown>) => {
+  //     logEvent('Tap to Speak', props);
+  //   },
+  //   [logEvent]
+  // );
+
+  const onContinue = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('Stop button', props);
+    },
+    [logEvent]
+  );
+
+  const onError = useCallback(
+    (error: string) => {
+      logEvent('Error Appeared', { error });
+    },
+    [logEvent]
+  );
+
+  const onMicrophoneAccess = useCallback(
+    (granted: boolean) => {
+      if (granted) {
+        logEvent('Micrphone Access Granted');
+      }
+    },
+    [logEvent]
+  );
+
+  const onSuccessCallback = useCallback(
+    (props?: Record<string, unknown>) => {
+      primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
+      onNavigateNext();
+      logEvent('Completed', props);
+    },
+    [logEvent, onNavigateNext]
+  );
 
   return (
     <VoiceInputWrapper
@@ -54,22 +106,11 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       isResume={oracleMatches?.state !== 'NO_DATA'}
       type={type}
       onClose={onClose}
-      onContinue={(props) => logEvent('Stop button', props)}
-      onContinueButtonPress={() => logEvent('Continue button')}
-      onIntroFinished={() => logEvent('Appeared')}
-      onError={(error) => {
-        logEvent('Error Appeared', { error });
-      }}
-      onMicrophoneAccess={(granted) => {
-        if (granted) {
-          logEvent('Micrphone Access Granted');
-        }
-      }}
-      onSuccess={(props) => {
-        primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
-        logEvent('Success Appeared', props);
-        onNavigateNext();
-      }}
+      onContinue={onContinue}
+      onError={onError}
+      onMicrophoneAccess={onMicrophoneAccess}
+      onSelectLanguage={onSelectLanguage}
+      onSuccess={onSuccessCallback}
     />
   );
 };
