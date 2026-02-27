@@ -502,7 +502,7 @@ const HomeScreen = ({ navigation }: Props) => {
         }
       );
     } else if (
-      interventionData?.showOracleIntro.showIntervention &&
+      interventionData?.showOracleIntro?.showIntervention &&
       userAppConfig
     ) {
       const shownVoiceIntro =
@@ -512,7 +512,7 @@ const HomeScreen = ({ navigation }: Props) => {
         processNextIntervention();
       } else {
         const interviewType =
-          interventionData?.showOracleIntro.interviewType ?? 'about_me';
+          interventionData?.showOracleIntro?.interviewType ?? 'about_me';
         mutateAsync({ matchMakerIntroShown: true });
         navigation.navigate('ProfileVoiceInputIntro', {
           interviewType: interviewType,
@@ -545,9 +545,9 @@ const HomeScreen = ({ navigation }: Props) => {
     ) {
       verifiedRef.current?.present();
       setVerifiedModalData({
-        name: interventionData?.verificationNudgePostMatchRec.name ?? '',
+        name: interventionData?.verificationNudgePostMatchRec?.name ?? '',
         photoUrl:
-          interventionData?.verificationNudgePostMatchRec.photoUrl ?? '',
+          interventionData?.verificationNudgePostMatchRec?.photoUrl ?? '',
       });
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
