@@ -192,6 +192,13 @@ const MeetScreen = ({ navigation }: Props) => {
     );
   }, [curatedForYou?.categories]);
 
+  const noOfInterviewTypes = useMemo(() => {
+    return (
+      (curatedForYou?.captureIdealMatch ? 1 : 0) +
+      (curatedForYou?.captureAboutMe ? 1 : 0)
+    );
+  }, [curatedForYou?.captureIdealMatch, curatedForYou?.captureAboutMe]);
+
   const logMeetScreenEvent = useCallback(
     async (
       eventType: EventEnum,
@@ -208,13 +215,19 @@ const MeetScreen = ({ navigation }: Props) => {
           ai_search_balance: totalReveals,
           no_of_profiles: totalProfilesCount,
           microphone_access_status: value,
+          no_of_interview_types: noOfInterviewTypes,
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
           ...(properties ?? {}),
         },
       });
     },
-    [revealPendingMatches?.pages, totalProfilesCount, totalReveals]
+    [
+      revealPendingMatches?.pages,
+      totalProfilesCount,
+      totalReveals,
+      noOfInterviewTypes,
+    ]
   );
 
   useFocusEffect(
@@ -224,7 +237,7 @@ const MeetScreen = ({ navigation }: Props) => {
         return;
       }
       if (isFocusedLoggedRef.current) return;
-      logMeetScreenEvent(EventEnum.AISearchScreen, 'Appeared');
+      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Appeared');
       logMeetScreenEvent(EventEnum.MatchMakerProfiles, 'Appeared');
       isFocusedLoggedRef.current = true;
     }, [logMeetScreenEvent])
@@ -269,7 +282,7 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressProfile = useCallback(
     async (profile: Profile) => {
-      logMeetScreenEvent(EventEnum.AISearchResult, 'Profile Clicked', {
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
         other_user_id: profile.userId,
       });
       if (profile.revealed) {
@@ -292,7 +305,7 @@ const MeetScreen = ({ navigation }: Props) => {
       ) {
         skipOpenedEventRef.current = true;
         logMeetScreenEvent(
-          EventEnum.AISearchResult,
+          EventEnum.MatchMakerResult,
           'Profile Mini-Reveal - Appeared',
           {
             other_user_id: profile.userId,
@@ -357,7 +370,7 @@ const MeetScreen = ({ navigation }: Props) => {
   const onPressRevealedProfiles = useCallback(() => {
     skipOpenedEventRef.current = true;
     logMeetScreenEvent(
-      EventEnum.AISearchScreen,
+      EventEnum.MatchMakerScreen,
       'Unreacted Revealed Profiles CTA'
     );
     navigation.navigate('RevealOraclePendingMatches');
@@ -432,7 +445,7 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onSelectFooterQuestion = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.AISearchResult, 'Select Question', {
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Select Question', {
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
@@ -442,14 +455,14 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressFooter = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.AISearchResult, 'Tap to Speak', {
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
       navigation.navigate('ProfileVoiceInput', {
         type,
-        source: 'AI Search Result',
+        source: 'Match Maker Result',
       });
     },
     [logMeetScreenEvent, navigation]
@@ -457,12 +470,12 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPresHeader = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.AISearchScreen, 'Tap to Speak', {
+      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Tap to Speak', {
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type, source: 'AI Search' });
+      navigation.navigate('ProfileVoiceInput', { type, source: 'Match Maker' });
     },
     [logMeetScreenEvent, navigation]
   );
@@ -472,13 +485,13 @@ const MeetScreen = ({ navigation }: Props) => {
   }, [curatedForYou?.categories]);
 
   const onPressHaveFeedback = useCallback(() => {
-    logMeetScreenEvent(EventEnum.AISearchScreen, 'Feedback CTA');
+    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA');
     feedbackSheetRef.current?.present();
   }, [logMeetScreenEvent]);
 
   const onSelectQuestion = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.AISearchScreen, 'Select Question', {
+      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Select Question', {
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
@@ -560,7 +573,7 @@ const MeetScreen = ({ navigation }: Props) => {
   const onSubmitFeedback = useCallback(
     (feedback: string) => {
       if (isFeedbackLoading) return;
-      logMeetScreenEvent(EventEnum.AISearchScreen, 'Feedback Submitted', {
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback Submitted', {
         feedback,
       });
       feedbackSheetRef.current?.dismiss();

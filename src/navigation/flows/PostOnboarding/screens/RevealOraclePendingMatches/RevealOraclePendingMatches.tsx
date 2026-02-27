@@ -51,7 +51,7 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
   useEffect(() => {
     if (!screenAppearedEventsSent.current) {
       setTimeout(() => {
-        logEvent(EventEnum.UnreactedRevealedProfiles, 'Appeared', {
+        logEvent(EventEnum.MatchMakerUnreactedRevealedProfiles, 'Appeared', {
           flow: 'match_maker',
         });
       }, 300);
@@ -71,7 +71,7 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
               globalSearchSelectedProfile: item,
               screenType: 'U1_ORACLE_CURATED_PENDING',
             });
-            logEvent(EventEnum.UnreactedRevealedProfiles, 'Clicked', {
+            logEvent(EventEnum.MatchMakerUnreactedRevealedProfiles, 'Clicked', {
               flow: 'match_maker',
             });
           }}
