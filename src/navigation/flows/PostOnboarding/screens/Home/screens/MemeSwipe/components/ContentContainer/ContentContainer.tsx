@@ -16,6 +16,7 @@ import {
   useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
+  useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { MemeSwipeAction, NavigationProp } from '../../types';
@@ -31,7 +32,7 @@ import FeedHeaderWidgetV2 from '../FeedHeaderWidgetV2';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-import { Props } from './types';
+import { Props, ReligionState } from './types';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
@@ -57,6 +58,7 @@ const ContentContainer = ({
   const { data: user } = useUserDetailsQuery();
   const checkedForStoragePendingMatch = useRef(false);
   const { mutateAsync } = useInitDataMutation();
+  const { mutateAsync: updateUserDetails } = useUserDetailsMutation({});
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const { data: pendingMatchData, refetch: refetchPendingMatches } =
     usePendingMatches({
@@ -471,7 +473,11 @@ const ContentContainer = ({
       } else if (bucket === 'blind_date_survey_card') {
         //
       } else if (bucket === 'religion_selection_card') {
-        //not required for now
+        const selectedReligion = ReligionState.selected;
+        if (selectedReligion) {
+          updateUserDetails({ religiousBelief: selectedReligion });
+          ReligionState.selected = '';
+        }
       } else if (bucket === 'intrest_selection_card') {
         //not required for now
       }
@@ -489,7 +495,7 @@ const ContentContainer = ({
         }
       );
     },
-    [initData, queryClient]
+    [initData, queryClient, updateUserDetails]
   );
 
   const swipeHandler = useCallback(

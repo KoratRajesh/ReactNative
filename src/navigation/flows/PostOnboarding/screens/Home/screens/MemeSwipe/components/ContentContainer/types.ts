@@ -119,3 +119,5 @@ export type FreeProductModalDataRaw = {
 
 export type FreeProductModalData =
   CamelCasedPropertiesDeep<FreeProductModalDataRaw>;
+
+export const ReligionState = { selected: '' };
