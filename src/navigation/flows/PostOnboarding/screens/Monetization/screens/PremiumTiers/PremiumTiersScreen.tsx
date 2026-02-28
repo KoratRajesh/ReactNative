@@ -144,25 +144,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     return info?.abExperiment;
   }, [headerList, index, purchaseProducts]);
 
-  // const offerEndTime = useMemo(() => {
-  //   return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
-  // }, [purchaseProducts?.offerExpiresAt]);
-
-  // const { processNextIntervention } = useInterventionQueue();
-
-  // useEffect(() => {
-  //   //TODO: check in live iOS App for check outside payment done
-  //   const unsubscribe = purchaseUpdatedListener((purchase) => {
-  //     console.log('purchase', purchase);
-  //   });
-  //   const errorUnsubscribe = purchaseErrorListener((error) => {
-  //     console.log('error', error);
-  //   });
-  //   return () => {
-  //     unsubscribe.remove();
-  //     errorUnsubscribe.remove();
-  //   };
-  // }, []);
   const { sendEvents } = useSendAdEvents();
   const {
     loading,
@@ -270,10 +251,39 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     [commonMixPanelProperties]
   );
 
+  const isFirstOpenedLoggedRef = useRef(false);
   const logPurchaseScreenEvents = useCallback(
-    (eventName: string, properties?: Record<string, unknown>) =>
-      logEvent(EventEnum.PurchaseOptionsScreen, eventName, properties),
-    [logEvent]
+    (
+      eventName: string,
+      properties?: {
+        plan?: ProductDetails;
+        tierIndex?: number;
+        [key: string]: unknown;
+      }
+    ) => {
+      const { plan, tierIndex, ...rest } = properties ?? {};
+      let planProps = {};
+      if (plan) {
+        planProps = {
+          available_for_purchase: plan.isDisabled ? 'no' : 'yes',
+          upgrade_tag_visible: plan.upgradeText ? 'yes' : 'no',
+          price: plan.price ?? 0,
+          groupType: plan.groupType,
+          validityType: plan.validityType,
+          validityCount: plan.validityCount,
+          base_plan_identifier: plan.basePlanIdentifier,
+          product_sku_id: plan.productSkuId,
+          ...(tierIndex !== undefined && {
+            screen: headerList?.[tierIndex]?.headerText ?? '',
+          }),
+        };
+      }
+      logEvent(EventEnum.PurchaseOptionsScreen, eventName, {
+        ...planProps,
+        ...rest,
+      });
+    },
+    [logEvent, headerList]
   );
   const logPurchaseErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, unknown>) =>
@@ -293,22 +303,28 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (
-      !setInitialIndexRef.current &&
+      !isFirstOpenedLoggedRef.current &&
       purchaseProducts.length > 0 &&
       selectedPlans.length > 0
     ) {
-      const ind = headerList.findIndex((item) => {
+      isFirstOpenedLoggedRef.current = true;
+      const targetIndex = headerList.findIndex((item) => {
         return item?.groupType === route.params.groupType;
       });
-      if (ind >= 0) setIndex(ind);
+      const ind = targetIndex >= 0 ? targetIndex : 0;
+      setIndex(ind);
+      lastHapticIndexRef.current = ind;
       carouselRef.current?.scrollTo({
-        index: ind >= 0 ? ind : 0,
+        index: ind,
         animated: false,
       });
       setTimeout(() => {
         setInitialIndexRef.current = true;
-      }, 150);
-      logPurchaseScreenEvents('Opened');
+      }, 500);
+      logPurchaseScreenEvents('Opened', {
+        plan: selectedPlans?.[ind],
+        tierIndex: ind,
+      });
     }
   }, [
     headerList,
@@ -519,6 +535,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const onProgressAChange = useCallback(
     (_: number, absoluteProgress: number) => {
+      if (!setInitialIndexRef.current) return;
       const roundedIndex = Math.round(absoluteProgress);
       const diff = Math.abs(absoluteProgress - roundedIndex);
       if (diff < 0.4) {
@@ -529,20 +546,26 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         if (lastHapticIndexRef.current !== roundedIndex) {
           lastHapticIndexRef.current = roundedIndex;
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          logPurchaseScreenEvents('Scroll through Options');
+          logPurchaseScreenEvents('Scroll through Options', {
+            plan: selectedPlans?.[roundedIndex],
+            tierIndex: roundedIndex,
+          });
         }
       }
     },
-    [logPurchaseScreenEvents]
+    [logPurchaseScreenEvents, selectedPlans]
   );
 
   const onIndexChange = useCallback(
     (i: number) => {
       if (index !== i) {
-        logPurchaseScreenEvents('Scroll through Options');
+        logPurchaseScreenEvents('Scroll through Options', {
+          plan: selectedPlans?.[i],
+          tierIndex: i,
+        });
       }
     },
-    [index, logPurchaseScreenEvents]
+    [index, logPurchaseScreenEvents, selectedPlans]
   );
 
   const lastHapticIndexRef = useRef(index);
@@ -776,13 +799,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: ProductDetails, tierIndex: number) => {
-      logPurchaseScreenEvents('Option Selected', {
-        groupType: plan.groupType,
-        validityType: plan.validityType,
-        validityCount: plan.validityCount,
-        base_plan_identifier: plan.basePlanIdentifier,
-        product_sku_id: plan.productSkuId,
-      });
+      logPurchaseScreenEvents('Option Selected', { plan });
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
         newData[tierIndex] = plan;
