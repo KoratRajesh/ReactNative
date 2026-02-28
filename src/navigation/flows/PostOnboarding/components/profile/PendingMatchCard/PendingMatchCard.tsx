@@ -139,7 +139,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     };
 
     const totalUndosLeft =
-      purchasedItemsDetails?.itemsAvailable.undoSnooze ?? 0;
+      purchasedItemsDetails?.itemsAvailable?.undoSnooze ?? 0;
     const undoInfo = useUndoProfileQuery({});
     const latestUndoProfile = undoInfo?.shortcut;
     const undoVariant = undoInfo?.userVariant;

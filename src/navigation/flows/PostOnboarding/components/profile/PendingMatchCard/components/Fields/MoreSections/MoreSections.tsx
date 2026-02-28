@@ -32,7 +32,9 @@ const assetsMap = {
   },
 };
 const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
-  const sections = Object.entries(moreSections).filter(([, value]) => value);
+  const sections = Object.entries(moreSections || {}).filter(
+    ([, value]) => value
+  );
   const backgroundStyles = {
     backgroundColor:
       variant == 'blue' ? colors.common.white : colors.greenShades.matchRecCard,
@@ -51,7 +53,10 @@ const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
           key={item[0]}
           style={[styles.datingIntentionsWrapper, backgroundStyles]}
         >
-          <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
+          <FastImage
+            source={assetsMap[item[0]]?.[variant]}
+            style={styles.icon}
+          />
           <View style={{ rowGap: 4, flex: 1 }}>
             <StyledText style={styles.titleWrapper} variant="b1-m">
               {item[1]}
@@ -69,7 +74,7 @@ const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
 
     const isZodiac = item[0] === 'sunsign';
     const iconUrl = getZodiacIcon(item[1], variant);
-    const icon = assetsMap[item[0]][variant];
+    const icon = assetsMap[item[0]]?.[variant];
 
     return (
       <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>

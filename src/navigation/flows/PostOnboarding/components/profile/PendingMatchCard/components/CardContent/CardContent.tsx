@@ -240,7 +240,7 @@ const CardContent = ({
     });
   }, [navigation]);
 
-  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const totalUndosLeft = availableItems?.itemsAvailable?.undoSnooze ?? 0;
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
       if (onPressCompliment) {
@@ -457,11 +457,11 @@ const CardContent = ({
             variant={variant}
             mediaDetails={{
               url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
-              blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+              blurHash: otherUserProfile.userMedia[0]?.contentBlurhash ?? '',
               caption: otherUserProfile.userMedia[0]?.caption,
             }}
             showUGCBadge={
-              otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+              otherUserProfile.ugcUserData?.type === 'UGC_FEATURED_CREATOR'
             }
             onPressMatchRec={onPressMatchRec}
             onPressPhoto={() => onTapPhotos(0)}
@@ -492,7 +492,7 @@ const CardContent = ({
         <Show when={matchCompatibility.showCard}>
           <View onLayout={_setPovCardDimensions}>
             <HumorMatchCard
-              humorScore={matchDetails.humorMatchPercentage.toString()}
+              humorScore={`${matchDetails?.humorMatchPercentage ?? 0}`}
               isPokeProfile={isPokeProfile}
               isPovCardVisible={isPovCardVisible}
               matchID={otherUserProfile.userId}
