@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+
 import {
   ActivityIndicator,
   Alert,
@@ -33,7 +35,7 @@ import {
 import { StorageKeys, primitiveStorage } from '@storage';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import * as Haptics from 'expo-haptics';
+
 import AnimatedLottieView from 'lottie-react-native';
 import { Audio } from 'expo-av';
 import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
@@ -317,6 +319,8 @@ const VoiceInputWrapper = ({
         interview_type: type,
         session_id: sessionId.current,
         resume: isResume,
+        meeting_from_flow:
+          flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
       });
 
       const requestConfig: AxiosRequestConfig = {
@@ -350,6 +354,8 @@ const VoiceInputWrapper = ({
           interview_type: type,
           session_id: sessionId.current,
           resume: isResume || false,
+          meeting_from_flow:
+            flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
         },
       })) as {
         session_id: string;
@@ -372,7 +378,7 @@ const VoiceInputWrapper = ({
         setSessionStatus('idle');
       }
     }
-  }, [type, isResume, onError]);
+  }, [type, isResume, flow, onError]);
 
   const reconnecting = useRef(false);
 
@@ -588,6 +594,8 @@ const VoiceInputWrapper = ({
       const processedData = JSON.stringify({
         interview_type: type,
         resume: isResume,
+        meeting_from_flow:
+          flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
       });
 
       const requestConfig: AxiosRequestConfig = {
@@ -617,7 +625,12 @@ const VoiceInputWrapper = ({
       const data = (await pipecatClientRef.current.startBot({
         endpoint: BOT_SERVER_URL + 'start_bot',
         headers: new Headers(headers),
-        requestData: { interview_type: type, resume: isResume },
+        requestData: {
+          interview_type: type,
+          resume: isResume,
+          meeting_from_flow:
+            flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
+        },
       })) as {
         session_id: string;
         room_url: string;
@@ -640,7 +653,7 @@ const VoiceInputWrapper = ({
         setSessionStatus('idle');
       }
     }
-  }, [type, isResume, onError]);
+  }, [type, isResume, flow, onError]);
 
   const endCall = async () => {
     if (!pipecatClientRef.current) return;
