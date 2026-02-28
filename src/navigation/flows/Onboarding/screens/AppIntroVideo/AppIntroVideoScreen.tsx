@@ -157,7 +157,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
               ref={videoRef}
               progressUpdateInterval={100}
               repeat={false}
-              resizeMode={isAduser ? ResizeMode.COVER : ResizeMode.CONTAIN}
+              resizeMode={ResizeMode.COVER}
               source={{ uri: videoUrl ?? '' }}
               onEnd={onVideoEnd}
               onLoad={onLoadVideo}

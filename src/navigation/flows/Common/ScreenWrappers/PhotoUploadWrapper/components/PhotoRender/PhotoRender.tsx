@@ -74,8 +74,9 @@ const PhotoRender = ({
 
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    //Ensure at least 4 cards (initial slots)
-    while (selectedPhotosArray.length < 4) {
+    //Ensure at least 4 cards (initial slots), and if count > 4 show 6 slots
+    const targetCount = selectedPhotosArray.length < 4 ? 4 : 6;
+    while (selectedPhotosArray.length < targetCount) {
       selectedPhotosArray.push([
         placeholder ?? '',
         {

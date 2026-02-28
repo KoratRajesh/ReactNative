@@ -362,6 +362,7 @@ const RejectedPhotoUploadScreen = ({
               </Show>
             </View>
             <Show
+              fallback={<View style={styles.incognitoText} />}
               when={
                 !!initData?.isIncognitoEnabled && !userData?.incognitoStatus
               }
