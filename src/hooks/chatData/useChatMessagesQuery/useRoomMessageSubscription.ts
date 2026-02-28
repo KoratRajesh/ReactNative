@@ -25,7 +25,7 @@ const MESSAGES_BATCH_SIZE: number =
  * Attaches listener to Firestore changes and updates the query cache on every Firestore
  * update. All components consuming the query will be re-rendered on cache update.
  */
-const time = Date.now();
+
 const useRoomMessageSubscription = (chatRoomId: string) => {
   const { isSignedIn } = useSignInStatus();
   const { data: userData } = useUserDetailsQuery();
@@ -76,14 +76,14 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
       initialSequenceNumber.current = 0;
     }
   }, [chatRoomId, otherUserData?.userId, userData?.userId]);
-
+  const timeRef = useRef(Date.now());
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
         .collection('chatrooms_v2')
         .doc(chatRoomId)
         .collection('chats')
-        .where('updated_at', '>', time);
+        .where('updated_at', '>=', timeRef.current);
 
       const unsubscribe = query.onSnapshot(
         async (snapshot) => {
@@ -223,7 +223,8 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   };
                   if (
                     messageUpdate.senderId === otherUserData?.userId &&
-                    messageUpdate.senderSeqNum !== undefined
+                    messageUpdate.senderSeqNum !== undefined &&
+                    ['textReply', 'text'].includes(messageUpdate.type || '')
                   ) {
                     const nextSequenceNumber =
                       initialSequenceNumber.current + 1;

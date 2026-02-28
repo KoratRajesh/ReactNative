@@ -101,7 +101,11 @@ const useSendMessageMutation = ({
             myLastSequenceNumber.current = 0;
           }
         }
-        if (!isRetry && !inFlightMessages.current.has(message.messageId)) {
+        if (
+          !isRetry &&
+          !inFlightMessages.current.has(message.messageId) &&
+          ['text', 'textReply'].includes(message.type)
+        ) {
           myLastSequenceNumber.current++;
         }
         message.senderSeqNum = myLastSequenceNumber.current;
@@ -121,7 +125,6 @@ const useSendMessageMutation = ({
           type: 'send',
         },
       });
-
       inFlightMessages.current.add(message.messageId);
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
