@@ -27,6 +27,17 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     height: 24,
   },
+  tipIconContainer: {
+    bottom: '100%',
+    position: 'absolute',
+    right: 16,
+  },
+  tipTextContainer: {
+    backgroundColor: colors.common.black,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
   wrapper: {
     flex: 1,
   },

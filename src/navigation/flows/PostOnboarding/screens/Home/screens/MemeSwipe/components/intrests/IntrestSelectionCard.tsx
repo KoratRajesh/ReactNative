@@ -19,10 +19,6 @@ const InterestSelectionCard = ({ isFirstCard }: Props) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
   useEffect(() => {
     if (isFirstCard) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MemeCard,
-        eventName: 'Interests Card appeared',
-      });
       Animated.timing(progressAnim, {
         toValue: 0,
         duration: duration,
@@ -72,6 +68,11 @@ const InterestSelectionCard = ({ isFirstCard }: Props) => {
               size="xl"
               variant="blue"
               onPress={() => {
+                console.log('>> Interests selection card clicked');
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.MemeCard,
+                  eventName: 'Interests selection card clicked',
+                });
                 navigation.navigate('Interests', {
                   mode: 'add',
                   source: 'Meme Swipe',

@@ -15,6 +15,8 @@ interface BaseProps extends AccessibilityProps {
   variant?: keyof typeof colorSchemes;
   iconPosition?: 'right' | 'left';
   textColor?: ColorValue;
+  paddingHorizontal?: number;
+  gap?: number;
 }
 
 interface NoCustomColorButtonProps extends BaseProps {

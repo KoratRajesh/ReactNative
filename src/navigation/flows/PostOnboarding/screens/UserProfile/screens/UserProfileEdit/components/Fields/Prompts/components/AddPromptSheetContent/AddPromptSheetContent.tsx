@@ -92,7 +92,7 @@ const AddPromptSheetContent = ({ onSelect, showAddBio, showAiMode }: Props) => {
                 style={styles.bgWrap}
               />
               <View style={styles.aiWrapperInside}>
-                <Show when={!showAddBio}>
+                {/* <Show when={!showAddBio}>
                   <PromptTile
                     hideBorder
                     description="✦ Profiles with a good bio boosts match chances by 60%"
@@ -106,7 +106,7 @@ const AddPromptSheetContent = ({ onSelect, showAddBio, showAiMode }: Props) => {
                     onPressOption={onSelect}
                   />
                   <View style={styles.divider} />
-                </Show>
+                </Show> */}
                 <PromptTile
                   hideBorder
                   heading="Pick a prompt randomly"

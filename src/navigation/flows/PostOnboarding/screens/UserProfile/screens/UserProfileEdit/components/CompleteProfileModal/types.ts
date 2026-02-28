@@ -16,6 +16,7 @@ export type ProfileCompletionInfoKey =
   | 'work_college'
   | 'hometown'
   | 'languages'
+  | 'bio'
   | 'about_you'
   | 'more_about_you'
   | 'bingelist'
