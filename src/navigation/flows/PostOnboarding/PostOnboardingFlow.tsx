@@ -4416,17 +4416,13 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
-        {isBlockerModalVisible ? (
-          <AnimatedView
-            style={{
-              flex: 1,
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-            }}
-          >
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isBlockerModalVisible}
+        >
+          <View style={{ flex: 1 }}>
             <RejectedPhotoBlocker
               onClickChallengeDismiss={() => {
                 setIsBlockerModalVisible(false);
@@ -4454,8 +4450,8 @@ const PostOnboardingFlow = () => {
                 });
               }}
             />
-          </AnimatedView>
-        ) : null}
+          </View>
+        </Modal>
         <Modal
           statusBarTranslucent
           transparent

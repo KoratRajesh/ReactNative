@@ -388,6 +388,7 @@ interface UserAppConfig {
   shownReligiousBelief: boolean;
   travelPassIntroCardShown: boolean;
   hideReferEarnInShareMeme: boolean;
+  shownSearchIconTooltip: boolean;
 }
 
 interface Chat {
