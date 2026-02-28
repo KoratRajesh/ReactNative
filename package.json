@@ -31,7 +31,7 @@
     "update:prod": "APP_VARIANT=production eas update --channel production",
     "open:android": "open -a \"Android Studio\" android",
     "postinstall": "patch-package",
-      "eas-build-pre-install": "echo 'Pre-install hook'",
+    "eas-build-pre-install": "echo 'Pre-install hook'",
     "eas-build-post-install": "cd android && ./gradlew generateCodegenArtifactsFromSchema || true && cd .."
   },
   "dependencies": {
@@ -48,6 +48,7 @@
     "@gorhom/portal": "^1.0.14",
     "@growthbook/growthbook": "^1.6.0",
     "@growthbook/growthbook-react": "^1.6.0",
+    "@legendapp/list": "^2.0.19",
     "@livekit/react-native": "^2.9.4",
     "@livekit/react-native-webrtc": "^137.0.2",
     "@morrowdigital/watermelondb-expo-plugin": "^2.3.3",

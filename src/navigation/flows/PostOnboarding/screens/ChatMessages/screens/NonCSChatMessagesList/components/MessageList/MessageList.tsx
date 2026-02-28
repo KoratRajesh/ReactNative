@@ -33,6 +33,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
+import { LegendList, LegendListRef } from '@legendapp/list';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
@@ -45,7 +46,7 @@ import Message from '../Message';
 import styles from './styles';
 import type { Props } from './types';
 
-const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
+const MessageList = forwardRef<LegendListRef | null, Props>(
   (
     {
       chatRoomId,
@@ -463,7 +464,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
           when={messages.length > 0}
         >
           <>
-            <FlashList
+            <LegendList
               ref={listRef}
               contentContainerStyle={styles.list}
               data={messages}
