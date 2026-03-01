@@ -1,4 +1,12 @@
 import {
+  ActivityIndicator,
+  AppState,
+  AppStateStatus,
+  Pressable,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
   ArrowIcon,
   BottomSheetRef,
   DeliveredIcon,
@@ -6,18 +14,13 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  useChatMessagesQuery,
-  useChatRoomDetailsQuery,
-  useUpdateLastReadTimeMutation,
-} from '@hooks';
+// import { FlashList } from '@shopify/flash-list';
+import { Message as ChatMessage, DBMessageV2 } from '@types';
+import { LegendList, LegendListRef } from '@legendapp/list';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { FlashList } from '@shopify/flash-list';
-import { Message as ChatMessage, DBMessageV2 } from '@types';
-import { convertBase100ToHex } from '@utils';
 import {
   forwardRef,
   useCallback,
@@ -27,25 +30,23 @@ import {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
-  AppState,
-  AppStateStatus,
-  Pressable,
-  View,
-} from 'react-native';
+  useChatMessagesQuery,
+  useChatRoomDetailsQuery,
+  useUpdateLastReadTimeMutation,
+} from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
-import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { ReportProfileSheets } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import React from 'react';
 import Message from '../Message';
-import styles from './styles';
 import type { Props } from './types';
+import React from 'react';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import { colors } from '@foundation';
+import { convertBase100ToHex } from '@utils';
+import styles from './styles';
+import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
 
-const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
+const MessageList = forwardRef<LegendListRef | null, Props>(
   (
     {
       chatRoomId,
@@ -463,7 +464,7 @@ const MessageList = forwardRef<FlashList<DBMessageV2> | null, Props>(
           when={messages.length > 0}
         >
           <>
-            <FlashList
+            <LegendList
               ref={listRef}
               contentContainerStyle={styles.list}
               data={messages}

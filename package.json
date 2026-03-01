@@ -49,6 +49,7 @@
     "@gorhom/portal": "^1.0.14",
     "@growthbook/growthbook": "^1.6.0",
     "@growthbook/growthbook-react": "^1.6.0",
+    "@legendapp/list": "^2.0.19",
     "@morrowdigital/watermelondb-expo-plugin": "^2.3.3",
     "@notifee/react-native": "^9.1.8",
     "@nozbe/watermelondb": "^0.28.0",
