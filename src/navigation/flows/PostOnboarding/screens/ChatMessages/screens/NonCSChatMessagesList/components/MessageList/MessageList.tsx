@@ -15,7 +15,6 @@ import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { FlashList } from '@shopify/flash-list';
 import { Message as ChatMessage, DBMessageV2 } from '@types';
 import { convertBase100ToHex } from '@utils';
 import {
@@ -87,8 +86,11 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
     const { mutate } = useUpdateLastReadTimeMutation();
 
     const messagesData = useMemo(() => {
+      // Pages come in newest-first order from the query (descending).
+      // Flatten and reverse so that index 0 = oldest message, which is
+      // what alignItemsAtEnd + maintainScrollAtEnd expect for a chat interface.
       const flatMessages = data?.pages.flat() || [];
-      return flatMessages;
+      return [...flatMessages].reverse();
     }, [data?.pages]);
 
     const {
@@ -119,13 +121,13 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
           : null
         : null;
 
-      // Optimize: Single pass loop backwards to find status messages
+      // Data is now oldest-first. Iterate backwards (from newest = last index)
+      // to find the most recent seen/delivered status messages.
       let foundSeen = false;
       let foundDelivered = false;
       let encounteredOtherUserMessage = false;
 
-      // Iterate backwards from the end of the list
-      for (let i = 0; i < messagesData.length; i++) {
+      for (let i = messagesData.length - 1; i >= 0; i--) {
         const msg = messagesData[i];
 
         // Skip non-message types
@@ -144,7 +146,7 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
         // Message is from self
         const messageTimestamp = jsonMsg.createdAt;
 
-        // Check for Delivered status (first message from self not seen)
+        // Check for Delivered status (most recent message from self not yet seen)
         if (
           !foundDelivered &&
           (lastReadTimestamp === null || messageTimestamp > lastReadTimestamp)
@@ -153,7 +155,7 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
           foundDelivered = true;
         }
 
-        // Check for Seen status (first message from self that is seen)
+        // Check for Seen status (most recent message from self that is seen)
         if (
           !foundSeen &&
           lastReadTimestamp !== null &&
@@ -166,10 +168,6 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
           foundSeen = true;
         }
 
-        // Optimization: If we found both or determined we don't need to look further, break
-        // We can break if we found both statuses.
-        // Note: references to "mostRecent" mean "latest in time".
-        // Since we iterate backwards (latest first), the first one we find is the "most recent".
         if (foundDelivered && foundSeen) break;
       }
 
@@ -186,21 +184,26 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
         return new Date(t1).toDateString() === new Date(t2).toDateString();
       };
 
+      // Data is oldest-first. A "new day" separator should appear ABOVE the first
+      // message of a new day. In this ordering, that means whenever the current
+      // message is on a different day than the PREVIOUS (chronologically older) message.
       return messagesData.map((msg, index) => {
         if (msg.type === 'lastReadInfo') return msg;
 
-        // Find the next chronologically older message that is actually displayed
-        let nextDisplayedIndex = index + 1;
+        // Find the previous chronologically older message that is actually displayed
+        let prevDisplayedIndex = index - 1;
         while (
-          nextDisplayedIndex < messagesData.length &&
-          messagesData[nextDisplayedIndex].type === 'lastReadInfo'
+          prevDisplayedIndex >= 0 &&
+          messagesData[prevDisplayedIndex].type === 'lastReadInfo'
         ) {
-          nextDisplayedIndex++;
+          prevDisplayedIndex--;
         }
 
+        // isNewDay = true if this is the first message of the day
+        // (either the very first message overall, or the day changed vs previous msg)
         const isNewDayMessage =
-          nextDisplayedIndex === messagesData.length ||
-          !isSameDay(msg.createdAt, messagesData[nextDisplayedIndex].createdAt);
+          prevDisplayedIndex < 0 ||
+          !isSameDay(msg.createdAt, messagesData[prevDisplayedIndex].createdAt);
 
         if (isNewDayMessage !== msg.isNewDay) {
           return {
@@ -212,8 +215,9 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
       });
     }, [messagesData]);
 
-    const prevFirstMessageIdRef = useRef<string | undefined>(
-      messages[0]?.messageId
+    // Track the newest message (last in oldest-first array) to detect incoming messages
+    const prevNewestMessageIdRef = useRef<string | undefined>(
+      messages[messages.length - 1]?.messageId
     );
 
     useEffect(() => {
@@ -256,10 +260,15 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
       (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
       false;
 
-    const messageKey = messages?.[0] ? `${messages[0].messageId}` : null;
+    // With oldest-first ordering, the newest message is the last element.
+    // This key is used as a memo dependency to detect when new messages arrive.
+    const messageKey = messages?.[messages.length - 1]
+      ? `${messages[messages.length - 1].messageId}`
+      : null;
     const lastMyMessageId = useMemo(() => {
       if (!showReceiptNudgeOnLastMsg || !messageKey) return null;
-      const lastMsg = messages.find((msg) => msg.type !== 'lastReadInfo');
+      // findLast returns the newest (last in oldest-first array) non-lastReadInfo message
+      const lastMsg = messages.findLast((msg) => msg.type !== 'lastReadInfo');
       // Cast to any to access senderId which might not exist on all Message types (e.g. DateStamp)
       return lastMsg?.jsonMessage?.senderId === selfId
         ? lastMsg?.messageId ?? null
@@ -282,7 +291,8 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
       [messages, scrollToIndexOrOffset]
     );
     useEffect(() => {
-      const currentFirstMessageId = messages[0]?.messageId;
+      // The newest message is always the last item in oldest-first ordering
+      const currentNewestMessageId = messages[messages.length - 1]?.messageId;
       if (prevMessagesLengthRef.current !== messages.length) {
         mutate({
           chatRoomId: chatRoomId,
@@ -290,54 +300,57 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
           otherUserId: otherUserId,
         });
 
-        const isNewMessage =
-          currentFirstMessageId !== prevFirstMessageIdRef.current;
-
-        if (isNewMessage) {
-          scrollToIndexOrOffset({ offset: 0 });
+        // If the newest message changed (i.e. a new message arrived, not just
+        // older pages loading at the top), scroll to the bottom so the user
+        // sees the new message.
+        const isNewMessageArrived =
+          currentNewestMessageId !== prevNewestMessageIdRef.current;
+        if (
+          isNewMessageArrived &&
+          listRef &&
+          typeof listRef !== 'function' &&
+          listRef.current
+        ) {
+          listRef.current.scrollToEnd({ animated: true });
         }
 
         prevMessagesLengthRef.current = messages.length;
-        prevFirstMessageIdRef.current = currentFirstMessageId;
+        prevNewestMessageIdRef.current = currentNewestMessageId;
       }
-    }, [messages, mutate, chatRoomId, scrollToIndexOrOffset, otherUserId]);
+    }, [messages, mutate, chatRoomId, listRef, otherUserId]);
     const renderItem = useCallback(
       ({ item, index }: { item: DBMessageV2; index: number }) => {
         if (item.type === 'lastReadInfo') return null;
         return (
-          <View style={{ transform: [{ scaleY: -1 }] }}>
-            <MessageItem
-              _aiHelperCallback={_aiHelperCallback}
-              avatarUrl={avatarUrl}
-              chatRoomId={chatRoomId}
-              hoursLeft={hoursLeft}
-              isDeleted={isDeleted}
-              isEmptyChat={isEmptyChat}
-              isHighlighted={index === highlightIndex}
-              isMyLastMsg={item.messageId === lastMyMessageId}
-              isReadReceiptEnabled={isReadReceiptEnabled}
-              item={item}
-              mostRecentDeliveredMessageId={mostRecentDeliveredMessageId}
-              mostRecentSeenMessageId={mostRecentSeenMessageId}
-              openPickupLineSheet={openPickupLineSheet}
-              openReportSheets={openReportSheets}
-              otherUserId={otherUserId}
-              otherUserName={otherUserName}
-              readReceiptOption={readReceiptOption}
-              rematchInfo={rematchInfo}
-              scrollToIndexOrOffset={scrollToIndexOrOffset}
-              selfId={selfId}
-              showAiPickupline={showAiPickupline}
-              showReceiptNudgeOnLastMsg={showReceiptNudgeOnLastMsg}
-              showTimerHeader={showTimerHeader}
-              usermatchType={usermatchType}
-              lastReadTime={
-                lastReadInfoMsg?.jsonMessage?.createdAt || Date.now()
-              }
-              onClickAppAction={onClickAppAction}
-              onPressReply={onPressReply}
-            />
-          </View>
+          <MessageItem
+            _aiHelperCallback={_aiHelperCallback}
+            avatarUrl={avatarUrl}
+            chatRoomId={chatRoomId}
+            hoursLeft={hoursLeft}
+            isDeleted={isDeleted}
+            isEmptyChat={isEmptyChat}
+            isHighlighted={index === highlightIndex}
+            isMyLastMsg={item.messageId === lastMyMessageId}
+            isReadReceiptEnabled={isReadReceiptEnabled}
+            item={item}
+            lastReadTime={lastReadInfoMsg?.jsonMessage?.createdAt || Date.now()}
+            mostRecentDeliveredMessageId={mostRecentDeliveredMessageId}
+            mostRecentSeenMessageId={mostRecentSeenMessageId}
+            openPickupLineSheet={openPickupLineSheet}
+            openReportSheets={openReportSheets}
+            otherUserId={otherUserId}
+            otherUserName={otherUserName}
+            readReceiptOption={readReceiptOption}
+            rematchInfo={rematchInfo}
+            scrollToIndexOrOffset={scrollToIndexOrOffset}
+            selfId={selfId}
+            showAiPickupline={showAiPickupline}
+            showReceiptNudgeOnLastMsg={showReceiptNudgeOnLastMsg}
+            showTimerHeader={showTimerHeader}
+            usermatchType={usermatchType}
+            onClickAppAction={onClickAppAction}
+            onPressReply={onPressReply}
+          />
         );
       },
       [
@@ -369,7 +382,7 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
         onPressReply,
       ]
     );
-    const keyExtractor = useCallback((item) => {
+    const keyExtractor = useCallback((item: DBMessageV2) => {
       if (!item) return '';
       return (
         item.messageId +
@@ -413,7 +426,10 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
       [currMessageId, messages, onReportProfile]
     );
 
-    const _onEndReached = useCallback(() => {
+    // In a chat interface with oldest-first data, reaching the START (top)
+    // of the list means the user is scrolling up toward older messages.
+    // LegendList's onStartReached is the correct hook for loading more pages.
+    const _onStartReached = useCallback(() => {
       if (!isFetching && hasNextPage) {
         fetchNextPage();
       }
@@ -440,21 +456,11 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
       return () => listener.remove();
     }, []);
 
-    const isFlashListScrolled = useRef<boolean>(false);
-    useEffect(() => {
-      if (messages?.length && !isFlashListScrolled.current) {
-        if (listRef && typeof listRef !== 'function' && listRef.current) {
-          listRef.current.scrollToOffset({ offset: 100, animated: true });
-          setTimeout(() => {
-            if (listRef && typeof listRef !== 'function' && listRef.current) {
-              listRef.current.scrollToOffset({ offset: 0, animated: true });
-            }
-          }, 50);
-          isFlashListScrolled.current = true;
-        }
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [messages]);
+    // Scroll to the bottom (newest message) once after the first render.
+    // maintainScrollAtEnd keeps us there for subsequent new messages, but it
+    // only fires when you are already near the bottom — it does NOT do the
+    // initial jump from offset 0.
+    const hasScrolledToEndOnce = useRef<boolean>(false);
     const renderStartTime = useRef(Date.now());
     const initialRenderDone = useRef<boolean>(false);
     return (
@@ -466,66 +472,86 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
           <>
             <LegendList
               ref={listRef}
+              // Chat interface props: align items to the bottom, keep scroll
+              // pinned to the bottom when new messages arrive, and prevent
+              // items above the viewport from shifting the view when older
+              // pages load.
+              alignItemsAtEnd
+              maintainScrollAtEnd
               contentContainerStyle={styles.list}
               data={messages}
               keyExtractor={keyExtractor}
               keyboardShouldPersistTaps="handled"
+              maintainScrollAtEndThreshold={0.1}
               renderItem={renderItem}
               showsVerticalScrollIndicator={false}
-              style={{ flex: 1, transform: [{ scaleY: -1 }] }}
+              style={{ flex: 1 }}
               getItemType={(item: DBMessageV2) =>
                 item.type || 'unknown_message'
               }
-              onEndReached={_onEndReached}
-              onEndReachedThreshold={0.5}
+              // Scrolling UP toward the start = requesting older messages
+              onStartReached={_onStartReached}
+              onStartReachedThreshold={0.5}
               onViewableItemsChanged={_onViewableItemsChanged}
               onLayout={() => {
-                if (messages?.length && !initialRenderDone.current) {
-                  const renderTime = Date.now() - renderStartTime.current;
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.Chatroom,
-                    eventName: 'Chatroom Open to Render Complete',
-                    properties: {
-                      chatRoomId,
-                      renderTime,
-                    },
-                  });
-                  initialRenderDone.current = true;
+                if (messages?.length) {
+                  // Scroll to bottom (newest message) on first layout so the
+                  // user doesn't land on the oldest message.
+                  if (!hasScrolledToEndOnce.current) {
+                    listRef &&
+                      typeof listRef !== 'function' &&
+                      listRef.current?.scrollToEnd({ animated: false });
+                    hasScrolledToEndOnce.current = true;
+                  }
+
+                  if (!initialRenderDone.current) {
+                    const renderTime = Date.now() - renderStartTime.current;
+                    AnalyticsManager.logEvent({
+                      eventType: EventEnum.Chatroom,
+                      eventName: 'Chatroom Open to Render Complete',
+                      properties: {
+                        chatRoomId,
+                        renderTime,
+                      },
+                    });
+                    initialRenderDone.current = true;
+                  }
                 }
               }}
             />
+            {/* Loading indicator shown at the top when fetching older messages */}
             <Show when={isFetchingNextPage}>
               <View
                 style={{
                   position: 'absolute',
                   top: 20,
-                  left: '50%',
+                  alignSelf: 'center',
                 }}
               >
                 <ActivityIndicator
                   color={colors.typography.vampireBlack}
                   style={styles.spinnerWrapper}
                 />
-                <Show when={isLastMessageVisible}>
-                  <Message
-                    avatarUrl={avatarUrl}
-                    chatRoomId={chatRoomId}
-                    data={lastMessage!}
-                    hoursLeft={hoursLeft}
-                    isDeletedChatroom={isDeleted ?? false}
-                    isEmptyChat={isEmptyChat}
-                    otherUserId={otherUserId}
-                    otherUserName={otherUserName ?? ''}
-                    readReceiptOption={readReceiptOption}
-                    rematchInfo={rematchInfo}
-                    selfUserId={selfId}
-                    showTimerHeader={showTimerHeader}
-                    usermatchType={usermatchType}
-                    onPressReply={() => onPressReply('')}
-                    onReportProfile={openReportSheets}
-                  />
-                </Show>
               </View>
+            </Show>
+            <Show when={isLastMessageVisible}>
+              <Message
+                avatarUrl={avatarUrl}
+                chatRoomId={chatRoomId}
+                data={lastMessage!}
+                hoursLeft={hoursLeft}
+                isDeletedChatroom={isDeleted ?? false}
+                isEmptyChat={isEmptyChat}
+                otherUserId={otherUserId}
+                otherUserName={otherUserName ?? ''}
+                readReceiptOption={readReceiptOption}
+                rematchInfo={rematchInfo}
+                selfUserId={selfId}
+                showTimerHeader={showTimerHeader}
+                usermatchType={usermatchType}
+                onPressReply={() => onPressReply('')}
+                onReportProfile={openReportSheets}
+              />
             </Show>
           </>
         </Show>
@@ -585,10 +611,6 @@ const MessageItem = React.memo(
     mostRecentDeliveredMessageId,
     lastReadTime,
   }: MessageItemProps) => {
-    console.log('>>mostRecentSeenMessageId', {
-      mostRecentSeenMessageId,
-      mostRecentDeliveredMessageId,
-    });
     // Clone the message to avoid mutating the cached object
     const jsonMessage = useMemo(
       () => ({ ...item.jsonMessage } as ChatMessage),
@@ -602,7 +624,7 @@ const MessageItem = React.memo(
         : '';
 
     const messageWrapperStyle = {
-      width: '100%',
+      width: '100%' as const,
       backgroundColor: isHighlighted
         ? colors.common.black + convertBase100ToHex(16)
         : colors.common.transparent,
@@ -734,13 +756,6 @@ const MessageItem = React.memo(
 
       const isDelivered = item.messageId === mostRecentDeliveredMessageId;
 
-      if (isDelivered) {
-        console.log('>>Delivered check optimized:', {
-          messageId: item.messageId,
-          mostRecentDeliveredMessageId,
-        });
-      }
-
       return isDelivered;
     }, [
       isReadReceiptEnabled,
@@ -853,7 +868,7 @@ const MessageItem = React.memo(
             when={
               isMyLastMsg && 'senderId' in jsonMessage
                 ? jsonMessage.senderId === selfId
-                : null
+                : false
             }
           >
             {readReceiptNudgeView}
@@ -952,7 +967,7 @@ const MessageItem = React.memo(
           when={
             isMyLastMsg && 'senderId' in jsonMessage
               ? jsonMessage.senderId === selfId
-              : null
+              : false
           }
         >
           {readReceiptNudgeView}

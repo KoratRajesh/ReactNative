@@ -4,7 +4,6 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   list: {
     flexGrow: 1,
-    justifyContent: 'flex-end',
     paddingBottom: 0,
     paddingTop: dimensions[3],
   },
