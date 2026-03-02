@@ -1,5 +1,10 @@
 import { ImageRequireSource, StyleSheet, View } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  colors,
+  dimensions,
+  INTERESTS_ICON_MAP,
+} from '@foundation';
 import { StyledText } from '@components';
 import FastImage, { Source } from '@d11/react-native-fast-image';
 import { ProfileCompletionFieldType } from '../../../types';
@@ -30,23 +35,26 @@ const FIELD_TITLES: Record<ProfileCompletionFieldType, string> = {
 };
 
 const icons: Record<ProfileCompletionFieldType, Source | ImageRequireSource> = {
-  photos: require('@assets/images/common/gallery.webp'),
-  pronoun: require('@assets/images/common/pronouns.webp'),
-  work: require('@assets/images/common/briefcase.webp'),
-  college: require('@assets/images/common/gallery.webp'),
-  hometown: require('@assets/images/common/gallery.webp'),
-  languages: require('@assets/images/common/gallery.webp'),
-  religiousBeliefs: require('@assets/images/common/gallery.webp'),
-  height: require('@assets/images/common/gallery.webp'),
-  drinking: require('@assets/images/common/gallery.webp'),
-  smoking: require('@assets/images/common/gallery.webp'),
-  interests: require('@assets/images/common/gallery.webp'),
-  moviesShows: require('@assets/images/common/gallery.webp'),
-  playlist: require('@assets/images/common/gallery.webp'),
-  bio: require('@assets/images/common/gallery.webp'),
-  prompts: require('@assets/images/common/gallery.webp'),
-  verification: require('@assets/images/common/gallery.webp'),
+  photos: require('@images/photo-picker/gallery-round.webp'),
+  pronoun: require('@images/common/pronouns.webp'),
+  work: require('@images/common/briefcase.webp'),
+  college: require('@images/common/school.webp'),
+  hometown: require('@images/user-profile-edit-screen/hometown.webp'),
+  languages: require('@images/user-profile-edit-screen/language.webp'),
+  religiousBeliefs: require('@images/user-profile-edit-screen/religious-beliefs.webp'),
+  height: require('@images/user-profile-edit-screen/height.webp'),
+  drinking: require('@images/user-profile-edit-screen/drinking.webp'),
+  smoking: require('@images/user-profile-edit-screen/smoking.webp'),
+  interests: { uri: INTERESTS_ICON_MAP.art },
+  moviesShows: require('@images/common/tvseries.webp'),
+  playlist: require('@images/common/artist.webp'),
+  bio: require('@images/common/pronouns.webp'),
+  prompts: require('@images/common/bio.webp'),
+  verification: require('@images/common/verified.webp'),
 };
+
+// hometown: require('@'),
+// location: require('@images/match-recommendation-screen/location-blue.webp'),
 
 const FieldHeader = ({ field, title, subTitle }: Props) => {
   const displayTitle = title ?? FIELD_TITLES[field];
