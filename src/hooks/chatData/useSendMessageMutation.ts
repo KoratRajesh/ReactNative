@@ -51,6 +51,7 @@ type Options = Omit<
 type UploadResult = Awaited<ReturnType<typeof uploadImageToS3>>;
 
 type QueueEntry = {
+  messageId: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   task: () => Promise<any>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -92,10 +93,15 @@ const useSendMessageMutation = ({
       const entry = queue[0];
       try {
         const result = await entry.task();
-        queue.shift();
-        entry.resolve(result);
+        // Guard: entry may have been spliced out by the timeout while we awaited
+        if (queue[0] === entry) {
+          queue.shift();
+          entry.resolve(result);
+        }
       } catch (error) {
-        queue.shift();
+        if (queue[0] === entry) {
+          queue.shift();
+        }
         entry.reject(error);
       }
     }
@@ -106,13 +112,16 @@ const useSendMessageMutation = ({
   // Enqueue a send task — returns a promise that resolves when the task completes
   const enqueueMessage = (
     chatRoomId: string,
+    messageId: string,
     task: () => Promise<Awaited<ApiReturnType>>
   ): Promise<Awaited<ApiReturnType>> =>
     new Promise<Awaited<ApiReturnType>>((resolve, reject) => {
       if (!messageQueues.current.has(chatRoomId)) {
         messageQueues.current.set(chatRoomId, []);
       }
-      messageQueues.current.get(chatRoomId)!.push({ task, resolve, reject });
+      messageQueues.current
+        .get(chatRoomId)!
+        .push({ messageId, task, resolve, reject });
       void processQueue(chatRoomId);
     });
 
@@ -156,9 +165,12 @@ const useSendMessageMutation = ({
         uploadResult = await uploadImage(message.content[0].url);
       }
 
+      // If the 15s timeout fired during upload and evicted this message, bail out.
+      if (!inFlightMessages.current.has(message.messageId)) return;
+
       // Enqueue the actual API call — processed sequentially per chatroom.
       // Media messages only reach this point after their upload is done.
-      return enqueueMessage(chatRoomId, async () => {
+      return enqueueMessage(chatRoomId, message.messageId, async () => {
         try {
           if (myLastSequenceNumber.current === -1) {
             const lastMessageSnapshot = await firestore()
@@ -180,7 +192,10 @@ const useSendMessageMutation = ({
             }
           }
           // Increment in queue order so sequence numbers reflect send order
-          if (!isRetry && ['text', 'textReply'].includes(message.type)) {
+          if (
+            !isRetry
+            // && ['text', 'textReply'].includes(message.type)
+          ) {
             myLastSequenceNumber.current++;
           }
           message.senderSeqNum = myLastSequenceNumber.current;
@@ -200,6 +215,8 @@ const useSendMessageMutation = ({
             messageId: message.messageId,
             sendAt: Date.now() + serverTimestampDelta,
             type: 'send',
+            messageType: message.type,
+            isRetry,
           },
         });
 
@@ -421,6 +438,19 @@ const useSendMessageMutation = ({
               });
               return { ...data, pages: updatedPages };
             });
+
+            // Remove message from the queue so subsequent messages are not blocked
+            inFlightMessages.current.delete(message.messageId);
+            const queue = messageQueues.current.get(chatRoomId);
+            if (queue) {
+              const idx = queue.findIndex(
+                (e) => e.messageId === message.messageId
+              );
+              if (idx !== -1) {
+                const [removed] = queue.splice(idx, 1);
+                removed.reject(new Error('Message send timed out'));
+              }
+            }
 
             AnalyticsManager.logEvent({
               eventType: EventEnum.Chatroom,

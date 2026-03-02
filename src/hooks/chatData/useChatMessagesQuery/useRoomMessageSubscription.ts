@@ -123,6 +123,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   properties: {
                     chatRoomId,
                     messageId: messageUpdate.messageId,
+                    messageType: messageUpdate.type,
                     rtt,
                     type: 'receive',
                     receiveType:
@@ -223,8 +224,9 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   };
                   if (
                     messageUpdate.senderId === otherUserData?.userId &&
-                    messageUpdate.senderSeqNum !== undefined &&
-                    ['textReply', 'text'].includes(messageUpdate.type || '')
+                    messageUpdate.senderSeqNum !== undefined
+                    // &&
+                    // ['textReply', 'text'].includes(messageUpdate.type || '')
                   ) {
                     const nextSequenceNumber =
                       initialSequenceNumber.current + 1;
@@ -248,6 +250,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                           senderId: otherUserData?.userId,
                           expectedSequenceNumber: nextSequenceNumber,
                           receivedSequenceNumber: messageUpdate.senderSeqNum,
+                          messageType: messageUpdate.type,
                         },
                       });
                     }
@@ -262,6 +265,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                         senderId: otherUserData?.userId,
                         receivedSequenceNumber: messageUpdate.senderSeqNum,
                         expectedSequenceNumber: nextSequenceNumber,
+                        messageType: messageUpdate.type,
                       },
                     });
                   }
