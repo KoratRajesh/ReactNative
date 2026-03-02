@@ -22,6 +22,24 @@ export type EditProfileSectionEnum =
   | 'religiousBeliefs'
   | 'hometown';
 
+export type ProfileCompletionFieldType =
+  | 'Photos'
+  | 'Pronoun'
+  | 'Work'
+  | 'College'
+  | 'Hometown'
+  | 'Languages'
+  | 'Religious Beliefs'
+  | 'Height'
+  | 'Drinking'
+  | 'Smoking'
+  | 'Interests'
+  | 'Movies / Shows'
+  | 'Playlist'
+  | 'Bio'
+  | 'Prompts'
+  | 'Verification';
+
 export type UserProfileScreenStackParamList = {
   UserProfileDetails: undefined;
   UserProfileEdit: {
@@ -59,5 +77,9 @@ export type UserProfileScreenStackParamList = {
     showFeedbackButton?: boolean;
     bioOnly?: boolean;
     isOnboarding?: boolean;
+  };
+  ProfileCompletion: {
+    field: ProfileCompletionFieldType;
+    sourceName?: string;
   };
 };

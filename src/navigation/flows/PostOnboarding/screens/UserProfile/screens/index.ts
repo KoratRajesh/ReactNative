@@ -9,3 +9,4 @@ export { default as IncognitoScreen } from './Incognito';
 export { default as EditArtistPreferencesScreen } from './EditArtistPreferences';
 export { default as EditWatchlistPreferencesScreen } from './EditWatchlistPreferences';
 export { default as AddPromptsScreen } from './AddPrompts';
+export { default as ProfileCompletionScreen } from './ProfileCompletion';
