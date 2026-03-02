@@ -774,12 +774,14 @@ const VoiceInputWrapper = ({
       ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
       : 0;
     onClose?.();
-    onSuccess?.({
-      call_duration: duration,
-      session_id: sessionId.current,
-      call_ended_by: 'back_button',
-    });
-  }, [onClose, onSuccess, pcClient]);
+    if (flow === 'profile') {
+      onSuccess?.({
+        call_duration: duration,
+        session_id: sessionId.current,
+        call_ended_by: 'back_button',
+      });
+    }
+  }, [onClose, onSuccess, pcClient, flow]);
 
   useEffect(() => {
     if (showSuccess && flow === 'profile') {
