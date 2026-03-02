@@ -423,7 +423,7 @@ const getUndoSnoozeProfiles = async ({
   return {
     userVariant: data.user_variant,
     schmoozedYou: format(data.profiles.SCHMOOZED_YOU),
-    pendingMatch: format(data.profiles.PENDING_MATCH),
+    pendingMatch: format(),
     shortcut: format(data.profiles.SHORTCUT),
     aiSearch: format(data.profiles.U1_AI_SEARCH_REVEAL),
   };
