@@ -18,7 +18,7 @@ import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 import { useHometownSearchQuery } from '@hooks';
 
-const SearchHometown = ({ onAdd, hometown }: Props) => {
+const SearchHometown = ({ onAdd, hometown, showFallbackUI = true }: Props) => {
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const {
@@ -56,12 +56,14 @@ const SearchHometown = ({ onAdd, hometown }: Props) => {
       <Show
         when={isSearchResultsVisible}
         fallback={
-          <View>
-            <FastImage
-              source={require('@images/user-profile-edit-screen/homeIllustration.webp')}
-              style={styles.homeIllustration}
-            />
-          </View>
+          showFallbackUI ? (
+            <View>
+              <FastImage
+                source={require('@images/user-profile-edit-screen/homeIllustration.webp')}
+                style={styles.homeIllustration}
+              />
+            </View>
+          ) : null
         }
       >
         <View style={styles.searchResults}>

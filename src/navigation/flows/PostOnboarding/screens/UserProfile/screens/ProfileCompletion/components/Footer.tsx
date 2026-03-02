@@ -8,6 +8,7 @@ type Props = {
   onPressSkip: () => void;
   isShowSaveButton: boolean;
   isShowSkipButton: boolean;
+  isSaveButtonDisabled?: boolean;
 };
 
 const Footer = ({
@@ -15,15 +16,22 @@ const Footer = ({
   onPressSkip,
   isShowSaveButton,
   isShowSkipButton,
+  isSaveButtonDisabled = false,
 }: Props) => {
   return (
     <View style={styles.footerView}>
       <Show when={isShowSaveButton}>
-        <PrimaryButton borderWidth={0} label="Save" onPress={onPressSave} />
+        <PrimaryButton
+          isDisabled={isSaveButtonDisabled}
+          label="Save"
+          onPress={onPressSave}
+        />
       </Show>
       <Show when={isShowSkipButton}>
         <Pressable style={styles.skipButton} onPress={onPressSkip}>
-          <StyledText variant="h3">Skip</StyledText>
+          <StyledText style={styles.skipText} variant="b2-m">
+            Skip
+          </StyledText>
         </Pressable>
       </Show>
     </View>
@@ -34,6 +42,7 @@ const styles = StyleSheet.create({
   footerView: {
     backgroundColor: colors.common.white,
     elevation: 4,
+    gap: dimensions[3],
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[3],
     shadowColor: colors.common.black,
@@ -46,8 +55,12 @@ const styles = StyleSheet.create({
   },
   skipButton: {
     alignSelf: 'center',
-    padding: dimensions[1],
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[2],
     zIndex: 2,
+  },
+  skipText: {
+    color: colors.primary.yaleBlue,
   },
 });
 

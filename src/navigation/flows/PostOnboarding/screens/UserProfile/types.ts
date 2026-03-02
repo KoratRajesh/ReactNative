@@ -23,22 +23,22 @@ export type EditProfileSectionEnum =
   | 'hometown';
 
 export type ProfileCompletionFieldType =
-  | 'Photos'
-  | 'Pronoun'
-  | 'Work'
-  | 'College'
-  | 'Hometown'
-  | 'Languages'
-  | 'Religious Beliefs'
-  | 'Height'
-  | 'Drinking'
-  | 'Smoking'
-  | 'Interests'
-  | 'Movies / Shows'
-  | 'Playlist'
-  | 'Bio'
-  | 'Prompts'
-  | 'Verification';
+  | 'photos'
+  | 'pronoun'
+  | 'work'
+  | 'college'
+  | 'hometown'
+  | 'languages'
+  | 'religiousBeliefs'
+  | 'height'
+  | 'drinking'
+  | 'smoking'
+  | 'interests'
+  | 'moviesShows'
+  | 'playlist'
+  | 'bio'
+  | 'prompts'
+  | 'verification';
 
 export type UserProfileScreenStackParamList = {
   UserProfileDetails: undefined;

@@ -12,7 +12,7 @@ const CollegeField = () => {
 
   return (
     <View style={styles.wrap}>
-      <FieldHeader field="College" title="Add your College" />
+      <FieldHeader field="college" />
       <View style={styles.inputWrapper}>
         <TextField
           maxLength={60}

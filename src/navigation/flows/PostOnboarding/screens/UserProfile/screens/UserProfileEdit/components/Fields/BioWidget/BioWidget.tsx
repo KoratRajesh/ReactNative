@@ -26,7 +26,13 @@ import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types'
 import { EditProfileNavigationProp } from '../../../types';
 import { styles } from './styles';
 
-const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
+const BioWidget = ({
+  isOnboarding = false,
+  isHideTitle = false,
+}: {
+  isOnboarding?: boolean;
+  isHideTitle?: boolean;
+}) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
 
   const { data: userBio } = useUserDetailsQuery({
@@ -234,7 +240,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
 
   return (
     <View>
-      {!isOnboarding && (
+      {!isHideTitle && !isOnboarding && (
         <StyledText variant="h3">Add a bio to introduce yourself</StyledText>
       )}
       <Pressable

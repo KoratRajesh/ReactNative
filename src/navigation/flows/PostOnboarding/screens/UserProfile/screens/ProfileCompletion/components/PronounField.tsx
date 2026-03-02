@@ -57,7 +57,7 @@ const PronounField = () => {
 
   return (
     <View style={styles.wrap}>
-      <FieldHeader field="Pronoun" title="Select your pronouns" />
+      <FieldHeader field="pronoun" />
       <View style={styles.menuWrapper}>{renderedOptions}</View>
     </View>
   );

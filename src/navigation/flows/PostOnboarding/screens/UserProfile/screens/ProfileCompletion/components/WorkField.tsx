@@ -12,7 +12,7 @@ const WorkField = () => {
 
   return (
     <View style={styles.wrap}>
-      <FieldHeader field="Work" title="Add your work" />
+      <FieldHeader field="work" />
       <View style={styles.inputWrapper}>
         <TextField
           maxLength={60}
