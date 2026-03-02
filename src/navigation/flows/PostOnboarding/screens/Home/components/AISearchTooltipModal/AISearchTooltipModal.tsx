@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
+const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 const AISearchTooltipModal = ({
   onPress,
@@ -31,7 +32,7 @@ const AISearchTooltipModal = ({
       : SCREEN_WIDTH / 2;
 
   return (
-    <Pressable style={styles.wrapper} onPress={onPress}>
+    <Pressable style={styles.wrapper} onPress={onPress} onPressIn={onPress}>
       <View style={[styles.tooltipContainer, { bottom, left }]}>
         <View style={styles.insideWrapper}>
           <StyledText numberOfLines={1} style={styles.title} variant="b1-m">
@@ -74,9 +75,9 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     bottom: 0,
+    height: SCREEN_HEIGHT,
     left: 0,
     position: 'absolute',
     right: 0,
-    top: 0,
   },
 });
