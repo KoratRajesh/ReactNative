@@ -113,10 +113,17 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   primitiveStorage.getNumber(
                     MetaInfoStorageKeys.ServerTimestampDelta
                   ) ?? 0;
-                const rtt =
+                const rtt = Math.abs(
                   Date.now() +
-                  serverTimestampDelta -
-                  (messageUpdate.appsideTimestamp || 0);
+                    serverTimestampDelta -
+                    (messageUpdate.appsideTimestamp || 0)
+                );
+                console.log('>>rtt', {
+                  rtt,
+                  serverTimestampDelta,
+                  appsideTimestamp: messageUpdate.appsideTimestamp,
+                  messageId: messageUpdate.messageId,
+                });
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.Chatroom,
                   eventName: 'Send to Receive RTT',
