@@ -26,9 +26,7 @@ const Header = ({ onTapBack, progress, title }: Props) => {
           <BackWithShaftIcon size={dimensions[5]} strokeWidth={1.6} />
         </Pressable>
         <View style={styles.headerText}>
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
-            {title}
-          </OutlinedText>
+          <OutlinedText variant="h2-pro">{title}</OutlinedText>
         </View>
       </View>
       <View style={styles.progressBarWrapper}>

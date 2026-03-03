@@ -16,7 +16,7 @@ type Props = {
 };
 
 const FIELD_TITLES: Record<ProfileCompletionFieldType, string> = {
-  photos: 'Add Photos',
+  photos: 'Upload your precious simle',
   pronoun: 'Select your pronouns',
   work: 'Add your work',
   college: 'Add your College',
@@ -52,9 +52,6 @@ const icons: Record<ProfileCompletionFieldType, Source | ImageRequireSource> = {
   prompts: require('@images/common/bio.webp'),
   verification: require('@images/common/verified.webp'),
 };
-
-// hometown: require('@'),
-// location: require('@images/match-recommendation-screen/location-blue.webp'),
 
 const FieldHeader = ({ field, title, subTitle }: Props) => {
   const displayTitle = title ?? FIELD_TITLES[field];

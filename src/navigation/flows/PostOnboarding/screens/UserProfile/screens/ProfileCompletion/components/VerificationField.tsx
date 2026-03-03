@@ -1,19 +1,29 @@
 import { StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
+import { StyledText } from '@components';
+import { useEffect } from 'react';
+import { RenderedComponentProps } from '../types';
 
-// type Props = {
-// onTapClose: () => void;
-// };
+const VerificationField = ({
+  onValueChange,
+  userData,
+}: RenderedComponentProps) => {
+  const verificationState = userData?.verificationState;
+  const isVerified = verificationState === 'VERIFIED';
 
-const VerificationField = () => {
-  //   const { data: religiousBelief = '' } = useUserDetailsQuery({
-  //     select: (data) => data.religiousBelief,
-  //   });
+  useEffect(() => {
+    onValueChange(isVerified);
+  }, [isVerified, onValueChange]);
 
   return (
     <View style={styles.wrap}>
       <FieldHeader field="verification" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <StyledText variant="h3">
+          {isVerified ? 'You are verified!' : 'Get verified to stand out'}
+        </StyledText>
+      </View>
     </View>
   );
 };

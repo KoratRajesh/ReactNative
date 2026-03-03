@@ -1,7 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import FieldHeader from './FieldHeader';
-import { useUserDetailsQuery } from '@hooks';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   BotIcon,
@@ -21,13 +20,12 @@ import { BioPromtType } from '../../UserProfileEdit/components/Fields/Prompts/co
 import MenuSheetContent from '../../UserProfileEdit/components/Fields/Prompts/components/MenuSheetContent/MenuSheetContent';
 import { useNavigation } from '@react-navigation/native';
 import { ProfileCompletionNavigationProp } from '../types';
+import { useEffect } from 'react';
+import { RenderedComponentProps } from '../types';
 
-// type Props = {
-// onTapClose: () => void;
-// };
 const MAX_PROMPTS = 2;
 
-const PromptsField = () => {
+const PromptsField = ({ onValueChange, userData }: RenderedComponentProps) => {
   const showAiMode = true;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
@@ -37,10 +35,16 @@ const PromptsField = () => {
   const [localPrompt, setLocalPrompt] = useState<Prompt>();
   const [index, setIndex] = useState(0);
 
-  const { data: prompts = [] } = useUserDetailsQuery({
-    select: (data) => data.bioPromptResponses,
-  });
+  const prompts = useMemo(
+    () => userData?.bioPromptResponses ?? [],
+    [userData?.bioPromptResponses]
+  );
+
   const totalPrompts = prompts.length;
+
+  useEffect(() => {
+    onValueChange(totalPrompts > 0);
+  }, [prompts, onValueChange, totalPrompts]);
 
   const onPressPickPrompt = useCallback(() => {
     // AnalyticsManager.logEvent({

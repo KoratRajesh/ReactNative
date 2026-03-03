@@ -2,40 +2,29 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
 import { FlatList } from 'react-native-gesture-handler';
-import {
-  useFetchInitData,
-  // useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-// import Toast from 'react-native-toast-message';
+import { useFetchInitData } from '@hooks';
 import { Divider, Radio, StyledText } from '@components';
-import { useState } from 'react';
+import { RenderedComponentProps } from '../types';
+import { useEffect, useState } from 'react';
 
-// type Props = {
-// onTapClose: () => void;
-// };
-
-const SmokingField = () => {
+const SmokingField = ({ onValueChange, userData }: RenderedComponentProps) => {
   const { data: smokingHabitChoices } = useFetchInitData({
     select: (data) => data.smokingHabitChoices,
   });
-  const { data: smokingHabit = '' } = useUserDetailsQuery({
-    select: (data) => data.smokingHabit,
-  });
+  const [selectedItem, setSelectedItem] = useState(
+    userData?.smokingHabit ?? ''
+  );
 
-  const [selectedItem, setSelectedItem] = useState(smokingHabit ?? '');
-  // const { mutateAsync } = useUserDetailsMutation({
-  //   onSuccess: () => {
-  //     //   bottomSheetRef.current?.dismiss();
-  //     //   if (hometown.length) onSave();
-  //   },
-  //   onError: () => {
-  //     Toast.show({
-  //       text1: 'Failed to save hometown. Please try again later.',
-  //       type: 'warningToast',
-  //     });
-  //   },
-  // });
+  useEffect(() => {
+    const habit = userData?.smokingHabit;
+    if (habit) {
+      setSelectedItem(habit);
+    }
+  }, [userData?.smokingHabit]);
+
+  useEffect(() => {
+    onValueChange(selectedItem.length > 0, { smokingHabit: selectedItem });
+  }, [selectedItem, onValueChange]);
 
   const renderItem = ({ item }) => {
     return (

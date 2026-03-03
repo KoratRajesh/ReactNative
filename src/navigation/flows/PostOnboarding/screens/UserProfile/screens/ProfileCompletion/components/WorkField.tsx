@@ -2,13 +2,23 @@ import { StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
 import { TextField } from '@components';
+import { RenderedComponentProps } from '../types';
+import { useEffect, useState } from 'react';
 
-// type Props = {
-// onTapClose: () => void;
-// };
-
-const WorkField = () => {
+const WorkField = ({ onValueChange, userData }: RenderedComponentProps) => {
+  const [value, setValue] = useState(userData?.work ?? '');
   const inputLabel = 'Data science at Microsoft';
+
+  useEffect(() => {
+    if (userData?.work) {
+      setValue(userData.work);
+    }
+  }, [userData?.work]);
+
+  const handleChangeText = (text: string) => {
+    setValue(text);
+    onValueChange(text.length > 0, { work: text });
+  };
 
   return (
     <View style={styles.wrap}>
@@ -18,9 +28,9 @@ const WorkField = () => {
           maxLength={60}
           numberOfLines={2}
           placeholder={inputLabel}
-          // value={''}
+          value={value}
           variant="experimental"
-          // onChangeText={() => {}}
+          onChangeText={handleChangeText}
         />
       </View>
     </View>

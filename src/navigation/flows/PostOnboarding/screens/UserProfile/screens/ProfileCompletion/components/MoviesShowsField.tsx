@@ -2,7 +2,10 @@ import { StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
 import { useRef, useState } from 'react';
-import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
+import {
+  WatchlistItem,
+  WatchlistPreferenceRef,
+} from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
 import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/WatchlistPreferencesForm';
 import SearchTermProvider from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
 import Constants from 'expo-constants';
@@ -10,7 +13,9 @@ import Constants from 'expo-constants';
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
-const MoviesShowsField = () => {
+import { RenderedComponentProps } from '../types';
+
+const MoviesShowsField = ({ onValueChange }: RenderedComponentProps) => {
   // const [loading, setLoading] = useState(false);
   const [count, setCount] = useState(0);
   const watchlistRef = useRef<WatchlistPreferenceRef>(null);
@@ -19,8 +24,23 @@ const MoviesShowsField = () => {
     // setLoading(false);
   };
 
-  const handleCountChange = (mapSize: number) => {
+  const handleCountChange = (
+    mapSize: number,
+    items: Map<number, WatchlistItem>
+  ) => {
     setCount(mapSize);
+    if (items) {
+      const itemsArray = Array.from(items.values());
+      onValueChange(mapSize > 0, {
+        watchlist: {
+          entities: itemsArray.map((item) => ({
+            externalId: item.externalId,
+            type: item.type,
+          })),
+          externalSource: itemsArray[0]?.externalSource,
+        },
+      });
+    }
   };
 
   return (
@@ -44,9 +64,9 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, gap: dimensions[6], padding: dimensions[5] },
 });
 
-const MoviesShowsFieldWithContext = () => (
+const MoviesShowsFieldWithContext = (props: RenderedComponentProps) => (
   <SearchTermProvider>
-    <MoviesShowsField />
+    <MoviesShowsField {...props} />
   </SearchTermProvider>
 );
 

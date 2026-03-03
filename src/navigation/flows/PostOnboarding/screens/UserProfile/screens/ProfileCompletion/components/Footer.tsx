@@ -6,7 +6,7 @@ import { StyleSheet } from 'react-native';
 type Props = {
   onPressSave: () => void;
   onPressSkip: () => void;
-  isShowSaveButton: boolean;
+  isShowSaveButton?: boolean;
   isShowSkipButton: boolean;
   isSaveButtonDisabled?: boolean;
 };
@@ -14,7 +14,7 @@ type Props = {
 const Footer = ({
   onPressSave,
   onPressSkip,
-  isShowSaveButton,
+  isShowSaveButton = true,
   isShowSkipButton,
   isSaveButtonDisabled = false,
 }: Props) => {

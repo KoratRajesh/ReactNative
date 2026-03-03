@@ -2,40 +2,32 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
 import { FlatList } from 'react-native-gesture-handler';
-import {
-  useFetchInitData,
-  // useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-// import Toast from 'react-native-toast-message';
+import { useFetchInitData } from '@hooks';
 import { Divider, Radio, StyledText } from '@components';
-import { useState } from 'react';
+import { RenderedComponentProps } from '../types';
+import { useEffect, useState } from 'react';
 
-// type Props = {
-// onTapClose: () => void;
-// };
-
-const ReligiousBeliefsField = () => {
+const ReligiousBeliefsField = ({
+  onValueChange,
+  userData,
+}: RenderedComponentProps) => {
   const { data: religiousBeliefChoices } = useFetchInitData({
     select: (data) => data.religiousBeliefChoices,
   });
-  const { data: religiousBelief = '' } = useUserDetailsQuery({
-    select: (data) => data.religiousBelief,
-  });
+  const [selectedItem, setSelectedItem] = useState(
+    userData?.religiousBelief ?? ''
+  );
 
-  const [selectedItem, setSelectedItem] = useState(religiousBelief ?? '');
-  // const { mutateAsync } = useUserDetailsMutation({
-  //   onSuccess: () => {
-  //     //   bottomSheetRef.current?.dismiss();
-  //     //   if (hometown.length) onSave();
-  //   },
-  //   onError: () => {
-  //     Toast.show({
-  //       text1: 'Failed to save hometown. Please try again later.',
-  //       type: 'warningToast',
-  //     });
-  //   },
-  // });
+  useEffect(() => {
+    const belief = userData?.religiousBelief;
+    if (belief) {
+      setSelectedItem(belief);
+    }
+  }, [userData?.religiousBelief]);
+
+  useEffect(() => {
+    onValueChange(selectedItem.length > 0, { religiousBelief: selectedItem });
+  }, [selectedItem, onValueChange]);
 
   const renderItem = ({ item }) => {
     return (

@@ -2,40 +2,29 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
 import { FlatList } from 'react-native-gesture-handler';
-import {
-  useFetchInitData,
-  // useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-// import Toast from 'react-native-toast-message';
+import { useFetchInitData } from '@hooks';
 import { Divider, Radio, StyledText } from '@components';
-import { useState } from 'react';
+import { RenderedComponentProps } from '../types';
+import { useEffect, useState } from 'react';
 
-// type Props = {
-// onTapClose: () => void;
-// };
-
-const DrinkingField = () => {
+const DrinkingField = ({ onValueChange, userData }: RenderedComponentProps) => {
   const { data: drinkingHabitChoices } = useFetchInitData({
     select: (data) => data.drinkingHabitChoices,
   });
-  const { data: religiousBelief = '' } = useUserDetailsQuery({
-    select: (data) => data.religiousBelief,
-  });
+  const [selectedItem, setSelectedItem] = useState(
+    userData?.drinkingHabit ?? ''
+  );
 
-  const [selectedItem, setSelectedItem] = useState(religiousBelief ?? '');
-  // const { mutateAsync } = useUserDetailsMutation({
-  //   onSuccess: () => {
-  //     //   bottomSheetRef.current?.dismiss();
-  //     //   if (hometown.length) onSave();
-  //   },
-  //   onError: () => {
-  //     Toast.show({
-  //       text1: 'Failed to save hometown. Please try again later.',
-  //       type: 'warningToast',
-  //     });
-  //   },
-  // });
+  useEffect(() => {
+    const habit = userData?.drinkingHabit;
+    if (habit) {
+      setSelectedItem(habit);
+    }
+  }, [userData?.drinkingHabit]);
+
+  useEffect(() => {
+    onValueChange(selectedItem.length > 0, { drinkingHabit: selectedItem });
+  }, [selectedItem, onValueChange]);
 
   const renderItem = ({ item }) => {
     return (

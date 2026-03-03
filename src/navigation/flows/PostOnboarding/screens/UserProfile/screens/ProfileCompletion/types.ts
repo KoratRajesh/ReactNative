@@ -6,6 +6,8 @@ import type {
   UserProfileScreenStackParamList,
 } from '../../types';
 import type { PostOnboardingFlowStackParamList } from '../../../../types';
+import { SaveUserProfileAPIInputData } from '@api/v2/users/profiles/types';
+import { UserProfile } from '@types';
 
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<UserProfileScreenStackParamList, 'ProfileCompletion'>,
@@ -16,4 +18,10 @@ export type ProfileCompletionNavigationProp = Props['navigation'];
 
 export type RenderedComponentProps = {
   field: ProfileCompletionFieldType;
+  userData?: UserProfile;
+  isEditMode?: boolean;
+  onValueChange: (
+    hasValue: boolean,
+    data?: SaveUserProfileAPIInputData
+  ) => void;
 };

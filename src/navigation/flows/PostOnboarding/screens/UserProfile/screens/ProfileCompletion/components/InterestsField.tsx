@@ -1,20 +1,24 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, constants, dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
-import { useUserDetailsQuery } from '@hooks';
 import { CrossIcon, PlusIcon, PrimaryButton, StyledText } from '@components';
 import { useNavigation } from '@react-navigation/native';
 import { ProfileCompletionNavigationProp } from '../types';
-// import { useState } from 'react';
+import { useEffect, useMemo } from 'react';
+import { RenderedComponentProps } from '../types';
 
-// type Props = {
-// onTapClose: () => void;
-// };
+const InterestsField = ({
+  onValueChange,
+  userData,
+}: RenderedComponentProps) => {
+  const interests = useMemo(
+    () => userData?.interests ?? [],
+    [userData?.interests]
+  );
 
-const InterestsField = () => {
-  const { data: interests = [] } = useUserDetailsQuery({
-    select: (data) => data.interests,
-  });
+  useEffect(() => {
+    onValueChange(interests.length > 0);
+  }, [interests, onValueChange]);
 
   const navigation = useNavigation<ProfileCompletionNavigationProp>();
   const onPressAddInterests = () => {

@@ -2,68 +2,33 @@ import { StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
 import SearchHometown from '../../UserProfileEdit/components/Fields/Hometown/components/SearchHometown';
-import {
-  SchmoozedYouFilterFieldFlags,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { QueryKeyGenerator } from '@utils';
-import Toast from 'react-native-toast-message';
-import { useQueryClient } from '@providers';
+import { RenderedComponentProps } from '../types';
+import { useEffect, useState } from 'react';
 
-// type Props = {
-// onTapClose: () => void;
-// };
+const HometownField = ({ onValueChange, userData }: RenderedComponentProps) => {
+  const [selectedHometown, setSelectedHometown] = useState(
+    userData?.hometown ?? ''
+  );
 
-const HometownField = () => {
-  const queryClient = useQueryClient();
-  const { data: hometown = '' } = useUserDetailsQuery({
-    select: (data) => data.hometown,
-  });
-
-  const updateQueryData = () => {
-    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
-      QueryKeyGenerator.SchmoozedYouFilterField(),
-      (prev: SchmoozedYouFilterFieldFlags) => {
-        return {
-          ...prev,
-          isHometownChange: true,
-        };
-      }
-    );
-  };
-
-  const { mutateAsync } = useUserDetailsMutation({
-    onSuccess: () => {
-      //   bottomSheetRef.current?.dismiss();
-      //   if (hometown.length) onSave();
-      updateQueryData();
-    },
-    onError: () => {
-      Toast.show({
-        text1: 'Failed to save hometown. Please try again later.',
-        type: 'warningToast',
-      });
-    },
-  });
-
-  const onSaveHomeTown = (label: string) => {
-    // saveButtonAnalyticsFn(field, label, flowName ?? '');
-    mutateAsync({ hometown: label });
-    if (label == '') {
-      //   menuSheetRef.current?.dismiss();
+  useEffect(() => {
+    const hometown = userData?.hometown;
+    if (hometown) {
+      setSelectedHometown(hometown);
     }
-  };
+  }, [userData?.hometown]);
 
-  // const dismissKeyboard = () => Keyboard.dismiss();
+  const onSelectHometown = (label: string) => {
+    setSelectedHometown(label);
+    onValueChange(label.length > 0, { hometown: label });
+  };
 
   return (
     <View style={styles.wrap}>
       <FieldHeader field="hometown" />
       <SearchHometown
-        hometown={hometown}
+        hometown={selectedHometown}
         showFallbackUI={false}
-        onAdd={onSaveHomeTown}
+        onAdd={onSelectHometown}
       />
     </View>
   );

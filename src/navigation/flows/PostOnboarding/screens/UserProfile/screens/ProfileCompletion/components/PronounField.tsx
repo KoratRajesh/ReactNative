@@ -1,37 +1,45 @@
 import * as Haptics from 'expo-haptics';
 import { StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
-import { useState } from 'react';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { useEffect, useState } from 'react';
+import { useFetchInitData } from '@hooks';
 import Toast from 'react-native-toast-message';
 import { Chip } from '@components';
 import FieldHeader from './FieldHeader';
+import { RenderedComponentProps } from '../types';
 
-// type Props = {
-// onTapClose: () => void;
-// };
-
-const PronounField = () => {
+const PronounField = ({ onValueChange, userData }: RenderedComponentProps) => {
   const { data: allPronouns } = useFetchInitData({
     select: (data) => data.pronouns,
   });
-  const { data: pronouns = new Set<string>() } = useUserDetailsQuery({
-    select: (userData) => new Set<string>(userData.pronouns ?? []),
-    notifyOnChangeProps: ['data'],
-  });
 
   const [selectedData, setSelectedData] = useState(() => {
-    const selectedPronounsSet = new Set(pronouns);
-    return { pronouns: selectedPronounsSet };
+    const pronounsFromProps = userData?.pronouns;
+    return { pronouns: Array.from(new Set(pronounsFromProps)) };
   });
 
+  useEffect(() => {
+    const pronounsFromProps = userData?.pronouns ?? [];
+    if (pronounsFromProps.length > 0) {
+      setSelectedData({ pronouns: Array.from(new Set(pronounsFromProps)) });
+    }
+  }, [userData?.pronouns]);
+
+  useEffect(() => {
+    onValueChange(selectedData.pronouns.length > 0, {
+      pronouns: selectedData.pronouns,
+    });
+  }, [selectedData.pronouns, onValueChange]);
+
   const renderedOptions = allPronouns?.map((pronoun) => {
-    const isSelected = selectedData.pronouns.has(pronoun);
+    const isSelected = selectedData.pronouns.includes(pronoun);
     const togglePronoun = (isCurrentPronounSelected: boolean) => {
       setSelectedData((data) => {
+        const nextPronouns = [...data.pronouns];
         if (isCurrentPronounSelected) {
-          if (data.pronouns.size < 2) data.pronouns.add(pronoun);
-          else {
+          if (nextPronouns.length < 2) {
+            nextPronouns.push(pronoun);
+          } else {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             Toast.show({
               type: 'warningToast',
@@ -39,9 +47,12 @@ const PronounField = () => {
             });
           }
         } else {
-          data.pronouns.delete(pronoun);
+          const index = nextPronouns.indexOf(pronoun);
+          if (index > -1) {
+            nextPronouns.splice(index, 1);
+          }
         }
-        return { pronouns: data.pronouns };
+        return { pronouns: nextPronouns };
       });
     };
 

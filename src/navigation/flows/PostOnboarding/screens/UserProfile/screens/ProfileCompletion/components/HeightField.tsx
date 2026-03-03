@@ -1,61 +1,33 @@
 import { StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
-// import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { useUserDetailsQuery } from '@hooks';
-// import Toast from 'react-native-toast-message';
 import {
   centimetersToFeetAndInches,
   feetAndInchesToCentimeters,
 } from '../../UserProfileEdit/utils';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Slider, StyledText } from '@components';
+import { RenderedComponentProps } from '../types';
 
-// type Props = {
-// onTapClose: () => void;
-// };
+const HeightField = ({ onValueChange, userData }: RenderedComponentProps) => {
+  const getInitialHeight = () => {
+    const h = userData?.height;
+    return feetAndInchesToCentimeters(h || `5' 0"`) || 152.5;
+  };
 
-const HeightField = () => {
-  const { data: height = '' } = useUserDetailsQuery({
-    select: (data) => data.height,
-  });
-  // const hasData = height ? height.length > 0 : false;
-  const [localHeight, setLocalHeight] = useState(
-    feetAndInchesToCentimeters(height ?? `5' 0"`) ?? 152.5
-  );
+  const [localHeight, setLocalHeight] = useState(getInitialHeight());
   const renderHeight = centimetersToFeetAndInches(localHeight);
 
-  // const onSaveHeight = (label: number) => {
-  //   // saveButtonAnalyticsFn(field, label.toString(), flowName ?? '');
-  //   const heightStr = centimetersToFeetAndInches(label);
-  //   mutateAsync({ height: heightStr });
-  //   if (!label) {
-  //     //   menuSheetRef.current?.dismiss();
-  //   }
-  // };
+  useEffect(() => {
+    const h = userData?.height;
+    if (h) {
+      setLocalHeight(feetAndInchesToCentimeters(h) || 152.5);
+    }
+  }, [userData?.height]);
 
-  // const { mutateAsync, isLoading } = useUserDetailsMutation({
-  //   onSuccess: () => {
-  //     //   bottomSheetRef.current?.dismiss();
-  //     //   if (hasData) onSave();
-  //   },
-  //   onError: () => {
-  //     Toast.show({
-  //       text1: 'Failed to save religious beliefs. Please try again later.',
-  //       type: 'warningToast',
-  //     });
-  //   },
-  // });
-
-  // const onSaveHomeTown = (label: string) => {
-  //   // saveButtonAnalyticsFn(field, label, flowName ?? '');
-  //   mutateAsync({ hometown: label });
-  //   if (label == '') {
-  //     //   menuSheetRef.current?.dismiss();
-  //   }
-  // };
-
-  // const dismissKeyboard = () => Keyboard.dismiss();
+  useEffect(() => {
+    onValueChange(true, { height: renderHeight });
+  }, [localHeight, onValueChange, renderHeight]);
 
   return (
     <View style={styles.wrap}>
