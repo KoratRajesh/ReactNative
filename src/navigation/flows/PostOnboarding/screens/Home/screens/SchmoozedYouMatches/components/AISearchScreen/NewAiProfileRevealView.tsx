@@ -641,7 +641,7 @@ const NewAiProfileRevealView = ({
                   alignItems: 'center',
                 }}
               >
-                {!!profile.pronouns && (
+                {!!profile.pronouns && profile.pronouns.length > 0 && (
                   <StyledText
                     numberOfLines={1}
                     variant="c1-m"

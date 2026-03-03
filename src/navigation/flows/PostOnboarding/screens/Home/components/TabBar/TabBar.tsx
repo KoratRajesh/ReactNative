@@ -106,6 +106,13 @@ const TabBar = ({ navigation, state }: Props) => {
   const { mutate: initMutate } = useInitDataMutation();
   const { data: profileBoostData } = useProfileBoostQuery({});
 
+  const onPressAiTip = () => {
+    setIsSearchIconCopilotVisible(false);
+    if (configData && !shownSearchIconTooltip) {
+      initMutate({ shownSearchIconTooltip: true });
+    }
+  };
+
   const hideNewTag = useMemo(() => {
     return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
   }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
@@ -127,6 +134,7 @@ const TabBar = ({ navigation, state }: Props) => {
         target: route.key,
         canPreventDefault: true,
       });
+      onPressAiTip();
       const isShortcutTab = route.name === 'Shortcut';
       AnalyticsManager.logEvent({
         eventType: EventEnum.TabBar,
@@ -321,12 +329,7 @@ const TabBar = ({ navigation, state }: Props) => {
           footerStyle={footerStyle}
           routesLength={state.routes.length}
           searchTabIndex={searchTabIndex}
-          onPress={() => {
-            if (isSearchIconCopilotVisible) {
-              initMutate({ shownSearchIconTooltip: true });
-              setIsSearchIconCopilotVisible(false);
-            }
-          }}
+          onPress={onPressAiTip}
         />
       ) : null}
     </View>

@@ -32,8 +32,12 @@ const AISearchTooltipModal = ({
       : SCREEN_WIDTH / 2;
 
   return (
-    <Pressable style={styles.wrapper} onPress={onPress} onPressIn={onPress}>
-      <View style={[styles.tooltipContainer, { bottom, left }]}>
+    <Pressable
+      style={[styles.wrapper, { bottom }]}
+      onPress={onPress}
+      onPressIn={onPress}
+    >
+      <View style={[styles.tooltipContainer, { left }]}>
         <View style={styles.insideWrapper}>
           <StyledText numberOfLines={1} style={styles.title} variant="b1-m">
             Search people on Schmooze
@@ -65,6 +69,7 @@ const styles = StyleSheet.create({
   },
   tooltipContainer: {
     alignItems: 'center',
+    bottom: 0,
     position: 'absolute',
     transform: [{ translateX: -145 }], // Half of tooltip width (250/2)
     width: 250, // Fixed width for centering
