@@ -24,6 +24,7 @@ import type { Props, RenderedComponentProps } from './types';
 import { ReactNode, useCallback, useRef } from 'react';
 import styles from './styles';
 import { ProfileCompletionFieldType } from '../../types';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const FIELD_TITLE_MAP: Record<ProfileCompletionFieldType, string> = {
   photos: 'Photos',
@@ -93,7 +94,7 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
   const onPressSave = () => {};
   const onPressSkip = () => {};
 
-  const currentField: ProfileCompletionFieldType = 'interests';
+  const currentField: ProfileCompletionFieldType = 'playlist';
 
   return (
     <ScreenFrame screenName="ProfileCompletion">
@@ -103,9 +104,13 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
           title={FIELD_TITLE_MAP[currentField]}
           onTapBack={onTapClose}
         />
-        <View style={styles.bodyWrap}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          style={styles.bodyWrap}
+        >
           <RenderedFieldList field={currentField} />
-        </View>
+        </ScrollView>
         <Footer
           isSaveButtonDisabled={isSaveButtonDisabled}
           isShowSaveButton={showSaveButton}

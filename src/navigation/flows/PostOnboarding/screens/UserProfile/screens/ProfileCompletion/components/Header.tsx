@@ -23,7 +23,7 @@ const Header = ({ onTapBack, progress, title }: Props) => {
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.headerView}>
         <Pressable style={styles.backButtonWrap} onPress={onTapBack}>
-          <BackWithShaftIcon size={dimensions[6]} strokeWidth={1.6} />
+          <BackWithShaftIcon size={dimensions[5]} strokeWidth={1.6} />
         </Pressable>
         <View style={styles.headerText}>
           <OutlinedText shadowVariant="sm" variant="h2-pro">
@@ -47,15 +47,12 @@ const Header = ({ onTapBack, progress, title }: Props) => {
 };
 
 const styles = StyleSheet.create({
-  backButtonWrap: {
-    bottom: dimensions[3],
-    left: dimensions[5],
-    position: 'absolute',
-    zIndex: 2,
-  },
+  backButtonWrap: {},
   headerText: { alignItems: 'center', flex: 1 },
   headerView: {
+    alignItems: 'center',
     flexDirection: 'row',
+    paddingHorizontal: dimensions[5],
   },
   progressBar: { flex: 1 },
   progressBarWrapper: {

@@ -28,7 +28,7 @@ const FIELD_TITLES: Record<ProfileCompletionFieldType, string> = {
   smoking: 'Do you smoke?',
   interests: 'Add hobbies & flaunt your vibe',
   moviesShows: 'Movies & Shows',
-  playlist: 'Playlist',
+  playlist: 'Flaunt your binge list',
   bio: 'Add a bio to introduce yourself',
   prompts: 'Written prompts',
   verification: 'Verify your profile',
