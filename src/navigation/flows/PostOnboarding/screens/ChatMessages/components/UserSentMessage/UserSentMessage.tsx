@@ -214,7 +214,6 @@ const UserSentMessage = forwardRef<View, Props>(
         ref={ref}
         style={{
           marginBottom: hasReaction ? 12 : 0,
-          opacity: message.sendStatus === 'sending' ? 0.4 : 1,
         }}
         onPress={navigateToMediaScreen}
       >
