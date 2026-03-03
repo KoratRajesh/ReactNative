@@ -324,6 +324,7 @@ export type OracleCuratedForYouRaw = {
   capture_ideal_match: boolean;
   state: 'NO_MATCHES' | 'HAS_MATCHES' | 'ALL_REACTED' | 'NO_DATA';
   should_enable_notify: boolean;
+  curation_id?: string;
 };
 
 export type OracleCuratedForYouCategorieRaw = {

@@ -2457,6 +2457,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               : 'MATCH_REC_VIEW'
             : 'U1_MATCH_REC_VIEW',
           other_user_ids: [userId],
+          curation_id: route.params.curationId,
         },
       });
     }
@@ -2467,6 +2468,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     profileId,
     route.params.screenType,
     route.params.type,
+    route.params.curationId,
     shortcutProfile,
     storeProfileView,
     viewProfileMutate,

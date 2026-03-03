@@ -21,6 +21,7 @@ type ApiReturnType = ReturnType<RevealPendingMatchApi>;
 
 type MutationArgs = {
   userId: number;
+  curationId?: string;
 };
 
 type Options = Omit<
@@ -42,8 +43,8 @@ const useOracleRevealPendingMatchMutation = ({
   }
 
   const mutation = useMutation({
-    mutationFn: async ({ userId }: MutationArgs) => {
-      return await revealOraclePendingMatch({ userId });
+    mutationFn: async ({ userId, curationId }: MutationArgs) => {
+      return await revealOraclePendingMatch({ userId, curationId });
     },
 
     onSuccess: (data, variables, context) => {

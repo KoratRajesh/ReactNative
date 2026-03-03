@@ -394,6 +394,7 @@ const getOracleCuratedForYou = async () => {
     captureIdealMatch: response.data.capture_ideal_match,
     state: response.data.state,
     shouldEnableNotify: response.data.should_enable_notify,
+    curationId: response.data?.curation_id,
   };
 };
 
@@ -444,10 +445,17 @@ const requestOracleNotifyMe = async ({ authToken }: BasePayload) => {
   return success;
 };
 
-const revealOraclePendingMatch = async ({ userId }: { userId: number }) => {
+const revealOraclePendingMatch = async ({
+  userId,
+  curationId,
+}: {
+  userId: number;
+  curationId?: string;
+}) => {
+  const queryParams = curationId ? `?curation_id=${curationId}` : '';
   const response = await fetcher<{
     data: { pending_match: MatchRaw; purchased_item_details: AvailableItemRaw };
-  }>(`${PATH_PREFIX}/pending-match/oracle/reveal/${userId}`, {
+  }>(`${PATH_PREFIX}/pending-match/oracle/reveal/${userId}${queryParams}`, {
     method: 'GET',
   });
 

@@ -160,6 +160,7 @@ const MeetScreen = ({ navigation }: Props) => {
         payload: {
           other_user_ids: newIdsToTrack,
           flow_name: 'U1_ORACLE_CURATED_MINI_VIEW',
+          curation_id: curatedForYou?.curationId,
         },
       });
       primitiveStorage.set(
@@ -168,7 +169,7 @@ const MeetScreen = ({ navigation }: Props) => {
       );
     }
     visibleProfilesRef.current.clear();
-  }, [viewProfile]);
+  }, [viewProfile, curatedForYou?.curationId]);
 
   const trackProfile = useCallback(
     (profileId: number) => {
@@ -319,6 +320,7 @@ const MeetScreen = ({ navigation }: Props) => {
           ),
           screenType: 'U1_ORACLE_CURATED_PENDING',
           props: analyticsProps,
+          curationId: curatedForYou?.curationId,
         });
         return;
       }
@@ -343,6 +345,7 @@ const MeetScreen = ({ navigation }: Props) => {
           onBackPress: async () => {
             const data = await revealMatchMutation({
               userId: profile.userId,
+              curationId: curatedForYou?.curationId,
             });
             setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
             navigation.navigate('MatchSuggestion', {
@@ -353,6 +356,7 @@ const MeetScreen = ({ navigation }: Props) => {
               screenType: 'U1_ORACLE_CURATED_REVEAL',
               undoFrom: 'global-ai-search',
               props: analyticsProps,
+              curationId: curatedForYou?.curationId,
             });
           },
         });
@@ -360,6 +364,7 @@ const MeetScreen = ({ navigation }: Props) => {
         await new Promise((resolve) => setTimeout(resolve, 100));
         const data = await revealMatchMutation({
           userId: profile.userId,
+          curationId: curatedForYou?.curationId,
         });
         setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
         skipOpenedEventRef.current = true;
@@ -370,6 +375,7 @@ const MeetScreen = ({ navigation }: Props) => {
           globalSearchSelectedProfile: data.pendingMatch,
           screenType: 'U1_ORACLE_CURATED_REVEAL',
           props: analyticsProps,
+          curationId: curatedForYou?.curationId,
         });
       }
     },
@@ -380,6 +386,7 @@ const MeetScreen = ({ navigation }: Props) => {
       revealMatchMutation,
       revealedProfiles,
       curatedForYou?.categories,
+      curatedForYou?.curationId,
     ]
   );
 

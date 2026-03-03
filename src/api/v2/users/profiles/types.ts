@@ -164,6 +164,7 @@ export type RegisterProfileViewPayload = {
       | 'U1_ORACLE_CURATED_FULL_VIEW';
     other_user_ids: number[];
     u1_ai_search_id?: string;
+    curation_id?: string;
   };
 };
 
