@@ -30,6 +30,8 @@ import {
   AppState,
   AppStateStatus,
   Keyboard,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   Pressable,
   View,
 } from 'react-native';
@@ -452,6 +454,7 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
     // maintainScrollAtEnd keeps us there for subsequent new messages, but it
     // only fires when you are already near the bottom — it does NOT do the
     // initial jump from offset 0.
+    const isNearBottomRef = useRef<boolean>(true);
     const hasScrolledToEndOnce = useRef<boolean>(false);
     const renderStartTime = useRef(Date.now());
     const initialRenderDone = useRef<boolean>(false);
@@ -478,11 +481,23 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
         }
       }
     }, [chatRoomId, listRef, messages?.length]);
+    const onScroll = useCallback(
+      (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const { contentOffset, contentSize, layoutMeasurement } =
+          event.nativeEvent;
+        const distanceFromBottom =
+          contentSize.height - layoutMeasurement.height - contentOffset.y;
+        isNearBottomRef.current = distanceFromBottom < 100;
+      },
+      []
+    );
+
     useEffect(() => {
       const subscription = Keyboard.addListener('keyboardDidShow', () => {
+        if (!isNearBottomRef.current) return;
         listRef &&
           typeof listRef !== 'function' &&
-          listRef.current?.scrollToEnd({ animated: false });
+          listRef.current?.scrollToEnd({ animated: true });
       });
       return () => subscription.remove();
     }, [listRef]);
@@ -509,6 +524,7 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
                 item.type || 'unknown_message'
               }
               onLayout={onLayout}
+              onScroll={onScroll}
               onStartReached={_onStartReached}
               onStartReachedThreshold={0.5}
               onViewableItemsChanged={_onViewableItemsChanged}
