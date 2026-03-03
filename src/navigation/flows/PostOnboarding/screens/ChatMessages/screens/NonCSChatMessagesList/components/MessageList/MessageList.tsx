@@ -371,11 +371,7 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
     );
     const keyExtractor = useCallback((item) => {
       if (!item) return '';
-      return (
-        item.messageId +
-        (item.updatedAt?.toString() || '') +
-        (item.createdAt?.toString() || '')
-      );
+      return item.messageId ?? (item.createdAt?.toString() || '');
     }, []);
 
     const reportProfile = useCallback(
@@ -961,12 +957,49 @@ const MessageItem = React.memo(
     );
     return messageContent;
   },
-  (prevProps, nextProps) => {
-    const isEqual =
-      prevProps.item === nextProps.item &&
-      prevProps.item.updatedAt === nextProps.item.updatedAt &&
-      prevProps.isReadReceiptEnabled === nextProps.isReadReceiptEnabled;
-    return isEqual;
+  (prev, next) => {
+    if (prev.item.messageId !== next.item.messageId) return false;
+    if (prev.item.updatedAt !== next.item.updatedAt) return false;
+    if (prev.item.isNewDay !== next.item.isNewDay) return false;
+
+    if (prev.isHighlighted !== next.isHighlighted) return false;
+    if (prev.isMyLastMsg !== next.isMyLastMsg) return false;
+    if (prev.isDeleted !== next.isDeleted) return false;
+    if (prev.selfId !== next.selfId) return false;
+
+    if (
+      prev.showReceiptNudgeOnLastMsg !== next.showReceiptNudgeOnLastMsg ||
+      prev.readReceiptOption?.isPurchased !==
+        next.readReceiptOption?.isPurchased ||
+      prev.readReceiptOption?.belowMsgTitle !==
+        next.readReceiptOption?.belowMsgTitle
+    ) {
+      return false;
+    }
+
+    const prevSeen =
+      prev.isReadReceiptEnabled &&
+      prev.item.messageId === prev.mostRecentSeenMessageId;
+    const nextSeen =
+      next.isReadReceiptEnabled &&
+      next.item.messageId === next.mostRecentSeenMessageId;
+    if (prevSeen !== nextSeen) return false;
+
+    const prevDelivered =
+      prev.isReadReceiptEnabled &&
+      !prevSeen &&
+      prev.item.messageId === prev.mostRecentDeliveredMessageId;
+    const nextDelivered =
+      next.isReadReceiptEnabled &&
+      !nextSeen &&
+      next.item.messageId === next.mostRecentDeliveredMessageId;
+    if (prevDelivered !== nextDelivered) return false;
+
+    if ((prevSeen || nextSeen) && prev.lastReadTime !== next.lastReadTime) {
+      return false;
+    }
+
+    return true;
   }
 );
 

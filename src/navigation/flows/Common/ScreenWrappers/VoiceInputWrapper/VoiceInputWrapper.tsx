@@ -10,6 +10,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, {
   Extrapolation,
   LinearTransition,
@@ -490,8 +491,24 @@ const VoiceInputWrapper = ({
       setConnected(false);
     });
 
-    pcClient.on('error', (error) => {
+    pcClient.on('error', async (error) => {
       console.error('Pipecat error:', error);
+      if (
+        (error.data as { message?: string })?.message
+          ?.toLowerCase()
+          .includes('sarvam')
+      ) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchMakerCall,
+          eventName: 'Restarting due to sarvam error',
+        });
+        if (reconnecting.current) return;
+        reconnecting.current = true;
+        await pipecatClientRef.current?.disconnect();
+        await reconnectCall();
+        reconnecting.current = false;
+        return;
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onError?.((error as any)?.message || 'Unknown error');
       setSessionStatus('idle');
