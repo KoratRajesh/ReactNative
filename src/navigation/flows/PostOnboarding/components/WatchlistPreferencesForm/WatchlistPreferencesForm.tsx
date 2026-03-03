@@ -193,14 +193,18 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         });
       } else {
         dispatch({ item, action: 'ADD' });
-        handleCountChange(musicItems.size + 1);
+        const newMap = new Map(musicItems);
+        newMap.set(item.externalId, item);
+        handleCountChange(newMap.size, newMap);
       }
     };
 
     const removeArtist = (item: WatchlistItem) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
-      handleCountChange(musicItems.size - 1);
+      const newMap = new Map(musicItems);
+      newMap.delete(item.externalId);
+      handleCountChange(newMap.size, newMap);
       suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
     };
 
@@ -222,7 +226,10 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
 
         dispatch({ action: 'INITIALIZE', list });
         if (!firstCheck.current) {
-          handleCountChange(watchList.length);
+          handleCountChange(
+            watchList.length,
+            new Map(list.map((i) => [i.externalId, i]))
+          );
           firstCheck.current = true;
         }
         // handleCountChange(watchList.length);

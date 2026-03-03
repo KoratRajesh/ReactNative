@@ -2,7 +2,7 @@ import { UnregisteredArtist } from '@types';
 
 export type Props = {
   onSuccess?: () => void;
-  handleCountChange: (mapSize: number) => void;
+  handleCountChange: (mapSize: number, items: Map<string, ArtistItem>) => void;
   flow: string;
   hideHeader?: boolean;
 };

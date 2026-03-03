@@ -249,14 +249,18 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         });
       } else {
         dispatch({ item, action: 'ADD' });
-        handleCountChange(musicItems.size + 1);
+        const newMap = new Map(musicItems);
+        newMap.set(item.externalId, item);
+        handleCountChange(newMap.size, newMap);
       }
     };
 
     const removeArtist = (item: ArtistItem) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
-      handleCountChange(musicItems.size - 1);
+      const newMap = new Map(musicItems);
+      newMap.delete(item.externalId);
+      handleCountChange(newMap.size, newMap);
       suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
     };
 
@@ -278,7 +282,10 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
           list.push({ ...item, selectedFrom: 'initial' });
         });
         if (!firstCheck.current) {
-          handleCountChange(artistList.length);
+          handleCountChange(
+            artistList.length,
+            new Map(list.map((i) => [i.externalId, i]))
+          );
           firstCheck.current = true;
         }
         // handleCountChange(artistList.length);

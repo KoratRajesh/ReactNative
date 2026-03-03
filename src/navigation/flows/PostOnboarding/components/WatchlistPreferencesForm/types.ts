@@ -12,6 +12,9 @@ export type WatchlistItem = UnregisteredWatchlistItem & {
 export type Props = {
   onSuccess?: () => void;
   flow: string;
-  handleCountChange: (mapSize: number) => void;
+  handleCountChange: (
+    mapSize: number,
+    items: Map<number, WatchlistItem>
+  ) => void;
   hideHeader?: boolean;
 };
