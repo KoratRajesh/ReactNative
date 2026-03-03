@@ -573,7 +573,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const listRef = useRef<LegendListRef>(null);
   const scrollToBottom = useCallback(() => {
     setTimeout(() => {
-      listRef.current?.scrollToOffset({ offset: 0, animated: true });
+      // With oldest-first (non-inverted) data, the newest messages are at the
+      // END of the list. scrollToOffset({ offset: 0 }) was the TOP (oldest),
+      // which caused the chat to jump up when pressing Send.
+      listRef.current?.scrollToEnd({ animated: true });
       lastReadMutate({
         chatRoomId: chatRoomId,
         isCustomerSupport: false,

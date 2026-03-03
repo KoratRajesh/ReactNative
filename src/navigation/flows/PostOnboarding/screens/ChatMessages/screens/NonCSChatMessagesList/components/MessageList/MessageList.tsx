@@ -29,6 +29,7 @@ import {
   ActivityIndicator,
   AppState,
   AppStateStatus,
+  Keyboard,
   Pressable,
   View,
 } from 'react-native';
@@ -90,7 +91,7 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
       // Flatten and reverse so that index 0 = oldest message, which is
       // what alignItemsAtEnd + maintainScrollAtEnd expect for a chat interface.
       const flatMessages = data?.pages.flat() || [];
-      return [...flatMessages].reverse();
+      return flatMessages.reverse();
     }, [data?.pages]);
 
     const {
@@ -300,24 +301,15 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
           otherUserId: otherUserId,
         });
 
-        // If the newest message changed (i.e. a new message arrived, not just
-        // older pages loading at the top), scroll to the bottom so the user
-        // sees the new message.
-        const isNewMessageArrived =
-          currentNewestMessageId !== prevNewestMessageIdRef.current;
-        if (
-          isNewMessageArrived &&
-          listRef &&
-          typeof listRef !== 'function' &&
-          listRef.current
-        ) {
-          listRef.current.scrollToEnd({ animated: true });
-        }
+        // maintainScrollAtEnd on LegendList automatically scrolls to the bottom
+        // when new items are appended and the user is near the end. We must NOT
+        // call scrollToEnd here manually — doing so before the list has re-rendered
+        // with the new data causes it to scroll to the wrong position (the top).
 
         prevMessagesLengthRef.current = messages.length;
         prevNewestMessageIdRef.current = currentNewestMessageId;
       }
-    }, [messages, mutate, chatRoomId, listRef, otherUserId]);
+    }, [messages, mutate, chatRoomId, otherUserId]);
     const renderItem = useCallback(
       ({ item, index }: { item: DBMessageV2; index: number }) => {
         if (item.type === 'lastReadInfo') return null;
@@ -463,6 +455,37 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
     const hasScrolledToEndOnce = useRef<boolean>(false);
     const renderStartTime = useRef(Date.now());
     const initialRenderDone = useRef<boolean>(false);
+    const onLayout = useCallback(() => {
+      if (messages?.length) {
+        if (!hasScrolledToEndOnce.current) {
+          listRef &&
+            typeof listRef !== 'function' &&
+            listRef.current?.scrollToEnd({ animated: false });
+          hasScrolledToEndOnce.current = true;
+        }
+
+        if (!initialRenderDone.current) {
+          const renderTime = Date.now() - renderStartTime.current;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.Chatroom,
+            eventName: 'Chatroom Open to Render Complete',
+            properties: {
+              chatRoomId,
+              renderTime,
+            },
+          });
+          initialRenderDone.current = true;
+        }
+      }
+    }, [chatRoomId, listRef, messages?.length]);
+    useEffect(() => {
+      const subscription = Keyboard.addListener('keyboardDidShow', () => {
+        listRef &&
+          typeof listRef !== 'function' &&
+          listRef.current?.scrollToEnd({ animated: false });
+      });
+      return () => subscription.remove();
+    }, [listRef]);
     return (
       <>
         <Show
@@ -472,10 +495,6 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
           <>
             <LegendList
               ref={listRef}
-              // Chat interface props: align items to the bottom, keep scroll
-              // pinned to the bottom when new messages arrive, and prevent
-              // items above the viewport from shifting the view when older
-              // pages load.
               alignItemsAtEnd
               maintainScrollAtEnd
               contentContainerStyle={styles.list}
@@ -489,35 +508,10 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
               getItemType={(item: DBMessageV2) =>
                 item.type || 'unknown_message'
               }
-              // Scrolling UP toward the start = requesting older messages
+              onLayout={onLayout}
               onStartReached={_onStartReached}
               onStartReachedThreshold={0.5}
               onViewableItemsChanged={_onViewableItemsChanged}
-              onLayout={() => {
-                if (messages?.length) {
-                  // Scroll to bottom (newest message) on first layout so the
-                  // user doesn't land on the oldest message.
-                  if (!hasScrolledToEndOnce.current) {
-                    listRef &&
-                      typeof listRef !== 'function' &&
-                      listRef.current?.scrollToEnd({ animated: false });
-                    hasScrolledToEndOnce.current = true;
-                  }
-
-                  if (!initialRenderDone.current) {
-                    const renderTime = Date.now() - renderStartTime.current;
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.Chatroom,
-                      eventName: 'Chatroom Open to Render Complete',
-                      properties: {
-                        chatRoomId,
-                        renderTime,
-                      },
-                    });
-                    initialRenderDone.current = true;
-                  }
-                }
-              }}
             />
             {/* Loading indicator shown at the top when fetching older messages */}
             <Show when={isFetchingNextPage}>
