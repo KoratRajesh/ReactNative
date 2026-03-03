@@ -226,6 +226,7 @@ const MeetScreen = ({ navigation }: Props) => {
           bucket_wise_count: bucketWiseCount,
           microphone_access_status: value,
           no_of_interview_types: noOfInterviewTypes,
+          curation_id: curatedForYou?.curationId,
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
           ...(properties ?? {}),
@@ -233,6 +234,7 @@ const MeetScreen = ({ navigation }: Props) => {
       });
     },
     [
+      curatedForYou?.curationId,
       matchMakerBuckets,
       bucketWiseCount,
       revealPendingMatches?.pages,
@@ -299,10 +301,11 @@ const MeetScreen = ({ navigation }: Props) => {
       );
       const analyticsProps = cat
         ? {
-            match_maker_bucket: cat?.categoryName,
+            selected_bucket: cat?.categoryName,
             custom_header: cat?.categoryHeader,
             profiles_in_selected_bucket:
               cat?.count || cat?.profiles?.length || 0,
+            curation_id: curatedForYou?.curationId,
           }
         : {};
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
