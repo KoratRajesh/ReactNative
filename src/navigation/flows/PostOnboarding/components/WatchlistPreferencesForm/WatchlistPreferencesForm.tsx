@@ -1,6 +1,6 @@
 import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
 
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import styles from './styles';
 import Constants from 'expo-constants';
 import { UserProfile } from '@types';
@@ -37,7 +37,7 @@ const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
 const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
-  ({ onSuccess, flow, handleCountChange }, ref) => {
+  ({ onSuccess, flow, handleCountChange, hideHeader = false }, ref) => {
     const setSearchTerm = useContext(SearchTermSetterContext);
     const queryClient = useQueryClient();
     const suggestionRef = useRef<SuggestionRef>(null);
@@ -240,16 +240,18 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
     return (
       <TouchableWithoutFeedback onPress={onScreenPress}>
         <View style={{ gap: 24, marginTop: 8 }}>
-          <View style={styles.headerText}>
-            <StyledText style={styles.titleText} variant="h3">
-              {flow === 'onboarding'
-                ? `🎬 Add your favourite Movies & T.V. Shows`
-                : `🎬 Flaunt your binge list`}
-            </StyledText>
-            <StyledText style={styles.extraMetaText}>
-              {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
-            </StyledText>
-          </View>
+          <Show when={!hideHeader}>
+            <View style={styles.headerText}>
+              <StyledText style={styles.titleText} variant="h3">
+                {flow === 'onboarding'
+                  ? `🎬 Add your favourite Movies & T.V. Shows`
+                  : `🎬 Flaunt your binge list`}
+              </StyledText>
+              <StyledText style={styles.extraMetaText}>
+                {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
+              </StyledText>
+            </View>
+          </Show>
           <View style={{ gap: 32 }}>
             <SearchArtists
               flow={flow}

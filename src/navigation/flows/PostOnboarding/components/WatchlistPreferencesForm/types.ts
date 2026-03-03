@@ -13,4 +13,5 @@ export type Props = {
   onSuccess?: () => void;
   flow: string;
   handleCountChange: (mapSize: number) => void;
+  hideHeader?: boolean;
 };

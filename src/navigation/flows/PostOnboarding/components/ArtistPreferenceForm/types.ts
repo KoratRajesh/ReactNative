@@ -4,6 +4,7 @@ export type Props = {
   onSuccess?: () => void;
   handleCountChange: (mapSize: number) => void;
   flow: string;
+  hideHeader?: boolean;
 };
 
 export type ArtistItem = UnregisteredArtist & {
