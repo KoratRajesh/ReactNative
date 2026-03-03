@@ -75,11 +75,16 @@ const NewAiProfileRevealView = ({
   route,
 }: {
   route: RouteProp<{
-    params: { profile: Profile; onBackPress: () => void; flow?: string };
+    params: {
+      profile: Profile;
+      onBackPress: () => void;
+      flow?: string;
+      props?: Record<string, unknown>;
+    };
   }>;
 }) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
-  const { profile, onBackPress, flow } = route.params;
+  const { profile, onBackPress, flow, props } = route.params;
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
@@ -227,6 +232,7 @@ const NewAiProfileRevealView = ({
         price: selectedPlans[0]?.productDetails?.price ?? 0,
         groupType: selectedPlans[0]?.productDetails?.groupType,
         ...(flow ? { flow } : {}),
+        ...(props ?? {}),
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PaymentFailedPopup,
@@ -234,7 +240,7 @@ const NewAiProfileRevealView = ({
         properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [item, selectedPlans, flow]
+    [item, selectedPlans, flow, props]
   );
 
   const offerType = useMemo(
@@ -258,6 +264,7 @@ const NewAiProfileRevealView = ({
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         ...(flow ? { flow } : {}),
+        ...(props ?? {}),
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
@@ -265,7 +272,7 @@ const NewAiProfileRevealView = ({
         properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [abExperiment, item, offerType, flow]
+    [abExperiment, item, offerType, flow, props]
   );
 
   const paymentSuccessBalance = useMemo(() => {
@@ -415,11 +422,12 @@ const NewAiProfileRevealView = ({
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
           ...(flow ? { flow } : {}),
+          ...(props ?? {}),
         },
       });
     }
     setSuccessWithInfoModalVisible(true);
-  }, [selectedPlans, abExperiment, flow]);
+  }, [selectedPlans, abExperiment, flow, props]);
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {

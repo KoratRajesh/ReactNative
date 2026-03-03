@@ -192,6 +192,16 @@ const MeetScreen = ({ navigation }: Props) => {
     );
   }, [curatedForYou?.categories]);
 
+  const matchMakerBuckets = useMemo(() => {
+    return (curatedForYou?.categories ?? []).map((cat) => cat.categoryName);
+  }, [curatedForYou?.categories]);
+
+  const bucketWiseCount = useMemo(() => {
+    return (curatedForYou?.categories ?? []).map(
+      (cat) => `${cat.categoryName}_${cat.count || cat.profiles?.length || 0}`
+    );
+  }, [curatedForYou?.categories]);
+
   const noOfInterviewTypes = useMemo(() => {
     return (captureIdealMatch ? 1 : 0) + (captureAboutMe ? 1 : 0);
   }, [captureIdealMatch, captureAboutMe]);
@@ -211,6 +221,8 @@ const MeetScreen = ({ navigation }: Props) => {
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
           no_of_profiles: totalProfilesCount,
+          match_maker_buckets: matchMakerBuckets,
+          bucket_wise_count: bucketWiseCount,
           microphone_access_status: value,
           no_of_interview_types: noOfInterviewTypes,
           unreacted_revealed_profiles:
@@ -220,6 +232,8 @@ const MeetScreen = ({ navigation }: Props) => {
       });
     },
     [
+      matchMakerBuckets,
+      bucketWiseCount,
       revealPendingMatches?.pages,
       totalProfilesCount,
       totalReveals,
@@ -279,8 +293,20 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const onPressProfile = useCallback(
     async (profile: Profile) => {
+      const cat = (curatedForYou?.categories ?? []).find((cat) =>
+        cat.profiles.some((p) => p.userId === profile.userId)
+      );
+      const analyticsProps = cat
+        ? {
+            match_maker_bucket: cat?.categoryName,
+            custom_header: cat?.categoryHeader,
+            profiles_in_selected_bucket:
+              cat?.count || cat?.profiles?.length || 0,
+          }
+        : {};
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
         other_user_id: profile.userId,
+        ...analyticsProps,
       });
       if (profile.revealed) {
         skipOpenedEventRef.current = true;
@@ -292,6 +318,7 @@ const MeetScreen = ({ navigation }: Props) => {
             (p) => p.otherUserProfile.userId === profile.userId
           ),
           screenType: 'U1_ORACLE_CURATED_PENDING',
+          props: analyticsProps,
         });
         return;
       }
@@ -306,11 +333,13 @@ const MeetScreen = ({ navigation }: Props) => {
           'Profile Mini-Reveal - Appeared',
           {
             other_user_id: profile.userId,
+            ...analyticsProps,
           }
         );
         navigation.navigate('NewAiProfileRevealView', {
           profile: profile,
           flow: 'match_maker',
+          props: analyticsProps,
           onBackPress: async () => {
             const data = await revealMatchMutation({
               userId: profile.userId,
@@ -323,6 +352,7 @@ const MeetScreen = ({ navigation }: Props) => {
               globalSearchSelectedProfile: data.pendingMatch,
               screenType: 'U1_ORACLE_CURATED_REVEAL',
               undoFrom: 'global-ai-search',
+              props: analyticsProps,
             });
           },
         });
@@ -339,6 +369,7 @@ const MeetScreen = ({ navigation }: Props) => {
           animation: 'slide_from_bottom',
           globalSearchSelectedProfile: data.pendingMatch,
           screenType: 'U1_ORACLE_CURATED_REVEAL',
+          props: analyticsProps,
         });
       }
     },
@@ -348,6 +379,7 @@ const MeetScreen = ({ navigation }: Props) => {
       navigation,
       revealMatchMutation,
       revealedProfiles,
+      curatedForYou?.categories,
     ]
   );
 
@@ -355,7 +387,7 @@ const MeetScreen = ({ navigation }: Props) => {
     ({ item }: { item: OracleCuratedForYouCategorie }) => (
       <ProfileSection
         profiles={item.profiles}
-        title={item.category}
+        title={item.categoryHeader}
         totalCount={item.count}
         onPressProfile={onPressProfile}
         onProfileVisible={trackProfile}
@@ -549,7 +581,7 @@ const MeetScreen = ({ navigation }: Props) => {
   );
 
   const keyExtractor = useCallback(
-    (item: OracleCuratedForYouCategorie) => item.category.toString(),
+    (item: OracleCuratedForYouCategorie) => item.categoryName.toString(),
     []
   );
   const listData = useMemo(() => {

@@ -191,6 +191,7 @@ type PostOnboardingFlowStackParamList = {
       | 'U1_AI_SEARCH_PENDING'
       | 'U1_ORACLE_CURATED_REVEAL'
       | 'U1_ORACLE_CURATED_PENDING';
+    props?: Record<string, unknown>;
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -355,6 +356,7 @@ type PostOnboardingFlowStackParamList = {
     profile: Profile;
     onBackPress: () => void;
     flow?: string;
+    props?: Record<string, unknown>;
   };
   RevealPendingMatches: undefined;
   RevealOraclePendingMatches: undefined;

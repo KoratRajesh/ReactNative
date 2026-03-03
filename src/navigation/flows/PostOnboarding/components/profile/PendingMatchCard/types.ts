@@ -41,6 +41,7 @@ export interface Props {
     | 'U1_ORACLE_CURATED_REVEAL'
     | 'U1_ORACLE_CURATED_PENDING';
   isFromAiSearch?: boolean;
+  analyticsProps?: Record<string, unknown>;
 }
 
 export type PendingMatchRef = {

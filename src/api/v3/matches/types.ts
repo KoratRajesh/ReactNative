@@ -329,7 +329,8 @@ export type OracleCuratedForYouRaw = {
 export type OracleCuratedForYouCategorieRaw = {
   profiles: ProfileRaw[];
   count: number;
-  category: string;
+  category_name: string;
+  category_header: string;
 };
 export type GlobalSerchMiniProfilesRaw = {
   profiles: ProfileRaw[];

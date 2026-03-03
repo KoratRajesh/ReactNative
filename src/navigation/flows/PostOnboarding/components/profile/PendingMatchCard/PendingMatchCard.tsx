@@ -98,6 +98,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       undoFrom,
       isFromAiSearch,
       screenType,
+      analyticsProps = {},
     },
     ref
   ) => {
@@ -307,6 +308,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             ...getCommonProperties(),
             ...commonMixPanelProperties,
             ...(properties ?? {}),
+            ...analyticsProps,
             time_spent,
             ai_search_type:
               screenType === 'U1_ORACLE_CURATED_PENDING' ||
@@ -332,6 +334,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         isFromAiSearch,
         screenType,
         startTime,
+        analyticsProps,
       ]
     );
 
