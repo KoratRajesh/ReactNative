@@ -47,7 +47,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { ChatRoomUser, DBMessageV2, PurchasableGroupTypes } from '@types';
+import { ChatRoomUser, PurchasableGroupTypes } from '@types';
 import {
   KeyboardAdjustableFrame,
   MessagesPageHeader,
@@ -112,7 +112,7 @@ import { BlockUserMeta } from '@api/v1/users/block/types';
 import Clipboard from '@react-native-clipboard/clipboard';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
-import { FlashList } from '@shopify/flash-list';
+import { LegendListRef } from '@legendapp/list';
 import { NewGenieView } from './components/Genie';
 import { PreferenceTypes } from '../../../Preferences/types';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
@@ -570,7 +570,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const shownWeMet = useRef(false);
 
-  const listRef = useRef<FlashList<DBMessageV2>>(null);
+  const listRef = useRef<LegendListRef>(null);
   const scrollToBottom = useCallback(() => {
     setTimeout(() => {
       listRef.current?.scrollToOffset({ offset: 0, animated: true });
