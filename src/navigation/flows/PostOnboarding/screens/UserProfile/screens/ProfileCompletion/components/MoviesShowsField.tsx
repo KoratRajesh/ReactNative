@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   WatchlistItem,
   WatchlistPreferenceRef,
@@ -15,10 +15,20 @@ const ITEMS_MAX_COUNT: number =
 
 import { RenderedComponentProps } from '../types';
 
-const MoviesShowsField = ({ onValueChange }: RenderedComponentProps) => {
+const MoviesShowsField = ({
+  onValueChange,
+  onSearchFocus,
+}: RenderedComponentProps) => {
   // const [loading, setLoading] = useState(false);
   const [count, setCount] = useState(0);
   const watchlistRef = useRef<WatchlistPreferenceRef>(null);
+
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      onSearchFocus?.();
+    });
+    return () => sub.remove();
+  }, [onSearchFocus]);
 
   const onUploadSuccess = () => {
     // setLoading(false);

@@ -1,4 +1,4 @@
-import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
+import { EditCardRef, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
@@ -434,7 +434,7 @@ const Card = forwardRef<EditCardRef, Props>(
       }, 250);
     };
 
-    const saveField = useCallback(
+    /*const saveField = useCallback(
       (currentField: BasicDetailsFields) => {
         const fieldsSequence: BasicDetailsFields[] = [
           BasicDetailsFields.pronouns,
@@ -563,17 +563,20 @@ const Card = forwardRef<EditCardRef, Props>(
         user?.drinkingHabit,
         user?.smokingHabit,
       ]
-    );
+    );*/
 
     const openMoreAboutMeFields = useCallback(() => {
       scrollViewRef.current?.scrollTo({
         y: moreSectionsOffset.y + 320,
         animated: true,
       });
-      setTimeout(() => setHighlightMoreSection(true), 500);
-      setTimeout(() => setHighlightMoreSection(false), 1500);
-      openMoreAboutMe(AboutMeFields.religiousBelief);
-    }, [openMoreAboutMe, moreSectionsOffset.y]);
+      setTimeout(() => {
+        setHighlightMoreSection(true);
+        setTimeout(() => setHighlightMoreSection(false), 1000);
+      }, 500);
+      // openMoreAboutMe(AboutMeFields.religiousBelief);
+      religionFieldRef?.current?.onAddField();
+    }, [moreSectionsOffset.y]);
 
     useImperativeHandle(
       editCardRef,
@@ -649,7 +652,7 @@ const Card = forwardRef<EditCardRef, Props>(
                   <PronounsField
                     ref={pronounsFieldRef}
                     onSave={() => {
-                      saveField(BasicDetailsFields.pronouns);
+                      // saveField(BasicDetailsFields.pronouns);
                     }}
                   />
                   <Show when={!isUnderAge}>
@@ -658,7 +661,7 @@ const Card = forwardRef<EditCardRef, Props>(
                       <WorkField
                         ref={workFieldRef}
                         onSave={() => {
-                          saveField(BasicDetailsFields.work);
+                          // saveField(BasicDetailsFields.work);
                         }}
                       />
                     </>
@@ -668,14 +671,14 @@ const Card = forwardRef<EditCardRef, Props>(
                     ref={schoolFieldRef}
                     isUnderAge={isUnderAge}
                     onSave={() => {
-                      saveField(BasicDetailsFields.school);
+                      // saveField(BasicDetailsFields.school);
                     }}
                   />
                   <View style={styles.divider} />
                   <HometownField
                     ref={hometownFieldRef}
                     onSave={() => {
-                      saveField(BasicDetailsFields.hometown);
+                      // saveField(BasicDetailsFields.hometown);
                     }}
                   />
                   <View style={styles.divider} />
@@ -719,33 +722,37 @@ const Card = forwardRef<EditCardRef, Props>(
                     >
                       <ReligionField
                         ref={religionFieldRef}
-                        onSave={() =>
-                          openMoreAboutMe(AboutMeFields.religiousBelief)
-                        }
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.religiousBelief)
+                        }}
                       />
                       <View style={styles.divider} />
                       <HeightField
                         ref={heightFieldRef}
-                        onSave={() => openMoreAboutMe(AboutMeFields.height)}
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.height)
+                        }}
                       />
                       <View style={styles.divider} />
                       <DrinkingField
                         ref={drinkingFieldRef}
-                        onSave={() =>
-                          openMoreAboutMe(AboutMeFields.drinkingHabit)
-                        }
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.drinkingHabit);
+                        }}
                       />
                       <View style={styles.divider} />
                       <SmokingField
                         ref={smokingFieldRef}
-                        onSave={() =>
-                          openMoreAboutMe(AboutMeFields.smokingHabit)
-                        }
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.smokingHabit)
+                        }}
                       />
                       <View style={styles.divider} />
                       <ZodiacSignField
                         ref={zodiacSignFieldRef}
-                        onSave={() => openMoreAboutMe(AboutMeFields.zodiacSign)}
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.zodiacSign);
+                        }}
                       />
                     </View>
                   </View>

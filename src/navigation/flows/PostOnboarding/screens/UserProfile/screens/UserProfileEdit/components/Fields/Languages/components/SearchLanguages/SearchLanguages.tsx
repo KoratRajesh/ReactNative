@@ -17,7 +17,7 @@ import { colors } from '@foundation';
 import { Props } from './types';
 import { useLanguageSearchQuery } from '@hooks';
 
-const SearchLanguages = ({ onAdd }: Props) => {
+const SearchLanguages = ({ onAdd, onFocus }: Props) => {
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const {
@@ -47,6 +47,7 @@ const SearchLanguages = ({ onAdd }: Props) => {
         maxLength={64}
         placeholder="search for a language"
         onChangeText={debouncedSetSearchTerm}
+        onFocus={onFocus}
       />
       <Show when={isSearchResultsVisible}>
         <View style={styles.searchResults}>

@@ -74,7 +74,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { data } = useUserDetailsQuery();
   const viewProfileRef = useRef<BottomSheetRef>(null);
   const openedRef = useRef(false);
-  const profileRef = useRef<UserProfile | undefined>();
+  const profileRef = useRef<UserProfile | undefined>(undefined);
   const { data: welcomeData } = useWelcomeApiQuery();
   useEffect(() => {
     const profileData = queryClient.getQueryData<UserProfile>(
@@ -660,6 +660,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     navigation.navigate('Interests', {
       mode: interestsCount > 0 ? 'edit' : 'add',
       source,
+      openProfileCompletion: true,
     });
   };
 

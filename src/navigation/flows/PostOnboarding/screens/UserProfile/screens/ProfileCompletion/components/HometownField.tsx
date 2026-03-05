@@ -5,7 +5,11 @@ import SearchHometown from '../../UserProfileEdit/components/Fields/Hometown/com
 import { RenderedComponentProps } from '../types';
 import { useEffect, useState } from 'react';
 
-const HometownField = ({ onValueChange, userData }: RenderedComponentProps) => {
+const HometownField = ({
+  onValueChange,
+  userData,
+  onSearchFocus,
+}: RenderedComponentProps) => {
   const [selectedHometown, setSelectedHometown] = useState(
     userData?.hometown ?? ''
   );
@@ -29,6 +33,7 @@ const HometownField = ({ onValueChange, userData }: RenderedComponentProps) => {
         hometown={selectedHometown}
         showFallbackUI={false}
         onAdd={onSelectHometown}
+        onFocus={onSearchFocus}
       />
     </View>
   );

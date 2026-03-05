@@ -18,7 +18,12 @@ import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 import { useHometownSearchQuery } from '@hooks';
 
-const SearchHometown = ({ onAdd, hometown, showFallbackUI = true }: Props) => {
+const SearchHometown = ({
+  onAdd,
+  hometown,
+  showFallbackUI = true,
+  onFocus,
+}: Props) => {
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const {
@@ -56,6 +61,7 @@ const SearchHometown = ({ onAdd, hometown, showFallbackUI = true }: Props) => {
         defaultValue={hometown}
         placeholder="Find your hometown"
         onChangeText={debouncedSetSearchTerm}
+        onFocus={onFocus}
       />
       <Show
         when={isSearchResultsVisible}

@@ -1,8 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
 import ArtistPreferenceForm from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/ArtistPreferenceForm';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArtistItem,
   ArtistPreferenceRef,
@@ -14,9 +14,19 @@ import { RenderedComponentProps } from '../types';
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
-const PlaylistField = ({ onValueChange }: RenderedComponentProps) => {
+const PlaylistField = ({
+  onValueChange,
+  onSearchFocus,
+}: RenderedComponentProps) => {
   const artistRef = useRef<ArtistPreferenceRef>(null);
   const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      onSearchFocus?.();
+    });
+    return () => sub.remove();
+  }, [onSearchFocus]);
 
   const onUploadSuccess = () => {};
 

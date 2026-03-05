@@ -13,6 +13,7 @@ const MAX_LANGUAGES = 5;
 const LanguagesField = ({
   onValueChange,
   userData,
+  onSearchFocus,
 }: RenderedComponentProps) => {
   const languages = useMemo(
     () => userData?.languages ?? [],
@@ -55,7 +56,7 @@ const LanguagesField = ({
       />
       <Pressable style={styles.wrapper} onPress={dismissKeyboard}>
         <Show when={localLanguages.length < MAX_LANGUAGES}>
-          <SearchLanguages onAdd={onPressLang} />
+          <SearchLanguages onAdd={onPressLang} onFocus={onSearchFocus} />
         </Show>
         <View style={styles.languages}>
           {Array.from(

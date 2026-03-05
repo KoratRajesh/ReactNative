@@ -358,6 +358,7 @@ type PostOnboardingFlowStackParamList = {
   Interests: {
     mode: 'edit' | 'add';
     source: 'My Profile' | 'Profile Preview' | 'Meme Swipe';
+    openProfileCompletion?: boolean;
   };
   PhotoCaption: {
     isUpdate: boolean;

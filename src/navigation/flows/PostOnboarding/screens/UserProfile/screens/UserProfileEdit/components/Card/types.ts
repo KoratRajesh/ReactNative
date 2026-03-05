@@ -43,18 +43,18 @@ export type EditCardRef = {
   openReligiousBeliefs: () => void;
 };
 
-export enum AboutMeFields {
-  religiousBelief,
-  height,
-  drinkingHabit,
-  smokingHabit,
-  zodiacSign,
-}
+// export enum AboutMeFields {
+//   religiousBelief,
+//   height,
+//   drinkingHabit,
+//   smokingHabit,
+//   zodiacSign,
+// }
 
-export enum BasicDetailsFields {
-  pronouns,
-  work,
-  school,
-  hometown,
-  datingIntentions,
-}
+// export enum BasicDetailsFields {
+//   pronouns,
+//   work,
+//   school,
+//   hometown,
+//   datingIntentions,
+// }

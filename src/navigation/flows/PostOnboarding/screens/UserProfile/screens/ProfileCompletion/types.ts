@@ -24,4 +24,5 @@ export type RenderedComponentProps = {
     hasValue: boolean,
     data?: SaveUserProfileAPIInputData
   ) => void;
+  onSearchFocus?: () => void;
 };

@@ -275,7 +275,14 @@ const InterestsListScreen = ({ navigation, route }: Props) => {
 
   const onSuccess = () => {
     logInterestEvent(EventEnum.MyInterestsScreen, 'Interests Saved');
-    navigateToPrevScreen();
+    if (route.params.openProfileCompletion) {
+      navigation.replace('UserProfile', {
+        screen: 'ProfileCompletion',
+        params: { field: 'interests' },
+      });
+    } else {
+      navigateToPrevScreen();
+    }
   };
 
   const onPressSave = () => {

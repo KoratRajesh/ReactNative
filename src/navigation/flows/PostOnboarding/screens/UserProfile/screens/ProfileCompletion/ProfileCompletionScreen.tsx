@@ -119,6 +119,11 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
   const [pendingData, setPendingData] =
     useState<SaveUserProfileAPIInputData | null>(null);
 
+  const scrollViewRef = useRef<ScrollView>(null);
+  const onSearchFocus = useCallback(() => {
+    scrollViewRef.current?.scrollTo({ y: 140, animated: true });
+  }, []);
+
   const currentFieldIndex = PROFILE_COMPLETION_FIELDS.indexOf(field);
   const progress = userData?.profileCompletionPercentage ?? 0;
 
@@ -255,6 +260,8 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
           onTapBack={onTapClose}
         />
         <ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           style={styles.bodyWrap}
@@ -262,6 +269,7 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
           <RenderedFieldList
             field={field}
             userData={userData}
+            onSearchFocus={onSearchFocus}
             onValueChange={onValueChange}
           />
         </ScrollView>
@@ -285,6 +293,7 @@ const RenderedFieldList = ({
   field,
   userData,
   onValueChange,
+  onSearchFocus,
 }: RenderedComponentProps) => {
   let componentToRender: ReactNode = null;
 
@@ -330,6 +339,7 @@ const RenderedFieldList = ({
         <HometownField
           field={field}
           userData={userData}
+          onSearchFocus={onSearchFocus}
           onValueChange={onValueChange}
         />
       );
@@ -339,6 +349,7 @@ const RenderedFieldList = ({
         <LanguagesField
           field={field}
           userData={userData}
+          onSearchFocus={onSearchFocus}
           onValueChange={onValueChange}
         />
       );
@@ -411,6 +422,7 @@ const RenderedFieldList = ({
         <MoviesShowsField
           field={field}
           userData={userData}
+          onSearchFocus={onSearchFocus}
           onValueChange={onValueChange}
         />
       );
@@ -420,6 +432,7 @@ const RenderedFieldList = ({
         <PlaylistField
           field={field}
           userData={userData}
+          onSearchFocus={onSearchFocus}
           onValueChange={onValueChange}
         />
       );
