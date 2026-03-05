@@ -17,7 +17,8 @@ const WorkField = ({ onValueChange, userData }: RenderedComponentProps) => {
 
   const handleChangeText = (text: string) => {
     setValue(text);
-    onValueChange(text.length > 0, { work: text });
+    const newValue = text.trim();
+    onValueChange(newValue.length > 0, { work: newValue });
   };
 
   return (

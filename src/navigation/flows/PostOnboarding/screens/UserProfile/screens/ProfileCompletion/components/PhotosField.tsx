@@ -15,7 +15,7 @@ const PhotosField = ({ onValueChange }: RenderedComponentProps) => {
   });
 
   useEffect(() => {
-    onValueChange(userMedia.length >= 2, { userMedia });
+    onValueChange(userMedia.length >= 1);
   }, [userMedia, onValueChange]);
 
   return (

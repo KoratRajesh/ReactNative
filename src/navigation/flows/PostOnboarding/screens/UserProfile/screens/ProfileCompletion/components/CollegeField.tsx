@@ -17,7 +17,8 @@ const CollegeField = ({ onValueChange, userData }: RenderedComponentProps) => {
 
   const handleChangeText = (text: string) => {
     setValue(text);
-    onValueChange(text.length > 0, { school: text });
+    const newValue = text.trim();
+    onValueChange(newValue.length > 0, { school: newValue });
   };
 
   return (
