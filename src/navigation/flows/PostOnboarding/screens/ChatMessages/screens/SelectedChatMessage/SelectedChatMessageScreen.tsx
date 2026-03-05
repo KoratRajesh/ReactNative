@@ -457,7 +457,6 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   ) : (
                     <View
                       style={{
-                        alignItems: 'center',
                         justifyContent: 'center',
                         borderTopWidth: 1,
                         borderTopColor: colors.divider.dividerWhiteDiv,
