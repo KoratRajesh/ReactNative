@@ -463,18 +463,23 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
           <>
             <FlashList
               ref={listRef}
-              contentContainerStyle={styles.list}
               data={displayMessages}
               keyExtractor={keyExtractor}
               keyboardShouldPersistTaps="handled"
               renderItem={renderItem}
               showsVerticalScrollIndicator={false}
               style={{ flex: 1 }}
+              contentContainerStyle={[
+                styles.list,
+                displayMessages.length > 5
+                  ? { flexGrow: 1, justifyContent: 'flex-end' }
+                  : {},
+              ]}
               getItemType={(item: DBMessageV2) =>
                 item.type || 'unknown_message'
               }
               maintainVisibleContentPosition={{
-                startRenderingFromBottom: true,
+                startRenderingFromBottom: displayMessages.length > 5,
                 autoscrollToBottomThreshold: 0,
                 animateAutoScrollToBottom: true,
               }}
