@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { PROFILE_COMPLETION_FIELDS, isFieldFilled } from './utils';
 import Toast from 'react-native-toast-message';
 import {
   BioField,
@@ -26,7 +27,6 @@ import { ReactNode, useCallback, useRef, useState } from 'react';
 import { ProfileCompletionFieldType } from '../../types';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { UserProfile } from '@types';
 import type { SaveUserProfileAPIInputData } from '@api/v2/users/profiles/types';
 
 const FIELD_TITLE_MAP: Record<ProfileCompletionFieldType, string> = {
@@ -46,68 +46,6 @@ const FIELD_TITLE_MAP: Record<ProfileCompletionFieldType, string> = {
   bio: 'Bio',
   prompts: 'Prompts',
   verification: 'Verification',
-};
-
-const PROFILE_COMPLETION_FIELDS: ProfileCompletionFieldType[] = [
-  'photos',
-  'pronoun',
-  'work',
-  'college',
-  'hometown',
-  'languages',
-  'religiousBeliefs',
-  'height',
-  'drinking',
-  'smoking',
-  'interests',
-  'moviesShows',
-  'playlist',
-  'bio',
-  'prompts',
-  'verification',
-];
-
-const isFieldFilled = (
-  userData: UserProfile | undefined,
-  field: ProfileCompletionFieldType
-) => {
-  if (!userData) return false;
-  switch (field) {
-    case 'photos':
-      return (userData.userMedia?.length ?? 0) > 5;
-    case 'pronoun':
-      return (userData.pronouns?.length ?? 0) > 0;
-    case 'work':
-      return !!userData.work;
-    case 'college':
-      return !!userData.school;
-    case 'hometown':
-      return !!userData.hometown;
-    case 'languages':
-      return (userData.languages?.length ?? 0) > 0;
-    case 'religiousBeliefs':
-      return !!userData.religiousBelief;
-    case 'height':
-      return !!userData.height;
-    case 'drinking':
-      return !!userData.drinkingHabit;
-    case 'smoking':
-      return !!userData.smokingHabit;
-    case 'interests':
-      return (userData.interests?.length ?? 0) > 5;
-    case 'moviesShows':
-      return (userData.watchlist?.length ?? 0) > 3;
-    case 'playlist':
-      return (userData.artists?.length ?? 0) > 3;
-    case 'bio':
-      return !!userData.bio;
-    case 'prompts':
-      return (userData.bioPromptResponses?.length ?? 0) > 1;
-    case 'verification':
-      return userData.verificationState === 'VERIFIED';
-    default:
-      return false;
-  }
 };
 
 const ProfileCompletionScreen = ({ navigation, route }: Props) => {
