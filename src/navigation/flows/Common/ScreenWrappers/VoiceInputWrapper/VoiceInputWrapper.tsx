@@ -493,8 +493,15 @@ const VoiceInputWrapper = ({
 
     pcClient.on('error', async (error) => {
       console.error('Pipecat error:', error);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchMakerCall,
+        eventName: 'Error Appeared',
+        properties: {
+          error: JSON.stringify(error),
+        },
+      });
       if (
-        (error.data as { message?: string })?.message
+        (error.data as { error?: string })?.error
           ?.toLowerCase()
           .includes('sarvam')
       ) {
@@ -510,7 +517,7 @@ const VoiceInputWrapper = ({
         return;
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onError?.((error as any)?.message || 'Unknown error');
+      onError?.((error.data as { error?: string })?.error || 'Unknown error');
       setSessionStatus('idle');
       setConnected(false);
     });
