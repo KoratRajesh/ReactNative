@@ -115,7 +115,7 @@ const AddPromtAnswer = ({
         }
       );
     }
-    setAnswer(text);
+    // setAnswer(text);
     if (isTypingFirstTime.current && text.trim().length > 2) {
       setUiState((prev) => ({ ...prev, isButtonVisible: true }));
       aiFeedbackContainerRef.current?.triggerButtonAnimation();
@@ -131,6 +131,7 @@ const AddPromtAnswer = ({
   const debouncedAnswerSetter = debounce('prompt-answer', answerSetter, 800);
 
   const handleTextChange = (text: string) => {
+    setAnswer(text);
     if (!isTypingFirstTime.current) {
       setUiState((prev) => ({
         ...prev,
