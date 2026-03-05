@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 
 import { StyledText } from '@components';
 
@@ -17,13 +17,13 @@ const MenuOption = ({
   const labelStyle = { color: labelColor };
 
   return (
-    <Pressable style={styles.wrapper} onPress={onPress}>
+    <TouchableOpacity style={styles.wrapper} onPress={onPress}>
       {iconPosition === 'left' && icon}
       <StyledText style={labelStyle} variant="b2-m">
         {label}
       </StyledText>
       {iconPosition === 'right' && icon}
-    </Pressable>
+    </TouchableOpacity>
   );
 };
 

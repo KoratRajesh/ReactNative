@@ -16,7 +16,7 @@ import {
 } from '@components';
 // import { FlashList } from '@shopify/flash-list';
 import { Message as ChatMessage, DBMessageV2 } from '@types';
-import { LegendList, LegendListRef } from '@legendapp/list';
+import { FlashList, FlashListRef } from '@shopify/flash-list';
 import {
   ReportFnProps,
   ReportSheetRef,
@@ -46,7 +46,7 @@ import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
 
-const MessageList = forwardRef<LegendListRef | null, Props>(
+const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
   (
     {
       chatRoomId,
@@ -147,7 +147,8 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
         // Check for Delivered status (first message from self not seen)
         if (
           !foundDelivered &&
-          (lastReadTimestamp === null || messageTimestamp > lastReadTimestamp)
+          (lastReadTimestamp === null ||
+            messageTimestamp > (lastReadTimestamp ?? 0))
         ) {
           mostRecentDeliveredMessageId = msg.messageId;
           foundDelivered = true;
@@ -157,7 +158,7 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
         if (
           !foundSeen &&
           lastReadTimestamp !== null &&
-          messageTimestamp <= lastReadTimestamp
+          messageTimestamp <= (lastReadTimestamp ?? 0)
         ) {
           // Only show Seen if the other user hasn't replied since then
           if (!encounteredOtherUserMessage) {
@@ -211,6 +212,9 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
         return msg;
       });
     }, [messagesData]);
+
+    // Reverse for display: oldest at top, newest at bottom (standard chat layout)
+    const displayMessages = useMemo(() => [...messages].reverse(), [messages]);
 
     const prevFirstMessageIdRef = useRef<string | undefined>(
       messages[0]?.messageId
@@ -269,17 +273,19 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
     const onPressReply = useCallback(
       (parentMessageId: string) => {
         if (parentMessageId != '') {
-          const scrollIndex = messages.findIndex(
+          const originalIndex = messages.findIndex(
             (val) => val.type != 'dateStamp' && val.messageId == parentMessageId
           );
 
-          if (scrollIndex != -1) {
-            setHighlightIndex(scrollIndex);
-            scrollToIndexOrOffset({ index: scrollIndex });
+          if (originalIndex != -1) {
+            // Convert from newest-first index to display (oldest-first) index
+            const displayIndex = displayMessages.length - 1 - originalIndex;
+            setHighlightIndex(displayIndex);
+            scrollToIndexOrOffset({ index: displayIndex });
           }
         }
       },
-      [messages, scrollToIndexOrOffset]
+      [messages, displayMessages.length, scrollToIndexOrOffset]
     );
     useEffect(() => {
       const currentFirstMessageId = messages[0]?.messageId;
@@ -294,50 +300,48 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
           currentFirstMessageId !== prevFirstMessageIdRef.current;
 
         if (isNewMessage) {
-          scrollToIndexOrOffset({ offset: 0 });
+          if (listRef && typeof listRef !== 'function' && listRef.current) {
+            listRef.current.scrollToEnd({ animated: true });
+          }
         }
 
         prevMessagesLengthRef.current = messages.length;
         prevFirstMessageIdRef.current = currentFirstMessageId;
       }
-    }, [messages, mutate, chatRoomId, scrollToIndexOrOffset, otherUserId]);
+    }, [messages, mutate, chatRoomId, listRef, otherUserId]);
     const renderItem = useCallback(
       ({ item, index }: { item: DBMessageV2; index: number }) => {
         if (item.type === 'lastReadInfo') return null;
         return (
-          <View style={{ transform: [{ scaleY: -1 }] }}>
-            <MessageItem
-              _aiHelperCallback={_aiHelperCallback}
-              avatarUrl={avatarUrl}
-              chatRoomId={chatRoomId}
-              hoursLeft={hoursLeft}
-              isDeleted={isDeleted}
-              isEmptyChat={isEmptyChat}
-              isHighlighted={index === highlightIndex}
-              isMyLastMsg={item.messageId === lastMyMessageId}
-              isReadReceiptEnabled={isReadReceiptEnabled}
-              item={item}
-              mostRecentDeliveredMessageId={mostRecentDeliveredMessageId}
-              mostRecentSeenMessageId={mostRecentSeenMessageId}
-              openPickupLineSheet={openPickupLineSheet}
-              openReportSheets={openReportSheets}
-              otherUserId={otherUserId}
-              otherUserName={otherUserName}
-              readReceiptOption={readReceiptOption}
-              rematchInfo={rematchInfo}
-              scrollToIndexOrOffset={scrollToIndexOrOffset}
-              selfId={selfId}
-              showAiPickupline={showAiPickupline}
-              showReceiptNudgeOnLastMsg={showReceiptNudgeOnLastMsg}
-              showTimerHeader={showTimerHeader}
-              usermatchType={usermatchType}
-              lastReadTime={
-                lastReadInfoMsg?.jsonMessage?.createdAt || Date.now()
-              }
-              onClickAppAction={onClickAppAction}
-              onPressReply={onPressReply}
-            />
-          </View>
+          <MessageItem
+            _aiHelperCallback={_aiHelperCallback}
+            avatarUrl={avatarUrl}
+            chatRoomId={chatRoomId}
+            hoursLeft={hoursLeft}
+            isDeleted={isDeleted}
+            isEmptyChat={isEmptyChat}
+            isHighlighted={index === highlightIndex}
+            isMyLastMsg={item.messageId === lastMyMessageId}
+            isReadReceiptEnabled={isReadReceiptEnabled}
+            item={item}
+            lastReadTime={lastReadInfoMsg?.jsonMessage?.createdAt || Date.now()}
+            mostRecentDeliveredMessageId={mostRecentDeliveredMessageId}
+            mostRecentSeenMessageId={mostRecentSeenMessageId}
+            openPickupLineSheet={openPickupLineSheet}
+            openReportSheets={openReportSheets}
+            otherUserId={otherUserId}
+            otherUserName={otherUserName}
+            readReceiptOption={readReceiptOption}
+            rematchInfo={rematchInfo}
+            scrollToIndexOrOffset={scrollToIndexOrOffset}
+            selfId={selfId}
+            showAiPickupline={showAiPickupline}
+            showReceiptNudgeOnLastMsg={showReceiptNudgeOnLastMsg}
+            showTimerHeader={showTimerHeader}
+            usermatchType={usermatchType}
+            onClickAppAction={onClickAppAction}
+            onPressReply={onPressReply}
+          />
         );
       },
       [
@@ -440,12 +444,7 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
     useEffect(() => {
       if (messages?.length && !isFlashListScrolled.current) {
         if (listRef && typeof listRef !== 'function' && listRef.current) {
-          listRef.current.scrollToOffset({ offset: 100, animated: true });
-          setTimeout(() => {
-            if (listRef && typeof listRef !== 'function' && listRef.current) {
-              listRef.current.scrollToOffset({ offset: 0, animated: true });
-            }
-          }, 50);
+          listRef.current.scrollToEnd({ animated: false });
           isFlashListScrolled.current = true;
         }
       }
@@ -460,20 +459,30 @@ const MessageList = forwardRef<LegendListRef | null, Props>(
           when={messages.length > 0}
         >
           <>
-            <LegendList
+            <FlashList
               ref={listRef}
-              contentContainerStyle={styles.list}
-              data={messages}
+              data={displayMessages}
               keyExtractor={keyExtractor}
               keyboardShouldPersistTaps="handled"
               renderItem={renderItem}
               showsVerticalScrollIndicator={false}
-              style={{ flex: 1, transform: [{ scaleY: -1 }] }}
+              style={{ flex: 1 }}
+              contentContainerStyle={[
+                styles.list,
+                displayMessages.length > 5
+                  ? { flexGrow: 1, justifyContent: 'flex-end' }
+                  : {},
+              ]}
               getItemType={(item: DBMessageV2) =>
                 item.type || 'unknown_message'
               }
-              onEndReached={_onEndReached}
-              onEndReachedThreshold={0.5}
+              maintainVisibleContentPosition={{
+                startRenderingFromBottom: displayMessages.length > 5,
+                autoscrollToBottomThreshold: 0,
+                animateAutoScrollToBottom: true,
+              }}
+              onStartReached={_onEndReached}
+              onStartReachedThreshold={0.5}
               onViewableItemsChanged={_onViewableItemsChanged}
               onLayout={() => {
                 if (messages?.length && !initialRenderDone.current) {
