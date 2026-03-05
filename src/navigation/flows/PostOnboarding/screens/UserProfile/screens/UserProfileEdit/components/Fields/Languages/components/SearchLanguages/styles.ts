@@ -2,13 +2,6 @@ import { colors, dimensions, stroke } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  absoluteStyles: {
-    alignSelf: 'center',
-    position: 'absolute',
-    top: 110,
-    width: '100%',
-    zIndex: 3,
-  },
   divider: {
     backgroundColor: colors.divider.dividerWhiteDiv,
     height: stroke['md'],
@@ -27,6 +20,7 @@ const styles = StyleSheet.create({
     shadowColor: colors.common.black,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.25,
+    width: '100%',
     zIndex: 100,
   },
   tile: {

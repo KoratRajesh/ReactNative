@@ -6,7 +6,6 @@ import { useFetchInitData } from '@hooks';
 import { Chip, Show } from '@components';
 import FieldHeader from './FieldHeader';
 import SearchLanguages from '../../UserProfileEdit/components/Fields/Languages/components/SearchLanguages';
-import { PortalHost } from '@gorhom/portal';
 import { RenderedComponentProps } from '../types';
 
 const MAX_LANGUAGES = 5;
@@ -50,7 +49,6 @@ const LanguagesField = ({
 
   return (
     <View style={styles.wrap}>
-      <PortalHost name="searchLang" />
       <FieldHeader
         field="languages"
         subTitle={`${localLanguages.length} of ${MAX_LANGUAGES} selected`}

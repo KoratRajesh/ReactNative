@@ -6,6 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { ProfileCompletionNavigationProp } from '../types';
 import { useEffect, useMemo } from 'react';
 import { RenderedComponentProps } from '../types';
+import { useSaveInterestsMutation } from '@hooks';
 
 const InterestsField = ({
   onValueChange,
@@ -46,14 +47,12 @@ const InterestsField = ({
   };
 
   // const [isLoading, setIsLoading] = useState(false);
-  // const { mutate } = useSaveInterestsMutation({
-  //   onMutate: () => setIsLoading(true),
-  //   onSettled: () => setIsLoading(false),
-  // });
+  const { mutate } = useSaveInterestsMutation({
+    // onMutate: () => setIsLoading(true),
+    // onSettled: () => setIsLoading(false),
+  });
 
   const onPressCross = (interest: string, id: number) => {
-    console.log('interest', interest);
-    console.log('id', id);
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.EditProfile,
     //   eventName: 'My Interests Card - Remove',
@@ -64,15 +63,15 @@ const InterestsField = ({
     //     cta: userInterests.length ? 'Edit' : 'Add',
     //   },
     // });
-    // const interestsPayload = userInterests
-    //   .filter((i) => i.id !== id)
-    //   .map((interest) => ({
-    //     id: interest.id ?? 0,
-    //     category_id: interest.categoryId,
-    //     display_name: interest.displayName,
-    //     is_user_generated: interest.isUserGenerated ?? false,
-    //   }));
-    // mutate({ interests: interestsPayload });
+    const interestsPayload = interests
+      .filter((i) => i.id !== id)
+      .map((interest) => ({
+        id: interest.id ?? 0,
+        category_id: interest.categoryId,
+        display_name: interest.displayName,
+        is_user_generated: interest.isUserGenerated ?? false,
+      }));
+    mutate({ interests: interestsPayload });
   };
 
   return (

@@ -8,27 +8,26 @@ type Props = {
   onPressSkip: () => void;
   isShowSkipButton: boolean;
   saveButtonLabel?: string;
-  isShowSaveButton?: boolean;
   isSaveButtonDisabled?: boolean;
+  isLoading?: boolean;
 };
 
 const Footer = ({
   onPressSave,
   onPressSkip,
-  isShowSaveButton = true,
   isShowSkipButton,
   isSaveButtonDisabled = false,
   saveButtonLabel = 'Save',
+  isLoading = false,
 }: Props) => {
   return (
     <View style={styles.footerView}>
-      <Show when={isShowSaveButton}>
-        <PrimaryButton
-          isDisabled={isSaveButtonDisabled}
-          label={saveButtonLabel}
-          onPress={onPressSave}
-        />
-      </Show>
+      <PrimaryButton
+        isDisabled={isSaveButtonDisabled}
+        isLoading={isLoading}
+        label={saveButtonLabel}
+        onPress={onPressSave}
+      />
       <Show when={isShowSkipButton}>
         <Pressable style={styles.skipButton} onPress={onPressSkip}>
           <StyledText style={styles.skipText} variant="b2-m">

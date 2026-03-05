@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import styles from './styles';
 import { FlatList } from 'react-native-gesture-handler';
@@ -22,13 +22,17 @@ const SearchHometown = ({ onAdd, hometown, showFallbackUI = true }: Props) => {
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const {
-    data: homeTowns,
+    data: homeTowns = [],
     isError,
     isLoading,
   } = useHometownSearchQuery({ searchTerm });
 
-  const debouncedSetSearchTerm = debounce('lng_search', setSearchTerm, 200);
-  const hasSearchResults = !isLoading && !isError && homeTowns.length > 0;
+  const debouncedSetSearchTerm = useMemo(
+    () => debounce('hometown_search', setSearchTerm, 200),
+    []
+  );
+  const hasSearchResults =
+    !isLoading && !isError && (homeTowns?.length ?? 0) > 0;
   const isSearchTermNotEmpty = searchTerm.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
   const addMediaItemAndCloseMenu = (item: string) => {

@@ -113,7 +113,7 @@ const isFieldFilled = (
 const ProfileCompletionScreen = ({ navigation, route }: Props) => {
   const { field } = route.params;
   const { data: userData } = useUserDetailsQuery();
-  const { mutate: updateUser } = useUserDetailsMutation();
+  const { mutate: updateUser, isLoading } = useUserDetailsMutation();
 
   const [hasValue, setHasValue] = useState(false);
   const [pendingData, setPendingData] =
@@ -266,8 +266,8 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
           />
         </ScrollView>
         <Footer
+          isLoading={isLoading}
           isSaveButtonDisabled={!hasValue}
-          // isShowSaveButton
           isShowSkipButton={!hasValue}
           saveButtonLabel={field === 'verification' ? 'Continue' : undefined}
           onPressSave={onPressSave}
