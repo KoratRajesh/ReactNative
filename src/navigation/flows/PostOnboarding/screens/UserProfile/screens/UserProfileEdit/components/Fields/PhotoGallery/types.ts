@@ -4,6 +4,7 @@ export interface SubmitProps {
 }
 
 export type Props = {
+  hideHeader?: boolean;
   onLayout?: (offset: number) => void;
 };
 

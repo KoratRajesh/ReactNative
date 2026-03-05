@@ -6,8 +6,9 @@ import { StyleSheet } from 'react-native';
 type Props = {
   onPressSave: () => void;
   onPressSkip: () => void;
-  isShowSaveButton?: boolean;
   isShowSkipButton: boolean;
+  saveButtonLabel?: string;
+  isShowSaveButton?: boolean;
   isSaveButtonDisabled?: boolean;
 };
 
@@ -17,13 +18,14 @@ const Footer = ({
   isShowSaveButton = true,
   isShowSkipButton,
   isSaveButtonDisabled = false,
+  saveButtonLabel = 'Save',
 }: Props) => {
   return (
     <View style={styles.footerView}>
       <Show when={isShowSaveButton}>
         <PrimaryButton
           isDisabled={isSaveButtonDisabled}
-          label="Save"
+          label={saveButtonLabel}
           onPress={onPressSave}
         />
       </Show>

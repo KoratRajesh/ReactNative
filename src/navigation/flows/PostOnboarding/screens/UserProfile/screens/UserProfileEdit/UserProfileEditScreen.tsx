@@ -469,9 +469,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         },
       });
     }
-    navigation.navigate('ProfileVerification', {
-      screen: 'VerificationTodos',
-    });
+    navigation.navigate('ProfileCompletion', { field: 'verification' });
+    // navigation.navigate('ProfileVerification', {
+    //   screen: 'VerificationTodos',
+    // });
   };
 
   const navigateToPreviousScreen = () => {
@@ -631,14 +632,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const onAddBingeList = () => {
     logPlaceholderClickedEvent('binge_list');
     performActionAfterDismiss(() =>
-      navigation.navigate('EditWatchlistPreferences')
+      navigation.navigate('ProfileCompletion', { field: 'moviesShows' })
     );
   };
 
   const onAddMusicList = () => {
     logPlaceholderClickedEvent('artist_list');
     performActionAfterDismiss(() =>
-      navigation.navigate('EditArtistPreferences')
+      navigation.navigate('ProfileCompletion', { field: 'playlist' })
     );
   };
 
@@ -727,10 +728,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 });
               }}
               navigateToEditArtistPreferences={() => {
-                navigation.navigate('EditArtistPreferences');
+                navigation.navigate('ProfileCompletion', { field: 'playlist' });
               }}
               navigateToWatchlistPreferences={() => {
-                navigation.navigate('EditWatchlistPreferences');
+                navigation.navigate('ProfileCompletion', {
+                  field: 'moviesShows',
+                });
               }}
               routeToRejectedPose={() => {
                 navigation.navigate('ProfileVerification', {

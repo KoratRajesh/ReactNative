@@ -1,8 +1,8 @@
 import {
   BottomModal,
   BottomModalRef,
-  BottomSheet,
-  BottomSheetRef,
+  // BottomSheet,
+  // BottomSheetRef,
 } from '@components';
 import {
   deleteButtonAnalyticsFn,
@@ -16,14 +16,17 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
 import { FlowName } from '@api/v1/auth/types';
-import MoreSectionSheet from '../../MoreSectionSheet';
+// import MoreSectionSheet from '../../MoreSectionSheet';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import Toast from 'react-native-toast-message';
+import { useNavigation } from '@react-navigation/native';
+import { EditProfileNavigationProp } from '../../../types';
 
 const field = 'Smoking';
 const SmokingField = ({ onSave }, ref) => {
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const navigation = useNavigation<EditProfileNavigationProp>();
+  // const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: smokingHabit = '' } = useUserDetailsQuery({
     select: (data) => data.smokingHabit,
@@ -32,9 +35,9 @@ const SmokingField = ({ onSave }, ref) => {
     select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
   });
   const hasData = smokingHabit ? smokingHabit.length > 0 : false;
-  const { mutateAsync, isLoading } = useUserDetailsMutation({
+  const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      bottomSheetRef.current?.dismiss();
+      // bottomSheetRef.current?.dismiss();
       if (hasData) onSave();
     },
     onError: () => {
@@ -52,7 +55,8 @@ const SmokingField = ({ onSave }, ref) => {
   const openBottomSheet = () => {
     editTileAnalyticsFn('Smoking', hasData, flowName ?? '');
     menuSheetRef.current?.dismiss();
-    bottomSheetRef.current?.present();
+    navigation.navigate('ProfileCompletion', { field: 'smoking' });
+    // bottomSheetRef.current?.present();
   };
   const deleteCTA = () => {
     deleteButtonAnalyticsFn('Smoking', flowName ?? '');
@@ -84,14 +88,14 @@ const SmokingField = ({ onSave }, ref) => {
         value={smokingHabit}
         onPress={onPressTile}
       />
-      <BottomSheet ref={bottomSheetRef} name="smokingSheet">
+      {/* <BottomSheet ref={bottomSheetRef} name="smokingSheet">
         <MoreSectionSheet
           field="Smoke"
           initialData={smokingHabit}
           isLoading={isLoading}
           onPress={onSaveHabit}
         />
-      </BottomSheet>
+      </BottomSheet> */}
       <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field="Smoke"

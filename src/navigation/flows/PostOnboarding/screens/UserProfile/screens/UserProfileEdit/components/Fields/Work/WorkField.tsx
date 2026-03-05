@@ -27,8 +27,11 @@ import Toast from 'react-native-toast-message';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import type { FieldRef } from '../types';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { EditProfileNavigationProp } from '../../../types';
 
 const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
+  const navigation = useNavigation<EditProfileNavigationProp>();
   const { data: workplace = '' } = useUserDetailsQuery({
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
@@ -65,7 +68,8 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   const closeMenuAndOpenBottomSheet = () => {
     editTileAnalyticsFn('Work', hasData, userData?.flowName ?? '');
     menuSheetRef.current?.dismiss();
-    bottomSheetRef.current?.present();
+    navigation.navigate('ProfileCompletion', { field: 'work' });
+    // bottomSheetRef.current?.present();
   };
   const closeMenuAndDeleteWork = async () => {
     deleteButtonAnalyticsFn('Work', userData?.flowName ?? '');
@@ -77,14 +81,16 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
     if (hasData) {
       openMenuSheet();
     } else {
-      bottomSheetRef.current?.present();
+      navigation.navigate('ProfileCompletion', { field: 'work' });
+      // bottomSheetRef.current?.present();
     }
   };
 
   useImperativeHandle(ref, () => ({
     onAddField: () => {
       setIsForUpdate(!!workplace?.length);
-      bottomSheetRef.current?.present();
+      navigation.navigate('ProfileCompletion', { field: 'work' });
+      // bottomSheetRef.current?.present();
     },
   }));
 

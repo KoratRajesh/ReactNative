@@ -63,7 +63,6 @@ import { useQueryClient } from '@providers';
 import BioWidget from '../Fields/BioWidget';
 import { useNavigation } from '@react-navigation/native';
 import { EditProfileNavigationProp } from '../../types';
-import { BioPromtType } from '../Fields/Prompts/components/AddPromptSheetContent/types';
 
 const toolTipTextMap = {
   verify: 'Click here to verify yourself', //'Verify your photo',
@@ -390,6 +389,7 @@ const Card = forwardRef<EditCardRef, Props>(
       switch (field) {
         case 'Gallery':
           galleryFieldRef.current?.onAddPhotos('normal');
+          // navigation.navigate('ProfileCompletion', { field: 'photos' });
           break;
         case 'Verification':
           onPressVerificationTile();
@@ -418,16 +418,7 @@ const Card = forwardRef<EditCardRef, Props>(
           openMoreAboutMeFields();
           break;
         case 'Bio':
-          setTimeout(() => {
-            navigation.navigate('AddPrompts', {
-              type: BioPromtType.AddBio,
-              promt: 'Bio',
-              index: 0,
-              response: '',
-              onPromtSave: () => {},
-              bioOnly: true,
-            });
-          }, 250);
+          navigation.navigate('ProfileCompletion', { field: 'bio' });
           break;
         case 'Work/College':
           scrollViewRef.current?.scrollTo({

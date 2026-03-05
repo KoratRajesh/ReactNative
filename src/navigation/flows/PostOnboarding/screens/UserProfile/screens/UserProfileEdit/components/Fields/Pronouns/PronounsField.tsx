@@ -24,8 +24,11 @@ import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 import Toast from 'react-native-toast-message';
 import { FieldRef } from '../types';
+import { useNavigation } from '@react-navigation/native';
+import { EditProfileNavigationProp } from '../../../types';
 
 const PronounsField = ({ onSave }, ref) => {
+  const navigation = useNavigation<EditProfileNavigationProp>();
   const { data: pronouns = new Set<string>() } = useUserDetailsQuery({
     select: (userData) => new Set<string>(userData.pronouns ?? []),
     notifyOnChangeProps: ['data'],
@@ -53,16 +56,18 @@ const PronounsField = ({ onSave }, ref) => {
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openBottomSheetContent = () => {
-    bottomSheetRef.current?.present();
+    navigation.navigate('ProfileCompletion', { field: 'pronoun' });
+    // bottomSheetRef.current?.present();
   };
 
   const array = Array.from(pronouns);
   const joinedString = array.join(', ');
   const onClose = () => {
     setTimeout(() => {
-      bottomSheetRef.current?.close();
+      // bottomSheetRef.current?.close();
     }, 200);
   };
+
   return (
     <>
       <BasicDetailsTile

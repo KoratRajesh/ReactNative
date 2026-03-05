@@ -21,9 +21,12 @@ import MoreSectionSheet from '../../MoreSectionSheet';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import Toast from 'react-native-toast-message';
+import { EditProfileNavigationProp } from '../../../types';
+import { useNavigation } from '@react-navigation/native';
 
 const field = 'Religious beliefs';
 const ReligionField = ({ onSave }, ref) => {
+  const navigation = useNavigation<EditProfileNavigationProp>();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: religiousBelief = '' } = useUserDetailsQuery({
@@ -53,7 +56,8 @@ const ReligionField = ({ onSave }, ref) => {
   const openBottomSheet = () => {
     editTileAnalyticsFn('Religious Beliefs', hasData, flowName ?? '');
     menuSheetRef.current?.dismiss();
-    bottomSheetRef.current?.present();
+    // bottomSheetRef.current?.present();
+    navigation.navigate('ProfileCompletion', { field: 'religiousBeliefs' });
   };
 
   const { data: profileCreatedAt } = useUserDetailsQuery({

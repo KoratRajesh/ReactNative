@@ -94,6 +94,7 @@ const ITEM_WIDTH = 203;
 const ITEM_GAP = 17;
 
 const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
+  const hideHeader = props.hideHeader ?? false;
   const navigation = useNavigation<NavigationProp>();
   const { mutateAsync } = useUserMediaMutation({});
 
@@ -899,8 +900,13 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     }, 1000);
   };
 
+  // const route = useRoute();
   const onPressPlusButton = useCallback(
     (flow: 'normal' | 'verification') => {
+      // if (route.name !== 'ProfileCompletion') {
+      //   navigation.navigate('ProfileCompletion', { field: 'photos' });
+      //   return;
+      // }
       optionsBottomSheetRef.current?.present();
       if (flow === 'verification') {
         setIsVerificationFlow(true);
@@ -1311,14 +1317,16 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   return (
     <View>
       <View style={styles.contentWrapper}>
-        <View style={styles.titleHeaderWrapper}>
-          <StyledText style={styles.heading} variant="h3">
-            Add your photos
-          </StyledText>
-          <StyledText style={styles.subHeading} variant="b2-m">
-            Hold and drag to reorder the photos
-          </StyledText>
-        </View>
+        {!hideHeader ? (
+          <View style={styles.titleHeaderWrapper}>
+            <StyledText style={styles.heading} variant="h3">
+              Add your photos
+            </StyledText>
+            <StyledText style={styles.subHeading} variant="b2-m">
+              Hold and drag to reorder the photos
+            </StyledText>
+          </View>
+        ) : null}
         <UserMediaGrid
           isLoading={isLoading || isRearranging}
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}

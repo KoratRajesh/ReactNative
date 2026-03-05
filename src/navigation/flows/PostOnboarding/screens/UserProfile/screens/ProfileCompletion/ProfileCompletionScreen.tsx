@@ -269,6 +269,7 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
           isSaveButtonDisabled={!hasValue}
           // isShowSaveButton
           isShowSkipButton={!hasValue}
+          saveButtonLabel={field === 'verification' ? 'Continue' : undefined}
           onPressSave={onPressSave}
           onPressSkip={onPressSkip}
         />

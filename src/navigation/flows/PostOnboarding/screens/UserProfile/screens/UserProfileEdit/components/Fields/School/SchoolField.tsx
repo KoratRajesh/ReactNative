@@ -20,9 +20,12 @@ import type { FieldRef } from '../types';
 import BottomSheetContent from './BottomSheetContent';
 import styles from './styles';
 import { Props } from './types';
+import { useNavigation } from '@react-navigation/native';
+import { EditProfileNavigationProp } from '../../../types';
 
 const SchoolField = forwardRef<FieldRef, Props>(
   ({ isUnderAge, onSave }, ref) => {
+    const navigation = useNavigation<EditProfileNavigationProp>();
     const { data: school = '' } = useUserDetailsQuery({
       select: (userData) => userData.school ?? '',
       notifyOnChangeProps: ['data'],
@@ -52,7 +55,8 @@ const SchoolField = forwardRef<FieldRef, Props>(
     useImperativeHandle(ref, () => ({
       onAddField: () => {
         setIsForUpdate(!!school?.length);
-        bottomSheetRef.current?.present();
+        navigation.navigate('ProfileCompletion', { field: 'college' });
+        // bottomSheetRef.current?.present();
       },
     }));
     const onClose = () => {
@@ -74,7 +78,8 @@ const SchoolField = forwardRef<FieldRef, Props>(
     };
     const closeMenuAndOpenBottomSheet = () => {
       menuSheetRef.current?.dismiss();
-      bottomSheetRef.current?.present();
+      navigation.navigate('ProfileCompletion', { field: 'college' });
+      // bottomSheetRef.current?.present();
     };
 
     return (
@@ -88,7 +93,8 @@ const SchoolField = forwardRef<FieldRef, Props>(
             if (hasData) {
               openMenuSheet();
             } else {
-              bottomSheetRef.current?.present();
+              navigation.navigate('ProfileCompletion', { field: 'college' });
+              // bottomSheetRef.current?.present();
             }
           }}
         />

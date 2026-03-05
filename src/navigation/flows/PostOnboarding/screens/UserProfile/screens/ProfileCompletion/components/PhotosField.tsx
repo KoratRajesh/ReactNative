@@ -22,10 +22,10 @@ const PhotosField = ({ onValueChange }: RenderedComponentProps) => {
     <View style={styles.wrap}>
       <FieldHeader
         field="photos"
-        // subTitle={`${userMedia.length} of 6 added`}
+        subTitle={'Hold and drag to reorder the photos'}
       />
       <View style={styles.galleryContainer}>
-        <PhotoGallery />
+        <PhotoGallery hideHeader />
       </View>
     </View>
   );
@@ -34,9 +34,8 @@ const PhotosField = ({ onValueChange }: RenderedComponentProps) => {
 const styles = StyleSheet.create({
   galleryContainer: {
     flex: 1,
-    minHeight: 400, // Ensure it has enough space
   },
-  wrap: { flex: 1, gap: dimensions[6], padding: dimensions[5] },
+  wrap: { flex: 1, gap: dimensions[6], paddingVertical: dimensions[5] },
 });
 
 export default PhotosField;

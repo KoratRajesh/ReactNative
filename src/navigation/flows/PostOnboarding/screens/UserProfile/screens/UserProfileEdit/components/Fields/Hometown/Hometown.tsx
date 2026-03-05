@@ -1,8 +1,8 @@
 import {
   BottomModal,
   BottomModalRef,
-  BottomSheet,
-  BottomSheetRef,
+  // BottomSheet,
+  // BottomSheetRef,
 } from '@components';
 import {
   SchmoozedYouFilterFieldFlags,
@@ -20,17 +20,20 @@ import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
 import { FlowName } from '@api/v1/auth/types';
-import { HometownSheet } from './components';
+// import { HometownSheet } from './components';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import Toast from 'react-native-toast-message';
 import { useQueryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
+import { EditProfileNavigationProp } from '../../../types';
 
 const field = 'Hometown';
 
 const HometownField = ({ onSave }, ref) => {
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const navigation = useNavigation<EditProfileNavigationProp>();
+  // const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const queryClient = useQueryClient();
   const { data: hometown = '' } = useUserDetailsQuery({
@@ -42,7 +45,7 @@ const HometownField = ({ onSave }, ref) => {
   const hasData = hometown ? hometown.length > 0 : false;
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      bottomSheetRef.current?.dismiss();
+      // bottomSheetRef.current?.dismiss();
       if (hometown.length) onSave();
       updateQueryData();
     },
@@ -70,7 +73,8 @@ const HometownField = ({ onSave }, ref) => {
 
   const openBottomSheet = () => {
     menuSheetRef.current?.dismiss();
-    bottomSheetRef.current?.present();
+    // bottomSheetRef.current?.present();
+    navigation.navigate('ProfileCompletion', { field: 'hometown' });
   };
 
   const onPressTile = () => {
@@ -100,13 +104,13 @@ const HometownField = ({ onSave }, ref) => {
   return (
     <>
       <BasicDetailsTile field={field} value={hometown} onPress={onPressTile} />
-      <BottomSheet
+      {/* <BottomSheet
         ref={bottomSheetRef}
         name="HometownSheet"
         snapPoints={['90%']}
       >
         <HometownSheet hometown={hometown} onPress={onSaveHomeTown} />
-      </BottomSheet>
+      </BottomSheet> */}
       <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field={field}

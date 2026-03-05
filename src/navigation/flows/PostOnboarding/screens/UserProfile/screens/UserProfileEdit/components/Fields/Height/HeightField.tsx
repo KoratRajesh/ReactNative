@@ -1,8 +1,8 @@
 import {
   BottomModal,
   BottomModalRef,
-  BottomSheet,
-  BottomSheetRef,
+  // BottomSheet,
+  // BottomSheetRef,
 } from '@components';
 import {
   deleteButtonAnalyticsFn,
@@ -16,15 +16,18 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
 import { FlowName } from '@api/v1/auth/types';
-import { HeightSheet } from './components';
+// import { HeightSheet } from './components';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import Toast from 'react-native-toast-message';
 import { centimetersToFeetAndInches } from '../../../utils';
+import { useNavigation } from '@react-navigation/native';
+import { EditProfileNavigationProp } from '../../../types';
 
 const field = 'Height';
 const HeightField = ({ onSave }, ref) => {
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const navigation = useNavigation<EditProfileNavigationProp>();
+  // const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: height = '' } = useUserDetailsQuery({
     select: (data) => data.height,
@@ -34,9 +37,9 @@ const HeightField = ({ onSave }, ref) => {
   });
   const hasData = height ? height.length > 0 : false;
 
-  const { mutateAsync, isLoading } = useUserDetailsMutation({
+  const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      bottomSheetRef.current?.dismiss();
+      // bottomSheetRef.current?.dismiss();
       if (hasData) onSave();
     },
     onError: () => {
@@ -59,7 +62,8 @@ const HeightField = ({ onSave }, ref) => {
   const openBottomSheet = () => {
     updateButtonAnalyticsFn(field, flowName ?? '');
     menuSheetRef.current?.dismiss();
-    bottomSheetRef.current?.present();
+    navigation.navigate('ProfileCompletion', { field: 'height' });
+    // bottomSheetRef.current?.present();
   };
 
   const onPressTile = () => {
@@ -82,9 +86,9 @@ const HeightField = ({ onSave }, ref) => {
   return (
     <>
       <BasicDetailsTile field={field} value={height} onPress={onPressTile} />
-      <BottomSheet ref={bottomSheetRef} name="heightSheet">
+      {/* <BottomSheet ref={bottomSheetRef} name="heightSheet">
         <HeightSheet isLoading={isLoading} onSave={onSaveHeight} />
-      </BottomSheet>
+      </BottomSheet> */}
 
       <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
