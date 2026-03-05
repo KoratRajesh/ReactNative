@@ -69,7 +69,7 @@ import UploadingOptionsModal from './components/UploadingOptionsModal';
 import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import type { Props } from './types';
 
-const MAX_PHOTOS = 4;
+const MAX_PHOTOS = 6;
 
 const PhotoUploadScreen = ({
   incognitoStatus,

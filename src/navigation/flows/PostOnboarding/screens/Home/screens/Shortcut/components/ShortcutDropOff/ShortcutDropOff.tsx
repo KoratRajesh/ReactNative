@@ -517,6 +517,7 @@ const ShortcutDropOff = ({ onTapClose, screenDetails, source }: Props) => {
     if (!userPressClaimNow.current && !isTimerFinish) {
       callEventForCloseOrExpire(false);
       setIsTimerFinish(true);
+      onTapClose();
     }
   };
 

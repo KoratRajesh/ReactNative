@@ -26,15 +26,16 @@ import { toastConfig } from '@components';
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
 
-// if (!__DEV__) {
-//   console.log = () => {};
-//   console.error = () => {};
-//   console.warn = () => {};
-//   console.info = () => {};
-//   console.debug = () => {};
-//   console.trace = () => {};
-//   console.dir = () => {};
-// }
+if (!__DEV__) {
+  console.log = () => {};
+  console.error = () => {};
+  console.warn = () => {};
+  console.info = () => {};
+  console.debug = () => {};
+  console.trace = () => {};
+  console.dir = () => {};
+}
+
 // if (__DEV__) {
 //   Limelight.connect({
 //     enabled: __DEV__,

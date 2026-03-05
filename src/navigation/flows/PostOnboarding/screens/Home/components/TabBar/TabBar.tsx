@@ -1,10 +1,8 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { Dimensions, Modal, Pressable, View, ViewStyle } from 'react-native';
-import { FC, useMemo, useRef, useState } from 'react';
+import { Pressable, View, ViewStyle } from 'react-native';
 import { StorageKeys, primitiveStorage } from '@storage';
-import { StyledText, Triangle } from '@components';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import {
   useAIBotFeatureQuery,
   useFetchAvailableItems,
@@ -15,22 +13,23 @@ import {
   useShortcutCurrentStatus,
   useUserDetailsQuery,
 } from '@hooks';
-
+import { FC, useEffect, useMemo, useRef, useState } from 'react';
+import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { HomeScreenRoute } from '../../types';
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
-import type { HomeScreenRoute } from '../../types';
 import InsightsIcon from '../InsightsIcon';
 import MeetIcon from '../MeetIcon';
 import type { Props } from './types';
-import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
 import ShortcutIcon from '../ShortcutIcon';
 import type { TabBarIconProps } from '../types';
 import styles from './styles';
-import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
+import AISearchTooltipModal from '../AISearchTooltipModal';
 
 const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -43,7 +42,6 @@ const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
 };
 
 const BUTTON_HEIGHT = dimensions[8];
-const SCREEN_WIDTH = Dimensions.get('window').width;
 
 const TabBar = ({ navigation, state }: Props) => {
   const { translateY } = useTabBarVisibility();
@@ -53,6 +51,17 @@ const TabBar = ({ navigation, state }: Props) => {
 
   const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] =
     useState(false);
+
+  const { data: configData } = useFetchInitData({});
+
+  const shownSearchIconTooltip =
+    configData?.userAppConfig?.shownSearchIconTooltip ?? false;
+  useEffect(() => {
+    if (configData && !shownSearchIconTooltip) {
+      setIsSearchIconCopilotVisible(true);
+    }
+  }, [configData, shownSearchIconTooltip]);
+
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
@@ -63,7 +72,7 @@ const TabBar = ({ navigation, state }: Props) => {
   const { logEvent, getCommonProperties } = useGlobalAiSearchEvents();
   const aiSearchTabIconAppearedEventSend = useRef(false);
   const searchTabSparkleColor =
-    !primitiveStorage.getBoolean(StorageKeys.IsSearchIconClicked) ||
+    !shownSearchIconTooltip ||
     totalPendingReveledHistoryCount !=
       (primitiveStorage.getNumber(StorageKeys.LastSeenPendingProfilesCount) ??
         0)
@@ -104,8 +113,15 @@ const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
   const shortcutCurrentStatus = useShortcutCurrentStatus();
   const { mutate: initMutate } = useInitDataMutation();
-  const { data: configData } = useFetchInitData({});
   const { data: profileBoostData } = useProfileBoostQuery({});
+
+  const onPressAiTip = () => {
+    setIsSearchIconCopilotVisible(false);
+    if (configData && !shownSearchIconTooltip) {
+      initMutate({ shownSearchIconTooltip: true });
+    }
+  };
+
   const hideNewTag = useMemo(() => {
     return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
   }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
@@ -139,6 +155,7 @@ const TabBar = ({ navigation, state }: Props) => {
         target: route.key,
         canPreventDefault: true,
       });
+      onPressAiTip();
       const isShortcutTab = route.name === 'Shortcut';
       AnalyticsManager.logEvent({
         eventType: EventEnum.TabBar,
@@ -175,12 +192,14 @@ const TabBar = ({ navigation, state }: Props) => {
             source: 'GLOBAL',
             sourceForEvent: 'Nav Bar',
           });
-          primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
           primitiveStorage.set(
             StorageKeys.LastSeenPendingProfilesCount,
             totalPendingReveledHistoryCount
           );
-          setIsSearchIconCopilotVisible(false);
+          if (isSearchIconCopilotVisible) {
+            initMutate({ shownSearchIconTooltip: true });
+            setIsSearchIconCopilotVisible(false);
+          }
           return;
         }
         refetchAvailableItems();
@@ -226,8 +245,10 @@ const TabBar = ({ navigation, state }: Props) => {
             source: 'GLOBAL',
             sourceForEvent: 'Nav Bar',
           });
-          primitiveStorage.set(StorageKeys.IsSearchIconClicked, true);
-          setIsSearchIconCopilotVisible(false);
+          if (isSearchIconCopilotVisible) {
+            initMutate({ shownSearchIconTooltip: true });
+            setIsSearchIconCopilotVisible(false);
+          }
           // Save the current pending count so we know they've seen it
           primitiveStorage.set(
             StorageKeys.LastSeenPendingProfilesCount,
@@ -325,61 +346,15 @@ const TabBar = ({ navigation, state }: Props) => {
       style={[styles.wrapper, footerStyle, absoluteStyle, animatedStyle]}
     >
       <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
-      <Modal transparent visible={isSearchIconCopilotVisible}>
-        <Pressable
-          style={{ flex: 1 }}
-          onPress={() => {
-            setIsSearchIconCopilotVisible(false);
-          }}
-        >
-          <View
-            style={{
-              position: 'absolute',
-              bottom:
-                (footerStyle.paddingBottom as number) +
-                BUTTON_HEIGHT +
-                dimensions[4],
-              left:
-                searchTabIndex >= 0
-                  ? (searchTabIndex + 0.5) *
-                    (SCREEN_WIDTH / state.routes.length)
-                  : SCREEN_WIDTH / 2,
-              alignItems: 'center',
-              transform: [{ translateX: -145 }], // Half of tooltip width (250/2)
-              width: 250, // Fixed width for centering
-            }}
-          >
-            <View
-              style={{
-                backgroundColor: colors.typography.vampireBlack,
-                paddingVertical: dimensions[2],
-                paddingHorizontal: dimensions[3],
-                borderRadius: dimensions[2],
-                alignItems: 'center',
-              }}
-            >
-              <StyledText
-                numberOfLines={1}
-                style={{ color: colors.common.white }}
-                variant="b1-m"
-              >
-                Search people on Schmooze
-              </StyledText>
-            </View>
-            <View
-              style={{
-                marginTop: -1,
-                transform: [{ rotate: '180deg' }, { translateX: -15 }],
-              }}
-            >
-              <Triangle
-                color={colors.typography.vampireBlack}
-                size={dimensions[1.5]}
-              />
-            </View>
-          </View>
-        </Pressable>
-      </Modal>
+      {isSearchIconCopilotVisible ? (
+        <AISearchTooltipModal
+          buttonHeight={BUTTON_HEIGHT}
+          footerStyle={footerStyle}
+          routesLength={state.routes.length}
+          searchTabIndex={searchTabIndex}
+          onPress={onPressAiTip}
+        />
+      ) : null}
     </Animated.View>
   );
 };
