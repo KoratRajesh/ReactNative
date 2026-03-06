@@ -21,7 +21,7 @@ const VerificationField = ({
     retryVerificationAfterTs > Date.now() &&
       ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(verificationState)
   );
-  const [retryVerificationText, setRetryVerificationText] = useState('');
+  const [remainingTime, setRemainingTime] = useState('');
 
   const calculateTimeDiff = useCallback(
     (timestamp: number) => {
@@ -55,9 +55,7 @@ const VerificationField = ({
     const updateCountdown = () => {
       const timeDiffText = calculateTimeDiff(retryVerificationAfterTs);
       if (timeDiffText) {
-        setRetryVerificationText(
-          `You have exceeded the number of attempts allowed to verify your photo in ${timeDiffText}. Try again later!`
-        );
+        setRemainingTime(timeDiffText);
         setIsVerificationOnHault(true);
       } else {
         setIsVerificationOnHault(false);
@@ -71,7 +69,7 @@ const VerificationField = ({
   }, [retryVerificationAfterTs, calculateTimeDiff]);
 
   const isVerified = verificationState === 'VERIFIED';
-  const isPending = [
+  const isUnderReview = [
     'UNDER_REVIEW',
     'UNDER_REVIEW__FACE_NOT_MATCH',
     'UNDER_REVIEW__POSE_NOT_MATCH',
@@ -80,13 +78,14 @@ const VerificationField = ({
   const isRejectedFace = verificationState === 'REJECTED__FACE_NOT_MATCH';
 
   useEffect(() => {
-    onValueChange(isVerified);
-  }, [isVerified, onValueChange]);
+    onValueChange(isVerified || isUnderReview);
+  }, [isVerified, isUnderReview, onValueChange]);
 
   const getContent = () => {
     if (isVerificationOnHault) {
       return {
-        title: retryVerificationText,
+        title: 'Too many attempts',
+        subTitle: `You have exceeded the number of attempts allowed to verify your photo in ${remainingTime}. Try again later!`,
       };
     }
     if (isVerified) {
@@ -94,7 +93,7 @@ const VerificationField = ({
         title: 'Your profile is verified, you’re good to go!',
       };
     }
-    if (isPending) {
+    if (isUnderReview) {
       return {
         title:
           "Your verification is under review. We'll update your status once it's confirmed.",
@@ -126,7 +125,7 @@ const VerificationField = ({
   const { title, subTitle, buttonLabel, buttonIcon } = getContent();
 
   const onPressButton = () => {
-    if (isVerified || isPending || isVerificationOnHault) {
+    if (isVerified || isUnderReview || isVerificationOnHault) {
       onValueChange(isVerified);
       return;
     }
