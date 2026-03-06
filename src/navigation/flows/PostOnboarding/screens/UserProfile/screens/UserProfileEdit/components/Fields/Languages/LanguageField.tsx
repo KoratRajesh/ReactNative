@@ -3,12 +3,12 @@
 // import { saveButtonAnalyticsFn, updateButtonAnalyticsFn } from '../utils';
 // import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { forwardRef, useImperativeHandle } from 'react';
-import { updateButtonAnalyticsFn } from '../utils';
+import { useFieldsAnalytics } from '../utils';
 import { useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
-import { FlowName } from '@api/v1/auth/types';
+
 // import { LanguageSheet } from './components';
 // import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
@@ -18,6 +18,7 @@ const field = 'Languages I know';
 const LanguageField = (props, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
   // const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const { logUpdateButton } = useFieldsAnalytics();
   const { data } = useUserDetailsQuery();
   const languages = data?.languages ?? [];
   // const { mutateAsync, isLoading } = useUserDetailsMutation({
@@ -32,12 +33,8 @@ const LanguageField = (props, ref) => {
   //   },
   // });
 
-  const { data: flowName } = useUserDetailsQuery({
-    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
-  });
-
   const onPressTile = () => {
-    updateButtonAnalyticsFn('Languages', flowName ?? '');
+    logUpdateButton('Languages');
     // bottomSheetRef.current?.present();
     navigation.navigate('ProfileCompletion', { field: 'languages' });
   };

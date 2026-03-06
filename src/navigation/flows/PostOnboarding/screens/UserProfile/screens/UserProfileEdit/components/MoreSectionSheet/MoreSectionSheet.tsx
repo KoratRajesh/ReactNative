@@ -63,10 +63,17 @@ const MoreSectionSheet = ({
           source,
           prev_belief: initialData,
           onboarding_mode: userData?.flowName,
+          profile_completion_percentage: userData?.profileCompletionPercentage,
         },
       });
     }
-  }, [initialData, source, userData?.flowName, user_type]);
+  }, [
+    initialData,
+    source,
+    userData?.flowName,
+    user_type,
+    userData?.profileCompletionPercentage,
+  ]);
 
   const onSavePress = () => {
     AnalyticsManager.logEvent({
@@ -78,6 +85,7 @@ const MoreSectionSheet = ({
         prev_belief: initialData,
         current_belief: selectedItem,
         onboarding_mode: userData?.flowName,
+        profile_completion_percentage: userData?.profileCompletionPercentage,
       },
     });
     onPress(selectedItem);

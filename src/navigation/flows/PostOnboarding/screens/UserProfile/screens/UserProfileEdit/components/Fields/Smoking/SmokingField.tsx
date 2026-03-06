@@ -4,18 +4,13 @@ import {
   // BottomSheet,
   // BottomSheetRef,
 } from '@components';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+import { useFieldsAnalytics } from '../utils';
+
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
-import { FlowName } from '@api/v1/auth/types';
 // import MoreSectionSheet from '../../MoreSectionSheet';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
@@ -28,12 +23,11 @@ const SmokingField = ({ onSave }, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
   // const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const { data: smokingHabit = '' } = useUserDetailsQuery({
-    select: (data) => data.smokingHabit,
-  });
-  const { data: flowName } = useUserDetailsQuery({
-    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
-  });
+  const { logEditTile, logSaveButton, logDeleteButton, logUpdateButton } =
+    useFieldsAnalytics();
+  const { data: userData } = useUserDetailsQuery();
+  const smokingHabit = userData?.smokingHabit ?? '';
+
   const hasData = smokingHabit ? smokingHabit.length > 0 : false;
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
@@ -53,18 +47,18 @@ const SmokingField = ({ onSave }, ref) => {
   };
 
   const openBottomSheet = () => {
-    editTileAnalyticsFn('Smoking', hasData, flowName ?? '');
+    logEditTile('Smoking', hasData);
     menuSheetRef.current?.dismiss();
     navigation.navigate('ProfileCompletion', { field: 'smoking' });
     // bottomSheetRef.current?.present();
   };
   const deleteCTA = () => {
-    deleteButtonAnalyticsFn('Smoking', flowName ?? '');
+    logDeleteButton('Smoking');
     onSaveHabit('');
   };
 
   const onPressTile = () => {
-    updateButtonAnalyticsFn('Smoking', flowName ?? '');
+    logUpdateButton('Smoking');
     if (hasData) {
       openMenuSheet();
     } else {
@@ -72,7 +66,7 @@ const SmokingField = ({ onSave }, ref) => {
     }
   };
   const onSaveHabit = (label: string) => {
-    saveButtonAnalyticsFn('Smoking', label, flowName ?? '');
+    logSaveButton('Smoking', label);
     mutateAsync({ smokingHabit: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();

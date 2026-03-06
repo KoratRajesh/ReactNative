@@ -28,6 +28,10 @@ import { ProfileCompletionFieldType } from '../../types';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import type { SaveUserProfileAPIInputData } from '@api/v2/users/profiles/types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { QueryKeyGenerator } from '@utils';
+import { useQueryClient } from '@providers';
+import type { UserProfile } from '@types';
 
 const FIELD_TITLE_MAP: Record<ProfileCompletionFieldType, string> = {
   photos: 'Photos',
@@ -51,11 +55,15 @@ const FIELD_TITLE_MAP: Record<ProfileCompletionFieldType, string> = {
 const ProfileCompletionScreen = ({ navigation, route }: Props) => {
   const { field } = route.params;
   const { data: userData } = useUserDetailsQuery();
+  const queryClient = useQueryClient();
   const { mutate: updateUser, isLoading } = useUserDetailsMutation();
+  // const { data: welcomeData } = useWelcomeApiQuery();
 
   const [hasValue, setHasValue] = useState(false);
   const [pendingData, setPendingData] =
     useState<SaveUserProfileAPIInputData | null>(null);
+  const [optimisticData, setOptimisticData] =
+    useState<Partial<UserProfile> | null>(null);
 
   const scrollViewRef = useRef<ScrollView>(null);
   const onSearchFocus = useCallback(() => {
@@ -93,9 +101,14 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
   }, [currentFieldIndex, navigation, userData]);
 
   const onValueChange = useCallback(
-    (hasVal: boolean, data?: SaveUserProfileAPIInputData) => {
+    (
+      hasVal: boolean,
+      data?: SaveUserProfileAPIInputData,
+      optData?: Partial<UserProfile>
+    ) => {
       setHasValue(hasVal);
       setPendingData(data ?? null);
+      setOptimisticData(optData ?? null);
     },
     []
   );
@@ -163,7 +176,18 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
         goToNextField();
         return;
       }
-      console.log('items', pendingData);
+      if (optimisticData) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (oldData: UserProfile | undefined) => {
+            if (!oldData) return undefined;
+            return {
+              ...oldData,
+              ...optimisticData,
+            };
+          }
+        );
+      }
 
       updateUser(pendingData, {
         onSuccess: () => {
@@ -181,11 +205,41 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
     } else {
       goToNextField();
     }
-  }, [pendingData, updateUser, goToNextField, field, userData]);
+  }, [
+    pendingData,
+    optimisticData,
+    queryClient,
+    updateUser,
+    goToNextField,
+    field,
+    userData,
+  ]);
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          section: field,
+          // source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
+          profile_completion_percentage: progress,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [progress, userData?.flowName, field]
+  );
 
   const onPressSkip = useCallback(() => {
+    logEvent(EventEnum.EditProfile, 'Skip Button');
     goToNextField();
-  }, [goToNextField]);
+  }, [goToNextField, logEvent]);
 
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
 

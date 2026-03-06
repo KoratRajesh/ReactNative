@@ -8,11 +8,7 @@ import {
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
-import {
-  deleteButtonAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+import { useFieldsAnalytics } from '../utils';
 
 import Toast from 'react-native-toast-message';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
@@ -26,11 +22,11 @@ import { EditProfileNavigationProp } from '../../../types';
 const SchoolField = forwardRef<FieldRef, Props>(
   ({ isUnderAge, onSave }, ref) => {
     const navigation = useNavigation<EditProfileNavigationProp>();
-    const { data: school = '' } = useUserDetailsQuery({
-      select: (userData) => userData.school ?? '',
-      notifyOnChangeProps: ['data'],
-    });
+    const { logSaveButton, logDeleteButton, logUpdateButton } =
+      useFieldsAnalytics();
     const { data: userData } = useUserDetailsQuery();
+    const school = userData?.school ?? '';
+
     const [isForUpdate, setIsForUpdate] = useState(false);
 
     const { mutateAsync, isLoading } = useUserDetailsMutation({
@@ -45,7 +41,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
       },
     });
     const updateSchool = async (newSchool: string) => {
-      saveButtonAnalyticsFn('School', newSchool, userData?.flowName ?? '');
+      logSaveButton('School', newSchool);
       await mutateAsync({ school: newSchool });
 
       onClose();
@@ -72,7 +68,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
       menuSheetRef.current?.present();
     };
     const closeMenuAndDeleteSchool = () => {
-      deleteButtonAnalyticsFn('School', userData?.flowName ?? '');
+      logDeleteButton('School');
       menuSheetRef.current?.dismiss();
       mutateAsync({ school: '' });
     };
@@ -88,7 +84,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
           field={isUnderAge ? 'School' : 'College'}
           value={school}
           onPress={() => {
-            updateButtonAnalyticsFn('School', userData?.flowName ?? '');
+            logUpdateButton('School');
             setIsForUpdate(!!school?.length);
             if (hasData) {
               openMenuSheet();

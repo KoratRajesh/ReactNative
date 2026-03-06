@@ -15,12 +15,8 @@ import {
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+import { useFieldsAnalytics } from '../utils';
+
 import type { BottomSheetContentProps, Props } from './types';
 
 import Toast from 'react-native-toast-message';
@@ -32,11 +28,10 @@ import { EditProfileNavigationProp } from '../../../types';
 
 const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
-  const { data: workplace = '' } = useUserDetailsQuery({
-    select: (userData) => userData.work ?? '',
-    notifyOnChangeProps: ['data'],
-  });
+  const { logEditTile, logSaveButton, logDeleteButton, logUpdateButton } =
+    useFieldsAnalytics();
   const { data: userData } = useUserDetailsQuery();
+  const workplace = userData?.work ?? '';
 
   const [isForUpdate, setIsForUpdate] = useState(false);
   const hasData = workplace.length > 0;
@@ -53,7 +48,7 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
     },
   });
   const updateWork = async (newWorkplace: string) => {
-    saveButtonAnalyticsFn('Work', newWorkplace, userData?.flowName ?? '');
+    logSaveButton('Work', newWorkplace);
     await mutateAsync({ work: newWorkplace });
     onClose();
   };
@@ -61,18 +56,18 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const openMenuSheet = () => {
-    updateButtonAnalyticsFn('Work', userData?.flowName ?? '');
+    logUpdateButton('Work');
     menuSheetRef.current?.present();
   };
 
   const closeMenuAndOpenBottomSheet = () => {
-    editTileAnalyticsFn('Work', hasData, userData?.flowName ?? '');
+    logEditTile('Work', hasData);
     menuSheetRef.current?.dismiss();
     navigation.navigate('ProfileCompletion', { field: 'work' });
     // bottomSheetRef.current?.present();
   };
   const closeMenuAndDeleteWork = async () => {
-    deleteButtonAnalyticsFn('Work', userData?.flowName ?? '');
+    logDeleteButton('Work');
     await mutateAsync({ work: '' });
     menuSheetRef.current?.dismiss();
   };

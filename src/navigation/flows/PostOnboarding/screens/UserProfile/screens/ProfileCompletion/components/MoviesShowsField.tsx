@@ -41,15 +41,19 @@ const MoviesShowsField = ({
     setCount(mapSize);
     if (items) {
       const itemsArray = Array.from(items.values());
-      onValueChange(mapSize > 0, {
-        watchlist: {
-          entities: itemsArray.map((item) => ({
-            externalId: item.externalId,
-            type: item.type,
-          })),
-          externalSource: itemsArray[0]?.externalSource,
+      onValueChange(
+        mapSize > 0,
+        {
+          watchlist: {
+            entities: itemsArray.map((item) => ({
+              externalId: item.externalId,
+              type: item.type,
+            })),
+            externalSource: itemsArray[0]?.externalSource,
+          },
         },
-      });
+        { watchlist: itemsArray }
+      );
     }
   };
 

@@ -6,17 +6,13 @@ import {
   BottomSheetRef,
 } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+import { useFieldsAnalytics } from '../utils';
+
 import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
-import { FlowName } from '@api/v1/auth/types';
+
 import MoreSectionSheet from '../../MoreSectionSheet';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
@@ -29,12 +25,11 @@ const ReligionField = ({ onSave }, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const { data: religiousBelief = '' } = useUserDetailsQuery({
-    select: (data) => data.religiousBelief,
-  });
-  const { data: flowName } = useUserDetailsQuery({
-    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
-  });
+  const { logEditTile, logSaveButton, logDeleteButton, logUpdateButton } =
+    useFieldsAnalytics();
+  const { data: userData } = useUserDetailsQuery();
+  const religiousBelief = userData?.religiousBelief ?? '';
+
   const hasData = religiousBelief ? religiousBelief.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
@@ -54,18 +49,15 @@ const ReligionField = ({ onSave }, ref) => {
   };
 
   const openBottomSheet = () => {
-    editTileAnalyticsFn('Religious Beliefs', hasData, flowName ?? '');
+    logEditTile('Religious Beliefs', hasData);
     menuSheetRef.current?.dismiss();
     // bottomSheetRef.current?.present();
     navigation.navigate('ProfileCompletion', { field: 'religiousBeliefs' });
   };
 
-  const { data: profileCreatedAt } = useUserDetailsQuery({
-    select: (data) => data.profileCreatedAt,
-  });
-  const { data: prev_belief } = useUserDetailsQuery({
-    select: (data) => data.religiousBelief,
-  });
+  const profileCreatedAt = userData?.profileCreatedAt;
+  const prev_belief = userData?.religiousBelief;
+
   const user_type = useMemo(() => {
     if (!profileCreatedAt) return 'new';
     const createdTimestamp = Date.parse(profileCreatedAt);
@@ -75,7 +67,7 @@ const ReligionField = ({ onSave }, ref) => {
   }, [profileCreatedAt]);
 
   const onPressTile = () => {
-    updateButtonAnalyticsFn('Religious Beliefs', flowName ?? '');
+    logUpdateButton('Religious Beliefs');
     if (hasData) {
       openMenuSheet();
     } else {
@@ -91,25 +83,25 @@ const ReligionField = ({ onSave }, ref) => {
     }
   };
   const onSaveBelief = (label: string) => {
-    saveButtonAnalyticsFn('Religious Beliefs', label, flowName ?? '');
+    logSaveButton('Religious Beliefs', label);
     mutateAsync({ religiousBelief: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
   };
   const deleteCTA = () => {
-    deleteButtonAnalyticsFn('Religious Beliefs', flowName ?? '');
+    logDeleteButton('Religious Beliefs');
     onSaveBelief('');
   };
 
   useImperativeHandle(ref, () => ({ onAddField: openBottomSheet }));
-  const showUpdated = !religiousBelief?.length;
+  // const showUpdated = !religiousBelief?.length;
 
   return (
     <>
       <BasicDetailsTile
         field={field}
-        showUpdated={showUpdated}
+        // showUpdated={showUpdated}
         value={religiousBelief}
         onPress={onPressTile}
       />

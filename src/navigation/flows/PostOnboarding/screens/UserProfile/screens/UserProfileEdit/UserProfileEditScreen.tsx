@@ -42,6 +42,7 @@ import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { UserProfile } from '@types';
+import { getFirstEmptyField } from '../ProfileCompletion/utils';
 import { navigate } from '@navigation/NavigationService';
 import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import styles from './styles';
@@ -68,8 +69,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const editCardRef = useRef<EditCardRef>(null);
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
-  const [showProfileCompleteModal, setShowProfileCompleteModal] =
-    useState(false);
+  // const [showProfileCompleteModal, setShowProfileCompleteModal] =
+  //   useState(false);
   const [showPauseModal, setShowPauseModal] = useState(false);
   const { data } = useUserDetailsQuery();
   const viewProfileRef = useRef<BottomSheetRef>(null);
@@ -516,10 +517,19 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const closeModal = () => setIsModalOpen(false);
   useEffect(() => {
-    if (route.params.openCompletetionModal) {
-      setShowProfileCompleteModal(true);
-    } else {
-      setShowProfileCompleteModal(false);
+    // if (route.params.openCompletetionModal) {
+    //   setShowProfileCompleteModal(true);
+    // } else {
+    //   setShowProfileCompleteModal(false);
+    // }
+    if (route.params.openCompletetionModal && data) {
+      const firstEmptyField = getFirstEmptyField(data);
+      if (firstEmptyField) {
+        navigation.setParams({ openCompletetionModal: false });
+        setTimeout(() => {
+          navigation.navigate('ProfileCompletion', { field: firstEmptyField });
+        }, 50);
+      }
     }
     if (route.params.openSelfProfile) {
       viewProfileRef.current?.present();
@@ -539,6 +549,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       }, 1200);
     }
   }, [
+    data,
+    navigation,
     route.params.addPhoto,
     route.params.openCompletetionModal,
     route.params.openDatingIntentions,
@@ -580,11 +592,11 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     navigation,
     userData?.flowName,
   ]);
-  useEffect(() => {
-    if (route.params.incognitoStatus) {
-      setIsIncognitoModalVisible(true);
-    }
-  }, [route.params.incognitoStatus]);
+  // useEffect(() => {
+  //   if (route.params.incognitoStatus) {
+  //     setIsIncognitoModalVisible(true);
+  //   }
+  // }, [route.params.incognitoStatus]);
 
   useEffect(() => {
     if (data?.pauseStatus) {
@@ -714,7 +726,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               ref={editCardRef}
               navigateToAddYourInterests={navigateToAddYourInterests}
               navigateToInsightsMainScreen={navigateToInsightsMainScreen}
-              openProfileCompleteModal={showProfileCompleteModal}
+              // openProfileCompleteModal={showProfileCompleteModal}
               routeToProfileVerification={routeToProfileVerification}
               scrollTo={route.params.scrollToSection}
               navigateToAllInsights={() => {

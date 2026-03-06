@@ -4,18 +4,12 @@ import {
   // BottomSheet,
   // BottomSheetRef,
 } from '@components';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+import { useFieldsAnalytics } from '../utils';
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
-import { FlowName } from '@api/v1/auth/types';
 // import MoreSectionSheet from '../../MoreSectionSheet';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
@@ -28,13 +22,10 @@ const DrinkingField = ({ onSave }, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
   // const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const { data: drinkingHabit = '' } = useUserDetailsQuery({
-    select: (data) => data.drinkingHabit,
-  });
-
-  const { data: flowName } = useUserDetailsQuery({
-    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
-  });
+  const { logEditTile, logSaveButton, logDeleteButton, logUpdateButton } =
+    useFieldsAnalytics();
+  const { data: userData } = useUserDetailsQuery();
+  const drinkingHabit = userData?.drinkingHabit ?? '';
   const hasData = drinkingHabit ? drinkingHabit.length > 0 : false;
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
@@ -50,18 +41,18 @@ const DrinkingField = ({ onSave }, ref) => {
   });
 
   const openMenuSheet = () => {
-    editTileAnalyticsFn(field, hasData, flowName ?? '');
+    logEditTile(field, hasData);
     menuSheetRef.current?.present();
   };
 
   const openBottomSheet = () => {
-    updateButtonAnalyticsFn(field, flowName ?? '');
+    logUpdateButton(field);
     menuSheetRef.current?.dismiss();
     // bottomSheetRef.current?.present();
     navigation.navigate('ProfileCompletion', { field: 'drinking' });
   };
   const deleteCTA = () => {
-    deleteButtonAnalyticsFn(field, flowName ?? '');
+    logDeleteButton(field);
     onSaveHabit('');
   };
 
@@ -73,7 +64,7 @@ const DrinkingField = ({ onSave }, ref) => {
     }
   };
   const onSaveHabit = (label: string) => {
-    saveButtonAnalyticsFn(field, label, flowName ?? '');
+    logSaveButton(field, label);
     mutateAsync({ drinkingHabit: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();

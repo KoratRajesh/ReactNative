@@ -34,12 +34,16 @@ const PlaylistField = ({
     setCount(n);
     if (items) {
       const itemsArray = Array.from(items.values());
-      onValueChange(n > 0, {
-        artists: {
-          externalIds: itemsArray.map((item) => item.externalId),
-          externalSource: itemsArray[0]?.externalSource,
+      onValueChange(
+        n > 0,
+        {
+          artists: {
+            externalIds: itemsArray.map((item) => item.externalId),
+            externalSource: itemsArray[0]?.externalSource,
+          },
         },
-      });
+        { artists: itemsArray }
+      );
     }
   };
 

@@ -14,32 +14,64 @@ export const fields = {
   Work: 'Work',
   'Zodiac sign': 'Zodiac sign',
 };
-const editTile = (field: Field, hasData: boolean, flowName: string) => {
+const editTile = (
+  field: Field,
+  hasData: boolean,
+  flowName: string,
+  profileCompletion: number
+) => {
   AnalyticsManager.logEvent({
     eventType: EventEnum.EditProfile,
     eventName: `Edit ${field} Button`,
-    properties: { hasData, onboarding_mode: flowName },
+    properties: {
+      hasData,
+      onboarding_mode: flowName,
+      profile_completion_percentage: profileCompletion,
+    },
   });
 };
-const saveButton = (field: Field, option: string, flowName: string) => {
+const saveButton = (
+  field: Field,
+  option: string,
+  flowName: string,
+  profileCompletion: number
+) => {
   AnalyticsManager.logEvent({
     eventType: EventEnum.EditProfile,
     eventName: `Save ${field} Button`,
-    properties: { option_selected: option, onboarding_mode: flowName },
+    properties: {
+      option_selected: option,
+      onboarding_mode: flowName,
+      profile_completion_percentage: profileCompletion,
+    },
   });
 };
-const deleteButton = (field: Field, flowName: string) => {
+const deleteButton = (
+  field: Field,
+  flowName: string,
+  profileCompletion: number
+) => {
   AnalyticsManager.logEvent({
     eventType: EventEnum.EditProfile,
     eventName: `Delete ${field} Button`,
-    properties: { onboarding_mode: flowName },
+    properties: {
+      onboarding_mode: flowName,
+      profile_completion_percentage: profileCompletion,
+    },
   });
 };
-const updateButton = (field: Field, flowName: string) => {
+const updateButton = (
+  field: Field,
+  flowName: string,
+  profileCompletion: number
+) => {
   AnalyticsManager.logEvent({
     eventType: EventEnum.EditProfile,
     eventName: `Update ${field} Button`,
-    properties: { onboarding_mode: flowName },
+    properties: {
+      onboarding_mode: flowName,
+      profile_completion_percentage: profileCompletion,
+    },
   });
 };
 export {
