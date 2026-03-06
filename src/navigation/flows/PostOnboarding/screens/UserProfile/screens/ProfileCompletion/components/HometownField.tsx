@@ -15,10 +15,8 @@ const HometownField = ({
   );
 
   useEffect(() => {
-    const hometown = userData?.hometown;
-    if (hometown) {
-      setSelectedHometown(hometown);
-    }
+    const hometown = userData?.hometown ?? '';
+    setSelectedHometown(hometown);
   }, [userData?.hometown]);
 
   const onSelectHometown = (label: string) => {

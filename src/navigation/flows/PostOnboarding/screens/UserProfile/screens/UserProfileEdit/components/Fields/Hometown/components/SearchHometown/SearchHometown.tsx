@@ -46,9 +46,10 @@ const SearchHometown = ({
     onAdd(item);
   };
   useEffect(() => {
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       ref.current?.focus();
-    }, 200);
+    }, 500);
+    return () => clearTimeout(timeout);
   }, []);
   const renderItem = ({ item }) => {
     return <Tile name={item} onPress={() => addMediaItemAndCloseMenu(item)} />;
@@ -60,8 +61,13 @@ const SearchHometown = ({
         ref={ref}
         defaultValue={hometown}
         placeholder="Find your hometown"
-        onChangeText={debouncedSetSearchTerm}
         onFocus={onFocus}
+        onChangeText={(text) => {
+          debouncedSetSearchTerm(text);
+          if (text === '') {
+            onAdd('');
+          }
+        }}
       />
       <Show
         when={isSearchResultsVisible}
