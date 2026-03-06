@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
 import { PrimaryButton, ReloadIcon } from '@components';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   RenderedComponentProps,
   ProfileCompletionNavigationProp,
@@ -15,6 +15,61 @@ const VerificationField = ({
 }: RenderedComponentProps) => {
   const navigation = useNavigation<ProfileCompletionNavigationProp>();
   const verificationState = userData?.verificationState ?? 'NA';
+  const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
+
+  const [isVerificationOnHault, setIsVerificationOnHault] = useState(
+    retryVerificationAfterTs > Date.now() &&
+      ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(verificationState)
+  );
+  const [retryVerificationText, setRetryVerificationText] = useState('');
+
+  const calculateTimeDiff = useCallback(
+    (timestamp: number) => {
+      const diffMs = Math.max(0, timestamp - Date.now());
+      const hours = Math.floor(diffMs / 3600000);
+      const minutes = Math.floor((diffMs % 3600000) / 60000);
+      const seconds = Math.floor((diffMs % 60000) / 1000);
+
+      if (!['NA', 'REJECTED__POSE_NOT_MATCH'].includes(verificationState)) {
+        return '';
+      }
+
+      if (diffMs <= 0) return '';
+
+      if (hours > 0) return `${hours} hr${hours > 1 ? 's' : ''}`;
+      if (minutes > 0)
+        return `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
+          seconds !== 1 ? 's' : ''
+        }`;
+      return `${seconds} sec${seconds !== 1 ? 's' : ''}`;
+    },
+    [verificationState]
+  );
+
+  useEffect(() => {
+    if (retryVerificationAfterTs <= Date.now()) {
+      setIsVerificationOnHault(false);
+      return;
+    }
+
+    const updateCountdown = () => {
+      const timeDiffText = calculateTimeDiff(retryVerificationAfterTs);
+      if (timeDiffText) {
+        setRetryVerificationText(
+          `You have exceeded the number of attempts allowed to verify your photo in ${timeDiffText}. Try again later!`
+        );
+        setIsVerificationOnHault(true);
+      } else {
+        setIsVerificationOnHault(false);
+      }
+    };
+
+    updateCountdown();
+    const intervalId = setInterval(updateCountdown, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [retryVerificationAfterTs, calculateTimeDiff]);
+
   const isVerified = verificationState === 'VERIFIED';
   const isPending = [
     'UNDER_REVIEW',
@@ -29,6 +84,11 @@ const VerificationField = ({
   }, [isVerified, onValueChange]);
 
   const getContent = () => {
+    if (isVerificationOnHault) {
+      return {
+        title: retryVerificationText,
+      };
+    }
     if (isVerified) {
       return {
         title: 'Your profile is verified, you’re good to go!',
@@ -66,7 +126,7 @@ const VerificationField = ({
   const { title, subTitle, buttonLabel, buttonIcon } = getContent();
 
   const onPressButton = () => {
-    if (isVerified || isPending) {
+    if (isVerified || isPending || isVerificationOnHault) {
       onValueChange(isVerified);
       return;
     }
