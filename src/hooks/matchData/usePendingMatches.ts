@@ -81,6 +81,10 @@ const usePendingMatches = <T = QueryData>({
         });
 
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
+      primitiveStorage.set(
+        MetaInfoStorageKeys.MatchRecData,
+        JSON.stringify(pendingMatchList)
+      );
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
       if (data.matchEquation) {
         queryClient.setQueryData(
