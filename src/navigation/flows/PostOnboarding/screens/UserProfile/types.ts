@@ -94,6 +94,7 @@ export type UserProfileScreenStackParamList = {
     showFeedbackButton?: boolean;
     bioOnly?: boolean;
     isOnboarding?: boolean;
+    openProfileCompletion?: boolean;
   };
   ProfileCompletion: {
     field: ProfileCompletionFieldType;

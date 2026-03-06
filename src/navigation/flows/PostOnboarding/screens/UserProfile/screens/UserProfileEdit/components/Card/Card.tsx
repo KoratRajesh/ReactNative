@@ -389,7 +389,6 @@ const Card = forwardRef<EditCardRef, Props>(
       switch (field) {
         case 'Gallery':
           galleryFieldRef.current?.onAddPhotos('normal');
-          // navigation.navigate('ProfileCompletion', { field: 'photos' });
           break;
         case 'Verification':
           onPressVerificationTile();
@@ -689,7 +688,7 @@ const Card = forwardRef<EditCardRef, Props>(
               </View>
               <View ref={promptViewRef} style={styles.sectionDivider} />
               <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
-              <BioWidget />
+              <BioWidget isOpenProfileCompletion />
               <View ref={promptViewRef} style={styles.sectionDivider} />
               <PromptsField ref={promptsFieldRef} />
               <Show when={!isUnderAge}>

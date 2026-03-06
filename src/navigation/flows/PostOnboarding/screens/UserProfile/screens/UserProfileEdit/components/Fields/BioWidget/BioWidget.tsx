@@ -29,9 +29,11 @@ import { styles } from './styles';
 const BioWidget = ({
   isOnboarding = false,
   isHideTitle = false,
+  isOpenProfileCompletion = false,
 }: {
   isOnboarding?: boolean;
   isHideTitle?: boolean;
+  isOpenProfileCompletion?: boolean;
 }) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
 
@@ -115,6 +117,7 @@ const BioWidget = ({
         onPromtSave: () => {},
         bioOnly: true,
         isOnboarding: isOnboarding,
+        openProfileCompletion: isOpenProfileCompletion,
       });
     }, 250);
   }, [
@@ -125,6 +128,7 @@ const BioWidget = ({
     onPressEdit,
     userData?.onboardingMode,
     userData?.verificationState,
+    isOpenProfileCompletion,
   ]);
   const closeMenuAndOpenAnswerScreen = useCallback(
     (calledFromAi: boolean) => {
@@ -168,6 +172,7 @@ const BioWidget = ({
           showFeedbackButton: calledFromAi,
           isOnboarding: isOnboarding,
           bioOnly: true,
+          openProfileCompletion: isOpenProfileCompletion,
         });
       }, 500);
     },
@@ -179,6 +184,7 @@ const BioWidget = ({
       isAiProfileLifetime,
       source,
       userData?.verificationState,
+      isOpenProfileCompletion,
     ]
   );
   const closeMenuAndDeleteResponses = useCallback(() => {

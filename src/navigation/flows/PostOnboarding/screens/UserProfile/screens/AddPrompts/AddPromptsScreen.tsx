@@ -51,6 +51,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     index,
     showFeedbackButton = false,
     bioOnly = false,
+    openProfileCompletion = false,
   } = route.params;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const isPromtSave = useRef(false);
@@ -106,10 +107,14 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   });
 
   const onPressBack = useCallback(() => {
-    if (navigation.canGoBack()) {
+    if (openProfileCompletion) {
+      navigation.replace('ProfileCompletion', {
+        field: localPrompt.prompt === 'Bio' ? 'bio' : 'prompts',
+      });
+    } else if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  }, [navigation]);
+  }, [navigation, openProfileCompletion, localPrompt.prompt]);
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
