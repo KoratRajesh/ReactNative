@@ -634,7 +634,7 @@ const NewAiProfileRevealView = ({
                 >
                   {profile.firstName}, {getAge(new Date(profile.dob))}
                 </StyledText>
-                {!profile.isProfileVerified && (
+                {profile.isProfileVerified ? (
                   <FastImage
                     source={require('@images/profile-verification-screen/verified-icon.webp')}
                     style={{
@@ -644,7 +644,7 @@ const NewAiProfileRevealView = ({
                       width: dimensions[4],
                     }}
                   />
-                )}
+                ) : null}
               </View>
               <View
                 style={{
