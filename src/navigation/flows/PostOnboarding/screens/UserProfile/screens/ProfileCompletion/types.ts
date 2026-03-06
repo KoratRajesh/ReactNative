@@ -2,6 +2,7 @@ import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type {
+  PhotoPendingAction,
   ProfileCompletionFieldType,
   UserProfileScreenStackParamList,
 } from '../../types';
@@ -22,7 +23,9 @@ export type RenderedComponentProps = {
   isEditMode?: boolean;
   onValueChange: (
     hasValue: boolean,
-    data?: SaveUserProfileAPIInputData
+    data?: SaveUserProfileAPIInputData,
+    optimisticData?: Partial<UserProfile>
   ) => void;
   onSearchFocus?: () => void;
+  pendingAction?: PhotoPendingAction;
 };

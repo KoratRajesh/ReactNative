@@ -53,7 +53,7 @@ const FIELD_TITLE_MAP: Record<ProfileCompletionFieldType, string> = {
 };
 
 const ProfileCompletionScreen = ({ navigation, route }: Props) => {
-  const { field } = route.params;
+  const { field, pendingAction } = route.params;
   const { data: userData } = useUserDetailsQuery();
   const queryClient = useQueryClient();
   const { mutate: updateUser, isLoading } = useUserDetailsMutation();
@@ -260,6 +260,7 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
         >
           <RenderedFieldList
             field={field}
+            pendingAction={pendingAction}
             userData={userData}
             onSearchFocus={onSearchFocus}
             onValueChange={onValueChange}
@@ -286,6 +287,7 @@ const RenderedFieldList = ({
   userData,
   onValueChange,
   onSearchFocus,
+  pendingAction,
 }: RenderedComponentProps) => {
   let componentToRender: ReactNode = null;
 
@@ -294,6 +296,7 @@ const RenderedFieldList = ({
       componentToRender = (
         <PhotosField
           field={field}
+          pendingAction={pendingAction}
           userData={userData}
           onValueChange={onValueChange}
         />

@@ -40,6 +40,23 @@ export type ProfileCompletionFieldType =
   | 'prompts'
   | 'verification';
 
+export type PhotoPendingAction = {
+  isUpdate: boolean;
+  photos: {
+    uri: string;
+    caption: string;
+    userMediaId?: number;
+    uuid: string;
+  }[];
+  options?: { openAddImage?: boolean };
+  flow?: 'gallery' | 'camera' | 'ai_photo_picker';
+  selectedPhoto?: {
+    uuid: string;
+    id?: number;
+    caption?: string;
+  };
+};
+
 export type UserProfileScreenStackParamList = {
   UserProfileDetails: undefined;
   UserProfileEdit: {
@@ -81,5 +98,6 @@ export type UserProfileScreenStackParamList = {
   ProfileCompletion: {
     field: ProfileCompletionFieldType;
     sourceName?: string;
+    pendingAction?: PhotoPendingAction;
   };
 };

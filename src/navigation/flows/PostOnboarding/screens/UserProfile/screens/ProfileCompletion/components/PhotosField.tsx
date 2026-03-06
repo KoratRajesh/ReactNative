@@ -6,7 +6,10 @@ import { useEffect } from 'react';
 import { useUserDetailsQuery } from '@hooks';
 import { RenderedComponentProps } from '../types';
 
-const PhotosField = ({ onValueChange }: RenderedComponentProps) => {
+const PhotosField = ({
+  onValueChange,
+  pendingAction,
+}: RenderedComponentProps) => {
   const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) =>
       data.userMedia.filter(
@@ -25,7 +28,11 @@ const PhotosField = ({ onValueChange }: RenderedComponentProps) => {
         subTitle={'Hold and drag to reorder the photos'}
       />
       <View style={styles.galleryContainer}>
-        <PhotoGallery hideHeader />
+        <PhotoGallery
+          hideHeader
+          flow="profile-completion"
+          pendingAction={pendingAction}
+        />
       </View>
     </View>
   );

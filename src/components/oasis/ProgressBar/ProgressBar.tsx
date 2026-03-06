@@ -6,6 +6,7 @@ import ProgressBarBase from './ProgressBarBase';
 import { borderRadii, colors } from '@foundation';
 
 import type { Props } from './types';
+let lastKnownProgress = 0;
 
 const ProgressBar = ({
   progress,
@@ -16,12 +17,17 @@ const ProgressBar = ({
   borderRadius = borderRadii.lg,
   isDamped = true,
 }: Props) => {
-  const progressAnimation = useSharedValue(0);
+  const progressAnimation = useSharedValue(
+    typeof progress === 'number' ? lastKnownProgress || progress : 0
+  );
   useEffect(() => {
     if (typeof progress === 'number') {
-      progressAnimation.value = withSpring(Math.min(progress, 100), {
-        damping: isDamped ? 15 : 0,
+      const target = Math.min(progress, 100);
+      progressAnimation.value = withSpring(target, {
+        damping: isDamped ? 20 : 15, // Increased damping to prevent overshoot
+        stiffness: 90,
       });
+      lastKnownProgress = target;
     }
   }, [isDamped, progress, progressAnimation]);
 

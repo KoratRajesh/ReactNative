@@ -53,7 +53,7 @@ export const isFieldFilled = (
     case 'playlist':
       return (userData.artists?.length ?? 0) > 3;
     case 'bio':
-      return !!userData.bio;
+      return !!userData.userBio;
     case 'prompts':
       return (userData.bioPromptResponses?.length ?? 0) > 1;
     case 'verification':

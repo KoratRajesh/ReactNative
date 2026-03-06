@@ -614,7 +614,7 @@ const Card = forwardRef<EditCardRef, Props>(
                 <FreePremiumCard />
               </Pressable>
             </Show>
-            <PhotoGallery ref={galleryFieldRef} />
+            <PhotoGallery ref={galleryFieldRef} flow="edit-profile" />
             <View style={styles.insidewrapper}>
               <Show
                 when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
