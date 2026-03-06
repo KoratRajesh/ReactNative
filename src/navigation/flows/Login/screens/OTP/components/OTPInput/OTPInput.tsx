@@ -1,5 +1,5 @@
-import { forwardRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import React, { forwardRef, useRef, useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -31,10 +31,17 @@ const OTPInput = forwardRef<TextInput, Props>(
     ref
   ) => {
     const [isFocused, setIsFocused] = useState(false);
+    const inputRef = useRef<TextInput>(null);
     const focusField = () => setIsFocused(true);
     const blurField = () => setIsFocused(false);
+    // Imperatively focus the hidden input — needed on iOS so the keyboard
+    // reopens when the user taps the digit boxes after dismissing the keyboard.
+    const focusInput = () => {
+      inputRef.current?.focus();
+      setIsFocused(true);
+    };
 
-    const renderedDigitBoxes: JSX.Element[] = [];
+    const renderedDigitBoxes: React.ReactElement[] = [];
     for (let index = 0; index < length; index++) {
       const digit = value.charAt(index);
       const isDigitEmpty = digit.length === 0;
@@ -51,16 +58,28 @@ const OTPInput = forwardRef<TextInput, Props>(
 
     return (
       <View style={styles.wrapper}>
-        <View style={styles.digitBoxList}>{renderedDigitBoxes}</View>
+        {/* Pressable wrapper ensures tapping anywhere on the digit boxes
+            triggers an imperative .focus() call, reopening the keyboard on iOS */}
+        <Pressable style={styles.digitBoxList} onPress={focusInput}>
+          {renderedDigitBoxes}
+        </Pressable>
 
         <TextField
-          ref={ref}
+          ref={(node) => {
+            // Forward ref to both the caller and our internal ref
+            inputRef.current = node;
+            if (typeof ref === 'function') {
+              ref(node);
+            } else if (ref) {
+              (ref as React.MutableRefObject<TextInput | null>).current = node;
+            }
+          }}
           autoFocus
+          blurOnSubmit
           caretHidden
           disableFullscreenUI
           autoComplete="sms-otp"
           autoCorrect={false}
-          blurOnSubmit={false}
           clearButtonMode="never"
           invalidFeedbackText={invalidFeedbackMessage}
           isInvalid={isInvalid}
@@ -73,7 +92,6 @@ const OTPInput = forwardRef<TextInput, Props>(
           onBlur={blurField}
           onChangeText={onChangeText}
           onFocus={focusField}
-          onPressOut={focusField}
           onSubmitEditing={blurField}
           {...props}
         />

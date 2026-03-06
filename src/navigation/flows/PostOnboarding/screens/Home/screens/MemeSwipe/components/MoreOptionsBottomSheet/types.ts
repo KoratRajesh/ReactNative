@@ -7,6 +7,7 @@ export type Props = {
   onPressMemeReason: () => void;
   onPressCreatorInfo: () => void;
   onAddBookmark: () => void;
+  onDismiss: () => void;
 };
 
 export type CreatorInfoProps = {

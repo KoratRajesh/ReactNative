@@ -7,7 +7,7 @@ import {
   useSignInWithCustomOTPMutation,
   useWelcomeApiQuery,
 } from '@hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { PrimaryButton } from '@components';
 import Constants from 'expo-constants';
@@ -32,6 +32,8 @@ const Form = ({ phoneNumber }: Props) => {
     isSigningIn: false,
     errorMessage: null,
   });
+  // Ref to track signing-in state without causing effect re-subscriptions
+  const isSigningInRef = useRef(false);
   const confirmationValue = useOTPConfirmationValue();
   const {
     otp: autoOtp,
@@ -56,6 +58,7 @@ const Form = ({ phoneNumber }: Props) => {
         eventName: 'Verify and Proceed Button',
       });
       if (autoOtp?.length === OTP_LENGTH || otp.length === OTP_LENGTH) {
+        isSigningInRef.current = true;
         setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
         if (!confirmationValue) {
           await mutateAsync({
@@ -92,6 +95,7 @@ const Form = ({ phoneNumber }: Props) => {
         });
       }
     } finally {
+      isSigningInRef.current = false;
       setSigningInData((oldData) => ({ ...oldData, isSigningIn: false }));
     }
   };
@@ -114,14 +118,19 @@ const Form = ({ phoneNumber }: Props) => {
 
   useEffect(() => {
     const unsubscribe = listenToFirebaseAuthState(async (user) => {
-      if (user && isFocused && !signingInData.isSigningIn) {
+      // Use ref instead of signingInData state to avoid stale closures and
+      // prevent the effect from resubscribing every time isSigningIn changes.
+      if (user && isFocused && !isSigningInRef.current) {
         try {
+          isSigningInRef.current = true;
           setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
-
-          // setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
           await signInWithUserDetails(user);
         } catch (error) {
           console.log(error);
+        } finally {
+          // Always reset so the button never stays permanently disabled
+          isSigningInRef.current = false;
+          setSigningInData((oldData) => ({ ...oldData, isSigningIn: false }));
         }
       }
     });
@@ -129,13 +138,7 @@ const Form = ({ phoneNumber }: Props) => {
     return () => {
       unsubscribe();
     };
-  }, [
-    isFocused,
-    listenToFirebaseAuthState,
-    signInWithUserDetails,
-    signingInData,
-  ]);
-
+  }, [isFocused, listenToFirebaseAuthState, signInWithUserDetails]);
   return (
     <View style={styles.wrapper}>
       <View style={styles.contentWrapper}>

@@ -36,10 +36,13 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     const sendSuggestionEventRef = useRef(false);
     const sendShuffleEventRef = useRef(false);
     const [displayIndex, setDisplayIndex] = useState(itemsPerPage);
+    const initialItemsRef = useRef(items);
 
     const setInitialState = useCallback(() => {
       const externalIds: (string | number)[] = [];
-      items.forEach((value) => externalIds.push(value.externalId));
+      initialItemsRef.current.forEach((value) =>
+        externalIds.push(value.externalId)
+      );
       // set inital state so that the list never looks empty
       if (artists) {
         const modifiedArtists = artists.map((item) => ({
@@ -54,7 +57,7 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
         setListToRender(shuffled.slice(0, itemsPerPage));
         setDisplayIndex(itemsPerPage);
       }
-    }, [artists, items]);
+    }, [artists]);
     // set inital state so that the list never looks empty
     useEffect(() => {
       setInitialState();

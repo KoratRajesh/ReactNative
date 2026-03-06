@@ -106,8 +106,9 @@ const BottomSheetContent = ({
     const isSelected = selectedData.pronouns.has(pronoun);
     const togglePronoun = (isCurrentPronounSelected: boolean) => {
       setSelectedData((data) => {
+        const newPronouns = new Set(data.pronouns);
         if (isCurrentPronounSelected) {
-          if (data.pronouns.size < 2) data.pronouns.add(pronoun);
+          if (newPronouns.size < 2) newPronouns.add(pronoun);
           else {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             Toast.show({
@@ -116,10 +117,10 @@ const BottomSheetContent = ({
             });
           }
         } else {
-          data.pronouns.delete(pronoun);
+          newPronouns.delete(pronoun);
         }
 
-        return { pronouns: data.pronouns };
+        return { pronouns: newPronouns };
       });
     };
 

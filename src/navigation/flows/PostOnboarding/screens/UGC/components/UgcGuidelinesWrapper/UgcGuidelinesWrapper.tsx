@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TnCItem } from './components';
 import { styles } from './styles';
 import { Props } from './types';
+import { useCallback } from 'react';
 
 const UgcGuidelinesWrapper = ({
   showHeader = true,
@@ -34,6 +35,20 @@ const UgcGuidelinesWrapper = ({
   });
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+  const renderItem = useCallback(
+    ({
+      item,
+    }: {
+      item: {
+        iconUrl?: string;
+        icon?: string;
+        text: string;
+      };
+    }) => {
+      return <TnCItem item={item} />;
+    },
+    []
+  );
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -55,7 +70,7 @@ const UgcGuidelinesWrapper = ({
             <FlatList
               contentContainerStyle={styles.contentContainerStyle}
               data={data}
-              renderItem={TnCItem}
+              renderItem={renderItem}
               showsVerticalScrollIndicator={false}
               ListHeaderComponent={
                 <View style={styles.listHeaderComponent}>

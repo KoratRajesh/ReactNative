@@ -7,14 +7,10 @@ import {
   StyledText,
   TextField,
 } from '@components';
-import {
-  useKeyboardInsets,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import {
   deleteButtonAnalyticsFn,
   editTileAnalyticsFn,
@@ -98,12 +94,7 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   return (
     <View collapsable={false}>
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
-      <BottomSheet
-        ref={bottomSheetRef}
-        android_keyboardInputMode="adjustResize"
-        keyboardBehavior="extend"
-        name="workSheet"
-      >
+      <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent
           initialValue={workplace}
           isForUpdate={isForUpdate}
@@ -146,20 +137,17 @@ const BottomSheetContent = ({
     // onClose();
     onSave(workplace);
   };
-  const { height } = useKeyboardInsets();
-  const animatedPaddingStyle = useAnimatedStyle(() => ({
-    paddingBottom: Math.max(0, height.value),
-  }));
 
+  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
-    // Manual padding handles shifting
+    shouldHandleKeyboardEvents.value = true;
   };
   const blurHandler = () => {
-    // Manual padding handles shifting
+    shouldHandleKeyboardEvents.value = false;
   };
 
   return (
-    <Animated.View style={[styles.bottomSheet, animatedPaddingStyle]}>
+    <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
         <StyledText variant="h3">
           {isForUpdate ? 'Update your work' : 'Add your work'}
@@ -187,7 +175,7 @@ const BottomSheetContent = ({
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>
-    </Animated.View>
+    </View>
   );
 };
 

@@ -1,10 +1,4 @@
-import {
-  forwardRef,
-  ReactNode,
-  useEffect,
-  useImperativeHandle,
-  useReducer,
-} from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useReducer } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
@@ -126,44 +120,50 @@ const MusicListField = forwardRef<FieldRef, Props>(
       });
     };
 
-    const renderedTiles: ReactNode[] = [];
-    musicItems.forEach((item) => {
-      const name =
-        item.name.length <= ITEM_NAME_CHAR_LIMIT
-          ? item.name
-          : `${item.name.substring(0, ITEM_NAME_CHAR_LIMIT)}...`;
-      renderedTiles.push(
-        <View key={item.externalId} style={styles.carouselContentCardWrapper}>
-          <View style={styles.carouselContentCard}>
-            <CarouselImageCard
-              resizeMode="cover"
-              type="MusicList"
-              url={item.thumbnailUrl}
-              onRemove={() => removeItem(item)}
-            />
-          </View>
-          <StyledText style={styles.carouselContentCardName} variant="c1">
-            {name}
-          </StyledText>
-        </View>
-      );
-    });
+    type MusicListItem =
+      | { kind: 'tile'; id: string; item: UnregisteredArtist }
+      | { kind: 'empty'; id: string };
 
-    const emptyCardsCount = Math.max(0, ITEMS_MAX_COUNT - musicItems.size);
-    const emptyCards = Array.from({ length: emptyCardsCount }, (_, index) => (
-      <Pressable
-        key={`empty-card-${index}`}
-        style={styles.carouselAddCardWrapper}
-      >
-        <CarouselAddCard onPress={editPreferences} />
-      </Pressable>
-    ));
-    const renderedChildren: ReactNode[] = [...emptyCards, ...renderedTiles];
+    const tileItems: MusicListItem[] = Array.from(musicItems.values()).map(
+      (item) => ({ kind: 'tile', id: `tile-${item.externalId}`, item })
+    );
+    const emptyItems: MusicListItem[] = Array.from(
+      { length: Math.max(0, ITEMS_MAX_COUNT - musicItems.size) },
+      (_, i) => ({ kind: 'empty', id: `empty-${i}` })
+    );
+    const listData: MusicListItem[] = [...tileItems, ...emptyItems];
 
-    const renderMusicListCards = ({ item: index }) => {
+    const renderMusicListCards = ({
+      item,
+      index,
+    }: {
+      item: MusicListItem;
+      index: number;
+    }) => {
+      const isLast = index === ITEMS_MAX_COUNT - 1;
       return (
-        <View style={index === ITEMS_MAX_COUNT - 1 ? { marginRight: 8 } : null}>
-          {renderedChildren[index]}
+        <View style={isLast ? { marginRight: 8 } : null}>
+          {item.kind === 'tile' ? (
+            <View style={styles.carouselContentCardWrapper}>
+              <View style={styles.carouselContentCard}>
+                <CarouselImageCard
+                  resizeMode="cover"
+                  type="MusicList"
+                  url={item.item.thumbnailUrl}
+                  onRemove={() => removeItem(item.item)}
+                />
+              </View>
+              <StyledText style={styles.carouselContentCardName} variant="c1">
+                {item.item.name.length <= ITEM_NAME_CHAR_LIMIT
+                  ? item.item.name
+                  : `${item.item.name.substring(0, ITEM_NAME_CHAR_LIMIT)}...`}
+              </StyledText>
+            </View>
+          ) : (
+            <Pressable style={styles.carouselAddCardWrapper}>
+              <CarouselAddCard onPress={editPreferences} />
+            </Pressable>
+          )}
         </View>
       );
     };
@@ -184,14 +184,11 @@ const MusicListField = forwardRef<FieldRef, Props>(
               <FlatList
                 horizontal
                 contentContainerStyle={styles.listContent}
+                data={listData}
                 decelerationRate="fast"
+                keyExtractor={(item) => item.id}
                 renderItem={renderMusicListCards}
                 showsHorizontalScrollIndicator={false}
-                data={
-                  renderedChildren
-                    ? renderedChildren.map((_, index) => index)
-                    : []
-                }
               />
             </View>
           </View>

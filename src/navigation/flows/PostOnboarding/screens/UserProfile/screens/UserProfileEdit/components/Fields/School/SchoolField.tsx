@@ -92,12 +92,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
             }
           }}
         />
-        <BottomSheet
-          ref={bottomSheetRef}
-          android_keyboardInputMode="adjustResize"
-          keyboardBehavior="extend"
-          name="schoolSheet"
-        >
+        <BottomSheet ref={bottomSheetRef} name="schoolSheet">
           <BottomSheetContent
             initialValue={school}
             isForUpdate={isForUpdate}

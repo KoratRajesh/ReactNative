@@ -28,6 +28,7 @@ import {
 import { showDeleteAlert } from '../utils';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import { useIsFocused } from '@react-navigation/native';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 import { useRealm } from '@realm/react';
@@ -94,16 +95,13 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
       });
       navigation.reset({
         index: 0,
-        routes: [
-          {
-            name: 'Home',
-          },
-          {
-            name: 'MemePreferences',
-            params: {},
-          },
-        ],
+        routes: [{ name: 'Home' }],
       });
+      setTimeout(() => {
+        navigation.navigate('Preferences', {
+          preference: PreferenceTypes.MEME_PREFERENCE,
+        });
+      }, 1000);
     } else if (type === 'BUGS') {
       AnalyticsManager.logEvent({
         eventType: EventEnum.DeleteAccountPopUp,

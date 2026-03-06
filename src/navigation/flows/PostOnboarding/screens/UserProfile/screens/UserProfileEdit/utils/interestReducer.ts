@@ -35,42 +35,44 @@ const interestReducer = <T extends Interest>(
   payload: Payload<T>
 ) => {
   switch (payload.action) {
-    case 'ADD':
+    case 'ADD': {
       if (data.items.has(payload.item.externalId as KeyType<T>)) {
         return data;
       }
-
-      data.items.set(payload.item.externalId as KeyType<T>, payload.item);
-      return { items: data.items };
-    case 'REMOVE':
+      const newItems = new Map(data.items);
+      newItems.set(payload.item.externalId as KeyType<T>, payload.item);
+      return { items: newItems };
+    }
+    case 'REMOVE': {
       if (data.items.has(payload.item.externalId as KeyType<T>)) {
-        data.items.delete(payload.item.externalId as KeyType<T>);
+        const newItems = new Map(data.items);
+        newItems.delete(payload.item.externalId as KeyType<T>);
         setTimeout(() => {
           if (payload.callback) {
-            payload.callback(data.items);
+            payload.callback(newItems);
           }
         });
-
-        return { items: data.items };
+        return { items: newItems };
       }
-
       return data;
-    case 'INITIALIZE':
+    }
+    case 'INITIALIZE': {
       if (data.items.size > 0) {
         return data;
       }
+      const newItems = new Map<KeyType<T>, T>();
       payload.list.forEach((item) => {
-        data.items.set(item.externalId as KeyType<T>, item);
+        newItems.set(item.externalId as KeyType<T>, item);
       });
-
-      return { items: data.items };
-    case 'RE_INITIALIZE':
-      data.items.clear();
+      return { items: newItems };
+    }
+    case 'RE_INITIALIZE': {
+      const newItems = new Map<KeyType<T>, T>();
       payload.list.forEach((item) => {
-        data.items.set(item.externalId as KeyType<T>, item);
+        newItems.set(item.externalId as KeyType<T>, item);
       });
-
-      return { items: data.items };
+      return { items: newItems };
+    }
     case 'REPLACE_ALL':
       setTimeout(() => {
         if (payload.callback) {

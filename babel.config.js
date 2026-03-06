@@ -10,6 +10,7 @@ module.exports = function (api) {
       ],
     ],
     plugins: [
+      'babel-plugin-react-compiler', // must run first!
       ['@babel/plugin-proposal-decorators', { legacy: true }],
 
       // './babel-plugin-auto-hitslop.js',

@@ -32,6 +32,7 @@ const MoreOptionsBottomSheet = ({
   onPressMemeReason,
   onPressCreatorInfo,
   onAddBookmark,
+  onDismiss,
 }: Props) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
@@ -107,6 +108,7 @@ const MoreOptionsBottomSheet = ({
           };
         }
       );
+      onDismiss();
     } else {
       if (!meme?.id) return;
       onAddBookmark();
@@ -138,6 +140,7 @@ const MoreOptionsBottomSheet = ({
           };
         }
       );
+      onDismiss();
     }
   };
 

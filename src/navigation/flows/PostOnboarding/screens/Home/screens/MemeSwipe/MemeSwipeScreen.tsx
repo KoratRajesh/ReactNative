@@ -958,6 +958,7 @@ const MemeSwipeScreen = () => {
           <MoreOptionsBottomSheet
             item={currentMeme}
             onAddBookmark={showBookmark}
+            onDismiss={closeOptionsBottomSheet}
             onPresShare={onPressShare}
             onPressCreatorInfo={onPressCreatorInfo}
             onPressMemeReason={onPressMemeReason}

@@ -1,7 +1,6 @@
-import { useKeyboardInsets } from '@hooks';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useState } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { BaseButton, StyledText, TextField } from '@components';
 
@@ -23,20 +22,16 @@ const BottomSheetContent = ({
     onSave(college);
   };
 
-  const { height } = useKeyboardInsets();
-  const animatedPaddingStyle = useAnimatedStyle(() => ({
-    paddingBottom: Math.max(0, height.value),
-  }));
-
+  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
-    // Manual padding handles shifting
+    shouldHandleKeyboardEvents.value = true;
   };
   const blurHandler = () => {
-    // Manual padding handles shifting
+    shouldHandleKeyboardEvents.value = false;
   };
 
   return (
-    <Animated.View style={[styles.bottomSheet, animatedPaddingStyle]}>
+    <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
         <StyledText variant="h3">
           {isForUpdate ? 'Update your college' : 'Add your college'}
@@ -64,7 +59,7 @@ const BottomSheetContent = ({
           onPress={saveCollegeAndCloseSheet}
         />
       </View>
-    </Animated.View>
+    </View>
   );
 };
 

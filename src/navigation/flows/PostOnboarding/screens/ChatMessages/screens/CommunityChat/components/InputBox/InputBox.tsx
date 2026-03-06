@@ -190,7 +190,7 @@ const InputBox = ({
   const onPressImageSend = (imagepath: string) => {
     navigation.navigate('MediaCaption', {
       localImage: imagepath,
-      onSubmitCaption: (caption) => {
+      onSubmitCaption: (_imagePath, caption) => {
         sendImage(imagepath, caption);
       },
     });

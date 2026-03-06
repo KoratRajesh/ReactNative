@@ -1,6 +1,5 @@
 import {
   forwardRef,
-  ReactNode,
   useEffect,
   useImperativeHandle,
   useReducer,
@@ -149,37 +148,45 @@ const BingeListField = forwardRef<FieldRef, Props>(
       });
     };
 
-    const renderedTiles: ReactNode[] = [];
-    mediaItems.forEach((item) => {
-      renderedTiles.push(
-        <View key={item.externalId} style={styles.carouselContentCardWrapper}>
-          <View style={styles.carouselContentCard}>
-            <CarouselImageCard
-              resizeMode="cover"
-              type="BingeList"
-              url={item.thumbnailUrl}
-              onRemove={() => removeItem(item)}
-            />
-          </View>
-        </View>
-      );
-    });
+    type BingeListItem =
+      | { kind: 'tile'; id: string; item: UnregisteredWatchlistItem }
+      | { kind: 'empty'; id: string };
 
-    const emptyCardsCount = Math.max(0, ITEMS_MAX_COUNT - mediaItems.size);
-    const emptyCards = Array.from({ length: emptyCardsCount }, (_, index) => (
-      <Pressable
-        key={`empty-card-${index}`}
-        style={styles.carouselAddCardWrapper}
-      >
-        <CarouselAddCard onPress={openSheet} />
-      </Pressable>
-    ));
-    const renderedChildren: ReactNode[] = [...emptyCards, ...renderedTiles];
+    const tileItems: BingeListItem[] = Array.from(mediaItems.values()).map(
+      (item) => ({ kind: 'tile', id: `tile-${item.externalId}`, item })
+    );
+    const emptyItems: BingeListItem[] = Array.from(
+      { length: Math.max(0, ITEMS_MAX_COUNT - mediaItems.size) },
+      (_, i) => ({ kind: 'empty', id: `empty-${i}` })
+    );
+    const listData: BingeListItem[] = [...tileItems, ...emptyItems];
 
-    const renderBingeListCards = ({ item: index }) => {
+    const renderBingeListCards = ({
+      item,
+      index,
+    }: {
+      item: BingeListItem;
+      index: number;
+    }) => {
+      const isLast = index === ITEMS_MAX_COUNT - 1;
       return (
-        <View style={index === ITEMS_MAX_COUNT - 1 ? { marginRight: 8 } : null}>
-          {renderedChildren[index]}
+        <View style={isLast ? { marginRight: 8 } : null}>
+          {item.kind === 'tile' ? (
+            <View style={styles.carouselContentCardWrapper}>
+              <View style={styles.carouselContentCard}>
+                <CarouselImageCard
+                  resizeMode="cover"
+                  type="BingeList"
+                  url={item.item.thumbnailUrl}
+                  onRemove={() => removeItem(item.item)}
+                />
+              </View>
+            </View>
+          ) : (
+            <Pressable style={styles.carouselAddCardWrapper}>
+              <CarouselAddCard onPress={openSheet} />
+            </Pressable>
+          )}
         </View>
       );
     };
@@ -201,14 +208,11 @@ const BingeListField = forwardRef<FieldRef, Props>(
                 <FlatList
                   horizontal
                   contentContainerStyle={styles.listContent}
+                  data={listData}
                   decelerationRate="fast"
+                  keyExtractor={(item) => item.id}
                   renderItem={renderBingeListCards}
                   showsHorizontalScrollIndicator={false}
-                  data={
-                    renderedChildren
-                      ? renderedChildren.map((_, index) => index)
-                      : []
-                  }
                 />
               </View>
             </View>

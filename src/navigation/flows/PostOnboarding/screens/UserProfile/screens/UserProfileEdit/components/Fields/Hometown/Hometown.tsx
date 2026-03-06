@@ -15,7 +15,7 @@ import {
   saveButtonAnalyticsFn,
   updateButtonAnalyticsFn,
 } from '../utils';
-import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
@@ -32,6 +32,7 @@ const field = 'Hometown';
 const HometownField = ({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
+  const [sheetKey, setSheetKey] = useState(0);
   const queryClient = useQueryClient();
   const { data: hometown = '' } = useUserDetailsQuery({
     select: (data) => data.hometown,
@@ -69,6 +70,7 @@ const HometownField = ({ onSave }, ref) => {
   useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
 
   const openBottomSheet = () => {
+    setSheetKey((k) => k + 1);
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
   };
@@ -105,7 +107,11 @@ const HometownField = ({ onSave }, ref) => {
         name="HometownSheet"
         snapPoints={['90%']}
       >
-        <HometownSheet hometown={hometown} onPress={onSaveHomeTown} />
+        <HometownSheet
+          key={sheetKey}
+          hometown={hometown}
+          onPress={onSaveHomeTown}
+        />
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
