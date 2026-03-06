@@ -525,34 +525,64 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const closeModal = () => setIsModalOpen(false);
+
+  //================================================//
+  const routeParamsHandledRef = useRef<Record<string, boolean>>({});
   useEffect(() => {
     // if (route.params.openCompletetionModal) {
     //   setShowProfileCompleteModal(true);
     // } else {
     //   setShowProfileCompleteModal(false);
     // }
-    if (route.params.openCompletetionModal && data) {
+    if (
+      route.params?.openCompletetionModal &&
+      data &&
+      !routeParamsHandledRef.current.openCompletetionModal
+    ) {
       const firstEmptyField = getFirstEmptyField(data);
       if (firstEmptyField) {
-        navigation.setParams({ openCompletetionModal: false });
+        routeParamsHandledRef.current.openCompletetionModal = true;
+        navigation.setParams({ openCompletetionModal: undefined });
         setTimeout(() => {
           navigation.navigate('ProfileCompletion', { field: firstEmptyField });
         }, 50);
       }
     }
-    if (route.params.openSelfProfile) {
+    if (
+      route.params?.openSelfProfile &&
+      !routeParamsHandledRef.current.openSelfProfile
+    ) {
+      routeParamsHandledRef.current.openSelfProfile = true;
+      navigation.setParams({ openSelfProfile: undefined });
       viewProfileRef.current?.present();
     }
-    if (route.params.openInterests) {
+    if (
+      route.params?.openInterests &&
+      !routeParamsHandledRef.current.openInterests
+    ) {
+      routeParamsHandledRef.current.openInterests = true;
+      navigation.setParams({ openInterests: undefined });
       editCardRef.current?.onAddInterest();
     }
-    if (route.params.openReligiousBeliefs) {
+    if (
+      route.params?.openReligiousBeliefs &&
+      !routeParamsHandledRef.current.openReligiousBeliefs
+    ) {
+      routeParamsHandledRef.current.openReligiousBeliefs = true;
+      navigation.setParams({ openReligiousBeliefs: undefined });
       editCardRef.current?.openReligiousBeliefs();
     }
-    if (route.params.openDatingIntentions) {
+    if (
+      route.params?.openDatingIntentions &&
+      !routeParamsHandledRef.current.openDatingIntentions
+    ) {
+      routeParamsHandledRef.current.openDatingIntentions = true;
+      navigation.setParams({ openDatingIntentions: undefined });
       editCardRef.current?.onOpenDatingIntention();
     }
-    if (route.params.addPhoto) {
+    if (route.params?.addPhoto && !routeParamsHandledRef.current.addPhoto) {
+      routeParamsHandledRef.current.addPhoto = true;
+      navigation.setParams({ addPhoto: undefined });
       setTimeout(() => {
         editCardRef.current?.onAddPhotos('normal');
       }, 1200);
@@ -560,12 +590,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   }, [
     data,
     navigation,
-    route.params.addPhoto,
-    route.params.openCompletetionModal,
-    route.params.openDatingIntentions,
-    route.params.openInterests,
-    route.params.openReligiousBeliefs,
-    route.params.openSelfProfile,
+    route.params?.openCompletetionModal,
+    route.params?.addPhoto,
+    route.params?.openDatingIntentions,
+    route.params?.openInterests,
+    route.params?.openReligiousBeliefs,
+    route.params?.openSelfProfile,
   ]);
   useEffect(() => {
     if (
