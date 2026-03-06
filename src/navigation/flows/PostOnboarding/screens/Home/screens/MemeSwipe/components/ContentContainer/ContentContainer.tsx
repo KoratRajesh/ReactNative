@@ -23,6 +23,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AppState } from 'react-native';
 import CardStack from '../CardStack';
@@ -594,10 +595,9 @@ const ContentContainer = ({
           break;
       }
       if (
-        (args.action === 'SNOOZE' ||
-          args.action === 'SCHMOOZE' ||
-          args.action === 'RELATE') &&
-        MemeSwipeCountManager.swipeCount >= 10
+        args.action === 'SNOOZE' ||
+        args.action === 'SCHMOOZE' ||
+        args.action === 'RELATE'
       ) {
         setTimeout(() => {
           checkAndNavigateToMatchRec();
