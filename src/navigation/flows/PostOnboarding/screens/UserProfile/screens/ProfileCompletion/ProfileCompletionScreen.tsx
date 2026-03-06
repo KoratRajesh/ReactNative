@@ -57,7 +57,6 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
   const { data: userData } = useUserDetailsQuery();
   const queryClient = useQueryClient();
   const { mutate: updateUser, isLoading } = useUserDetailsMutation();
-  // const { data: welcomeData } = useWelcomeApiQuery();
 
   const [hasValue, setHasValue] = useState(false);
   const [pendingData, setPendingData] =
@@ -226,7 +225,6 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
         eventName: eventName,
         properties: {
           section: field,
-          // source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
           onboarding_mode: userData?.flowName,
           profile_completion_percentage: progress,
           ...(properties ?? {}),

@@ -102,6 +102,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.EditProfile,
         eventName: 'Opened',
         properties: {
+          profile_completion_percentage: data?.profileCompletionPercentage,
           onboarding_mode: userData?.flowName,
           interests_section_state: interestsCount > 0 ? 'edit' : 'add',
           no_of_interests: interestsCount,
@@ -470,10 +471,9 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         },
       });
     }
-    navigation.navigate('ProfileCompletion', { field: 'verification' });
-    // navigation.navigate('ProfileVerification', {
-    //   screen: 'VerificationTodos',
-    // });
+    navigation.navigate('ProfileVerification', {
+      screen: 'VerificationTodos',
+    });
   };
 
   const navigateToPreviousScreen = () => {

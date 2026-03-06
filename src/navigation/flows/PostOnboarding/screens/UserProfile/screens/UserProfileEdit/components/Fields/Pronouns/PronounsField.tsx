@@ -26,6 +26,7 @@ import Toast from 'react-native-toast-message';
 import { FieldRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import { EditProfileNavigationProp } from '../../../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PronounsField = ({ onSave }, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
@@ -54,8 +55,17 @@ const PronounsField = ({ onSave }, ref) => {
 
   useImperativeHandle(ref, () => ({ onAddField: openBottomSheetContent }));
 
+  const { data: userData } = useUserDetailsQuery();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openBottomSheetContent = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'More : Add Pronouns', //More : Add Work
+      properties: {
+        profile_completion_percentage: userData?.profileCompletionPercentage,
+        onboarding_mode: userData?.flowName,
+      },
+    });
     navigation.navigate('ProfileCompletion', { field: 'pronoun' });
     // bottomSheetRef.current?.present();
   };

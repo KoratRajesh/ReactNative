@@ -1,13 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
-import { PrimaryButton, ReloadIcon } from '@components';
-import { useCallback, useEffect, useState } from 'react';
+import { BottomModalRef, PrimaryButton, ReloadIcon } from '@components';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   RenderedComponentProps,
   ProfileCompletionNavigationProp,
 } from '../types';
 import { useNavigation } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const VerificationField = ({
   onValueChange,
@@ -77,6 +78,8 @@ const VerificationField = ({
   const isRejectedPose = verificationState === 'REJECTED__POSE_NOT_MATCH';
   const isRejectedFace = verificationState === 'REJECTED__FACE_NOT_MATCH';
 
+  const faceUnmatchRef = useRef<BottomModalRef>(null);
+
   useEffect(() => {
     onValueChange(isVerified || isUnderReview);
   }, [isVerified, isUnderReview, onValueChange]);
@@ -124,16 +127,65 @@ const VerificationField = ({
 
   const { title, subTitle, buttonLabel, buttonIcon } = getContent();
 
+  const routeToProfileVerification = () => {
+    if (userData?.verificationState === 'REJECTED') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Retry Verification Button',
+        properties: {
+          onboarding_mode: userData?.flowName,
+        },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Verify Profile Button',
+        properties: {
+          onboarding_mode: userData?.flowName,
+        },
+      });
+    }
+    navigation.navigate('ProfileVerification', {
+      screen: 'VerificationTodos',
+    });
+  };
+
   const onPressButton = () => {
-    if (isVerified || isUnderReview || isVerificationOnHault) {
-      onValueChange(isVerified);
+    // if (isVerified || isUnderReview || isVerificationOnHault) {
+    //   onValueChange(isVerified);
+    //   return;
+    // }
+    // if (isRejectedFace) {
+    //   navigation.navigate('ProfileCompletion', { field: 'photos' });
+    //   return;
+    // }
+    // navigation.navigate('ProfileVerification', { screen: 'VerificationTodos' });
+    const isVerificationOnHault =
+      retryVerificationAfterTs > Date.now() &&
+      ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(
+        userData?.verificationState ?? ''
+      );
+    if (
+      isVerificationOnHault ||
+      userData?.verificationState === 'PLACEHOLDER'
+    ) {
       return;
+    } else if (userData?.hasAnySuccessfulProfileVerification) {
+      faceUnmatchRef.current?.present();
+    } else if (userData?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
+      // routeToRejectedPose();
+      navigation.navigate('ProfileVerification', {
+        screen: 'PhotoConfirmation',
+        params: {
+          isRejectedPose: true,
+          photoPath: '',
+        },
+      });
+    } else if (userData?.verificationState === 'REJECTED__FACE_NOT_MATCH') {
+      faceUnmatchRef.current?.present();
+    } else {
+      routeToProfileVerification();
     }
-    if (isRejectedFace) {
-      navigation.navigate('ProfileCompletion', { field: 'photos' });
-      return;
-    }
-    navigation.navigate('ProfileVerification', { screen: 'VerificationTodos' });
   };
 
   return (
