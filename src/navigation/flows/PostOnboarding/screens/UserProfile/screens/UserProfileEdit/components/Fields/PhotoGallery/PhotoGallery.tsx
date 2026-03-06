@@ -145,6 +145,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       verificationState: data.verificationState,
       onboardingMode: data.flowName,
       showBadPhotoBlocker: data.showBadPhotoBlocker,
+      profileCompletionPercentage: data.profileCompletionPercentage,
     }),
   });
   const getCachedReferencePhoto = async () => {
@@ -1066,6 +1067,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         eventName: 'Change Button',
         properties: {
           onboarding_mode: userData?.onboardingMode,
+          profile_completion_percentage: userData?.profileCompletionPercentage,
         },
       });
       setSelectedPhoto(data);
@@ -1085,7 +1087,12 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         menuSheetRef.current?.present();
       }, 0);
     },
-    [getSelectedPhotosArray, userData?.onboardingMode, onCardPress]
+    [
+      userData?.onboardingMode,
+      userData?.profileCompletionPercentage,
+      getSelectedPhotosArray,
+      onCardPress,
+    ]
   );
 
   const updatePhotoCTA = () => {

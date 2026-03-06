@@ -23,7 +23,7 @@ import {
 } from './components';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import type { Props, RenderedComponentProps } from './types';
-import { ReactNode, useCallback, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { ProfileCompletionFieldType } from '../../types';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
@@ -112,7 +112,36 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          section: field,
+          onboarding_mode: userData?.flowName,
+          profile_completion_percentage: progress,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [progress, userData?.flowName, field]
+  );
+
+  const screenOpenEventRef = useRef(false);
+  useEffect(() => {
+    if (!screenOpenEventRef.current) {
+      screenOpenEventRef.current = true;
+      logEvent(EventEnum.ProfileCompletionScreen, 'Appeared');
+    }
+  }, [logEvent]);
+
   const onPressSave = useCallback(() => {
+    logEvent(EventEnum.ProfileCompletionScreen, 'Save Button');
     if (pendingData) {
       // Check if data is actually changed to avoid redundant API calls
       const isChanged = (
@@ -212,30 +241,11 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
     goToNextField,
     field,
     userData,
+    logEvent,
   ]);
 
-  const logEvent = useCallback(
-    (
-      eventType: EventEnum,
-      eventName: string,
-      properties?: Record<string, unknown>
-    ) => {
-      AnalyticsManager.logEvent({
-        eventType: eventType,
-        eventName: eventName,
-        properties: {
-          section: field,
-          onboarding_mode: userData?.flowName,
-          profile_completion_percentage: progress,
-          ...(properties ?? {}),
-        },
-      });
-    },
-    [progress, userData?.flowName, field]
-  );
-
   const onPressSkip = useCallback(() => {
-    logEvent(EventEnum.EditProfile, 'Skip Button');
+    logEvent(EventEnum.ProfileCompletionScreen, 'Skip Button');
     goToNextField();
   }, [goToNextField, logEvent]);
 

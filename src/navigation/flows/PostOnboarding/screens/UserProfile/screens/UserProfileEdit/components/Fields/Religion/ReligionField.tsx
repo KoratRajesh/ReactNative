@@ -52,7 +52,9 @@ const ReligionField = ({ onSave }, ref) => {
     logEditTile('Religious Beliefs', hasData);
     menuSheetRef.current?.dismiss();
     // bottomSheetRef.current?.present();
-    navigation.navigate('ProfileCompletion', { field: 'religiousBeliefs' });
+    setTimeout(() => {
+      navigation.navigate('ProfileCompletion', { field: 'religiousBeliefs' });
+    }, 100);
   };
 
   const profileCreatedAt = userData?.profileCreatedAt;

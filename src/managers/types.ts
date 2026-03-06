@@ -416,4 +416,5 @@ export enum EventEnum {
   SubscriptionTierNudge = 'Subscription Tier Nudge',
   UnlimitedLikesBS = 'Unlimited Likes BS',
   AdvancedFiltersScreen = 'Advanced Filters Screen',
+  ProfileCompletionScreen = 'Profile Completion Screen',
 }
