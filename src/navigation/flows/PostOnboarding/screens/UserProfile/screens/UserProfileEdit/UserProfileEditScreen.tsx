@@ -129,6 +129,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.EditProfile,
         eventName: 'Navigated From Screen',
         properties: {
+          profile_completion_percentage: data?.profileCompletionPercentage,
+          onboarding_mode: userData?.flowName,
           ...differingFields,
           previousCompletionPercentage:
             profileRef.current?.profileCompletionPercentage,
@@ -340,6 +342,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventName: 'Save',
       properties: {
         onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
         source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         new_pc_score: data?.profileCompletionPercentage || 0,
         old_pc_score: profileRef.current?.profileCompletionPercentage || 0,
@@ -423,6 +426,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           eventType: EventEnum.EditProfile,
           eventName: 'Navigated From Screen',
           properties: {
+            onboarding_mode: userData?.flowName,
+            profile_completion_percentage: data?.profileCompletionPercentage,
             ...differingFields,
             previousCompletionPercentage:
               profileRef.current?.profileCompletionPercentage,
@@ -430,7 +435,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         });
       }
     },
-    [data]
+    [data, userData?.flowName]
   );
   useEffect(() => {
     const unsubscribe = AppState.addEventListener(
@@ -448,6 +453,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventName: 'View My Profile',
       properties: {
         onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
       },
     });
     viewProfileRef.current?.present();
@@ -460,6 +466,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventName: 'Retry Verification Button',
         properties: {
           onboarding_mode: userData?.flowName,
+          profile_completion_percentage: data?.profileCompletionPercentage,
         },
       });
     } else {
@@ -468,6 +475,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventName: 'Verify Profile Button',
         properties: {
           onboarding_mode: userData?.flowName,
+          profile_completion_percentage: data?.profileCompletionPercentage,
         },
       });
     }
@@ -488,6 +496,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventName: 'Cross Button',
       properties: {
         onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
         source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         changedProfile: {
           ...differingFields,
@@ -569,6 +578,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         properties: {
           reason_of_failure: 'pose_not_match',
           onboarding_mode: userData?.flowName,
+          profile_completion_percentage: data?.profileCompletionPercentage,
         },
       });
       navigation.navigate('ProfileVerification', {
@@ -587,6 +597,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     }
   }, [
     client,
+    data?.profileCompletionPercentage,
     data?.showVerificationModal,
     data?.verificationState,
     navigation,
@@ -617,6 +628,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventName: 'Profile Placeholder Clicked',
       properties: {
         placeholder_name,
+        onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
       },
     });
   };
@@ -659,6 +672,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
       eventName: 'Add My personality',
+      properties: {
+        onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
+      },
     });
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
