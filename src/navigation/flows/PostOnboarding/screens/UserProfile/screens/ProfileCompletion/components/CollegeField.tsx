@@ -1,9 +1,9 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
 import { TextField } from '@components';
 import { RenderedComponentProps } from '../types';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const CollegeField = ({ onValueChange, userData }: RenderedComponentProps) => {
   const [value, setValue] = useState(userData?.school ?? '');
@@ -20,12 +20,20 @@ const CollegeField = ({ onValueChange, userData }: RenderedComponentProps) => {
     const newValue = text.trim();
     onValueChange(newValue.length > 0, { school: newValue });
   };
+  const collegeRef = useRef<TextInput>(null);
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      collegeRef.current?.focus();
+    }, 600);
+    return () => clearTimeout(timeout);
+  }, []);
 
   return (
     <View style={styles.wrap}>
       <FieldHeader field="college" />
       <View style={styles.inputWrapper}>
         <TextField
+          ref={collegeRef}
           maxLength={60}
           numberOfLines={2}
           placeholder={inputLabel}
