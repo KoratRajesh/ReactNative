@@ -249,35 +249,36 @@ const shareToInstagramStory = async ({
 };
 
 const shareToSnapchat = Platform.select({
-  android: async ({ url, type, isLocal, message }: ShareMethodArgs) => {
-    if (isLocal) {
-      const base64 = await FileSystem.readAsStringAsync(url, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-      await Share.shareSingle({
-        social: Share.Social.SNAPCHAT as Social.Snapchat,
-        message: message ?? '',
-        forceDialog: true,
-        type: type === 'image' ? 'image/png' : 'video/mp4',
-        url:
-          type === 'image'
-            ? 'data:image/png;base64,' + base64
-            : 'data:video/mp4;base64,' + base64,
-      });
-      return;
-    }
+  android: async ({
+    url,
+    type,
+    isLocal,
+    message,
+    shareUrl,
+  }: ShareMethodArgs) => {
+    const fileName = `snapchat_share_${Date.now()}.${
+      type === 'image' ? 'png' : 'mp4'
+    }`;
+    const cachePath = `${FileSystem.cacheDirectory}${fileName}`;
 
-    const { base64 } = await getLocalMediaData({
-      url,
-      type,
-      includeBase64: true,
-    });
+    let localUri = '';
+    if (isLocal) {
+      await FileSystem.copyAsync({
+        from: url.startsWith('file://') ? url : `file://${url}`,
+        to: cachePath,
+      });
+      localUri = cachePath;
+    } else {
+      const downloadResult = await FileSystem.downloadAsync(url, cachePath);
+      localUri = downloadResult.uri;
+    }
 
     await Share.shareSingle({
       social: Share.Social.SNAPCHAT as Social.Snapchat,
+      message: `${message ?? ''}${shareUrl ? '\n' + shareUrl : ''}`,
       forceDialog: true,
       type: type === 'image' ? 'image/png' : 'video/mp4',
-      url: base64,
+      url: localUri,
     });
   },
   default: async ({ url, type }: ShareMethodArgs) => {
