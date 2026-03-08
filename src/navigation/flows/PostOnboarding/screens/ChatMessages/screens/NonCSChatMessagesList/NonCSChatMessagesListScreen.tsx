@@ -489,6 +489,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     markSeenPickupLineNudge,
   ]);
   useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Chatroom Appeared',
+      properties: { chatRoomId },
+    });
+    return () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ChatsScreen,
+        eventName: 'Chatroom Disappeared',
+        properties: { chatRoomId },
+      });
+    };
+  }, [chatRoomId]);
+
+  useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {
       if (copiedSuggestionIdRef.current.length > 0) {
         genieActionMutate({
