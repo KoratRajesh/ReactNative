@@ -160,7 +160,7 @@ const AddBio = ({
         }
       );
     }
-    setBioText(text);
+    // setBioText(text);
     if (isTypingFirstTime.current && text.trim().length > 2) {
       setUiState((prev) => ({ ...prev, isButtonVisible: true }));
       aiFeedbackContainerRef.current?.triggerButtonAnimation();
@@ -176,6 +176,7 @@ const AddBio = ({
   const debouncedAnswerSetter = debounce('bio-answer', answerSetter, 800);
 
   const handleTextChange = (text: string) => {
+    setBioText(text);
     if (!isTypingFirstTime.current) {
       setUiState((prev) => ({
         ...prev,

@@ -22,6 +22,7 @@ import { QueryKeyGenerator } from '@utils';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { InterestSelectionCard } from '../intrests';
+import { ReligionState } from '../ContentContainer/types';
 import { useNavigation } from '@react-navigation/native';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 export interface Props {
@@ -195,8 +196,10 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
                     AnalyticsManager.logEvent({
                       eventType: EventEnum.MemeCard,
                       eventName: 'Religion selection card clicked',
+                      properties: { religion: item },
                     });
                     setSelectedItem(item);
+                    ReligionState.selected = item;
                   }}
                 >
                   <StyledText
@@ -222,6 +225,7 @@ const ReligionSelectionCard = ({ isFirstCard }: Props) => {
                 variant="blueDark"
                 onPress={() => {
                   if (!selectedItem) return;
+                  ReligionState.selected = '';
                   mutateAsync({ religiousBelief: selectedItem });
                 }}
               />

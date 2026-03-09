@@ -9,6 +9,8 @@ export type FeedWidgetType =
   | 'INSIGHT'
   | 'FIRST_PROFILE_REC';
 
+import { SharedValue } from 'react-native-reanimated';
+
 export type ProductNugdeProps = {
   type: FeedWidgetType;
   user2?: string;
@@ -20,4 +22,5 @@ export type ProductNugdeProps = {
   userGender?: string;
   targetGender?: string;
   isStatic?: boolean;
+  undoProgress?: SharedValue<number>;
 };
