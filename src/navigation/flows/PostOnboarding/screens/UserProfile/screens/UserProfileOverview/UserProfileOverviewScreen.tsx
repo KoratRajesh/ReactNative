@@ -53,27 +53,8 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
-import { InitData, PurchasableGroupTypes } from '@types';
-import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { Props, SessionLevelInfo } from './types';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import React, {
-  Suspense,
-  lazy,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+
 import { colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
