@@ -71,7 +71,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <ProfileProgressBar
             flowName={userData?.flowName}
-            stepName="ArtistPreferences"
+            stepName="WatchlistPreferences"
           />
           <WatchlistPreferencesForm
             ref={watchListRef}
