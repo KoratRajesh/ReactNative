@@ -93,36 +93,51 @@ const shareToFacebookStory = async ({
   url,
   type,
   isLocal,
-  message,
 }: ShareMethodArgs) => {
-  if (isLocal) {
-    const base64 = await FileSystem.readAsStringAsync(url, {
-      encoding: FileSystem.EncodingType.Base64,
-    });
+  if (type === 'video') {
+    let localPath: string;
+    if (isLocal) {
+      localPath = url.startsWith('file://') ? url : `file://${url}`;
+    } else {
+      const cachePath = `${
+        FileSystem.cacheDirectory
+      }facebook_story_${Date.now()}.mp4`;
+      const result = await FileSystem.downloadAsync(url, cachePath);
+      localPath = result.uri;
+    }
     await Share.shareSingle({
-      social: Share.Social.FACEBOOK as Social.Facebook,
-      message: message ?? '',
-      forceDialog: true,
-      type: type === 'image' ? 'image/png' : 'video/mp4',
-      url:
-        type === 'image'
-          ? 'data:image/png;base64,' + base64
-          : 'data:video/mp4;base64,' + base64,
+      social: Share.Social.FACEBOOK_STORIES as Social.FacebookStories,
+      appId: '',
+      backgroundVideo: localPath,
     });
-    return;
-  }
+  } else {
+    const cachePath = `${
+      FileSystem.cacheDirectory
+    }facebook_story_${Date.now()}.png`;
+    if (isLocal) {
+      await FileSystem.copyAsync({
+        from: url.startsWith('file://') ? url : `file://${url}`,
+        to: cachePath,
+      });
+    } else {
+      await FileSystem.downloadAsync(url, cachePath);
+    }
 
-  const { base64 } = await getLocalMediaData({
-    url,
-    type,
-    includeBase64: true,
-  });
-  await Share.shareSingle({
-    social: Share.Social.FACEBOOK as Social.Facebook,
-    forceDialog: true,
-    type: type === 'image' ? 'image/png' : 'video/mp4',
-    url: base64,
-  });
+    let backgroundImage: string;
+    if (Platform.OS === 'android') {
+      backgroundImage = cachePath;
+    } else {
+      const base64 = await FileSystem.readAsStringAsync(cachePath, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      backgroundImage = 'data:image/png;base64,' + base64;
+    }
+    await Share.shareSingle({
+      social: Share.Social.FACEBOOK_STORIES as Social.FacebookStories,
+      appId: '',
+      backgroundImage,
+    });
+  }
 };
 
 const shareToInstagramDirect = async ({
