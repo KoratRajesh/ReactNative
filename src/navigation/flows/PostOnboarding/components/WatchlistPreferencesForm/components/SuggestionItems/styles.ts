@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   rowItem: {
-    aspectRatio: 75 / 104,
+    aspectRatio: 0.7,
     borderRadius: ROW_ITEM_CARD_RADIUS,
     flex: 1,
     position: 'relative',

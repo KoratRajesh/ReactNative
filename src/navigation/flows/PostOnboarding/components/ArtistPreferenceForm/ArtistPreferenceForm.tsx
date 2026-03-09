@@ -316,7 +316,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
               </StyledText>
             </View>
           </Show>
-          <View style={{ gap: 32 }}>
+          <View style={{ gap: 12 }}>
             <SearchArtists
               flow={flow}
               initialItems={musicItems}

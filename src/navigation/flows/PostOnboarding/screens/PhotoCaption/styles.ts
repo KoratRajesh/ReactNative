@@ -137,8 +137,9 @@ export default StyleSheet.create({
     backgroundColor: colors.common.black,
     borderRadius: 20,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingLeft: 4,
+    paddingRight: 6,
+    paddingVertical: 4,
   },
   rightArrow: {
     padding: 4,

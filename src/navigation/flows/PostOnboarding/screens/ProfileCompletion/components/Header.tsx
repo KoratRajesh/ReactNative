@@ -46,7 +46,7 @@ const Header = ({ onTapBack, progress, title }: Props) => {
 
 const styles = StyleSheet.create({
   backButtonWrap: {},
-  headerText: { alignItems: 'center', flex: 1 },
+  headerText: { alignItems: 'center', flex: 1, left: -10 },
   headerView: {
     alignItems: 'center',
     flexDirection: 'row',

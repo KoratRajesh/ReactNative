@@ -134,7 +134,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
         <Show
           when={!isVerificationOnHault}
           fallback={
-            <StyledText style={[styles.helperText, { flex: 1 }]} variant="b1-m">
+            <StyledText style={[styles.helperText, { flex: 1 }]} variant="b2-m">
               {retryVerificationText}
             </StyledText>
           }

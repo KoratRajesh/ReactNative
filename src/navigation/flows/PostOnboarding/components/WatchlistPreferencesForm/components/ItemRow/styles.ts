@@ -26,6 +26,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: dimensions[3],
+    paddingTop: dimensions[2],
   },
   rowItem: {
     aspectRatio: 1 / 1.5,

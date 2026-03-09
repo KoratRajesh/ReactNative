@@ -1,9 +1,9 @@
 import * as Haptics from 'expo-haptics';
 
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { Keyboard, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import type { Props, SuggestionRef, WatchlistCopy } from './types';
-import { Show, ShuffleIcon, StyledText, TopNavIconButton } from '@components';
+import { Show, ShuffleIcon, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   forwardRef,
@@ -160,29 +160,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
           <StyledText style={styles.suggestionHeader}>
             💡 Popular on Schmooze
           </StyledText>
-          <TopNavIconButton
-            withBackground
-            icon={<ShuffleIcon size={dimensions[4.5]} />}
-            onPress={shuffleItems}
-          />
+          <Pressable style={{ top: 2 }} onPress={shuffleItems}>
+            <ShuffleIcon size={dimensions[6]} />
+          </Pressable>
           <Show when={showTip}>
             <MoreOptionsTip />
           </Show>
         </View>
-        <View
-          style={[
-            styles.suggestionBody,
-            flow === 'onboarding' && { paddingTop: dimensions[4] },
-          ]}
-        >
-          <Show when={flow !== 'onboarding'}>
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="b2-m"
-            >
-              Select your favourite movies & shows
-            </StyledText>
-          </Show>
+        <View style={styles.suggestionBody}>
           <SuggestionItems
             items={itemsToRender}
             selectedItems={selectedItems}

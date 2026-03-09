@@ -75,7 +75,7 @@ const MoviesShowsField = ({
 };
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, gap: dimensions[6], padding: dimensions[5] },
+  wrap: { flex: 1, gap: dimensions[3], padding: dimensions[5] },
 });
 
 const MoviesShowsFieldWithContext = (props: RenderedComponentProps) => (
