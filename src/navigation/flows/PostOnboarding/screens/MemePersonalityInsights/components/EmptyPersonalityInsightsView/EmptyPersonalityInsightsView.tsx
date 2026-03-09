@@ -57,7 +57,7 @@ const EmptyPersonalityInsightsView = () => {
               backgroundColor={gray}
               color={colors.primary.blueShadesBlue_6}
               progress={100 - (data?.pages?.[0]?.remainingSwipeCount ?? 0)}
-              variant="xs"
+              variant="sm"
             />
           </View>
         </View>

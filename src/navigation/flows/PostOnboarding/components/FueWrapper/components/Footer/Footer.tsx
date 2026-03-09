@@ -42,7 +42,7 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
               borderColor={colors.common.transparent}
               color={colors.primary.yaleBlue}
               progress={(currentStep * 100) / totalSteps}
-              variant="sm"
+              variant="md"
             />
           </View>
         </View>

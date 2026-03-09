@@ -58,6 +58,7 @@ interface OtherUserProfileRaw {
   dob: Date;
   user_id: number;
   bio: string;
+  user_bio?: Prompt;
   first_name: string;
   gender: Gender;
   ugc_user_data: UgcUserDataRaw;
@@ -82,6 +83,7 @@ interface OtherUserProfileRaw {
   match_action_on_user_count?: number;
   sunsign: string;
   user_interests: UserInterestRaw[];
+  allPrompts: Prompt[];
 }
 
 interface ArtistRaw {

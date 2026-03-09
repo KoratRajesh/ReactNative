@@ -14,6 +14,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
     {
       uiState,
       aiFeedback,
+      answerType,
       getFeedback,
       isFeedbackLoading,
       showFeedbackButton = false,
@@ -74,7 +75,6 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
       }),
       [triggerButtonAnimation, triggerTopAnimation]
     );
-
     return (
       <>
         <Show
@@ -89,10 +89,12 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
             ]}
           >
             <BaseButton
+              gap={2}
               icon={buttonIcon}
               isDisabled={uiState.isWaitingForUserInput}
               isLoading={isFeedbackLoading}
               label="Make it better"
+              paddingHorizontal={8}
               size="sm"
               variant="black"
               onPress={getFeedback}
@@ -102,6 +104,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
 
         <Show when={uiState.isAiPromptVisible}>
           <AiPromptContainer
+            answerType={answerType}
             isOnboarding={isOnboarding}
             prompt={prompt}
             response={response}

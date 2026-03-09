@@ -2186,9 +2186,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         eventName: eventName ?? 'Profile Opened',
         properties: {
           incognito_mode: incognitoStatus ? 'on' : 'off',
-          current_location: matchProfile?.matchDetails?.locationText,
-          current_match_location: matchProfile?.otherUserProfile?.matchCity,
-          used_travel_pass: matchProfile?.matchDetails?.isUsingTravelPass,
+          current_location: matchProfileData?.matchDetails?.locationText,
+          current_match_location: matchProfileData?.otherUserProfile?.matchCity,
+          used_travel_pass: matchProfileData?.matchDetails?.isUsingTravelPass,
           is_revealed_profile: isFromGlobalSearch ? 'yes' : 'no',
           ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
           screen_ab_exp_variant: userType,
@@ -2208,6 +2208,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     [
       userDetails?.sunsign,
       incognitoStatus,
+      matchProfileData?.matchDetails?.locationText,
+      matchProfileData?.matchDetails?.isUsingTravelPass,
+      matchProfileData?.otherUserProfile?.matchCity,
       isFromGlobalSearch,
       userType,
       route.params.type,
@@ -2562,10 +2565,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       },
     });
     if (latestUndoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        openUndoPurchase();
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   openUndoPurchase();
+      //   return;
+      // }
       navigation.replace('MatchSuggestion', {
         type: 'pending',
         parent: 'meme-swipe',
@@ -2582,7 +2585,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     undoProfile,
     latestUndoProfile,
     navigation,
-    openUndoPurchase,
+    // openUndoPurchase,
     totalUndosLeft,
     undoVariant,
   ]);

@@ -38,8 +38,7 @@ import { useNavigation } from '@react-navigation/native';
 
 const MAX_PROMPTS = 2;
 const title = 'Written prompts';
-const subTitle =
-  "Drop truth bombs, get faster matches. Write something they'd swipe right for ;)";
+const subTitle = 'Say something worth replying to 😉';
 
 const PromptsField = (props, ref) => {
   const showAiMode = true;
@@ -85,6 +84,9 @@ const PromptsField = (props, ref) => {
 
   const { data: prompts = [] } = useUserDetailsQuery({
     select: (data) => data.bioPromptResponses,
+  });
+  const { data: userBio } = useUserDetailsQuery({
+    select: (data) => data.userBio,
   });
 
   const isBioAdded = useMemo(() => {
@@ -166,6 +168,9 @@ const PromptsField = (props, ref) => {
     menuSheetRef.current?.dismiss();
     const newPrompts = [...prompts];
     newPrompts.splice(index, 1);
+    if (userBio) {
+      newPrompts.push(userBio);
+    }
     mutateAsync({ bioPromptResponses: newPrompts });
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
@@ -246,7 +251,6 @@ const PromptsField = (props, ref) => {
   // }, []);
 
   useImperativeHandle(ref, () => ({ onAddField: onPressPickPrompt }));
-
   return (
     <>
       <View style={styles.wrapper}>
@@ -310,6 +314,38 @@ const PromptsField = (props, ref) => {
               />
             </View>
           </View>
+          <Show when={totalPrompts < MAX_PROMPTS - 1}>
+            <View>
+              <Show when={showAiMode}>
+                <Pressable
+                  style={styles.aiPickerWrap}
+                  onPress={onPressPickPrompt}
+                >
+                  <LinearGradient
+                    colors={['#03253A', '#093B5D']}
+                    style={styles.gradientBg}
+                  />
+                  <View style={{ flexDirection: 'row', gap: 4 }}>
+                    <BotIcon color={colors.background.tidalGreen} size={12} />
+                    <StyledText style={styles.aiPickerTetx}>
+                      WRITE WITH AI
+                    </StyledText>
+                  </View>
+                </Pressable>
+              </Show>
+              <View style={{ marginBottom: 22 }}>
+                <BasicEmptyDataTile
+                  imageSource={require('@assets/images/common/moreAboutMe.webp')}
+                  title={'Pick a prompt & answer'}
+                  style={{
+                    borderWidth: 1.2,
+                    borderColor: colors.divider.dividerWhiteDiv,
+                  }}
+                  onPress={onPressPickPrompt}
+                />
+              </View>
+            </View>
+          </Show>
         </Show>
       </View>
       <BottomSheet ref={addPromptSheetRef}>

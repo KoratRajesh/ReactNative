@@ -51,6 +51,14 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
         };
       }),
       bio: other_user_profile.bio,
+      allPrompts: other_user_profile.bio_prompt_responses,
+      userBio: (other_user_profile.bio_prompt_responses || [])
+        .map((p) => ({
+          prompt: p.prompt,
+          response: p.response,
+          isExternal: p.is_external,
+        }))
+        .find((bio) => !bio.isExternal && bio.prompt?.toLowerCase() === 'bio'),
       dob: other_user_profile.dob,
       firstName: other_user_profile.first_name,
       gender: other_user_profile.gender,
@@ -60,7 +68,13 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
       prompt: other_user_profile.prompt,
       pronouns: other_user_profile.pronouns,
       school: other_user_profile.school,
-      bioPromptResponses: other_user_profile.bio_prompt_responses ?? [],
+      bioPromptResponses: (other_user_profile.bio_prompt_responses ?? [])
+        .map((p) => ({
+          prompt: p.prompt,
+          response: p.response,
+          isExternal: p.is_external,
+        }))
+        .filter((p) => !p.isExternal && p.prompt?.toLowerCase() !== 'bio'),
       datingIntentions: other_user_profile.dating_intentions,
       drinkingHabit: other_user_profile.drinking_habit,
       height: other_user_profile.height,

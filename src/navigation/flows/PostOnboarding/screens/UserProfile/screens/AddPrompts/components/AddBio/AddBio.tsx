@@ -1,23 +1,16 @@
 import {
   AIPromptCacheData,
-  useAiProfileFeatureStatus,
   useAIPromptFeedback,
+  useAiProfileFeatureStatus,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
 import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import {
-  BottomSheet,
-  BottomSheetRef,
-  InfoIcon,
-  Show,
-  StyledText,
-  TipsIcon,
-} from '@components';
-import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
+import { BottomSheet, BottomSheetRef, InfoIcon, StyledText } from '@components';
+import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, debounce } from '@utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -26,7 +19,6 @@ import { AnswerFormProps } from '../../types';
 import Constants from 'expo-constants';
 import SavePromtFooter from '../SavePromtFooter';
 import TextArea from '../TextArea';
-import Tip from '@components/oasis/Tooltip/Tip';
 import WritingBioTipsSheet from '../WritingBioTipsSheet';
 import { colors } from '@foundation';
 import styles from './styles';
@@ -41,7 +33,6 @@ const AddBio = ({
   onSubmit,
   isLoading,
   initialAnswer,
-  onTipsClick,
   showFeedbackButton = false,
   isOnboarding = false,
   openAiPurchase,
@@ -51,8 +42,10 @@ const AddBio = ({
   const [bioText, setBioText] = useState(initialAnswer);
   const isBelowTen = bioText.trim().length < 10;
   const textInputRef = useRef<TextInput>(null);
-  const [tipsShown, setTipsShown] = useState(true);
   const [aiFeedback, setAiFeedback] = useState('');
+  const [answerType, setAnswerType] = useState<
+    'feedback' | 'answer_suggestion' | undefined
+  >(undefined);
   const isTypingFirstTime = useRef(!showFeedbackButton);
   const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
   const queryClient = useQueryClient();
@@ -93,30 +86,60 @@ const AddBio = ({
     useAIPromptFeedback({
       onSuccess: (data) => {
         setAiFeedback(data.feedback);
+        setAnswerType(data.answer_type);
+        const source =
+          welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic';
         AnalyticsManager.logEvent({
-          eventType: EventEnum.EditProfilePrompt,
+          eventType: isOnboarding
+            ? EventEnum.OnboardingBio
+            : EventEnum.EditProfileBio,
           eventName: 'AI feedback generated',
-          properties: { prompt: selectedPrompt, response: bioText, aiFeedback },
+          properties: {
+            prompt: selectedPrompt,
+            response: bioText,
+            aiFeedback,
+            source,
+            onboarding_mode: userData?.flowName,
+            is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+            is_profile_verified:
+              userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+            is_ai_for_profile_used: usedAI.current ? 'yes' : 'no',
+          },
         });
         setUiState((prev) => ({ ...prev, isAiPromptVisible: true }));
       },
     });
 
-  const saveBio = () => {
+  const { data: welcomeData } = useWelcomeApiQuery();
+
+  const saveBio = async () => {
     usedAI.current = true;
     Keyboard.dismiss();
     textInputRef.current?.blur();
-    onSubmit && onSubmit({ answer: bioText, isExternal: false });
-  };
 
-  const onPressTips = () => {
-    Keyboard.dismiss();
-    if (onTipsClick) {
-      onTipsClick();
+    if (isOnboarding) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBio,
+        eventName: 'Save button',
+        properties: {
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
+        },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfileBio,
+        eventName: 'Save Button',
+        properties: {
+          is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+          is_profile_verified:
+            userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+          is_ai_for_profile_used: usedAI.current ? 'yes' : 'no',
+        },
+      });
     }
-    setTimeout(() => {
-      bioTipsSheetRef.current?.present();
-    }, 100);
+
+    onSubmit && onSubmit({ answer: bioText, isExternal: false });
   };
 
   const answerSetter = (text: string) => {
@@ -169,19 +192,27 @@ const AddBio = ({
     select: (data) => ({
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      flowName: data.flowName,
     }),
   });
 
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
+    const source = welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic';
     AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePrompt,
+      eventType: isOnboarding
+        ? EventEnum.OnboardingBio
+        : EventEnum.EditProfileBio,
       eventName: 'Get ai feedback',
       properties: {
         prompt: selectedPrompt,
         response: bioText,
-        is_ai_for_profile_purchased: isAiProfileLifetime,
-        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        source,
+        onboarding_mode: userData?.flowName,
+        is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
+        is_profile_verified:
+          userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+        is_ai_for_profile_used: usedAI.current ? 'yes' : 'no',
       },
     });
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
@@ -203,32 +234,12 @@ const AddBio = ({
     isOnboarding,
     openAiPurchase,
     userData?.verificationState,
+    userData?.flowName,
+    welcomeData,
   ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
-
-  useEffect(() => {
-    let timeout1: ReturnType<typeof setTimeout>;
-    let timeout2: ReturnType<typeof setTimeout>;
-    const bioTipsShown =
-      primitiveStorage.getBoolean(MetaInfoStorageKeys.BioTipsShown) ?? false;
-    if (initialAnswer) {
-      timeout1 = setTimeout(() => {
-        setTipsShown(bioTipsShown);
-      }, 1500);
-      if (!bioTipsShown) {
-        timeout2 = setTimeout(() => {
-          primitiveStorage.set(MetaInfoStorageKeys.BioTipsShown, true);
-          setTipsShown(true);
-        }, 4000);
-      }
-    }
-    return () => {
-      clearTimeout(timeout1);
-      clearTimeout(timeout2);
-    };
-  }, [initialAnswer]);
 
   const onPressUseThis = () => {
     usedAI.current = true;
@@ -253,12 +264,6 @@ const AddBio = ({
   return (
     <>
       <View style={styles.wrapper}>
-        <View style={styles.header}>
-          <StyledText variant="h3">Bio</StyledText>
-          <Pressable style={styles.tipsIcon} onPress={onPressTips}>
-            <TipsIcon />
-          </Pressable>
-        </View>
         <View style={styles.textAreaWrap}>
           <View style={styles.textAreaContainer}>
             <TextArea
@@ -274,11 +279,12 @@ const AddBio = ({
               onChangeText={handleTextChange}
             />
           </View>
-          <Show when={!isOnboarding}>
-            <View>
+          <View>
+            {!isOnboarding && (
               <AiFeedbackContainer
                 ref={aiFeedbackContainerRef}
                 aiFeedback={aiFeedback}
+                answerType={answerType}
                 getFeedback={getFeedback}
                 isFeedbackLoading={isFeedbackLoading}
                 isOnboarding={isOnboarding}
@@ -288,8 +294,19 @@ const AddBio = ({
                 uiState={uiState}
                 onPressUseThis={onPressUseThis}
               />
-            </View>
-          </Show>
+            )}
+            {!uiState.isButtonVisible && !uiState.isAiPromptVisible && (
+              <StyledText
+                variant="c1-i"
+                style={{
+                  color: colors.typography.onyx,
+                  // marginHorizontal: dimensions[4],
+                }}
+              >
+                ✦ Profiles with a good Bio are 60% more likely to get matches.
+              </StyledText>
+            )}
+          </View>
         </View>
         {!isKeyboardVisible && uiState.isAiPromptVisible ? (
           <View style={styles.aiInfoText}>
@@ -319,9 +336,6 @@ const AddBio = ({
           }
           onSavePress={saveBio}
         />
-        <Show when={!tipsShown}>
-          <TooltipBioTips />
-        </Show>
       </View>
       <BottomSheet ref={bioTipsSheetRef}>
         <WritingBioTipsSheet />
@@ -331,22 +345,3 @@ const AddBio = ({
 };
 
 export default AddBio;
-
-const TooltipBioTips = () => {
-  return (
-    <Animated.View
-      entering={FadeIn.duration(500)}
-      exiting={FadeOut.duration(150)}
-      style={styles.tooltipWrapper}
-    >
-      <View style={styles.tipWrapper}>
-        <Tip color={colors.common.black} />
-      </View>
-      <View style={styles.toolTipTextWrapper}>
-        <StyledText style={styles.tooltipText} variant="b2-m">
-          What should I write in Bio?
-        </StyledText>
-      </View>
-    </Animated.View>
-  );
-};

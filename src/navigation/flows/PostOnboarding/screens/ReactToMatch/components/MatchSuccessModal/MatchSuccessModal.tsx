@@ -191,7 +191,7 @@ const MatchSuccessModal = ({
             borderRadius={0}
             isDamped={false}
             progress={progress}
-            variant="xs"
+            variant="sm"
           />
         </View>
         <Show when={routeParams.action === 'superlike'}>

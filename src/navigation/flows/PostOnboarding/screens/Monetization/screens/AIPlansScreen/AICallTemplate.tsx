@@ -31,7 +31,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SELECTED_LANDUAGE_AI_COMPANION_KEY } from '../../../Home/screens/AiBotV2/constants';
@@ -372,7 +372,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow(purchaseProducts);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);
@@ -383,6 +383,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
     setHasInitiatedPurchase(true);
     const { validityCount, validityType } = getMetricsFromLabel(label);
     const productSkuId = productDetails?.productSkuId ?? '';
+    const psSubReplacementMode = productDetails?.psSubReplacementMode;
 
     setCurrentGroupType(productDetails?.groupType);
     logScreenEvents(EventEnum.PurchaseOptionsScreen, 'Buy Button', {
@@ -415,7 +416,8 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
             productSkuId,
             id,
             selectedOfferId ?? undefined,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -424,12 +426,13 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
           productSkuId,
           id,
           selectedOfferId ?? undefined,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedOfferId ?? undefined);
     }
   }, [
     index,

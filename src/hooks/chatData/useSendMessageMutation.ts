@@ -1,33 +1,34 @@
 import * as Haptics from 'expo-haptics';
 
-import { sendMessage, uploadImageToS3 } from '@api';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   InfiniteData,
   UseMutationOptions,
   useMutation,
 } from '@tanstack/react-query';
-import type { Message, MessageRaw } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import type { Message, MessageRaw } from '@types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   addNewMessageToPages,
   deleteMessageFromPages,
   findMessageInPages,
   updateMessageInPages,
 } from './utils';
+import { sendMessage, uploadImageToS3 } from '@api';
 
+import Toast from 'react-native-toast-message';
+import firestore from '@react-native-firebase/firestore';
+import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
-import Toast from 'react-native-toast-message';
-import { useAuth } from '../auth';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { useUserDetailsQuery } from '@hooks';
-import firestore from '@react-native-firebase/firestore';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
 // import { forceAddMessageToDB } from './useChatListQuery';
 
 type SendMessageApi = typeof sendMessage;
@@ -47,6 +48,17 @@ type Options = Omit<
   'mutationFn'
 >;
 
+type UploadResult = Awaited<ReturnType<typeof uploadImageToS3>>;
+
+type QueueEntry = {
+  messageId: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  task: () => Promise<any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  resolve: (value: any) => void;
+  reject: (error: unknown) => void;
+};
+
 const useSendMessageMutation = ({
   onError,
   onMutate,
@@ -58,15 +70,60 @@ const useSendMessageMutation = ({
   const myLastSequenceNumber = useRef<number>(-1);
   const inFlightMessages = useRef(new Set<string>());
   const messageTimeouts = useRef(new Map<string, NodeJS.Timeout>());
-  const uploadImage = async (localPath: string) => {
+
+  // Per-chatroom queues for sequential message sending
+  const messageQueues = useRef(new Map<string, QueueEntry[]>());
+  const processingChatRooms = useRef(new Set<string>());
+
+  const uploadImage = async (localPath: string): Promise<UploadResult> => {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    const data = await uploadImageToS3({
+    return await uploadImageToS3({
       type: 'CHAT_IMAGE',
-      // base64: '',
       filePath: localPath,
     });
-    return data;
   };
+
+  // Drain the queue for a chatroom one task at a time
+  const processQueue = async (chatRoomId: string): Promise<void> => {
+    if (processingChatRooms.current.has(chatRoomId)) return;
+    processingChatRooms.current.add(chatRoomId);
+
+    const queue = messageQueues.current.get(chatRoomId)!;
+    while (queue.length > 0) {
+      const entry = queue[0];
+      try {
+        const result = await entry.task();
+        // Guard: entry may have been spliced out by the timeout while we awaited
+        if (queue[0] === entry) {
+          queue.shift();
+          entry.resolve(result);
+        }
+      } catch (error) {
+        if (queue[0] === entry) {
+          queue.shift();
+        }
+        entry.reject(error);
+      }
+    }
+
+    processingChatRooms.current.delete(chatRoomId);
+  };
+
+  // Enqueue a send task — returns a promise that resolves when the task completes
+  const enqueueMessage = (
+    chatRoomId: string,
+    messageId: string,
+    task: () => Promise<Awaited<ApiReturnType>>
+  ): Promise<Awaited<ApiReturnType>> =>
+    new Promise<Awaited<ApiReturnType>>((resolve, reject) => {
+      if (!messageQueues.current.has(chatRoomId)) {
+        messageQueues.current.set(chatRoomId, []);
+      }
+      messageQueues.current
+        .get(chatRoomId)!
+        .push({ messageId, task, resolve, reject });
+      void processQueue(chatRoomId);
+    });
 
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message, isRetry }) => {
@@ -81,95 +138,189 @@ const useSendMessageMutation = ({
         );
         return;
       }
-      try {
-        if (myLastSequenceNumber.current === -1) {
-          const lastMessageSnapshot = await firestore()
-            .collection('chatrooms_v2')
-            .doc(chatRoomId)
-            .collection('chats')
-            .where('sender', '==', userData?.userId)
-            .orderBy('created_at', 'desc')
-            .limit(1)
-            .get();
 
-          if (!lastMessageSnapshot.empty) {
-            const lastMessageData =
-              lastMessageSnapshot.docs[0].data() as MessageRaw;
-            myLastSequenceNumber.current = lastMessageData.sender_seq_num ?? 0;
-          } else {
-            myLastSequenceNumber.current = 0;
-          }
-        }
-        if (!isRetry && !inFlightMessages.current.has(message.messageId)) {
-          myLastSequenceNumber.current++;
-        }
-        message.senderSeqNum = myLastSequenceNumber.current;
-      } catch (error) {
-        console.log('>>error', error);
-      }
-      const serverTimestampDelta =
-        primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ??
-        0;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.Chatroom,
-        eventName: 'Send to Firestore RTT',
-        properties: {
-          chatRoomId,
-          messageId: message.messageId,
-          sendAt: Date.now() + serverTimestampDelta,
-          type: 'send',
-        },
-      });
-      AnalyticsManager.logEmbraceMessage(`SEND_RTT`, 'info', {
-        chatRoomId,
-        messageId: message.messageId,
-        sendAt: (Date.now() + serverTimestampDelta).toString(),
-        type: 'send',
-      });
+      // Mark in-flight before entering the queue so duplicates are blocked
+      // even while the message is waiting its turn
       inFlightMessages.current.add(message.messageId);
-      if (message.type === 'mediaReply' || message.type === 'textReply') {
-        const parentMessageId = message.reply.messageId;
 
-        const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
-          QueryKeyGenerator.ChatMessages(chatRoomId)
-        );
+      // Await upload BEFORE enqueuing. This lets non-upload messages (e.g. text)
+      // skip ahead in the queue while this message's media is still uploading —
+      // matching Instagram/Facebook Messenger behaviour.
+      let uploadResult: UploadResult | undefined;
+      if (
+        message.type === 'mediaReply' &&
+        message.content[0]?.type === 'image'
+      ) {
+        uploadResult = await uploadImage(message.content[0].url);
+      } else if (
+        message.type === 'media' &&
+        message.content[0]?.type === 'image'
+      ) {
+        uploadResult = await uploadImage(message.content[0].url);
+      } else if (
+        message.type === 'povReply' &&
+        typeof message.content !== 'string' &&
+        message.content[0]?.type !== 'gif'
+      ) {
+        uploadResult = await uploadImage(message.content[0].url);
+      }
 
-        if (!queryData) return;
+      // If the 15s timeout fired during upload and evicted this message, bail out.
+      if (!inFlightMessages.current.has(message.messageId)) return;
 
-        const { messageIndex, pageIndex } = findMessageInPages(
-          parentMessageId,
-          queryData.pages
-        );
-        if (messageIndex === -1 || pageIndex === -1) return;
+      // Enqueue the actual API call — processed sequentially per chatroom.
+      // Media messages only reach this point after their upload is done.
+      return enqueueMessage(chatRoomId, message.messageId, async () => {
+        try {
+          if (myLastSequenceNumber.current === -1) {
+            const lastMessageSnapshot = await firestore()
+              .collection('chatrooms_v2')
+              .doc(chatRoomId)
+              .collection('chats')
+              .where('sender', '==', userData?.userId)
+              .orderBy('created_at', 'desc')
+              .limit(1)
+              .get();
 
-        const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
-        const sender = parentMessageJSON['senderId'];
-        if (
-          parentMessageJSON.status === 'failed' ||
-          (parentMessageJSON.status === 'sending' &&
-            (Date.now() - parentMessageJSON.createdAt) / 1000 > 15 &&
-            sender === message.senderId)
-        ) {
-          await sendMessage({
+            if (!lastMessageSnapshot.empty) {
+              const lastMessageData =
+                lastMessageSnapshot.docs[0].data() as MessageRaw;
+              myLastSequenceNumber.current =
+                lastMessageData.sender_seq_num ?? 0;
+            } else {
+              myLastSequenceNumber.current = 0;
+            }
+          }
+          // Increment in queue order so sequence numbers reflect send order
+          if (
+            !isRetry
+            // && ['text', 'textReply'].includes(message.type)
+          ) {
+            myLastSequenceNumber.current++;
+          }
+          message.senderSeqNum = myLastSequenceNumber.current;
+        } catch (error) {
+          console.log('>>error', error);
+        }
+
+        const serverTimestampDelta =
+          primitiveStorage.getNumber(
+            MetaInfoStorageKeys.ServerTimestampDelta
+          ) ?? 0;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Chatroom,
+          eventName: 'Send to Firestore RTT',
+          properties: {
+            chatRoomId,
+            messageId: message.messageId,
+            sendAt: Date.now() + serverTimestampDelta,
+            type: 'send',
+            messageType: message.type,
+            isRetry,
+          },
+        });
+
+        if (message.type === 'mediaReply' || message.type === 'textReply') {
+          const parentMessageId = message.reply.messageId;
+
+          const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
+            QueryKeyGenerator.ChatMessages(chatRoomId)
+          );
+
+          if (!queryData) return;
+
+          const { messageIndex, pageIndex } = findMessageInPages(
+            parentMessageId,
+            queryData.pages
+          );
+          if (messageIndex === -1 || pageIndex === -1) return;
+
+          const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
+          const sender = parentMessageJSON['senderId'];
+          if (
+            parentMessageJSON.status === 'failed' ||
+            (parentMessageJSON.status === 'sending' &&
+              (Date.now() - parentMessageJSON.createdAt) / 1000 > 15 &&
+              sender === message.senderId)
+          ) {
+            await sendMessage({
+              authToken,
+              chatRoomId,
+              message: parentMessageJSON,
+              isRetry: true,
+            });
+          }
+          if (
+            message.type === 'mediaReply' &&
+            message.content[0].type === 'image'
+          ) {
+            return await sendMessage({
+              authToken,
+              chatRoomId,
+              message: {
+                ...message,
+                content: [
+                  {
+                    ...message.content[0],
+                    url: uploadResult?.url ?? '',
+                    awsPublicId: uploadResult?.awsId,
+                    thumbnailUrl: uploadResult?.url ?? '',
+                  },
+                ],
+              },
+              isRetry: isRetry,
+            });
+          }
+          return await sendMessage({
             authToken,
             chatRoomId,
-            message: parentMessageJSON,
-            isRetry: true,
+            message,
+            isRetry: isRetry,
           });
         }
+
         if (
-          message.type === 'mediaReply' &&
+          message.type === 'povReply' &&
+          typeof message.content !== 'string'
+        ) {
+          if (message.content[0].type === 'gif') {
+            return await sendMessage({
+              authToken,
+              chatRoomId,
+              message,
+              isRetry: isRetry,
+            });
+          }
+          if (message.content[0].type === 'image') {
+            return await sendMessage({
+              authToken,
+              chatRoomId,
+              message: {
+                ...message,
+                content: [
+                  {
+                    ...message.content[0],
+                    url: uploadResult?.url ?? '',
+                    awsPublicId: uploadResult?.awsId,
+                    thumbnailUrl: uploadResult?.url ?? '',
+                  },
+                ],
+              },
+              isRetry: isRetry,
+            });
+          }
+          return await sendMessage({
+            authToken,
+            chatRoomId,
+            message,
+            isRetry: isRetry,
+          });
+        }
+
+        if (
+          (message.type === 'media' || message.type === 'mediaReply') &&
           message.content[0].type === 'image'
         ) {
-          const localPath = message.content[0].url;
-
-          const data = await uploadImage(localPath);
-
-          //       /**
-          //        * At the time of writing, sending only a single image was supported. For that
-          //        * reason, the image sending mechanism was designed to work for sending a single
-          //        * image.
-          //        */
           return await sendMessage({
             authToken,
             chatRoomId,
@@ -178,87 +329,22 @@ const useSendMessageMutation = ({
               content: [
                 {
                   ...message.content[0],
-                  url: data?.url ?? '',
-                  awsPublicId: data?.awsId,
-                  thumbnailUrl: data?.url ?? '',
+                  url: uploadResult?.url ?? '',
+                  awsPublicId: uploadResult?.awsId,
+                  thumbnailUrl: uploadResult?.url ?? '',
                 },
               ],
             },
             isRetry: isRetry,
           });
         }
+
         return await sendMessage({
           authToken,
           chatRoomId,
           message,
           isRetry: isRetry,
         });
-      }
-
-      if (message.type === 'povReply' && typeof message.content !== 'string') {
-        const localPath = message.content[0].url;
-        if (message.content[0].type === 'gif') {
-          return await sendMessage({
-            authToken,
-            chatRoomId,
-            message,
-            isRetry: isRetry,
-          });
-        }
-        const data = await uploadImage(localPath);
-        return await sendMessage({
-          authToken,
-          chatRoomId,
-          message: {
-            ...message,
-            content: [
-              {
-                ...message.content[0],
-                url: data?.url ?? '',
-                awsPublicId: data?.awsId,
-                thumbnailUrl: data?.url ?? '',
-              },
-            ],
-          },
-          isRetry: isRetry,
-        });
-      }
-
-      if (
-        (message.type === 'media' || message.type === 'mediaReply') &&
-        message.content[0].type === 'image'
-      ) {
-        const localPath = message.content[0].url;
-
-        const data = await uploadImage(localPath);
-        /**
-         * At the time of writing, sending only a single image was supported. For that
-         * reason, the image sending mechanism was designed to work for sending a single
-         * image.
-         */
-        return await sendMessage({
-          authToken,
-          chatRoomId,
-          message: {
-            ...message,
-            content: [
-              {
-                ...message.content[0],
-                url: data?.url ?? '',
-                awsPublicId: data?.awsId,
-                thumbnailUrl: data?.url ?? '',
-              },
-            ],
-          },
-          isRetry: isRetry,
-        });
-      }
-
-      return await sendMessage({
-        authToken,
-        chatRoomId,
-        message,
-        isRetry: isRetry,
       });
     },
     retry: (count: number, error: Error) => {
@@ -353,6 +439,19 @@ const useSendMessageMutation = ({
               return { ...data, pages: updatedPages };
             });
 
+            // Remove message from the queue so subsequent messages are not blocked
+            inFlightMessages.current.delete(message.messageId);
+            const queue = messageQueues.current.get(chatRoomId);
+            if (queue) {
+              const idx = queue.findIndex(
+                (e) => e.messageId === message.messageId
+              );
+              if (idx !== -1) {
+                const [removed] = queue.splice(idx, 1);
+                removed.reject(new Error('Message send timed out'));
+              }
+            }
+
             AnalyticsManager.logEvent({
               eventType: EventEnum.Chatroom,
               eventName: 'Retry Option Visible',
@@ -361,11 +460,6 @@ const useSendMessageMutation = ({
                 messageId: message.messageId,
                 reason: 'timeout',
               },
-            });
-            AnalyticsManager.logEmbraceMessage(`RETRY_OPTION_VISIBLE`, 'info', {
-              chatRoomId,
-              messageId: message.messageId,
-              reason: 'timeout',
             });
           }
         }
@@ -501,11 +595,6 @@ const useSendMessageMutation = ({
           messageId: message.messageId,
           error: error instanceof Error ? error.message : String(error),
         },
-      });
-      AnalyticsManager.logEmbraceMessage(`SEND_FAILURE`, 'error', {
-        chatRoomId,
-        messageId: message.messageId,
-        error: error instanceof Error ? error.message : String(error),
       });
 
       Logger.error({ error: error as Error });

@@ -123,4 +123,6 @@ export enum MetaInfoStorageKeys {
   SenderSeqNumber = 'meta.senderSeqNumber',
   SYAdvancedFilterFTUEShown = 'meta.SYAdvancedFilterFTUEShown',
   AiComplimentAnalytics = 'meta.aiComplimentAnalytics',
+  MemeScreenWidgetStateKey = 'meta.memeScreenWidgetStateKey',
+  MemeScreenShownWidgetKey = 'meta.memeScreenShownWidgetKey',
 }

@@ -269,6 +269,7 @@ const ProfilePicTile = ({
       </Show>
       <Show when={isModalVisible}>
         <AnimatedModal
+          caption={caption}
           imageRatio={3 / 4}
           showBlur={false}
           uri={mediaDetails.url}

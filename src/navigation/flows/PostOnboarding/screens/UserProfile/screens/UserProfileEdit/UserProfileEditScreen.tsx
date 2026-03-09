@@ -62,6 +62,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       verificationState: data.verificationState,
       flowName: data.flowName,
       interests: data.interests,
+      userBio: data.userBio,
     }),
   });
   const editCardRef = useRef<EditCardRef>(null);
@@ -106,6 +107,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           source: route.params?.openFrom,
           caption_added: hasCaption ? 'yes' : 'no',
           photo_added: photosCount > 0 ? 'yes' : 'no',
+          bio_added: userData?.userBio ? 'yes' : 'no',
         },
       });
     }
@@ -138,6 +140,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     interestsCount,
     route.params?.openFrom,
     userMedia,
+    userData?.userBio,
   ]);
 
   const getChangeStatus = (oldValue?: string, newValue?: string) => {
@@ -520,6 +523,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     if (route.params.openSelfProfile) {
       viewProfileRef.current?.present();
     }
+    if (route.params.openInterests) {
+      editCardRef.current?.onAddInterest();
+    }
+    if (route.params.openReligiousBeliefs) {
+      editCardRef.current?.openReligiousBeliefs();
+    }
     if (route.params.openDatingIntentions) {
       editCardRef.current?.onOpenDatingIntention();
     }
@@ -532,6 +541,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     route.params.addPhoto,
     route.params.openCompletetionModal,
     route.params.openDatingIntentions,
+    route.params.openInterests,
+    route.params.openReligiousBeliefs,
     route.params.openSelfProfile,
   ]);
   useEffect(() => {

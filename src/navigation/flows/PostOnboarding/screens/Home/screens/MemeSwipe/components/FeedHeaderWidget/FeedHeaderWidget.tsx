@@ -158,17 +158,17 @@ const FeedHeaderWidget = ({
 
   const onPressUndo = useCallback(() => {
     if (undoProfile) {
-      if (undoVariant === 'B' && totalUndosLeft < 1) {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Meme Card',
-          },
-        });
-        return;
-      }
+      // if (undoVariant === 'B' && totalUndosLeft < 1) {
+      //   navigation.navigate('Monetization', {
+      //     screen: 'Pricing',
+      //     params: {
+      //       groupType: 'UNDO_SNOOZE',
+      //       isSwipeable: false,
+      //       source: 'Meme Card',
+      //     },
+      //   });
+      //   return;
+      // }
       navigation.navigate('MatchSuggestion', {
         type: 'pending',
         parent: 'meme-swipe',
@@ -176,7 +176,7 @@ const FeedHeaderWidget = ({
         undoProfile: undoProfile,
       });
     }
-  }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
+  }, [navigation, undoProfile]);
 
   const slideAnim = useRef(new Animated.Value(70)).current;
   const hideUndoWidget = useCallback(() => {

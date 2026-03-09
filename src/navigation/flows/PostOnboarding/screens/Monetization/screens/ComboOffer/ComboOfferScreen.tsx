@@ -33,7 +33,7 @@ import {
   View,
 } from 'react-native';
 import { FlatList, ScrollView } from 'react-native-gesture-handler';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
@@ -369,7 +369,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow(purchaseProducts);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);
@@ -380,6 +380,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     setHasInitiatedPurchase(true);
     const { validityCount, validityType } = getMetricsFromLabel(label);
     const productSkuId = productDetails?.productSkuId ?? '';
+    const psSubReplacementMode = productDetails?.psSubReplacementMode;
 
     setCurrentGroupType(productDetails?.groupType);
     logScreenEvents(EventEnum.PurchaseOptionsScreen, 'Buy Button', {
@@ -412,7 +413,8 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
             productSkuId,
             id,
             selectedOfferId ?? undefined,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -421,12 +423,13 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
           productSkuId,
           id,
           selectedOfferId ?? undefined,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedOfferId ?? undefined);
     }
   }, [
     index,

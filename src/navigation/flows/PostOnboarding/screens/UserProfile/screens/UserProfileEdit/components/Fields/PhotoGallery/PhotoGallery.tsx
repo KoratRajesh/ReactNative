@@ -325,6 +325,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const openCameraPicker = useCallback(
     async ({ isUpdate }: { isUpdate: boolean }) => {
       navigation.navigate('CameraCapture', {
+        compress: 0.9,
         callback: (image: string) => {
           pendingPhotosRef.current = {
             photos: [image],

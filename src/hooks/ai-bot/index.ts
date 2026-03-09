@@ -11,3 +11,4 @@ export { default as usePaginatedAIBotQuery } from './usePaginatedAIBotQuery';
 export { default as useStartAIBotCallMutation } from './useStartAIBotCallMutation';
 export { default as useEndAIBotCallMutation } from './useEndAIBotCallMutation';
 export { default as useSendAIBotCallFeedbackMutation } from './useSendAIBotCallFeedbackMutation';
+export { default as useGeneratePhotoCaptionsMutation } from './useGeneratePhotoCaptionsMutation';

@@ -45,7 +45,7 @@ import {
   ProductTemplateId,
 } from '@hooks/products/useFetchAllFlowsProducts';
 import { debounce } from '@utils';
-import { getProducts } from 'react-native-iap';
+import { fetchProducts } from 'react-native-iap';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -186,13 +186,14 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const { callPurchaseDropOffAPI, purchaseTrackerRef } = useDropOffTracking({
-    flowName,
-    index,
-    screenName: flowData?.screenName ?? '',
-    selectedPlans,
-    source: route.params.source ?? '',
-  });
+  const { callPurchaseDropOffAPI, purchaseTrackerRef, isRedeemCodeOpened } =
+    useDropOffTracking({
+      flowName,
+      index,
+      screenName: flowData?.screenName ?? '',
+      selectedPlans,
+      source: route.params.source ?? '',
+    });
 
   const offerType = useMemo(
     () =>
@@ -400,7 +401,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow(purchaseProducts);
-      getProducts({ skus: uniqueSkus.consumable });
+      fetchProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);
@@ -421,6 +422,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     logPurchaseScreenEvents('Buy Button');
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const psSubReplacementMode = selectedBasePlan?.psSubReplacementMode;
     setHasInitiatedPurchase(true);
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
@@ -430,6 +432,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         const offerCode = selectedBasePlan?.offerCode;
         const offerType = selectedBasePlan?.offerType;
         if (offerType === 'CUSTOM_CODE' && offerCode) {
+          isRedeemCodeOpened.current = true;
           Linking.openURL(
             `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );
@@ -444,7 +447,8 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            iosOfferDetails
+            iosOfferDetails,
+            undefined
           );
         }
       } else {
@@ -453,12 +457,13 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           productSkuId,
           basePlanIdentifier,
           offerIdentifier,
-          undefined
+          undefined,
+          psSubReplacementMode
         );
       }
     } else {
       startLoading();
-      initiatePurchase(productSkuId);
+      initiatePurchase(productSkuId, selectedBasePlan?.offerIdentifier);
     }
   };
 

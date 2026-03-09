@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-end',
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: 0,
   },
   container: {
     height: 18,

@@ -342,6 +342,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return complimentDraft;
     };
     const selectedSection = route.params.section;
+
     if (localMatch.otherUserProfile.userMedia.length > 0) {
       sectionsMap.set('PHOTO_DUMP', {
         complimentDraft: getCompliment('PHOTO_DUMP'),
@@ -350,7 +351,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         title: 'Photos',
       });
     }
-
+    if (localMatch.otherUserProfile.userBio) {
+      sectionsMap.set('BIO', {
+        complimentDraft: getCompliment('BIO'),
+        id: 'BIO',
+        isSelected: selectedSection === 'BIO',
+        title: 'Bio',
+      });
+    }
     if (povList.length > 0) {
       sectionsMap.set('POV_MEMES', {
         complimentDraft: getCompliment('POV_MEMES'),

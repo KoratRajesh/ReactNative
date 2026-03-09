@@ -1,21 +1,23 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import type { ChatRoomUser, DBMessage, Message, MessageRaw } from '@types';
+import { Logger, QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   deleteMessageFromPages,
   transformRawMessage,
   updateMessageInPages,
 } from '../utils';
-import { saveLast20Messages } from './persistence';
-import type { ChatRoomUser, DBMessage, Message, MessageRaw } from '@types';
+import { useEffect, useMemo, useRef } from 'react';
+
+import Constants from 'expo-constants';
 import { InfiniteData } from '@tanstack/react-query';
-import { Logger, QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
+import { saveLast20Messages } from './persistence';
+import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
 import { useQueryClient } from '@providers';
 import { useSignInStatus } from '../../auth';
-import { AnalyticsManager, EventEnum } from '@managers';
-import Constants from 'expo-constants';
 import { useUserDetailsQuery } from '@hooks';
-import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
 const MESSAGES_BATCH_SIZE: number =
   Constants.expoConfig?.extra?.chatMessagesBatchSize;
 /**
@@ -23,7 +25,7 @@ const MESSAGES_BATCH_SIZE: number =
  * Attaches listener to Firestore changes and updates the query cache on every Firestore
  * update. All components consuming the query will be re-rendered on cache update.
  */
-const time = Date.now();
+
 const useRoomMessageSubscription = (chatRoomId: string) => {
   const { isSignedIn } = useSignInStatus();
   const { data: userData } = useUserDetailsQuery();
@@ -74,22 +76,14 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
       initialSequenceNumber.current = 0;
     }
   }, [chatRoomId, otherUserData?.userId, userData?.userId]);
-
+  const timeRef = useRef(Date.now());
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
         .collection('chatrooms_v2')
         .doc(chatRoomId)
         .collection('chats')
-        .where('updated_at', '>', time);
-
-      AnalyticsManager.logEmbraceMessage(
-        'FIRESTORE_LISTENER_ATTACHED',
-        'info',
-        {
-          chatRoomId,
-        }
-      );
+        .where('updated_at', '>=', timeRef.current);
 
       const unsubscribe = query.onSnapshot(
         async (snapshot) => {
@@ -119,16 +113,24 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   primitiveStorage.getNumber(
                     MetaInfoStorageKeys.ServerTimestampDelta
                   ) ?? 0;
-                const rtt =
+                const rtt = Math.abs(
                   Date.now() +
-                  serverTimestampDelta -
-                  (messageUpdate.appsideTimestamp || 0);
+                    serverTimestampDelta -
+                    (messageUpdate.appsideTimestamp || 0)
+                );
+                console.log('>>rtt', {
+                  rtt,
+                  serverTimestampDelta,
+                  appsideTimestamp: messageUpdate.appsideTimestamp,
+                  messageId: messageUpdate.messageId,
+                });
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.Chatroom,
                   eventName: 'Send to Receive RTT',
                   properties: {
                     chatRoomId,
                     messageId: messageUpdate.messageId,
+                    messageType: messageUpdate.type,
                     rtt,
                     type: 'receive',
                     receiveType:
@@ -137,16 +139,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                         : 'other_user_render',
                   },
                 });
-                AnalyticsManager.logEmbraceMessage(`RECEIVE_RTT`, 'info', {
-                  chatRoomId,
-                  messageId: messageUpdate.messageId,
-                  rtt: rtt.toString(),
-                  type: 'receive',
-                  receiveType:
-                    userData?.userId === messageUpdate.senderId
-                      ? 'self_render'
-                      : 'other_user_render',
-                });
+
                 // console.log('>>here', messageUpdate, {
                 //   eventType: EventEnum.Chatroom,
                 //   eventName: 'Send to Receive RTT',
@@ -239,6 +232,8 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   if (
                     messageUpdate.senderId === otherUserData?.userId &&
                     messageUpdate.senderSeqNum !== undefined
+                    // &&
+                    // ['textReply', 'text'].includes(messageUpdate.type || '')
                   ) {
                     const nextSequenceNumber =
                       initialSequenceNumber.current + 1;
@@ -262,6 +257,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                           senderId: otherUserData?.userId,
                           expectedSequenceNumber: nextSequenceNumber,
                           receivedSequenceNumber: messageUpdate.senderSeqNum,
+                          messageType: messageUpdate.type,
                         },
                       });
                     }
@@ -276,6 +272,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                         senderId: otherUserData?.userId,
                         receivedSequenceNumber: messageUpdate.senderSeqNum,
                         expectedSequenceNumber: nextSequenceNumber,
+                        messageType: messageUpdate.type,
                       },
                     });
                   }
@@ -345,14 +342,6 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
         },
         (error) => {
           console.log('>>here', error);
-          AnalyticsManager.logEmbraceMessage(
-            'FIRESTORE_LISTENER_ERROR',
-            'error',
-            {
-              chatRoomId,
-              error: error.message,
-            }
-          );
           Logger.error({ error });
         },
         //completionCallback
@@ -362,13 +351,6 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
       );
 
       return () => {
-        AnalyticsManager.logEmbraceMessage(
-          'FIRESTORE_LISTENER_DETACHED',
-          'info',
-          {
-            chatRoomId,
-          }
-        );
         unsubscribe();
       };
     }

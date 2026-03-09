@@ -59,6 +59,7 @@ export enum EventEnum {
 
   StepOnboarding = 'Step Onboarding',
   Onboarding = 'Onboarding',
+  OnboardingBio = 'Onboarding Bio',
 
   EmailSecurity = 'Email Security',
   SendGenieFeeedback = 'Send Genie Feeedback',
@@ -72,6 +73,7 @@ export enum EventEnum {
   EditProfileWork = 'Edit Profile - Work',
   EditProfileCollege = 'Edit Profile - College',
   EditProfilePrompt = 'Edit Profile - Prompt',
+  EditProfileBio = 'Edit Profile - Bio',
   EditProfilePlaylist = 'Edit Profile - Playlist',
   EditProfileName = 'Edit Profile - Name',
   EditProfileIncognito = 'Edit Profile Incognito',

@@ -42,7 +42,7 @@ const ImageSendButton = ({ onSend, onPress }: Props) => {
   const { hasPermission, requestPermission } = useCameraPermission();
   const openCameraPicker: () => void = useCallback(async () => {
     navigation.navigate('CameraCapture', {
-      compress: 0.6,
+      compress: 0.9,
       callback: (photo: string) => {
         setTimeout(() => {
           onSend(photo);

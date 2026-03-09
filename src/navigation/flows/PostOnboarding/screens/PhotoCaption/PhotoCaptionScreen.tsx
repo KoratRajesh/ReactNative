@@ -1,7 +1,9 @@
 import * as Haptics from 'expo-haptics';
+import * as FileSystem from 'expo-file-system';
 import {
   BackIcon,
   BackWithShaftIcon,
+  BotIcon,
   DeleteIcon,
   ForwardIcon,
   PlusIcon,
@@ -29,12 +31,22 @@ import styles from './styles';
 import { Props } from './types';
 import { KeyboardAdjustableFrame } from '../ChatMessages/components';
 import { useSharedValue } from 'react-native-reanimated';
-import { areObjectsEqual, convertBase100ToHex, debounce } from '@utils';
+import {
+  QueryKeyGenerator,
+  areObjectsEqual,
+  convertBase100ToHex,
+  debounce,
+} from '@utils';
 import { Positions } from '@components/shared/SortableList/config';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileFeatureStatus,
+  useGeneratePhotoCaptionsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { SaveYourChangesModal } from './components';
-// import AnimatedLottieView from 'lottie-react-native';
+import AnimatedLottieView from 'lottie-react-native';
+import { useQueryClient } from '@providers';
 
 const CAPTION_MAX_LENGTH = 120;
 const disableTick = '#34373A';
@@ -54,6 +66,16 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const { data: userDetails } = useUserDetailsQuery({});
+  const queryClient = useQueryClient();
+
+  const flatListRef = useRef<FlatList>(null);
+  const [captionList, setCaptionList] = useState<string[]>([
+    initialPhotos[0]?.caption ?? '',
+  ]);
+  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const currentTextValues = useRef<Map<string, string>>(new Map());
 
   const [selectedPhotos, setSelectedPhotos] = useState<
     { uuid: string; uri: string; caption: string; userMediaId?: number }[]
@@ -77,10 +99,9 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   const [aiEnabled, setAiEnabled] = useState(false);
   const currentPhoto = selectedPhotos[selectedIndex];
 
-  //TODO: remove this
   useEffect(() => {
-    setAiEnabled(false);
-  }, []);
+    setAiEnabled(isAiProfileLifetime);
+  }, [isAiProfileLifetime]);
 
   const [photoCaptions, setPhotoCaptions] = useState<Map<string, string[]>>(
     new Map()
@@ -94,12 +115,82 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     Map<string, number>
   >(new Map());
 
+  const { mutate: generateCaptionsMutation, isPending } =
+    useGeneratePhotoCaptionsMutation({
+      onSuccess: (captions) => {
+        const photo = selectedPhotos[selectedIndex];
+        if (!photo) return;
+
+        const photoKey =
+          photo.uri || photo.userMediaId?.toString() || photo.uuid;
+        queryClient.setQueryData(
+          QueryKeyGenerator.PhotoCaptions(photoKey),
+          captions
+        );
+
+        // Populate the 3 AI captions for this photo
+        setPhotoCaptions((prev) => {
+          const newMap = new Map(prev);
+          newMap.set(photo.uuid, captions);
+          return newMap;
+        });
+
+        // Clear local edits and reset retry count for a fresh start
+        captions.forEach((_, index) => {
+          currentTextValues.current.delete(`${photo.uuid}-${index}`);
+        });
+        setCaptionRetryCount((prev) => {
+          const newMap = new Map(prev);
+          newMap.set(photo.uuid, 0);
+          return newMap;
+        });
+
+        setCurrentPhotoCaptionIndex((prev) => {
+          const newMap = new Map(prev);
+          newMap.set(photo.uuid, 0);
+          return newMap;
+        });
+
+        setTimeout(() => {
+          flatListRef.current?.scrollToIndex({ index: 0, animated: true });
+        }, 100);
+      },
+      onError: async (error, variables) => {
+        let imageSize: number | undefined = undefined;
+        const photoUri = variables.localPhoto;
+        if (photoUri) {
+          const info = await FileSystem.getInfoAsync(photoUri);
+          if (info.exists) {
+            imageSize = info.size;
+          }
+        }
+        trackEvent('Generate Caption Failed', {
+          error: JSON.stringify(error),
+          imageSize: imageSize
+            ? `${(imageSize / (1024 * 1024)).toFixed(2)} MB`
+            : undefined,
+          image_path: variables.photoUrl ?? variables.localPhoto ?? '',
+        });
+      },
+    });
+
   const sharedActiveIndex = useSharedValue(0);
   useEffect(() => {
     const initialCaptions = new Map<string, string[]>();
     const initialIndices = new Map<string, number>();
     selectedPhotos.forEach((photo) => {
-      initialCaptions.set(photo.uuid, [photo.caption || '']);
+      const hasSavedCaption = photo.caption && photo.caption.trim().length > 0;
+      const photoKey = photo.uri || photo.userMediaId?.toString() || photo.uuid;
+      const cachedCaptions = queryClient.getQueryData<string[]>(
+        QueryKeyGenerator.PhotoCaptions(photoKey)
+      );
+      if (hasSavedCaption) {
+        initialCaptions.set(photo.uuid, [photo.caption]);
+      } else if (cachedCaptions && cachedCaptions.length > 0) {
+        initialCaptions.set(photo.uuid, cachedCaptions);
+      } else {
+        initialCaptions.set(photo.uuid, [photo.caption || '']);
+      }
       initialIndices.set(photo.uuid, 0);
     });
     setPhotoCaptions(initialCaptions);
@@ -112,10 +203,23 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
-    const captions = photoCaptions.get(currentPhoto.uuid) || [''];
+    const allCaptions = photoCaptions.get(currentPhoto.uuid) || [''];
+    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
 
-    setCaptionList(captions);
-  }, [photoCaptions, selectedIndex, selectedPhotos]);
+    // Slice the list to only show up to current retry count
+    const slicedCaptions =
+      allCaptions.length > 1
+        ? allCaptions.slice(0, retryCount + 1)
+        : allCaptions;
+
+    setCaptionList(slicedCaptions);
+  }, [
+    photoCaptions,
+    selectedIndex,
+    selectedPhotos,
+    captionRetryCount,
+    setCaptionList,
+  ]);
 
   //scroll to correct caption index when photo changes
   useEffect(() => {
@@ -125,14 +229,22 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const captionIdx = currentPhotoCaptionIndex.get(currentPhoto.uuid) || 0;
     sharedActiveIndex.value = captionIdx;
 
-    setTimeout(() => {
-      flatListRef.current?.scrollToIndex({
-        index: captionIdx,
-        animated: false,
-      });
-    }, 100);
+    if (captionIdx < captionList.length) {
+      setTimeout(() => {
+        try {
+          if (captionIdx < captionList.length) {
+            flatListRef.current?.scrollToIndex({
+              index: captionIdx,
+              animated: false,
+            });
+          }
+        } catch (error) {
+          console.warn('Scroll to index failed:', error);
+        }
+      }, 100);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedIndex]);
+  }, [selectedIndex, captionList, currentPhotoCaptionIndex, sharedActiveIndex]);
 
   //sync caption from selected caption index back to selectedPhotos
   useEffect(() => {
@@ -162,16 +274,17 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     }
   }, [currentPhotoCaptionIndex, selectedIndex, photoCaptions, selectedPhotos]);
 
-  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
-  const { data: userDetails } = useUserDetailsQuery({});
   const trackEvent = useCallback(
     (eventName: string, properties?: Record<string, unknown>) => {
+      const isAiUsed = Array.from(photoCaptions.values()).some(
+        (captions) => captions.length > 1
+      );
       const defaultProperties = {
         flow,
         is_ai_for_profile_purchased: isAiProfileLifetime ? 'yes' : 'no',
         is_profile_verified:
           userDetails?.verificationState === 'VERIFIED' ? 'yes' : 'no',
-        // is_ai_for_profile_used (yes / no)
+        is_ai_for_profile_used: isAiUsed ? 'yes' : 'no',
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PickingYourPhotos,
@@ -182,7 +295,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [isAiProfileLifetime, userDetails?.verificationState, flow]
+    [isAiProfileLifetime, userDetails?.verificationState, flow, photoCaptions]
   );
 
   const handleSave = useCallback(
@@ -349,82 +462,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     };
   }, []);
 
-  const handleRetryPress = useCallback(() => {
-    trackEvent('Use AI');
-    const currentPhoto = selectedPhotos[selectedIndex];
-    if (!currentPhoto) return;
-
-    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
-    const captions = photoCaptions.get(currentPhoto.uuid) || [];
-
-    // Max 3 retries (0, 1, 2)
-    if (retryCount >= 2 || captions.length >= 3) return;
-
-    const newRetryCount = retryCount + 1;
-    setCaptionRetryCount((prev) => {
-      const newMap = new Map(prev);
-      newMap.set(currentPhoto.uuid, newRetryCount);
-      return newMap;
-    });
-
-    // Add a new AI-generated caption (for now, placeholder)
-    // const newCaption = `AI generated caption`, // TODO: Replace with actual API call;
-
-    // setPhotoCaptions((prev) => {
-    //   newMap.set(currentPhoto.uuid, [...prev, newCaption]);
-    //   return newMap;
-    // });
-
-    // Update current caption index to show the new caption
-    // setCurrentPhotoCaptionIndex((prev) => {
-    //   const newMap = new Map(prev);
-    //   newMap.set(currentPhoto.uuid, newRetryCount);
-    //   return newMap;
-    // });
-
-    // Scroll to the new caption
-    // setTimeout(() => {
-    //   flatListRef.current?.scrollToIndex({
-    //     index: newRetryCount,
-    //     animated: true,
-    //   });
-    // }, 100);
-  }, [
-    captionRetryCount,
-    photoCaptions,
-    selectedIndex,
-    selectedPhotos,
-    trackEvent,
-  ]);
-
-  const handleTickPress = useCallback(() => {
-    // move to next photo if available
-    if (selectedIndex < selectedPhotos.length - 1) {
-      setSelectedIndex(selectedIndex + 1);
-    } else {
-      //if last photo, save changes
-      handleSave();
-    }
-  }, [handleSave, selectedIndex, selectedPhotos.length]);
-
-  // const {
-  //   // data: aiGeneratedData,
-  //   isFetching,
-  //   // refetchWithParams,
-  // } = useGetAIComplimentQuery({
-  //   otherUserId: -1,
-  //   enabled: true,
-  //   // enabled: showAICompliment && fromAICompliment,
-  // });
-  const flatListRef = useRef<FlatList>(null);
-  const [captionList, setCaptionList] = useState<string[]>([
-    initialPhotos[0]?.caption ?? '',
-  ]);
-
-  const inputRefs = useRef<Array<TextInput | null>>([]);
-  // store current text values in ref to avoid re-renders
-  const currentTextValues = useRef<Map<string, string>>(new Map());
-
   // Sync TextInput values via ref to avoid remounting on photo change
   useEffect(() => {
     inputRefs.current.forEach((ref, index) => {
@@ -439,7 +476,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   }, [selectedIndex, captionList, selectedPhotos]);
 
   const changeIndex = useCallback(
-    (index: number) => {
+    (index: number, delay = 100) => {
       const currentPhoto = selectedPhotos[selectedIndex];
       if (!currentPhoto) return;
 
@@ -453,38 +490,146 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       sharedActiveIndex.value = index;
 
       setTimeout(() => {
-        flatListRef.current?.scrollToIndex({
-          index,
-          animated: true,
-        });
-      }, 100);
+        try {
+          if (flatListRef.current && index >= 0 && index < captionList.length) {
+            flatListRef.current?.scrollToIndex({
+              index,
+              animated: true,
+            });
+          }
+        } catch (error) {
+          console.warn('changeIndex scroll failed:', error);
+        }
+      }, delay);
     },
-    [selectedIndex, selectedPhotos, sharedActiveIndex]
+    [selectedIndex, selectedPhotos, sharedActiveIndex, captionList]
   );
-
-  const onPressLeftArrow = () => {
-    const index = sharedActiveIndex.value - 1;
-    if (index >= 0) changeIndex(index);
-  };
-
-  const onPressRightArrow = () => {
-    const index = sharedActiveIndex.value + 1;
-    if (captionList.length > index) changeIndex(index);
-  };
 
   const handleNext = useCallback(() => {
     const index = sharedActiveIndex.value + 1;
-    if (captionList.length > index) {
-      changeIndex(index);
-    }
+    if (captionList.length > index) changeIndex(index);
   }, [captionList.length, changeIndex, sharedActiveIndex]);
 
   const handlePrev = useCallback(() => {
     const index = sharedActiveIndex.value - 1;
-    if (index >= 0) {
-      changeIndex(index);
-    }
+    if (index >= 0) changeIndex(index);
   }, [changeIndex, sharedActiveIndex]);
+
+  const onSuccessAIPlans = (
+    type: string,
+    label: string,
+    didBuyAnything?: boolean
+  ) => {
+    if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
+      setAiEnabled(true);
+    }
+  };
+
+  const { shouldShowRetry, showAiButton } = useMemo(() => {
+    if (!aiEnabled) return { shouldShowRetry: false, showAiButton: true };
+    const currentPhoto = selectedPhotos[selectedIndex];
+    if (!currentPhoto) return { shouldShowRetry: false, showAiButton: false };
+
+    const currentCaptions = photoCaptions.get(currentPhoto.uuid) || [];
+    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
+    // Don't use cachedCaptions here to decide 'Retry' state - treat session as fresh
+    const isAiUsed = currentCaptions.length > 1;
+
+    const hasMoreInState = currentCaptions.length > retryCount + 1;
+    const isLimitReached = captionList.length >= 3;
+
+    const canDoMore = hasMoreInState || retryCount < 2;
+
+    const showAiButton =
+      aiEnabled && !isPending && !isLimitReached && canDoMore;
+
+    const shouldShowRetry = isAiUsed && showAiButton;
+
+    return {
+      shouldShowRetry,
+      showAiButton,
+    };
+  }, [
+    aiEnabled,
+    captionRetryCount,
+    selectedIndex,
+    selectedPhotos,
+    captionList,
+    isPending,
+    photoCaptions,
+  ]);
+
+  const handleRetryPress = useCallback(() => {
+    trackEvent(shouldShowRetry ? 'Retry' : 'Use AI');
+    if (!isAiProfileLifetime) {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Matchrec Success Nudge',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+      return;
+    }
+    const currentPhoto = selectedPhotos[selectedIndex];
+    if (!currentPhoto) return;
+    if (isPending) return;
+
+    const currentRetryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
+    const currentCaptions = photoCaptions.get(currentPhoto.uuid) || [];
+    const isAiUsedAlready = currentCaptions.length > 1;
+
+    if (currentCaptions.length > currentRetryCount + 1) {
+      const nextRetryCount = currentRetryCount + 1;
+      setCaptionRetryCount((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(currentPhoto.uuid, nextRetryCount);
+        return newMap;
+      });
+      changeIndex(nextRetryCount, 500);
+      return;
+    }
+
+    if (currentRetryCount >= 2) return;
+    if (isAiUsedAlready) {
+      setCaptionRetryCount((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(currentPhoto.uuid, currentRetryCount + 1);
+        return newMap;
+      });
+    }
+
+    // Check if URI is actually a server URL (http/https) or a local file path
+    const isServerUrl = currentPhoto.uri.startsWith('http');
+    generateCaptionsMutation({
+      localPhoto: isServerUrl ? undefined : currentPhoto.uri,
+      photoUrl: isServerUrl ? currentPhoto.uri : undefined,
+    });
+  }, [
+    captionRetryCount,
+    generateCaptionsMutation,
+    isPending,
+    selectedIndex,
+    selectedPhotos,
+    trackEvent,
+    photoCaptions,
+    changeIndex,
+    isAiProfileLifetime,
+    navigation,
+    shouldShowRetry,
+  ]);
+
+  const handleTickPress = useCallback(() => {
+    // move to next photo if available
+    if (selectedIndex < selectedPhotos.length - 1) {
+      setSelectedIndex(selectedIndex + 1);
+    } else {
+      //if last photo, save changes
+      handleSave();
+    }
+  }, [handleSave, selectedIndex, selectedPhotos.length]);
 
   const viewabilityConfig = { viewAreaCoveragePercentThreshold: 88 };
   const onViewableItemsChanged = useRef(({ viewableItems }) => {
@@ -517,15 +662,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     };
   }, [captionList, currentPhotoCaptionIndex, selectedIndex, selectedPhotos]);
 
-  const shouldShowRetry = useMemo(() => {
-    if (!aiEnabled) return false;
-    const currentPhoto = selectedPhotos[selectedIndex];
-    if (!currentPhoto) return false;
-    const retryCount = captionRetryCount.get(currentPhoto.uuid) || 0;
-    // return retryCount < 2 && !isFetching;
-    return retryCount < 2;
-  }, [aiEnabled, captionRetryCount, selectedIndex, selectedPhotos]);
-
   const [inputHeights, setInputHeights] = useState<Record<number, number>>({});
 
   const debouncedSetCompliment = debounce(
@@ -548,18 +684,18 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     const currentPhoto = selectedPhotos[selectedIndex];
     if (!currentPhoto) return;
 
-    // Store in ref for immediate access without re-render
+    // store in ref for immediate access without re-render
     const key = `${currentPhoto.uuid}-${index}`;
     currentTextValues.current.set(key, newMessage);
 
-    // Instant sync to local state for immediate UI/count update
+    // instant sync to local state
     setCaptionList((prev) => {
       const newList = [...prev];
       newList[index] = newMessage;
       return newList;
     });
 
-    // Update photoCaptions instantly to keep it in sync with what's being typed
+    // update captions for keep it in sync
     setPhotoCaptions((prev) => {
       const newMap = new Map(prev);
       const uuid = currentPhoto.uuid;
@@ -570,7 +706,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       return newMap;
     });
 
-    // Debounce the actual state update to prevent flickering
+    // debounce for prevent flickering
     debouncedSetCompliment(newMessage);
   };
 
@@ -599,18 +735,19 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         <TextInput
           key={stableKey}
           ref={setInputRef(index)}
-          blurOnSubmit
           multiline
           defaultValue={currentValue}
-          maxLength={CAPTION_MAX_LENGTH}
+          maxLength={isPending ? 0 : CAPTION_MAX_LENGTH}
           numberOfLines={8}
           placeholder={`Caption this photo`}
           placeholderTextColor={colors.typography.onyx}
+          submitBehavior="blurAndSubmit"
+          textAlignVertical="top"
           style={[
             styles.input,
             {
-              opacity: 1,
-              minHeight: dynamicHeight,
+              opacity: isPending ? 0 : 1,
+              minHeight: isPending ? 46 : dynamicHeight,
               paddingRight: showLimitText ? 34 : 0,
             },
           ]}
@@ -619,15 +756,16 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
             handleContentSizeChange(index, e.nativeEvent.contentSize.height)
           }
         />
-        {/* <Show when={isFetching}>
+        <Show when={isPending}>
           <AnimatedLottieView
             autoPlay
             cacheComposition
             loop
+            resizeMode="contain"
             source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
             style={styles.shimmerLottie}
           />
-        </Show> */}
+        </Show>
       </View>
     );
   };
@@ -688,9 +826,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   );
 
   const positions = useSharedValue<Positions>(initialPositionsValue);
-
   const initialPositionRef = useRef<Positions>(initialPositionsValue);
-
   const isLoading = false;
 
   useEffect(() => {
@@ -733,7 +869,11 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         id={photo.uuid}
         style={thumbnailWrapperStyle}
         onPress={() =>
-          isPlaceholder ? onPressAddImage() : setSelectedIndex(index)
+          isPending
+            ? undefined
+            : isPlaceholder
+            ? onPressAddImage()
+            : setSelectedIndex(index)
         }
       >
         <Show
@@ -828,53 +968,26 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
               showsHorizontalScrollIndicator={false}
               viewabilityConfig={viewabilityConfig}
               onViewableItemsChanged={onViewableItemsChanged}
+              onScrollToIndexFailed={(info) => {
+                setTimeout(() => {
+                  try {
+                    if (info.index < captionList.length) {
+                      flatListRef.current?.scrollToIndex({
+                        index: info.index,
+                        animated: false,
+                      });
+                    }
+                  } catch (e) {
+                    console.warn('onScrollToIndexFailed fallback failed', e);
+                  }
+                }, 100);
+              }}
             />
-            {showLimitText ? (
+            {!isPending && showLimitText ? (
               <StyledText style={styles.remainingCount} variant="b2-m">
                 {CAPTION_MAX_LENGTH - messageLength}
               </StyledText>
             ) : null}
-            <View style={styles.pageInfoWrap}>
-              <Show fallback={<View />} when={captionList.length > 1}>
-                <View style={styles.pageInfoInside}>
-                  <Pressable
-                    style={styles.leftArrow}
-                    onPress={onPressLeftArrow}
-                  >
-                    <ForwardIcon
-                      size={14}
-                      color={
-                        (currentPhotoCaptionIndex.get(
-                          currentPhoto?.uuid || ''
-                        ) || 0) > 0
-                          ? colors.primary.yaleBlue
-                          : colors.divider.dividerBlueDiv
-                      }
-                    />
-                  </Pressable>
-                  <StyledText variant="b2-m">{`${
-                    (currentPhotoCaptionIndex.get(currentPhoto?.uuid || '') ||
-                      0) + 1
-                  }/${captionList.length}`}</StyledText>
-                  <Pressable
-                    style={styles.rightArrow}
-                    onPress={onPressRightArrow}
-                  >
-                    <ForwardIcon
-                      size={14}
-                      color={
-                        (currentPhotoCaptionIndex.get(
-                          currentPhoto?.uuid || ''
-                        ) || 0) <
-                        captionList.length - 1
-                          ? colors.primary.yaleBlue
-                          : colors.divider.dividerBlueDiv
-                      }
-                    />
-                  </Pressable>
-                </View>
-              </Show>
-            </View>
             <View style={styles.controlsRow}>
               <Show when={aiEnabled}>
                 <View style={styles.pageIndicator}>
@@ -925,7 +1038,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                 </View>
               </Show>
               <View style={styles.actionButtons}>
-                <Show when={shouldShowRetry}>
+                <Show when={showAiButton}>
                   <Pressable
                     style={styles.retryButton}
                     onPress={handleRetryPress}
@@ -937,18 +1050,23 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                         gap: 4,
                       }}
                     >
-                      <ReloadIcon color={colors.common.white} size={12} />
+                      {shouldShowRetry ? (
+                        <ReloadIcon color={colors.common.white} size={12} />
+                      ) : (
+                        <BotIcon
+                          color={colors.typography.blueDisabled}
+                          size={16}
+                        />
+                      )}
                       <StyledText
-                        style={{ color: colors.common.white }}
+                        style={{ color: colors.typography.blueDisabled }}
                         variant="b2-m"
                       >
-                        Retry
+                        {shouldShowRetry ? 'Retry' : 'Use AI'}
                       </StyledText>
                     </View>
                   </Pressable>
-                  {/* <Show when={!isFetching}>
                   <View style={styles.divider} />
-                </Show> */}
                 </Show>
                 <TopNavIconButton
                   hideBorder
