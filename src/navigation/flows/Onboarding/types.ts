@@ -15,8 +15,10 @@ export const OnboardingFlowRoutes = [
   'NewCityLocation',
   'OnboardingInit',
   'NameGenderForm',
+  'NameGenderFormNonAd',
   'GenderForm',
   'AgeForm',
+  'AgeFormNonAd',
   'Profession',
   'PhotoUpload',
   'MediaPicker',
@@ -43,6 +45,7 @@ export const OnboardingFlowRoutes = [
   'AppIntroVideo',
   'AiPhotoPickerInstructions',
   'FullGalleryAccess',
+  'VoiceInput',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -114,4 +117,5 @@ export type OnboardingFlowStackParamList = {
   NotificationPermission: { showProgress?: boolean };
   CameraCapture: { callback: (uri: string) => void };
   AiPhotoPickerInstructions: undefined;
+  VoiceInput: { type: 'about_me' | 'ideal_match'; onSuccess?: () => void };
 };

@@ -8,7 +8,6 @@ import {
   useFetchInitData,
   useInitDataMutation,
   usePaginatedMemeInsightsQuery,
-  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -25,8 +24,6 @@ const InsightTooltip = () => {
   const { data: gender } = useUserDetailsQuery({
     select: (data) => data.gender,
   });
-
-  const shortcutTabVisible = useShortcutTabVisible();
 
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -53,6 +50,7 @@ const InsightTooltip = () => {
     const showInsightTabTooltip = config?.shownInsightTabTooltip ?? true;
     const remainingSwipeCount = lastPage?.remainingSwipeCount;
     if (
+      gender !== 'Male' &&
       !triggered.current &&
       !showInsightTabTooltip &&
       !firstInsightGenerated &&
@@ -62,6 +60,7 @@ const InsightTooltip = () => {
       update();
     }
   }, [
+    gender,
     config?.shownInsightTabTooltip,
     lastPage?.firstInsightGenerated,
     lastPage?.remainingSwipeCount,
@@ -74,19 +73,10 @@ const InsightTooltip = () => {
     <Animated.View
       entering={FadeIn.duration(500)}
       exiting={FadeOut.duration(150)}
-      style={[styles.tooltipWrapper, shortcutTabVisible && { top: top + 52 }]}
+      style={[styles.tooltipWrapper, { top: top + 52 }]}
     >
-      <View
-        style={[
-          styles.tipWrapper,
-          shortcutTabVisible && { top: -12, right: 42 },
-        ]}
-      >
-        <Tip
-          color={colors.common.black}
-          size={8}
-          tipPosition={shortcutTabVisible ? 'up' : 'down'}
-        />
+      <View style={[styles.tipWrapper, { top: -12, right: 42 }]}>
+        <Tip color={colors.common.black} size={8} tipPosition={'up'} />
       </View>
       <View style={styles.toolTipTextWrapper}>
         <StyledText style={styles.tooltipText} variant="b2-m">

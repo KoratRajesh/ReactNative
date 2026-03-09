@@ -3,6 +3,7 @@ import { BaseButton, InfoIcon, ScreenFrame, StyledText } from '@components';
 
 import FastImage from '@d11/react-native-fast-image';
 import { FlowName } from '@api/v1/auth/types';
+// import { FlowName } from '@api/v1/auth/types';
 import { Props } from './types';
 import { View } from 'react-native';
 import { colors } from '@foundation';
@@ -21,7 +22,9 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
     if (isAdUser) {
       navigation.navigate('AppIntroVideo');
     } else {
-      navigation.navigate('MemeVibeInit');
+      navigation.navigate('VoiceInput', {
+        type: 'ideal_match',
+      });
     }
   };
 

@@ -113,7 +113,12 @@ const NotificationPermissionForAdUser = React.memo(
     return (
       <ScreenFrame>
         <View style={wrapperStyle}>
-          {!!showProgress && <ProfileProgressBar progress={4} />}
+          {!!showProgress && (
+            <ProfileProgressBar
+              flowName={userData?.flowName}
+              stepName="NotificationPermission"
+            />
+          )}
           <View
             style={{ flex: 1, justifyContent: 'center', gap: dimensions[8] }}
           >

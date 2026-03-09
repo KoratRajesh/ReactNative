@@ -4,7 +4,7 @@ import { RefObject } from 'react';
 
 export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
-  'NameGenderForm'
+  'GenderForm'
 >;
 
 export type UserDetailsFormFieldType = {

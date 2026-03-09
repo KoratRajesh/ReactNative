@@ -24,6 +24,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AppState } from 'react-native';
 import CardStack from '../CardStack';
@@ -480,6 +481,10 @@ const ContentContainer = ({
         }
       } else if (bucket === 'intrest_selection_card') {
         //not required for now
+      } else if (bucket === 'curated_profiles_card') {
+        initData({
+          curatedProfilesIntroCardShown: true,
+        });
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -527,7 +532,8 @@ const ContentContainer = ({
           args.data.bucket === 'ai_companion_intro_card' ||
           args.data.bucket === 'religion_selection_card' ||
           args.data.bucket === 'intrest_selection_card' ||
-          args.data.bucket === 'global_ai_search_card'
+          args.data.bucket === 'global_ai_search_card' ||
+          args.data.bucket === 'curated_profiles_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {
@@ -595,10 +601,9 @@ const ContentContainer = ({
           break;
       }
       if (
-        (args.action === 'SNOOZE' ||
-          args.action === 'SCHMOOZE' ||
-          args.action === 'RELATE') &&
-        MemeSwipeCountManager.swipeCount >= 10
+        args.action === 'SNOOZE' ||
+        args.action === 'SCHMOOZE' ||
+        args.action === 'RELATE'
       ) {
         setTimeout(() => {
           checkAndNavigateToMatchRec();

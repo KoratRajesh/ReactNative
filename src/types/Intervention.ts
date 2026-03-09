@@ -77,5 +77,6 @@ export interface ModalMeta {
       value: string;
       suffix: string;
     }[];
+    interview_type?: 'about_me' | 'ideal_match';
   };
 }

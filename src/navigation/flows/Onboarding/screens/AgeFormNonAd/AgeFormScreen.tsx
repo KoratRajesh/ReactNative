@@ -162,7 +162,8 @@ const AgeFormScreen = ({ navigation }: Props) => {
           AdjustEventTokenEnum.UnderageUser
         );
       } else {
-        navigation.navigate('NotificationPermission', { showProgress: true });
+        navigation.navigate('MatchPreferences');
+        // navigation.navigate('NotificationPermission', { showProgress: true });
       }
     }
   }, [
@@ -187,7 +188,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
     <KeyboardAdjustableFrame>
       <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar progress={3} />
+          <ProfileProgressBar
+            flowName={userData?.flowName}
+            stepName="AgeForm"
+          />
           <View style={styles.metaText}>
             <StyledText variant="h3">🎂 When is your birthday?</StyledText>
             <StyledText

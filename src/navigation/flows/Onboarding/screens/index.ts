@@ -53,3 +53,4 @@ export { default as IntroVibeCheckScreen } from './IntroVibeCheck';
 export { default as NotificationPermissionScreen } from './NotificationPermission';
 export { default as PromptsScreen } from './Prompts';
 export { default as SchmoozeIntroScreen } from './SchmoozeIntro';
+export { default as VoiceInputScreen } from './VoiceInputScreen';

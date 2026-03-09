@@ -1,3 +1,8 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { Pressable, View, ViewStyle } from 'react-native';
+import { StorageKeys, primitiveStorage } from '@storage';
+import { dimensions } from '@foundation';
 import {
   useAIBotFeatureQuery,
   useFetchAvailableItems,
@@ -6,16 +11,11 @@ import {
   useProfileBoostQuery,
   useRevealPendingMatchesPaginated,
   useShortcutCurrentStatus,
-  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View, ViewStyle } from 'react-native';
 import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
-import { dimensions } from '@foundation';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
-import { StorageKeys, primitiveStorage } from '@storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { HomeScreenRoute } from '../../types';
 import BotIcon from '../BotIcon';
@@ -23,10 +23,12 @@ import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
 import InsightsIcon from '../InsightsIcon';
+import MeetIcon from '../MeetIcon';
+import type { Props } from './types';
 import ShortcutIcon from '../ShortcutIcon';
 import type { TabBarIconProps } from '../types';
 import styles from './styles';
-import type { Props } from './types';
+import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
 import AISearchTooltipModal from '../AISearchTooltipModal';
 
 const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
@@ -36,27 +38,39 @@ const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   AIBot: BotIcon,
   Insights: InsightsIcon,
   Shortcut: ShortcutIcon,
+  Meet: MeetIcon,
 };
 
 const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
-  const { data: configData } = useFetchInitData({});
+  const { translateY } = useTabBarVisibility();
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+  }));
+
   const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] =
     useState(false);
 
+  const { data: configData } = useFetchInitData({});
+
   const shownSearchIconTooltip =
     configData?.userAppConfig?.shownSearchIconTooltip ?? false;
-  useEffect(() => {
-    if (configData && !shownSearchIconTooltip) {
-      setIsSearchIconCopilotVisible(true);
-    }
-  }, [configData, shownSearchIconTooltip]);
-
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
   );
+  useEffect(() => {
+    if (
+      configData &&
+      !shownSearchIconTooltip &&
+      userData &&
+      userData?.gender !== 'Male'
+    ) {
+      setIsSearchIconCopilotVisible(true);
+    }
+  }, [configData, shownSearchIconTooltip, userData]);
+
   const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
   const totalPendingReveledHistoryCount =
     revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
@@ -106,6 +120,13 @@ const TabBar = ({ navigation, state }: Props) => {
   const { mutate: initMutate } = useInitDataMutation();
   const { data: profileBoostData } = useProfileBoostQuery({});
 
+  const onPressAiTip = () => {
+    setIsSearchIconCopilotVisible(false);
+    if (configData && !shownSearchIconTooltip) {
+      initMutate({ shownSearchIconTooltip: true });
+    }
+  };
+
   const hideNewTag = useMemo(() => {
     return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
   }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
@@ -116,8 +137,20 @@ const TabBar = ({ navigation, state }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
-    paddingBottom: Math.max(bottom, dimensions[6]) - BUTTON_HEIGHT / 2,
+    paddingBottom: Math.max(bottom, dimensions[6]) - dimensions[8] / 2,
   };
+
+  const isMeetScreen = state.routes[state.index].name === 'Meet';
+
+  const absoluteStyle: ViewStyle = isMeetScreen
+    ? {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+      }
+    : {};
+
   const renderedTabIcons = state.routes.map((route, index) => {
     const isActive = state.index === index;
 
@@ -127,6 +160,7 @@ const TabBar = ({ navigation, state }: Props) => {
         target: route.key,
         canPreventDefault: true,
       });
+      onPressAiTip();
       const isShortcutTab = route.name === 'Shortcut';
       AnalyticsManager.logEvent({
         eventType: EventEnum.TabBar,
@@ -267,22 +301,22 @@ const TabBar = ({ navigation, state }: Props) => {
       </Pressable>
     );
   });
-  const getCurrentAIBotScreen = (tabIndex: number) => {
-    const routes = navigation.getState().routes;
-    if (!routes) return false;
-    const aibotTab = routes[tabIndex];
-    if (!aibotTab) return false;
-    if (aibotTab.state) {
-      const { routes: stackRoutes, index } = aibotTab.state;
-      const lastRoute = stackRoutes?.[index ?? 0];
-      return lastRoute?.name === 'PersonaSelectionScreen';
-    }
-    if (!aibotTab.params) {
-      return true;
-    }
-    return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
-  };
-  const shortcutTabVisible = useShortcutTabVisible();
+  // const getCurrentAIBotScreen = (tabIndex: number) => {
+  //   const routes = navigation.getState().routes;
+  //   if (!routes) return false;
+  //   const aibotTab = routes[tabIndex];
+  //   if (!aibotTab) return false;
+  //   if (aibotTab.state) {
+  //     const { routes: stackRoutes, index } = aibotTab.state;
+  //     const lastRoute = stackRoutes?.[index ?? 0];
+  //     return lastRoute?.name === 'PersonaSelectionScreen';
+  //   }
+  //   if (!aibotTab.params) {
+  //     return true;
+  //   }
+  //   return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
+  // };
+  // const shortcutTabVisible = useShortcutTabVisible();
 
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
@@ -295,25 +329,27 @@ const TabBar = ({ navigation, state }: Props) => {
       syRoute.state.routes[syRoute.state.routes.length - 1].name;
     return lastRouteName === 'ReactToMatch';
   }, [navigation]);
-  const currentIndex = state.index;
-  const isOnAIBot = (index: number) =>
-    currentIndex === index && !getCurrentAIBotScreen(index);
+  // const currentIndex = state.index;
+  // const isOnAIBot = (index: number) =>
+  //   currentIndex === index && !getCurrentAIBotScreen(index);
 
   if (isOnReactToMatch) return null;
-  if (shortcutTabVisible) {
-    // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
-    if (isOnAIBot(3)) return null;
-  } else if (userData?.gender != 'Male') {
-    // Non-male users: MemeSwipe, SchmoozedYou, Insights (Search), AIBot, ChatList
-    // AIBot is at index 3, Insights (Search) is at index 2
-    if (isOnAIBot(3) || currentIndex === 2) return null;
-  } else {
-    // Male users: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList
-    // AIBot is at index 2, Insights is at index 3
-    if (isOnAIBot(2) || currentIndex === 3) return null;
-  }
+  // if (shortcutTabVisible) {
+  //   // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
+  //   if (isOnAIBot(3)) return null;
+  // } else if (userData?.gender != 'Male') {
+  //   // Non-male users: MemeSwipe, SchmoozedYou, Insights (Search), AIBot, ChatList
+  //   // AIBot is at index 3, Insights (Search) is at index 2
+  //   if (isOnAIBot(3) || currentIndex === 2) return null;
+  // } else {
+  //   // Male users: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList
+  //   // AIBot is at index 2, Insights is at index 3
+  //   if (isOnAIBot(2) || currentIndex === 3) return null;
+  // }
   return (
-    <View style={[styles.wrapper, footerStyle]}>
+    <Animated.View
+      style={[styles.wrapper, footerStyle, absoluteStyle, animatedStyle]}
+    >
       <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
       {isSearchIconCopilotVisible ? (
         <AISearchTooltipModal
@@ -321,15 +357,10 @@ const TabBar = ({ navigation, state }: Props) => {
           footerStyle={footerStyle}
           routesLength={state.routes.length}
           searchTabIndex={searchTabIndex}
-          onPress={() => {
-            if (isSearchIconCopilotVisible) {
-              initMutate({ shownSearchIconTooltip: true });
-              setIsSearchIconCopilotVisible(false);
-            }
-          }}
+          onPress={onPressAiTip}
         />
       ) : null}
-    </View>
+    </Animated.View>
   );
 };
 

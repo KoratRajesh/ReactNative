@@ -98,7 +98,9 @@ const PostOnboardingFlowRoutes = [
   'AISchmoozedYouSearchHistory',
   'NewAiProfileRevealView',
   'RevealPendingMatches',
+  'RevealOraclePendingMatches',
   'PhotoCaption',
+  'ProfileVoiceInput',
 ] as const;
 
 type ShareableItem = {
@@ -188,7 +190,13 @@ type PostOnboardingFlowStackParamList = {
     undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
     animation?: 'slide_from_bottom' | 'slide_from_left';
     globalSearchSelectedProfile?: MatchProfile;
-    screenType?: 'U1_AI_SEARCH_REVEAL' | 'U1_AI_SEARCH_PENDING'; //add more for only these two required
+    screenType?:
+      | 'U1_AI_SEARCH_REVEAL'
+      | 'U1_AI_SEARCH_PENDING'
+      | 'U1_ORACLE_CURATED_REVEAL'
+      | 'U1_ORACLE_CURATED_PENDING';
+    props?: Record<string, unknown>;
+    curationId?: string;
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -199,7 +207,7 @@ type PostOnboardingFlowStackParamList = {
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
     undoProfile?: MatchProfile;
-    undoFrom?: 'shortcut' | 'meme-swipe';
+    undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';
@@ -349,8 +357,14 @@ type PostOnboardingFlowStackParamList = {
       | 'Schmoozed You';
     query?: string;
   };
-  NewAiProfileRevealView: { profile: Profile };
+  NewAiProfileRevealView: {
+    profile: Profile;
+    onBackPress: () => void;
+    flow?: string;
+    props?: Record<string, unknown>;
+  };
   RevealPendingMatches: undefined;
+  RevealOraclePendingMatches: undefined;
   AdvancedFilters: {
     source: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter';
   };
@@ -389,6 +403,12 @@ type PostOnboardingFlowStackParamList = {
     field: ProfileCompletionFieldType;
     pendingAction?: PhotoPendingAction;
   };
+  ProfileVoiceInput: {
+    type: 'about_me' | 'ideal_match';
+    onSuccess?: () => void;
+    source: 'Match Maker Intro' | 'Match Maker' | 'Match Maker Result';
+  };
+  ProfileVoiceInputIntro: { interviewType: 'about_me' | 'ideal_match' };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

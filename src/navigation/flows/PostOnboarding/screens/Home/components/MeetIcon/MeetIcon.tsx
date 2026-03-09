@@ -1,0 +1,140 @@
+import Animated, {
+  interpolateColor,
+  useAnimatedProps,
+} from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
+import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
+import { borderRadii, colors } from '@foundation';
+
+import { StyledText } from '@components';
+import type { TabBarIconProps } from '../types';
+import { useMemo } from 'react';
+import { useOracleCuratedForYouQuery } from '@hooks';
+import { useTabBarIconAnimation } from '../../hooks';
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+const MeetIcon = ({ isActive }: TabBarIconProps) => {
+  const activeAnimation = useTabBarIconAnimation({ isActive });
+  const { data } = useOracleCuratedForYouQuery({});
+  const hasMatches = useMemo(() => {
+    if (!data) return false;
+    return data.categories.some((category) => category.profiles.length > 0);
+  }, [data]);
+
+  const count =
+    data?.categories.reduce(
+      (acc, category) => acc + category.profiles.length,
+      0
+    ) ?? 0;
+
+  const shapeProps = useAnimatedProps(() => {
+    return {
+      fill: interpolateColor(
+        activeAnimation.value,
+        [0, 1],
+        [colors.common.transparent, colors.primary.blueShadesBlue_8]
+      ),
+      stroke: interpolateColor(
+        activeAnimation.value,
+        [0, 1],
+        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+      ),
+    };
+  });
+
+  const strokeProps = useAnimatedProps(() => {
+    return {
+      stroke: interpolateColor(
+        activeAnimation.value,
+        [0, 1],
+        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+      ),
+    };
+  });
+
+  return (
+    <View style={{ aspectRatio: 1, width: 24 }}>
+      <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
+        <G clipPath="url(#clip0_7939_6913)">
+          <AnimatedPath
+            animatedProps={shapeProps}
+            d="M12.2958 4.64367L5.95123 2.49414L3.17764 8.66535C1.79088 14.4552 9.21019 15.842 10.7356 10.9882L12.2958 4.64367Z"
+            strokeWidth={1.2}
+          />
+          <AnimatedPath
+            animatedProps={strokeProps}
+            d="M5.22693 13.6152L2.7168 20.9173"
+            strokeWidth={1.2}
+          />
+          <AnimatedPath
+            animatedProps={strokeProps}
+            d="M0.894531 20.2773L4.54557 21.5609"
+            strokeLinecap="round"
+            strokeWidth={1.2}
+          />
+          <AnimatedPath
+            animatedProps={shapeProps}
+            d="M18.5108 2.5587L12.2258 4.87654L13.9494 11.4192C16.5116 16.7932 23.1527 13.2065 21.287 8.47311L18.5108 2.5587Z"
+            strokeWidth={1.2}
+          />
+          <AnimatedPath
+            animatedProps={strokeProps}
+            d="M18.655 13.9783L21.2945 21.2346"
+            strokeWidth={1.2}
+          />
+          <AnimatedPath
+            animatedProps={strokeProps}
+            d="M19.4727 21.8848L23.1187 20.5872"
+            strokeLinecap="round"
+            strokeWidth={1.2}
+          />
+        </G>
+        <Defs>
+          <ClipPath id="clip0_7939_6913">
+            <Rect fill="white" height={24} width={24} />
+          </ClipPath>
+        </Defs>
+      </Svg>
+      {hasMatches ? (
+        <View style={[styles.wrapper, { minWidth: count > 99 ? 30 : 20 }]}>
+          <View style={styles.heartIcon}>
+            <View>
+              <StyledText
+                numberOfLines={1}
+                variant="c1-m"
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                {count > 99 ? '99+' : count}
+              </StyledText>
+            </View>
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  heartIcon: {
+    alignItems: 'center',
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderRadius: borderRadii.full,
+    height: '100%',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+    width: '100%',
+  },
+  wrapper: {
+    backgroundColor: colors.greenShades.gShadesGreen_9,
+    borderRadius: borderRadii.full,
+    left: 15,
+    padding: 1.6,
+    position: 'absolute',
+    top: -3,
+  },
+});
+
+export default MeetIcon;

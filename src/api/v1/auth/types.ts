@@ -1,5 +1,5 @@
-import type { PlatformOSType } from 'react-native';
 import { DeleteAccountPayload } from '../../v2/auth/types';
+import type { PlatformOSType } from 'react-native';
 
 export interface SignInPayload {
   /**
@@ -43,6 +43,7 @@ export interface SignInResponse {
     user_id: number;
     profile?: {
       is_whitelisted_user?: boolean;
+      onboarding_status?: string;
     };
   };
 }

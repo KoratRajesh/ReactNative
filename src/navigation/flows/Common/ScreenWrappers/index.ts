@@ -7,3 +7,4 @@ export { default as MemevibeWrapper } from './Memevibe';
 export { default as PhotoUploadWrapper } from './PhotoUploadWrapper';
 export { default as ProfessionWrapper } from './Profession';
 export { default as RejectedPhotoWrapper } from './RejectedPhotoWrapper';
+export { default as VoiceInputWrapper } from './VoiceInputWrapper';

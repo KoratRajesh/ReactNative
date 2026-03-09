@@ -53,6 +53,9 @@ import {
   UnderageScreen,
   UserProfileScreen,
   PhotoCaptionScreen,
+  VoiceInputScreen,
+  RevealOraclePendingMatchesScreen,
+  ProfileVoiceInputIntro,
   ProfileCompletionScreen,
 } from './screens';
 
@@ -137,6 +140,7 @@ import {
   useWeMetMutation,
   type InterventionQueryData,
   useChatRoomsV2Query,
+  useOracleCuratedForYouQuery,
 } from '@hooks';
 
 import {
@@ -503,6 +507,10 @@ const screenConfig = [
     component: RevealPendingMatchesScreen,
   },
   {
+    name: 'RevealOraclePendingMatches',
+    component: RevealOraclePendingMatchesScreen,
+  },
+  {
     name: 'AdvancedFilters',
     component: AdvancedFiltersScreen,
   },
@@ -520,6 +528,18 @@ const screenConfig = [
   {
     name: 'PhotoCaption',
     component: PhotoCaptionScreen,
+  },
+  {
+    name: 'ProfileVoiceInput',
+    component: VoiceInputScreen,
+  },
+  {
+    name: 'ProfileVoiceInputIntro',
+    component: ProfileVoiceInputIntro,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+    },
   },
   {
     name: 'PersonaSelectionScreen',
@@ -935,6 +955,7 @@ const PostOnboardingFlow = () => {
 
   const { refetch: refetchAvailableItems, data: availableItems } =
     useFetchAvailableItems();
+
   const client = useQueryClient();
 
   const camalize = function camalize(str: string) {
@@ -1147,6 +1168,57 @@ const PostOnboardingFlow = () => {
       }
     );
   }, [client]);
+
+  const { data: curatedForYou, refetch: refetchOracleCuratedForYou } =
+    useOracleCuratedForYouQuery({});
+  const insertCuratedProfilesCard = useCallback(() => {
+    const curatedProfilesCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'curated_profiles_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'curated_profiles_card'
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            curatedProfilesCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
+  useEffect(() => {
+    if (
+      curatedForYou?.categories &&
+      curatedForYou.categories.length > 0 &&
+      config &&
+      !config.curatedProfilesIntroCardShown &&
+      !config.matchMakerIntroShown
+    ) {
+      insertCuratedProfilesCard();
+    }
+  }, [curatedForYou, config, insertCuratedProfilesCard]);
+
   useEffect(() => {
     if (
       !memeExaustCardInsertedRef.current &&
@@ -1417,6 +1489,7 @@ const PostOnboardingFlow = () => {
 
   const handleNextIntervention = useCallback(
     async (interventionData: Intervention | LocalIntervention) => {
+      console.log('====>>> interventionData', JSON.stringify(interventionData));
       if ('is_local' in interventionData && interventionData.is_local) {
         switch (interventionData.type) {
           case 'ADD_FREE_COMPLIMENT_CARD':
@@ -2124,6 +2197,36 @@ const PostOnboardingFlow = () => {
           refetchAvailableItems();
           consumeCurrentIntervention();
           processNextIntervention();
+        } else if (
+          interventionData.type === 'ORACLE' &&
+          interventionData.subtype === 'CURATED_REFRESH'
+        ) {
+          client.invalidateQueries({
+            queryKey: QueryKeyGenerator.OracleCuratedForYou(),
+          });
+          primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, false);
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (
+          interventionData.type === 'ORACLE' &&
+          interventionData.subtype === 'SHOW_INTRO_OLD_USERS'
+        ) {
+          const type = interventionData.modal_meta.other_meta?.interview_type;
+          const interviewType: 'about_me' | 'ideal_match' =
+            type === 'ideal_match' ? 'ideal_match' : 'about_me';
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showOracleIntro: {
+                  showIntervention: true,
+                  interviewType: interviewType,
+                },
+              };
+            }
+          );
+          consumeCurrentIntervention();
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -2220,12 +2323,14 @@ const PostOnboardingFlow = () => {
     hasUploadedPhoto,
     config,
   ]);
+
   useEffect(() => {
     getGenieChatroomsCountAndSendAnalytics(user?.userId);
   }, [user?.userId]);
   useEffect(() => {
     if (currentIntervention) handleNextIntervention(currentIntervention);
   }, [currentIntervention, handleNextIntervention]);
+
   useEffect(() => {
     if (showMissingPhotoBlocker) {
       setShowHiddenProfileBlocker(true);
@@ -2890,9 +2995,8 @@ const PostOnboardingFlow = () => {
     });
   }, [client]);
 
-  const { data: configData } = useFetchInitData({});
   //Free compliment expiry logic
-
+  const { data: configData } = useFetchInitData({});
   const onFreeComplimentExpire = useCallback(() => {
     initMutate({
       isFreeComplimentAvailable: false,
@@ -3064,7 +3168,7 @@ const PostOnboardingFlow = () => {
       configData?.userAppConfig?.freeComplimentCardShownDate ?? '';
     const shownCount =
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
-    const maxCount = configData.freeComplimentScreenMaxView ?? 0;
+    const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
     if (shownDate !== todayDateString && maxCount > shownCount) {
       const freeCompCard: MemeSwipeableItem = {
         id: -16,
@@ -3298,6 +3402,9 @@ const PostOnboardingFlow = () => {
           case 'purchased-items-refetch':
             handlePurchaseItemsRefetch(message);
             break;
+          case 'curated_screen':
+            refetchOracleCuratedForYou();
+            break;
           case 'schmoozed-you-match': {
             const userId = message.data['other_user_id'] as string;
             await handleSYRefetch(userId);
@@ -3357,21 +3464,13 @@ const PostOnboardingFlow = () => {
       notificationMutate,
       realm,
       refetch,
+      refetchOracleCuratedForYou,
       refetchAvailableCommunities,
     ]
   );
 
   const { mutate: purchaseDropOffTrigger } =
     usePurchaseDropOffTriggerMutation();
-
-  //TODO: remove purchaseDropOffD10Trigger
-  // const { mutate: purchaseDropOffD10Trigger } = usePurchaseDropOffD10Mutation();
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     console.log('===>');
-  //     purchaseDropOffD10Trigger('superlike');
-  //   }, 5000);
-  // }, [purchaseDropOffD10Trigger]);
 
   const handleGetInitialNotification = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
@@ -3390,6 +3489,11 @@ const PostOnboardingFlow = () => {
         switch (type) {
           case 'ENGAGEMENT_FREE_COMPLIMENT':
             handleFreeComplimentNotifKilledMode();
+            break;
+          case 'curated_screen':
+            navigation.navigate('Home', {
+              screen: 'Meet',
+            });
             break;
           case 'purchase-dropoff-trigger': {
             const productName = message.data['product-name'] as
@@ -3500,6 +3604,12 @@ const PostOnboardingFlow = () => {
             refetchPokeProfiles();
             navigateToSchmoozedYouMatches();
             break;
+          case 'curated_screen':
+            refetchOracleCuratedForYou();
+            navigation.navigate('Home', {
+              screen: 'Meet',
+            });
+            break;
           case 'purchased-items-refetch':
             handlePurchaseItemsRefetch(message);
             navigationCheckedforSchmoozedYou.current = true;
@@ -3566,6 +3676,7 @@ const PostOnboardingFlow = () => {
       handleSupportChatRouting,
       navigateToSchmoozedYouMatches,
       navigation,
+      refetchOracleCuratedForYou,
       notificationMutate,
       purchaseDropOffTrigger,
       refetch,
