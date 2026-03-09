@@ -60,6 +60,9 @@ const useSaveInterestsMutation = ({
           }));
           return {
             ...prev,
+            profileCompletionPercentage:
+              data.profileCompletionPercentage ??
+              prev.profileCompletionPercentage,
             interests: transformedInterests,
           };
         }

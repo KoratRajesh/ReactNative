@@ -410,6 +410,7 @@ export interface SaveInterestsApiResponse {
   data: {
     success: boolean;
     interests: UserInterestRaw[];
+    profile_completion_percentage: number;
   };
 }
 
