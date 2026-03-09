@@ -50,7 +50,8 @@ const usePendingMatches = <T = QueryData>({
         );
         if (
           oldMatchRecTimestamp &&
-          Date.now() - oldMatchRecTimestamp < 1000 * 60 * 60 * 4
+          Date.now() - oldMatchRecTimestamp < 1000 * 60 * 60 * 4 &&
+          JSON.parse(oldPendingMatchList).length > 0
         ) {
           const widget = await getWidget();
           return {
@@ -81,10 +82,7 @@ const usePendingMatches = <T = QueryData>({
         });
 
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
-      primitiveStorage.set(
-        MetaInfoStorageKeys.MatchRecData,
-        JSON.stringify(pendingMatchList)
-      );
+
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
       if (data.matchEquation) {
         queryClient.setQueryData(
@@ -126,7 +124,11 @@ const usePendingMatches = <T = QueryData>({
           pendingMatchIdsRef.current.add(matchData.otherUserProfile.userId);
         }
       });
-
+      primitiveStorage.set(
+        MetaInfoStorageKeys.MatchRecData,
+        JSON.stringify(updatedPendingMatchList)
+      );
+      primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
       return {
         ...data,
         pendingMatchList: updatedPendingMatchList,
