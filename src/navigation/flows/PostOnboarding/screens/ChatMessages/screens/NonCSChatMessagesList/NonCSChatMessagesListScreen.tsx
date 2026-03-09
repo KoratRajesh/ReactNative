@@ -1697,7 +1697,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     },
     [chatRoomId, genieActionMutate, otherUserData?.userId]
   );
-  console.log('>>chatroomId', chatRoomId);
+
   const onReportProfile = useCallback(
     (data, meta) => onReportCallback(data, 'message', meta),
     [onReportCallback]

@@ -36,10 +36,10 @@ const PercentageContainer = ({
   isPovCardVisible,
   isEmptyData,
 }: Props) => {
-  const formatted = useMemo(
-    () => parseFloat(humorScore).toFixed(1),
-    [humorScore]
-  );
+  const formatted = useMemo(() => {
+    const score = parseFloat(humorScore);
+    return isNaN(score) ? '0.0' : score.toFixed(1);
+  }, [humorScore]);
 
   const currentAsset = useMemo(() => assetMap[variant], [variant]);
 

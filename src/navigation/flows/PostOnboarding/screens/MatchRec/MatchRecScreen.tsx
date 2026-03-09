@@ -264,6 +264,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const globalAisearchProfile = route.params.globalSearchSelectedProfile;
   const isFromGlobalSearch = globalAisearchProfile !== undefined;
   const screenType = route.params.screenType || '';
+  const flowName =
+    screenType === 'U1_ORACLE_CURATED_PENDING' ||
+    screenType === 'U1_ORACLE_CURATED_REVEAL'
+      ? 'match_maker'
+      : null;
   const profileId = route.params.exhaustionProfileId;
   const undoProfile = route.params.undoProfile;
 
@@ -411,12 +416,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         undo_ab_exp_variant: undoVariant,
         is_revealed_profile: isFromGlobalSearch,
         ...getCommonProperties(),
+        ...(route.params.props ?? {}),
         ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
+        ...(flowName ? { flow: flowName } : {}),
       },
     });
     allowBackActionRef.current = true;
     navigation.goBack();
   }, [
+    flowName,
     getCommonProperties,
     isFromGlobalSearch,
     latestUndoProfile,
@@ -424,6 +432,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     totalUndosLeft,
     undoProfile,
     undoVariant,
+    route.params.props,
   ]);
 
   const common2xProfileEventProperties = useMemo(() => {
@@ -446,8 +455,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       popular_profile_nudge_shown: nudgePrompted,
       has_compliment_balance: complimentCount > 0,
       has_supervibe_balance: superLikeCount > 0,
+      ...(route.params.props ?? {}),
+      ...(flowName ? { flow: flowName } : {}),
     };
   }, [
+    flowName,
     complimentCount,
     localMatchData?.otherUserProfile,
     twoXMemeProfile?.otherUserProfile,
@@ -455,6 +467,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     superLikeCount,
     userDetails?.gender,
     userDetails?.userId,
+    route.params.props,
   ]);
 
   const log2xProfileEvent = useCallback(
@@ -640,6 +653,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       eventName: 'Fill your profile nudge Clicked',
       properties: {
         onboarding_mode: userDetails?.flowName,
+        ...(route.params.props ?? {}),
+        ...(flowName ? { flow: flowName } : {}),
       },
     });
     navigation.navigate('UserProfile', {
@@ -648,7 +663,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         addPhoto: true,
       },
     });
-  }, [navigateBack, navigation, userDetails?.flowName]);
+  }, [
+    navigateBack,
+    navigation,
+    userDetails?.flowName,
+    flowName,
+    route.params.props,
+  ]);
 
   const onBoostPaymentSuccess = useCallback(
     (
@@ -1007,6 +1028,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       from_shortcut: shortcutProfile !== undefined,
       has_compliment_balance: complimentCount > 0,
       has_supervibe_balance: superLikeCount > 0,
+      ...(flowName ? { flow: flowName } : {}),
+      ...(route.params.props ?? {}),
       //ADD UNDO INFO
       ...(shortcutProfile !== undefined && {
         screen_ab_exp_variant: shortcutUserVarient,
@@ -1026,6 +1049,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       are_zodiacs_same: areZodiacsSame,
     };
   }, [
+    route.params.props,
+    flowName,
     complimentCount,
     localMatchData?.otherUserProfile,
     nudgePrompted,
@@ -1848,11 +1873,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           screen: 'MatchRec Screen',
           matchType:
             route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+          ...(flowName ? { flow: flowName } : {}),
+          ...(route.params.props ?? {}),
         },
       });
     }
     ugcRef.current?.present();
-  }, [localMatchData, route.params.type]);
+  }, [localMatchData, route.params.type, flowName, route.params.props]);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -1884,10 +1911,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       properties: {
         matchType:
           route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+        ...(flowName ? { flow: flowName } : {}),
       },
     });
     verifiedRef.current?.present();
-  }, [route.params.type, show2XBlocker]);
+  }, [route.params.type, show2XBlocker, flowName]);
 
   const navigateToSwipeMemes = useCallback(() => {
     allowBackActionRef.current = true;
@@ -2199,6 +2227,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           are_zodiacs_same: areZodiacsSame,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
+          ...(flowName ? { flow: flowName } : {}),
+          ...(route.params.props ?? {}),
           eligible_for_ai_compliment:
             route.params.type === 'pending' &&
             (initData?.isAiComplimentEnabled ?? false),
@@ -2206,6 +2236,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
     },
     [
+      route.params.props,
+      flowName,
       userDetails?.sunsign,
       incognitoStatus,
       matchProfileData?.matchDetails?.locationText,
@@ -2356,26 +2388,36 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
   }, [localMatchData, queryClient]);
 
+  const loggedEventsRef = useRef(new Set<string>());
   useEffect(() => {
+    const logOnce = (profile: MatchProfile, eventName?: string) => {
+      const key = `${profile.otherUserProfile.userId}_${
+        eventName || 'Profile Opened'
+      }`;
+      if (!loggedEventsRef.current.has(key)) {
+        logOpendEvent(profile, eventName);
+        loggedEventsRef.current.add(key);
+      }
+    };
     if (undoProfile) {
-      logOpendEvent(undoProfile);
+      logOnce(undoProfile);
       setLocalMatchData(undoProfile);
     } else if (pokeProfile) {
-      logOpendEvent(pokeProfile);
+      logOnce(pokeProfile);
       setLocalMatchData(pokeProfile);
       setAction('poke');
     } else if (profileId && twoXMemeProfile) {
-      logOpendEvent(twoXMemeProfile);
+      logOnce(twoXMemeProfile);
       setLocalMatchData(twoXMemeProfile);
     } else if (shortcutProfile) {
-      logOpendEvent(shortcutProfile);
+      logOnce(shortcutProfile);
       setLocalMatchData(shortcutProfile);
     } else if (globalAisearchProfile) {
-      logOpendEvent(globalAisearchProfile);
+      logOnce(globalAisearchProfile);
       setLocalMatchData(globalAisearchProfile);
     } else if (matchProfileData) {
-      logOpendEvent(matchProfileData);
-      logOpendEvent(matchProfileData, 'Opened Pending Match Card');
+      logOnce(matchProfileData);
+      logOnce(matchProfileData, 'Opened Pending Match Card');
       setLocalMatchData(matchProfileData);
       isNormalMatchRecRef.current = true;
     }
@@ -2396,6 +2438,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const screenTypeMap = {
       U1_AI_SEARCH_PENDING: 'U1_AIS_PENDING_FULL_VIEW',
       U1_AI_SEARCH_REVEAL: 'U1_AIS_REVEAL_FULL_VIEW',
+      U1_ORACLE_CURATED_REVEAL: 'U1_ORACLE_CURATED_FULL_VIEW',
+      U1_ORACLE_CURATED_PENDING: 'U1_ORACLE_CURATED_FULL_VIEW',
     };
     if (!callViewProfile.current && userId) {
       callViewProfile.current = true;
@@ -2413,6 +2457,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               : 'MATCH_REC_VIEW'
             : 'U1_MATCH_REC_VIEW',
           other_user_ids: [userId],
+          curation_id: route.params.curationId,
         },
       });
     }
@@ -2423,6 +2468,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     profileId,
     route.params.screenType,
     route.params.type,
+    route.params.curationId,
     shortcutProfile,
     storeProfileView,
     viewProfileMutate,
@@ -2562,6 +2608,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           : 'disabled',
         undo_ab_exp_variant: undoVariant,
         screen: 'MatchRec Screen',
+        ...(route.params.props ?? {}),
+        ...(flowName ? { flow: flowName } : {}),
       },
     });
     if (latestUndoProfile) {
@@ -2580,6 +2628,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       setIsUndoInfoModalVisible(true);
     }
   }, [
+    route.params.props,
+    flowName,
     shortcutProfile,
     undoFrom,
     undoProfile,
@@ -2623,6 +2673,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             <PendingMatchCard
               ref={pengingMatchRef}
               isOnTop
+              analyticsProps={route.params.props}
               backgroundTime={totalBackgroundTime}
               data={localMatchData}
               forShortcut={shortcutProfile !== undefined}
@@ -2634,7 +2685,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               openVerifiedSheet={openVerifiedSheet}
               profileID={profileId}
               profileNudgePrompted={nudgePrompted}
-              screenType={screenType}
+              screenType={route.params.screenType}
               show2xBlocker={show2XBlocker}
               startTime={screenStartTimeRef.current}
               undoFrom={undoFrom}

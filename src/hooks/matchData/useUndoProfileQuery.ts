@@ -178,7 +178,7 @@ const useUndoProfileQuery = <T = QueryData>({
   // Diff-based listener management
   useEffect(() => {
     if (!isSignedIn || !undoProfileQuery.data) return;
-    const data = undoProfileQuery.data as QueryData;
+    const data = undoProfileQuery.data as unknown as QueryData;
     const nextIds = new Set<number>(
       [
         data.schmoozedYou?.otherUserProfile?.userId,

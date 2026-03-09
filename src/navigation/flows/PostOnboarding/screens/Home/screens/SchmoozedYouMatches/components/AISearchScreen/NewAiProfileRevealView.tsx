@@ -74,10 +74,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const NewAiProfileRevealView = ({
   route,
 }: {
-  route: RouteProp<{ params: { profile: Profile; onBackPress: () => void } }>;
+  route: RouteProp<{
+    params: {
+      profile: Profile;
+      onBackPress: () => void;
+      flow?: string;
+      props?: Record<string, unknown>;
+    };
+  }>;
 }) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
-  const { profile, onBackPress } = route.params;
+  const { profile, onBackPress, flow, props } = route.params;
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
@@ -224,6 +231,8 @@ const NewAiProfileRevealView = ({
         source: 'Global Ai Search',
         price: selectedPlans[0]?.productDetails?.price ?? 0,
         groupType: selectedPlans[0]?.productDetails?.groupType,
+        ...(flow ? { flow } : {}),
+        ...(props ?? {}),
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PaymentFailedPopup,
@@ -231,7 +240,7 @@ const NewAiProfileRevealView = ({
         properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [item, selectedPlans]
+    [item, selectedPlans, flow, props]
   );
 
   const offerType = useMemo(
@@ -254,6 +263,8 @@ const NewAiProfileRevealView = ({
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
+        ...(flow ? { flow } : {}),
+        ...(props ?? {}),
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
@@ -261,7 +272,7 @@ const NewAiProfileRevealView = ({
         properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [abExperiment, item, offerType]
+    [abExperiment, item, offerType, flow, props]
   );
 
   const paymentSuccessBalance = useMemo(() => {
@@ -410,11 +421,13 @@ const NewAiProfileRevealView = ({
           screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
+          ...(flow ? { flow } : {}),
+          ...(props ?? {}),
         },
       });
     }
     setSuccessWithInfoModalVisible(true);
-  }, [selectedPlans, abExperiment]);
+  }, [selectedPlans, abExperiment, flow, props]);
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
@@ -621,7 +634,7 @@ const NewAiProfileRevealView = ({
                 >
                   {profile.firstName}, {getAge(new Date(profile.dob))}
                 </StyledText>
-                {!profile.isProfileVerified && (
+                {profile.isProfileVerified ? (
                   <FastImage
                     source={require('@images/profile-verification-screen/verified-icon.webp')}
                     style={{
@@ -631,7 +644,7 @@ const NewAiProfileRevealView = ({
                       width: dimensions[4],
                     }}
                   />
-                )}
+                ) : null}
               </View>
               <View
                 style={{
@@ -641,7 +654,7 @@ const NewAiProfileRevealView = ({
                   alignItems: 'center',
                 }}
               >
-                {!!profile.pronouns && (
+                {!!profile.pronouns && profile.pronouns.length > 0 && (
                   <StyledText
                     numberOfLines={1}
                     variant="c1-m"
@@ -651,6 +664,7 @@ const NewAiProfileRevealView = ({
                       borderRadius: borderRadii.md,
                       color: colors.monoVariants.chillGrey_5,
                       backgroundColor: colors.monoVariants.chipBackground,
+                      marginRight: dimensions[2],
                     }}
                   >
                     {profile.pronouns?.[0]}
@@ -666,7 +680,7 @@ const NewAiProfileRevealView = ({
                       borderRadius: borderRadii.md,
                       color: colors.monoVariants.chillGrey_5,
                       backgroundColor: colors.monoVariants.chipBackground,
-                      marginLeft: dimensions[2],
+                      // marginLeft:  dimensions[2],
                     }}
                   >
                     {profile.locationText}

@@ -21,7 +21,7 @@ import {
 } from './components';
 import {
   InsightIntroTooltip,
-  InsightIntroduction,
+  // InsightIntroduction,
 } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import {
   InterventionQueryData,
@@ -619,17 +619,17 @@ const MemeSwipeScreen = () => {
     });
   }, [navigation]);
 
-  const navigateToInsight = useCallback(() => {
-    navigation.navigate('Home', {
-      screen: 'Insights',
-    });
-  }, [navigation]);
+  // const navigateToInsight = useCallback(() => {
+  //   navigation.navigate('Home', {
+  //     screen: 'Insights',
+  //   });
+  // }, [navigation]);
 
-  const onPressInsightTab = useCallback(() => {
-    setShowInsightIntroduction(false);
-    Toast.hide();
-    navigateToInsight();
-  }, [navigateToInsight]);
+  // const onPressInsightTab = useCallback(() => {
+  //   setShowInsightIntroduction(false);
+  //   Toast.hide();
+  //   navigateToInsight();
+  // }, [navigateToInsight]);
 
   const addBehaviorScoreCard = useCallback(() => {
     const bsData = appconfig?.userAppConfig?.behaviorScore;
@@ -788,8 +788,12 @@ const MemeSwipeScreen = () => {
     memeOptionsSheetRef.current?.dismiss();
   }, []);
 
-  const showInsightIntroToolTip = shortcutTabVisible && showInsightIntroduction;
-  const showInsightIntroView = !shortcutTabVisible && showInsightIntroduction;
+  const { data: userInfo } = useUserDetailsQuery();
+  const showInsightIntroToolTip =
+    shortcutTabVisible &&
+    showInsightIntroduction &&
+    userInfo?.gender !== 'Male';
+  // const showInsightIntroView = !shortcutTabVisible && showInsightIntroduction;
   const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
 
   // Religious Belief Logic
@@ -1015,7 +1019,7 @@ const MemeSwipeScreen = () => {
           onPressInsightTab={onPressInsightIcon}
         />
       </Show>
-      <Modal
+      {/* <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1025,7 +1029,7 @@ const MemeSwipeScreen = () => {
           onClose={closeInsightIntroduction}
           onPressInsightTab={onPressInsightTab}
         />
-      </Modal>
+      </Modal> */}
       <Modal
         statusBarTranslucent
         transparent

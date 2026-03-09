@@ -9,7 +9,7 @@ import {
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { Limelight } from '@getlimelight/sdk';
+// import { Limelight } from '@getlimelight/sdk';
 import { PortalProvider } from '@gorhom/portal';
 import { QueryProvider } from '@providers';
 import { RealmProvider } from '@realm/react';
@@ -35,13 +35,14 @@ if (!__DEV__) {
   console.trace = () => {};
   console.dir = () => {};
 }
-if (__DEV__) {
-  Limelight.connect({
-    enabled: __DEV__,
-    enableNetworkInspector: __DEV__,
-    serverUrl: 'ws://10.20.1.59:8484/limelight',
-  });
-}
+
+// if (__DEV__) {
+//   Limelight.connect({
+//     enabled: __DEV__,
+//     enableNetworkInspector: __DEV__,
+//     serverUrl: 'ws://10.20.1.59:8484/limelight',
+//   });
+// }
 const onMessageReceived = async () => {
   //
 };

@@ -1,6 +1,4 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { StorageKeys, primitiveStorage } from '@storage';
-import { fetcher, getHeaders } from '../../utils';
 import {
   BaseResponse,
   DeleteConnectedAccountsPayload,
@@ -12,10 +10,12 @@ import {
   SignOutPayload,
   SignOutResponse,
 } from './types';
+import { StorageKeys, primitiveStorage } from '@storage';
+import { fetcher, getHeaders } from '../../utils';
 
+import { AdjustAttribution } from 'react-native-adjust';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { getDeviceKey } from '@utils';
-import { AdjustAttribution } from 'react-native-adjust';
 
 interface AuthorizeUserPayload {
   idToken: string;
@@ -63,7 +63,7 @@ const signIn = async ({ authToken }) => {
   return {
     authToken: data.auth_token,
     userId: data.user_id,
-    isOnboardingComplete: data.is_complete,
+    isOnboardingComplete: data.profile?.onboarding_status === 'COMPLETED',
     isWhitelistedUser: data.profile?.is_whitelisted_user ?? true,
   };
 };

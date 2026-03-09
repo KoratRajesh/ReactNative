@@ -26,9 +26,11 @@ import AiProfileIntroCard from '../AiProfileIntroCard';
 import BlindDateSurveyCard from '../BlindDateSurveyCard';
 import BoostIntroCard from '../BoostIntroCard/BoostIntroCard';
 import { CompleteProfileCard } from '../CompleteProfileCard';
+import { CuratedProfilesCard } from '../CuratedProfilesCard';
 import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
 import FreeComplimentsCard from '../FreeComplimentsCard';
 import GlobalAiSearchIntroCard from '../../../Shortcut/components/GlobalAiSearchIntroCard';
+import { InterestSelectionCard } from '../intrests';
 import LastMemeCard from '../LastMemeCard';
 import MemeCard from '../MemeCard';
 import MemeExhaustionShortcutCard from '../MemeExhaustionShortcutCard';
@@ -40,6 +42,7 @@ import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens
 import PromoCard from '../PromoCard';
 import PromoteReferralCard from '../PromoteReferralCard';
 import type { Props } from './types';
+import ReligionSelectionCard from '../Religion/Religion';
 import SexualWellnessCard from '../SexualWellnessCard';
 import { ShortcutIntroCard } from '../../../Shortcut/components';
 import { SwipeHandlerProvider } from '../../providers';
@@ -48,8 +51,6 @@ import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
-import ReligionSelectionCard from '../Religion/Religion';
-import { InterestSelectionCard } from '../intrests';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -416,6 +417,11 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <BlindDateSurveyCard isFirstCard={isFirstCard} />;
+          break;
+        case 'curated_profiles_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <CuratedProfilesCard isFirstCard={isFirstCard} />;
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';

@@ -1,7 +1,7 @@
 import { ComplimentRaw, Gender, Prompt, UserInterestRaw } from '@types';
 
-import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 
 export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -318,6 +318,21 @@ export interface WatchlistRaw {
   thumbnail_url: string;
   type: 'movies' | 'tv_shows';
 }
+export type OracleCuratedForYouRaw = {
+  categories: OracleCuratedForYouCategorieRaw[];
+  capture_about_me: boolean;
+  capture_ideal_match: boolean;
+  state: 'NO_MATCHES' | 'HAS_MATCHES' | 'ALL_REACTED' | 'NO_DATA';
+  should_enable_notify: boolean;
+  curation_id?: string;
+};
+
+export type OracleCuratedForYouCategorieRaw = {
+  profiles: ProfileRaw[];
+  count: number;
+  category_name: string;
+  category_header: string;
+};
 export type GlobalSerchMiniProfilesRaw = {
   profiles: ProfileRaw[];
   bottom_sheet_meta: BottomSheetMetaRaw;
@@ -386,6 +401,8 @@ export type SearchHistory = CamelCasedPropertiesDeep<SearchHistoryRaw>;
 export type Profile = CamelCasedPropertiesDeep<ProfileRaw>;
 export type GlobalSerchMiniProfiles =
   CamelCasedPropertiesDeep<GlobalSerchMiniProfilesRaw>;
+export type OracleCuratedForYouCategorie =
+  CamelCasedPropertiesDeep<OracleCuratedForYouCategorieRaw>;
 export type GratificationMeta = CamelCasedPropertiesDeep<GratificationMetaRaw>;
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;

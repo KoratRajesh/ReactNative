@@ -1,4 +1,12 @@
-import { FlowName } from '@api/v1/auth/types';
+import * as Haptics from 'expo-haptics';
+
+import {
+  AnalyticsManager,
+  ContactsManager,
+  EventEnum,
+  LocationManager,
+  NotificationManager,
+} from '@managers';
 import {
   ArrowIcon,
   ProgressBar,
@@ -7,38 +15,33 @@ import {
   StyledText,
   VideoContent,
 } from '@components';
-import { borderRadii, colors, dimensions, gradients } from '@foundation';
-import {
-  useFetchInitData,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-  useWelcomeApiQuery,
-} from '@hooks';
-import {
-  AnalyticsManager,
-  ContactsManager,
-  EventEnum,
-  LocationManager,
-  NotificationManager,
-} from '@managers';
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { useQueryClient } from '@providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { QueryKeyGenerator } from '@utils';
-import * as Haptics from 'expo-haptics';
-import AnimatedLottieView from 'lottie-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   OnLoadData,
   OnProgressData,
   ResizeMode,
   VideoRef,
 } from 'react-native-video';
-import { useFinishOnboardingHandler } from '../../providers';
-import styles from './styles';
+import { TouchableOpacity, View } from 'react-native';
+import { borderRadii, colors, dimensions, gradients } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useFetchInitData,
+  useSendFacebookEventMutation,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
+
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import AnimatedLottieView from 'lottie-react-native';
+import { FlowName } from '@api/v1/auth/types';
 import { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import styles from './styles';
+import { useFinishOnboardingHandler } from '../../providers';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AppIntroVideoScreen = ({ navigation }: Props) => {
   const { data: welcomeData } = useWelcomeApiQuery();
@@ -69,8 +72,11 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
       matchWithGenders: data.matchWithGenders,
+      gender: data.gender,
     }),
   });
+
+  const { mutate: facebookAdMutate } = useSendFacebookEventMutation({});
 
   const { data: onbIntroVideo } = useFetchInitData({
     select: (data) => data.onbIntroVideo,
@@ -83,11 +89,28 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   }, [userDetails?.matchWithGenders, onbIntroVideo]);
 
   const onSubmit = useCallback(() => {
+    if (userDetails?.gender != 'Non-Binary') {
+      AnalyticsManager.registerAdsEvent(
+        `${userDetails?.gender?.toLowerCase()}_user_signed_up`
+      );
+
+      AnalyticsManager.sendAppEventToAdjust(
+        userDetails?.gender === 'Male'
+          ? AdjustEventTokenEnum.MaleUserSignedUp
+          : AdjustEventTokenEnum.FemaleUserSignedUp
+      );
+      facebookAdMutate({
+        eventName:
+          userDetails?.gender === 'Male'
+            ? 'Male User Signed Up'
+            : 'Female User Signed Up',
+      });
+    }
     userMutation({ onboardingStatus: 'COMPLETED', isOnboarding: true });
     AnalyticsManager.sendAppEventToAdjust(
       AdjustEventTokenEnum.OnboardingCompleted
     );
-  }, [userMutation]);
+  }, [userMutation, facebookAdMutate, userDetails?.gender]);
 
   const completeOnboarding = async () => {
     const isNotificationEnabled =
@@ -157,7 +180,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
               ref={videoRef}
               progressUpdateInterval={100}
               repeat={false}
-              resizeMode={isAduser ? ResizeMode.COVER : ResizeMode.CONTAIN}
+              resizeMode={ResizeMode.COVER}
               source={{ uri: videoUrl ?? '' }}
               onEnd={onVideoEnd}
               onLoad={onLoadVideo}

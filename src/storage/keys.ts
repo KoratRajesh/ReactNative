@@ -21,7 +21,6 @@ export enum StorageKeys {
   AI_BOT_CHAT_ROOMS_KEY = 'AibotChatrooms',
   OrderIds = 'OrderIds',
   OnboardingFlowName = 'OnboardingFlowName',
-  IsSearchIconClicked = 'IsSearchIconClicked',
   LastSeenPendingProfilesCount = 'LastSeenPendingProfilesCount',
 }
 
@@ -116,6 +115,7 @@ export enum MetaInfoStorageKeys {
   UndoTriggerDate = 'meta.undoTriggerDate',
   ServerTimestampDelta = 'meta.serverTimestampDelta',
   PokeMiniViewIds = 'meta.pokeMiniViewIds',
+  OracleCuratedViewIds = 'meta.oracleCuratedViewIds',
   PendingSessionDetails = 'meta.pendingSessionDetails',
   UnReactedRevealToastShown = 'meta.unReactedRevealToastShown',
   SenderSeqNumber = 'meta.senderSeqNumber',
@@ -123,4 +123,5 @@ export enum MetaInfoStorageKeys {
   AiComplimentAnalytics = 'meta.aiComplimentAnalytics',
   MemeScreenWidgetStateKey = 'meta.memeScreenWidgetStateKey',
   MemeScreenShownWidgetKey = 'meta.memeScreenShownWidgetKey',
+  ShowCuratingProfiles = 'meta.showCuratingProfiles',
 }

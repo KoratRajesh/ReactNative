@@ -2,8 +2,9 @@ import Svg, { Path } from 'react-native-svg';
 
 import { colors } from '@foundation';
 import React from 'react';
+import { Props } from '../types';
 
-const PauseIcon = ({ color = colors.common.white, size = 16 }) => {
+const PauseIcon = ({ color = colors.common.white, size = 16 }: Props) => {
   return (
     <Svg fill="none" height={size} viewBox="0 0 20 20" width={size}>
       <Path

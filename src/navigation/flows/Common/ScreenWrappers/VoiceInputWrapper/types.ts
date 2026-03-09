@@ -1,0 +1,15 @@
+export interface VoiceInputWrapperProps {
+  flow: 'onboarding' | 'profile';
+  type: 'about_me' | 'ideal_match';
+  onSuccess: (properties?: Record<string, unknown>) => void;
+  onClose?: () => void;
+  onTapToSpeak?: (properties?: Record<string, unknown>) => void;
+  onMicrophoneAccess?: (granted: boolean) => void;
+  onContinue?: (properties?: Record<string, unknown>) => void;
+  onSelectLanguage?: () => void;
+  onError?: (error: string) => void;
+  isResume?: boolean;
+  startAutomatically?: boolean;
+  onIntroFinished?: () => void;
+  onContinueButtonPress?: () => void;
+}

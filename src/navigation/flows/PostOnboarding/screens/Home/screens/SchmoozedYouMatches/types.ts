@@ -32,3 +32,14 @@ interface SyFlatListItemMatch {
 }
 
 export type SyFlatListItem = SyFlatListItemHeader | SyFlatListItemMatch;
+
+export type AdvancedFilterType =
+  | 'age'
+  | 'height'
+  | 'beyond_max_distance'
+  | 'distance'
+  | 'religious_belief'
+  | 'dating_intentions'
+  | 'smoking_habit'
+  | 'drinking_habit'
+  | 'languages';

@@ -83,7 +83,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import styles from './styles';
-import type { Props } from './types';
+import type { AdvancedFilterType, Props } from './types';
 import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
 import { PurchasableGroupTypes } from '@types';
 const UndoYourSnoozeModal = lazy(() =>
@@ -187,32 +187,50 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   });
 
   const isGoingToReactToMatchRef = useRef(false);
-  const activeFilterCount = useMemo(() => {
+  const { activeFilterCount, activeFilterNames } = useMemo(() => {
     const filters = data?.advancedFilters;
-    if (!filters) return 0;
-    const rules: Array<boolean> = [
-      // Range-based filters
+    if (!filters) return { activeFilterCount: 0, activeFilterNames: '' };
+    const active: AdvancedFilterType[] = [];
+    if (
       (!!filters.minAge && filters.minAge !== defaultFilters.minAge) ||
-        (!!filters.maxAge && filters.maxAge !== defaultFilters.maxAge),
+      (!!filters.maxAge && filters.maxAge !== defaultFilters.maxAge)
+    )
+      active.push('age');
+    if (
       (!!filters.minHeightInches &&
         filters.minHeightInches !== defaultFilters.minHeightInches) ||
-        (!!filters.maxHeightInches &&
-          filters.maxHeightInches !== defaultFilters.maxHeightInches),
-      // Booleans / single values
+      (!!filters.maxHeightInches &&
+        filters.maxHeightInches !== defaultFilters.maxHeightInches)
+    )
+      active.push('height');
+    if (
       filters.allowBeyondMaxDistance !== undefined &&
-        filters.allowBeyondMaxDistance !==
-          defaultFilters.allowBeyondMaxDistance,
+      filters.allowBeyondMaxDistance !== defaultFilters.allowBeyondMaxDistance
+    )
+      active.push('beyond_max_distance');
+    if (
       !!filters.maxDistanceKm &&
-        filters.maxDistanceKm !== defaultFilters.maxDistanceKm,
-      // Multi-select arrays
-      (filters.religiousBelief?.length ?? 0) > 0,
-      (filters.datingIntentions?.length ?? 0) > 0,
-      (filters.smokingHabit?.length ?? 0) > 0,
-      (filters.drinkingHabit?.length ?? 0) > 0,
-      (filters.languages?.length ?? 0) > 0,
-    ];
-    return rules.filter(Boolean).length;
+      filters.maxDistanceKm !== defaultFilters.maxDistanceKm
+    )
+      active.push('distance');
+    if ((filters.religiousBelief?.length ?? 0) > 0)
+      active.push('religious_belief');
+    if ((filters.datingIntentions?.length ?? 0) > 0)
+      active.push('dating_intentions');
+    if ((filters.smokingHabit?.length ?? 0) > 0) active.push('smoking_habit');
+    if ((filters.drinkingHabit?.length ?? 0) > 0) active.push('drinking_habit');
+    if ((filters.languages?.length ?? 0) > 0) active.push('languages');
+
+    return {
+      activeFilterCount: active.length,
+      activeFilterNames: active.join(', '),
+    };
   }, [data?.advancedFilters]);
+
+  const [snapshotFilters, setSnapshotFilters] = useState({
+    count: activeFilterCount,
+    names: activeFilterNames,
+  });
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   //Match Feedback logic start
@@ -438,45 +456,19 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [availableItems]);
 
   const visible_filters = useMemo(() => {
-    return data?.filterConfig?.filters?.map((f) => f.key).join(', ') ?? '';
-  }, [data?.filterConfig?.filters]);
-
-  // const default_filters = useMemo(() => {
-  //   const filters = data?.advancedFilters;
-  //   if (!filters) return '';
-  //   const active: string[] = [];
-  //   if (
-  //     (!!filters.minAge && filters.minAge !== defaultFilters.minAge) ||
-  //     (!!filters.maxAge && filters.maxAge !== defaultFilters.maxAge)
-  //   )
-  //     active.push('Age');
-  //   if (
-  //     (!!filters.minHeightInches &&
-  //       filters.minHeightInches !== defaultFilters.minHeightInches) ||
-  //     (!!filters.maxHeightInches &&
-  //       filters.maxHeightInches !== defaultFilters.maxHeightInches)
-  //   )
-  //     active.push('Height');
-  //   if (
-  //     filters.allowBeyondMaxDistance !== undefined &&
-  //     filters.allowBeyondMaxDistance !== defaultFilters.allowBeyondMaxDistance
-  //   )
-  //     active.push('Beyond Max Distance');
-  //   if (
-  //     !!filters.maxDistanceKm &&
-  //     filters.maxDistanceKm !== defaultFilters.maxDistanceKm
-  //   )
-  //     active.push('Distance');
-  //   if ((filters.religiousBelief?.length ?? 0) > 0)
-  //     active.push('Religious Belief');
-  //   if ((filters.datingIntentions?.length ?? 0) > 0)
-  //     active.push('Dating Intentions');
-  //   if ((filters.smokingHabit?.length ?? 0) > 0) active.push('Smoking Habit');
-  //   if ((filters.drinkingHabit?.length ?? 0) > 0) active.push('Drinking Habit');
-  //   if ((filters.languages?.length ?? 0) > 0) active.push('Languages');
-
-  //   return active.join(', ');
-  // }, [data?.advancedFilters]);
+    return (
+      data?.filterConfig?.filters
+        ?.filter((filter) => {
+          if (filter.count > 0) return true;
+          if (filter.key === 'only_with_hometown') {
+            return fieldFillStatus?.isHometownUpdated ?? false;
+          }
+          return false;
+        })
+        ?.map((f) => f.key)
+        .join(', ') ?? ''
+    );
+  }, [data?.filterConfig?.filters, fieldFillStatus?.isHometownUpdated]);
 
   const commonMixpanelProperties = useMemo(
     () => ({
@@ -484,15 +476,17 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       has_advanced_filters: hasAdvancedFilters ? 'yes' : 'no',
       is_filter_button_visible: showProfileListingView ? 'yes' : 'no',
       visible_filters,
-      // default_filters,
-      default_filters_count: activeFilterCount,
+      default_filters_count: snapshotFilters.count,
+      default_filters: snapshotFilters.names,
+      chip: selectedChip,
     }),
     [
+      selectedChip,
       hasAdvancedFilters,
       hasUnlimitedLikes,
       showProfileListingView,
       visible_filters,
-      activeFilterCount,
+      snapshotFilters,
     ]
   );
 
@@ -523,7 +517,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   const u2_pokes_count = useMemo(() => {
-    return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
+    return syGrid?.find((item) => item.title == 'POKE')?.data?.length ?? 0;
   }, [syGrid]);
 
   const isFocusedLoggedRef = useRef(false);
@@ -541,6 +535,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         return;
       }
       if (isFocusedLoggedRef.current) return;
+      const currentCount = activeFilterCount;
+      const currentNames = activeFilterNames;
+      setSnapshotFilters({ count: currentCount, names: currentNames });
       logEvent(EventEnum.SchmoozedYouScreen, 'Opened', {
         u2_pokes: u2_pokes_count,
         pokeProfiles: pokeProfiles?.length,
@@ -551,9 +548,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           (acc, curr) => acc + (curr?.data?.length || 0),
           0
         ),
+        default_filters_count: currentCount,
+        default_filters: currentNames,
       });
       isFocusedLoggedRef.current = true;
     }, [
+      activeFilterCount,
+      activeFilterNames,
       hasMatches,
       logEvent,
       pokeProfiles?.length,
@@ -749,7 +750,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         screen: 'Pricing',
         params: {
           groupType: 'SY_UNLIMITED_LIKES',
-          source: 'blurred-locked profiles',
+          source:
+            from === 'more_matches'
+              ? 'unlimited-likes-bs'
+              : 'blurred-locked-profiles',
           onSuccess: onPaymentSuccess,
         },
       });
@@ -1122,6 +1126,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [flattenedSyData]);
 
   const seeAllComplimentedYou = useCallback(() => {
+    logEvent(EventEnum.SchmoozedYouScreen, 'View All CTA Clicked', {
+      section: 'compliment',
+    });
     const bucketId = syGrid?.find(
       (item) => item.title == 'COMPLIMENTED'
     )?.bucketId;
@@ -1134,9 +1141,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       filterKey: selectedChip,
       bucketName,
     });
-  }, [navigation, selectedChip, syGrid]);
+  }, [navigation, selectedChip, syGrid, logEvent]);
 
   const seeAllPokedYou = useCallback(() => {
+    logEvent(EventEnum.SchmoozedYouScreen, 'View All CTA Clicked', {
+      section: 'poke',
+    });
     const bucketId = syGrid?.find((item) => item.title == 'POKE')?.bucketId;
     const bucketName = syGrid?.find((item) => item.title == 'POKE')?.bucketName;
     skipOpenedEventRef.current = true;
@@ -1145,7 +1155,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       filterKey: selectedChip,
       bucketName,
     });
-  }, [navigation, selectedChip, syGrid]);
+  }, [navigation, selectedChip, syGrid, logEvent]);
 
   const toastShown = useRef(false);
   useEffect(() => {

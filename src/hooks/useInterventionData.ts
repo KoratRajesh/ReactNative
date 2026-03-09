@@ -52,6 +52,10 @@ export type QueryData = {
     screenDetails: FetchFlowProductsResponse;
     highlightedWords: string[];
   };
+  showOracleIntro: {
+    showIntervention: boolean;
+    interviewType: 'about_me' | 'ideal_match';
+  };
 };
 interface Options<TData>
   extends Omit<

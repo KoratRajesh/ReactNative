@@ -416,4 +416,12 @@ export enum EventEnum {
   SubscriptionTierNudge = 'Subscription Tier Nudge',
   UnlimitedLikesBS = 'Unlimited Likes BS',
   AdvancedFiltersScreen = 'Advanced Filters Screen',
+  OnboardingDescribeMatch = 'Onboarding Describe Match',
+  OnboardingTellMeAboutYou = 'Onboarding Tell me about you',
+  MatchMakerCall = 'Match Maker - Call',
+  MatchMakerProfiles = 'Match Maker - Profiles',
+  MatchMakerIntroScreen = 'Match Maker Intro Screen',
+  MatchMakerScreen = 'Match Maker Screen',
+  MatchMakerResult = 'Match Maker Result',
+  MatchMakerUnreactedRevealedProfiles = 'Match Maker Unreacted Revealed Profiles',
 }
