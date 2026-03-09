@@ -843,7 +843,7 @@ const BubbleContent = ({
                   }}
                 >
                   {linkPreviewData?.linkImg ? (
-                    <FastImage
+                    <Image //removed fast image to fix okhttp3 crash
                       resizeMode="contain"
                       source={{ uri: linkPreviewData?.linkImg }}
                       style={
