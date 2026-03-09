@@ -49,6 +49,7 @@ export { default as FilteredAllProfilesScreen } from './Home/screens/SchmoozedYo
 export { default as InterestsScreen } from './Interests';
 export { default as PhotoCaptionScreen } from './PhotoCaption';
 export { default as PersonaSelectionScreen } from './Home/screens/AiBotV2/PersonaSelectionScreen';
+export { default as ProfileCompletionScreen } from './ProfileCompletion';
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';

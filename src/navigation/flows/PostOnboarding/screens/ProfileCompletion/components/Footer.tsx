@@ -44,8 +44,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     elevation: 4,
     gap: dimensions[3],
+    paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[5],
-    paddingVertical: dimensions[3],
+    paddingTop: dimensions[3],
     shadowColor: colors.common.black,
     shadowOffset: {
       width: 0,

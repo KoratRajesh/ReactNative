@@ -1,5 +1,5 @@
 import { UserProfile } from '@types';
-import { ProfileCompletionFieldType } from '../../types';
+import { ProfileCompletionFieldType } from '../UserProfile/types';
 
 export const PROFILE_COMPLETION_FIELDS: ProfileCompletionFieldType[] = [
   'photos',

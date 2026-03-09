@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
-import PhotoGallery from '../../UserProfileEdit/components/Fields/PhotoGallery/PhotoGallery';
+import PhotoGallery from '../../UserProfile/screens/UserProfileEdit/components/Fields/PhotoGallery/PhotoGallery';
 import { useEffect } from 'react';
 import { useUserDetailsQuery } from '@hooks';
 import { RenderedComponentProps } from '../types';

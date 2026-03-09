@@ -7,7 +7,7 @@ import {
 } from '@foundation';
 import { StyledText } from '@components';
 import FastImage, { Source } from '@d11/react-native-fast-image';
-import { ProfileCompletionFieldType } from '../../../types';
+import { ProfileCompletionFieldType } from '../../UserProfile/types';
 
 type Props = {
   field: ProfileCompletionFieldType;

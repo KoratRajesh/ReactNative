@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useFetchInitData } from '@hooks';
 import { Chip, Show } from '@components';
 import FieldHeader from './FieldHeader';
-import SearchLanguages from '../../UserProfileEdit/components/Fields/Languages/components/SearchLanguages';
+import SearchLanguages from '../../UserProfile/screens/UserProfileEdit/components/Fields/Languages/components/SearchLanguages';
 import { RenderedComponentProps } from '../types';
 
 const MAX_LANGUAGES = 5;

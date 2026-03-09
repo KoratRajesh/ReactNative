@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
-import BioWidget from '../../UserProfileEdit/components/Fields/BioWidget';
+import BioWidget from '../../UserProfile/screens/UserProfileEdit/components/Fields/BioWidget';
 import { useEffect } from 'react';
 import { RenderedComponentProps } from '../types';
 

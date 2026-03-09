@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
-import {
-  centimetersToFeetAndInches,
-  feetAndInchesToCentimeters,
-} from '../../UserProfileEdit/utils';
 import { useEffect, useState } from 'react';
 import { Slider, StyledText } from '@components';
 import { RenderedComponentProps } from '../types';
+import {
+  centimetersToFeetAndInches,
+  feetAndInchesToCentimeters,
+} from '../../UserProfile/screens/UserProfileEdit/utils';
 
 const HeightField = ({ onValueChange, userData }: RenderedComponentProps) => {
   const getInitialHeight = () => {

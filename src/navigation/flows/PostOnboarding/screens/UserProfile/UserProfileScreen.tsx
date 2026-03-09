@@ -9,7 +9,6 @@ import {
   UserPurchaseDetailsScreen,
   UserPurchaseManageScreen,
   AddPromptsScreen,
-  ProfileCompletionScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -67,10 +66,6 @@ const UserProfileScreen = () => {
           animation: 'slide_from_right',
           presentation: 'containedModal',
         }}
-      />
-      <UserProfileScreenStack.Screen
-        component={ProfileCompletionScreen}
-        name="ProfileCompletion"
       />
     </UserProfileScreenStack.Navigator>
   );

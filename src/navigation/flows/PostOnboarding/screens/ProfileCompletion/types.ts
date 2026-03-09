@@ -1,18 +1,17 @@
-import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import type {
-  PhotoPendingAction,
-  ProfileCompletionFieldType,
-  UserProfileScreenStackParamList,
-} from '../../types';
-import type { PostOnboardingFlowStackParamList } from '../../../../types';
+import type { PostOnboardingFlowStackParamList } from '../../types';
+
 import { SaveUserProfileAPIInputData } from '@api/v2/users/profiles/types';
 import { UserProfile } from '@types';
+import {
+  PhotoPendingAction,
+  ProfileCompletionFieldType,
+} from '../UserProfile/types';
 
-export type Props = CompositeScreenProps<
-  NativeStackScreenProps<UserProfileScreenStackParamList, 'ProfileCompletion'>,
-  NativeStackScreenProps<PostOnboardingFlowStackParamList>
+export type Props = NativeStackScreenProps<
+  PostOnboardingFlowStackParamList,
+  'ProfileCompletion'
 >;
 
 export type ProfileCompletionNavigationProp = Props['navigation'];

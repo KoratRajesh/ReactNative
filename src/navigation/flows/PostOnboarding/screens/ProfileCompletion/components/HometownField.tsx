@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import { dimensions } from '@foundation';
 import FieldHeader from './FieldHeader';
-import SearchHometown from '../../UserProfileEdit/components/Fields/Hometown/components/SearchHometown';
 import { RenderedComponentProps } from '../types';
 import { useEffect, useState } from 'react';
+import SearchHometown from '../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components/SearchHometown/SearchHometown';
 
 const HometownField = ({
   onValueChange,

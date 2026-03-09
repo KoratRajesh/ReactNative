@@ -42,7 +42,7 @@ import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { UserProfile } from '@types';
-import { getFirstEmptyField } from '../ProfileCompletion/utils';
+import { getFirstEmptyField } from '../../../ProfileCompletion/utils';
 import { navigate } from '@navigation/NavigationService';
 import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import styles from './styles';

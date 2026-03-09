@@ -24,7 +24,7 @@ import {
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import type { Props, RenderedComponentProps } from './types';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { ProfileCompletionFieldType } from '../../types';
+import { ProfileCompletionFieldType } from '../UserProfile/types';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import type { SaveUserProfileAPIInputData } from '@api/v2/users/profiles/types';

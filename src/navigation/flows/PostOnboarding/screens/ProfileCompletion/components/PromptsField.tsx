@@ -12,12 +12,12 @@ import {
   StyledText,
 } from '@components';
 import { LinearGradient } from 'expo-linear-gradient';
-import SinglePrompt from '../../UserProfileEdit/components/Fields/Prompts/components/SinglePrompt';
+import { SinglePrompt } from '../../UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components';
 import { Prompt } from '@types';
-import { BasicEmptyDataTile } from '../../UserProfileEdit/components/BasicEmptyDataTile';
-import AddPromptSheetContent from '../../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
-import { BioPromtType } from '../../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
-import MenuSheetContent from '../../UserProfileEdit/components/Fields/Prompts/components/MenuSheetContent/MenuSheetContent';
+import { BasicEmptyDataTile } from '../../UserProfile/screens/UserProfileEdit/components/BasicEmptyDataTile';
+import AddPromptSheetContent from '../../UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
+import { BioPromtType } from '../../UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
+import MenuSheetContent from '../../UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/MenuSheetContent/MenuSheetContent';
 import { useNavigation } from '@react-navigation/native';
 import { ProfileCompletionNavigationProp } from '../types';
 import { useEffect } from 'react';
@@ -140,12 +140,15 @@ const PromptsField = ({ onValueChange, userData }: RenderedComponentProps) => {
     //   eventName: "See what's missing",
     //   properties: { ...item, onboarding_mode: userData?.onboardingMode },
     // });
-    navigation.navigate('AddPrompts', {
-      type: type,
-      promt: item.prompt,
-      index: index,
-      response: item.response,
-      showFeedbackButton: true,
+    navigation.navigate('UserProfile', {
+      screen: 'AddPrompts',
+      params: {
+        type: type,
+        promt: item.prompt,
+        index: index,
+        response: item.response,
+        showFeedbackButton: true,
+      },
     });
   };
 
@@ -198,12 +201,15 @@ const PromptsField = ({ onValueChange, userData }: RenderedComponentProps) => {
     // });
     addPromptSheetRef.current?.dismiss();
     setTimeout(() => {
-      navigation.navigate('AddPrompts', {
-        type: type,
-        promt: type === BioPromtType.AddBio ? 'Bio' : '',
-        index: index,
-        response: '',
-        onPromtSave: onPromtSave,
+      navigation.navigate('UserProfile', {
+        screen: 'AddPrompts',
+        params: {
+          type: type,
+          promt: type === BioPromtType.AddBio ? 'Bio' : '',
+          index: index,
+          response: '',
+          onPromtSave: onPromtSave,
+        },
       });
     }, 250);
   };
@@ -226,13 +232,16 @@ const PromptsField = ({ onValueChange, userData }: RenderedComponentProps) => {
     //   },
     // });
     setTimeout(() => {
-      navigation.navigate('AddPrompts', {
-        type: type,
-        promt: prompt,
-        index: index,
-        response: localPrompt?.response ?? '',
-        onPromtSave: onPromtSave,
-        showFeedbackButton: calledFromAi,
+      navigation.navigate('UserProfile', {
+        screen: 'AddPrompts',
+        params: {
+          type: type,
+          promt: prompt,
+          index: index,
+          response: localPrompt?.response ?? '',
+          onPromtSave: onPromtSave,
+          showFeedbackButton: calledFromAi,
+        },
       });
     }, 500);
   };

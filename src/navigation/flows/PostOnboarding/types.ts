@@ -13,6 +13,10 @@ import type {
   UserProfileScreenStackParamList,
 } from './screens';
 import type {
+  ProfileCompletionFieldType,
+  PhotoPendingAction,
+} from './screens/UserProfile/types';
+import type {
   ChatRoom,
   DateStampMessage,
   DropoffOffersSourceName,
@@ -381,6 +385,10 @@ type PostOnboardingFlowStackParamList = {
     selectedIndex?: number;
   };
   PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
+  ProfileCompletion: {
+    field: ProfileCompletionFieldType;
+    pendingAction?: PhotoPendingAction;
+  };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 

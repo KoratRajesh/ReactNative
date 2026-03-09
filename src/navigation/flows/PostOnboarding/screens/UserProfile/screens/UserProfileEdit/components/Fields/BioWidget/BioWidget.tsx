@@ -109,15 +109,18 @@ const BioWidget = ({
       },
     });
     setTimeout(() => {
-      navigation.navigate('AddPrompts', {
-        type: 'Add a bio' as BioPromtType,
-        promt: 'Bio',
-        index: 0,
-        response: '',
-        onPromtSave: () => {},
-        bioOnly: true,
-        isOnboarding: isOnboarding,
-        openProfileCompletion: isOpenProfileCompletion,
+      navigation.navigate('UserProfile', {
+        screen: 'AddPrompts',
+        params: {
+          type: 'Add a bio' as BioPromtType,
+          promt: 'Bio',
+          index: 0,
+          response: '',
+          onPromtSave: () => {},
+          bioOnly: true,
+          isOnboarding: isOnboarding,
+          openProfileCompletion: isOpenProfileCompletion,
+        },
       });
     }, 250);
   }, [
@@ -163,16 +166,19 @@ const BioWidget = ({
         return;
       }
       setTimeout(() => {
-        navigation.navigate('AddPrompts', {
-          type: BioPromtType.AddBio,
-          promt: (allPrompts ?? [])[bioIndex]?.prompt,
-          index: bioIndex,
-          response: (allPrompts ?? [])[bioIndex]?.response,
-          onPromtSave: () => {},
-          showFeedbackButton: calledFromAi,
-          isOnboarding: isOnboarding,
-          bioOnly: true,
-          openProfileCompletion: isOpenProfileCompletion,
+        navigation.navigate('UserProfile', {
+          screen: 'AddPrompts',
+          params: {
+            type: BioPromtType.AddBio,
+            promt: (allPrompts ?? [])[bioIndex]?.prompt,
+            index: bioIndex,
+            response: (allPrompts ?? [])[bioIndex]?.response,
+            onPromtSave: () => {},
+            showFeedbackButton: calledFromAi,
+            isOnboarding: isOnboarding,
+            bioOnly: true,
+            openProfileCompletion: isOpenProfileCompletion,
+          },
         });
       }, 500);
     },

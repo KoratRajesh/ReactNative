@@ -96,9 +96,4 @@ export type UserProfileScreenStackParamList = {
     isOnboarding?: boolean;
     openProfileCompletion?: boolean;
   };
-  ProfileCompletion: {
-    field: ProfileCompletionFieldType;
-    sourceName?: string;
-    pendingAction?: PhotoPendingAction;
-  };
 };

@@ -53,6 +53,7 @@ import {
   UnderageScreen,
   UserProfileScreen,
   PhotoCaptionScreen,
+  ProfileCompletionScreen,
 } from './screens';
 
 import {
@@ -527,6 +528,10 @@ const screenConfig = [
       animation: 'slide_from_bottom',
       animationDuration: 300,
     },
+  },
+  {
+    name: 'ProfileCompletion',
+    component: ProfileCompletionScreen,
   },
 ] as const;
 
