@@ -56,16 +56,21 @@ const TabBar = ({ navigation, state }: Props) => {
 
   const shownSearchIconTooltip =
     configData?.userAppConfig?.shownSearchIconTooltip ?? false;
-  useEffect(() => {
-    if (configData && !shownSearchIconTooltip) {
-      setIsSearchIconCopilotVisible(true);
-    }
-  }, [configData, shownSearchIconTooltip]);
-
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
   );
+  useEffect(() => {
+    if (
+      configData &&
+      !shownSearchIconTooltip &&
+      userData &&
+      userData?.gender !== 'Male'
+    ) {
+      setIsSearchIconCopilotVisible(true);
+    }
+  }, [configData, shownSearchIconTooltip, userData]);
+
   const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
   const totalPendingReveledHistoryCount =
     revealedHistoryData?.pages?.[0]?.pendingMatchesCountTotal || 0;
