@@ -102,19 +102,22 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           text1: `The prompt has been added successfully.`,
         });
       }
-      onPressBack();
+      if (openProfileCompletion) {
+        navigation.goBack();
+        navigation.navigate('ProfileCompletion', {
+          field: localPrompt.prompt === 'Bio' ? 'bio' : 'prompts',
+        });
+      } else {
+        onPressBack();
+      }
     },
   });
 
   const onPressBack = useCallback(() => {
-    if (openProfileCompletion) {
-      navigation.replace('ProfileCompletion', {
-        field: localPrompt.prompt === 'Bio' ? 'bio' : 'prompts',
-      });
-    } else if (navigation.canGoBack()) {
+    if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  }, [navigation, openProfileCompletion, localPrompt.prompt]);
+  }, [navigation]);
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({

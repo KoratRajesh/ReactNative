@@ -151,15 +151,13 @@ const VerificationField = ({
   };
 
   const onPressButton = () => {
-    // if (isVerified || isUnderReview || isVerificationOnHault) {
-    //   onValueChange(isVerified);
-    //   return;
-    // }
-    // if (isRejectedFace) {
-    //   navigation.navigate('ProfileCompletion', { field: 'photos' });
-    //   return;
-    // }
-    // navigation.navigate('ProfileVerification', { screen: 'VerificationTodos' });
+    if (isRejectedFace) {
+      navigation.replace('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { addVerificationPhoto: true },
+      });
+      return;
+    }
     const isVerificationOnHault =
       retryVerificationAfterTs > Date.now() &&
       ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(

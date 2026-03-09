@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
-import { BaseButton, InfoIcon, StyledText } from '@components';
+import { InfoIcon, PrimaryButton, StyledText } from '@components';
 import { colors } from '@foundation';
 
 const FaceUnmatchModal = ({ onSubmit, profilePhoto }: Props) => {
@@ -39,7 +39,7 @@ const FaceUnmatchModal = ({ onSubmit, profilePhoto }: Props) => {
           {'The new photo will replace the first photo in your profile'}
         </StyledText>
       </View>
-      <BaseButton label="Change your profile photo" onPress={onSubmit} />
+      <PrimaryButton label="Change your profile photo" onPress={onSubmit} />
     </View>
   );
 };

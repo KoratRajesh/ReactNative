@@ -61,6 +61,7 @@ export type UserProfileScreenStackParamList = {
   UserProfileDetails: undefined;
   UserProfileEdit: {
     addPhoto?: boolean;
+    addVerificationPhoto?: boolean;
     incognitoStatus?: boolean;
     openCompletetionModal?: boolean;
     scrollToSection?: EditProfileSectionEnum;

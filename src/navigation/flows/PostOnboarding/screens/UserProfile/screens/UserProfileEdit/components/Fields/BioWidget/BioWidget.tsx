@@ -298,6 +298,7 @@ const BioWidget = ({
                           size={dimensions[3]}
                         />
                       }
+                      onPress={onBioWidgetPress}
                     />
                     <StyledText style={styles.bioTitle} variant="b-ultra">
                       Bio

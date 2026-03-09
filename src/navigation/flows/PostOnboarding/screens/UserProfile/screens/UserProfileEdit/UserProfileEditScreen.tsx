@@ -587,11 +587,22 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         editCardRef.current?.onAddPhotos('normal');
       }, 1200);
     }
+    if (
+      route.params?.addVerificationPhoto &&
+      !routeParamsHandledRef.current.addVerificationPhoto
+    ) {
+      routeParamsHandledRef.current.addVerificationPhoto = true;
+      navigation.setParams({ addVerificationPhoto: undefined });
+      setTimeout(() => {
+        editCardRef.current?.onAddPhotos('verification');
+      }, 400);
+    }
   }, [
     data,
     navigation,
     route.params?.openCompletetionModal,
     route.params?.addPhoto,
+    route.params?.addVerificationPhoto,
     route.params?.openDatingIntentions,
     route.params?.openInterests,
     route.params?.openReligiousBeliefs,
