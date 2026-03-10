@@ -267,7 +267,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
               </StyledText>
             </View>
           </Show>
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: flow === 'onboarding' ? 32 : 12 }}>
             <SearchArtists
               flow={flow}
               initialItems={musicItems}

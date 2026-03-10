@@ -50,7 +50,7 @@ const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
 const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
-  ({ onSuccess, flow, handleCountChange, hideHeader }, ref) => {
+  ({ onSuccess, flow, handleCountChange, hideHeader = false }, ref) => {
     const setSearchTerm = useContext(SearchTermSetterContext);
     const { data: isSpotifyConnectEnabled } = useFetchInitData({
       select: (data) => data.isSpotifyConnectEnabled,
@@ -324,7 +324,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
               </StyledText>
             </View>
           </Show>
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: flow === 'onboarding' ? 32 : 12 }}>
             <SearchArtists
               flow={flow}
               initialItems={musicItems}
