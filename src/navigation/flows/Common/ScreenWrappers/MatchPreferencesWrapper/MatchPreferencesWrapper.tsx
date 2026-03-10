@@ -12,6 +12,7 @@ const MatchPreferencesWrapper = ({
   submitHandler,
   flow,
   hideLoading,
+  flowName,
 }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data } = useUserDetailsQuery();
@@ -22,7 +23,10 @@ const MatchPreferencesWrapper = ({
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.innerWrapper}>
           <View style={{ marginBottom: 12 }}>
-            <ProfileProgressBar progress={8} />
+            <ProfileProgressBar
+              flowName={flowName}
+              stepName="MatchPreferences"
+            />
           </View>
           <View style={{ gap: dimensions[2], marginTop: 4 }}>
             <StyledText variant="h2">Who do you want to date?</StyledText>

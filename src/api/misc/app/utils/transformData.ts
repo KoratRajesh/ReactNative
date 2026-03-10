@@ -291,6 +291,14 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      onboardingAboutMeOpened:
+        rawData.user_app_config.onboardingAboutMeOpened ?? false,
+      onboardingIdealMatchOpened:
+        rawData.user_app_config.onboardingIdealMatchOpened ?? false,
+      curatedProfilesIntroCardShown:
+        rawData.user_app_config.curatedProfilesIntroCardShown ?? false,
+      matchMakerIntroShown:
+        rawData.user_app_config.matchMakerIntroShown ?? false,
       travelPassIntroCardShown:
         rawData.user_app_config.travelPassIntroCardShown ?? false,
       shownReligiousBelief:
@@ -424,6 +432,8 @@ const transformInitData = (rawData: Init_Raw) => {
       },
       hideReferEarnInShareMeme:
         rawData.user_app_config.hideReferEarnInShareMeme ?? false,
+      shownSearchIconTooltip:
+        rawData.user_app_config.shownSearchIconTooltip ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

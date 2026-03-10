@@ -1,0 +1,1159 @@
+import * as Haptics from 'expo-haptics';
+
+import {
+  ActivityIndicator,
+  Alert,
+  BackHandler,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, {
+  Extrapolation,
+  LinearTransition,
+  interpolate,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
+import { AxiosHeaders, AxiosRequestConfig } from 'axios';
+import {
+  LanguageIcon,
+  LockIcon,
+  MicOffIcon,
+  MicOnIcon,
+  PrimaryButton,
+  ReloadIcon,
+  ScreenFrame,
+  StyledGradientText,
+  StyledText,
+} from '@components';
+import { StorageKeys, primitiveStorage } from '@storage';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import AnimatedLottieView from 'lottie-react-native';
+import { Audio } from 'expo-av';
+import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
+import CryptoJS from 'crypto-js';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PipecatClient } from '@pipecat-ai/client-js';
+import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
+import Tip from '@components/oasis/Tooltip/Tip';
+import { TwoLineStreamingText } from './components';
+import type { VoiceInputWrapperProps } from './types';
+import { fetchRefreshToken } from '@api/utils/ApiClient';
+import getClientSignature from '@api/utils/getClientSignature';
+import getCommonHeaders from '@api/utils/getCommonHeaders';
+import styles from './styles';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
+const ANIMATION_DURATION = 500;
+const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
+
+const ensureFreshAuthToken = async (): Promise<string> => {
+  const authToken = primitiveStorage.getString(StorageKeys.AuthToken) || '';
+  const authTokenExpiryTime = primitiveStorage.getNumber(
+    StorageKeys.AuthTokenExpiryTime
+  );
+  const refreshToken =
+    primitiveStorage.getString(StorageKeys.RefreshToken) || '';
+
+  if (
+    authToken &&
+    authTokenExpiryTime &&
+    Date.now() > authTokenExpiryTime - TOKEN_REFRESH_BUFFER_MS
+  ) {
+    const response = await fetchRefreshToken(authToken, refreshToken);
+    return response.authToken;
+  }
+
+  return authToken;
+};
+
+const VoiceInputWrapper = ({
+  flow,
+  type,
+  onSuccess,
+  onClose,
+  onTapToSpeak,
+  onMicrophoneAccess,
+  onContinue,
+  onError,
+  isResume = false,
+  startAutomatically = false,
+  onIntroFinished,
+  onContinueButtonPress,
+}: VoiceInputWrapperProps) => {
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingTop: Math.max(top, dimensions[12]),
+  };
+  const introAnim = useSharedValue(0);
+  const [isIntroFinished, setIsIntroFinished] = useState(false);
+
+  const onPressContinue = () => {
+    onContinueButtonPress?.();
+    introAnim.value = withTiming(1, { duration: ANIMATION_DURATION });
+    setTimeout(() => {
+      setIsIntroFinished(true);
+      onToggleMic();
+      onIntroFinished?.();
+    }, ANIMATION_DURATION);
+  };
+
+  const isForOnboardingIdealMatch =
+    flow === 'onboarding' && type === 'ideal_match';
+  useEffect(() => {
+    if (isForOnboardingIdealMatch || flow === 'profile') {
+      setIsIntroFinished(true);
+      introAnim.value = withTiming(1, { duration: 200 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flow, type]);
+
+  // const animatedHeaderStyle = useAnimatedStyle(() => ({
+  //   opacity: introAnim.value,
+  //   transform: [{ translateY: (1 - introAnim.value) * -100 }],
+  // }));
+
+  const animatedBottomStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      introAnim.value,
+      [0.8, 1],
+      [0, 1],
+      Extrapolation.CLAMP
+    ),
+    transform: [{ translateY: (1 - introAnim.value) * 40 }],
+  }));
+
+  const animatedIntroStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      introAnim.value,
+      [0, 0.6],
+      [1, 0],
+      Extrapolation.CLAMP
+    ),
+    transform: [{ scale: 1 - introAnim.value * 0.2 }], // 1.0 -> 0.8
+  }));
+
+  const animatedActiveStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      introAnim.value,
+      [0.4, 0.9],
+      [0, 1],
+      Extrapolation.CLAMP
+    ),
+    transform: [{ scale: 0.8 + introAnim.value * 0.2 }], // 0.8 -> 1.0
+  }));
+
+  const animatedContainerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: 0 }],
+  }));
+
+  const animatedTopSpacerStyle = useAnimatedStyle(() => ({
+    flex: 1 - introAnim.value,
+    height: introAnim.value * 92,
+  }));
+
+  const [sessionStatus, setSessionStatus] = useState<
+    'idle' | 'speaking' | 'listening' | 'connecting'
+  >('idle');
+
+  const pulseAnim = useSharedValue(1);
+
+  useEffect(() => {
+    pulseAnim.value = withRepeat(withTiming(0.4, { duration: 800 }), -1, true);
+  }, [pulseAnim]);
+
+  const isPulsing = useDerivedValue(
+    () => sessionStatus === 'connecting' || sessionStatus === 'idle',
+    [sessionStatus]
+  );
+
+  const animatedPulseStyle = useAnimatedStyle(() => ({
+    opacity: isPulsing.value ? pulseAnim.value : 1,
+  }));
+
+  const [botMessage, setBotMessage] = useState('Waiting to hear from you !');
+  const [isMuted, setIsMuted] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const isMountedRef = useRef(true);
+  const hasNavigatedRef = useRef(false);
+  const callStartTimeRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  /*
+  const [showLanguageSelectionModal, setShowLanguageSelectionModal] =
+    useState(false);
+  const { mutate: setGenieLanguageMutation, isLoading: isSettingLanguage } =
+    useSetGenieLanguage();
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([
+    'English',
+  ]);
+  const { data: languages = [] } = useFetchInitData({
+    select: (data) => data.frequentlySelectedLanguages,
+  });
+
+  const onLangugageSave = useCallback(async () => {
+    if (selectedLanguages && selectedLanguages.length > 0) {
+      setGenieLanguageMutation(
+        { languages: selectedLanguages },
+        {
+          onSuccess: () => {
+            setShowLanguageSelectionModal(false);
+          },
+        }
+      );
+    }
+  }, [selectedLanguages, setGenieLanguageMutation]);
+
+  const onPressLanguage = () => {
+    setShowLanguageSelectionModal(true);
+  };
+  */
+
+  const pipecatClientRef = useRef<PipecatClient | null>(null);
+  const lottieRef = useRef<AnimatedLottieView>(null);
+
+  const lastBotTranscriptRef = useRef('');
+  const lastSentRef = useRef('');
+  const messageQueueRef = useRef<string[]>([]);
+  const isAnimatingRef = useRef(false);
+
+  const processQueue = useCallback(() => {
+    if (isAnimatingRef.current || messageQueueRef.current.length === 0) {
+      return;
+    }
+
+    const nextMessage = messageQueueRef.current.shift();
+    if (nextMessage) {
+      isAnimatingRef.current = true;
+      setBotMessage(nextMessage);
+    }
+  }, []);
+
+  const handleAnimationComplete = useCallback(() => {
+    isAnimatingRef.current = false;
+    processQueue();
+  }, [processQueue]);
+
+  const [connected, setConnected] = useState(false);
+
+  const pcClient = useMemo(
+    () =>
+      new PipecatClient({
+        // @ts-expect-error - type mismatch between client-js and daily-transport
+        transport: new RNDailyTransport({
+          startVideoOff: true,
+        }),
+        enableMic: true,
+        enableCam: false,
+      }),
+    []
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      hasNavigatedRef.current = false;
+      const onBackPress = () => {
+        if (flow === 'profile') {
+          return true;
+        }
+        const duration = callStartTimeRef.current
+          ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+          : 0;
+        onSuccess?.({
+          call_duration: duration,
+          session_id: sessionId.current,
+          call_ended_by: 'back_button',
+        });
+        hasNavigatedRef.current = true;
+        pcClient.disconnect();
+        return false;
+      };
+
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
+
+      return () => {
+        hasNavigatedRef.current = true;
+        subscription.remove();
+        pcClient.disconnect();
+      };
+    }, [flow, onSuccess, pcClient])
+  );
+  const sessionId = useRef('');
+
+  const reconnectCall = useCallback(async () => {
+    if (!pipecatClientRef.current || !isMountedRef.current) {
+      console.warn('Pipecat client not initialized or unmounted');
+      return;
+    }
+    try {
+      setBotMessage('Waiting to hear from you !');
+      lastBotTranscriptRef.current = '';
+      lastSentRef.current = '';
+      messageQueueRef.current = [];
+      isAnimatingRef.current = false;
+      setSessionStatus('connecting');
+
+      const authToken = await ensureFreshAuthToken();
+      const apiPath = BOT_SERVER_URL + 'reconnect';
+      const processedData = JSON.stringify({
+        interview_type: type,
+        session_id: sessionId.current,
+        resume: isResume,
+        meeting_from_flow:
+          flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
+      });
+
+      const requestConfig: AxiosRequestConfig = {
+        url: apiPath,
+        method: 'POST',
+        data: processedData,
+        headers: {
+          'Content-Type': 'application/json',
+        } as unknown as AxiosHeaders,
+      };
+      console.log('=====>>>', JSON.stringify(requestConfig));
+
+      const commonHeaders = await getCommonHeaders();
+      const date = Date.now();
+      const requestSignature = createRequestSignature(requestConfig, date);
+      const clientSignature = getClientSignature(date, requestSignature);
+
+      const headers = {
+        Accept: 'application/json',
+        ...commonHeaders,
+        ClientSignature: clientSignature,
+        Authorization: authToken || '',
+      };
+      await pipecatClientRef.current.initDevices();
+      if (!isMountedRef.current || hasNavigatedRef.current) return;
+
+      const data = (await pipecatClientRef.current.startBot({
+        endpoint: BOT_SERVER_URL + 'reconnect',
+        headers: new Headers(headers),
+        requestData: {
+          interview_type: type,
+          session_id: sessionId.current,
+          resume: isResume || false,
+          meeting_from_flow:
+            flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
+        },
+      })) as {
+        session_id: string;
+        room_url: string;
+        token: string;
+        status: string;
+        interview_type: string;
+        resumed_topics: string[];
+      };
+      sessionId.current = data.session_id;
+      console.log('=====>>> data', JSON.stringify(data));
+
+      await pipecatClientRef.current.connect(data);
+
+      setIsMuted(false);
+    } catch (error) {
+      if (isMountedRef.current) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onError?.((error as any)?.message || 'Failed to start call');
+        setSessionStatus('idle');
+      }
+    }
+  }, [type, isResume, flow, onError]);
+
+  const reconnecting = useRef(false);
+
+  const onSave = useCallback(
+    async (call_ended_by: string) => {
+      const duration = callStartTimeRef.current
+        ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+        : 0;
+      await endCall();
+      setShowSuccess(true);
+      if (flow === 'onboarding') {
+        setTimeout(() => {
+          onSuccess?.({
+            call_duration: duration,
+            session_id: sessionId.current,
+            call_ended_by,
+          });
+          setShowSuccess(false);
+        }, 700);
+      } else {
+        setTimeout(() => {
+          setShowSuccess(false);
+          onSuccess?.({
+            call_duration: duration,
+            session_id: sessionId.current,
+            call_ended_by,
+          });
+        }, 5000);
+      }
+    },
+    [flow, onSuccess]
+  );
+  useEffect(() => {
+    pcClient.on('botStartedSpeaking', () => {
+      setSessionStatus('speaking');
+    });
+
+    pcClient.on('botOutput', (data) => {
+      const text = data.text?.trim();
+      if (!text) {
+        return;
+      }
+
+      if (data.spoken === true) {
+        // Add to queue for sequential processing
+        // We check against lastSentRef to avoid duplicates from rapid events
+        if (text !== lastSentRef.current) {
+          lastSentRef.current = text;
+          messageQueueRef.current.push(text);
+          processQueue();
+        }
+      } else {
+        lastBotTranscriptRef.current = text;
+      }
+    });
+
+    pcClient.on('botTtsText', (data) => {
+      // We only use this for pre-caching to ensure TwoLineStreamingText
+      // is ready with the words when botStartedSpeaking triggers.
+      const text = data.text?.trim();
+      if (text) {
+        lastBotTranscriptRef.current = text;
+      }
+    });
+
+    pcClient.on('botStoppedSpeaking', () => {
+      setSessionStatus('listening');
+    });
+
+    pcClient.on('userStartedSpeaking', () => {
+      setSessionStatus('listening');
+      // Clear queue when user starts speaking to show fresh response later
+      messageQueueRef.current = [];
+      lastSentRef.current = '';
+      isAnimatingRef.current = false;
+    });
+
+    pcClient.on('userStoppedSpeaking', () => {
+      // Keep previous message context
+    });
+
+    pcClient.on('botDisconnected', async () => {
+      console.log('Bot disconnected');
+      if (reconnecting.current) return;
+      reconnecting.current = true;
+      await pipecatClientRef.current?.disconnect();
+
+      await reconnectCall();
+      reconnecting.current = false;
+    });
+
+    pcClient.on('serverMessage', (message) => {
+      console.log('Server message:', message);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if ((message as any)?.type === 'call_concluded') {
+        onSave('call_concluded');
+      }
+    });
+
+    pcClient.on('connected', () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      setConnected(true);
+      if (!callStartTimeRef.current) {
+        callStartTimeRef.current = Date.now();
+      }
+    });
+
+    pcClient.on('disconnected', () => {
+      setConnected(false);
+    });
+
+    pcClient.on('error', async (error) => {
+      console.error('Pipecat error:', error);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchMakerCall,
+        eventName: 'Error Appeared',
+        properties: {
+          error: JSON.stringify(error),
+        },
+      });
+      if (
+        (error.data as { error?: string })?.error
+          ?.toLowerCase()
+          .includes('sarvam')
+      ) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchMakerCall,
+          eventName: 'Restarting due to sarvam error',
+        });
+        if (reconnecting.current) return;
+        reconnecting.current = true;
+        await pipecatClientRef.current?.disconnect();
+        await reconnectCall();
+        reconnecting.current = false;
+        return;
+      }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onError?.((error.data as { error?: string })?.error || 'Unknown error');
+      setSessionStatus('idle');
+      setConnected(false);
+    });
+
+    pipecatClientRef.current = pcClient;
+    return () => {
+      pcClient.disconnect();
+    };
+  }, [pcClient, processQueue, onError, reconnectCall, type, sessionId, onSave]);
+
+  const createRequestSignature = (
+    config: AxiosRequestConfig,
+    date: number
+  ): string => {
+    const url = new URL(config.url!, config.baseURL);
+    const method = config.method?.toUpperCase() || 'GET';
+
+    const sortedSearchParams = Array.from(url.searchParams.entries())
+      .sort(([k1, v1], [k2, v2]) => {
+        if (k1 === k2) {
+          return v1.localeCompare(v2);
+        }
+        return k1.localeCompare(k2);
+      })
+      .map(
+        ([key, value]) =>
+          `${decodeURIComponent(key)}=${decodeURIComponent(value)}`
+      )
+      .join('&');
+
+    let bodyString = '';
+    if (config.data) {
+      if (typeof config.data === 'string') {
+        try {
+          const parsedData = JSON.parse(config.data);
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const sortObject = (obj: any): any => {
+            if (Array.isArray(obj)) {
+              return obj.map(sortObject);
+            } else if (obj && typeof obj === 'object') {
+              return (
+                Object.keys(obj)
+                  .sort()
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  .reduce((result: any, key) => {
+                    result[key] = sortObject(obj[key]);
+                    return result;
+                  }, {})
+              );
+            }
+            return obj;
+          };
+          bodyString = JSON.stringify(sortObject(parsedData));
+        } catch {
+          bodyString = config.data;
+        }
+      } else {
+        bodyString = JSON.stringify(config.data);
+      }
+    }
+
+    const convertToUnicode = (str: string): string => {
+      // eslint-disable-next-line no-control-regex
+      return str.replace(/[^\u0000-\u007F]/g, (char) => {
+        return '\\u' + char.codePointAt(0)?.toString(16).padStart(4, '0');
+      });
+    };
+
+    const stringToSign = `${method}&${
+      config.url?.split('?')[0] || ''
+    }&${sortedSearchParams}&${
+      bodyString === '{}' ? '' : bodyString
+    }&${Math.floor(date / 1000)}&4fc6a4f3b1110317`;
+
+    const hmac = CryptoJS.HmacSHA256(
+      convertToUnicode(stringToSign),
+      'b00b89993af92d1b1963177261649fff22f09f06e286bc4d3b0a89baf4fbe7ea'
+    );
+
+    return hmac.toString(CryptoJS.enc.Hex);
+  };
+
+  const startCall = useCallback(async () => {
+    if (!pipecatClientRef.current || !isMountedRef.current) {
+      console.warn('Pipecat client not initialized or unmounted');
+      return;
+    }
+    try {
+      setBotMessage('Waiting to hear from you !');
+      lastBotTranscriptRef.current = '';
+      lastSentRef.current = '';
+      messageQueueRef.current = [];
+      isAnimatingRef.current = false;
+      setSessionStatus('connecting');
+
+      const authToken = await ensureFreshAuthToken();
+      const apiPath = BOT_SERVER_URL + 'start_bot';
+      const processedData = JSON.stringify({
+        interview_type: type,
+        resume: isResume,
+        meeting_from_flow:
+          flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
+      });
+
+      const requestConfig: AxiosRequestConfig = {
+        url: apiPath,
+        method: 'POST',
+        data: processedData,
+        headers: {
+          'Content-Type': 'application/json',
+        } as unknown as AxiosHeaders,
+      };
+      console.log('=====>>>', JSON.stringify(requestConfig));
+
+      const commonHeaders = await getCommonHeaders();
+      const date = Date.now();
+      const requestSignature = createRequestSignature(requestConfig, date);
+      const clientSignature = getClientSignature(date, requestSignature);
+
+      const headers = {
+        Accept: 'application/json',
+        ...commonHeaders,
+        ClientSignature: clientSignature,
+        Authorization: authToken || '',
+      };
+      await pipecatClientRef.current.initDevices();
+      if (!isMountedRef.current || hasNavigatedRef.current) return;
+
+      const data = (await pipecatClientRef.current.startBot({
+        endpoint: BOT_SERVER_URL + 'start_bot',
+        headers: new Headers(headers),
+        requestData: {
+          interview_type: type,
+          resume: isResume,
+          meeting_from_flow:
+            flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
+        },
+      })) as {
+        session_id: string;
+        room_url: string;
+        token: string;
+        status: string;
+        interview_type: string;
+        resumed_topics: string[];
+      };
+      sessionId.current = data.session_id;
+
+      await pipecatClientRef.current.connect(data);
+
+      if (!isMountedRef.current || hasNavigatedRef.current) {
+        pipecatClientRef.current.disconnect();
+      }
+    } catch (error) {
+      if (isMountedRef.current) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onError?.((error as any)?.message || 'Failed to start call');
+        setSessionStatus('idle');
+      }
+    }
+  }, [type, isResume, flow, onError]);
+
+  const endCall = async () => {
+    if (!pipecatClientRef.current) return;
+    await pipecatClientRef.current.disconnect();
+  };
+
+  const showPermissionDeniedAlert = useCallback(() => {
+    Alert.alert(
+      'Microphone access required',
+      'You must enable microphone access in your settings for voice recognition features',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Settings',
+          onPress: async () => {
+            if (Platform.OS === 'ios') {
+              await Linking.openURL('app-settings:');
+            } else {
+              await Linking.openSettings();
+            }
+          },
+        },
+      ],
+      { cancelable: false }
+    );
+  }, []);
+
+  const requestMicrophonePermission = useCallback(async () => {
+    try {
+      const { status: existingStatus, canAskAgain } =
+        await Audio.getPermissionsAsync();
+      let finalStatus = existingStatus;
+
+      if (finalStatus !== 'granted' && canAskAgain) {
+        const requestedStatus = await Audio.requestPermissionsAsync();
+        finalStatus = requestedStatus.status;
+      }
+
+      if (finalStatus === 'granted') {
+        if (existingStatus !== 'granted') {
+          onMicrophoneAccess?.(true);
+        }
+        return true;
+      } else {
+        onMicrophoneAccess?.(false);
+        showPermissionDeniedAlert();
+        return false;
+      }
+    } catch (error) {
+      console.error('Error requesting microphone permission:', error);
+      showPermissionDeniedAlert();
+      return false;
+    }
+  }, [onMicrophoneAccess, showPermissionDeniedAlert]);
+
+  const onToggleMic = useCallback(async () => {
+    if (sessionStatus === 'idle' && !hasNavigatedRef.current) {
+      const { status: value } = await Audio.getPermissionsAsync();
+      onTapToSpeak?.({ microphone_access_status: value });
+      setSessionStatus('connecting');
+      const hasPermission = await requestMicrophonePermission();
+      if (hasPermission) {
+        await startCall();
+      } else {
+        setSessionStatus('idle');
+      }
+    }
+  }, [
+    sessionStatus,
+    hasNavigatedRef,
+    onTapToSpeak,
+    requestMicrophonePermission,
+    startCall,
+  ]);
+
+  const onPressTapToTalk = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    onToggleMic();
+  }, [onToggleMic]);
+
+  const onToggleMute = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    const newMuted = !isMuted;
+    setIsMuted(newMuted);
+    pipecatClientRef.current?.enableMic(!newMuted);
+  };
+
+  const onStop = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onContinue?.({
+      call_duration: duration,
+      session_id: sessionId.current,
+    });
+    onSave('stop_button');
+  };
+
+  const onAnimationFinish = useCallback(() => {
+    if (hasNavigatedRef.current) return;
+    hasNavigatedRef.current = true;
+    pcClient.disconnect();
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onSuccess({ call_duration: duration, session_id: sessionId.current });
+  }, [onSuccess, pcClient]);
+
+  const handleClose = useCallback(() => {
+    if (hasNavigatedRef.current) return;
+    hasNavigatedRef.current = true;
+    pcClient.disconnect();
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onClose?.();
+    if (flow === 'profile') {
+      onSuccess?.({
+        call_duration: duration,
+        session_id: sessionId.current,
+        call_ended_by: 'back_button',
+      });
+    }
+  }, [onClose, onSuccess, pcClient, flow]);
+
+  useEffect(() => {
+    if (showSuccess && flow === 'profile') {
+      const timer = setTimeout(() => {
+        onAnimationFinish();
+      }, 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [showSuccess, flow, onAnimationFinish]);
+
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    if (startAutomatically) {
+      if (!startedRef.current) {
+        startedRef.current = true;
+        setTimeout(() => {
+          onToggleMic();
+        }, 500);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startAutomatically]);
+
+  const renderStatus = () => {
+    if (sessionStatus === 'connecting') {
+      return <ActivityIndicator color={colors.common.white} />;
+    }
+
+    if (sessionStatus === 'speaking' || sessionStatus === 'listening') {
+      return (
+        <TwoLineStreamingText
+          containerStyle={styles.streamingTextContainer}
+          delay={330}
+          subtitle={botMessage}
+          textStyle={styles.statusText}
+          onAnimationComplete={handleAnimationComplete}
+        />
+      );
+    }
+
+    const messages = {
+      idle: 'Waiting to hear from you !',
+    };
+
+    return (
+      <StyledText numberOfLines={2} style={styles.statusText} variant="b2-m">
+        {messages[sessionStatus] || messages.idle}
+      </StyledText>
+    );
+  };
+
+  return (
+    <ScreenFrame screenName="VoiceInput">
+      <View style={styles.wrapper}>
+        <LinearGradient colors={['#071F31', '#06131E']} style={styles.bgWrap} />
+        <FastImage
+          source={require('@images/common/voice-input-bg.webp')}
+          style={styles.bgImage}
+        />
+
+        <Animated.View style={[styles.header, wrapperStyle]}>
+          {flow === 'profile' ? (
+            <Pressable style={styles.headerIcon} onPress={handleClose}>
+              <BackWithShaft color={colors.common.white} size={18} />
+            </Pressable>
+          ) : !connected &&
+            ((!isIntroFinished && type === 'about_me') ||
+              type === 'ideal_match') ? (
+            <Pressable style={styles.skipButton} onPress={handleClose}>
+              <StyledText style={styles.skipText}>Skip</StyledText>
+            </Pressable>
+          ) : null}
+        </Animated.View>
+        <Animated.View style={[styles.container, animatedContainerStyle]}>
+          <Animated.View style={animatedTopSpacerStyle} />
+          <Animated.View layout={LinearTransition} style={styles.contentInside}>
+            <LinearGradient
+              colors={['#000000', '#000000', '#04111B']}
+              style={styles.bgGradient}
+            />
+            <View style={styles.insideWrap}>
+              <Animated.View
+                pointerEvents={isIntroFinished ? 'auto' : 'none'}
+                style={[
+                  animatedActiveStyle,
+                  { zIndex: 1 },
+                  !isIntroFinished && { position: 'absolute', width: '100%' },
+                ]}
+              >
+                <View style={styles.contentInsideWrap}>
+                  <StyledText style={styles.betaTag} variant="c1-m">
+                    BETA Version
+                  </StyledText>
+                  <View style={styles.avatarContainer}>
+                    <StyledText style={styles.title} variant="h2">
+                      {isForOnboardingIdealMatch
+                        ? `Talk to Riya. She'll help you find your best match.`
+                        : type === 'ideal_match'
+                        ? `Help Riya find your dream match.`
+                        : `Share your story with Riya`}
+                    </StyledText>
+                    <AnimatedLottieView
+                      ref={lottieRef}
+                      loop
+                      cacheComposition={false}
+                      style={styles.avatar}
+                      autoPlay={
+                        sessionStatus === 'speaking' ||
+                        sessionStatus === 'listening'
+                      }
+                      source={
+                        sessionStatus === 'speaking'
+                          ? require('@lottie/voice-input/riya-is-talking.json')
+                          : require('@lottie/voice-input/riya-listening.json')
+                      }
+                    />
+                  </View>
+                  {sessionStatus === 'idle' ||
+                  sessionStatus === 'connecting' ? (
+                    sessionStatus === 'idle' && isForOnboardingIdealMatch ? (
+                      <Pressable
+                        style={styles.micAction}
+                        onPress={onPressTapToTalk}
+                      >
+                        <View pointerEvents="none" style={styles.micIconInner}>
+                          <FastImage
+                            source={require('@images/common/microphone.webp')}
+                            style={styles.micIcon}
+                          />
+                        </View>
+                        <StyledText style={styles.infoText} variant="b2">
+                          Tap to talk
+                        </StyledText>
+                      </Pressable>
+                    ) : (
+                      <View style={styles.controllButton}>
+                        <View>
+                          <View style={styles.tipWrapper}>
+                            <Tip
+                              color={colors.primary.blueShadesBlue_0}
+                              size={8}
+                              tipPosition="up"
+                            />
+                          </View>
+                          <View style={styles.shimmerContainer}>
+                            <Animated.View
+                              style={[styles.textLine1View, animatedPulseStyle]}
+                            />
+                            <Animated.View
+                              style={[styles.textLine2View, animatedPulseStyle]}
+                            />
+                          </View>
+                        </View>
+                        <View style={styles.activeControls}>
+                          <View style={styles.pausedState}>
+                            <Animated.View
+                              style={[
+                                styles.muteUnmuteIcon,
+                                animatedPulseStyle,
+                              ]}
+                            />
+                            <Animated.View
+                              style={[
+                                styles.muteUnmuteIcon,
+                                animatedPulseStyle,
+                              ]}
+                            />
+                          </View>
+                        </View>
+                      </View>
+                    )
+                  ) : (
+                    <View style={styles.controllButton}>
+                      <View>
+                        <View style={styles.tipWrapper}>
+                          <Tip
+                            color={colors.primary.blueShadesBlue_0}
+                            size={8}
+                            tipPosition="up"
+                          />
+                        </View>
+                        <View style={styles.statusContainer}>
+                          {renderStatus()}
+                        </View>
+                      </View>
+                      <View style={styles.activeControls}>
+                        <View style={styles.pausedState}>
+                          <Pressable
+                            style={styles.muteUnmuteIcon}
+                            onPress={onToggleMute}
+                          >
+                            {isMuted ? <MicOffIcon /> : <MicOnIcon />}
+                          </Pressable>
+                          <Pressable
+                            style={styles.saveIconInner}
+                            onPress={onStop}
+                          >
+                            <View style={styles.stopIcon} />
+                          </Pressable>
+                        </View>
+                      </View>
+                    </View>
+                  )}
+                </View>
+              </Animated.View>
+              {!isIntroFinished && (
+                <Animated.View
+                  pointerEvents="box-none"
+                  style={[animatedIntroStyle, styles.intro]}
+                >
+                  <View style={styles.contentIntroInsideWrap}>
+                    <View style={styles.introInfo}>
+                      <StyledText style={styles.introTileText} variant="h2">
+                        Meet Riya
+                      </StyledText>
+                      <StyledGradientText
+                        colors={['#E1F5A2', '#8DCFA3']}
+                        style={styles.introSubtitleText}
+                        variant="h2"
+                      >
+                        Our AI Matchmaker
+                      </StyledGradientText>
+                      <StyledText
+                        style={[styles.betaTag, { marginTop: 16 }]}
+                        variant="c1-m"
+                      >
+                        BETA Version
+                      </StyledText>
+                    </View>
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@images/common/bot-riya.webp')}
+                      style={styles.botRiya}
+                    />
+                    <StyledText style={styles.descText} variant="b2-m">
+                      The more she knows about you, the better she can help you
+                      find your perfect match.
+                    </StyledText>
+                    <PrimaryButton
+                      label="Talk to riya"
+                      onPress={onPressContinue}
+                    />
+                    <View style={styles.privateRecordingWrap}>
+                      <LockIcon color={colors.typography.onyx} size={12} />
+                      <StyledText
+                        style={styles.privateRecordingText}
+                        variant="b2"
+                      >
+                        Recordings stay private
+                      </StyledText>
+                    </View>
+                  </View>
+                </Animated.View>
+              )}
+            </View>
+          </Animated.View>
+          <View style={styles.flex1} />
+        </Animated.View>
+        <Animated.View style={[styles.footer, animatedBottomStyle]}>
+          <View style={styles.footerInfoWrap}>
+            <View style={styles.footerIconWrap}>
+              <LanguageIcon color={colors.typography.typoSecondary} size={14} />
+            </View>
+            <StyledText style={styles.footerText} variant="b2-m">
+              {`Riya responds in English but she understands any language you speak.`}
+            </StyledText>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.footerInfoWrap}>
+            <View style={styles.footerIconWrap}>
+              <ReloadIcon color={colors.typography.typoSecondary} size={12} />
+            </View>
+            <StyledText style={styles.footerText} variant="b2-m">
+              {`If the audio is unclear, tell Riya to "Repeat."`}
+            </StyledText>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.footerInfoWrap}>
+            <View style={styles.footerIconWrap}>
+              <LockIcon color={colors.typography.typoSecondary} size={12} />
+            </View>
+            <StyledText style={styles.footerText} variant="b2-m">
+              {`Voice data stay private.`}
+            </StyledText>
+          </View>
+        </Animated.View>
+      </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showSuccess}
+      >
+        <View style={styles.successOverlay}>
+          <LinearGradient
+            colors={['#071F31', '#06131E']}
+            style={styles.bgWrap}
+          />
+          <FastImage
+            source={require('@images/common/voice-input-bg.webp')}
+            style={styles.bgImage}
+          />
+          {flow === 'onboarding' ? (
+            <View style={styles.successContentWrap}>
+              <AnimatedLottieView
+                autoPlay
+                loop={false}
+                source={require('@lottie/common/tick-mark.json')}
+                style={styles.successLottie}
+                onAnimationFinish={onAnimationFinish}
+              />
+              <StyledText style={styles.successText} variant="h2">
+                Riya got your type.
+              </StyledText>
+            </View>
+          ) : (
+            <>
+              <StyledText style={styles.successText} variant="h2">
+                {`Riya got your type. Searching your match...`}
+              </StyledText>
+              <AnimatedLottieView
+                autoPlay
+                loop
+                source={require('@lottie/common/voice-search.json')}
+                style={styles.curatingLottie}
+              />
+            </>
+          )}
+        </View>
+      </Modal>
+      {/* <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showLanguageSelectionModal}
+      >
+        <LanguageSelectorModal
+          isSettingLanguage={isSettingLanguage}
+          languages={languages}
+          selectedLanguages={selectedLanguages}
+          onClose={() => setShowLanguageSelectionModal(false)}
+          onLanguageListChage={setSelectedLanguages}
+          onLangugageSave={onLangugageSave}
+        />
+      </Modal> */}
+    </ScreenFrame>
+  );
+};
+
+export default VoiceInputWrapper;

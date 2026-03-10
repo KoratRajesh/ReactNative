@@ -20,7 +20,7 @@ import type { Props } from './types';
 import { ReplyButtonView } from '../..';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
-const POV_INFO_BG = ['#194649', '#13233B'];
+const POV_INFO_BG = ['#194649', '#13233B'] as const;
 const assetMap = {
   blue: {
     background: require('@images/match-recommendation-screen/humor-blue-gradient.webp'),
@@ -53,11 +53,14 @@ const HumorMatchCard = ({
   const showPreview = likeSectionButton ? false : true;
   const [currentInsight, setCurrentInsight] = useState(0);
   const listToRender = useMemo(() => {
+    if (!povDetails) return [];
     const modifiedList = [...povDetails];
-    if (version == 0) {
+    if (version == 0 && povDetails.length > 0) {
       modifiedList.unshift(povDetails[0]);
     }
-    return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
+    return modifiedList.filter(
+      (item) => item?.cardType === 'schmooze_predicts'
+    );
   }, [povDetails, version]);
 
   const showComplimentSection =

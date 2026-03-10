@@ -388,6 +388,11 @@ interface UserAppConfig {
   shownReligiousBelief: boolean;
   travelPassIntroCardShown: boolean;
   hideReferEarnInShareMeme: boolean;
+  curatedProfilesIntroCardShown: boolean;
+  matchMakerIntroShown: boolean;
+  onboardingIdealMatchOpened: boolean;
+  onboardingAboutMeOpened: boolean;
+  shownSearchIconTooltip: boolean;
 }
 
 interface Chat {

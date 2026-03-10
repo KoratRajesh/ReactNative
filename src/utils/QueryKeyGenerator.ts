@@ -263,6 +263,7 @@ const QueryKeyGenerator = {
     'results',
     searchTerm,
   ],
+  OracleCuratedForYou: () => ['oracle', 'curated', 'for', 'you'],
   AIGlobalSearchHistory: () => ['ai', 'global', 'search', 'history'],
   AIGlobalRevealPendingMatches: () => [
     'ai',
@@ -288,6 +289,7 @@ const QueryKeyGenerator = {
     'captions',
     photoIdOrPath,
   ],
+  OracleRevealPendingMatches: () => ['oracle', 'reveal', 'pending', 'matches'],
 } as const;
 
 export default QueryKeyGenerator;

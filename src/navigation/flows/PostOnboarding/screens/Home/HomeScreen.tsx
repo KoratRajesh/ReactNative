@@ -5,6 +5,15 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
+  AIBotFlow,
+  ChatListScreen,
+  MeetScreen,
+  MemeSwipeScreen,
+  SchmoozedYouMatchesScreen,
+  ShortcutScreen,
+} from './screens';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -12,6 +21,26 @@ import {
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
+import {
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+  UpdateProfileIntervention,
+} from '../../interventions';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
+import {
+  EmailSuccessSheet,
+  MailNotificationPromptSheet,
+  ReferredModal,
+  SecureEmailSheet,
+} from '../../components';
+import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAiProfileFeatureStatus,
@@ -24,65 +53,38 @@ import {
   useInterventionDataQuery,
   useInterventionQueue,
   useMemeSeedsQueryV2,
+  useOracleCuratedForYouQuery,
   useSchmoozedYouCache,
   useShortcutTabVisible,
   useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
-import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import {
-  BottomTabNavigationOptions,
-  createBottomTabNavigator,
-} from '@react-navigation/bottom-tabs';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  EmailSuccessSheet,
-  MailNotificationPromptSheet,
-  ReferredModal,
-  SecureEmailSheet,
-} from '../../components';
-import {
-  ChatInterventionContent,
-  EditProfileIntervention,
-  NotificationIntervention,
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-  UpdateProfileIntervention,
-} from '../../interventions';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
-import {
-  AIBotFlow,
-  ChatListScreen,
-  MemeSwipeScreen,
-  SchmoozedYouMatchesScreen,
-  ShortcutScreen,
-} from './screens';
-import type { HomeScreenTabParamList, Props } from './types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { getPostById } from '@api';
-import { colors } from '@foundation';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { navigate } from '@navigation/NavigationService';
-import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { PauseModeModal } from '@navigation/flows/Common';
-import { useQueryClient } from '@providers';
-import { useIsFocused } from '@react-navigation/native';
-import { InitData } from '@types';
-import { QueryKeyGenerator } from '@utils';
 import Constants from 'expo-constants';
-import { Modal } from 'react-native';
-import { MemePersonalityInsights } from '..';
 import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenIntervention/EditProfileHiddenIntervention';
+import { InitData } from '@types';
+import { Modal } from 'react-native';
+import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
+import { QueryKeyGenerator } from '@utils';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { TabBarVisibilityProvider } from './providers/TabBarVisibilityProvider';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { colors } from '@foundation';
+import { getPostById } from '@api';
+import { navigate } from '@navigation/NavigationService';
+import { useIsFocused } from '@react-navigation/native';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { useQueryClient } from '@providers';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -113,6 +115,7 @@ const HomeScreen = ({ navigation }: Props) => {
     chatListType: 'friends',
     chatRoomType: 'both',
   });
+  useOracleCuratedForYouQuery({});
   // For setting initial visit counter for SchmoozedYouMatches
   useSchmoozedYouCache();
 
@@ -342,7 +345,7 @@ const HomeScreen = ({ navigation }: Props) => {
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
-  const timeout = useRef<number | undefined>(undefined);
+  const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const authToken = useAuth((auth) => auth.token);
   const updateFCMToken = useCallback(async () => {
     if (timeout.current) {
@@ -498,6 +501,34 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+    } else if (
+      interventionData?.showOracleIntro?.showIntervention &&
+      userAppConfig
+    ) {
+      const shownVoiceIntro =
+        (userAppConfig?.curatedProfilesIntroCardShown ?? false) ||
+        (userAppConfig?.matchMakerIntroShown ?? false);
+      if (shownVoiceIntro) {
+        processNextIntervention();
+      } else {
+        const interviewType =
+          interventionData?.showOracleIntro?.interviewType ?? 'about_me';
+        mutateAsync({ matchMakerIntroShown: true });
+        navigation.navigate('ProfileVoiceInputIntro', {
+          interviewType: interviewType,
+        });
+      }
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showOracleIntro: {
+              showIntervention: false,
+            },
+          };
+        }
+      );
     } else if (interventionData?.showPauseModeIntervention) {
       setShowPauseModal(true);
       client.setQueryData(
@@ -514,9 +545,9 @@ const HomeScreen = ({ navigation }: Props) => {
     ) {
       verifiedRef.current?.present();
       setVerifiedModalData({
-        name: interventionData?.verificationNudgePostMatchRec.name ?? '',
+        name: interventionData?.verificationNudgePostMatchRec?.name ?? '',
         photoUrl:
-          interventionData?.verificationNudgePostMatchRec.photoUrl ?? '',
+          interventionData?.verificationNudgePostMatchRec?.photoUrl ?? '',
       });
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
@@ -541,6 +572,9 @@ const HomeScreen = ({ navigation }: Props) => {
     isProfileNotCompleted,
     userInfo?.userMedia,
     hasPhoto,
+    userAppConfig,
+    processNextIntervention,
+    mutateAsync,
   ]);
 
   const onNotificationInterventionDismiss = useCallback(async () => {
@@ -711,52 +745,41 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const navigateToHomeTab = useCallback(
     (screenName: string) => {
-      const isNonMale = userInfo?.gender != 'Male';
-
       const tabMapping: Record<string, { screen: string; index: number }> = {
         meme: { screen: 'MemeSwipe', index: 0 },
+        shortcut: { screen: 'Shortcut', index: 1 },
         sy: {
           screen: 'SchmoozedYou',
           index: shortcutTabVisible ? 2 : 1,
         },
-        shortcut: { screen: 'Shortcut', index: 1 },
+        meet: {
+          screen: 'Meet',
+          index: shortcutTabVisible ? 3 : 2,
+        },
+        ai: {
+          screen: 'AIBot',
+          index: 3,
+        },
         chat: {
           screen: 'ChatList',
           index: shortcutTabVisible ? 4 : 4,
         },
-        ai: {
-          screen: 'AIBot',
-          index: shortcutTabVisible ? 3 : isNonMale ? 3 : 2,
-        },
-        insights: {
-          screen: 'Insights',
-          index: isNonMale ? 2 : 3, // Middle position for non-male, 4th position for male
-        },
       };
       const tabInfo = tabMapping[screenName];
       if (!tabInfo) return;
-      // Build complete tab routes based on shortcutTabVisible and user gender
       const allTabRoutes = shortcutTabVisible
         ? [
             { name: 'MemeSwipe' },
             { name: 'Shortcut' },
             { name: 'SchmoozedYou' },
-            { name: 'AIBot' },
-            { name: 'ChatList' },
-          ]
-        : isNonMale
-        ? [
-            { name: 'MemeSwipe' },
-            { name: 'SchmoozedYou' },
-            { name: 'Insights' }, // Middle position for non-male
-            { name: 'AIBot' },
+            { name: 'Meet' },
             { name: 'ChatList' },
           ]
         : [
             { name: 'MemeSwipe' },
             { name: 'SchmoozedYou' },
+            { name: 'Meet' },
             { name: 'AIBot' },
-            { name: 'Insights' },
             { name: 'ChatList' },
           ];
       // Special case: 'meme' resets to home without tab state
@@ -781,7 +804,7 @@ const HomeScreen = ({ navigation }: Props) => {
         });
       }
     },
-    [navigation, shortcutTabVisible, userInfo?.gender]
+    [navigation, shortcutTabVisible]
   );
 
   const markDeeplinkNavigated = useCallback(() => {
@@ -799,7 +822,9 @@ const HomeScreen = ({ navigation }: Props) => {
   const handleDeeplinkNavigation = useCallback(
     (tabName: DeeplinkScreenNames) => {
       if (
-        ['meme', 'sy', 'shortcut', 'chat', 'ai', 'insights'].includes(tabName)
+        ['meme', 'sy', 'shortcut', 'chat', 'ai', 'insights', 'meet'].includes(
+          tabName
+        )
       ) {
         // Skip shortcut if not visible
         if (tabName === 'shortcut' && !shortcutTabVisible) {
@@ -807,7 +832,7 @@ const HomeScreen = ({ navigation }: Props) => {
           return;
         }
         // Navigate to insights screen if shortcut is visible (insights tab doesn't exist in this case)
-        if (tabName === 'insights' && shortcutTabVisible) {
+        if (tabName === 'insights') {
           navigation.navigate('MemePersonalityInsights', {
             screen: 'PersonalityInsightsHome',
             params: {},
@@ -957,91 +982,62 @@ const HomeScreen = ({ navigation }: Props) => {
   return (
     <>
       <BottomSheetProvider>
-        <ScreenFrame>
-          {shortcutTabVisible ? (
-            <HomeScreenTabs.Navigator
-              initialRouteName="MemeSwipe"
-              // sceneContainerStyle={styles.wrapper}
-              screenOptions={tabBarOptions}
-              tabBar={(props) => (
-                <TabBar {...(props as unknown as TabBarProps)} />
-              )}
-            >
-              <HomeScreenTabs.Screen
-                component={MemeSwipeScreen}
-                name="MemeSwipe"
-              />
-              <HomeScreenTabs.Screen
-                component={ShortcutScreen}
-                name="Shortcut"
-              />
-              <HomeScreenTabs.Screen
-                component={SchmoozedYouMatchesScreen}
-                name="SchmoozedYou"
-              />
-              <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
-              <HomeScreenTabs.Screen
-                component={ChatListScreen}
-                name="ChatList"
-              />
-            </HomeScreenTabs.Navigator>
-          ) : userInfo?.gender != 'Male' ? (
-            <HomeScreenTabs.Navigator
-              initialRouteName="MemeSwipe"
-              // sceneContainerStyle={styles.wrapper}
-              screenOptions={tabBarOptions}
-              tabBar={(props) => (
-                <TabBar {...(props as unknown as TabBarProps)} />
-              )}
-            >
-              <HomeScreenTabs.Screen
-                component={MemeSwipeScreen}
-                name="MemeSwipe"
-              />
-              <HomeScreenTabs.Screen
-                component={SchmoozedYouMatchesScreen}
-                name="SchmoozedYou"
-              />
-              <HomeScreenTabs.Screen
-                component={MemePersonalityInsights}
-                name="Insights"
-              />
-              <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
-              <HomeScreenTabs.Screen
-                component={ChatListScreen}
-                name="ChatList"
-              />
-            </HomeScreenTabs.Navigator>
-          ) : (
-            <HomeScreenTabs.Navigator
-              initialRouteName="MemeSwipe"
-              // sceneContainerStyle={styles.wrapper}
-              screenOptions={tabBarOptions}
-              tabBar={(props) => (
-                <TabBar {...(props as unknown as TabBarProps)} />
-              )}
-            >
-              <HomeScreenTabs.Screen
-                component={MemeSwipeScreen}
-                name="MemeSwipe"
-              />
-              <HomeScreenTabs.Screen
-                component={SchmoozedYouMatchesScreen}
-                name="SchmoozedYou"
-              />
-              <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
-
-              <HomeScreenTabs.Screen
-                component={MemePersonalityInsights}
-                name="Insights"
-              />
-              <HomeScreenTabs.Screen
-                component={ChatListScreen}
-                name="ChatList"
-              />
-            </HomeScreenTabs.Navigator>
-          )}
-        </ScreenFrame>
+        <TabBarVisibilityProvider>
+          <ScreenFrame>
+            {shortcutTabVisible ? (
+              <HomeScreenTabs.Navigator
+                initialRouteName="MemeSwipe"
+                // sceneContainerStyle={styles.wrapper}
+                screenOptions={tabBarOptions}
+                tabBar={(props) => (
+                  <TabBar {...(props as unknown as TabBarProps)} />
+                )}
+              >
+                <HomeScreenTabs.Screen
+                  component={MemeSwipeScreen}
+                  name="MemeSwipe"
+                />
+                <HomeScreenTabs.Screen
+                  component={ShortcutScreen}
+                  name="Shortcut"
+                />
+                <HomeScreenTabs.Screen
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYou"
+                />
+                <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
+                <HomeScreenTabs.Screen
+                  component={ChatListScreen}
+                  name="ChatList"
+                />
+              </HomeScreenTabs.Navigator>
+            ) : (
+              <HomeScreenTabs.Navigator
+                initialRouteName="MemeSwipe"
+                // sceneContainerStyle={styles.wrapper}
+                screenOptions={tabBarOptions}
+                tabBar={(props) => (
+                  <TabBar {...(props as unknown as TabBarProps)} />
+                )}
+              >
+                <HomeScreenTabs.Screen
+                  component={MemeSwipeScreen}
+                  name="MemeSwipe"
+                />
+                <HomeScreenTabs.Screen
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYou"
+                />
+                <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
+                <HomeScreenTabs.Screen component={AIBotFlow} name="Insights" />
+                <HomeScreenTabs.Screen
+                  component={ChatListScreen}
+                  name="ChatList"
+                />
+              </HomeScreenTabs.Navigator>
+            )}
+          </ScreenFrame>
+        </TabBarVisibilityProvider>
         <BottomSheet
           ref={notificationInterventionRef}
           onDismiss={onNotificationInterventionDismiss}

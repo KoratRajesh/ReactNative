@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { useIsFocused } from '@react-navigation/native';
 import { FeedWidgetType, ProductNugdeProps } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
@@ -31,6 +32,7 @@ export const useWidgetRotation = ({
   interruptWidget,
   userGender,
 }: UseWidgetRotationProps) => {
+  const isFocused = useIsFocused();
   const REGULAR_WIDGET_DURATION = getWidgetDuration(userGender);
   const [currentWidgetIndex, setCurrentWidgetIndex] = useState(0);
   const [shownWidgets, setShownWidgets] = useState<Set<FeedWidgetType>>(
@@ -58,6 +60,7 @@ export const useWidgetRotation = ({
 
   //when it appears mark as shown
   useEffect(() => {
+    if (!isFocused) return;
     if (eligibleWidgets.length > 0 && isReady) {
       const currentWidget = eligibleWidgets[currentWidgetIndex];
       if (currentWidget && !shownWidgets.has(currentWidget.type)) {
@@ -68,10 +71,11 @@ export const useWidgetRotation = ({
         });
       }
     }
-  }, [currentWidgetIndex, eligibleWidgets, shownWidgets, isReady]);
+  }, [currentWidgetIndex, eligibleWidgets, shownWidgets, isReady, isFocused]);
 
   //load state from storage
   useEffect(() => {
+    if (!isFocused) return;
     if (initialSkipDoneRef.current || eligibleWidgets.length === 0) return;
     const loadState = () => {
       try {
@@ -93,11 +97,9 @@ export const useWidgetRotation = ({
           );
 
           if (index !== -1) {
-            // skip the one that was shown previously and move to the next available one.
             let nextIndex = (index + 1) % eligibleWidgets.length;
             let attempts = 0;
 
-            // next widget that has not been shown in this cycle
             while (
               attempts < eligibleWidgets.length &&
               loadedShownWidgets.has(eligibleWidgets[nextIndex].type)
@@ -106,7 +108,6 @@ export const useWidgetRotation = ({
               attempts++;
             }
 
-            // if all eligible widgets have been shown, reset the cycle
             if (attempts >= eligibleWidgets.length) {
               setShownWidgets(new Set());
               setCurrentWidgetIndex(0);
@@ -117,13 +118,11 @@ export const useWidgetRotation = ({
             initialSkipDoneRef.current = true;
             setRemainingTime(REGULAR_WIDGET_DURATION);
           } else {
-            // if the saved widget is no longer eligible, start from the first eligible one
             setCurrentWidgetIndex(0);
             setRemainingTime(REGULAR_WIDGET_DURATION);
             initialSkipDoneRef.current = true;
           }
         } else {
-          // no previous state, start fresh
           initialSkipDoneRef.current = true;
         }
         setIsReady(true);
@@ -133,48 +132,56 @@ export const useWidgetRotation = ({
       }
     };
     loadState();
-  }, [eligibleWidgets, eligibleWidgets.length, REGULAR_WIDGET_DURATION]);
+  }, [eligibleWidgets, REGULAR_WIDGET_DURATION, isFocused]);
 
+  const isMovingRef = useRef(false);
   const moveToNextWidget = useCallback(
     (forcedWidgets?: ProductNugdeProps[]) => {
-      const list = forcedWidgets || eligibleWidgets;
-      if (list.length === 0) return;
+      if (!isFocused || isMovingRef.current) return;
+      isMovingRef.current = true;
+      try {
+        const list = forcedWidgets || eligibleWidgets;
+        if (list.length === 0) return;
 
-      const currentWidget = list[currentIndexRef.current];
-      const newShownWidgets = new Set(shownWidgetsRef.current);
-      if (currentWidget) {
-        newShownWidgets.add(currentWidget.type);
+        const currentWidget = list[currentIndexRef.current];
+        const newShownWidgets = new Set(shownWidgetsRef.current);
+        if (currentWidget) {
+          newShownWidgets.add(currentWidget.type);
+        }
+
+        setShownWidgets(newShownWidgets);
+
+        let nextIndex = (currentIndexRef.current + 1) % list.length;
+        let attempts = 0;
+        while (
+          attempts < list.length &&
+          newShownWidgets.has(list[nextIndex].type)
+        ) {
+          nextIndex = (nextIndex + 1) % list.length;
+          attempts++;
+        }
+
+        if (attempts >= list.length) {
+          setShownWidgets(new Set());
+          nextIndex = 0;
+        }
+
+        setCurrentWidgetIndex(nextIndex);
+        setRemainingTime(REGULAR_WIDGET_DURATION);
+        console.log(
+          '🔄 OG Cycle: Moving to next widget ->',
+          list[nextIndex].type
+        );
+      } finally {
+        isMovingRef.current = false;
       }
-
-      setShownWidgets(newShownWidgets);
-
-      let nextIndex = (currentIndexRef.current + 1) % list.length;
-      let attempts = 0;
-      while (
-        attempts < list.length &&
-        newShownWidgets.has(list[nextIndex].type)
-      ) {
-        nextIndex = (nextIndex + 1) % list.length;
-        attempts++;
-      }
-
-      if (attempts >= list.length) {
-        setShownWidgets(new Set());
-        nextIndex = 0;
-      }
-
-      setCurrentWidgetIndex(nextIndex);
-      setRemainingTime(REGULAR_WIDGET_DURATION);
-      console.log(
-        '🔄 OG Cycle: Moving to next widget ->',
-        list[nextIndex].type
-      );
     },
-    [eligibleWidgets, REGULAR_WIDGET_DURATION]
+    [eligibleWidgets, REGULAR_WIDGET_DURATION, isFocused]
   );
 
   //handle interrupt logic (Overwrite Logic)
   useEffect(() => {
+    if (!isFocused) return;
     if (
       interruptWidget &&
       interruptWidget.type !== lastInterruptTypeRef.current
@@ -186,13 +193,14 @@ export const useWidgetRotation = ({
       lastInterruptTypeRef.current = null;
       interruptTimerRef.current = 0;
     }
-  }, [interruptWidget]);
+  }, [interruptWidget, isFocused]);
 
-  // Combined timer : Regular widgets consume timer in background even during overwrite
+  // Combined timer
   useEffect(() => {
+    if (!isFocused) return;
+
     const staticWidget = eligibleWidgets.find((w) => w.isStatic);
     const timer = setInterval(() => {
-      // consume interrupt timer if active
       if (interruptTimerRef.current > 0) {
         interruptTimerRef.current -= 1;
         if (interruptTimerRef.current === 0) {
@@ -200,25 +208,31 @@ export const useWidgetRotation = ({
         }
       }
 
-      // Only consume OG Cycle Timer if no interrupt and no static widget
       if (interruptTimerRef.current === 0 && !staticWidget) {
         setRemainingTime((prev) => {
-          if (prev <= 1) {
-            moveToNextWidget();
-            return REGULAR_WIDGET_DURATION;
+          const nextValue = prev - 1;
+          if (nextValue <= 0) {
+            return -1;
           }
-          return prev - 1;
+          return nextValue;
         });
       }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [moveToNextWidget, eligibleWidgets, REGULAR_WIDGET_DURATION]);
+  }, [eligibleWidgets, REGULAR_WIDGET_DURATION, isFocused]);
+
+  // Handle move side effect
+  useEffect(() => {
+    if (isFocused && remainingTime === -1) {
+      moveToNextWidget();
+    }
+  }, [remainingTime, moveToNextWidget, isFocused]);
 
   // Persistent saving
   useEffect(() => {
+    if (!isFocused || !isReady) return;
     const save = () => {
-      if (!isReady) return;
       const currentWidget = eligibleWidgets[currentWidgetIndex];
       const state: RotationState = {
         currentWidgetType: currentWidget?.type || null,
@@ -237,20 +251,33 @@ export const useWidgetRotation = ({
     remainingTime,
     shownWidgets,
     isReady,
+    isFocused,
   ]);
 
   const staticWidget = eligibleWidgets.find((w) => w.isStatic);
 
+  const memoizedCurrentWidget = useMemo(() => {
+    if (!isReady) return null;
+    return (
+      interruptWidget || staticWidget || eligibleWidgets[currentWidgetIndex]
+    );
+  }, [
+    isReady,
+    interruptWidget,
+    staticWidget,
+    eligibleWidgets,
+    currentWidgetIndex,
+  ]);
+
+  const memoizedRemainingTime = useMemo(() => {
+    if (interruptTimerRef.current > 0) return interruptTimerRef.current;
+    if (staticWidget) return 0;
+    return remainingTime;
+  }, [remainingTime, staticWidget]);
+
   return {
-    currentWidget: isReady
-      ? interruptWidget || staticWidget || eligibleWidgets[currentWidgetIndex]
-      : null,
-    remainingTime:
-      interruptTimerRef.current > 0
-        ? interruptTimerRef.current
-        : staticWidget
-        ? 0
-        : remainingTime,
+    currentWidget: memoizedCurrentWidget,
+    remainingTime: memoizedRemainingTime,
     isInterrupted: !!interruptWidget || !!staticWidget,
   };
 };

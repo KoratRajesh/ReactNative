@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   DashedLine,
   Divider,
@@ -6,14 +7,15 @@ import {
   StyledText,
   TickIcon,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions } from '@foundation';
-import { useAppAssets, useMemeSeedsQueryV2, useUserDetailsQuery } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { Fragment, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
-import styles from './styles';
+import { colors, dimensions } from '@foundation';
+import { useAppAssets, useMemeSeedsQueryV2, useUserDetailsQuery } from '@hooks';
+
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
+import styles from './styles';
+
 const DIVIDER_COLOR = colors.divider.dividerWhiteDiv;
 
 const StepOnboardModal = ({ onClose }: Props) => {
@@ -62,10 +64,13 @@ const StepOnboardModal = ({ onClose }: Props) => {
     const hasMemePreference = memeVibeSeeds.some((category) =>
       category.topics.some((topic) => topic.isFollowed)
     );
+    const profiledetailsCompleted =
+      userData?.firstName && userData?.gender && userData?.dob;
+
     return [
       {
         name: 'Profile Details',
-        isCompleted: photoDetails.hasPhoto,
+        isCompleted: profiledetailsCompleted,
       },
       {
         name: 'Dating Preferences',
@@ -76,7 +81,13 @@ const StepOnboardModal = ({ onClose }: Props) => {
         isCompleted: hasMemePreference,
       },
     ];
-  }, [memeVibeSeeds, photoDetails.hasPhoto, userData?.datingIntentions]);
+  }, [
+    memeVibeSeeds,
+    userData?.datingIntentions,
+    userData?.dob,
+    userData?.firstName,
+    userData?.gender,
+  ]);
 
   const renderSteps = steps.map((step, index) => {
     return (

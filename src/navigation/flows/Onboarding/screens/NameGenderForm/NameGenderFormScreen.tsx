@@ -25,7 +25,7 @@ import { NameField } from './components';
 import { styles } from './styles';
 import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
 
-import { OldUnderAgeDetails } from '@api/v1/auth/types';
+import { FlowName, OldUnderAgeDetails } from '@api/v1/auth/types';
 import FastImage from '@d11/react-native-fast-image';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
@@ -254,7 +254,10 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar progress={2} />
+        <ProfileProgressBar
+          flowName={FlowName.LOW_EFFORT}
+          stepName="NameGenderForm"
+        />
         <View style={styles.metaText}>
           <StyledText variant="h2">{`What's your first name?`}</StyledText>
         </View>

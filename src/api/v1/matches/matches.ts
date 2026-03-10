@@ -1,19 +1,6 @@
-import {
-  GlobalAISerchHistoryResponse,
-  GlobalAISerchHistoryResponseRaw,
-  GlobalSerchMiniProfiles,
-  GlobalSerchMiniProfilesRaw,
-  MatchProfile,
-  MatchRaw,
-  SyMiniViewRaw,
-  WidgetDetailsRaw,
-} from '@api/v3/matches/types';
-import {
-  transformSingleMatch,
-  transformWidgetState,
-} from '@api/v3/matches/utils';
-import { fetcher, getHeaders } from '../../utils';
 import type {
+  AdvancedFiltersAPIResponse,
+  AdvancedFiltersPayload,
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
@@ -30,21 +17,38 @@ import type {
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
+  UpdateOracleFeedbackPayload,
   UpdateSyFiltersPayload,
-  AdvancedFiltersPayload,
-  AdvancedFiltersAPIResponse,
 } from './types';
+import {
+  GlobalAISerchHistoryResponse,
+  GlobalAISerchHistoryResponseRaw,
+  GlobalSerchMiniProfiles,
+  GlobalSerchMiniProfilesRaw,
+  MatchProfile,
+  MatchRaw,
+  OracleCuratedForYouCategorie,
+  OracleCuratedForYouRaw,
+  SyMiniViewRaw,
+  WidgetDetailsRaw,
+} from '@api/v3/matches/types';
 import {
   crushDataTransformer,
   transformMatchReactionData,
   transformSyFilters,
 } from './utils';
+import { fetcher, getHeaders } from '../../utils';
+import {
+  transformSingleMatch,
+  transformWidgetState,
+} from '@api/v3/matches/utils';
 
-import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
-import { convertKeysToCamel } from '@utils/utility';
 import { AvailableItemRaw } from '../products/types';
-import { transformAvailableItemsData } from '../products/utils';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { convertKeysToCamel } from '@utils/utility';
+import { transformAvailableItemsData } from '../products/utils';
+import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
+import { BasePayload } from '@api/misc/app/types';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -167,6 +171,19 @@ const updateSyFilters = async ({
 }: UpdateSyFiltersPayload) => {
   return await fetcher<BaseAPIResponse>(
     `${PATH_PREFIX}/schmoozed-you/filters`,
+    {
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+const updateOracleFeedback = async ({
+  authToken,
+  payload,
+}: UpdateOracleFeedbackPayload) => {
+  return await fetcher<BaseAPIResponse>(
+    `${PATH_PREFIX}/pending-match/oracle/feedback`,
     {
       headers: getHeaders({ authToken }),
       body: JSON.stringify(payload),
@@ -362,6 +379,94 @@ const requestNotifyMe = async ({ queryId }: { queryId: string }) => {
   return data;
 };
 
+const getOracleCuratedForYou = async () => {
+  const response = await fetcher<{
+    data: OracleCuratedForYouRaw;
+  }>(`${PATH_PREFIX}/pending-match/oracle/curated-for-you`, {
+    method: 'GET',
+  });
+
+  return {
+    categories: convertKeysToCamel(
+      response.data.categories
+    ) as OracleCuratedForYouCategorie[],
+    captureAboutMe: response.data.capture_about_me,
+    captureIdealMatch: response.data.capture_ideal_match,
+    state: response.data.state,
+    shouldEnableNotify: response.data.should_enable_notify,
+    curationId: response.data?.curation_id,
+  };
+};
+
+const getOracleRevealPendingMatchesPaginated = async ({
+  limit,
+  offset,
+}: {
+  limit?: number;
+  offset?: number;
+}) => {
+  // Build query string for pagination
+  const params = new URLSearchParams();
+  if (limit !== undefined) params.append('limit', limit.toString());
+  if (offset !== undefined) params.append('offset', offset.toString());
+  const queryString = params.toString();
+
+  const url = `${PATH_PREFIX}/pending-match/oracle/revealed-matches${
+    queryString ? `?${queryString}` : ''
+  }`;
+
+  const response = await fetcher<{
+    data: {
+      pending_matches: MatchRaw[];
+      pending_matches_total_count: number;
+    };
+  }>(url, {
+    method: 'GET',
+  });
+  const responseData = response.data || response;
+
+  return {
+    pendingMatches: (responseData.pending_matches || []).map(
+      transformSingleMatch
+    ),
+    pendingMatchesCountTotal: responseData.pending_matches_total_count,
+  };
+};
+
+const requestOracleNotifyMe = async ({ authToken }: BasePayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/pending-match/oracle/notify-me`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({ should_notify: true }),
+    }
+  );
+  return success;
+};
+
+const revealOraclePendingMatch = async ({
+  userId,
+  curationId,
+}: {
+  userId: number;
+  curationId?: string;
+}) => {
+  const queryParams = curationId ? `?curation_id=${curationId}` : '';
+  const response = await fetcher<{
+    data: { pending_match: MatchRaw; purchased_item_details: AvailableItemRaw };
+  }>(`${PATH_PREFIX}/pending-match/oracle/reveal/${userId}${queryParams}`, {
+    method: 'GET',
+  });
+
+  return {
+    purchaseItemDetails: transformAvailableItemsData(
+      response.data.purchased_item_details
+    ),
+    pendingMatch: transformSingleMatch(response.data.pending_match),
+  };
+};
+
 const getShouldShowMatchFeedback = async ({
   authToken,
   otherUserId,
@@ -423,7 +528,7 @@ const getUndoSnoozeProfiles = async ({
   return {
     userVariant: data.user_variant,
     schmoozedYou: format(data.profiles.SCHMOOZED_YOU),
-    pendingMatch: format(data.profiles.PENDING_MATCH),
+    pendingMatch: format(),
     shortcut: format(data.profiles.SHORTCUT),
     aiSearch: format(data.profiles.U1_AI_SEARCH_REVEAL),
   };
@@ -553,4 +658,9 @@ export {
   updateUserFeedbackOnPendingNlsSearchResult,
   setAdvancedFilters,
   resetAdvancedFilters,
+  requestOracleNotifyMe,
+  revealOraclePendingMatch,
+  getOracleCuratedForYou,
+  updateOracleFeedback,
+  getOracleRevealPendingMatchesPaginated,
 };

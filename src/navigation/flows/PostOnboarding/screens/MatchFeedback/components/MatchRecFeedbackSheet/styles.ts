@@ -42,15 +42,6 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     justifyContent: 'center',
   },
-  notch: {
-    alignSelf: 'center',
-    backgroundColor: colors.divider.dividerWhiteDiv,
-    borderRadius: 3,
-    height: dimensions[1.5],
-    position: 'absolute',
-    top: dimensions[2],
-    width: dimensions[13],
-  },
   photoWrap: {
     alignSelf: 'center',
     aspectRatio: 0.75,
@@ -72,7 +63,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   topViewWrap: {
-    height: dimensions[72],
+    height: dimensions[68],
     justifyContent: 'flex-end',
   },
   verifyIconWrapper: {

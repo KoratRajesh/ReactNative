@@ -71,7 +71,10 @@ const ProfessionWrapper = ({
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar progress={4} />
+        <ProfileProgressBar
+          flowName={userData?.flowName}
+          stepName={'Profession'}
+        />
         <View style={styles.metaText}>
           <StyledText variant="h3">{getTitle()}</StyledText>
           <StyledText

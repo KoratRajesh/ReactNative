@@ -1,5 +1,4 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { PrimaryButton, Show, StyledText, TopNavIconButton } from '@components';
 import {
   ChatInputBox,
   ChatInputBoxReplyTag,
@@ -12,13 +11,13 @@ import type {
   TextMessage,
   UserSentMessage,
 } from '@types';
+import { PrimaryButton, Show, StyledText, TopNavIconButton } from '@components';
 import {
   QueryKeyGenerator,
   convertCamelToSnake,
   createTextMessage,
 } from '@utils';
 import { colors, gridSystem } from '@foundation';
-import { useEffect, useRef, useState } from 'react';
 import {
   useChatAssistantDetailsQuery,
   useChatMessagesQuery,
@@ -26,10 +25,12 @@ import {
   useSendAIBotMessageMutation,
   useSendMessageMutation,
 } from '@hooks';
+import { useEffect, useRef, useState } from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import ChatProfileSctionReplyCard from '../ChatProfileSctionReplyCard';
+import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import type { Props } from './types';
 import { USER_CAME_COUNT } from '../Genie/constants';
@@ -40,7 +41,6 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
-import FastImage from '@d11/react-native-fast-image';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -74,7 +74,6 @@ const InputBox = ({
     !hideAIAssistant
   );
 
-  console.log('onChangeText 2', onChangeText);
   const [showNudge, setShowNudge] = useState(false);
   const client = useQueryClient();
   const clearReply = () => {
@@ -343,6 +342,7 @@ const InputBox = ({
                 chatRoomId={chatRoomId}
                 reply={replyDetails.message}
                 selfUserId={selfUserId}
+                onClearProfileSctionReply={onClearProfileSctionReply}
                 onSend={mutate}
               />
             </Show>

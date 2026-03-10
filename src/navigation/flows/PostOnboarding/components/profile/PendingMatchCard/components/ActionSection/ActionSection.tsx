@@ -22,7 +22,7 @@ const ActionSection = ({
   showClose = false,
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
-  const totalSupervibes = availableItems?.itemsAvailable.superlike ?? 0;
+  const totalSupervibes = availableItems?.itemsAvailable?.superlike ?? 0;
 
   const isAMatchRec = variant == 'green' && matchType === 'pending';
   const borderColor =

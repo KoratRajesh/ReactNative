@@ -98,6 +98,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       undoFrom,
       isFromAiSearch,
       screenType,
+      analyticsProps = {},
     },
     ref
   ) => {
@@ -139,11 +140,16 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     };
 
     const totalUndosLeft =
-      purchasedItemsDetails?.itemsAvailable.undoSnooze ?? 0;
+      purchasedItemsDetails?.itemsAvailable?.undoSnooze ?? 0;
     const undoInfo = useUndoProfileQuery({});
     const latestUndoProfile = undoInfo?.shortcut;
     const undoVariant = undoInfo?.userVariant;
 
+    const flowName =
+      screenType === 'U1_ORACLE_CURATED_PENDING' ||
+      screenType === 'U1_ORACLE_CURATED_REVEAL'
+        ? 'match_maker'
+        : null;
     const commonMixPanelProperties = useMemo(() => {
       const isRecentMatch = recentMatches.some(
         (match) =>
@@ -202,8 +208,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         user_zodiac: myZodiac || 'not visible',
         other_user_zodiac: u2Zodiac || 'not visible',
         are_zodiacs_same: areZodiacsSame,
+        ...(flowName ? { flow: flowName } : {}),
       };
     }, [
+      flowName,
       isUndoProfile,
       recentMatches,
       data.otherUserProfile,
@@ -293,22 +301,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
                 Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
               )
             : 0;
-        console.log('>>event properties', {
-          ...getCommonProperties(),
-          ...commonMixPanelProperties,
-          ...(properties ?? {}),
-          time_spent,
-          ai_search_type:
-            screenType === 'U1_AI_SEARCH_REVEAL' ||
-            screenType === 'U1_AI_SEARCH_PENDING'
-              ? 'GLOBAL_SEARCH'
-              : isFromAiSearch
-              ? 'MATCH_SEARCH'
-              : '',
-          is_revealed_profile:
-            screenType === 'U1_AI_SEARCH_REVEAL' ||
-            screenType === 'U1_AI_SEARCH_PENDING',
-        });
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,
@@ -316,8 +308,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             ...getCommonProperties(),
             ...commonMixPanelProperties,
             ...(properties ?? {}),
+            ...analyticsProps,
             time_spent,
             ai_search_type:
+              screenType === 'U1_ORACLE_CURATED_PENDING' ||
+              screenType === 'U1_ORACLE_CURATED_REVEAL' ||
               screenType === 'U1_AI_SEARCH_REVEAL' ||
               screenType === 'U1_AI_SEARCH_PENDING'
                 ? 'GLOBAL_SEARCH'
@@ -325,6 +320,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
                 ? 'MATCH_SEARCH'
                 : '',
             is_revealed_profile:
+              screenType === 'U1_ORACLE_CURATED_PENDING' ||
+              screenType === 'U1_ORACLE_CURATED_REVEAL' ||
               screenType === 'U1_AI_SEARCH_REVEAL' ||
               screenType === 'U1_AI_SEARCH_PENDING',
           },
@@ -337,6 +334,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         isFromAiSearch,
         screenType,
         startTime,
+        analyticsProps,
       ]
     );
 
@@ -361,6 +359,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         logMatchEvent('Superlike Button', {
           isFloatingButton: floatingButton,
           ai_search_type:
+            screenType === 'U1_ORACLE_CURATED_PENDING' ||
+            screenType === 'U1_ORACLE_CURATED_REVEAL' ||
             screenType === 'U1_AI_SEARCH_REVEAL' ||
             screenType === 'U1_AI_SEARCH_PENDING'
               ? 'GLOBAL_SEARCH'
@@ -368,6 +368,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               ? 'MATCH_SEARCH'
               : '',
           is_revealed_profile:
+            screenType === 'U1_ORACLE_CURATED_PENDING' ||
+            screenType === 'U1_ORACLE_CURATED_REVEAL' ||
             screenType === 'U1_AI_SEARCH_REVEAL' ||
             screenType === 'U1_AI_SEARCH_PENDING',
           ...globalAiSearchCommonProperties(),
@@ -407,9 +409,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         logMatchEvent('Schmooze Button', {
           isFloatingButton: floatingButton,
           is_revealed_profile:
+            screenType === 'U1_ORACLE_CURATED_PENDING' ||
+            screenType === 'U1_ORACLE_CURATED_REVEAL' ||
             screenType === 'U1_AI_SEARCH_REVEAL' ||
             screenType === 'U1_AI_SEARCH_PENDING',
           ai_search_type:
+            screenType === 'U1_ORACLE_CURATED_PENDING' ||
+            screenType === 'U1_ORACLE_CURATED_REVEAL' ||
             screenType === 'U1_AI_SEARCH_REVEAL' ||
             screenType === 'U1_AI_SEARCH_PENDING'
               ? 'GLOBAL_SEARCH'
@@ -499,6 +505,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       logMatchEvent('Snooze Button', {
         isFloatingButton: floatingButton,
         ai_search_type:
+          screenType === 'U1_ORACLE_CURATED_PENDING' ||
+          screenType === 'U1_ORACLE_CURATED_REVEAL' ||
           screenType === 'U1_AI_SEARCH_REVEAL' ||
           screenType === 'U1_AI_SEARCH_PENDING'
             ? 'GLOBAL_SEARCH'
@@ -506,6 +514,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             ? 'MATCH_SEARCH'
             : '',
         is_revealed_profile:
+          screenType === 'U1_ORACLE_CURATED_PENDING' ||
+          screenType === 'U1_ORACLE_CURATED_REVEAL' ||
           screenType === 'U1_AI_SEARCH_REVEAL' ||
           screenType === 'U1_AI_SEARCH_PENDING',
         ...globalAiSearchCommonProperties(),

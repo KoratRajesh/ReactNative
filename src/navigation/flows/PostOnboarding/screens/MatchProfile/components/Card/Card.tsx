@@ -248,10 +248,10 @@ const CardContent = ({
           variant="blue"
           mediaDetails={{
             url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
-            blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+            blurHash: otherUserProfile.userMedia[0]?.contentBlurhash ?? '',
           }}
           showUGCBadge={
-            otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+            otherUserProfile.ugcUserData?.type === 'UGC_FEATURED_CREATOR'
           }
           onPressPhoto={() => onTapPhotos(0)}
         >
@@ -261,6 +261,7 @@ const CardContent = ({
             isVerified={otherUserProfile.isProfileVerified}
             name={otherUserProfile.firstName}
             pronouns={otherUserProfile.pronouns}
+            showActiveStatus={!!otherUserProfile.activityStatus}
           />
         </ProfilePicTile>
       </PaddedWrapper>
@@ -287,12 +288,12 @@ const CardContent = ({
             variant="blue"
             mediaDetails={{
               url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
-              blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
-              photoId: otherUserProfile.userMedia[0].userMediaId,
+              blurHash: otherUserProfile.userMedia[0]?.contentBlurhash ?? '',
+              photoId: otherUserProfile.userMedia[0]?.userMediaId,
               caption: otherUserProfile.userMedia[0]?.caption,
             }}
             showUGCBadge={
-              otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+              otherUserProfile.ugcUserData?.type === 'UGC_FEATURED_CREATOR'
             }
             onPressPhoto={() => onTapPhotos(0)}
           >
@@ -301,6 +302,7 @@ const CardContent = ({
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}
+              showActiveStatus={!!otherUserProfile.activityStatus}
             />
           </ProfilePicTile>
         </PaddedWrapper>
@@ -317,7 +319,7 @@ const CardContent = ({
         <Show when={matchCompatibility.showCard}>
           <View onLayout={_setPovCardDimensions}>
             <HumorMatchCard
-              humorScore={matchDetails.humorMatchPercentage.toString()}
+              humorScore={`${matchDetails?.humorMatchPercentage ?? 0}`}
               isPovCardVisible={isPovCardVisible}
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
@@ -349,6 +351,7 @@ const CardContent = ({
           <PaddedWrapper>
             <PhotoDumpField
               otherUserId={otherUserProfile.userId}
+              otherUserName={otherUserProfile.firstName}
               ownerName={otherUserProfile.firstName}
               showReplyButton={showReplyButton}
               variant="blue"

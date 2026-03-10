@@ -200,9 +200,7 @@ const Header = React.memo(
       }
     }, [navigation]);
     const u2_pokes_count = useMemo(() => {
-      return (
-        syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0
-      );
+      return syGrid?.find((item) => item.title == 'POKE')?.data?.length ?? 0;
     }, [syGrid]);
     const onPokeHeaderPress = useCallback(() => {
       navigation.navigate('SchmoozedYou');

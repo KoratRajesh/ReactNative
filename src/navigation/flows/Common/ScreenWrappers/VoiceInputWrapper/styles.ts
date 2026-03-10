@@ -1,0 +1,292 @@
+import {
+  GTMaruFont,
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+} from '@foundation';
+
+import { StyleSheet } from 'react-native';
+
+const stopBorder = '#BA25123D';
+const textLineBg = '#D9D9D914';
+
+const styles = StyleSheet.create({
+  activeControls: {
+    alignItems: 'center',
+  },
+  avatar: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: 140,
+  },
+  avatarContainer: { gap: dimensions[3] },
+  betaTag: {
+    alignSelf: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_1,
+    borderRadius: borderRadii.full,
+    color: colors.greenShades.gShadesGreen_8,
+    paddingHorizontal: dimensions[1.5],
+    paddingVertical: dimensions[0.5],
+  },
+  bgGradient: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: dimensions[10],
+  },
+  bgImage: {
+    aspectRatio: 1.2,
+    left: 0,
+    opacity: 0.7,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  bgWrap: StyleSheet.absoluteFillObject,
+  botRiya: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: 160,
+  },
+  container: {
+    flex: 1,
+    width: '100%',
+  },
+  contentInside: {
+    borderColor: colors.primary.blueShadesBlue_1,
+    borderRadius: dimensions[10],
+    borderWidth: borderWidths.normal,
+    marginHorizontal: dimensions[5],
+    overflow: 'hidden',
+    paddingHorizontal: dimensions[4],
+  },
+  contentInsideWrap: {
+    gap: dimensions[3],
+    paddingVertical: dimensions[6],
+  },
+  contentIntroInsideWrap: {
+    gap: dimensions[7],
+    paddingTop: dimensions[6],
+  },
+  controllButton: {
+    gap: dimensions[6],
+  },
+  curatingLottie: {
+    height: dimensions[16],
+    width: '100%',
+  },
+  descText: {
+    color: colors.common.white,
+    textAlign: 'center',
+  },
+  divider: {
+    backgroundColor: colors.typography.onyx,
+    height: 1.2,
+    opacity: 0.16,
+  },
+  flex1: {
+    flex: 1,
+  },
+  footer: {
+    borderRadius: dimensions[6],
+    bottom: 30,
+    flexDirection: 'column',
+    gap: dimensions[2],
+    left: dimensions[5],
+    position: 'absolute',
+    right: dimensions[5],
+  },
+  footerIconWrap: {
+    paddingTop: 2.5,
+  },
+  footerInfoWrap: {
+    flexDirection: 'row',
+    gap: dimensions[3],
+  },
+  footerText: {
+    color: colors.typography.onyx,
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    left: 0,
+    paddingHorizontal: dimensions[6],
+    paddingTop: dimensions[4],
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    zIndex: 2,
+  },
+  headerIcon: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    borderColor: colors.typography.blueDivText,
+    borderRadius: borderRadii.full,
+    borderWidth: 1,
+    height: dimensions[8],
+    justifyContent: 'center',
+  },
+  infoText: {
+    color: colors.typography.typoSecondary,
+  },
+  insideWrap: {
+    justifyContent: 'center',
+  },
+  intro: {
+    width: '100%',
+  },
+  introInfo: {
+    alignItems: 'center',
+    gap: dimensions[1],
+  },
+  introSubtitleText: {
+    fontFamily: GTMaruFont.Medium,
+    textAlign: 'center',
+    width: '100%',
+  },
+  introTileText: {
+    color: colors.common.white,
+    textAlign: 'center',
+    width: '100%',
+  },
+  micAction: {
+    alignItems: 'center',
+    gap: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
+  micIcon: {
+    aspectRatio: 1,
+    height: dimensions[8],
+  },
+  micIconInner: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.greenShades.gShadesGreen_9,
+    borderRadius: 35,
+    height: dimensions[15],
+    justifyContent: 'center',
+  },
+  muteUnmuteIcon: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.background.iconGreyBackground,
+    borderRadius: 35,
+    height: dimensions[15],
+    justifyContent: 'center',
+    width: dimensions[15],
+  },
+  pausedState: {
+    flexDirection: 'row',
+    gap: dimensions[15],
+  },
+  privateRecordingText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  privateRecordingWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    height: dimensions[8],
+    justifyContent: 'center',
+    marginHorizontal: -dimensions[4],
+    marginTop: dimensions[2.5],
+  },
+  saveIconInner: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.greenShades.gShadesGreen_9,
+    borderRadius: borderRadii.full,
+    height: dimensions[15],
+    justifyContent: 'center',
+    width: dimensions[15],
+  },
+  shimmerContainer: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_0,
+    borderRadius: borderRadii.md,
+    gap: dimensions[3],
+    height: dimensions[15],
+    justifyContent: 'center',
+    width: '100%',
+  },
+  skipButton: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black_20,
+    borderRadius: borderRadii.full,
+    justifyContent: 'center',
+    marginLeft: 'auto',
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
+  skipText: {
+    color: colors.background.tidalGreen,
+    textAlign: 'center',
+  },
+  statusContainer: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_0,
+    borderRadius: borderRadii.md,
+    height: dimensions[15],
+    justifyContent: 'center',
+    padding: dimensions[3],
+    width: '100%',
+  },
+  statusText: {
+    color: colors.typography.blueDisabled_2,
+  },
+  stopIcon: {
+    backgroundColor: colors.semantics.typoRed,
+    borderColor: stopBorder,
+    borderRadius: 6,
+    borderWidth: 6,
+    height: 30,
+    width: 30,
+  },
+  streamingTextContainer: {
+    padding: 0,
+    width: '100%',
+  },
+  successContentWrap: { alignItems: 'center', gap: dimensions[8] },
+  successLottie: {
+    aspectRatio: 1,
+    height: dimensions[25],
+  },
+  successOverlay: {
+    gap: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  successText: {
+    color: colors.common.white,
+    textAlign: 'center',
+  },
+  textLine1View: {
+    backgroundColor: textLineBg,
+    borderRadius: 20,
+    height: 10,
+    width: '85%',
+  },
+  textLine2View: {
+    backgroundColor: textLineBg,
+    borderRadius: 20,
+    height: 10,
+    width: '70%',
+  },
+  tipWrapper: {
+    alignSelf: 'center',
+  },
+  title: {
+    color: colors.common.white,
+    textAlign: 'center',
+  },
+  wrapper: {
+    alignItems: 'center',
+    flex: 1,
+  },
+});
+
+export default styles;

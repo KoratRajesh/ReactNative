@@ -1,17 +1,15 @@
-import { ScreenFrame, StyledText } from '@components';
-import { useSendFacebookEventMutation, useUserDetailsQuery } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Animated as RNAnimated, View } from 'react-native';
+import { ScreenFrame, StyledText } from '@components';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { AnalyticsManager } from '@managers';
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { Gender } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
-import AnimatedLottieView from 'lottie-react-native';
 import { ProgressRing } from './components';
-import styles from './styles';
 import { Props } from './types';
+import styles from './styles';
+import { useUserDetailsQuery } from '@hooks';
 
 const introLottie = {
   Female: require('@lottie/Onboarding/women-intro.json'),
@@ -53,8 +51,6 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
       gender: data.gender,
     }),
   });
-
-  const { mutate: facebookAdMutate } = useSendFacebookEventMutation({});
 
   const useIntroLottie = (): Gender => {
     return useMemo(() => {
@@ -131,27 +127,10 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
   }, [ringOpacity]);
 
   const navigateToIntroVibeCheckScreen = useCallback(() => {
-    if (userDetails?.gender != 'Non-Binary') {
-      AnalyticsManager.registerAdsEvent(
-        `${userDetails?.gender.toLowerCase()}_user_signed_up`
-      );
-
-      AnalyticsManager.sendAppEventToAdjust(
-        userDetails?.gender === 'Male'
-          ? AdjustEventTokenEnum.MaleUserSignedUp
-          : AdjustEventTokenEnum.FemaleUserSignedUp
-      );
-      facebookAdMutate({
-        eventName:
-          userDetails?.gender === 'Male'
-            ? 'Male User Signed Up'
-            : 'Female User Signed Up',
-      });
-    }
     setTimeout(() => {
       navigation.navigate('IntroVibeCheck');
     }, 800);
-  }, [facebookAdMutate, navigation, userDetails?.gender]);
+  }, [navigation]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
