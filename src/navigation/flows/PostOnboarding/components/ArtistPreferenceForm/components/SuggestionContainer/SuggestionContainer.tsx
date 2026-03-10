@@ -76,6 +76,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
             eventName: 'Shuffle button',
           });
         }
+      } else if (flow === 'edit-profile') {
+        if (!sendShuffleEventRef.current) {
+          sendShuffleEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfilePlaylist,
+            eventName: 'Shuffle button',
+          });
+        }
       }
 
       // Calculate the new index by adding 4 to the display index
@@ -134,6 +142,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
           sendSuggestionEventRef.current = true;
           AnalyticsManager.logEvent({
             eventType: EventEnum.OnboardingPlaylist,
+            eventName: 'Added from suggestions',
+          });
+        }
+      } else if (flow === 'edit-profile') {
+        if (!sendSuggestionEventRef.current) {
+          sendSuggestionEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfilePlaylist,
             eventName: 'Added from suggestions',
           });
         }

@@ -236,6 +236,14 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
             eventName: 'Adding from search',
           });
         }
+      } else if (flow === 'edit-profile') {
+        if (!sendSearchEventRef.current) {
+          sendSearchEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfilePlaylist,
+            eventName: 'Adding from search',
+          });
+        }
       }
       addArtist(item);
     };

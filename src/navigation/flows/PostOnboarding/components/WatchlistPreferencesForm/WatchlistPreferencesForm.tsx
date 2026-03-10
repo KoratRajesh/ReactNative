@@ -180,6 +180,14 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
             eventName: 'Adding from search',
           });
         }
+      } else if (flow === 'edit-profile') {
+        if (!sendSearchEventRef.current) {
+          sendSearchEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfileBingelist,
+            eventName: 'Adding from search',
+          });
+        }
       }
       addArtist(item);
     };

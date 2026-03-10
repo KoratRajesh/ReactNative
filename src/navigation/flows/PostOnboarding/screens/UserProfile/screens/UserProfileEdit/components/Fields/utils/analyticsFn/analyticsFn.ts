@@ -53,10 +53,10 @@ const saveButton = (
     eventType: EventEnum.EditProfile,
     eventName: `Save ${field} Button`,
     properties: {
-      option_selected: option,
       onboarding_mode: flowName,
       profile_completion_percentage: profileCompletion,
       ...(flow ? { flow } : {}),
+      ...(option.length > 0 ? { option_selected: option } : {}),
     },
   });
 };

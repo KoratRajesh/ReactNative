@@ -62,6 +62,7 @@ const BioWidget = ({
     select: (data) => ({
       verificationState: data.verificationState,
       onboardingMode: data.flowName,
+      progess: data.profileCompletionPercentage,
     }),
   });
   const { data: welcomeData } = useWelcomeApiQuery();
@@ -98,8 +99,20 @@ const BioWidget = ({
       onPressEdit();
       return;
     }
+    if (!isOnboarding) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfileBio,
+        eventName: 'Add Bio',
+        properties: {
+          profile_completion_percentage: userData?.progess,
+          onboarding_mode: userData?.onboardingMode,
+        },
+      });
+    }
     AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingBio,
+      eventType: isOnboarding
+        ? EventEnum.OnboardingBio
+        : EventEnum.EditProfileBio,
       eventName: 'Option selected',
       properties: {
         option: 'Add a bio',
@@ -130,6 +143,7 @@ const BioWidget = ({
     navigation,
     onPressEdit,
     userData?.onboardingMode,
+    userData?.progess,
     userData?.verificationState,
     isOpenProfileCompletion,
   ]);

@@ -32,6 +32,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 import type { UserProfile } from '@types';
+import {
+  Field,
+  useFieldsAnalytics,
+} from '../UserProfile/screens/UserProfileEdit/components/Fields/utils';
 
 const FIELD_TITLE_MAP: Record<ProfileCompletionFieldType, string> = {
   photos: 'Photos',
@@ -51,6 +55,19 @@ const FIELD_TITLE_MAP: Record<ProfileCompletionFieldType, string> = {
   prompts: 'Prompts',
   verification: 'Verification',
 };
+
+const ANALYTICS_FIELD_MAP: Partial<Record<ProfileCompletionFieldType, Field>> =
+  {
+    hometown: 'Hometown',
+    languages: 'Languages',
+    drinking: 'Drinking',
+    smoking: 'Smoking',
+    height: 'Height',
+    religiousBeliefs: 'Religious Beliefs',
+    work: 'Work',
+    college: 'School',
+    pronoun: 'Pronouns',
+  };
 
 const ProfileCompletionScreen = ({ navigation, route }: Props) => {
   const { field, pendingAction } = route.params;
@@ -136,12 +153,30 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (!screenOpenEventRef.current) {
       screenOpenEventRef.current = true;
-      logEvent(EventEnum.ProfileCompletionScreen, 'Appeared');
+      logEvent(EventEnum.EditProfile, 'Screen Appeared');
     }
   }, [logEvent]);
 
+  const { logSaveButton } = useFieldsAnalytics();
+  const callSaveButtonAnalytics = useCallback(() => {
+    const analyticsField = ANALYTICS_FIELD_MAP[field];
+    if (analyticsField) {
+      const value = pendingData ? Object.values(pendingData)[0] : '';
+      const optionLabel = typeof value === 'string' ? value : '';
+      logSaveButton(analyticsField, optionLabel);
+    } else {
+      if (field === 'moviesShows') {
+        logEvent(EventEnum.EditProfile, 'bingelist : Save button');
+      } else if (field === 'playlist') {
+        logEvent(EventEnum.EditProfile, 'Playlist : Save button');
+      } else {
+        logEvent(EventEnum.EditProfile, 'Save button');
+      }
+    }
+  }, [field, logSaveButton, pendingData, logEvent]);
+
   const onPressSave = useCallback(() => {
-    logEvent(EventEnum.ProfileCompletionScreen, 'Save Button');
+    callSaveButtonAnalytics();
     if (pendingData) {
       // Check if data is actually changed to avoid redundant API calls
       const isChanged = (
@@ -234,6 +269,7 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
       goToNextField();
     }
   }, [
+    callSaveButtonAnalytics,
     pendingData,
     optimisticData,
     queryClient,
@@ -241,11 +277,10 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
     goToNextField,
     field,
     userData,
-    logEvent,
   ]);
 
   const onPressSkip = useCallback(() => {
-    logEvent(EventEnum.ProfileCompletionScreen, 'Skip Button');
+    logEvent(EventEnum.EditProfile, 'Skip Button');
     goToNextField();
   }, [goToNextField, logEvent]);
 

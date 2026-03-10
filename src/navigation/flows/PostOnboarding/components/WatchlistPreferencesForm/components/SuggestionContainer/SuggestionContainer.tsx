@@ -79,6 +79,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
             eventName: 'Shuffle button',
           });
         }
+      } else if (flow === 'edit-profile') {
+        if (!sendShuffleEventRef.current) {
+          sendShuffleEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfileBingelist,
+            eventName: 'Shuffle button',
+          });
+        }
       } else {
         AnalyticsManager.logEvent({
           eventName: 'shuffle_watchlist',
@@ -118,6 +126,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
             sendSuggestionEventRef.current = true;
             AnalyticsManager.logEvent({
               eventType: EventEnum.OnboardingBingelist,
+              eventName: 'Added from suggestions',
+            });
+          }
+        } else if (flow === 'edit-profile') {
+          if (!sendSuggestionEventRef.current) {
+            sendSuggestionEventRef.current = true;
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.EditProfileBingelist,
               eventName: 'Added from suggestions',
             });
           }
