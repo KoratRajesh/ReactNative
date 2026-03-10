@@ -3,7 +3,7 @@ import 'react-native-url-polyfill/auto';
 
 import * as Crypto from 'expo-crypto';
 
-import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { S3Client } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
@@ -55,33 +55,62 @@ const uploadImageToS3 = async ({
   const isContentPath = filePath.includes('content://');
 
   if (isPhotoLibraryPath) {
-    const result = await manipulateAsync(filePath, [], {
-      format: SaveFormat.JPEG,
-    });
+    const ref = await ImageManipulator.manipulate(filePath).renderAsync();
+    const result = await ref.saveAsync({ format: SaveFormat.JPEG });
     filePath = result.uri;
     fileType = 'jpeg';
   }
 
   if (isAssetLibraryPath) {
-    const result = await manipulateAsync(filePath, [], {
-      format: SaveFormat.JPEG,
-    });
+    const ref = await ImageManipulator.manipulate(filePath).renderAsync();
+    const result = await ref.saveAsync({ format: SaveFormat.JPEG });
     filePath = result.uri;
     fileType = 'jpeg';
   }
 
   if (isContentPath) {
-    const result = await manipulateAsync(filePath, [], {
-      format: SaveFormat.JPEG,
-    });
+    const ref = await ImageManipulator.manipulate(filePath).renderAsync();
+    const result = await ref.saveAsync({ format: SaveFormat.JPEG });
     filePath = result.uri;
     fileType = 'jpeg';
+  }
+
+  // Compress image to under 1MB if needed
+  const imageTypes = ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'];
+  if (imageTypes.includes(fileType)) {
+    const MAX_SIZE = 1024 * 1024; // 1MB
+    const tempCleanPath = filePath.replace('file://', '');
+    const stats = await RNFetchBlob.fs.stat(tempCleanPath);
+
+    if (stats.size > MAX_SIZE) {
+      let quality = Math.min(0.9, MAX_SIZE / stats.size);
+      let compressedUri = filePath;
+
+      while (quality > 0) {
+        const ref = await ImageManipulator.manipulate(
+          compressedUri
+        ).renderAsync();
+        const result = await ref.saveAsync({
+          format: SaveFormat.JPEG,
+          compress: quality,
+        });
+        const newStats = await RNFetchBlob.fs.stat(
+          result.uri.replace('file://', '')
+        );
+        compressedUri = result.uri;
+        if (newStats.size <= MAX_SIZE) break;
+        quality = Math.max(0, quality - 0.1);
+      }
+
+      filePath = compressedUri;
+      fileType = 'jpeg';
+    }
   }
 
   const uuid = Crypto.randomUUID();
   const cleanFilePath = filePath.replace('file://', '');
 
-  // Create a ReadableStream from the file using chunks to avoid memory issues
+  // Create a ReadableStream from the file using chunks to avoid memory issuese
   const fileStream = new ReadableStream({
     async start(controller) {
       try {

@@ -20,6 +20,7 @@ import {
   FlatList,
   Keyboard,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -311,7 +312,9 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         })),
         options
       );
-      navigation.goBack();
+      setTimeout(() => {
+        navigation.goBack();
+      }, 1000);
     },
     [navigation, onSave, selectedPhotos, trackEvent]
   );
@@ -907,7 +910,8 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       <View style={[styles.container, wrapperStyle]}>
         <KeyboardAdjustableFrame
           style={{
-            marginBottom: bottom,
+            marginBottom:
+              bottom + (Platform.OS === 'android' ? dimensions[3] : 0),
             // marginBottom: keyboardHeight > 0 ? 8 : 36,
           }}
         >

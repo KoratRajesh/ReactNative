@@ -454,7 +454,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           userMediaId: photo.userMediaId,
           uuid: `${photo.userMediaId}`,
         }));
-
         navigation.navigate('PhotoCaption', {
           isUpdate: false,
           flow,
@@ -995,7 +994,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       const selectedPhotoIndex = photosArray.findIndex(
         (p) => p.uuid === (photo?.uuid ?? selectedPhoto?.uuid)
       );
-
       navigation.navigate('PhotoCaption', {
         isUpdate: false,
         flow: 'gallery',
