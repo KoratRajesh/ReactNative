@@ -87,10 +87,12 @@ const Card = forwardRef<EditCardRef, Props>(
       navigateToAllInsights,
       navigateToInsightsMainScreen,
       navigateToAddYourInterests,
+      isFromForceVerification,
     },
     editCardRef
   ) => {
     const navigation = useNavigation<EditProfileNavigationProp>();
+
     const personalityInsightsFieldRef = useRef<FieldRef>(null);
     const interestsFieldRef = useRef<FieldRef>(null);
     const bingeListFieldRef = useRef<FieldRef>(null);
@@ -613,7 +615,11 @@ const Card = forwardRef<EditCardRef, Props>(
                 <FreePremiumCard />
               </Pressable>
             </Show>
-            <PhotoGallery ref={galleryFieldRef} flow="edit-profile" />
+            <PhotoGallery
+              ref={galleryFieldRef}
+              flow="edit-profile"
+              isFromForceVerification={isFromForceVerification}
+            />
             <View style={styles.insidewrapper}>
               <Show
                 when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(

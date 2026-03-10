@@ -70,6 +70,7 @@ export type UserProfileScreenStackParamList = {
     openFrom?: 'profile_landing' | 'Global Ai Search' | undefined;
     openReligiousBeliefs?: boolean;
     openInterests?: boolean;
+    isFromForceVerification?: boolean;
   };
   UserProfileOverview: {
     initialCard?: PurchasableGroupTypes;

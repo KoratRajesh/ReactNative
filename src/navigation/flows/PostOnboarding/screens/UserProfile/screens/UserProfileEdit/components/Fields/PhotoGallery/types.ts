@@ -10,6 +10,7 @@ export type Props = {
   flow: 'edit-profile' | 'profile-completion';
   onLayout?: (offset: number) => void;
   pendingAction?: PhotoPendingAction;
+  isFromForceVerification?: boolean;
 };
 
 export type AddPhotoRef = {

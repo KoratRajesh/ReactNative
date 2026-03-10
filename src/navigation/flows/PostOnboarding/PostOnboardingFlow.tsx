@@ -4526,7 +4526,7 @@ const PostOnboardingFlow = () => {
               navigateToProfileEdit={() => {
                 navigation.navigate('UserProfile', {
                   screen: 'UserProfileEdit',
-                  params: {},
+                  params: { isFromForceVerification: true },
                 });
               }}
             />

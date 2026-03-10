@@ -25,6 +25,7 @@ export type Props = {
   navigateToAddYourInterests: (
     source: 'My Profile' | 'Profile Preview'
   ) => void;
+  isFromForceVerification?: boolean;
 };
 
 export type FieldData = {

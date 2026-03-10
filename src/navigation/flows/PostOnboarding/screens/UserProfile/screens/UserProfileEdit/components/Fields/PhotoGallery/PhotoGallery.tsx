@@ -111,6 +111,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const { mutateAsync } = useUserMediaMutation({});
   const pendingActionHandledRef = useRef<PhotoPendingAction | null>(null);
 
+  const isFromForceVerification = props.isFromForceVerification ?? false;
   const { mutateAsync: initMutation } = useInitDataMutation({});
 
   const { data: userAppConfig } = useFetchInitData({
@@ -634,7 +635,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       flow: 'gallery' | 'camera' | 'ai_photo_picker'
     ) => {
       if (isUpdate) {
-        if (isRejectedFlow) {
+        if (isRejectedFlow || isFromForceVerification) {
           const performUpdate = async () => {
             setIsLoading(true);
             try {
@@ -660,7 +661,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             handleOnSaveUpdate(updatedPhotos, options, flow),
         });
       } else {
-        if (isRejectedFlow) {
+        if (isRejectedFlow || isFromForceVerification) {
           const performAdd = async () => {
             setIsLoading(true);
             try {
@@ -714,6 +715,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [
       isRejectedFlow,
+      isFromForceVerification,
       navigation,
       updatePhotoFromPicker,
       selectedPhoto?.caption,
@@ -1358,7 +1360,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                   cache: 'web',
                 }}
               />
-              {isRejectedFlow ? null : (
+              {isRejectedFlow || isFromForceVerification ? null : (
                 <CaptionView
                   caption={photoData.caption}
                   onPress={() => onPressCaptionView(photoData)}
@@ -1387,7 +1389,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 size="sm"
                 onPress={() => onPressPlusButton('normal')}
               />
-              {aiProfileAssistantAvailable && !isRejectedFlow ? (
+              {aiProfileAssistantAvailable &&
+              !isRejectedFlow &&
+              !isFromForceVerification ? (
                 <CaptionView isEmpty onPress={() => onAiPhotoPress('nudge')} />
               ) : null}
             </Pressable>
@@ -1395,6 +1399,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         }
       }),
     [
+      isFromForceVerification,
       aiProfileAssistantAvailable,
       onAiPhotoPress,
       finalSequence,
@@ -1439,7 +1444,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const hasCaption = (selectedPhoto?.caption ?? '').length > 0;
   const totalItemHeight = 437 + (hasCaption ? 71 : 0);
   const showAIOption =
-    !isRejectedFlow && aiProfileAssistantAvailable && userMedia.length > 0;
+    !isRejectedFlow &&
+    !isFromForceVerification &&
+    aiProfileAssistantAvailable &&
+    userMedia.length > 0;
 
   return (
     <View>

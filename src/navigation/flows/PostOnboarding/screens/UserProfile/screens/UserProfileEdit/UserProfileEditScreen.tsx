@@ -782,6 +782,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
             <Card
               ref={editCardRef}
+              isFromForceVerification={route.params?.isFromForceVerification}
               navigateToAddYourInterests={navigateToAddYourInterests}
               navigateToInsightsMainScreen={navigateToInsightsMainScreen}
               // openProfileCompleteModal={showProfileCompleteModal}
