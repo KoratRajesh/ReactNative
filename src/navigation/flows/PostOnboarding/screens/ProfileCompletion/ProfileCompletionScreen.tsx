@@ -70,7 +70,7 @@ const ANALYTICS_FIELD_MAP: Partial<Record<ProfileCompletionFieldType, Field>> =
   };
 
 const ProfileCompletionScreen = ({ navigation, route }: Props) => {
-  const { field, pendingAction } = route.params;
+  const { field, pendingAction } = route.params ?? {};
   const { data: userData } = useUserDetailsQuery();
   const queryClient = useQueryClient();
   const { mutate: updateUser, isLoading } = useUserDetailsMutation();

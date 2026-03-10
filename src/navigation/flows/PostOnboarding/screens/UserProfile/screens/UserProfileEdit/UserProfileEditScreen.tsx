@@ -787,7 +787,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               navigateToInsightsMainScreen={navigateToInsightsMainScreen}
               // openProfileCompleteModal={showProfileCompleteModal}
               routeToProfileVerification={routeToProfileVerification}
-              scrollTo={route.params.scrollToSection}
+              scrollTo={route.params?.scrollToSection}
               navigateToAllInsights={() => {
                 navigation.navigate('MemePersonalityInsights', {
                   screen: 'AllPersonalityInsightsCards',
