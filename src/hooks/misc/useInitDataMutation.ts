@@ -65,12 +65,9 @@ const useInitDataMutation = ({
         onSuccess(data, userData, context);
       }
     },
-    onError: (error, variables, oldUserData) => {
-      // Roll back data updates and reflect the previous data before mutation.
-      queryClient.setQueryData(QueryKeyGenerator.SelfUser(), oldUserData);
-
+    onError: (error, variables, context) => {
       if (onError) {
-        onError(error, variables, oldUserData);
+        onError(error, variables, context);
       }
     },
     retry: (count: number, error: Error) => {
