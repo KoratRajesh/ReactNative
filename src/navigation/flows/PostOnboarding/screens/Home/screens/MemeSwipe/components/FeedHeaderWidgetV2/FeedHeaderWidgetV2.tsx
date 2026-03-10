@@ -82,7 +82,7 @@ const FeedHeaderWidgetV2 = () => {
   }, [syGrid]);
 
   const pokeProfiles = pokeProfilesData?.suggestions ?? [];
-  const pokeProfile = pokeProfiles[0];
+  const pokeProfile = pokeProfiles?.[0];
 
   const lastPage = insightsData?.pages?.[insightsData.pages.length - 1];
   const remainingSwipeCount = lastPage?.remainingSwipeCount ?? 0;
@@ -182,7 +182,7 @@ const FeedHeaderWidgetV2 = () => {
     }
 
     // P2: Poke
-    if (u2PokesCount > 0 || pokeProfiles.length > 0) {
+    if (u2PokesCount > 0 || pokeProfile?.otherUserProfile) {
       widgets.push({
         type: 'POKE' as const,
         user2:
@@ -192,7 +192,7 @@ const FeedHeaderWidgetV2 = () => {
         photoUrl:
           u2PokesCount > 0
             ? undefined
-            : pokeProfile?.otherUserProfile?.userMedia[0]?.photoUrl,
+            : pokeProfile?.otherUserProfile?.userMedia?.[0]?.photoUrl,
         count: u2PokesCount,
         userGender: userDetails?.gender,
         targetGender:
@@ -261,7 +261,7 @@ const FeedHeaderWidgetV2 = () => {
     widgetDetails?.widgetDetails?.showProgressBar,
     widgetDetails?.widgetDetails.progressBarState?.widgetUserPhotos,
     u2PokesCount,
-    pokeProfiles.length,
+    pokeProfile?.otherUserProfile,
     remainingSwipeCount,
     isInsightRevealed,
     isShortcutAvailable,
@@ -271,9 +271,6 @@ const FeedHeaderWidgetV2 = () => {
     isShortcutMinPostsInteracted,
     souldBeMaleAndMatchWithFemaleOnly,
     matchEquationData?.equation,
-    pokeProfile?.otherUserProfile?.firstName,
-    pokeProfile?.otherUserProfile?.userMedia,
-    pokeProfile?.otherUserProfile?.gender,
   ]);
 
   // Separate Undo from INSIGHT trigger to prevent unnecessary re-memoization on swipe
@@ -281,8 +278,8 @@ const FeedHeaderWidgetV2 = () => {
     if (undoProfile && !undoDismissed) {
       return {
         type: 'UNDO' as const,
-        name: undoProfile.otherUserProfile.firstName,
-        photoUrl: undoProfile.otherUserProfile.userMedia[0].photoUrl,
+        name: undoProfile.otherUserProfile?.firstName,
+        photoUrl: undoProfile.otherUserProfile?.userMedia?.[0]?.photoUrl,
         onTimerExpire: handleUndoExpire,
         undoProgress,
       };
