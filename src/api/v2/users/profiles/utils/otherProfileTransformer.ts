@@ -90,9 +90,10 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
         type: other_user_profile.ugc_user_data.type,
         profileUgcMemes: {
           totalCount:
-            other_user_profile.ugc_user_data.profile_ugc_memes.total_count,
+            other_user_profile.ugc_user_data.profile_ugc_memes?.total_count ??
+            0,
           items: matchUgcMemesTransformer(
-            other_user_profile.ugc_user_data.profile_ugc_memes.items
+            other_user_profile.ugc_user_data.profile_ugc_memes?.items ?? []
           ),
         },
       },

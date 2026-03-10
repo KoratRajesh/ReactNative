@@ -139,7 +139,11 @@ const CardContent = ({
   };
 
   const hasMoreSections = hasValueNotUndefined(moreSections);
-  const { compliments, isSuperliked, pokeNote } = matchUserActions;
+  const {
+    compliments = [],
+    isSuperliked = false,
+    pokeNote,
+  } = matchUserActions ?? {};
 
   const { data: config } = useFetchInitData();
   const haveFreeCompliment = useMemo(() => {
@@ -562,13 +566,16 @@ const CardContent = ({
         ) : null}
 
         <Show
-          when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}
+          when={
+            (otherUserProfile.ugcUserData?.profileUgcMemes?.items?.length ??
+              0) > 0
+          }
         >
           <PaddedWrapper>
             <UgcMemesField
               aiSearchProfile={isFromAiSearch ? data : undefined}
               backgroundTime={backgroundTime}
-              data={otherUserProfile.ugcUserData.profileUgcMemes.items}
+              data={otherUserProfile.ugcUserData?.profileUgcMemes?.items ?? []}
               flow="match"
               isPokeProfile={isPokeProfile}
               matchType={matchType}
@@ -582,7 +589,7 @@ const CardContent = ({
               userProfile={forShortcut ? data : undefined}
               variant={variant}
               totalCount={
-                otherUserProfile.ugcUserData.profileUgcMemes.totalCount
+                otherUserProfile.ugcUserData?.profileUgcMemes?.totalCount ?? 0
               }
               onTapPreview={onTapUgcMemes}
             />

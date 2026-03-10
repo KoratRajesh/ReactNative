@@ -1,13 +1,13 @@
+import { ProductDetails } from '@api/v1/products/types';
 import { useQueryClient } from '@providers';
-import { useSignInStatus } from './auth';
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import { Logger, QueryKeyGenerator } from '@utils';
 import Constants from 'expo-constants';
+import { useMemo } from 'react';
+import { useSignInStatus } from './auth';
+import { usePaginatedShortcutMatchQuery } from './matchData';
 import { useFetchSingleFlowProducts } from './products';
 import { ProductFlow } from './products/useFetchAllFlowsProducts';
-import { ProductDetails } from '@api/v1/products/types';
-import { usePaginatedShortcutMatchQuery } from './matchData';
-import { useMemo } from 'react';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount ?? 0;
@@ -77,15 +77,24 @@ const useShortcutConfigInfo = <
   const { shortcutMatchAvailabilityState, shortcutMatchAvailableCount } =
     shortcutConfigQuery.data ?? {};
 
-  return {
-    ...shortcutConfigQuery,
-    isShortcutMatchAvailable: shortcutMatchAvailabilityState === 2,
-    eligiblePlans: getEligiblePlans(
-      shortcutMatchAvailableCount ?? 0,
-      shortcutScreen?.productDetails ?? []
-    ),
-    isShortcutMinPostsInteracted,
-  };
+  return useMemo(
+    () => ({
+      ...shortcutConfigQuery,
+      isShortcutMatchAvailable: shortcutMatchAvailabilityState === 2,
+      eligiblePlans: getEligiblePlans(
+        shortcutMatchAvailableCount ?? 0,
+        shortcutScreen?.productDetails ?? []
+      ),
+      isShortcutMinPostsInteracted,
+    }),
+    [
+      shortcutConfigQuery,
+      shortcutMatchAvailabilityState,
+      shortcutMatchAvailableCount,
+      shortcutScreen?.productDetails,
+      isShortcutMinPostsInteracted,
+    ]
+  );
 };
 
 export default useShortcutConfigInfo;

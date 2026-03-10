@@ -733,15 +733,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
         return item?.productDetails[0]?.groupType === route.params.groupType;
       });
       if (ind >= 0) {
-        setIndex(ind);
+        if (index !== ind) {
+          setIndex(ind);
+        }
+        carouselRef.current?.scrollTo({ index: ind, animated: false });
+        callOpenEvent(ind);
       }
-      carouselRef.current?.scrollTo({ index: ind, animated: false });
-      setTimeout(() => {
-        setInitialIndexRef.current = true;
-      }, 150);
-      callOpenEvent(ind);
+      setInitialIndexRef.current = true;
     }
-  }, [callOpenEvent, purchaseProducts, route.params.groupType]);
+  }, [callOpenEvent, index, purchaseProducts, route.params.groupType]);
 
   useEffect(() => {
     setIsCarouselSwipeable(route.params.isSwipeable);
@@ -1050,7 +1050,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
               (absoluteProgress > 0.5 ||
                 carouselRef.current?.getCurrentIndex() === 0)
             ) {
-              setIndex(carouselRef.current.getCurrentIndex());
+              const currentIndex = carouselRef.current.getCurrentIndex();
+              if (index !== currentIndex) {
+                setIndex(currentIndex);
+              }
             }
           }}
         />
