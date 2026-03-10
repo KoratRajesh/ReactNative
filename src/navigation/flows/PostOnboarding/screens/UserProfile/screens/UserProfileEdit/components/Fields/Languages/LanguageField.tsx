@@ -15,9 +15,9 @@ const LanguageField = (props, ref) => {
 
   const onPressTile = () => {
     if (languages.length > 0) {
-      logAddTile('Languages');
-    } else {
       logEditTile('Languages', true);
+    } else {
+      logAddTile('Languages');
     }
     navigation.navigate('ProfileCompletion', { field: 'languages' });
   };

@@ -14,7 +14,7 @@ const field = 'Smoking';
 const SmokingField = ({ onSave }, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const { logEditTile, logDeleteButton, logUpdateButton } =
+  const { logEditTile, logDeleteButton, logUpdateButton, logAddTile } =
     useFieldsAnalytics();
   const { data: userData } = useUserDetailsQuery();
   const smokingHabit = userData?.smokingHabit ?? '';
@@ -47,11 +47,12 @@ const SmokingField = ({ onSave }, ref) => {
   };
 
   const onPressTile = () => {
-    logUpdateButton('Smoking');
     if (hasData) {
+      logUpdateButton('Smoking');
       openMenuSheet();
     } else {
-      openBottomSheet();
+      logAddTile('Smoking');
+      navigation.navigate('ProfileCompletion', { field: 'smoking' });
     }
   };
   const onSaveHabit = (label: string) => {

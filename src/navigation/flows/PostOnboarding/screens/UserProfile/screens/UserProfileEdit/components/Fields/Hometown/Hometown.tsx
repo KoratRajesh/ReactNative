@@ -22,8 +22,7 @@ const HometownField = ({ onSave }, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
   const menuSheetRef = useRef<BottomModalRef>(null);
   const queryClient = useQueryClient();
-  const { logEditTile, logDeleteButton, logUpdateButton, logAddTile } =
-    useFieldsAnalytics();
+  const { logDeleteButton, logUpdateButton, logAddTile } = useFieldsAnalytics();
   const { data: userData } = useUserDetailsQuery();
   const hometown = userData?.hometown ?? '';
 
@@ -76,7 +75,6 @@ const HometownField = ({ onSave }, ref) => {
     }
   };
   const openMenuSheet = () => {
-    logEditTile(field, hasData);
     menuSheetRef.current?.present();
   };
   const deleteCTA = () => {
