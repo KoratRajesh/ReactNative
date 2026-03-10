@@ -13,7 +13,19 @@ export const fields = {
   School: 'School',
   Work: 'Work',
   'Zodiac sign': 'Zodiac sign',
+  Pronouns: 'Pronouns',
 };
+const addTile = (field: Field, flowName: string, profileCompletion: number) => {
+  AnalyticsManager.logEvent({
+    eventType: EventEnum.EditProfile,
+    eventName: `Add ${field}`,
+    properties: {
+      onboarding_mode: flowName,
+      profile_completion_percentage: profileCompletion,
+    },
+  });
+};
+
 const editTile = (
   field: Field,
   hasData: boolean,
@@ -34,7 +46,8 @@ const saveButton = (
   field: Field,
   option: string,
   flowName: string,
-  profileCompletion: number
+  profileCompletion: number,
+  flow?: 'add' | 'edit'
 ) => {
   AnalyticsManager.logEvent({
     eventType: EventEnum.EditProfile,
@@ -43,6 +56,7 @@ const saveButton = (
       option_selected: option,
       onboarding_mode: flowName,
       profile_completion_percentage: profileCompletion,
+      ...(flow ? { flow } : {}),
     },
   });
 };
@@ -79,4 +93,5 @@ export {
   saveButton as saveButtonAnalyticsFn,
   deleteButton as deleteButtonAnalyticsFn,
   updateButton as updateButtonAnalyticsFn,
+  addTile as addTileAnalyticsFn,
 };

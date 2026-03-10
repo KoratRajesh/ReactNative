@@ -5,6 +5,7 @@ import {
   saveButtonAnalyticsFn,
   deleteButtonAnalyticsFn,
   updateButtonAnalyticsFn,
+  addTileAnalyticsFn,
 } from './analyticsFn';
 import { Field } from './types';
 
@@ -15,12 +16,26 @@ export const useFieldsAnalytics = () => {
   const profileCompletionPercentage =
     userData?.profileCompletionPercentage ?? 0;
 
+  const logAddTile = (field: Field) => {
+    addTileAnalyticsFn(field, flowName, profileCompletionPercentage);
+  };
+
   const logEditTile = (field: Field, hasData: boolean) => {
     editTileAnalyticsFn(field, hasData, flowName, profileCompletionPercentage);
   };
 
-  const logSaveButton = (field: Field, option: string) => {
-    saveButtonAnalyticsFn(field, option, flowName, profileCompletionPercentage);
+  const logSaveButton = (
+    field: Field,
+    option: string,
+    flow?: 'add' | 'edit'
+  ) => {
+    saveButtonAnalyticsFn(
+      field,
+      option,
+      flowName,
+      profileCompletionPercentage,
+      flow
+    );
   };
 
   const logDeleteButton = (field: Field) => {
@@ -36,5 +51,6 @@ export const useFieldsAnalytics = () => {
     logSaveButton,
     logDeleteButton,
     logUpdateButton,
+    logAddTile,
   };
 };

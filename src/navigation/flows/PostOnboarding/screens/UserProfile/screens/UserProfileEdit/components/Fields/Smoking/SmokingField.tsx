@@ -1,17 +1,9 @@
-import {
-  BottomModal,
-  BottomModalRef,
-  // BottomSheet,
-  // BottomSheetRef,
-} from '@components';
+import { BottomModal, BottomModalRef } from '@components';
 import { useFieldsAnalytics } from '../utils';
-
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
-// import MoreSectionSheet from '../../MoreSectionSheet';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import Toast from 'react-native-toast-message';
@@ -21,9 +13,8 @@ import { EditProfileNavigationProp } from '../../../types';
 const field = 'Smoking';
 const SmokingField = ({ onSave }, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
-  // const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const { logEditTile, logSaveButton, logDeleteButton, logUpdateButton } =
+  const { logEditTile, logDeleteButton, logUpdateButton } =
     useFieldsAnalytics();
   const { data: userData } = useUserDetailsQuery();
   const smokingHabit = userData?.smokingHabit ?? '';
@@ -31,7 +22,6 @@ const SmokingField = ({ onSave }, ref) => {
   const hasData = smokingHabit ? smokingHabit.length > 0 : false;
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      // bottomSheetRef.current?.dismiss();
       if (hasData) onSave();
     },
     onError: () => {
@@ -50,7 +40,6 @@ const SmokingField = ({ onSave }, ref) => {
     logEditTile('Smoking', hasData);
     menuSheetRef.current?.dismiss();
     navigation.navigate('ProfileCompletion', { field: 'smoking' });
-    // bottomSheetRef.current?.present();
   };
   const deleteCTA = () => {
     logDeleteButton('Smoking');
@@ -66,7 +55,6 @@ const SmokingField = ({ onSave }, ref) => {
     }
   };
   const onSaveHabit = (label: string) => {
-    logSaveButton('Smoking', label);
     mutateAsync({ smokingHabit: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
@@ -82,14 +70,6 @@ const SmokingField = ({ onSave }, ref) => {
         value={smokingHabit}
         onPress={onPressTile}
       />
-      {/* <BottomSheet ref={bottomSheetRef} name="smokingSheet">
-        <MoreSectionSheet
-          field="Smoke"
-          initialData={smokingHabit}
-          isLoading={isLoading}
-          onPress={onSaveHabit}
-        />
-      </BottomSheet> */}
       <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field="Smoke"

@@ -1,19 +1,12 @@
-import {
-  BottomModal,
-  BottomModalRef,
-  BottomSheet,
-  BottomSheetRef,
-  StyledText,
-} from '@components';
+import { BottomModal, BottomModalRef, StyledText } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { Keyboard, Pressable, View } from 'react-native';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { Pressable, View } from 'react-native';
 import { useFieldsAnalytics } from '../utils';
 
 import Toast from 'react-native-toast-message';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import type { FieldRef } from '../types';
-import BottomSheetContent from './BottomSheetContent';
 import styles from './styles';
 import { Props } from './types';
 import { useNavigation } from '@react-navigation/native';
@@ -22,14 +15,12 @@ import { EditProfileNavigationProp } from '../../../types';
 const SchoolField = forwardRef<FieldRef, Props>(
   ({ isUnderAge, onSave }, ref) => {
     const navigation = useNavigation<EditProfileNavigationProp>();
-    const { logSaveButton, logDeleteButton, logUpdateButton } =
+    const { logDeleteButton, logUpdateButton, logAddTile, logEditTile } =
       useFieldsAnalytics();
     const { data: userData } = useUserDetailsQuery();
     const school = userData?.school ?? '';
 
-    const [isForUpdate, setIsForUpdate] = useState(false);
-
-    const { mutateAsync, isLoading } = useUserDetailsMutation({
+    const { mutateAsync } = useUserDetailsMutation({
       onError: () => {
         Toast.show({
           text1: 'Failed to save school. Please try again later.',
@@ -40,27 +31,12 @@ const SchoolField = forwardRef<FieldRef, Props>(
         if (school.length) onSave();
       },
     });
-    const updateSchool = async (newSchool: string) => {
-      logSaveButton('School', newSchool);
-      await mutateAsync({ school: newSchool });
-
-      onClose();
-    };
-    const bottomSheetRef = useRef<BottomSheetRef>(null);
 
     useImperativeHandle(ref, () => ({
       onAddField: () => {
-        setIsForUpdate(!!school?.length);
         navigation.navigate('ProfileCompletion', { field: 'college' });
-        // bottomSheetRef.current?.present();
       },
     }));
-    const onClose = () => {
-      Keyboard.dismiss();
-      setTimeout(() => {
-        bottomSheetRef.current?.dismiss();
-      }, 200);
-    };
 
     const hasData = school.length > 0;
     const menuSheetRef = useRef<BottomModalRef>(null);
@@ -73,9 +49,9 @@ const SchoolField = forwardRef<FieldRef, Props>(
       mutateAsync({ school: '' });
     };
     const closeMenuAndOpenBottomSheet = () => {
+      logEditTile('School', true);
       menuSheetRef.current?.dismiss();
       navigation.navigate('ProfileCompletion', { field: 'college' });
-      // bottomSheetRef.current?.present();
     };
 
     return (
@@ -84,30 +60,15 @@ const SchoolField = forwardRef<FieldRef, Props>(
           field={isUnderAge ? 'School' : 'College'}
           value={school}
           onPress={() => {
-            logUpdateButton('School');
-            setIsForUpdate(!!school?.length);
             if (hasData) {
+              logUpdateButton('School');
               openMenuSheet();
             } else {
+              logAddTile('School');
               navigation.navigate('ProfileCompletion', { field: 'college' });
-              // bottomSheetRef.current?.present();
             }
           }}
         />
-        <BottomSheet
-          ref={bottomSheetRef}
-          android_keyboardInputMode="adjustResize"
-          keyboardBehavior="extend"
-          name="schoolSheet"
-        >
-          <BottomSheetContent
-            initialValue={school}
-            isForUpdate={isForUpdate}
-            isLoading={isLoading}
-            onClose={onClose}
-            onSave={updateSchool}
-          />
-        </BottomSheet>
         <BottomModal ref={menuSheetRef}>
           <View style={styles.menu}>
             <Pressable

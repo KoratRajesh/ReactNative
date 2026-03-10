@@ -26,10 +26,14 @@ const PronounField = ({ onValueChange, userData }: RenderedComponentProps) => {
   }, [userData?.pronouns]);
 
   useEffect(() => {
-    onValueChange(selectedData.pronouns.length > 0, {
+    const initialPronouns = userData?.pronouns ?? [];
+    const isChanged =
+      selectedData.pronouns.length !== initialPronouns.length ||
+      selectedData.pronouns.some((p) => !initialPronouns.includes(p));
+    onValueChange(selectedData.pronouns.length > 0 || isChanged, {
       pronouns: selectedData.pronouns,
     });
-  }, [selectedData.pronouns, onValueChange]);
+  }, [selectedData.pronouns, onValueChange, userData?.pronouns]);
 
   const renderedOptions = allPronouns?.map((pronoun) => {
     const isSelected = selectedData.pronouns.includes(pronoun);

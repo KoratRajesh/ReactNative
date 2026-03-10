@@ -1,9 +1,4 @@
-import {
-  BottomModal,
-  BottomModalRef,
-  // BottomSheet,
-  // BottomSheetRef,
-} from '@components';
+import { BottomModal, BottomModalRef } from '@components';
 import {
   SchmoozedYouFilterFieldFlags,
   useUserDetailsMutation,
@@ -11,10 +6,8 @@ import {
 } from '@hooks';
 import { useFieldsAnalytics } from '../utils';
 import { forwardRef, useImperativeHandle, useRef } from 'react';
-
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
-// import { HometownSheet } from './components';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
@@ -27,10 +20,9 @@ const field = 'Hometown';
 
 const HometownField = ({ onSave }, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
-  // const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const queryClient = useQueryClient();
-  const { logEditTile, logSaveButton, logDeleteButton, logUpdateButton } =
+  const { logEditTile, logDeleteButton, logUpdateButton, logAddTile } =
     useFieldsAnalytics();
   const { data: userData } = useUserDetailsQuery();
   const hometown = userData?.hometown ?? '';
@@ -38,7 +30,6 @@ const HometownField = ({ onSave }, ref) => {
   const hasData = hometown ? hometown.length > 0 : false;
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      // bottomSheetRef.current?.dismiss();
       if (hometown.length) onSave();
       updateQueryData();
     },
@@ -66,20 +57,19 @@ const HometownField = ({ onSave }, ref) => {
 
   const openBottomSheet = () => {
     menuSheetRef.current?.dismiss();
-    // bottomSheetRef.current?.present();
     navigation.navigate('ProfileCompletion', { field: 'hometown' });
   };
 
   const onPressTile = () => {
-    logUpdateButton(field);
     if (hasData) {
+      logUpdateButton('Hometown');
       openMenuSheet();
     } else {
+      logAddTile('Hometown');
       openBottomSheet();
     }
   };
   const onSaveHomeTown = (label: string) => {
-    logSaveButton(field, label);
     mutateAsync({ hometown: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
@@ -97,13 +87,6 @@ const HometownField = ({ onSave }, ref) => {
   return (
     <>
       <BasicDetailsTile field={field} value={hometown} onPress={onPressTile} />
-      {/* <BottomSheet
-        ref={bottomSheetRef}
-        name="HometownSheet"
-        snapPoints={['90%']}
-      >
-        <HometownSheet hometown={hometown} onPress={onSaveHomeTown} />
-      </BottomSheet> */}
       <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field={field}

@@ -654,12 +654,7 @@ const Card = forwardRef<EditCardRef, Props>(
                   <View style={styles.divider} />
                   <GenderField navigateToCSChatRoom={navigateToCSChatRoom} />
                   <View style={styles.divider} />
-                  <PronounsField
-                    ref={pronounsFieldRef}
-                    onSave={() => {
-                      // saveField(BasicDetailsFields.pronouns);
-                    }}
-                  />
+                  <PronounsField ref={pronounsFieldRef} />
                   <Show when={!isUnderAge}>
                     <>
                       <View style={styles.divider} />
