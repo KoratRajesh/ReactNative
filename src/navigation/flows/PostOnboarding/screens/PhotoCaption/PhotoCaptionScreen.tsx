@@ -303,6 +303,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     (options?: { openAddImage?: boolean }) => {
       trackEvent('Save Caption');
       allowBackActionRef.current = true;
+      navigation.goBack();
       onSave(
         selectedPhotos.map(({ uri, caption, userMediaId, uuid }) => ({
           uri,

@@ -50,7 +50,7 @@ const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
 const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
-  ({ onSuccess, flow, handleCountChange }, ref) => {
+  ({ onSuccess, flow, handleCountChange, hideHeader = false }, ref) => {
     const setSearchTerm = useContext(SearchTermSetterContext);
     const { data: isSpotifyConnectEnabled } = useFetchInitData({
       select: (data) => data.isSpotifyConnectEnabled,
@@ -236,6 +236,14 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
             eventName: 'Adding from search',
           });
         }
+      } else if (flow === 'edit-profile') {
+        if (!sendSearchEventRef.current) {
+          sendSearchEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfilePlaylist,
+            eventName: 'Adding from search',
+          });
+        }
       }
       addArtist(item);
     };
@@ -249,14 +257,18 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         });
       } else {
         dispatch({ item, action: 'ADD' });
-        handleCountChange(musicItems.size + 1);
+        const newMap = new Map(musicItems);
+        newMap.set(item.externalId, item);
+        handleCountChange(newMap.size, newMap);
       }
     };
 
     const removeArtist = (item: ArtistItem) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
-      handleCountChange(musicItems.size - 1);
+      const newMap = new Map(musicItems);
+      newMap.delete(item.externalId);
+      handleCountChange(newMap.size, newMap);
       suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
     };
 
@@ -278,7 +290,10 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
           list.push({ ...item, selectedFrom: 'initial' });
         });
         if (!firstCheck.current) {
-          handleCountChange(artistList.length);
+          handleCountChange(
+            artistList.length,
+            new Map(list.map((i) => [i.externalId, i]))
+          );
           firstCheck.current = true;
         }
         // handleCountChange(artistList.length);
@@ -297,17 +312,19 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     return (
       <TouchableWithoutFeedback onPress={onScreenPress}>
         <View style={{ flex: 1, gap: 24, marginTop: 8 }}>
-          <View style={styles.headerText}>
-            <StyledText style={styles.titleText} variant="h3">
-              {flow === 'onboarding'
-                ? `🎵 Add your favourite music artists`
-                : `🎵 Tell ‘em who’s in your playlist`}
-            </StyledText>
-            <StyledText style={styles.extraMetaText}>
-              {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
-            </StyledText>
-          </View>
-          <View style={{ gap: 32 }}>
+          <Show when={!hideHeader}>
+            <View style={styles.headerText}>
+              <StyledText style={styles.titleText} variant="h3">
+                {flow === 'onboarding'
+                  ? `🎵 Add your favourite music artists`
+                  : `🎵 Tell ‘em who’s in your playlist`}
+              </StyledText>
+              <StyledText style={styles.extraMetaText}>
+                {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
+              </StyledText>
+            </View>
+          </Show>
+          <View style={{ gap: flow === 'onboarding' ? 32 : 12 }}>
             <SearchArtists
               flow={flow}
               initialItems={musicItems}

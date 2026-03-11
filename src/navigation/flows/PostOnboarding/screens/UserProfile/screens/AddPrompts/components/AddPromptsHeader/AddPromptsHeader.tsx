@@ -8,7 +8,7 @@ import {
   TipsIcon,
   TopNavIconButton,
 } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -69,44 +69,12 @@ const AddPromptsHeader = ({
         </View>
       ) : (
         <View style={[styles.gradient, wrapperStyle]}>
-          <TopNavIconButton
-            hitSlop={{
-              top: dimensions[2],
-              bottom: dimensions[2],
-              left: dimensions[2],
-              right: dimensions[2],
-            }}
-            icon={
-              <View
-                style={{
-                  borderRadius: borderRadii.full,
-                  borderWidth: 1.2,
-                  borderColor: colors.typography.blueDisabled,
-                  padding: dimensions[1.5],
-                  overflow: 'hidden',
-                }}
-              >
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    borderRightWidth: 2,
-                    borderBottomWidth: 4,
-                    borderColor: colors.common.black_12,
-                    borderRadius: borderRadii.full,
-                  }}
-                />
-                <BackWithShaftIcon
-                  color={colors.primary.yaleBlue}
-                  size={dimensions[4]}
-                />
-              </View>
-            }
-            onPress={onPressBack}
-          />
+          <Pressable style={{ padding: dimensions[1.5] }} onPress={onPressBack}>
+            <BackWithShaftIcon
+              color={colors.primary.yaleBlue}
+              size={dimensions[5]}
+            />
+          </Pressable>
           <View
             style={{
               flex: 1,

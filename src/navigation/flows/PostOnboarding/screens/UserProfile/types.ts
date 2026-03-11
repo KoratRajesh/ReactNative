@@ -22,10 +22,46 @@ export type EditProfileSectionEnum =
   | 'religiousBeliefs'
   | 'hometown';
 
+export type ProfileCompletionFieldType =
+  | 'photos'
+  | 'pronoun'
+  | 'work'
+  | 'college'
+  | 'hometown'
+  | 'languages'
+  | 'religiousBeliefs'
+  | 'height'
+  | 'drinking'
+  | 'smoking'
+  | 'interests'
+  | 'moviesShows'
+  | 'playlist'
+  | 'bio'
+  | 'prompts'
+  | 'verification';
+
+export type PhotoPendingAction = {
+  isUpdate: boolean;
+  photos: {
+    uri: string;
+    caption: string;
+    userMediaId?: number;
+    uuid: string;
+  }[];
+  options?: { openAddImage?: boolean };
+  flow?: 'gallery' | 'camera' | 'ai_photo_picker';
+  selectedPhoto?: {
+    uuid: string;
+    id?: number;
+    caption?: string;
+  };
+};
+
 export type UserProfileScreenStackParamList = {
   UserProfileDetails: undefined;
   UserProfileEdit: {
     addPhoto?: boolean;
+    addVerificationPhoto?: boolean;
     incognitoStatus?: boolean;
     openCompletetionModal?: boolean;
     scrollToSection?: EditProfileSectionEnum;
@@ -34,6 +70,7 @@ export type UserProfileScreenStackParamList = {
     openFrom?: 'profile_landing' | 'Global Ai Search' | undefined;
     openReligiousBeliefs?: boolean;
     openInterests?: boolean;
+    isFromForceVerification?: boolean;
   };
   UserProfileOverview: {
     initialCard?: PurchasableGroupTypes;
@@ -59,5 +96,6 @@ export type UserProfileScreenStackParamList = {
     showFeedbackButton?: boolean;
     bioOnly?: boolean;
     isOnboarding?: boolean;
+    openProfileCompletion?: boolean;
   };
 };

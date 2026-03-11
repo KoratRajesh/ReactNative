@@ -2,8 +2,8 @@ import * as Haptics from 'expo-haptics';
 
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import type { ArtistsCopy, Props, SuggestionRef } from './types';
-import { Keyboard, View } from 'react-native';
-import { Show, ShuffleIcon, StyledText, TopNavIconButton } from '@components';
+import { Keyboard, Pressable, View } from 'react-native';
+import { Show, ShuffleIcon, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   forwardRef,
@@ -79,6 +79,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
             eventName: 'Shuffle button',
           });
         }
+      } else if (flow === 'edit-profile') {
+        if (!sendShuffleEventRef.current) {
+          sendShuffleEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfilePlaylist,
+            eventName: 'Shuffle button',
+          });
+        }
       }
 
       // Calculate the new index by adding 4 to the display index
@@ -140,6 +148,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
             eventName: 'Added from suggestions',
           });
         }
+      } else if (flow === 'edit-profile') {
+        if (!sendSuggestionEventRef.current) {
+          sendSuggestionEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfilePlaylist,
+            eventName: 'Added from suggestions',
+          });
+        }
       }
       if (!firstClickRef.current) {
         firstClickRef.current = true;
@@ -173,29 +189,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
           <StyledText style={styles.suggestionHeader}>
             💡 Popular on Schmooze
           </StyledText>
-          <TopNavIconButton
-            withBackground
-            icon={<ShuffleIcon size={dimensions[4.5]} />}
-            onPress={shuffleItems}
-          />
+          <Pressable style={{ top: 2 }} onPress={shuffleItems}>
+            <ShuffleIcon size={dimensions[6]} />
+          </Pressable>
           <Show when={showTip}>
             <MoreOptionsTip />
           </Show>
         </View>
-        <View
-          style={[
-            styles.suggestionBody,
-            flow === 'onboarding' && { paddingTop: dimensions[4] },
-          ]}
-        >
-          <Show when={flow !== 'onboarding'}>
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="b2-m"
-            >
-              Select your favourite artists & bands
-            </StyledText>
-          </Show>
+        <View style={styles.suggestionBody}>
           <SuggestionItems
             items={listToRender}
             maxItemsCount={itemsPerPage}

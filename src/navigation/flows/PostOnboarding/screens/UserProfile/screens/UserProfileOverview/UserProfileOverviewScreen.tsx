@@ -110,7 +110,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems({
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
-  const { openBoostProfile, showBoostPurchaseSuccess } = route.params;
+  const { openBoostProfile, showBoostPurchaseSuccess, source } =
+    route.params ?? {};
   const { data: profileBoostData } = useProfileBoostQuery({});
   const [isBoostActivationModalVisible, setIsBoostActivationModalVisible] =
     useState(false);
@@ -745,7 +746,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             (availableItems?.itemsAvailable?.u1AiSearchReveal || 0) > 0,
           ai_search_balance:
             availableItems?.itemsAvailable?.u1AiSearchReveal || 0,
-          ...(route.params.source && { source: route.params.source }),
+          ...(source && { source }),
         },
       });
     }
@@ -762,7 +763,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     onboardingMode?.flowName,
     availableItems?.hasPremium,
     availableItems?.premiumDetails.groupType,
-    route.params.source,
+    source,
     userMedia,
   ]);
 

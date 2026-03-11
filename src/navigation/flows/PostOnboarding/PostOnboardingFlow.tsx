@@ -56,6 +56,7 @@ import {
   VoiceInputScreen,
   RevealOraclePendingMatchesScreen,
   ProfileVoiceInputIntro,
+  ProfileCompletionScreen,
 } from './screens';
 
 import {
@@ -547,6 +548,10 @@ const screenConfig = [
       animation: 'slide_from_bottom',
       animationDuration: 300,
     },
+  },
+  {
+    name: 'ProfileCompletion',
+    component: ProfileCompletionScreen,
   },
 ] as const;
 
@@ -4521,7 +4526,7 @@ const PostOnboardingFlow = () => {
               navigateToProfileEdit={() => {
                 navigation.navigate('UserProfile', {
                   screen: 'UserProfileEdit',
-                  params: {},
+                  params: { isFromForceVerification: true },
                 });
               }}
             />

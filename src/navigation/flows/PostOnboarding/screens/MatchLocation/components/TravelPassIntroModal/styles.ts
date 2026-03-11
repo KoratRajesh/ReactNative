@@ -1,5 +1,5 @@
 import { borderRadii, colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bgWrapper: {
@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   insideWrap: {
     flex: 1,
     gap: dimensions[3],
-    paddingTop: 98,
+    paddingTop: Platform.select({ ios: 106, android: 98 }),
   },
   progressInfoText: {
     alignItems: 'center',

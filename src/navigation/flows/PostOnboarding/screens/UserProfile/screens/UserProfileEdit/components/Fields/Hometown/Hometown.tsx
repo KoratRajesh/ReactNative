@@ -1,49 +1,34 @@
-import {
-  BottomModal,
-  BottomModalRef,
-  BottomSheet,
-  BottomSheetRef,
-} from '@components';
+import { BottomModal, BottomModalRef } from '@components';
 import {
   SchmoozedYouFilterFieldFlags,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-
+import { useFieldsAnalytics } from '../utils';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
-import { FlowName } from '@api/v1/auth/types';
-import { HometownSheet } from './components';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import Toast from 'react-native-toast-message';
 import { useQueryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
+import { EditProfileNavigationProp } from '../../../types';
 
 const field = 'Hometown';
 
 const HometownField = ({ onSave }, ref) => {
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const navigation = useNavigation<EditProfileNavigationProp>();
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const [sheetKey, setSheetKey] = useState(0);
   const queryClient = useQueryClient();
-  const { data: hometown = '' } = useUserDetailsQuery({
-    select: (data) => data.hometown,
-  });
-  const { data: flowName } = useUserDetailsQuery({
-    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
-  });
+  const { logDeleteButton, logUpdateButton, logAddTile } = useFieldsAnalytics();
+  const { data: userData } = useUserDetailsQuery();
+  const hometown = userData?.hometown ?? '';
+
   const hasData = hometown ? hometown.length > 0 : false;
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      bottomSheetRef.current?.dismiss();
       if (hometown.length) onSave();
       updateQueryData();
     },
@@ -70,49 +55,36 @@ const HometownField = ({ onSave }, ref) => {
   useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
 
   const openBottomSheet = () => {
-    setSheetKey((k) => k + 1);
     menuSheetRef.current?.dismiss();
-    bottomSheetRef.current?.present();
+    navigation.navigate('ProfileCompletion', { field: 'hometown' });
   };
 
   const onPressTile = () => {
-    updateButtonAnalyticsFn(field, flowName ?? '');
     if (hasData) {
+      logUpdateButton('Hometown');
       openMenuSheet();
     } else {
+      logAddTile('Hometown');
       openBottomSheet();
     }
   };
   const onSaveHomeTown = (label: string) => {
-    saveButtonAnalyticsFn(field, label, flowName ?? '');
     mutateAsync({ hometown: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
   };
   const openMenuSheet = () => {
-    editTileAnalyticsFn(field, hasData, flowName ?? '');
     menuSheetRef.current?.present();
   };
   const deleteCTA = () => {
-    deleteButtonAnalyticsFn(field, flowName ?? '');
+    logDeleteButton(field);
     onSaveHomeTown('');
   };
 
   return (
     <>
       <BasicDetailsTile field={field} value={hometown} onPress={onPressTile} />
-      <BottomSheet
-        ref={bottomSheetRef}
-        name="HometownSheet"
-        snapPoints={['90%']}
-      >
-        <HometownSheet
-          key={sheetKey}
-          hometown={hometown}
-          onPress={onSaveHomeTown}
-        />
-      </BottomSheet>
       <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field={field}

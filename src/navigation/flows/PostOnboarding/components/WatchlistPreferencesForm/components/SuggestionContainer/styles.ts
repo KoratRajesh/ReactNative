@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingBottom: dimensions[4],
     paddingHorizontal: dimensions[3],
-    paddingTop: dimensions[3],
+    paddingTop: dimensions[4],
   },
 
   suggestionHeader: { alignSelf: 'center', flex: 1 },
