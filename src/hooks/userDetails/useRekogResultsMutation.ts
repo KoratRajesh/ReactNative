@@ -50,6 +50,9 @@ const useRekogResultsMutation = ({
         (profile: UserProfile) => {
           return {
             ...profile,
+            profileCompletionPercentage:
+              data.profile_completion_percentage ??
+              profile.profileCompletionPercentage,
             verificationState: data.profile_verification_state,
             poseChallengeLog: {
               poseChallengeState: data.pose_challenge_log.pose_challenge_state,

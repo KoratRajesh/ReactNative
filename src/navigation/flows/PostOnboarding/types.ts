@@ -13,6 +13,10 @@ import type {
   UserProfileScreenStackParamList,
 } from './screens';
 import type {
+  ProfileCompletionFieldType,
+  PhotoPendingAction,
+} from './screens/UserProfile/types';
+import type {
   ChatRoom,
   DateStampMessage,
   DropoffOffersSourceName,
@@ -372,6 +376,7 @@ type PostOnboardingFlowStackParamList = {
   Interests: {
     mode: 'edit' | 'add';
     source: 'My Profile' | 'Profile Preview' | 'Meme Swipe';
+    openProfileCompletion?: boolean;
   };
   PhotoCaption: {
     isUpdate: boolean;
@@ -394,6 +399,10 @@ type PostOnboardingFlowStackParamList = {
     selectedIndex?: number;
   };
   PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
+  ProfileCompletion: {
+    field: ProfileCompletionFieldType;
+    pendingAction?: PhotoPendingAction;
+  };
   ProfileVoiceInput: {
     type: 'about_me' | 'ideal_match';
     onSuccess?: () => void;

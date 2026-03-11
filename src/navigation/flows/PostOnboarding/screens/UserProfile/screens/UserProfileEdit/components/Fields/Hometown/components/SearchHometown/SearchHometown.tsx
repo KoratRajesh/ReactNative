@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import styles from './styles';
 import { FlatList } from 'react-native-gesture-handler';
@@ -18,17 +18,26 @@ import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 import { useHometownSearchQuery } from '@hooks';
 
-const SearchHometown = ({ onAdd, hometown }: Props) => {
+const SearchHometown = ({
+  onAdd,
+  hometown,
+  showFallbackUI = true,
+  onFocus,
+}: Props) => {
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const {
-    data: homeTowns,
+    data: homeTowns = [],
     isError,
     isLoading,
   } = useHometownSearchQuery({ searchTerm });
 
-  const debouncedSetSearchTerm = debounce('lng_search', setSearchTerm, 200);
-  const hasSearchResults = !isLoading && !isError && homeTowns.length > 0;
+  const debouncedSetSearchTerm = useMemo(
+    () => debounce('hometown_search', setSearchTerm, 200),
+    []
+  );
+  const hasSearchResults =
+    !isLoading && !isError && (homeTowns?.length ?? 0) > 0;
   const isSearchTermNotEmpty = searchTerm.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
   const addMediaItemAndCloseMenu = (item: string) => {
@@ -37,9 +46,10 @@ const SearchHometown = ({ onAdd, hometown }: Props) => {
     onAdd(item);
   };
   useEffect(() => {
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       ref.current?.focus();
-    }, 200);
+    }, 500);
+    return () => clearTimeout(timeout);
   }, []);
   const renderItem = ({ item }) => {
     return <Tile name={item} onPress={() => addMediaItemAndCloseMenu(item)} />;
@@ -51,17 +61,25 @@ const SearchHometown = ({ onAdd, hometown }: Props) => {
         ref={ref}
         defaultValue={hometown}
         placeholder="Find your hometown"
-        onChangeText={debouncedSetSearchTerm}
+        onFocus={onFocus}
+        onChangeText={(text) => {
+          debouncedSetSearchTerm(text);
+          if (text === '') {
+            onAdd('');
+          }
+        }}
       />
       <Show
         when={isSearchResultsVisible}
         fallback={
-          <View>
-            <FastImage
-              source={require('@images/user-profile-edit-screen/homeIllustration.webp')}
-              style={styles.homeIllustration}
-            />
-          </View>
+          showFallbackUI ? (
+            <View>
+              <FastImage
+                source={require('@images/user-profile-edit-screen/homeIllustration.webp')}
+                style={styles.homeIllustration}
+              />
+            </View>
+          ) : null
         }
       >
         <View style={styles.searchResults}>

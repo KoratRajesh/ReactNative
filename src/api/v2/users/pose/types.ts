@@ -18,6 +18,7 @@ export type VerificationResponse = {
       pose_challenge_state: 'REJECTED' | 'NA' | 'UNDER_REVIEW' | 'VERIFIED';
     };
     profile_verification_state: VerificationState;
+    profile_completion_percentage: number;
   };
 };
 

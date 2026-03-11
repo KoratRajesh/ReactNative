@@ -51,6 +51,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     index,
     showFeedbackButton = false,
     bioOnly = false,
+    openProfileCompletion = false,
   } = route.params;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const isPromtSave = useRef(false);
@@ -101,7 +102,14 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           text1: `The prompt has been added successfully.`,
         });
       }
-      onPressBack();
+      if (openProfileCompletion) {
+        navigation.goBack();
+        navigation.navigate('ProfileCompletion', {
+          field: localPrompt.prompt === 'Bio' ? 'bio' : 'prompts',
+        });
+      } else {
+        onPressBack();
+      }
     },
   });
 

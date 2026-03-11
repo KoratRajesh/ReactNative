@@ -23,8 +23,8 @@ export const styles = StyleSheet.create({
     marginRight: 1,
     marginTop: -45,
     overflow: 'hidden',
-    padding: 5,
     paddingTop: 50,
+    paddingVertical: dimensions[2],
     zIndex: 3,
   },
   bioTitle: {

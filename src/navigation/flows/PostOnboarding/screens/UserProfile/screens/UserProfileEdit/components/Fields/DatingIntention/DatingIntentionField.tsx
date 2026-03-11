@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import { BottomModalRef, BottomSheet, BottomSheetRef } from '@components';
 import { DatingGoalsFlowType, DatingIntentionFieldRef } from './types';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
@@ -6,9 +5,11 @@ import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import DatingIntentionSheet from '../../DatingIntentionSheet';
 import Toast from 'react-native-toast-message';
+import { useFieldsAnalytics } from '../utils';
 
 const field = 'Dating goal';
 const DatingIntentionField = (props, ref) => {
+  const { logEditTile, logAddTile, logSaveButton } = useFieldsAnalytics();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const [screenFowType, setScreenFowType] = useState(
@@ -18,8 +19,6 @@ const DatingIntentionField = (props, ref) => {
   const { data: datingIntentions } = useUserDetailsQuery({
     select: (data) => data.datingIntentions,
   });
-
-  const { data: userData } = useUserDetailsQuery();
 
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
@@ -32,29 +31,18 @@ const DatingIntentionField = (props, ref) => {
   });
 
   const onPressTile = (type: DatingGoalsFlowType) => {
+    if (datingIntentions) {
+      logEditTile('Dating Intention', true);
+    } else {
+      logAddTile('Dating Intention');
+    }
     setScreenFowType(type);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.DatingGoals,
-      eventName: 'Dating Goals Bottom Sheet',
-      properties: {
-        flow: type,
-        onboarding_mode: userData?.flowName,
-      },
-    });
     bottomSheetRef.current?.present();
   };
 
   const onSave = (label: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.DatingGoals,
-      eventName: 'Save Button',
-      properties: {
-        option: label,
-        flow: screenFowType,
-        onboarding_mode: userData?.flowName,
-      },
-    });
-    mutateAsync({ datingIntentions: label });
+    logSaveButton('Dating Intention', label, datingIntentions ? 'edit' : 'add');
+    mutateAsync({ datingIntentions: '' });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }

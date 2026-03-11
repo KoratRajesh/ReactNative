@@ -196,6 +196,7 @@ const saveInterests = async ({
 }: SaveInterestsPayload): Promise<{
   success: boolean;
   interests: UserInterestRaw[];
+  profileCompletionPercentage: number;
 }> => {
   const response = await fetcher<SaveInterestsApiResponse>(
     `${PATH_PREFIX_V2}/me/interests`,
@@ -208,6 +209,8 @@ const saveInterests = async ({
   return {
     success: response?.data?.success ?? false,
     interests: response?.data?.interests ?? [],
+    profileCompletionPercentage:
+      response?.data?.profile_completion_percentage ?? 0,
   };
 };
 

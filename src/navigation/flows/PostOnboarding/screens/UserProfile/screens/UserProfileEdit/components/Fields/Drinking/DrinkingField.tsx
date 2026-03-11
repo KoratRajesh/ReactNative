@@ -1,41 +1,35 @@
 import {
   BottomModal,
   BottomModalRef,
-  BottomSheet,
-  BottomSheetRef,
+  // BottomSheet,
+  // BottomSheetRef,
 } from '@components';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+import { useFieldsAnalytics } from '../utils';
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
-import { FlowName } from '@api/v1/auth/types';
-import MoreSectionSheet from '../../MoreSectionSheet';
+// import MoreSectionSheet from '../../MoreSectionSheet';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import Toast from 'react-native-toast-message';
+import { useNavigation } from '@react-navigation/native';
+import { EditProfileNavigationProp } from '../../../types';
 
 const field = 'Drinking';
 const DrinkingField = ({ onSave }, ref) => {
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const navigation = useNavigation<EditProfileNavigationProp>();
+  // const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const { data: drinkingHabit = '' } = useUserDetailsQuery({
-    select: (data) => data.drinkingHabit,
-  });
-
-  const { data: flowName } = useUserDetailsQuery({
-    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
-  });
+  const { logEditTile, logSaveButton, logDeleteButton, logUpdateButton } =
+    useFieldsAnalytics();
+  const { data: userData } = useUserDetailsQuery();
+  const drinkingHabit = userData?.drinkingHabit ?? '';
   const hasData = drinkingHabit ? drinkingHabit.length > 0 : false;
-  const { mutateAsync, isLoading } = useUserDetailsMutation({
+  const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      bottomSheetRef.current?.dismiss();
+      // bottomSheetRef.current?.dismiss();
       if (hasData) onSave();
     },
     onError: () => {
@@ -47,17 +41,18 @@ const DrinkingField = ({ onSave }, ref) => {
   });
 
   const openMenuSheet = () => {
-    editTileAnalyticsFn(field, hasData, flowName ?? '');
+    logEditTile(field, hasData);
     menuSheetRef.current?.present();
   };
 
   const openBottomSheet = () => {
-    updateButtonAnalyticsFn(field, flowName ?? '');
+    logUpdateButton(field);
     menuSheetRef.current?.dismiss();
-    bottomSheetRef.current?.present();
+    // bottomSheetRef.current?.present();
+    navigation.navigate('ProfileCompletion', { field: 'drinking' });
   };
   const deleteCTA = () => {
-    deleteButtonAnalyticsFn(field, flowName ?? '');
+    logDeleteButton(field);
     onSaveHabit('');
   };
 
@@ -69,7 +64,7 @@ const DrinkingField = ({ onSave }, ref) => {
     }
   };
   const onSaveHabit = (label: string) => {
-    saveButtonAnalyticsFn(field, label, flowName ?? '');
+    logSaveButton(field, label);
     mutateAsync({ drinkingHabit: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
@@ -84,14 +79,14 @@ const DrinkingField = ({ onSave }, ref) => {
         value={drinkingHabit}
         onPress={onPressTile}
       />
-      <BottomSheet ref={bottomSheetRef} name="drinkingSheet">
+      {/* <BottomSheet ref={bottomSheetRef} name="drinkingSheet">
         <MoreSectionSheet
           field={field}
           initialData={drinkingHabit}
           isLoading={isLoading}
           onPress={onSaveHabit}
         />
-      </BottomSheet>
+      </BottomSheet> */}
       <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field={field}

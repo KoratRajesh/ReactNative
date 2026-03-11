@@ -43,6 +43,11 @@ const ctaText = {
   UNDER_REVIEW__POSE_NOT_MATCH: 'Under Review',
   REJECTED__FACE_NOT_MATCH: 'Verification failed',
   REJECTED__POSE_NOT_MATCH: 'Verification failed',
+  // REJECTED: 'Verification failed!',
+  // UNDER_REVIEW__FACE_NOT_MATCH: 'Verification under review',
+  // UNDER_REVIEW__POSE_NOT_MATCH: 'Verification under review',
+  // REJECTED__FACE_NOT_MATCH: 'Verification failed!',
+  // REJECTED__POSE_NOT_MATCH: 'Verification failed!',
 };
 
 const ProfileVerificationTile = ({ onPress }: Props) => {
@@ -129,7 +134,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
         <Show
           when={!isVerificationOnHault}
           fallback={
-            <StyledText style={[styles.helperText, { flex: 1 }]} variant="b1-m">
+            <StyledText style={[styles.helperText, { flex: 1 }]} variant="b2-m">
               {retryVerificationText}
             </StyledText>
           }
