@@ -159,9 +159,12 @@ export type RegisterProfileViewPayload = {
       | 'POKE_SUGGESTION_FULL_VIEW'
       | 'U1_AIS_REVEAL_MINI_VIEW'
       | 'U1_AIS_REVEAL_FULL_VIEW'
-      | 'U1_AIS_PENDING_FULL_VIEW';
+      | 'U1_AIS_PENDING_FULL_VIEW'
+      | 'U1_ORACLE_CURATED_MINI_VIEW'
+      | 'U1_ORACLE_CURATED_FULL_VIEW';
     other_user_ids: number[];
     u1_ai_search_id?: string;
+    curation_id?: string;
   };
 };
 
@@ -410,6 +413,7 @@ export interface SaveInterestsApiResponse {
   data: {
     success: boolean;
     interests: UserInterestRaw[];
+    profile_completion_percentage: number;
   };
 }
 

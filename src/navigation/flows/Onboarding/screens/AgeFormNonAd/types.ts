@@ -12,7 +12,7 @@ import { AgeRoute } from '../NameGenderForm';
 
 export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
-  'AgeForm'
+  'AgeFormNonAd'
 >;
 export type ProfessionRoute = AgeRoute & {
   dob: string;

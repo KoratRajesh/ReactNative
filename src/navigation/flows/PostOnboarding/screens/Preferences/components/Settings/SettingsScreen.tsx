@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
-import { AppState, Modal, ScrollView, View } from 'react-native';
-import Toast from 'react-native-toast-message';
 
+import { AnalyticsManager, EventEnum } from '@managers';
+import { AppState, Modal, ScrollView, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, Show } from '@components';
 import {
   Form,
@@ -11,11 +11,11 @@ import {
   MiscSettingsCard,
   PermissionsCard,
 } from './components';
-
-import styles from './styles';
-
+import {
+  InviteConnectionsBottomSheet,
+  ReferralCard,
+} from '../../../../components';
 import type { PreferencePayload, Props, SettingsRef } from './types';
-
 import {
   forwardRef,
   useEffect,
@@ -24,21 +24,23 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ReferralCard } from '../../../../components';
 
 import { dimensions } from '@foundation';
 import {
   useFetchInitData,
   useFetchReferralCard,
   useInitDataMutation,
+  useOracleCuratedForYouQuery,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useNavigation } from '@react-navigation/native';
-import { getAge } from '@utils';
+
+import Toast from 'react-native-toast-message';
 import { TravelPassIntroModal } from '../../../MatchLocation/components';
 import { ReferralBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { getAge } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const SettingsScreen = forwardRef<SettingsRef, Props>(
   (
@@ -52,9 +54,11 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
     ref
   ) => {
     const scrollRef = useRef<ScrollView>(null);
-
+    const { refetch: refetchOracleCuratedForYou } = useOracleCuratedForYouQuery(
+      {}
+    );
     const [preferenceData, setPreferenceData] = useState<PreferencePayload>();
-    const { mutate } = useUserDetailsMutation();
+    const { mutateAsync: mutate } = useUserDetailsMutation();
     const { data: userDob } = useUserDetailsQuery({
       select: (data) => data.dob,
     });
@@ -76,19 +80,20 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
     }
 
     useEffect(() => {
-      const subscribe = AppState.addEventListener('change', (e) => {
+      const subscribe = AppState.addEventListener('change', async (e) => {
         if (e != 'active' && preferenceData) {
           const matchWithGendersEmpty =
             preferenceData.matchWithGenders &&
             preferenceData.matchWithGenders?.length === 0;
           if (!matchWithGendersEmpty) {
-            mutate(preferenceData);
+            await mutate(preferenceData);
+            refetchOracleCuratedForYou();
             setPreferenceData(undefined);
           }
         }
       });
       return subscribe.remove;
-    }, [mutate, preferenceData]);
+    }, [mutate, preferenceData, refetchOracleCuratedForYou]);
 
     const onChangeData = (data: PreferencePayload) => {
       setPreferenceData((prev) => {
@@ -106,9 +111,10 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
       }
     };
 
-    const callAPI = () => {
+    const callAPI = async () => {
       if (preferenceData) {
-        mutate(preferenceData);
+        await mutate(preferenceData);
+        refetchOracleCuratedForYou();
         setPreferenceData(undefined);
       }
     };
@@ -135,7 +141,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
     }));
 
     useEffect(() => {
-      const listener = navigation.addListener('beforeRemove', (e) => {
+      const listener = navigation.addListener('beforeRemove', async (e) => {
         if (preferenceData) {
           const matchWithGendersEmpty =
             preferenceData.matchWithGenders &&
@@ -144,12 +150,13 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
             e.preventDefault();
             showToast();
           } else {
-            mutate(preferenceData);
+            await mutate(preferenceData);
+            refetchOracleCuratedForYou();
           }
         }
       });
       return listener;
-    }, [navigation, preferenceData, mutate]);
+    }, [navigation, preferenceData, mutate, refetchOracleCuratedForYou]);
 
     const { data: referralCardData } = useFetchReferralCard();
     const presentRefSheet = () => {

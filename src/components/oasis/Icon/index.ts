@@ -138,3 +138,7 @@ export { default as GiftIcon } from './Gift';
 export { default as UndoIcon } from './Undo';
 export { default as FilterIcon } from './Filter';
 export { default as ArrowDivider } from './ArrowDivider';
+
+export { default as MicOffIcon } from './MicOff';
+export { default as MicOnIcon } from './MicOn';
+export { default as MatchMakerIcon } from './MatchMaker';

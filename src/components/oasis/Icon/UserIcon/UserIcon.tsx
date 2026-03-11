@@ -1,17 +1,13 @@
+import Animated, { useAnimatedProps } from 'react-native-reanimated';
 import { ColorValue, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import Animated, { useAnimatedProps } from 'react-native-reanimated';
-
-import Show from '../../Show';
-
-import { useAnimatedIconColor } from '@providers';
-
-import { animatedIconPropAdapter } from '@utils';
-
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
 import React from 'react';
+import Show from '../../Show';
+import { animatedIconPropAdapter } from '@utils';
+import { useAnimatedIconColor } from '@providers';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 

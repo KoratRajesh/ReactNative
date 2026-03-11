@@ -26,7 +26,15 @@ import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types'
 import { EditProfileNavigationProp } from '../../../types';
 import { styles } from './styles';
 
-const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
+const BioWidget = ({
+  isOnboarding = false,
+  isHideTitle = false,
+  isOpenProfileCompletion = false,
+}: {
+  isOnboarding?: boolean;
+  isHideTitle?: boolean;
+  isOpenProfileCompletion?: boolean;
+}) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
 
   const { data: userBio } = useUserDetailsQuery({
@@ -54,6 +62,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
     select: (data) => ({
       verificationState: data.verificationState,
       onboardingMode: data.flowName,
+      progress: data.profileCompletionPercentage,
     }),
   });
   const { data: welcomeData } = useWelcomeApiQuery();
@@ -90,8 +99,20 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
       onPressEdit();
       return;
     }
+    if (!isOnboarding) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfileBio,
+        eventName: 'Add Bio',
+        properties: {
+          profile_completion_percentage: userData?.progress,
+          onboarding_mode: userData?.onboardingMode,
+        },
+      });
+    }
     AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingBio,
+      eventType: isOnboarding
+        ? EventEnum.OnboardingBio
+        : EventEnum.EditProfileBio,
       eventName: 'Option selected',
       properties: {
         option: 'Add a bio',
@@ -101,14 +122,18 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
       },
     });
     setTimeout(() => {
-      navigation.navigate('AddPrompts', {
-        type: 'Add a bio' as BioPromtType,
-        promt: 'Bio',
-        index: 0,
-        response: '',
-        onPromtSave: () => {},
-        bioOnly: true,
-        isOnboarding: isOnboarding,
+      navigation.navigate('UserProfile', {
+        screen: 'AddPrompts',
+        params: {
+          type: 'Add a bio' as BioPromtType,
+          promt: 'Bio',
+          index: 0,
+          response: '',
+          onPromtSave: () => {},
+          bioOnly: true,
+          isOnboarding: isOnboarding,
+          openProfileCompletion: isOpenProfileCompletion,
+        },
       });
     }, 250);
   }, [
@@ -118,7 +143,9 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
     navigation,
     onPressEdit,
     userData?.onboardingMode,
+    userData?.progress,
     userData?.verificationState,
+    isOpenProfileCompletion,
   ]);
   const closeMenuAndOpenAnswerScreen = useCallback(
     (calledFromAi: boolean) => {
@@ -153,15 +180,19 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
         return;
       }
       setTimeout(() => {
-        navigation.navigate('AddPrompts', {
-          type: BioPromtType.AddBio,
-          promt: (allPrompts ?? [])[bioIndex]?.prompt,
-          index: bioIndex,
-          response: (allPrompts ?? [])[bioIndex]?.response,
-          onPromtSave: () => {},
-          showFeedbackButton: calledFromAi,
-          isOnboarding: isOnboarding,
-          bioOnly: true,
+        navigation.navigate('UserProfile', {
+          screen: 'AddPrompts',
+          params: {
+            type: BioPromtType.AddBio,
+            promt: (allPrompts ?? [])[bioIndex]?.prompt,
+            index: bioIndex,
+            response: (allPrompts ?? [])[bioIndex]?.response,
+            onPromtSave: () => {},
+            showFeedbackButton: calledFromAi,
+            isOnboarding: isOnboarding,
+            bioOnly: true,
+            openProfileCompletion: isOpenProfileCompletion,
+          },
         });
       }, 500);
     },
@@ -173,6 +204,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
       isAiProfileLifetime,
       source,
       userData?.verificationState,
+      isOpenProfileCompletion,
     ]
   );
   const closeMenuAndDeleteResponses = useCallback(() => {
@@ -234,7 +266,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
 
   return (
     <View>
-      {!isOnboarding && (
+      {!isHideTitle && !isOnboarding && (
         <StyledText variant="h3">Add a bio to introduce yourself</StyledText>
       )}
       <Pressable
@@ -280,6 +312,7 @@ const BioWidget = ({ isOnboarding = false }: { isOnboarding?: boolean }) => {
                           size={dimensions[3]}
                         />
                       }
+                      onPress={onBioWidgetPress}
                     />
                     <StyledText style={styles.bioTitle} variant="b-ultra">
                       Bio

@@ -30,6 +30,7 @@ import { ConfirmationModal, ProfileProgressBar } from '../../components';
 import { useProfileProgress } from '../../hooks';
 import { GenderField } from '../NameGenderForm';
 import { styles } from './styles';
+import { FlowName } from '@api/v1/auth/types';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -200,7 +201,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar progress={2} />
+        <ProfileProgressBar flowName={FlowName.DEFAULT} stepName="GenderForm" />
         <View style={styles.metaText}>
           <StyledText variant="h3">⚧️ Select your gender</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">

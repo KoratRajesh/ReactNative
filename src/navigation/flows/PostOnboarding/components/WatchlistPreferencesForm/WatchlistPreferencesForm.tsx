@@ -1,6 +1,6 @@
 import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
 
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import styles from './styles';
 import Constants from 'expo-constants';
 import { UserProfile } from '@types';
@@ -37,7 +37,7 @@ const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
 const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
-  ({ onSuccess, flow, handleCountChange }, ref) => {
+  ({ onSuccess, flow, handleCountChange, hideHeader = false }, ref) => {
     const setSearchTerm = useContext(SearchTermSetterContext);
     const queryClient = useQueryClient();
     const suggestionRef = useRef<SuggestionRef>(null);
@@ -180,6 +180,14 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
             eventName: 'Adding from search',
           });
         }
+      } else if (flow === 'edit-profile') {
+        if (!sendSearchEventRef.current) {
+          sendSearchEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfileBingelist,
+            eventName: 'Adding from search',
+          });
+        }
       }
       addArtist(item);
     };
@@ -193,14 +201,18 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         });
       } else {
         dispatch({ item, action: 'ADD' });
-        handleCountChange(musicItems.size + 1);
+        const newMap = new Map(musicItems);
+        newMap.set(item.externalId, item);
+        handleCountChange(newMap.size, newMap);
       }
     };
 
     const removeArtist = (item: WatchlistItem) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
-      handleCountChange(musicItems.size - 1);
+      const newMap = new Map(musicItems);
+      newMap.delete(item.externalId);
+      handleCountChange(newMap.size, newMap);
       suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
     };
 
@@ -222,7 +234,10 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
 
         dispatch({ action: 'INITIALIZE', list });
         if (!firstCheck.current) {
-          handleCountChange(watchList.length);
+          handleCountChange(
+            watchList.length,
+            new Map(list.map((i) => [i.externalId, i]))
+          );
           firstCheck.current = true;
         }
         // handleCountChange(watchList.length);
@@ -240,17 +255,19 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
     return (
       <TouchableWithoutFeedback onPress={onScreenPress}>
         <View style={{ gap: 24, marginTop: 8 }}>
-          <View style={styles.headerText}>
-            <StyledText style={styles.titleText} variant="h3">
-              {flow === 'onboarding'
-                ? `🎬 Add your favourite Movies & T.V. Shows`
-                : `🎬 Flaunt your binge list`}
-            </StyledText>
-            <StyledText style={styles.extraMetaText}>
-              {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
-            </StyledText>
-          </View>
-          <View style={{ gap: 32 }}>
+          <Show when={!hideHeader}>
+            <View style={styles.headerText}>
+              <StyledText style={styles.titleText} variant="h3">
+                {flow === 'onboarding'
+                  ? `🎬 Add your favourite Movies & T.V. Shows`
+                  : `🎬 Flaunt your binge list`}
+              </StyledText>
+              <StyledText style={styles.extraMetaText}>
+                {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
+              </StyledText>
+            </View>
+          </Show>
+          <View style={{ gap: flow === 'onboarding' ? 32 : 12 }}>
             <SearchArtists
               flow={flow}
               initialItems={musicItems}

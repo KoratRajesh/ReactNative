@@ -1,6 +1,9 @@
-import { FlowName } from '@api/v1/auth/types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { DatingGoals, DatingIntentionTile } from './components';
+import { FlatList, View } from 'react-native';
 import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useOnboardingStepsCompletion,
@@ -8,15 +11,12 @@ import {
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+
+import { FlowName } from '@api/v1/auth/types';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { config } from '../../NavigationConfig';
-import { DatingGoals, DatingIntentionTile } from './components';
-import styles from './styles';
 import { Props } from './types';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const DatingIntentionScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -61,7 +61,21 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       datingIntentions: selectedIntention?.title,
       ...storedValues,
     });
-    navigation.navigate(config.DatingIntention[flowName as string].screen);
+    // navigation.navigate(config.DatingIntention[flowName as string].screen);
+    if (flowName === FlowName.EXPLORE_MODE) {
+      navigation.navigate('OnboardingLocation');
+    } else {
+      console.log('navigate to voice input about_me');
+      if (flowName === FlowName.LOW_EFFORT) {
+        navigation.navigate('NotificationPermission', {
+          showProgress: true,
+        });
+      } else {
+        navigation.navigate('VoiceInput', {
+          type: 'about_me',
+        });
+      }
+    }
   };
 
   const onSelectIntention = (item) => {
@@ -120,7 +134,10 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.innerWrapper}>
           <View style={{ marginBottom: 4 }}>
-            <ProfileProgressBar progress={9} />
+            <ProfileProgressBar
+              flowName={userData?.flowName}
+              stepName="DatingIntention"
+            />
           </View>
           <View style={{ gap: dimensions[2], marginVertical: 4 }}>
             {getTitle()}

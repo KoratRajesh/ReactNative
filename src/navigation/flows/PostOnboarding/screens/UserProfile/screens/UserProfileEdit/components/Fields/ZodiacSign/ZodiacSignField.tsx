@@ -5,17 +5,14 @@ import {
   StyledText,
   Switch,
 } from '@components';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-} from '../utils';
+import { useFieldsAnalytics } from '../utils';
+
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { FieldRef } from '../types';
-import { FlowName } from '@api/v1/auth/types';
+
 import Toast from 'react-native-toast-message';
 import { View } from 'react-native';
 import styles from './styles';
@@ -79,19 +76,13 @@ const getSunSignFromDob = (dob: Date | string | null): SunSign | null => {
 };
 
 //============================================================//
-const ZodiacSignField = ({ onSave }, ref) => {
+const ZodiacSignField = ({ onSave }, ref: React.Ref<FieldRef>) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const { data: zodiacSign = '' } = useUserDetailsQuery({
-    select: (data) => data.sunsign,
-  });
+  const { logEditTile, logDeleteButton, logSaveButton } = useFieldsAnalytics();
+  const { data: userData } = useUserDetailsQuery();
 
-  const { data: dob } = useUserDetailsQuery({
-    select: (data) => data.dob,
-  });
-
-  const { data: flowName } = useUserDetailsQuery({
-    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
-  });
+  const zodiacSign = userData?.sunsign ?? '';
+  const dob = userData?.dob;
 
   const hasData = zodiacSign ? zodiacSign.length > 0 : false;
   const localZodiacValue = dob ? getSunSignFromDob(dob) : null;
@@ -111,7 +102,7 @@ const ZodiacSignField = ({ onSave }, ref) => {
   });
 
   const openBottomSheet = () => {
-    editTileAnalyticsFn('Zodiac sign', hasData, flowName ?? '');
+    logEditTile('Zodiac sign', hasData);
     bottomSheetRef.current?.present();
   };
 
@@ -119,9 +110,9 @@ const ZodiacSignField = ({ onSave }, ref) => {
 
   const togglePreference = (value: boolean) => {
     if (value) {
-      deleteButtonAnalyticsFn('Zodiac sign', flowName ?? '');
+      logDeleteButton('Zodiac sign');
     } else {
-      saveButtonAnalyticsFn('Zodiac sign', displayZodiacSign, flowName ?? '');
+      logSaveButton('Zodiac sign', displayZodiacSign);
     }
     mutateAsync({ sunsign: value ? null : displayZodiacSign });
     bottomSheetRef.current?.dismiss();

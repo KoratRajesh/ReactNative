@@ -1,4 +1,4 @@
-import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
+import { EditCardRef, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
@@ -63,7 +63,6 @@ import { useQueryClient } from '@providers';
 import BioWidget from '../Fields/BioWidget';
 import { useNavigation } from '@react-navigation/native';
 import { EditProfileNavigationProp } from '../../types';
-import { BioPromtType } from '../Fields/Prompts/components/AddPromptSheetContent/types';
 
 const toolTipTextMap = {
   verify: 'Click here to verify yourself', //'Verify your photo',
@@ -88,10 +87,12 @@ const Card = forwardRef<EditCardRef, Props>(
       navigateToAllInsights,
       navigateToInsightsMainScreen,
       navigateToAddYourInterests,
+      isFromForceVerification,
     },
     editCardRef
   ) => {
     const navigation = useNavigation<EditProfileNavigationProp>();
+
     const personalityInsightsFieldRef = useRef<FieldRef>(null);
     const interestsFieldRef = useRef<FieldRef>(null);
     const bingeListFieldRef = useRef<FieldRef>(null);
@@ -418,16 +419,7 @@ const Card = forwardRef<EditCardRef, Props>(
           openMoreAboutMeFields();
           break;
         case 'Bio':
-          setTimeout(() => {
-            navigation.navigate('AddPrompts', {
-              type: BioPromtType.AddBio,
-              promt: 'Bio',
-              index: 0,
-              response: '',
-              onPromtSave: () => {},
-              bioOnly: true,
-            });
-          }, 250);
+          navigation.navigate('ProfileCompletion', { field: 'bio' });
           break;
         case 'Work/College':
           scrollViewRef.current?.scrollTo({
@@ -443,7 +435,7 @@ const Card = forwardRef<EditCardRef, Props>(
       }, 250);
     };
 
-    const saveField = useCallback(
+    /*const saveField = useCallback(
       (currentField: BasicDetailsFields) => {
         const fieldsSequence: BasicDetailsFields[] = [
           BasicDetailsFields.pronouns,
@@ -572,17 +564,20 @@ const Card = forwardRef<EditCardRef, Props>(
         user?.drinkingHabit,
         user?.smokingHabit,
       ]
-    );
+    );*/
 
     const openMoreAboutMeFields = useCallback(() => {
       scrollViewRef.current?.scrollTo({
         y: moreSectionsOffset.y + 320,
         animated: true,
       });
-      setTimeout(() => setHighlightMoreSection(true), 500);
-      setTimeout(() => setHighlightMoreSection(false), 1500);
-      openMoreAboutMe(AboutMeFields.religiousBelief);
-    }, [openMoreAboutMe, moreSectionsOffset.y]);
+      setTimeout(() => {
+        setHighlightMoreSection(true);
+        setTimeout(() => setHighlightMoreSection(false), 1000);
+      }, 500);
+      // openMoreAboutMe(AboutMeFields.religiousBelief);
+      religionFieldRef?.current?.onAddField();
+    }, [moreSectionsOffset.y]);
 
     useImperativeHandle(
       editCardRef,
@@ -620,7 +615,11 @@ const Card = forwardRef<EditCardRef, Props>(
                 <FreePremiumCard />
               </Pressable>
             </Show>
-            <PhotoGallery ref={galleryFieldRef} />
+            <PhotoGallery
+              ref={galleryFieldRef}
+              flow="edit-profile"
+              isFromForceVerification={isFromForceVerification}
+            />
             <View style={styles.insidewrapper}>
               <Show
                 when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
@@ -655,19 +654,14 @@ const Card = forwardRef<EditCardRef, Props>(
                   <View style={styles.divider} />
                   <GenderField navigateToCSChatRoom={navigateToCSChatRoom} />
                   <View style={styles.divider} />
-                  <PronounsField
-                    ref={pronounsFieldRef}
-                    onSave={() => {
-                      saveField(BasicDetailsFields.pronouns);
-                    }}
-                  />
+                  <PronounsField ref={pronounsFieldRef} />
                   <Show when={!isUnderAge}>
                     <>
                       <View style={styles.divider} />
                       <WorkField
                         ref={workFieldRef}
                         onSave={() => {
-                          saveField(BasicDetailsFields.work);
+                          // saveField(BasicDetailsFields.work);
                         }}
                       />
                     </>
@@ -677,14 +671,14 @@ const Card = forwardRef<EditCardRef, Props>(
                     ref={schoolFieldRef}
                     isUnderAge={isUnderAge}
                     onSave={() => {
-                      saveField(BasicDetailsFields.school);
+                      // saveField(BasicDetailsFields.school);
                     }}
                   />
                   <View style={styles.divider} />
                   <HometownField
                     ref={hometownFieldRef}
                     onSave={() => {
-                      saveField(BasicDetailsFields.hometown);
+                      // saveField(BasicDetailsFields.hometown);
                     }}
                   />
                   <View style={styles.divider} />
@@ -695,7 +689,7 @@ const Card = forwardRef<EditCardRef, Props>(
               </View>
               <View ref={promptViewRef} style={styles.sectionDivider} />
               <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
-              <BioWidget />
+              <BioWidget isOpenProfileCompletion />
               <View ref={promptViewRef} style={styles.sectionDivider} />
               <PromptsField ref={promptsFieldRef} />
               <Show when={!isUnderAge}>
@@ -728,33 +722,37 @@ const Card = forwardRef<EditCardRef, Props>(
                     >
                       <ReligionField
                         ref={religionFieldRef}
-                        onSave={() =>
-                          openMoreAboutMe(AboutMeFields.religiousBelief)
-                        }
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.religiousBelief)
+                        }}
                       />
                       <View style={styles.divider} />
                       <HeightField
                         ref={heightFieldRef}
-                        onSave={() => openMoreAboutMe(AboutMeFields.height)}
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.height)
+                        }}
                       />
                       <View style={styles.divider} />
                       <DrinkingField
                         ref={drinkingFieldRef}
-                        onSave={() =>
-                          openMoreAboutMe(AboutMeFields.drinkingHabit)
-                        }
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.drinkingHabit);
+                        }}
                       />
                       <View style={styles.divider} />
                       <SmokingField
                         ref={smokingFieldRef}
-                        onSave={() =>
-                          openMoreAboutMe(AboutMeFields.smokingHabit)
-                        }
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.smokingHabit)
+                        }}
                       />
                       <View style={styles.divider} />
                       <ZodiacSignField
                         ref={zodiacSignFieldRef}
-                        onSave={() => openMoreAboutMe(AboutMeFields.zodiacSign)}
+                        onSave={() => {
+                          // openMoreAboutMe(AboutMeFields.zodiacSign);
+                        }}
                       />
                     </View>
                   </View>

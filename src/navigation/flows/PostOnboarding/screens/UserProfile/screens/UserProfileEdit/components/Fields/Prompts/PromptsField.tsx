@@ -118,6 +118,7 @@ const PromptsField = (props, ref) => {
       index: index,
       response: item.response,
       showFeedbackButton: true,
+      openProfileCompletion: true,
     });
   };
   const renderPrompts = prompts.map((prompt, index) => {
@@ -160,6 +161,7 @@ const PromptsField = (props, ref) => {
         index: index,
         response: '',
         onPromtSave: onPromtSave,
+        openProfileCompletion: true,
       });
     }, 250);
   };
@@ -227,6 +229,7 @@ const PromptsField = (props, ref) => {
         response: localPrompt?.response ?? '',
         onPromtSave: onPromtSave,
         showFeedbackButton: calledFromAi,
+        openProfileCompletion: true,
       });
     }, 500);
   };

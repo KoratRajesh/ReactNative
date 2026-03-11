@@ -1,4 +1,12 @@
 import {
+  ActivityIndicator,
+  AppState,
+  AppStateStatus,
+  Pressable,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
   ArrowIcon,
   BottomSheetRef,
   DeliveredIcon,
@@ -6,18 +14,13 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  useChatMessagesQuery,
-  useChatRoomDetailsQuery,
-  useUpdateLastReadTimeMutation,
-} from '@hooks';
+// import { FlashList } from '@shopify/flash-list';
+import { Message as ChatMessage, DBMessageV2 } from '@types';
+import { FlashList, FlashListRef } from '@shopify/flash-list';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { FlashList, FlashListRef } from '@shopify/flash-list';
-import { Message as ChatMessage, DBMessageV2 } from '@types';
-import { convertBase100ToHex } from '@utils';
 import {
   forwardRef,
   useCallback,
@@ -27,23 +30,21 @@ import {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
-  AppState,
-  AppStateStatus,
-  Pressable,
-  View,
-} from 'react-native';
+  useChatMessagesQuery,
+  useChatRoomDetailsQuery,
+  useUpdateLastReadTimeMutation,
+} from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
-import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { ReportProfileSheets } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import React from 'react';
 import Message from '../Message';
-import styles from './styles';
 import type { Props } from './types';
+import React from 'react';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import { colors } from '@foundation';
+import { convertBase100ToHex } from '@utils';
+import styles from './styles';
+import useRoomMessageSubscription from '@hooks/chatData/useChatMessagesQuery/useRoomMessageSubscription';
 
 const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
   (
@@ -146,7 +147,8 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
         // Check for Delivered status (first message from self not seen)
         if (
           !foundDelivered &&
-          (lastReadTimestamp === null || messageTimestamp > lastReadTimestamp)
+          (lastReadTimestamp === null ||
+            messageTimestamp > (lastReadTimestamp ?? 0))
         ) {
           mostRecentDeliveredMessageId = msg.messageId;
           foundDelivered = true;
@@ -156,7 +158,7 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
         if (
           !foundSeen &&
           lastReadTimestamp !== null &&
-          messageTimestamp <= lastReadTimestamp
+          messageTimestamp <= (lastReadTimestamp ?? 0)
         ) {
           // Only show Seen if the other user hasn't replied since then
           if (!encounteredOtherUserMessage) {
@@ -373,11 +375,7 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
     );
     const keyExtractor = useCallback((item) => {
       if (!item) return '';
-      return (
-        item.messageId +
-        (item.updatedAt?.toString() || '') +
-        (item.createdAt?.toString() || '')
-      );
+      return item.messageId ?? (item.createdAt?.toString() || '');
     }, []);
 
     const reportProfile = useCallback(
@@ -968,12 +966,49 @@ const MessageItem = React.memo(
     );
     return messageContent;
   },
-  (prevProps, nextProps) => {
-    const isEqual =
-      prevProps.item === nextProps.item &&
-      prevProps.item.updatedAt === nextProps.item.updatedAt &&
-      prevProps.isReadReceiptEnabled === nextProps.isReadReceiptEnabled;
-    return isEqual;
+  (prev, next) => {
+    if (prev.item.messageId !== next.item.messageId) return false;
+    if (prev.item.updatedAt !== next.item.updatedAt) return false;
+    if (prev.item.isNewDay !== next.item.isNewDay) return false;
+
+    if (prev.isHighlighted !== next.isHighlighted) return false;
+    if (prev.isMyLastMsg !== next.isMyLastMsg) return false;
+    if (prev.isDeleted !== next.isDeleted) return false;
+    if (prev.selfId !== next.selfId) return false;
+
+    if (
+      prev.showReceiptNudgeOnLastMsg !== next.showReceiptNudgeOnLastMsg ||
+      prev.readReceiptOption?.isPurchased !==
+        next.readReceiptOption?.isPurchased ||
+      prev.readReceiptOption?.belowMsgTitle !==
+        next.readReceiptOption?.belowMsgTitle
+    ) {
+      return false;
+    }
+
+    const prevSeen =
+      prev.isReadReceiptEnabled &&
+      prev.item.messageId === prev.mostRecentSeenMessageId;
+    const nextSeen =
+      next.isReadReceiptEnabled &&
+      next.item.messageId === next.mostRecentSeenMessageId;
+    if (prevSeen !== nextSeen) return false;
+
+    const prevDelivered =
+      prev.isReadReceiptEnabled &&
+      !prevSeen &&
+      prev.item.messageId === prev.mostRecentDeliveredMessageId;
+    const nextDelivered =
+      next.isReadReceiptEnabled &&
+      !nextSeen &&
+      next.item.messageId === next.mostRecentDeliveredMessageId;
+    if (prevDelivered !== nextDelivered) return false;
+
+    if ((prevSeen || nextSeen) && prev.lastReadTime !== next.lastReadTime) {
+      return false;
+    }
+
+    return true;
   }
 );
 

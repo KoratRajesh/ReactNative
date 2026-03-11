@@ -1,9 +1,9 @@
 import { Dispatch, SetStateAction } from 'react';
 
-import { useUserDetailsQuery } from '@hooks';
 import { PhotoUploadWrapper } from '@navigation/flows/Common';
-import { config } from '../../NavigationConfig';
 import type { Props } from './types';
+import { config } from '../../NavigationConfig';
+import { useUserDetailsQuery } from '@hooks';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: userData } = useUserDetailsQuery();
@@ -40,7 +40,10 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       navigation.navigate('ArtistPreferences');
     } else {
     }*/
-    navigation.navigate(config.PhotoUpload[flowName as string].screen);
+    console.log('flowName', flowName, userData?.userMedia[0].photoUrl);
+    navigation.navigate(config.PhotoUpload[flowName as string].screen, {
+      profilePic: userData?.userMedia[0].photoUrl,
+    });
   };
 
   const navigateToCameraCapture = (callback: (uri: string) => void) => {

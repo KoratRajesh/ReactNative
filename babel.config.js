@@ -1,5 +1,6 @@
 module.exports = function (api) {
-  api.cache(true);
+  const isProduction = api.env('production');
+
   return {
     presets: [
       [
@@ -37,11 +38,15 @@ module.exports = function (api) {
         },
       ],
       '@babel/plugin-transform-class-static-block',
+      isProduction && [
+        'transform-remove-console',
+        { exclude: ['error', 'warn'] },
+      ],
       /**
        * @note Reanimated plugin has to be the last item in the array.
        * @refer https://docs.swmansion.com/react-native-reanimated/docs/next/fundamentals/installation#babel-plugin
        */
       'react-native-reanimated/plugin',
-    ],
+    ].filter(Boolean),
   };
 };

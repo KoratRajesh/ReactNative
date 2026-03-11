@@ -1,24 +1,21 @@
-import { View } from 'react-native';
-
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from '@d11/react-native-fast-image';
-import AnimatedLottieView from 'lottie-react-native';
-
-import { dimensions } from '@foundation';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  PrimaryButton,
   OutlinedText,
+  PrimaryButton,
   ScreenFrame,
   StyledText,
 } from '@components';
-import { styles } from './styles';
 
-import type { Props } from './types';
+import AnimatedLottieView from 'lottie-react-native';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useUserDetailsQuery } from '@hooks';
+import type { Props } from './types';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
 import { getAge } from '@utils';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useUserDetailsQuery } from '@hooks';
 
 const SchmoozerScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -36,7 +33,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
     if (isUnderAge) {
       navigation.navigate('MemeVibeInit');
     } else {
-      navigation.navigate('MatchPreferencesInit');
+      navigation.navigate('MemeVibeInit');
     }
   };
 

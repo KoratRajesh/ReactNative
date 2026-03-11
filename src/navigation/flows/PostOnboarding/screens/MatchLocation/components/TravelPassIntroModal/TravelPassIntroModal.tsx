@@ -4,7 +4,7 @@ import { colors, dimensions } from '@foundation';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Polygon } from 'react-native-svg';
 import { MatchLocationCard } from '../../../Preferences/components/Settings/components';
@@ -17,7 +17,12 @@ const TravelPassIntroModal = ({ onClose, onPressMatchLocation }: Props) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   const { top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14] + 2) };
+  const wrapperStyle = {
+    paddingTop: Platform.select({
+      ios: Math.max(top, dimensions[12]),
+      android: Math.max(top, dimensions[14] + 2),
+    }),
+  };
 
   useEffect(() => {
     setTimeout(() => {

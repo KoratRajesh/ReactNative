@@ -34,9 +34,14 @@ export interface Props {
   isUndoProfile?: boolean;
   onClosePress?: () => void;
   onPressPopularTag?: () => void;
-  undoFrom?: 'shortcut' | 'meme-swipe';
-  screenType?: 'U1_AI_SEARCH_REVEAL' | 'U1_AI_SEARCH_PENDING';
+  undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
+  screenType?:
+    | 'U1_AI_SEARCH_REVEAL'
+    | 'U1_AI_SEARCH_PENDING'
+    | 'U1_ORACLE_CURATED_REVEAL'
+    | 'U1_ORACLE_CURATED_PENDING';
   isFromAiSearch?: boolean;
+  analyticsProps?: Record<string, unknown>;
 }
 
 export type PendingMatchRef = {

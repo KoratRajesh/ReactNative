@@ -1,28 +1,30 @@
-/* eslint-disable react/jsx-no-leaked-render */
-import { FlowName } from '@api/v1/auth/types';
-import { LocationData } from '@api/v3/users/types';
+import * as Application from 'expo-application';
+
+import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
+import { Linking, Platform, View } from 'react-native';
+import { Logger, truncateDecimal } from '@utils';
 import { PrimaryButton, ScreenFrame, StyledText } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { dimensions } from '@foundation';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   useFetchInitData,
   useLocationDataMutation,
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
+
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { Logger, truncateDecimal } from '@utils';
-import * as Application from 'expo-application';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
 import { DeviceLocationOffInfoView } from './components';
-import styles from './styles';
+import FastImage from '@d11/react-native-fast-image';
+/* eslint-disable react/jsx-no-leaked-render */
+import { FlowName } from '@api/v1/auth/types';
+import { LocationData } from '@api/v3/users/types';
 import type { Props } from './types';
+import Toast from 'react-native-toast-message';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { isDeviceGpsOn } = useLocation();
@@ -76,8 +78,15 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         if (isAdUser) {
           navigation.navigate('AppIntroVideo');
         } else {
-          navigation.navigate('MemeVibeInit');
+          navigation.navigate('VoiceInput', {
+            type: 'ideal_match',
+          });
         }
+        // if (isAdUser) {
+        //   navigation.navigate('AppIntroVideo');
+        // } else {
+        //   navigation.navigate('MemeVibeInit');
+        // }
         // Toast.show({
         //   type: 'successToast',
         //   text1: `We're live in your city!`,
@@ -125,7 +134,10 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       data?.bypassLocationVersion === Application.nativeApplicationVersion &&
       !isAdUser
     ) {
-      navigation.navigate('MemeVibeInit');
+      // navigation.navigate('MemeVibeInit');
+      navigation.navigate('VoiceInput', {
+        type: 'ideal_match',
+      });
       return;
     }
     AnalyticsManager.logEvent({

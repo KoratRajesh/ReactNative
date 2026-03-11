@@ -111,7 +111,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems({
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
-  const { openBoostProfile, showBoostPurchaseSuccess } = route.params;
+  const { openBoostProfile, showBoostPurchaseSuccess, source } =
+    route.params ?? {};
   const { data: profileBoostData } = useProfileBoostQuery({});
   const [isBoostActivationModalVisible, setIsBoostActivationModalVisible] =
     useState(false);
@@ -742,7 +743,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           referral_reward_eligible: referralCardData.isEligible ?? false,
           caption_added: hasCaption ? 'yes' : 'no',
           photo_added: userMedia.length > 0 ? 'yes' : 'no',
-          ...(route.params.source && { source: route.params.source }),
+          is_ai_search_bought:
+            (availableItems?.itemsAvailable?.u1AiSearchReveal || 0) > 0,
+          ai_search_balance:
+            availableItems?.itemsAvailable?.u1AiSearchReveal || 0,
+          ...(source && { source }),
         },
       });
     }
@@ -753,12 +758,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     offerType,
     aiProfileAssistantAvailable,
     availableItems?.itemsAvailable.aiCallSecond,
+    availableItems?.itemsAvailable.u1AiSearchReveal,
     referralCardData?.userVariant,
     referralCardData,
     onboardingMode?.flowName,
     availableItems?.hasPremium,
     availableItems?.premiumDetails.groupType,
-    route.params.source,
+    source,
     userMedia,
   ]);
 

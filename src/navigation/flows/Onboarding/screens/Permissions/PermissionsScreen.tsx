@@ -1,20 +1,20 @@
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import { ContactsTile, MediaTile, NotificationsTile } from './components';
 import {
-  PrimaryButton,
   Divider,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
 } from '@components';
-import { ContactsTile, NotificationsTile, MediaTile } from './components';
-
-import styles from './styles';
-import { useUserDetailsQuery } from '@hooks';
-import { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import { useEffect, useState } from 'react';
+
+import { Props } from './types';
+import { View } from 'react-native';
+import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useUserDetailsQuery } from '@hooks';
 
 const PermissionsScreen = ({ navigation }: Props) => {
   const { refetch } = useUserDetailsQuery();
@@ -76,7 +76,12 @@ const PermissionsScreen = ({ navigation }: Props) => {
           </View>
         </View>
       </View>
-      <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+      <View
+        style={[
+          styles.buttonWrapper,
+          { paddingBottom: bottom + dimensions[4] },
+        ]}
+      >
         <PrimaryButton label="Get started" onPress={onPressSchmooze} />
       </View>
     </ScreenFrame>

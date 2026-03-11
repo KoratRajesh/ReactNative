@@ -160,6 +160,7 @@ const getRefreshTokenClosure = () => {
 };
 
 const fetchRefreshToken = getRefreshTokenClosure();
+export { fetchRefreshToken };
 
 const getDefaultExpiryTime = (): number => {
   const currentTimeMs = Date.now();

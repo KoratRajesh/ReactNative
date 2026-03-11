@@ -66,7 +66,6 @@ const MatchRecFeedbackSheet = ({
               style={styles.profileImage}
             />
           </View>
-          <View style={styles.notch} />
         </View>
         <View style={styles.infoTextWrap}>
           <StyledText style={styles.infoText} variant="h2">

@@ -6,5 +6,5 @@ export interface BottomSheetContentProps {
 }
 
 export interface Props {
-  onSave: () => void;
+  // onSave: () => void;
 }

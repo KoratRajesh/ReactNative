@@ -324,7 +324,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
-        <ProfileProgressBar progress={10} />
+        <ProfileProgressBar flowName={userData?.flowName} stepName="MemeVibe" />
         <View style={styles.header}>
           <StyledText variant="h2">Pick your meme vibe</StyledText>
           <StyledText style={styles.headerDescription} variant="b2-m">

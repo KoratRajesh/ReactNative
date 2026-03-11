@@ -10,7 +10,11 @@ import { useProfileProgress } from '../../hooks';
 
 import { type Props } from './types';
 
-import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
+import {
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm';
 import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
@@ -27,6 +31,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
   );
+  const { data: userData } = useUserDetailsQuery();
   const onUploadSuccess = () => {
     increaseProgress();
     navigation.navigate('ArtistPreferences');
@@ -64,7 +69,10 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={{ flex: 1 }}>
         <View style={[styles.wrapper, wrapperStyle]}>
-          <ProfileProgressBar progress={5} />
+          <ProfileProgressBar
+            flowName={userData?.flowName}
+            stepName="WatchlistPreferences"
+          />
           <WatchlistPreferencesForm
             ref={watchListRef}
             flow="onboarding"

@@ -16,6 +16,7 @@ import {
   useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
+  useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { MemeSwipeAction, NavigationProp } from '../../types';
@@ -23,6 +24,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AppState } from 'react-native';
 import CardStack from '../CardStack';
@@ -30,7 +32,7 @@ import Constants from 'expo-constants';
 import FeedHeaderWidgetV2 from '../FeedHeaderWidgetV2';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-import { Props } from './types';
+import { Props, ReligionState } from './types';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
@@ -57,6 +59,7 @@ const ContentContainer = ({
   const { data: user } = useUserDetailsQuery();
   const checkedForStoragePendingMatch = useRef(false);
   const { mutateAsync } = useInitDataMutation();
+  const { mutateAsync: updateUserDetails } = useUserDetailsMutation({});
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const { data: pendingMatchData, refetch: refetchPendingMatches } =
     usePendingMatches({
@@ -471,9 +474,17 @@ const ContentContainer = ({
       } else if (bucket === 'blind_date_survey_card') {
         //
       } else if (bucket === 'religion_selection_card') {
-        //not required for now
+        const selectedReligion = ReligionState.selected;
+        if (selectedReligion) {
+          updateUserDetails({ religiousBelief: selectedReligion });
+          ReligionState.selected = '';
+        }
       } else if (bucket === 'intrest_selection_card') {
         //not required for now
+      } else if (bucket === 'curated_profiles_card') {
+        initData({
+          curatedProfilesIntroCardShown: true,
+        });
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -489,7 +500,7 @@ const ContentContainer = ({
         }
       );
     },
-    [initData, queryClient]
+    [initData, queryClient, updateUserDetails]
   );
 
   const swipeHandler = useCallback(
@@ -521,7 +532,8 @@ const ContentContainer = ({
           args.data.bucket === 'ai_companion_intro_card' ||
           args.data.bucket === 'religion_selection_card' ||
           args.data.bucket === 'intrest_selection_card' ||
-          args.data.bucket === 'global_ai_search_card'
+          args.data.bucket === 'global_ai_search_card' ||
+          args.data.bucket === 'curated_profiles_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {
@@ -589,10 +601,9 @@ const ContentContainer = ({
           break;
       }
       if (
-        (args.action === 'SNOOZE' ||
-          args.action === 'SCHMOOZE' ||
-          args.action === 'RELATE') &&
-        MemeSwipeCountManager.swipeCount >= 10
+        args.action === 'SNOOZE' ||
+        args.action === 'SCHMOOZE' ||
+        args.action === 'RELATE'
       ) {
         setTimeout(() => {
           checkAndNavigateToMatchRec();

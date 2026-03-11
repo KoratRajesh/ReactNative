@@ -42,6 +42,7 @@ import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { UserProfile } from '@types';
+import { getFirstEmptyField } from '../../../ProfileCompletion/utils';
 import { navigate } from '@navigation/NavigationService';
 import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import styles from './styles';
@@ -68,13 +69,13 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const editCardRef = useRef<EditCardRef>(null);
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
-  const [showProfileCompleteModal, setShowProfileCompleteModal] =
-    useState(false);
+  // const [showProfileCompleteModal, setShowProfileCompleteModal] =
+  //   useState(false);
   const [showPauseModal, setShowPauseModal] = useState(false);
   const { data } = useUserDetailsQuery();
   const viewProfileRef = useRef<BottomSheetRef>(null);
   const openedRef = useRef(false);
-  const profileRef = useRef<UserProfile | undefined>();
+  const profileRef = useRef<UserProfile | undefined>(undefined);
   const { data: welcomeData } = useWelcomeApiQuery();
   useEffect(() => {
     const profileData = queryClient.getQueryData<UserProfile>(
@@ -101,6 +102,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.EditProfile,
         eventName: 'Opened',
         properties: {
+          profile_completion_percentage: data?.profileCompletionPercentage,
           onboarding_mode: userData?.flowName,
           interests_section_state: interestsCount > 0 ? 'edit' : 'add',
           no_of_interests: interestsCount,
@@ -127,6 +129,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.EditProfile,
         eventName: 'Navigated From Screen',
         properties: {
+          profile_completion_percentage: data?.profileCompletionPercentage,
+          onboarding_mode: userData?.flowName,
           ...differingFields,
           previousCompletionPercentage:
             profileRef.current?.profileCompletionPercentage,
@@ -338,6 +342,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventName: 'Save',
       properties: {
         onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
         source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         new_pc_score: data?.profileCompletionPercentage || 0,
         old_pc_score: profileRef.current?.profileCompletionPercentage || 0,
@@ -421,6 +426,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           eventType: EventEnum.EditProfile,
           eventName: 'Navigated From Screen',
           properties: {
+            onboarding_mode: userData?.flowName,
+            profile_completion_percentage: data?.profileCompletionPercentage,
             ...differingFields,
             previousCompletionPercentage:
               profileRef.current?.profileCompletionPercentage,
@@ -428,7 +435,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         });
       }
     },
-    [data]
+    [data, userData?.flowName]
   );
   useEffect(() => {
     const unsubscribe = AppState.addEventListener(
@@ -446,6 +453,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventName: 'View My Profile',
       properties: {
         onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
       },
     });
     viewProfileRef.current?.present();
@@ -458,6 +466,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventName: 'Retry Verification Button',
         properties: {
           onboarding_mode: userData?.flowName,
+          profile_completion_percentage: data?.profileCompletionPercentage,
         },
       });
     } else {
@@ -466,6 +475,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventName: 'Verify Profile Button',
         properties: {
           onboarding_mode: userData?.flowName,
+          profile_completion_percentage: data?.profileCompletionPercentage,
         },
       });
     }
@@ -486,6 +496,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventName: 'Cross Button',
       properties: {
         onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
         source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         changedProfile: {
           ...differingFields,
@@ -514,36 +525,88 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const closeModal = () => setIsModalOpen(false);
+
+  //================================================//
+  const routeParamsHandledRef = useRef<Record<string, boolean>>({});
   useEffect(() => {
-    if (route.params.openCompletetionModal) {
-      setShowProfileCompleteModal(true);
-    } else {
-      setShowProfileCompleteModal(false);
+    // if (route.params.openCompletetionModal) {
+    //   setShowProfileCompleteModal(true);
+    // } else {
+    //   setShowProfileCompleteModal(false);
+    // }
+    if (
+      route.params?.openCompletetionModal &&
+      data &&
+      !routeParamsHandledRef.current.openCompletetionModal
+    ) {
+      const firstEmptyField = getFirstEmptyField(data);
+      if (firstEmptyField) {
+        routeParamsHandledRef.current.openCompletetionModal = true;
+        navigation.setParams({ openCompletetionModal: undefined });
+        setTimeout(() => {
+          navigation.navigate('ProfileCompletion', { field: firstEmptyField });
+        }, 50);
+      }
     }
-    if (route.params.openSelfProfile) {
+    if (
+      route.params?.openSelfProfile &&
+      !routeParamsHandledRef.current.openSelfProfile
+    ) {
+      routeParamsHandledRef.current.openSelfProfile = true;
+      navigation.setParams({ openSelfProfile: undefined });
       viewProfileRef.current?.present();
     }
-    if (route.params.openInterests) {
+    if (
+      route.params?.openInterests &&
+      !routeParamsHandledRef.current.openInterests
+    ) {
+      routeParamsHandledRef.current.openInterests = true;
+      navigation.setParams({ openInterests: undefined });
       editCardRef.current?.onAddInterest();
     }
-    if (route.params.openReligiousBeliefs) {
+    if (
+      route.params?.openReligiousBeliefs &&
+      !routeParamsHandledRef.current.openReligiousBeliefs
+    ) {
+      routeParamsHandledRef.current.openReligiousBeliefs = true;
+      navigation.setParams({ openReligiousBeliefs: undefined });
       editCardRef.current?.openReligiousBeliefs();
     }
-    if (route.params.openDatingIntentions) {
+    if (
+      route.params?.openDatingIntentions &&
+      !routeParamsHandledRef.current.openDatingIntentions
+    ) {
+      routeParamsHandledRef.current.openDatingIntentions = true;
+      navigation.setParams({ openDatingIntentions: undefined });
       editCardRef.current?.onOpenDatingIntention();
     }
-    if (route.params.addPhoto) {
+    if (route.params?.addPhoto && !routeParamsHandledRef.current.addPhoto) {
+      routeParamsHandledRef.current.addPhoto = true;
+      navigation.setParams({ addPhoto: undefined });
       setTimeout(() => {
         editCardRef.current?.onAddPhotos('normal');
       }, 1200);
     }
+    if (
+      route.params?.addVerificationPhoto &&
+      !routeParamsHandledRef.current.addVerificationPhoto
+    ) {
+      routeParamsHandledRef.current.addVerificationPhoto = true;
+      navigation.setParams({ addVerificationPhoto: undefined });
+      setTimeout(() => {
+        editCardRef.current?.onAddPhotos('verification');
+      }, 400);
+    }
   }, [
-    route.params.addPhoto,
-    route.params.openCompletetionModal,
-    route.params.openDatingIntentions,
-    route.params.openInterests,
-    route.params.openReligiousBeliefs,
-    route.params.openSelfProfile,
+    data,
+    navigation,
+    route.params?.openCompletetionModal,
+    route.params?.addPhoto,
+    route.params?.addVerificationPhoto,
+    route.params?.openDatingIntentions,
+    route.params?.openInterests,
+    route.params?.openReligiousBeliefs,
+    route.params?.openSelfProfile,
   ]);
   useEffect(() => {
     if (
@@ -556,6 +619,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         properties: {
           reason_of_failure: 'pose_not_match',
           onboarding_mode: userData?.flowName,
+          profile_completion_percentage: data?.profileCompletionPercentage,
         },
       });
       navigation.navigate('ProfileVerification', {
@@ -574,16 +638,17 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     }
   }, [
     client,
+    data?.profileCompletionPercentage,
     data?.showVerificationModal,
     data?.verificationState,
     navigation,
     userData?.flowName,
   ]);
-  useEffect(() => {
-    if (route.params.incognitoStatus) {
-      setIsIncognitoModalVisible(true);
-    }
-  }, [route.params.incognitoStatus]);
+  // useEffect(() => {
+  //   if (route.params.incognitoStatus) {
+  //     setIsIncognitoModalVisible(true);
+  //   }
+  // }, [route.params.incognitoStatus]);
 
   useEffect(() => {
     if (data?.pauseStatus) {
@@ -604,6 +669,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventName: 'Profile Placeholder Clicked',
       properties: {
         placeholder_name,
+        onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
       },
     });
   };
@@ -631,14 +698,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const onAddBingeList = () => {
     logPlaceholderClickedEvent('binge_list');
     performActionAfterDismiss(() =>
-      navigation.navigate('EditWatchlistPreferences')
+      navigation.navigate('ProfileCompletion', { field: 'moviesShows' })
     );
   };
 
   const onAddMusicList = () => {
     logPlaceholderClickedEvent('artist_list');
     performActionAfterDismiss(() =>
-      navigation.navigate('EditArtistPreferences')
+      navigation.navigate('ProfileCompletion', { field: 'playlist' })
     );
   };
 
@@ -646,6 +713,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
       eventName: 'Add My personality',
+      properties: {
+        onboarding_mode: userData?.flowName,
+        profile_completion_percentage: data?.profileCompletionPercentage,
+      },
     });
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
@@ -659,6 +730,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     navigation.navigate('Interests', {
       mode: interestsCount > 0 ? 'edit' : 'add',
       source,
+      openProfileCompletion: true,
     });
   };
 
@@ -710,11 +782,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
             <Card
               ref={editCardRef}
+              isFromForceVerification={route.params?.isFromForceVerification}
               navigateToAddYourInterests={navigateToAddYourInterests}
               navigateToInsightsMainScreen={navigateToInsightsMainScreen}
-              openProfileCompleteModal={showProfileCompleteModal}
+              // openProfileCompleteModal={showProfileCompleteModal}
               routeToProfileVerification={routeToProfileVerification}
-              scrollTo={route.params.scrollToSection}
+              scrollTo={route.params?.scrollToSection}
               navigateToAllInsights={() => {
                 navigation.navigate('MemePersonalityInsights', {
                   screen: 'AllPersonalityInsightsCards',
@@ -727,10 +800,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 });
               }}
               navigateToEditArtistPreferences={() => {
-                navigation.navigate('EditArtistPreferences');
+                navigation.navigate('ProfileCompletion', { field: 'playlist' });
               }}
               navigateToWatchlistPreferences={() => {
-                navigation.navigate('EditWatchlistPreferences');
+                navigation.navigate('ProfileCompletion', {
+                  field: 'moviesShows',
+                });
               }}
               routeToRejectedPose={() => {
                 navigation.navigate('ProfileVerification', {

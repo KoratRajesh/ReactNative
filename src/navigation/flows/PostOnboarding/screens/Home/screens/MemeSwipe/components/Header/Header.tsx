@@ -1,35 +1,32 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BellIcon,
-  BotIcon,
   InsightIcon,
   OutlinedText,
   PreferenceIcon,
   Show,
   TopNavIconButton,
 } from '@components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
-  // useAIBotFeatureQuery,
   useAvailableNotificationCentreTopics,
-  // useFetchAvailableItems,
   useFetchInitData,
   useNotificationCenterQuery,
-  // useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
 
+import { DBNotificationItem } from '@types';
 import { HeaderProfileButton } from '../../../../components';
+import { NavigationProp } from '../../types';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
+import { SearchWithBlueSparkle } from '@components/oasis/Icon/Search/SearchIcon';
 import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { DBNotificationItem } from '@types';
-import { NavigationProp } from '../../types';
-import styles from './styles';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
@@ -237,12 +234,16 @@ const Header = () => {
           {userData?.gender === 'Male' && !userDataLoading ? (
             <Pressable
               onPress={() => {
-                navigation.navigate('PersonaSelectionScreen', {
-                  isRoot: false,
+                navigation.navigate('AISchmoozedYouSearch', {
+                  source: 'GLOBAL',
+                  sourceForEvent: 'Nav Bar',
                 });
               }}
             >
-              <BotIcon color={colors.primary.yaleBlue} size={24} />
+              <SearchWithBlueSparkle
+                color={colors.primary.yaleBlue}
+                size={24}
+              />
             </Pressable>
           ) : (
             !userDataLoading && (

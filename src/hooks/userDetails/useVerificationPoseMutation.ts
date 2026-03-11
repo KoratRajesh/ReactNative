@@ -46,6 +46,9 @@ const useVerificationPoseMutation = ({ onError, ...options }: Options) => {
         (profile: UserProfile) => {
           return {
             ...profile,
+            profileCompletionPercentage:
+              data.data.profile_completion_percentage ??
+              profile.profileCompletionPercentage,
             verificationState: data.data.profile_verification_state,
             poseChallengeLog: {
               poseChallengeState:
