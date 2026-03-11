@@ -505,9 +505,9 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         },
       },
     });
-    if (navigation.canGoBack()) {
+    setTimeout(() => {
       navigation.goBack();
-    }
+    }, 100);
   };
 
   const client = useQueryClient();
