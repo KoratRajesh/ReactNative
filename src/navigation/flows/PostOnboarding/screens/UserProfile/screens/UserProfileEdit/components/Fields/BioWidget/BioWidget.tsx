@@ -1,7 +1,7 @@
 import {
+  BotIcon,
   BottomModal,
   BottomModalRef,
-  BotIcon,
   EditIcon,
   IconButton,
   PlusIcon,
@@ -14,16 +14,17 @@ import {
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import MenuSheetContent from '../PromptAnswer/MenuSheetContent';
 import Toast from 'react-native-toast-message';
-import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types';
+import { NavigationProp as OnboardingNavigationProp } from '@navigation/flows/Onboarding/types';
 import { EditProfileNavigationProp } from '../../../types';
+import MenuSheetContent from '../PromptAnswer/MenuSheetContent';
+import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types';
 import { styles } from './styles';
 
 const BioWidget = ({
@@ -95,6 +96,7 @@ const BioWidget = ({
     menuSheetRef.current?.present();
   }, []);
   const onBioWidgetPress = useCallback(() => {
+    console.log('>>pressed');
     if (isBioAdded) {
       onPressEdit();
       return;
@@ -122,19 +124,32 @@ const BioWidget = ({
       },
     });
     setTimeout(() => {
-      navigation.navigate('UserProfile', {
-        screen: 'AddPrompts',
-        params: {
-          type: 'Add a bio' as BioPromtType,
-          promt: 'Bio',
-          index: 0,
-          response: '',
-          onPromtSave: () => {},
-          bioOnly: true,
-          isOnboarding: isOnboarding,
-          openProfileCompletion: isOpenProfileCompletion,
-        },
-      });
+      if (isOnboarding) {
+        (navigation as unknown as OnboardingNavigationProp).navigate(
+          'AddPrompts',
+          {
+            promt: 'Bio',
+            index: 0,
+            response: '',
+            bioOnly: true,
+            isOnboarding: true,
+          }
+        );
+      } else {
+        navigation.navigate('UserProfile', {
+          screen: 'AddPrompts',
+          params: {
+            type: 'Add a bio' as BioPromtType,
+            promt: 'Bio',
+            index: 0,
+            response: '',
+            onPromtSave: () => {},
+            bioOnly: true,
+            isOnboarding: false,
+            openProfileCompletion: isOpenProfileCompletion,
+          },
+        });
+      }
     }, 250);
   }, [
     isAiProfileLifetime,

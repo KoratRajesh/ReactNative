@@ -6,6 +6,7 @@ import { config } from '../../NavigationConfig';
 import type { Props } from './types';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
+  'use no memo';
   const { data: userData } = useUserDetailsQuery();
   const flowName = userData?.flowName;
   const navigateToMediaPicker = ({

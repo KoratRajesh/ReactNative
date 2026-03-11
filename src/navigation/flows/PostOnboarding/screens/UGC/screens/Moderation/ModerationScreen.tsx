@@ -1,5 +1,5 @@
-import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { BaseButton, ScreenFrame, StyledText } from '@components';
@@ -38,7 +38,7 @@ const ModerationScreen = ({ navigation }: Props) => {
           <View style={styles.flatlistContainer}>
             <FlatList
               data={data}
-              renderItem={Guideline}
+              renderItem={({ item }) => <Guideline item={item} />}
               showsVerticalScrollIndicator={false}
             />
           </View>
