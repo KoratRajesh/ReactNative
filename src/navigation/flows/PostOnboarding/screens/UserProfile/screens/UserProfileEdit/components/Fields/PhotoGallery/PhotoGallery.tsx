@@ -1,18 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import * as MediaLibrary from 'expo-media-library';
 
-import { AddPhotoRef, Props, SubmitProps } from './types';
-import {
-  Alert,
-  Dimensions,
-  FlatList,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import {
   BottomModal,
   BottomModalRef,
@@ -24,14 +13,8 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import {
-  CaptionView,
-  ClearPhotoSheet,
-  InvalidPhotoModal,
-  PhotoMenuSheet,
-  UserMediaGrid,
-} from './components';
-import { InitData, UserMedia, UserProfile } from '@types';
+import { Positions } from '@components/shared/SortableList/config';
+import FastImage from '@d11/react-native-fast-image';
 import {
   InstagramMediaItem,
   useAiProfileFeatureStatus,
@@ -41,22 +24,33 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
-import {
-  Logger,
-  QueryKeyGenerator,
-  debounce,
-  getProfilePicFromGallery,
-} from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   MainPhotoTag,
   UploadingOptionsModal,
 } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import type { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import {
+  CompositeNavigationProp,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
+import { InitData, UserMedia, UserProfile } from '@types';
+import {
+  Logger,
+  QueryKeyGenerator,
+  debounce,
+  getProfilePicFromGallery,
+} from '@utils';
 import {
   ReactNode,
   forwardRef,
@@ -67,32 +61,39 @@ import {
   useRef,
   useState,
 } from 'react';
-import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import {
-  CompositeNavigationProp,
-  useFocusEffect,
-  useNavigation,
-} from '@react-navigation/native';
-import FastImage from '@d11/react-native-fast-image';
-import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+  Alert,
+  Dimensions,
+  FlatList,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
-import { Positions } from '@components/shared/SortableList/config';
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   PhotoPendingAction,
   UserProfileScreenStackParamList,
 } from '../../../../../types';
-import type { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import {
+  CaptionView,
+  ClearPhotoSheet,
+  InvalidPhotoModal,
+  PhotoMenuSheet,
+  UserMediaGrid,
+} from './components';
+import { AddPhotoRef, Props, SubmitProps } from './types';
 
 import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
 
 import { colors } from '@foundation';
 import { navigate } from '@navigation/NavigationService';
-import { styles } from './styles';
-import { useCameraPermission } from 'react-native-vision-camera';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useQueryClient } from '@providers';
+import compressImageToMaxSize from '@utils/media/compressImageToMaxSize';
+import { useCameraPermission } from 'react-native-vision-camera';
+import { styles } from './styles';
 
 type NavigationProp = CompositeNavigationProp<
   NativeStackNavigationProp<PostOnboardingFlowStackParamList>,
@@ -427,10 +428,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           status: 'loading',
           uuid,
         });
-
+        const compressed = await compressImageToMaxSize({ imagePath: image });
         const data = await uploadImageToS3({
           type: 'USER_PIC',
-          filePath: image,
+          filePath: compressed,
         });
         if (!data) return;
 
@@ -586,8 +587,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
         if (newPhotos.length > 0) {
           for (const photo of newPhotos) {
+            const compressed = await compressImageToMaxSize({
+              imagePath: photo.uri,
+            });
             const item = await uploadImageToS3({
-              filePath: photo.uri,
+              filePath: compressed,
               type: 'USER_PIC',
             });
             const uuid = photo.uuid || Crypto.randomUUID();
@@ -666,8 +670,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             setIsLoading(true);
             try {
               for (const uri of photos) {
+                const compressed = await compressImageToMaxSize({
+                  imagePath: uri,
+                });
                 const item = await uploadImageToS3({
-                  filePath: uri,
+                  filePath: compressed,
                   type: 'USER_PIC',
                 });
                 if (!item) continue;

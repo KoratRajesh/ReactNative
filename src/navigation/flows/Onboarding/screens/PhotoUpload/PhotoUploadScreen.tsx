@@ -1,9 +1,9 @@
 import { Dispatch, SetStateAction } from 'react';
 
-import { PhotoUploadWrapper } from '@navigation/flows/Common';
-import type { Props } from './types';
-import { config } from '../../NavigationConfig';
 import { useUserDetailsQuery } from '@hooks';
+import { PhotoUploadWrapper } from '@navigation/flows/Common';
+import { config } from '../../NavigationConfig';
+import type { Props } from './types';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: userData } = useUserDetailsQuery();

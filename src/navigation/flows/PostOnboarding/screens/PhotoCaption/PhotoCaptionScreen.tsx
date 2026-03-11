@@ -1,5 +1,3 @@
-import * as Haptics from 'expo-haptics';
-import * as FileSystem from 'expo-file-system';
 import {
   BackIcon,
   BackWithShaftIcon,
@@ -14,7 +12,25 @@ import {
   TickIcon,
   TopNavIconButton,
 } from '@components';
+import { Positions } from '@components/shared/SortableList/config';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
+import {
+  useAiProfileFeatureStatus,
+  useGeneratePhotoCaptionsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useQueryClient } from '@providers';
+import {
+  QueryKeyGenerator,
+  areObjectsEqual,
+  convertBase100ToHex,
+  debounce,
+} from '@utils';
+import * as FileSystem from 'expo-file-system';
+import * as Haptics from 'expo-haptics';
+import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
@@ -26,28 +42,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
+import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAdjustableFrame } from '../ChatMessages/components';
+import { SaveYourChangesModal } from './components';
 import styles from './styles';
 import { Props } from './types';
-import { KeyboardAdjustableFrame } from '../ChatMessages/components';
-import { useSharedValue } from 'react-native-reanimated';
-import {
-  QueryKeyGenerator,
-  areObjectsEqual,
-  convertBase100ToHex,
-  debounce,
-} from '@utils';
-import { Positions } from '@components/shared/SortableList/config';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  useAiProfileFeatureStatus,
-  useGeneratePhotoCaptionsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { SaveYourChangesModal } from './components';
-import AnimatedLottieView from 'lottie-react-native';
-import { useQueryClient } from '@providers';
 
 const CAPTION_MAX_LENGTH = 120;
 const disableTick = '#34373A';
@@ -300,10 +300,11 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   );
 
   const handleSave = useCallback(
-    (options?: { openAddImage?: boolean }) => {
+    async (options?: { openAddImage?: boolean }) => {
       trackEvent('Save Caption');
       allowBackActionRef.current = true;
       navigation.goBack();
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       onSave(
         selectedPhotos.map(({ uri, caption, userMediaId, uuid }) => ({
           uri,
@@ -313,9 +314,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
         })),
         options
       );
-      setTimeout(() => {
-        navigation.goBack();
-      }, 1000);
     },
     [navigation, onSave, selectedPhotos, trackEvent]
   );

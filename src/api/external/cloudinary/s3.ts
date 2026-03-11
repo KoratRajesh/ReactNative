@@ -75,38 +75,6 @@ const uploadImageToS3 = async ({
     fileType = 'jpeg';
   }
 
-  // Compress image to under 1MB if needed
-  const imageTypes = ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'];
-  if (imageTypes.includes(fileType)) {
-    const MAX_SIZE = 1024 * 1024; // 1MB
-    const tempCleanPath = filePath.replace('file://', '');
-    const stats = await RNFetchBlob.fs.stat(tempCleanPath);
-
-    if (stats.size > MAX_SIZE) {
-      let quality = Math.min(0.9, MAX_SIZE / stats.size);
-      let compressedUri = filePath;
-
-      while (quality > 0) {
-        const ref = await ImageManipulator.manipulate(
-          compressedUri
-        ).renderAsync();
-        const result = await ref.saveAsync({
-          format: SaveFormat.JPEG,
-          compress: quality,
-        });
-        const newStats = await RNFetchBlob.fs.stat(
-          result.uri.replace('file://', '')
-        );
-        compressedUri = result.uri;
-        if (newStats.size <= MAX_SIZE) break;
-        quality = Math.max(0, quality - 0.1);
-      }
-
-      filePath = compressedUri;
-      fileType = 'jpeg';
-    }
-  }
-
   const uuid = Crypto.randomUUID();
   const cleanFilePath = filePath.replace('file://', '');
 
