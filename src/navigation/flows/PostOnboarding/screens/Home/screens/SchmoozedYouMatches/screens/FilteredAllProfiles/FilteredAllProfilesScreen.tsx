@@ -32,7 +32,7 @@ import {
   useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { MatchItem, MoreMatchesSheet, EmptyFilterData } from '../../components';
 import Animated, {
   useAnimatedStyle,
@@ -72,16 +72,6 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
   const isGoingToReactToMatchRef = useRef(false);
   const previousScrollY = useRef(0);
-
-  const [showFilterFTUENudge, setShowFilterFTUENudge] = useState(false);
-  useEffect(() => {
-    const searchKey = primitiveStorage.getString(
-      MetaInfoStorageKeys.SYAdvancedFilterFTUEShown
-    );
-    if (!searchKey) {
-      setShowFilterFTUENudge(true);
-    }
-  }, []);
 
   // Filter button animation logic
   const [textWidth, setTextWidth] = useState(0);
@@ -621,51 +611,49 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
             onScroll={handleScroll}
           />
         </Show>
-        <Show when={!showFilterFTUENudge}>
-          <Pressable
-            style={styles.filterIconWrapper}
-            onPress={() => goToFilterScreen('floating_button')}
+        <Pressable
+          style={styles.filterIconWrapper}
+          onPress={() => goToFilterScreen('floating_button')}
+        >
+          <View
+            style={[styles.filterIcon, activeFilterCount > 0 && { gap: 12 }]}
           >
-            <View
-              style={[styles.filterIcon, activeFilterCount > 0 && { gap: 12 }]}
+            <FilterWhiteIcon />
+            {activeFilterCount > 0 && (
+              <View style={styles.badge}>
+                <StyledText style={styles.badgeText} variant="c1-m">
+                  {activeFilterCount}
+                </StyledText>
+              </View>
+            )}
+            <Animated.View
+              style={useAnimatedStyle(() => ({
+                opacity: textWidth > 0 ? animatedWidth.value / textWidth : 1,
+                width: textWidth > 0 ? animatedWidth.value : undefined,
+                overflow: 'hidden',
+              }))}
             >
-              <FilterWhiteIcon />
-              {activeFilterCount > 0 && (
-                <View style={styles.badge}>
-                  <StyledText style={styles.badgeText} variant="c1-m">
-                    {activeFilterCount}
-                  </StyledText>
-                </View>
-              )}
-              <Animated.View
-                style={useAnimatedStyle(() => ({
-                  opacity: textWidth > 0 ? animatedWidth.value / textWidth : 1,
-                  width: textWidth > 0 ? animatedWidth.value : undefined,
-                  overflow: 'hidden',
-                }))}
+              <View
+                onLayout={(event: LayoutChangeEvent) => {
+                  const { width } = event.nativeEvent.layout;
+                  if (width > 0 && textWidth === 0) {
+                    setTextWidth(width);
+                    animatedWidth.value = width;
+                  }
+                }}
               >
-                <View
-                  onLayout={(event: LayoutChangeEvent) => {
-                    const { width } = event.nativeEvent.layout;
-                    if (width > 0 && textWidth === 0) {
-                      setTextWidth(width);
-                      animatedWidth.value = width;
-                    }
-                  }}
+                <StyledText
+                  ellipsizeMode="tail"
+                  numberOfLines={1}
+                  style={[styles.whiteText, { marginLeft: dimensions[2] }]}
+                  variant="h4"
                 >
-                  <StyledText
-                    ellipsizeMode="tail"
-                    numberOfLines={1}
-                    style={[styles.whiteText, { marginLeft: dimensions[2] }]}
-                    variant="h4"
-                  >
-                    More filters
-                  </StyledText>
-                </View>
-              </Animated.View>
-            </View>
-          </Pressable>
-        </Show>
+                  More filters
+                </StyledText>
+              </View>
+            </Animated.View>
+          </View>
+        </Pressable>
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet

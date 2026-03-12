@@ -393,6 +393,8 @@ interface UserAppConfig {
   onboardingIdealMatchOpened: boolean;
   onboardingAboutMeOpened: boolean;
   shownSearchIconTooltip: boolean;
+  syAdvancedFilterFTUEShown: boolean;
+  undoTipsShown: boolean;
 }
 
 interface Chat {
