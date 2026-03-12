@@ -35,7 +35,7 @@ const ReferEarnView = () => {
       }}
     />
   ));
-
+  console.log('>>data', data);
   return (
     <View style={styles.wrapper}>
       <LinearGradient
@@ -46,7 +46,7 @@ const ReferEarnView = () => {
       />
       <View style={styles.insideWrap}>
         <View style={styles.infoWrap}>
-          {isEligible ? (
+          {friendsList.length == 0 || isEligible === false ? (
             <View style={styles.giftIconWrap}>
               <View style={styles.progressWrapper}>
                 <Svg height={size} width={size}>

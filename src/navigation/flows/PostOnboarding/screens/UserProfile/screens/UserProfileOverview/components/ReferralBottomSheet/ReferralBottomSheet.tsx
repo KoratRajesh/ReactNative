@@ -28,7 +28,12 @@ const ReferralBottomSheet = ({
   source,
 }: // isChatNudge,
 {
-  source: 'Profile Landing Page' | 'Chats' | 'Meme Screen' | 'Preferences';
+  source:
+    | 'Profile Landing Page'
+    | 'Chats'
+    | 'Meme Screen'
+    | 'Preferences'
+    | 'friends tab';
   isChatNudge?: boolean;
 }) => {
   const { data } = useUserDetailsQuery();
@@ -123,7 +128,7 @@ const ReferralBottomSheet = ({
       `rid_${data?.obfuscatedReferrerId}`,
       AppsFlyerCampaignEnum.ReferToWinInvite
     );
-
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     if (url) {
       setShowLoader(false);
       await openNativeShareSheet({

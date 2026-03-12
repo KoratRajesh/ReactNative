@@ -20,10 +20,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from './components';
 import styles from './styles';
 import type { Props } from './types';
-import { BottomSheet, BottomSheetRef } from '@components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { ReferralBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { DBMessage } from '@types';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
@@ -160,99 +156,6 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
 
-  const referralSheetRef = useRef<BottomSheetRef>(null);
-  useEffect(() => {
-    if (!userData?.userId || !userData?.gender || selectedTab === 'Community')
-      return;
-    const messages = realm.objects<DBMessage>('Message');
-    const chatrooms = realm.objects('Chatroom');
-    const checkNudge = () => {
-      // only once per day
-      const lastShown =
-        primitiveStorage.getNumber(
-          MetaInfoStorageKeys.ReferralNudgeLastShownTs
-        ) || 0;
-      const now = Date.now();
-      if (now - lastShown < constants.MS_IN_DAY) return;
-
-      // max twice in lifetime
-      const lifetimeCount =
-        primitiveStorage.getNumber(
-          MetaInfoStorageKeys.ReferralNudgeLifetimeShowCount
-        ) || 0;
-      const isMale = userData.gender === 'Male';
-      const maxLifetimeCount = isMale ? 2 : 3;
-      if (lifetimeCount >= maxLifetimeCount) return;
-
-      // is eligible conditions
-      const allMsgs = Array.from(messages);
-      const relevantMsgs = allMsgs.filter((m) => m.type !== 'dateStamp');
-      const totalMessages = relevantMsgs.length;
-
-      let twoWayChatsCount = 0;
-      const chatroomList = Array.from(chatrooms).map((m) =>
-        JSON.parse(m.chatroom as string)
-      ) as ChatRoom[];
-
-      chatroomList.forEach((room) => {
-        const roomMessages = relevantMsgs.filter(
-          (m) => m.chatroomId === room.chatRoomId
-        );
-        const hasUserSent = roomMessages.some((m) => {
-          try {
-            const parsed = JSON.parse(m.chatMessage);
-            return parsed.senderId === userData.userId;
-          } catch {
-            return false;
-          }
-        });
-        const hasOtherSent = roomMessages.some((m) => {
-          try {
-            const parsed = JSON.parse(m.chatMessage);
-            return (
-              parsed.senderId !== userData.userId && (parsed.senderId ?? 0) > 0
-            );
-          } catch {
-            return false;
-          }
-        });
-        if (hasUserSent && hasOtherSent) {
-          twoWayChatsCount++;
-        }
-      });
-
-      const messageThreshold = isMale ? 30 : 60;
-      const chatThreshold = isMale ? 1 : 2;
-
-      if (
-        twoWayChatsCount >= chatThreshold ||
-        totalMessages >= messageThreshold
-      ) {
-        // trigger nudge
-        referralSheetRef.current?.present();
-        primitiveStorage.set(MetaInfoStorageKeys.ReferralNudgeLastShownTs, now);
-        primitiveStorage.set(
-          MetaInfoStorageKeys.ReferralNudgeLifetimeShowCount,
-          lifetimeCount + 1
-        );
-
-        // AnalyticsManager.logEvent({
-        //   eventType: EventEnum.ReferralNudge,
-        //   eventName: 'Referral Nudge Shown',
-        //   properties: {
-        //     gender: userData.gender,
-        //     totalMessages,
-        //     twoWayChatsCount,
-        //     lifetimeCount: lifetimeCount + 1,
-        //     source: 'Chats Tab',
-        //   },
-        // });
-      }
-    };
-    const timeout = setTimeout(checkNudge, 1000);
-    return () => clearTimeout(timeout);
-  }, [realm, userData?.userId, userData?.gender, selectedTab]);
-
   const renderedTab: ReactNode = useMemo(() => {
     switch (selectedTab) {
       case 'Matches':
@@ -327,9 +230,6 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         />
         <View style={styles.cardContentWrapper}>{renderedTab}</View>
       </View>
-      <BottomSheet ref={referralSheetRef} paddingBottom={0}>
-        <ReferralBottomSheet isChatNudge source="Chats" />
-      </BottomSheet>
     </ScreenFrame>
   );
 };

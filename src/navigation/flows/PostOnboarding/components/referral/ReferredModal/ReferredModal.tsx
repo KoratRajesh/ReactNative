@@ -1,12 +1,7 @@
-import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { PrimaryButton, ProgressBar, ShareIcon, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
-import Share, { ShareOptions } from 'react-native-share';
-import {
-  useFetchReferralCard,
-  useInterventionQueue,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useFetchReferralCard, useInterventionQueue } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
@@ -14,10 +9,13 @@ import { colors } from '@foundation';
 import styles from './styles';
 import React, { useEffect } from 'react';
 
-const ReferredModal = ({ title, body1, body2, onClose }: Props) => {
-  const { data: obfuscatedReferrerId } = useUserDetailsQuery({
-    select: (data) => data?.obfuscatedReferrerId,
-  });
+const ReferredModal = ({
+  title,
+  body1,
+  body2,
+  onClose,
+  onInviteFriends,
+}: Props) => {
   const { data: referralData } = useFetchReferralCard();
   const { processNextIntervention } = useInterventionQueue();
 
@@ -26,7 +24,7 @@ const ReferredModal = ({ title, body1, body2, onClose }: Props) => {
   const referral_ab_exp_variant = referralData?.userVariant ?? '';
   const referral_reward_eligible = referralData?.isEligible ?? false;
 
-  const onPressInviteFriends = async () => {
+  const onPressInviteFriends = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ReferralSuccessPopup,
       eventName: 'Clicked',
@@ -39,16 +37,9 @@ const ReferredModal = ({ title, body1, body2, onClose }: Props) => {
         cta: 'invite_friends',
       },
     });
-    const inviteLink = AnalyticsManager.generateAdjustInviteLink(
-      `rid_${obfuscatedReferrerId}`,
-      AppsFlyerCampaignEnum.ReferToWinInvite
-    );
-    const options: ShareOptions = {
-      url: inviteLink,
-      message: referralData?.shareMessage,
-    };
-    await Share.open(options);
+    onClose();
     processNextIntervention();
+    onInviteFriends?.();
   };
 
   useEffect(() => {
