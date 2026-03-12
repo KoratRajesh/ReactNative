@@ -1,5 +1,6 @@
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as FileSystem from 'expo-file-system';
+import { embedExif, readExif } from './exifUtils';
 
 interface CompressImageOptions {
   imagePath: string;
@@ -36,6 +37,9 @@ const compressImageToMaxSize = async ({
       return imagePath;
     }
 
+    // Read EXIF before compression loop — manipulateAsync strips it on every pass
+    const exifBytes = await readExif(imagePath);
+
     let currentQuality = initialQuality;
     let compressedPath = imagePath;
     let attempts = 0;
@@ -68,6 +72,11 @@ const compressImageToMaxSize = async ({
       // Reduce quality for next iteration
       currentQuality -= 0.1;
       attempts++;
+    }
+
+    // Re-embed EXIF into the final compressed output
+    if (exifBytes) {
+      await embedExif(compressedPath, exifBytes);
     }
 
     // Return the best we could achieve

@@ -24,6 +24,7 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import { embedExif, readExif } from '@utils/media/exifUtils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
@@ -398,9 +399,13 @@ const MediaPicker = () => {
     const convertedUrls = await Promise.all(
       urls.map(async (url) => {
         if (url.toLowerCase().endsWith('.heic')) {
+          const exifBytes = await readExif(url);
           const res = await manipulateAsync(url, [], {
             format: SaveFormat.JPEG,
           });
+          if (exifBytes) {
+            await embedExif(res.uri, exifBytes);
+          }
           return res.uri;
         }
         return url;

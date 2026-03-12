@@ -7,3 +7,4 @@ export { default as getProfilePicFromCamera } from './getProfilePicFromCamera';
 export { default as saveLocalImageInGallery } from './saveLocalImageInGallery';
 
 export * from './imageCachingUtils';
+export { readExif, embedExif, readExifData } from './exifUtils';

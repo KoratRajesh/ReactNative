@@ -8,6 +8,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import { embedExif, readExif } from '@utils/media/exifUtils';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
 
@@ -45,11 +46,15 @@ const CameraCaptureWrapper = ({
         flash: 'off',
       });
 
+      const exifBytes = await readExif(photo.path);
       const rotatedPhoto = await manipulateAsync(photo.path, [], {
         compress,
         format: SaveFormat.JPEG,
         base64: true,
       });
+      if (exifBytes) {
+        await embedExif(rotatedPhoto.uri, exifBytes);
+      }
       onTakePhoto(rotatedPhoto.uri);
     } catch (error) {
       console.error('Failed to take photo:', error);

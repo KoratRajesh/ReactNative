@@ -3,12 +3,12 @@ import 'react-native-url-polyfill/auto';
 
 import * as Crypto from 'expo-crypto';
 
-import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
-
 import { S3Client } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
+import { embedExif, readExif, readExifData } from '@utils';
 import { Buffer } from 'buffer';
 import Constants from 'expo-constants';
+import * as FileSystem from 'expo-file-system';
 import RNFetchBlob from 'rn-fetch-blob';
 import { ReadableStream } from 'web-streams-polyfill';
 
@@ -44,41 +44,32 @@ const uploadImageToS3 = async ({
     UGC_MEME: 'schoomzeApp/ugc-memes',
     SCHMOOZE_INSIGHTS: 'schmooze-insights',
   };
+  const exifBytes = await readExif(filePath);
+  const exifData = await readExifData(filePath);
+  console.log('>>exifData', JSON.stringify(exifData, null, 2), exifBytes);
 
   const folder = mapping[type];
   const uriParts = filePath.split('.');
-  let fileType = uriParts[uriParts.length - 1];
+  const fileType = uriParts[uriParts.length - 1];
 
   const isPhotoLibraryPath = filePath.includes('ph://');
 
   const isAssetLibraryPath = filePath.includes('assets-library://');
   const isContentPath = filePath.includes('content://');
 
-  if (isPhotoLibraryPath) {
-    const result = await manipulateAsync(filePath, [], {
-      format: SaveFormat.JPEG,
-    });
-    filePath = result.uri;
-    fileType = 'jpeg';
-  }
-
-  if (isAssetLibraryPath) {
-    const result = await manipulateAsync(filePath, [], {
-      format: SaveFormat.JPEG,
-    });
-    filePath = result.uri;
-    fileType = 'jpeg';
-  }
-
-  if (isContentPath) {
-    const result = await manipulateAsync(filePath, [], {
-      format: SaveFormat.JPEG,
-    });
-    filePath = result.uri;
-    fileType = 'jpeg';
-  }
-
   const uuid = Crypto.randomUUID();
+
+  if (isPhotoLibraryPath || isAssetLibraryPath || isContentPath) {
+    // Copy original bytes to a local cache path — preserves EXIF (manipulateAsync would strip it)
+    const cachePath = `${FileSystem.cacheDirectory}${uuid}.${
+      fileType || 'jpg'
+    }`;
+    await FileSystem.copyAsync({ from: filePath, to: cachePath });
+    if (exifBytes) {
+      await embedExif(cachePath, exifBytes);
+    }
+    filePath = cachePath;
+  }
   const cleanFilePath = filePath.replace('file://', '');
 
   // Create a ReadableStream from the file using chunks to avoid memory issues
@@ -148,7 +139,14 @@ const uploadImageToS3 = async ({
           filePath,
         };
       }
-
+      console.log('>>image', {
+        url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder.replaceAll(
+          '/',
+          '_'
+        )}_${uuid}.${mime ? mime.split('/')[1] : fileType}`,
+        awsId: result['Key'],
+        filePath,
+      });
       return {
         url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder.replaceAll(
           '/',
