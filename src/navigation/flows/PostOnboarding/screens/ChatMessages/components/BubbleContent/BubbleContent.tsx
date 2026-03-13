@@ -5,14 +5,15 @@ import {
   PersonalityInsightMsgCard,
 } from './components';
 // import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
+import { PlayIcon, Show, StyledText } from '@components';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { useAuth, useLinkPreviewData } from '@hooks';
 import type {
   Compliment,
   ComplimentSections,
   ReplyMediaMessage,
   ReplyTextMessage,
 } from '@types';
-import { Linking, Platform, Pressable, View } from 'react-native';
-import { PlayIcon, Show, StyledText } from '@components';
 import React, {
   ReactNode,
   useCallback,
@@ -21,19 +22,18 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
-import { useAuth, useLinkPreviewData } from '@hooks';
+import { Linking, Platform, Pressable, View } from 'react-native';
 
-import BubbleReplyTag from '../BubbleReplyTag';
 import FastImage from '@d11/react-native-fast-image';
-import GifComponent from '../Gif';
-import Hyperlink from 'react-native-hyperlink';
-import { Image } from 'react-native';
-import type { Props } from './types';
-import { UpdateMode } from 'realm';
-import { getGifId } from '@utils';
-import styles from './styles';
 import { useRealm } from '@realm/react';
+import { getGifId } from '@utils';
+import { Image } from 'react-native';
+import Hyperlink from 'react-native-hyperlink';
+import { UpdateMode } from 'realm';
+import BubbleReplyTag from '../BubbleReplyTag';
+import GifComponent from '../Gif';
+import styles from './styles';
+import type { Props } from './types';
 
 const aspectRatios = {
   ARTISTS: 1,
@@ -287,8 +287,8 @@ const BubbleContent = ({
           'ChatMessageMedia',
           {
             messageId: message.messageId,
-            height,
-            width,
+            height: height || 1,
+            width: width || 0,
           },
           UpdateMode.Modified
         );
@@ -866,19 +866,23 @@ const BubbleContent = ({
                           : styles.media
                       }
                       onLoad={(event) => {
+                        const width =
+                          event.nativeEvent?.width || event.source?.width || 0;
+                        const height =
+                          event.nativeEvent?.height ||
+                          event.source?.height ||
+                          1;
                         setImageSize({
-                          height: event.nativeEvent.height,
-                          width: event.nativeEvent.width,
+                          height,
+                          width,
                         });
-                        setAspectRatio(
-                          event.nativeEvent.width / event.nativeEvent.height
-                        );
+                        setAspectRatio(width / height);
                         if (messageObject.length <= 0) {
                           imageSizeRead.current = true;
 
                           saveImageSizeToDb({
-                            height: event.nativeEvent.height,
-                            width: event.nativeEvent.width,
+                            height,
+                            width,
                           });
                         }
                       }}
