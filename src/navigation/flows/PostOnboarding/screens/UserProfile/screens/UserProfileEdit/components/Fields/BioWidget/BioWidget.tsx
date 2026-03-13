@@ -25,6 +25,7 @@ import Toast from 'react-native-toast-message';
 import { BioPromtType } from '../Prompts/components/AddPromptSheetContent/types';
 import { EditProfileNavigationProp } from '../../../types';
 import { styles } from './styles';
+import { OnboardingPromptsNavigationProp } from '@navigation/flows/Onboarding/screens/Prompts/types';
 
 const BioWidget = ({
   isOnboarding = false,
@@ -36,6 +37,7 @@ const BioWidget = ({
   isOpenProfileCompletion?: boolean;
 }) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
+  const navigationOnboarding = useNavigation<OnboardingPromptsNavigationProp>();
 
   const { data: userBio } = useUserDetailsQuery({
     select: (data) => data.userBio,
@@ -122,21 +124,32 @@ const BioWidget = ({
       },
     });
     setTimeout(() => {
-      navigation.navigate('UserProfile', {
-        screen: 'AddPrompts',
-        params: {
-          type: 'Add a bio' as BioPromtType,
+      if (isOnboarding) {
+        navigationOnboarding.navigate('AddPrompts', {
           promt: 'Bio',
           index: 0,
           response: '',
-          onPromtSave: () => {},
           bioOnly: true,
           isOnboarding: isOnboarding,
-          openProfileCompletion: isOpenProfileCompletion,
-        },
-      });
+        });
+      } else {
+        navigation.navigate('UserProfile', {
+          screen: 'AddPrompts',
+          params: {
+            type: 'Add a bio' as BioPromtType,
+            promt: 'Bio',
+            index: 0,
+            response: '',
+            onPromtSave: () => {},
+            bioOnly: true,
+            isOnboarding: isOnboarding,
+            openProfileCompletion: isOpenProfileCompletion,
+          },
+        });
+      }
     }, 250);
   }, [
+    navigationOnboarding,
     isAiProfileLifetime,
     isBioAdded,
     isOnboarding,

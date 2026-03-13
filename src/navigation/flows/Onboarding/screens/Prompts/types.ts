@@ -6,3 +6,5 @@ export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
   'Prompts'
 >;
+
+export type OnboardingPromptsNavigationProp = Props['navigation'];
