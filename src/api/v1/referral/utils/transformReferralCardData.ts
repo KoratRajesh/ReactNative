@@ -9,10 +9,12 @@ import { Referral, ReferralRaw } from '../types';
 const transformReferralCardData = (rawData: ReferralRaw): Referral => {
   return {
     title: rawData.title,
-    progressBarDetails: {
-      invitedCount: rawData.progress_bar_details.invited_count,
-      maxCount: rawData.progress_bar_details.max_count,
-    },
+    progressBarDetails: rawData.progress_bar_details
+      ? {
+          invitedCount: rawData.progress_bar_details.invited_count,
+          maxCount: rawData.progress_bar_details.max_count,
+        }
+      : undefined,
     premiumBoughtUserCount: rawData.premium_bought_user_count,
     cta: rawData.cta,
     shareMessage: rawData.share_message,

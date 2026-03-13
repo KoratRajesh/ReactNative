@@ -26,6 +26,7 @@ const supportedPlatforms = {
 
 const ReferralBottomSheet = ({
   source,
+  heading,
 }: // isChatNudge,
 {
   source:
@@ -33,18 +34,29 @@ const ReferralBottomSheet = ({
     | 'Chats'
     | 'Meme Screen'
     | 'Preferences'
-    | 'friends tab';
+    | 'friends tab'
+    | 'matchesTab';
   isChatNudge?: boolean;
+  heading?: string;
 }) => {
   const { data } = useUserDetailsQuery();
   const { data: referralCardData } = useFetchReferralCard();
   const progressBarDetails = referralCardData?.progressBarDetails;
   const boldSubtitle = referralCardData?.bottomSheetSubtitle.split('$')[1];
-  const normalSubtitle = referralCardData?.bottomSheetSubtitle.split('$')[2];
+  let normalSubtitle = referralCardData?.bottomSheetSubtitle.split('$')[2];
+  if (
+    !boldSubtitle &&
+    !normalSubtitle &&
+    referralCardData?.bottomSheetSubtitle
+  ) {
+    normalSubtitle = referralCardData?.bottomSheetSubtitle;
+  }
+  const rewardedUserSubtitle = `You referred  ${
+    referralCardData?.sharedProfiles?.length || 0
+  } friends and won 2 pokes`;
   const { data: message } = useFetchReferralCard({
     select: (data) => data.shareMessage,
   });
-
   const [installedPlatformsData, setInstalledPlatformsData] = useState<{
     list: PlatformList;
     isInitialized: boolean;
@@ -117,7 +129,6 @@ const ReferralBottomSheet = ({
     checkPlatforms();
   }, []);
 
-  if (!progressBarDetails) return null;
   const dmPlatforms = installedPlatformsData.list.filter(
     (platform) => supportedPlatforms[platform.name]
   );
@@ -167,7 +178,7 @@ const ReferralBottomSheet = ({
             </StyledText>
           </View>
           <StyledText variant="h3">
-            {referralCardData.bottomSheetHeader}
+            {heading || referralCardData.bottomSheetHeader}
           </StyledText>
         </View>
         <View style={styles.refferInfoWrap}>
@@ -183,21 +194,30 @@ const ReferralBottomSheet = ({
                 uri: referralCardData.icon,
               }}
             />
-            <StyledText
-              variant="b2-b"
-              style={{
-                color: colors.typography.vampireBlack,
-                textAlign: 'center',
-              }}
-            >
-              {boldSubtitle}
+            {boldSubtitle || normalSubtitle ? (
               <StyledText
-                style={{ color: colors.typography.onyx }}
+                variant="b2-b"
+                style={{
+                  color: colors.typography.vampireBlack,
+                  textAlign: 'center',
+                }}
+              >
+                {boldSubtitle}
+                <StyledText
+                  style={{ color: colors.typography.onyx, textAlign: 'center' }}
+                  variant="b2-m"
+                >
+                  {normalSubtitle}
+                </StyledText>
+              </StyledText>
+            ) : (
+              <StyledText
+                style={{ color: colors.typography.onyx, textAlign: 'center' }}
                 variant="b2-m"
               >
-                {normalSubtitle}
+                {rewardedUserSubtitle}
               </StyledText>
-            </StyledText>
+            )}
             {progressBarDetails ? (
               <View style={styles.progressBarWrapper}>
                 <FastImage

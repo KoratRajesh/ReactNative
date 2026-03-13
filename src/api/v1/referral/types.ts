@@ -14,7 +14,7 @@ export type ReferralRaw = {
   bottom_sheet_title: string;
   user_variant: string;
   bottom_sheet_gift: string;
-  progress_bar_details: {
+  progress_bar_details?: {
     invited_count: number;
     max_count: number;
   };

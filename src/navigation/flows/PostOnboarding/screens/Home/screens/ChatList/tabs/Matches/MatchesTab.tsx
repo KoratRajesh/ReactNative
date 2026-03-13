@@ -162,7 +162,11 @@ const MatchesTab = ({
       }
     >
       <BottomSheet ref={referralSheetRef} paddingBottom={0}>
-        <ReferralBottomSheet isChatNudge source="Chats" />
+        <ReferralBottomSheet
+          isChatNudge
+          heading="Invite and help your single friend find a match"
+          source="matchesTab"
+        />
       </BottomSheet>
       <ScrollView
         contentContainerStyle={styles.wrapper}
