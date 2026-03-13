@@ -42,7 +42,7 @@ const DatingIntentionField = (props, ref) => {
 
   const onSave = (label: string) => {
     logSaveButton('Dating Intention', label, datingIntentions ? 'edit' : 'add');
-    mutateAsync({ datingIntentions: '' });
+    mutateAsync({ datingIntentions: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
