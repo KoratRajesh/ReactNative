@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions, newColors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     margin: dimensions[2],
   },
   insideWrapper: {
-    backgroundColor: newColors.background.backgroundWhite,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.md,
   },
   wrapper: {

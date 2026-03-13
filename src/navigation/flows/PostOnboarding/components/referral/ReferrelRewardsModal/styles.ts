@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     color: colors.greenShades.gShadesGreen_3,
     textAlign: 'center',
   },
-  image: { alignSelf: 'center', aspectRatio: 1, height: dimensions[20] },
+  image: { alignSelf: 'center', aspectRatio: 1, height: dimensions[15] },
   infoWrap: {
     backgroundColor: colors.greenShades.gShadesGreen_10,
     borderColor: colors.divider.dividerGreenDiv,
@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   insideWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
-    gap: dimensions[7],
+    gap: dimensions[5],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },
@@ -32,14 +32,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   textGroup: {
-    gap: dimensions[2],
+    gap: dimensions[3],
   },
   title: {
     textAlign: 'center',
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[7],
     justifyContent: 'flex-end',
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],

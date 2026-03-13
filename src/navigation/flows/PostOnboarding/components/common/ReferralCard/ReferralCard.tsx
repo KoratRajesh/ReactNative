@@ -9,7 +9,7 @@ import { ReferEarnView } from './components';
 
 const ReferralCard = ({ onPressInvite, forProfileLanding = false }: Props) => {
   const { data } = useFetchReferralCard();
-  const isEligible = data?.isEligible ?? false;
+  const showShare = (data?.progressBarDetails?.invitedCount ?? 0) > 0;
 
   return (
     <Pressable style={styles.wrapper} onPress={onPressInvite}>
@@ -22,17 +22,12 @@ const ReferralCard = ({ onPressInvite, forProfileLanding = false }: Props) => {
         </View>
         <Divider color={colors.divider.dividerWhiteDiv} />
         <View style={styles.footerWrap}>
-          <Show
-            when={isEligible}
-            fallback={
-              <ShareIcon
-                color={colors.primary.yaleBlue}
-                size={16}
-                strokeWidth={2}
-              />
-            }
-          >
-            <GiftIcon size={16} />
+          <Show fallback={<GiftIcon size={16} />} when={showShare}>
+            <ShareIcon
+              color={colors.primary.yaleBlue}
+              size={16}
+              strokeWidth={2}
+            />
           </Show>
           <StyledText style={styles.footer}>{data?.cta ?? ''}</StyledText>
         </View>

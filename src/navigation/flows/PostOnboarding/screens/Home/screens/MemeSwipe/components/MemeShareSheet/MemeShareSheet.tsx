@@ -17,8 +17,8 @@ import { ChatRoom } from '@types';
 import type { Props } from './types';
 import { useRealm } from '@realm/react';
 import { constants } from '@foundation';
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
@@ -164,12 +164,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
             <SearchMatchesBottomSheet data={data!} onSubmit={closeAllSheets} />
           </Show>
         </BottomSheet>
-        <InviteConnectionsBottomSheet
-          ref={referralSheetRef}
-          showRewardCard
-          source={'Meme Screen'}
-          onClose={() => referralSheetRef.current?.dismiss()}
-        />
+        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+          <ReferralBottomSheet source="Meme Screen" />
+        </BottomSheet>
       </>
     );
   }

@@ -93,7 +93,9 @@ const FriendChatroomModal = ({
           <FastImage
             style={styles.userImage}
             source={{
-              uri: !isMultiple ? data.otherMeta?.otherUserUrl : photos[0],
+              uri:
+                (!isMultiple ? data.otherMeta?.otherUserUrl : photos[0]) ??
+                undefined,
             }}
           />
           {isMultiple ? (

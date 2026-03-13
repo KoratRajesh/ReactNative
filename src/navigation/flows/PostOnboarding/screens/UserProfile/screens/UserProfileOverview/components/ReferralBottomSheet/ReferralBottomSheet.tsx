@@ -1,45 +1,62 @@
 import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
-import { LoadingModal, Show, StyledText } from '@components';
-import { Modal, Platform, View } from 'react-native';
+import { ArrowIcon, LoadingModal, ProgressBar, StyledText } from '@components';
+import { Modal, Pressable, View } from 'react-native';
 import {
   SHAREABLE_PLATFORM_LIST,
-  useFetchInitData,
   useFetchReferralCard,
   useUserDetailsQuery,
 } from '@hooks';
 import {
   openNativeShareSheet,
-  shareAsSMS,
   shareToInstagramDirect,
-  shareToInstagramStory,
-  shareToSnapchat,
-  shareToTwitter,
   shareToWhatsapp,
 } from '@hooks/memeData/useShareMemeMutation/utils';
 import { useCallback, useEffect, useState } from 'react';
-
+import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
 import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
-import { PlatformTile } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components';
 import { checkIsAppInstalled } from '@utils';
-import { saveToLibraryAsync } from 'expo-media-library';
 import styles from './styles';
+import { colors } from '@foundation';
 
-const ReferralBottomSheet = () => {
+const supportedPlatforms = {
+  Instagram_Direct: 'insta',
+  WhatsApp: 'whatsapp',
+};
+
+const ReferralBottomSheet = ({
+  source,
+  heading,
+}: // isChatNudge,
+{
+  source:
+    | 'Profile Landing Page'
+    | 'Chats'
+    | 'Meme Screen'
+    | 'Preferences'
+    | 'friends tab'
+    | 'matchesTab';
+  isChatNudge?: boolean;
+  heading?: string;
+}) => {
   const { data } = useUserDetailsQuery();
-  const { data: progressBarDetails } = useFetchReferralCard({
-    select: (data) => data.progressBarDetails,
-  });
-
-  const { data: credentials } = useFetchInitData({
-    select: (data) => data.credentials,
-  });
-
+  const { data: referralCardData } = useFetchReferralCard();
+  const progressBarDetails = referralCardData?.progressBarDetails;
+  const boldSubtitle = referralCardData?.bottomSheetSubtitle.split('$')[1];
+  let normalSubtitle = referralCardData?.bottomSheetSubtitle.split('$')[2];
+  if (
+    !boldSubtitle &&
+    !normalSubtitle &&
+    referralCardData?.bottomSheetSubtitle
+  ) {
+    normalSubtitle = referralCardData?.bottomSheetSubtitle;
+  }
+  const rewardedUserSubtitle = `You referred  ${
+    referralCardData?.sharedProfiles?.length || 0
+  } friends and won 2 pokes`;
   const { data: message } = useFetchReferralCard({
     select: (data) => data.shareMessage,
   });
-
   const [installedPlatformsData, setInstalledPlatformsData] = useState<{
     list: PlatformList;
     isInitialized: boolean;
@@ -59,11 +76,6 @@ const ReferralBottomSheet = () => {
       if (url) {
         setShowLoader(false);
         switch (item.name) {
-          case 'Download':
-            saveToLibraryAsync(
-              Platform.OS === 'android' ? `file:///${url}` : url ?? ''
-            );
-            break;
           case 'Instagram_Direct':
             shareToInstagramDirect({
               shareUrl: url,
@@ -82,242 +94,177 @@ const ReferralBottomSheet = () => {
               shareUrl: url,
             });
             break;
-          case 'Instagram_Stories':
-            shareToInstagramStory({
-              shareUrl: url,
-              url,
-              type: 'image',
-              isLocal: true,
-              message,
-              instaAppId: credentials?.instagramAppId,
-            });
-            break;
-          case 'Text':
-            shareAsSMS({
-              url,
-              message,
-              type: 'image',
-              isLocal: true,
-              contacts: [],
-            });
-            break;
-          case 'Twitter':
-            setTimeout(() => {
-              shareToTwitter({
-                url,
-                type: 'image',
-                isLocal: true,
-                message,
-                shareUrl: url,
-              });
-            }, 1000);
-
-            break;
-          case 'Snapchat':
-            shareToSnapchat({
-              url,
-              type: 'image',
-              isLocal: true,
-              message,
-              shareUrl: url,
-            });
-            break;
-          case 'Others':
-            openNativeShareSheet({
-              shareUrl: url,
-              url,
-              type: 'image',
-              message,
-            });
-            break;
         }
         AnalyticsManager.logEvent({
           eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
           eventName: 'Invite friends share link',
           properties: {
             platform: item.name,
+            source,
           },
         });
       }
-      // appsFlyer.generateInviteLink(
-      //   {
-      //     brandDomain: appsFlyerOptions.brandDomain,
-      //     channel: '',
-      //     campaign: AppsFlyerCampaignEnum.ReferToWinInvite,
-      //     customerID: data ? data.userId.toString() : '0000',
-      //   },
-
-      //   async (url: string) => {
-      //     if (url) {
-      //       setShowLoader(false);
-      //       switch (item.name) {
-      //         case 'Download':
-      //           saveToLibraryAsync(
-      //             Platform.OS === 'android' ? `file:///${url}` : url ?? ''
-      //           );
-      //           break;
-      //         case 'Instagram_Direct':
-      //           shareToInstagramDirect({
-      //             shareUrl: url,
-      //             type: 'image',
-      //             isLocal: true,
-      //             message,
-      //             url,
-      //           });
-      //           break;
-      //         case 'WhatsApp':
-      //           shareToWhatsapp({
-      //             url,
-      //             type: 'image',
-      //             isLocal: true,
-      //             message,
-      //             shareUrl: url,
-      //           });
-      //           break;
-      //         case 'Instagram_Stories':
-      //           shareToInstagramStory({
-      //             shareUrl: url,
-      //             url,
-      //             type: 'image',
-      //             isLocal: true,
-      //             message,
-      //             instaAppId: credentials?.instagramAppId,
-      //           });
-      //           break;
-      //         case 'Text':
-      //           shareAsSMS({
-      //             url,
-      //             message,
-      //             type: 'image',
-      //             isLocal: true,
-      //             contacts: [],
-      //           });
-      //           break;
-      //         case 'Twitter':
-      //           setTimeout(() => {
-      //             shareToTwitter({
-      //               url,
-      //               type: 'image',
-      //               isLocal: true,
-      //               message,
-      //               shareUrl: url,
-      //             });
-      //           }, 1000);
-
-      //           break;
-      //         case 'Snapchat':
-      //           shareToSnapchat({
-      //             url,
-      //             type: 'image',
-      //             isLocal: true,
-      //             message,
-      //             shareUrl: url,
-      //           });
-      //           break;
-      //         case 'Others':
-      //           openNativeShareSheet({
-      //             shareUrl: url,
-      //             url,
-      //             type: 'image',
-      //             message,
-      //           });
-      //           break;
-      //       }
-      //       AnalyticsManager.logEvent({
-      //         eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
-      //         eventName: 'Invite friends share link',
-      //         properties: {
-      //           platform: item.name,
-      //         },
-      //       });
-      //     }
-      //   },
-      //   async (error) => {
-      //     console.log(error);
-      //   }
-      // );
     },
-    [credentials?.instagramAppId, data, message]
+    [data?.obfuscatedReferrerId, message, source]
   );
 
   useEffect(() => {
-    const checkAllPlatforms = async () => {
+    const checkPlatforms = async () => {
       const installedPlatformList: PlatformList = [];
-
       for (const platform of SHAREABLE_PLATFORM_LIST) {
         const isInstalled = await checkIsAppInstalled(platform);
         if (isInstalled) {
-          const platformsToIgnore = [
-            'Instagram_Stories',
-            'Snapchat',
-            'Facebook',
-          ];
-          if (!platformsToIgnore.includes(platform.name)) {
+          const platforms = ['Instagram_Direct', 'WhatsApp'];
+          if (platforms.includes(platform.name)) {
             installedPlatformList.push(platform);
           }
         }
       }
-
-      setInstalledPlatformsData((data) => {
-        installedPlatformList.push(...data.list);
-
-        return {
-          isInitialized: true,
-          list: installedPlatformList,
-        };
+      setInstalledPlatformsData({
+        isInitialized: true,
+        list: installedPlatformList,
       });
     };
 
-    checkAllPlatforms();
+    checkPlatforms();
   }, []);
 
-  if (!progressBarDetails) return null;
+  const dmPlatforms = installedPlatformsData.list.filter(
+    (platform) => supportedPlatforms[platform.name]
+  );
+
+  const onPressMore = async () => {
+    setShowLoader(true);
+    const url = AnalyticsManager.generateAdjustInviteLink(
+      `rid_${data?.obfuscatedReferrerId}`,
+      AppsFlyerCampaignEnum.ReferToWinInvite
+    );
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    if (url) {
+      setShowLoader(false);
+      await openNativeShareSheet({
+        shareUrl: url,
+        type: 'image',
+        isLocal: false, // Not local file
+        message,
+        url,
+      });
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
+        eventName: 'Invite friends share link',
+        properties: {
+          platform: 'More',
+          source,
+        },
+      });
+    } else {
+      setShowLoader(false);
+    }
+  };
   return (
     <>
       <View style={styles.wrapper}>
         <View style={styles.header}>
-          <StyledText variant="h3">Share Schmooze</StyledText>
-          <FastImage
-            source={require('@images/common/referFriends.webp')}
-            style={{ width: 105, height: 98 }}
-          />
-        </View>
-        <Show
-          when={progressBarDetails.invitedCount < progressBarDetails.maxCount}
-        >
-          <View style={styles.claimSection}>
-            <View style={{ flexDirection: 'row', gap: 4 }}>
-              <FastImage
-                source={require('@images/common/question.webp')}
-                style={{ height: 20, aspectRatio: 1 }}
-              />
-              <StyledText style={{ textAlign: 'left' }} variant="h4">
-                How to Claim?
-              </StyledText>
-            </View>
-            <StyledText style={{ textAlign: 'left' }} variant="b2-m">
-              You get your reward once 2 friends complete the profile by 100%
-              and start swiping memes.
+          <View style={styles.rewardWrap}>
+            <LinearGradient
+              colors={['#FFFFFF', '#FAFEEC', '#F6FEDD', '#FAFEEC', '#FFFFFF']}
+              end={{ x: 1, y: 0 }}
+              start={{ x: 0, y: 0 }}
+              style={styles.gradient}
+            />
+            <StyledText style={styles.rewardText} variant="c1-m">
+              {referralCardData.miscInfo}
             </StyledText>
           </View>
-        </Show>
-        <FlatList
-          horizontal
-          scrollEnabled
-          contentContainerStyle={styles.flatlist}
-          data={installedPlatformsData.list}
-          keyExtractor={(_, i) => i.toString()}
-          showsHorizontalScrollIndicator={false}
-          renderItem={({ item }) => {
-            const nameFragments = item.name.split('_');
-            return (
-              <PlatformTile
-                title={nameFragments[1] ?? nameFragments[0]}
-                onPress={() => pressHandler(item)}
+          <StyledText variant="h3">
+            {heading || referralCardData.bottomSheetHeader}
+          </StyledText>
+        </View>
+        <View style={styles.refferInfoWrap}>
+          <LinearGradient
+            colors={['#9ABFE5', '#D7EAFC']}
+            style={styles.gradient}
+          />
+          <View style={styles.refferInfo}>
+            <FastImage
+              resizeMode="contain"
+              style={styles.giftIcon}
+              source={{
+                uri: referralCardData.icon,
+              }}
+            />
+            {boldSubtitle || normalSubtitle ? (
+              <StyledText
+                variant="b2-b"
+                style={{
+                  color: colors.typography.vampireBlack,
+                  textAlign: 'center',
+                }}
+              >
+                {boldSubtitle}
+                <StyledText
+                  style={{ color: colors.typography.onyx, textAlign: 'center' }}
+                  variant="b2-m"
+                >
+                  {normalSubtitle}
+                </StyledText>
+              </StyledText>
+            ) : (
+              <StyledText
+                style={{ color: colors.typography.onyx, textAlign: 'center' }}
+                variant="b2-m"
+              >
+                {rewardedUserSubtitle}
+              </StyledText>
+            )}
+            {progressBarDetails ? (
+              <View style={styles.progressBarWrapper}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/user-profile/reward-blue.webp')}
+                  style={styles.rewardIcon}
+                />
+                <View style={styles.progressBar}>
+                  <ProgressBar
+                    backgroundColor={colors.divider.dividerWhiteDiv}
+                    borderColor={colors.common.transparent}
+                    color={colors.primary.yaleBlue}
+                    variant="sm"
+                    progress={
+                      progressBarDetails.invitedCount == 0
+                        ? 10
+                        : (progressBarDetails.invitedCount /
+                            progressBarDetails.maxCount) *
+                          100
+                    }
+                  />
+                </View>
+                <StyledText style={styles.progressCount} variant="c1-m">
+                  {progressBarDetails.invitedCount}/
+                  {progressBarDetails.maxCount}
+                </StyledText>
+              </View>
+            ) : null}
+          </View>
+        </View>
+        {installedPlatformsData.isInitialized && dmPlatforms.length > 0 ? (
+          <View style={styles.dmCards}>
+            {dmPlatforms.map((platform) => (
+              <DmMessageCardView
+                key={platform.name}
+                platform={supportedPlatforms[platform.name]}
+                onPress={() => pressHandler(platform)}
               />
-            );
-          }}
-        />
+            ))}
+          </View>
+        ) : null}
+        <Pressable style={styles.moreButton} onPress={onPressMore}>
+          <StyledText style={styles.moreText} variant="b2-m">
+            More
+          </StyledText>
+          <ArrowIcon color={colors.primary.yaleBlue} size={12} />
+        </Pressable>
       </View>
       <Modal
         statusBarTranslucent
@@ -328,6 +275,48 @@ const ReferralBottomSheet = () => {
         <LoadingModal />
       </Modal>
     </>
+  );
+};
+
+const DmMessageCardView = ({
+  platform,
+  onPress,
+}: {
+  platform: 'insta' | 'whatsapp';
+  onPress?: () => void;
+}) => {
+  const title = platform === 'insta' ? 'Insta DM' : 'WhatsApp';
+  const borderColor = platform === 'insta' ? '#E4CBD9' : '#C0DEC4';
+  const gradientColors =
+    platform === 'insta'
+      ? (['#FAE9D6', '#FDE8F0', '#EBE8FC'] as const)
+      : (['#EAFDED', '#EAFDED'] as const);
+
+  const source =
+    platform === 'insta'
+      ? require('@assets/images/meme-swipe-screen/direct.webp')
+      : require('@assets/images/meme-swipe-screen/whatsapp.webp');
+
+  return (
+    <Pressable
+      style={[styles.dmMessageCardWrap, { borderColor }]}
+      onPress={onPress}
+    >
+      <LinearGradient
+        colors={gradientColors}
+        end={{ x: 1, y: 0 }}
+        start={{ x: 0, y: 0 }}
+        style={styles.gradient}
+      />
+      <FastImage
+        resizeMode="contain"
+        source={source}
+        style={styles.platformIcon}
+      />
+      <StyledText style={styles.platform} variant="h4">
+        {title}
+      </StyledText>
+    </Pressable>
   );
 };
 

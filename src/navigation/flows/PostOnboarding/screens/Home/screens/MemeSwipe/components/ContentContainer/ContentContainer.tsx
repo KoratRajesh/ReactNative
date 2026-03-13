@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { BottomSheetRef, Show } from '@components';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
@@ -30,7 +30,6 @@ import { AppState } from 'react-native';
 import CardStack from '../CardStack';
 import Constants from 'expo-constants';
 import FeedHeaderWidgetV2 from '../FeedHeaderWidgetV2';
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import { Props, ReligionState } from './types';
@@ -39,6 +38,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -661,11 +661,9 @@ const ContentContainer = ({
           />
         </Show>
       </Show>
-      <InviteConnectionsBottomSheet
-        ref={referralBottomSheetRef}
-        showRewardCard
-        source="Meme Screen"
-      />
+      <BottomSheet ref={referralBottomSheetRef} paddingBottom={0}>
+        <ReferralBottomSheet source="Meme Screen" />
+      </BottomSheet>
     </>
   );
 };

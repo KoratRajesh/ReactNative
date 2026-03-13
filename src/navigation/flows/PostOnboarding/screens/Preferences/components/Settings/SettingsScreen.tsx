@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, Modal, ScrollView, View } from 'react-native';
-import { BottomSheetRef, Show } from '@components';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import {
   Form,
   IncognitoTile,
@@ -24,6 +24,8 @@ import {
   useRef,
   useState,
 } from 'react';
+
+import { dimensions } from '@foundation';
 import {
   useFetchInitData,
   useFetchReferralCard,
@@ -35,7 +37,7 @@ import {
 
 import Toast from 'react-native-toast-message';
 import { TravelPassIntroModal } from '../../../MatchLocation/components';
-import { dimensions } from '@foundation';
+import { ReferralBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
@@ -230,11 +232,9 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
               </View>
             </View>
           </ScrollView>
-          <InviteConnectionsBottomSheet
-            ref={referralSheetRef}
-            showRewardCard
-            source={'Preferences'}
-          />
+          <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+            <ReferralBottomSheet source="Preferences" />
+          </BottomSheet>
         </View>
         <Modal
           statusBarTranslucent

@@ -1,13 +1,18 @@
-import { ArrowIcon, BottomSheetRef, StyledText } from '@components';
+import {
+  ArrowIcon,
+  BottomSheet,
+  BottomSheetRef,
+  StyledText,
+} from '@components';
 import { colors } from '@foundation';
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useFetchReferralCard } from '@hooks';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 
 const MiniInviteCard = ({ friendsCount }: { friendsCount: number }) => {
   const referralSheetRef = useRef<BottomSheetRef>(null);
@@ -57,11 +62,9 @@ const MiniInviteCard = ({ friendsCount }: { friendsCount: number }) => {
       <View style={styles.arrow}>
         <ArrowIcon color={colors.primary.yaleBlue} size={16} />
       </View>
-      <InviteConnectionsBottomSheet
-        ref={referralSheetRef}
-        showRewardCard={false}
-        source={'Chats'}
-      />
+      <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+        <ReferralBottomSheet source="friends tab" />
+      </BottomSheet>
     </Pressable>
   );
 };

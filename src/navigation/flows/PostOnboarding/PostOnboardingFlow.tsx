@@ -67,6 +67,7 @@ import {
 } from '@managers';
 
 import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
+import { ReferralBottomSheet } from './screens/UserProfile/screens/UserProfileOverview/components';
 import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 
 import {
@@ -753,6 +754,7 @@ const PostOnboardingFlow = () => {
   const showMatchToastRef = useRef(false);
   const errorModalRef = useRef<AnimatedLottieView>(null);
   const isMultipleChatrooms = useRef<boolean>(false);
+  const chatroomModalVisibleRef = useRef<boolean>(false);
   const { fetchApiFromIntervention } = useFetchApiFromIntervention();
   const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const downloadedModelRef = useRef(false);
@@ -929,6 +931,7 @@ const PostOnboardingFlow = () => {
 
       if (chatroomsIntervention.current.length > 0) {
         isMultipleChatrooms.current = false;
+        chatroomModalVisibleRef.current = true;
         setChatroomCreatedData((prev) => {
           return {
             ...prev,
@@ -937,20 +940,12 @@ const PostOnboardingFlow = () => {
         });
       }
       setTimeout(() => {
-        const showModal = chatroomCreatedData.showModal;
-        if (!showModal) {
+        if (!chatroomModalVisibleRef.current) {
           processNextIntervention();
         }
       }, 500);
     },
-    [
-      chatroomsData,
-      user?.userId,
-      config,
-      initMutate,
-      chatroomCreatedData.showModal,
-      processNextIntervention,
-    ]
+    [chatroomsData, user?.userId, config, initMutate, processNextIntervention]
   );
 
   const { refetch: refetchAvailableItems, data: availableItems } =
@@ -1723,6 +1718,7 @@ const PostOnboardingFlow = () => {
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 body: interventionData.modal_meta.body_1,
+                body2: interventionData.modal_meta.body_2,
                 showModal: chatroomCreatedData.showModal
                   ? false
                   : interventionData.modal_meta.show_modal,
@@ -1745,7 +1741,9 @@ const PostOnboardingFlow = () => {
             case 'SUBSCRIPTION':
             case 'READ_RECEIPT':
             case 'POKE':
-              fetchApiFromIntervention({ api_type, fetch_api });
+              setTimeout(() => {
+                fetchApiFromIntervention({ api_type, fetch_api });
+              }, 2000);
               setReferrelRewardsData({
                 body: interventionData.modal_meta.body_1,
                 item_type: interventionData.subtype as ItemType,
@@ -1760,6 +1758,7 @@ const PostOnboardingFlow = () => {
                 properties: {
                   event: 'Reward Granted',
                   identifier: interventionData.identifier,
+                  interventionData: interventionData,
                 },
               });
               break;
@@ -3929,6 +3928,7 @@ const PostOnboardingFlow = () => {
   const { data: forceUpdate } = useForceUpdateQuery();
 
   const forceUpdateRef = useRef<BottomSheetRef>(null);
+  const referralSheetRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
     if (forceUpdate && forceUpdate.show && !__DEV__) {
@@ -4204,6 +4204,7 @@ const PostOnboardingFlow = () => {
 
   const onChatroomCreatedModalDismiss = () => {
     isMultipleChatrooms.current = false;
+    chatroomModalVisibleRef.current = false;
     setChatroomCreatedData((prev) => {
       return {
         ...prev,
@@ -4295,7 +4296,6 @@ const PostOnboardingFlow = () => {
   };
   // Initialize chatrooms_v2 listener (singleton pattern ensures only one listener)
   useChatRoomsV2Listener();
-
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>
@@ -4343,6 +4343,7 @@ const PostOnboardingFlow = () => {
         >
           <ReferredModal
             body1={isReferralModalVisible.body}
+            body2={isReferralModalVisible.body2 || ''}
             title={isReferralModalVisible.title}
             onClose={() => {
               setIsReferralModalVisible((prev) => ({
@@ -4351,8 +4352,21 @@ const PostOnboardingFlow = () => {
               }));
               processNextIntervention();
             }}
+            onInviteFriends={async () => {
+              if (isReferralModalVisible.showModal) {
+                setIsReferralModalVisible((prev) => ({
+                  ...prev,
+                  showModal: false,
+                }));
+                await new Promise((resolve) => setTimeout(resolve, 1000));
+              }
+              referralSheetRef.current?.present();
+            }}
           />
         </Modal>
+        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+          <ReferralBottomSheet source="Profile Landing Page" />
+        </BottomSheet>
         <Modal
           statusBarTranslucent
           transparent

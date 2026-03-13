@@ -14,7 +14,7 @@ export type ReferralRaw = {
   bottom_sheet_title: string;
   user_variant: string;
   bottom_sheet_gift: string;
-  progress_bar_details: {
+  progress_bar_details?: {
     invited_count: number;
     max_count: number;
   };
@@ -22,6 +22,9 @@ export type ReferralRaw = {
   cta: string;
   share_message: string;
   is_eligible: boolean;
+  misc_info: string;
+  shared_profiles: { name: string; profile_pic: string }[];
+  bottom_sheet_header: string;
 };
 
 export type FetchReferralCardResponse = {
