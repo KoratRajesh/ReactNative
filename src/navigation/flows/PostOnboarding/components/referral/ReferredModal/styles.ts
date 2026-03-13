@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -9,8 +9,9 @@ const styles = StyleSheet.create({
   },
   image: {
     alignSelf: 'center',
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
     height: 60,
-    width: 55,
   },
   modalWrapper: {
     backgroundColor: colors.common.white,
@@ -24,15 +25,20 @@ const styles = StyleSheet.create({
   },
   progressBarWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.monoVariants.chillGrey_2,
-    borderRadius: dimensions[2],
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.xs,
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[2],
     height: 30,
-    padding: dimensions[3],
+    padding: dimensions[2],
   },
   progressCount: {
     height: 15,
+  },
+  rewardIcon: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: 16,
   },
   subtitle: {
     color: colors.typography.onyx,

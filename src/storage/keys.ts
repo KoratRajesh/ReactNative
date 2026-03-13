@@ -118,6 +118,8 @@ export enum MetaInfoStorageKeys {
   OracleCuratedViewIds = 'meta.oracleCuratedViewIds',
   PendingSessionDetails = 'meta.pendingSessionDetails',
   UnReactedRevealToastShown = 'meta.unReactedRevealToastShown',
+  ReferralNudgeLifetimeShowCount = 'meta.referralNudgeLifetimeShowCount',
+  ReferralNudgeLastShownTs = 'meta.referralNudgeLastShownTs',
   SenderSeqNumber = 'meta.senderSeqNumber',
   SYAdvancedFilterFTUEShown = 'meta.SYAdvancedFilterFTUEShown',
   AiComplimentAnalytics = 'meta.aiComplimentAnalytics',

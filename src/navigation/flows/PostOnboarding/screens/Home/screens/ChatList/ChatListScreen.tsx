@@ -155,6 +155,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
+
   const renderedTab: ReactNode = useMemo(() => {
     switch (selectedTab) {
       case 'Matches':

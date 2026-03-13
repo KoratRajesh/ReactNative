@@ -1,4 +1,3 @@
-/* eslint-disable react/boolean-prop-naming */
 import {
   HeartIcon,
   LockIcon,
@@ -22,27 +21,27 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView } from 'react-native-gesture-handler';
 
 const MeetEmptyState = ({
-  onPresHeader,
-  captureIdealMatch,
-  captureAboutMe,
+  onPressHeader,
+  isShowIdealMatch,
+  isShowAboutMe,
   onSelectChip,
 }: {
-  onPresHeader: (type: 'ideal_match' | 'about_me') => void;
-  captureIdealMatch: boolean;
-  captureAboutMe: boolean;
+  onPressHeader: (type: 'ideal_match' | 'about_me') => void;
+  isShowIdealMatch: boolean;
+  isShowAboutMe: boolean;
   onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
 }) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
-    captureIdealMatch ? 'ideal_match' : 'about_me'
+    isShowIdealMatch ? 'ideal_match' : 'about_me'
   );
 
   useEffect(() => {
-    if (captureIdealMatch && !captureAboutMe) {
+    if (isShowIdealMatch && !isShowAboutMe) {
       setSelectedChip('ideal_match');
-    } else if (!captureIdealMatch && captureAboutMe) {
+    } else if (!isShowIdealMatch && isShowAboutMe) {
       setSelectedChip('about_me');
     }
-  }, [captureIdealMatch, captureAboutMe]);
+  }, [isShowIdealMatch, isShowAboutMe]);
 
   const onPressOptionChip = useCallback(
     (type: 'ideal_match' | 'about_me') => {
@@ -52,23 +51,14 @@ const MeetEmptyState = ({
     [onSelectChip]
   );
 
-  if (!captureAboutMe && !captureIdealMatch) {
+  if (!isShowAboutMe && !isShowIdealMatch) {
     return null;
   }
 
-  // const title =
-  //   selectedChip === 'ideal_match'
-  //     ? 'Help Riya find your dream match.'
-  //     : 'Share your story with Riya';
-  // const bottomInfo =
-  //   selectedChip === 'ideal_match'
-  //     ? `Riya uses this to find people you'll actually like.`
-  //     : `The better Riya knows you, the better she matches.`;
-
-  const showToggle = captureIdealMatch && captureAboutMe;
+  const showToggle = isShowIdealMatch && isShowAboutMe;
 
   const onPressContinue = () => {
-    onPresHeader(selectedChip);
+    onPressHeader(selectedChip);
   };
 
   return (
@@ -77,113 +67,111 @@ const MeetEmptyState = ({
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.wrapper}>
-        <View style={styles.emptyState}>
+        <View style={styles.insideWrap}>
           {!!showToggle && (
-            <View style={styles.chipsContainer}>
-              <Pressable
-                style={[
-                  styles.chip,
-                  selectedChip === 'about_me' && styles.selectedChip,
-                ]}
-                onPress={() => onPressOptionChip('about_me')}
-              >
-                <UserIcon
-                  size={16}
-                  color={
-                    selectedChip === 'about_me'
-                      ? colors.greenShades.matchRecCard
-                      : colors.monoVariants.chillGrey_5
-                  }
-                />
-                <StyledText
-                  variant="b2-m"
+            <View style={styles.emptyState}>
+              <View style={styles.chipsContainer}>
+                <Pressable
                   style={[
-                    styles.chipText,
-                    selectedChip === 'about_me' && styles.selectedChipText,
+                    styles.chip,
+                    selectedChip === 'about_me' && styles.selectedChip,
                   ]}
+                  onPress={() => onPressOptionChip('about_me')}
                 >
-                  About yourself
-                </StyledText>
-              </Pressable>
-              <Pressable
-                style={[
-                  styles.chip,
-                  selectedChip === 'ideal_match' && styles.selectedChip,
-                ]}
-                onPress={() => onPressOptionChip('ideal_match')}
-              >
-                <HeartIcon
-                  color={colors.common.white}
-                  size={16}
-                  fillColor={
-                    selectedChip === 'ideal_match'
-                      ? colors.greenShades.matchRecCard
-                      : colors.monoVariants.chillGrey_5
-                  }
-                />
-                <StyledText
-                  variant="b2-m"
+                  <UserIcon
+                    size={16}
+                    color={
+                      selectedChip === 'about_me'
+                        ? colors.greenShades.matchRecCard
+                        : colors.monoVariants.chillGrey_5
+                    }
+                  />
+                  <StyledText
+                    variant="b2-m"
+                    style={[
+                      styles.chipText,
+                      selectedChip === 'about_me' && styles.selectedChipText,
+                    ]}
+                  >
+                    About yourself
+                  </StyledText>
+                </Pressable>
+                <Pressable
                   style={[
-                    styles.chipText,
-                    selectedChip === 'ideal_match' && styles.selectedChipText,
+                    styles.chip,
+                    selectedChip === 'ideal_match' && styles.selectedChip,
                   ]}
+                  onPress={() => onPressOptionChip('ideal_match')}
                 >
-                  Your ideal match
-                </StyledText>
-              </Pressable>
+                  <HeartIcon
+                    color={colors.common.white}
+                    size={16}
+                    fillColor={
+                      selectedChip === 'ideal_match'
+                        ? colors.greenShades.matchRecCard
+                        : colors.monoVariants.chillGrey_5
+                    }
+                  />
+                  <StyledText
+                    variant="b2-m"
+                    style={[
+                      styles.chipText,
+                      selectedChip === 'ideal_match' && styles.selectedChipText,
+                    ]}
+                  >
+                    Your ideal match
+                  </StyledText>
+                </Pressable>
+              </View>
             </View>
           )}
-        </View>
-        <View style={styles.contentWrap}>
-          <LinearGradient
-            colors={['#000000', '#000000', '#04111B']}
-            style={styles.bgGradient}
-          />
-          <View style={styles.contentIntroInsideWrap}>
-            <View style={styles.introInfo}>
-              <StyledText style={styles.introTileText} variant="h2">
-                Meet Riya
-              </StyledText>
-              <StyledGradientText
-                colors={['#E1F5A2', '#8DCFA3']}
-                style={styles.introSubtitleText}
-                variant="h2"
-              >
-                Our AI Matchmaker
-              </StyledGradientText>
-              <StyledText
-                style={[styles.betaTag, { marginTop: 16 }]}
-                variant="c1-m"
-              >
-                BETA Version
-              </StyledText>
-            </View>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/common/bot-riya.webp')}
-              style={styles.botRiya}
+          <View style={styles.contentWrap}>
+            <LinearGradient
+              colors={['#000000', '#000000', '#04111B']}
+              style={styles.bgGradient}
             />
-            <StyledText style={styles.descText} variant="b2-m">
-              The more she knows about you, the better she can help you find
-              your perfect match.
-            </StyledText>
-            <PrimaryButton label="Talk to riya" onPress={onPressContinue} />
-            <View style={styles.privateRecordingWrap}>
-              <LockIcon color={colors.typography.onyx} size={12} />
-              <StyledText style={styles.privateRecordingText} variant="b2">
-                Recordings stay private
-              </StyledText>
+            <View style={styles.contentIntroInsideWrap}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/common/bot-riya.webp')}
+                style={styles.botRiya}
+              />
+              <View style={styles.introInfo}>
+                <StyledText style={styles.introTileText} variant="h2">
+                  Hi I’m Riya 👋
+                </StyledText>
+                <View style={styles.introSubtitleWrap}>
+                  <StyledText style={styles.introTileText} variant="h2">
+                    I’ll help you find your
+                  </StyledText>
+                  <StyledGradientText
+                    colors={['#E1F5A2', '#8DCFA3']}
+                    style={styles.introSubtitleText}
+                    variant="h3"
+                  >
+                    BEST Match
+                  </StyledGradientText>
+                </View>
+              </View>
+              <View style={{ gap: dimensions[5] }}>
+                <PrimaryButton
+                  label="Talk to riya"
+                  size="lg"
+                  onPress={onPressContinue}
+                />
+                <StyledText style={styles.take2Min} variant="c1-i">
+                  Will take ~2 min
+                </StyledText>
+              </View>
             </View>
           </View>
+          <View style={styles.privateRecordingWrap}>
+            <LockIcon color={colors.typography.tDisabled} size={12} />
+            <StyledText style={styles.privateRecordingText} variant="b2">
+              Recordings stay private
+            </StyledText>
+          </View>
         </View>
-        {/* <View style={styles.descContainer}>
-        <View style={styles.infoIconWrapper}>
-          <InfoIcon color={colors.typography.typoSecondary} />
-        </View>
-        <StyledText style={styles.descText} variant="b2">
-          {bottomInfo}
-        </StyledText>
-      </View> */}
       </View>
     </ScrollView>
   );
@@ -194,14 +182,6 @@ export default MeetEmptyState;
 const chipViewBg = '#04111B';
 const chipBg = '#FFFFFF05';
 const styles = StyleSheet.create({
-  betaTag: {
-    alignSelf: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_1,
-    borderRadius: borderRadii.full,
-    color: colors.greenShades.gShadesGreen_8,
-    paddingHorizontal: dimensions[1.5],
-    paddingVertical: dimensions[0.5],
-  },
   bgGradient: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: dimensions[10],
@@ -233,10 +213,12 @@ const styles = StyleSheet.create({
   },
   contentContainerStyle: {
     paddingBottom: 80,
+    paddingTop: 20,
   },
   contentIntroInsideWrap: {
-    gap: dimensions[7],
-    paddingTop: dimensions[6],
+    gap: dimensions[6],
+    paddingBottom: dimensions[5],
+    paddingTop: dimensions[3],
   },
   contentWrap: {
     borderColor: colors.primary.blueShadesBlue_1,
@@ -246,11 +228,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],
   },
-  descText: {
-    color: colors.common.white,
-    textAlign: 'center',
-  },
-
   emptyState: {
     borderBottomLeftRadius: borderRadii.lg,
     borderBottomRightRadius: borderRadii.lg,
@@ -261,35 +238,41 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[1],
     width: '100%',
   },
+  insideWrap: { gap: 20 },
   introInfo: {
     alignItems: 'center',
-    gap: dimensions[1],
+    gap: dimensions[4],
   },
-
   introSubtitleText: {
     fontFamily: GTMaruFont.Medium,
     textAlign: 'center',
     width: '100%',
   },
-
+  introSubtitleWrap: {
+    alignItems: 'center',
+  },
   introTileText: {
     color: colors.common.white,
+    fontFamily: GTMaruFont.Regular,
+    fontSize: 17,
+    lineHeight: 24,
     textAlign: 'center',
     width: '100%',
   },
   privateRecordingText: {
-    color: colors.typography.onyx,
+    color: colors.typography.tDisabled,
     textAlign: 'center',
   },
   privateRecordingWrap: {
     alignItems: 'center',
-    backgroundColor: colors.common.black,
+    alignSelf: 'center',
+    backgroundColor: colors.common.white_11,
+    borderRadius: borderRadii.full,
     flexDirection: 'row',
-    gap: dimensions[2],
-    height: dimensions[8],
+    gap: dimensions[1],
     justifyContent: 'center',
-    marginHorizontal: -dimensions[4],
-    marginTop: dimensions[2.5],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
   },
   selectedChip: {
     backgroundColor: colors.common.white_17,
@@ -297,5 +280,13 @@ const styles = StyleSheet.create({
   selectedChipText: {
     color: colors.greenShades.matchRecCard,
   },
-  wrapper: { flex: 1, gap: 28 },
+  take2Min: {
+    alignSelf: 'center',
+    backgroundColor: colors.common.white_8,
+    borderRadius: borderRadii.full,
+    color: colors.typography.tDisabled,
+    paddingHorizontal: dimensions[1.5],
+    paddingVertical: dimensions[0.5],
+  },
+  wrapper: { flex: 1, paddingBottom: 60, paddingTop: 10 },
 });

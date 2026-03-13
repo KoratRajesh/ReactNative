@@ -31,6 +31,8 @@ import {
 } from '../../interventions';
 import { ReferredModal } from '../../components';
 import { Props } from './types';
+import { BottomSheet, BottomSheetRef } from '@components';
+import { ReferralBottomSheet } from '../../screens/UserProfile/screens/UserProfileOverview/components';
 import { PreferenceTypes } from '../../screens/Preferences/types';
 
 const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
@@ -48,6 +50,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
     showModal: false,
     item_type: '',
     body: '',
+    body2: '',
   });
 
   const [chatroomCreatedData, setChatroomCreatedData] =
@@ -93,6 +96,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
   });
 
   const isMultipleChatrooms = useRef<boolean>(false);
+  const referralSheetRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
     const userId = user?.userId ?? 0;
@@ -153,6 +157,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
                   setIsReferralModalVisible((prev) => ({
                     ...prev,
                     body: interventionData.modal_meta.body_1,
+                    body2: interventionData.modal_meta.body_2,
                     showModal: chatroomCreatedData.showModal
                       ? false
                       : interventionData.modal_meta.show_modal,
@@ -416,7 +421,9 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
       <Modal transparent visible={isReferralModalVisible.showModal}>
         <ReferredModal
           body1={isReferralModalVisible.body}
+          body2={isReferralModalVisible.body2}
           title={isReferralModalVisible.title}
+          onInviteFriends={() => referralSheetRef.current?.present()}
           onClose={() =>
             setIsReferralModalVisible((prev) => ({ ...prev, showModal: false }))
           }
@@ -456,7 +463,9 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
       <Modal transparent visible={isReferralModalVisible.showModal}>
         <ReferredModal
           body1={isReferralModalVisible.body}
+          body2={isReferralModalVisible.body2}
           title={isReferralModalVisible.title}
+          onInviteFriends={() => referralSheetRef.current?.present()}
           onClose={() =>
             setIsReferralModalVisible((prev) => ({ ...prev, showModal: false }))
           }
@@ -523,6 +532,9 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
           }}
         />
       </Modal>
+      <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+        <ReferralBottomSheet source="Profile Landing Page" />
+      </BottomSheet>
     </>
   );
 };

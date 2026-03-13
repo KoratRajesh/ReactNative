@@ -5,6 +5,25 @@ import {
 } from '../../../ProfileBoost';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  MemeOfficerCard,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { InitData, PurchasableGroupTypes } from '@types';
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
   Animated,
   Dimensions,
   Modal,
@@ -24,6 +43,7 @@ import {
   InviteYourCrushCard,
   PremiumOfferCard,
   ProfileInfoCard,
+  ReferralBottomSheet,
   SubscriptionBalanceNudges,
 } from './components';
 import {
@@ -33,27 +53,8 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
-import { InitData, PurchasableGroupTypes } from '@types';
-import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { Props, SessionLevelInfo } from './types';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import React, {
-  Suspense,
-  lazy,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+
 import { colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -886,15 +887,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             onSuccess={onSuccess}
           />
         </BottomSheet>
-        {/* <BottomSheet ref={referralSheetRef} paddingBottom={0}>
-          <ReferralBottomSheet />
-        </BottomSheet> */}
-        <InviteConnectionsBottomSheet
-          ref={referralSheetRef}
-          showRewardCard
-          source="Profile Landing Page"
-          onClose={() => referralSheetRef.current?.dismiss()}
-        />
+        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+          <ReferralBottomSheet source="Profile Landing Page" />
+        </BottomSheet>
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent
             onDismiss={onDismissRatingReview}

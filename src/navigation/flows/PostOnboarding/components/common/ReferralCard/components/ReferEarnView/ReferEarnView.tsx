@@ -21,10 +21,23 @@ const ReferEarnView = () => {
   const title = data?.title ?? '';
   const subtitle = data?.subtitle ?? '';
   const isEligible = data?.isEligible ?? false;
-  const giftUrl = data?.giftImageUrl ?? '';
+  const giftUrl = data?.icon ?? '';
+  const friendsList =
+    data?.sharedProfiles?.map((item) => item.profilePic) ?? [];
 
+  const friendsListIcon = friendsList.slice(0, 3).map((item, index) => (
+    <FastImage
+      key={item}
+      resizeMode="cover"
+      style={[styles.friendsListIcon, { marginLeft: index > 0 ? -12 : 0 }]}
+      source={{
+        uri: item,
+      }}
+    />
+  ));
+  console.log('>>data', data);
   return (
-    <View style={[styles.wrapper, { padding: isEligible ? 8 : 0 }]}>
+    <View style={styles.wrapper}>
       <LinearGradient
         colors={['#F6FCE2', '#DDFBFF']}
         end={{ x: 0, y: 0 }}
@@ -32,8 +45,8 @@ const ReferEarnView = () => {
         style={styles.gradientBg}
       />
       <View style={styles.insideWrap}>
-        <View style={[styles.infoWrap, { padding: isEligible ? 0 : 8 }]}>
-          {isEligible ? (
+        <View style={styles.infoWrap}>
+          {friendsList.length == 0 || isEligible === false ? (
             <View style={styles.giftIconWrap}>
               <View style={styles.progressWrapper}>
                 <Svg height={size} width={size}>
@@ -66,16 +79,15 @@ const ReferEarnView = () => {
                 style={styles.giftIcon}
               />
             </View>
-          ) : null}
+          ) : (
+            <View style={styles.friendsList}>{friendsListIcon}</View>
+          )}
           <View style={styles.titleTextContainer}>
             {title.length > 0 ? (
               <StyledText variant="h4">{title}</StyledText>
             ) : null}
             {subtitle.length > 0 ? (
-              <StyledText
-                style={isEligible ? styles.info : styles.info1}
-                variant="b2-m"
-              >
+              <StyledText style={styles.info} variant="b2-m">
                 {subtitle}
               </StyledText>
             ) : null}
@@ -98,7 +110,7 @@ const ReferEarnView = () => {
         ) : (
           <FastImage
             key={giftUrl}
-            resizeMode="cover"
+            resizeMode="contain"
             style={styles.inviteFriend}
             source={{
               priority: FastImage.priority.high,
