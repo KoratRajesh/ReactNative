@@ -4,6 +4,7 @@ import 'react-native-url-polyfill/auto';
 import * as Crypto from 'expo-crypto';
 
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import { readExifFromPath } from '@utils/media/exifUtils';
 
 import { S3Client } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
@@ -37,6 +38,14 @@ const uploadImageToS3 = async ({
   filePath: string;
   mime?: string;
 }) => {
+  // Read and log EXIF data from the original file path
+  try {
+    const exif = await readExifFromPath(filePath);
+    console.log('[uploadImageToS3] EXIF data:', JSON.stringify(exif, null, 2));
+  } catch (exifErr) {
+    console.warn('[uploadImageToS3] Could not read EXIF data:', exifErr);
+  }
+
   const mapping = {
     CHAT_IMAGE: 'chat',
     USER_PIC: 'user-media',
