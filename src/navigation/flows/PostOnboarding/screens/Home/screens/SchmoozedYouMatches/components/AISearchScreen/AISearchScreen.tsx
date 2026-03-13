@@ -2053,6 +2053,7 @@ const SearchBar = React.memo<{
         />
         <View style={styles.buttonWrapper}>
           <PrimaryButton
+            borderWidth={searchTerm.length < 2 ? 1.2 : 0}
             isDisabled={searchTerm.length < 2}
             label="Search"
             size="md"

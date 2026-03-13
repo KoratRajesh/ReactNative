@@ -1,13 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  AppState,
-  AppStateStatus,
-  Keyboard,
-  Platform,
-  View,
-} from 'react-native';
+import { AppState, AppStateStatus, Keyboard, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
   ComplimentItemData,
@@ -845,20 +839,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     setInitialData();
   }, [setInitialData]);
 
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  useEffect(() => {
-    const listenerShow = Keyboard.addListener('keyboardDidShow', (event) =>
-      setKeyboardHeight(event.endCoordinates.height)
-    );
-    const listenerHide = Keyboard.addListener('keyboardDidHide', () =>
-      setKeyboardHeight(0)
-    );
-    return () => {
-      listenerShow.remove();
-      listenerHide.remove();
-    };
-  }, []);
-
   if (!localMatch) {
     return null;
   }
@@ -878,11 +858,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           }
           onTap0Count={onTap0Count}
         />
-        <KeyboardAdjustableFrame
-          style={{
-            marginBottom: keyboardHeight > 0 ? 8 : 24,
-          }}
-        >
+        <KeyboardAdjustableFrame keyboardGap={8}>
           <ScrollView
             ref={scrollRef}
             automaticallyAdjustContentInsets
@@ -905,13 +881,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               }}
             />
           </ScrollView>
-          <View
-            style={{
-              paddingBottom:
-                Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
-              paddingTop: 8,
-            }}
-          >
+          <View style={styles.inputContainer}>
             <ComplimentSection
               fromAICompliment={fromAICompliment}
               matchUserId={localMatch.otherUserProfile.userId}
