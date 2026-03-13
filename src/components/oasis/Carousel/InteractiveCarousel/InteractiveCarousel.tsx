@@ -160,7 +160,15 @@ const InteractiveCarousel = ({
                 <Show
                   when={variant === 'normal'}
                   fallback={
-                    <>
+                    <View
+                      style={{
+                        flex: 1,
+                        backgroundColor:
+                          flowVariant === 'blue'
+                            ? colors.primary.blueShadesBlue_11
+                            : colors.greenShades.matchRecCard,
+                      }}
+                    >
                       <Image
                         blurRadius={50}
                         resizeMode="cover"
@@ -172,7 +180,7 @@ const InteractiveCarousel = ({
                         source={{ uri: item.uri }}
                         style={{ flex: 1, width: roundedWidth }}
                       />
-                    </>
+                    </View>
                   }
                 >
                   <View
@@ -182,6 +190,10 @@ const InteractiveCarousel = ({
                       borderTopLeftRadius: 16,
                       borderTopRightRadius: 16,
                       width: roundedWidth,
+                      backgroundColor:
+                        flowVariant === 'blue'
+                          ? colors.primary.blueShadesBlue_11
+                          : colors.greenShades.matchRecCard,
                     }}
                   >
                     <Blurhash
