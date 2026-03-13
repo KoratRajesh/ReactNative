@@ -45,7 +45,6 @@ import { useWidgetRotation } from './useWidgetRotation';
 const UNDO_COUNTDOWN = 8;
 const sessionLoggedWidgetTypes = new Set<string>();
 let lastSessionId = '';
-let initialUndoIdToIgnore: number | null | undefined = undefined; // Persistent across the app process
 
 const FeedHeaderWidgetV2 = () => {
   const isFocused = useIsFocused();
@@ -89,24 +88,8 @@ const FeedHeaderWidgetV2 = () => {
   const isInsightRevealed =
     !lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount !== 0;
 
-  // Capture the first UNDO profile that exists on app load to ignore it (persistent across the session)
-  useEffect(() => {
-    if (!isFocused) return;
-    if (initialUndoIdToIgnore === undefined && undoInfo !== undefined) {
-      initialUndoIdToIgnore =
-        undoInfo?.pendingMatch?.otherUserProfile?.userId || null;
-    }
-  }, [undoInfo, isFocused]);
-
   const undoProfile = useMemo(() => {
-    const profile = undoInfo?.pendingMatch;
-    if (
-      profile?.otherUserProfile?.userId &&
-      profile.otherUserProfile.userId === initialUndoIdToIgnore
-    ) {
-      return null;
-    }
-    return profile;
+    return undoInfo?.pendingMatch;
   }, [undoInfo]);
 
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
@@ -741,14 +724,17 @@ const ProductNugdeWidget = memo(
         //   });
         //   return;
         // }
-        navigation.navigate('MatchSuggestion', {
-          type: 'pending',
-          parent: 'meme-swipe',
-          undoFrom: 'meme-swipe',
-          undoProfile: undoProfile,
-        });
+        onTimerExpire?.();
+        setTimeout(() => {
+          navigation.navigate('MatchSuggestion', {
+            type: 'pending',
+            parent: 'meme-swipe',
+            undoFrom: 'meme-swipe',
+            undoProfile: undoProfile,
+          });
+        }, 0);
       }
-    }, [navigation, undoProfile]);
+    }, [undoProfile, navigation, onTimerExpire]);
 
     // Get widget name for analytics
     const getWidgetEventName = useCallback(
@@ -897,7 +883,7 @@ const ProductNugdeWidget = memo(
                 exactMatch
                 color={colors.primary.yaleBlue}
                 colorVariant="b2-m"
-                coloredWords={[name, 'your THE ONE']}
+                coloredWords={name ? [name, 'THE ONE'] : ['THE ONE']}
                 normalColor={colors.typography.vampireBlack}
                 style={styles.infoText}
                 text={description}
