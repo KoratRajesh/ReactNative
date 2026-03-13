@@ -79,6 +79,9 @@ const FeedHeaderWidgetV2 = () => {
   const u2PokesCount = useMemo(() => {
     return syGrid?.find((item) => item.title === 'POKE')?.data?.length ?? 0;
   }, [syGrid]);
+  const firstSyPokeProfile = useMemo(() => {
+    return syGrid?.find((item) => item.title === 'POKE')?.data?.[0];
+  }, [syGrid]);
 
   const pokeProfiles = pokeProfilesData?.suggestions ?? [];
   const pokeProfile = pokeProfiles?.[0];
@@ -165,21 +168,26 @@ const FeedHeaderWidgetV2 = () => {
     }
 
     // P2: Poke
-    if (u2PokesCount > 0 || pokeProfile?.otherUserProfile) {
+    const hasPokeContext =
+      (u2PokesCount > 0 && firstSyPokeProfile) ||
+      !!pokeProfile?.otherUserProfile;
+    if (hasPokeContext) {
       widgets.push({
         type: 'POKE' as const,
         user2:
           u2PokesCount > 0
-            ? undefined
+            ? firstSyPokeProfile?.otherUserProfile?.firstName
             : pokeProfile?.otherUserProfile?.firstName,
         photoUrl:
           u2PokesCount > 0
-            ? undefined
+            ? firstSyPokeProfile?.otherUserProfile?.profilePhotoUrl
             : pokeProfile?.otherUserProfile?.userMedia?.[0]?.photoUrl,
         count: u2PokesCount,
         userGender: userDetails?.gender,
         targetGender:
-          u2PokesCount > 0 ? undefined : pokeProfile?.otherUserProfile?.gender,
+          u2PokesCount > 0
+            ? firstSyPokeProfile?.otherUserProfile?.gender
+            : pokeProfile?.otherUserProfile?.gender,
       });
     }
 
@@ -254,6 +262,7 @@ const FeedHeaderWidgetV2 = () => {
     isShortcutMinPostsInteracted,
     souldBeMaleAndMatchWithFemaleOnly,
     matchEquationData?.equation,
+    firstSyPokeProfile,
   ]);
 
   // Separate Undo from INSIGHT trigger to prevent unnecessary re-memoization on swipe
