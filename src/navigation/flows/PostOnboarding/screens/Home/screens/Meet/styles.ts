@@ -7,9 +7,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.typography.vampireBlack,
     borderRadius: borderRadii.full,
     color: colors.background.tidalGreen,
-    marginTop: dimensions[1],
     paddingHorizontal: dimensions[1],
     paddingVertical: dimensions[0.5],
+  },
+  bgImage: {
+    aspectRatio: 1.2,
+    left: 0,
+    opacity: 0.7,
+    position: 'absolute',
+    right: 0,
+    top: 0,
   },
   bgOverlay: StyleSheet.absoluteFillObject,
   contentWrapper: {
@@ -60,6 +67,7 @@ const styles = StyleSheet.create({
   haveFeedbackText: { color: colors.background.tidalGreen },
   header: {
     alignItems: 'center',
+    paddingBottom: dimensions[2],
   },
   headerContainer: {
     gap: dimensions[6],
@@ -67,7 +75,7 @@ const styles = StyleSheet.create({
   headerWrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: dimensions[2],
+    marginBottom: dimensions[3],
     width: '100%',
   },
   headingWrapper: {
@@ -76,7 +84,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[3],
     justifyContent: 'center',
-    paddingBottom: dimensions[5],
   },
   leftLeaf: {
     height: 20,

@@ -507,7 +507,7 @@ const MeetScreen = ({ navigation }: Props) => {
     [logMeetScreenEvent, navigation]
   );
 
-  const onPresHeader = useCallback(
+  const onPressHeader = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Tap to Speak', {
         interview_type:
@@ -683,15 +683,19 @@ const MeetScreen = ({ navigation }: Props) => {
           start={{ x: 0, y: 1 }}
           style={styles.bgOverlay}
         />
+        <FastImage
+          source={require('@images/common/voice-input-bg.webp')}
+          style={styles.bgImage}
+        />
         <View style={[styles.header, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
-              <OutlinedText variant="h2-pro">Matchmaker</OutlinedText>
-              <StyledText style={styles.betaTag} variant="c1-m">
-                BETA
-              </StyledText>
+              <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
             </View>
           </View>
+          <StyledText style={styles.betaTag} variant="c1-m">
+            BETA Version
+          </StyledText>
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (
@@ -765,9 +769,9 @@ const MeetScreen = ({ navigation }: Props) => {
                           when={state !== 'NO_DATA'}
                           fallback={
                             <MeetEmptyState
-                              captureAboutMe={captureAboutMe}
-                              captureIdealMatch={captureIdealMatch}
-                              onPresHeader={onPresHeader}
+                              isShowAboutMe={captureAboutMe}
+                              isShowIdealMatch={captureIdealMatch}
+                              onPressHeader={onPressHeader}
                               onSelectChip={onSelectQuestion}
                             />
                           }
