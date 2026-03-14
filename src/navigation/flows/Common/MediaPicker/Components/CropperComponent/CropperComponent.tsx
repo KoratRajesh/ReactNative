@@ -18,7 +18,7 @@ import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { manipulateAsync } from 'expo-image-manipulator';
 import { useEffect } from 'react';
-import { embedExif, readExif } from '@utils/media/exifUtils';
+import { diffExif, embedExif, logExif, readExif } from '@utils/media/exifUtils';
 
 const InstagramLikeImageCropper = (props: Props) => {
   const {
@@ -136,6 +136,7 @@ const InstagramLikeImageCropper = (props: Props) => {
     if (image.uri === '') return;
     try {
       const exifBytes = await readExif(image.uri);
+      logExif('CropperComponent — before crop', exifBytes);
       const result = await manipulateAsync(image.uri, [
         {
           crop: {
@@ -148,6 +149,15 @@ const InstagramLikeImageCropper = (props: Props) => {
       ]);
       if (exifBytes) {
         await embedExif(result.uri, exifBytes);
+        const exifAfter = await readExif(result.uri);
+        logExif('CropperComponent — after crop + re-embed', exifAfter);
+        diffExif(
+          'CropperComponent — before vs after crop',
+          exifBytes,
+          exifAfter
+        );
+      } else {
+        logExif('CropperComponent — after crop (no EXIF to re-embed)', null);
       }
       // const url = await ImageEditor.cropImage(image.uri, {
       //   size: {

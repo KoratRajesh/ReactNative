@@ -1,6 +1,5 @@
-import * as ImageManipulator from 'expo-image-manipulator';
 import * as FileSystem from 'expo-file-system';
-import { embedExif, readExif } from './exifUtils';
+import { convertToWebP } from './convertToWebP';
 
 interface CompressImageOptions {
   imagePath: string;
@@ -10,18 +9,18 @@ interface CompressImageOptions {
 }
 
 /**
- * Compresses an image to a maximum file size by iteratively reducing quality
+ * Compresses an image to a maximum file size by converting to WebP
  * @param imagePath - Path to the image file
  * @param maxSizeInBytes - Maximum file size in bytes (default: 1MB)
- * @param initialQuality - Starting compression quality (default: 0.9)
- * @param minQuality - Minimum quality threshold (default: 0.3)
+ * @param initialQuality - Starting compression quality (default: 0.85)
+ * @param minQuality - Minimum quality threshold (default: 0.5)
  * @returns Path to the compressed image
  */
 const compressImageToMaxSize = async ({
   imagePath,
   maxSizeInBytes = 1024 * 1024, // 1MB default
-  initialQuality = 0.9,
-  minQuality = 0.3,
+  initialQuality = 0.85,
+  minQuality = 0.5,
 }: CompressImageOptions): Promise<string> => {
   try {
     // Check initial file size
@@ -37,49 +36,28 @@ const compressImageToMaxSize = async ({
       return imagePath;
     }
 
-    // Read EXIF before compression loop — manipulateAsync strips it on every pass
-    const exifBytes = await readExif(imagePath);
+    // Pass 1: Convert to WebP at initial quality
+    let compressedPath = await convertToWebP({
+      imagePath,
+      quality: initialQuality,
+    });
 
-    let currentQuality = initialQuality;
-    let compressedPath = imagePath;
-    let attempts = 0;
-    const maxAttempts = 10;
+    const compressedInfo = await FileSystem.getInfoAsync(compressedPath);
+    const compressedSize = compressedInfo.exists ? compressedInfo.size || 0 : 0;
 
-    while (attempts < maxAttempts && currentQuality >= minQuality) {
-      // Compress the image programmatically without opening any UI
-      const compressed = await ImageManipulator.manipulateAsync(
-        imagePath,
-        [], // No transformations, just compression
-        {
-          compress: currentQuality,
-          format: ImageManipulator.SaveFormat.JPEG,
-        }
-      );
-
-      compressedPath = compressed.uri;
-
-      // Check the new file size
-      const compressedInfo = await FileSystem.getInfoAsync(compressedPath);
-      const compressedSize = compressedInfo.exists
-        ? compressedInfo.size || 0
-        : 0;
-
-      // If we've reached the target size, return the compressed path
-      if (compressedSize <= maxSizeInBytes) {
-        return compressedPath;
-      }
-
-      // Reduce quality for next iteration
-      currentQuality -= 0.1;
-      attempts++;
+    // If we've reached the target size, return the compressed path
+    if (compressedSize <= maxSizeInBytes) {
+      return compressedPath;
     }
 
-    // Re-embed EXIF into the final compressed output
-    if (exifBytes) {
-      await embedExif(compressedPath, exifBytes);
+    // Pass 2: If still too large, compress firmly (usually covers edge cases)
+    if (initialQuality > minQuality) {
+      compressedPath = await convertToWebP({
+        imagePath: compressedPath,
+        quality: minQuality,
+      });
     }
 
-    // Return the best we could achieve
     return compressedPath;
   } catch (error) {
     console.error('Error compressing image:', error);

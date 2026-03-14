@@ -2729,6 +2729,11 @@
   dependencies:
     use-sync-external-store "^1.5.0"
 
+"@lodev09/react-native-exify@^1.0.3":
+  version "1.0.3"
+  resolved "https://registry.yarnpkg.com/@lodev09/react-native-exify/-/react-native-exify-1.0.3.tgz#00ec9af558d1ce5bdf441b26e10a5f76cc5799ef"
+  integrity sha512-AlpkAMLCRENOwLnQLOU/HsI4rMakZVH0+gCT1Ja0H5WBd0jJAwLOQyvTCErzTWFte1BSSe2dTByTEOf2eTnmyQ==
+
 "@morrowdigital/watermelondb-expo-plugin@^2.3.3":
   version "2.3.3"
   resolved "https://registry.yarnpkg.com/@morrowdigital/watermelondb-expo-plugin/-/watermelondb-expo-plugin-2.3.3.tgz#f2a25ddb363b5b382ef71884a409fa1d7a8489bd"
@@ -4207,11 +4212,6 @@
   version "16.18.126"
   resolved "https://registry.yarnpkg.com/@types/node/-/node-16.18.126.tgz#27875faa2926c0f475b39a8bb1e546c0176f8d4b"
   integrity sha512-OTcgaiwfGFBKacvfwuHzzn1KLxH/er8mluiy8/uM3sGXHaRe73RrSIj01jow9t4kJEW633Ov+cOexXeiApTyAw==
-
-"@types/piexifjs@^1.0.0":
-  version "1.0.0"
-  resolved "https://registry.yarnpkg.com/@types/piexifjs/-/piexifjs-1.0.0.tgz#de482196d79e70ca7feee424c89f495a7ea8b099"
-  integrity sha512-PPiGeCkmkZQgYjvqtjD3kp4OkbCox2vEFVuK4DaLVOIazJLAXk+/ujbizkIPH5CN4AnN9Clo5ckzUlaj3+SzCA==
 
 "@types/ramda@^0.27.40", "@types/ramda@^0.27.44":
   version "0.27.66"
@@ -10615,11 +10615,6 @@ pidtree@0.6.0:
   version "0.6.0"
   resolved "https://registry.yarnpkg.com/pidtree/-/pidtree-0.6.0.tgz#90ad7b6d42d5841e69e0a2419ef38f8883aa057c"
   integrity sha512-eG2dWTVw5bzqGRztnHExczNxt5VGsE6OwTeCG3fdUf9KBsZzO3R5OIIIzWR+iZA0NtZ+RDVdaoE2dK1cn6jH4g==
-
-piexifjs@^1.0.6:
-  version "1.0.6"
-  resolved "https://registry.yarnpkg.com/piexifjs/-/piexifjs-1.0.6.tgz#883811d73f447218d0d06e9ed7866d04533e59e0"
-  integrity sha512-0wVyH0cKohzBQ5Gi2V1BuxYpxWfxF3cSqfFXfPIpl5tl9XLS5z4ogqhUCD20AbHi0h9aJkqXNJnkVev6gwh2ag==
 
 pify@^3.0.0:
   version "3.0.0"

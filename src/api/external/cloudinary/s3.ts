@@ -5,7 +5,7 @@ import * as Crypto from 'expo-crypto';
 
 import { S3Client } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
-import { embedExif, readExif, readExifData } from '@utils';
+import { convertToWebP, embedExif, logExif, readExif } from '@utils';
 import { Buffer } from 'buffer';
 import Constants from 'expo-constants';
 import * as FileSystem from 'expo-file-system';
@@ -44,33 +44,77 @@ const uploadImageToS3 = async ({
     UGC_MEME: 'schoomzeApp/ugc-memes',
     SCHMOOZE_INSIGHTS: 'schmooze-insights',
   };
-  const exifBytes = await readExif(filePath);
-  const exifData = await readExifData(filePath);
-  console.log('>>exifData', JSON.stringify(exifData, null, 2), exifBytes);
 
   const folder = mapping[type];
-  const uriParts = filePath.split('.');
-  const fileType = uriParts[uriParts.length - 1];
-
-  const isPhotoLibraryPath = filePath.includes('ph://');
-
-  const isAssetLibraryPath = filePath.includes('assets-library://');
-  const isContentPath = filePath.includes('content://');
-
   const uuid = Crypto.randomUUID();
 
-  if (isPhotoLibraryPath || isAssetLibraryPath || isContentPath) {
-    // Copy original bytes to a local cache path — preserves EXIF (manipulateAsync would strip it)
-    const cachePath = `${FileSystem.cacheDirectory}${uuid}.${
-      fileType || 'jpg'
-    }`;
-    await FileSystem.copyAsync({ from: filePath, to: cachePath });
-    if (exifBytes) {
-      await embedExif(cachePath, exifBytes);
+  // If we are uploading an image from a local path, optimize it to WebP first
+  const isImage =
+    !mime ||
+    mime.startsWith('image/') ||
+    ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'].some((ext) =>
+      filePath.toLowerCase().endsWith(ext)
+    );
+
+  let finalFilePath = filePath;
+  let finalMime = mime;
+  let fileType = filePath.split('.').pop() || 'jpg';
+
+  if (isImage) {
+    // 1. Log EXIF of the original file before any processing
+    const exifOriginal = await readExif(filePath);
+    logExif(`[s3] original file (${type})`, exifOriginal);
+
+    if (
+      filePath.includes('ph://') ||
+      filePath.includes('assets-library://') ||
+      filePath.includes('content://')
+    ) {
+      const cachePath = `${FileSystem.cacheDirectory}${uuid}.${
+        fileType || 'jpg'
+      }`;
+      await FileSystem.copyAsync({ from: filePath, to: cachePath });
+      finalFilePath = cachePath;
+      // 2. Re-embed EXIF into the cached copy, then verify
+      if (exifOriginal) {
+        await embedExif(finalFilePath, exifOriginal);
+      }
+      const exifAfterCopy = await readExif(finalFilePath);
+      logExif('[s3] after ph:// → cache copy + re-embed', exifAfterCopy);
     }
-    filePath = cachePath;
+
+    // 3. Convert to WebP if not already processed by MediaPicker.
+    //    MediaPicker pre-converts all files (WebP or JPEG fallback when EXIF
+    //    embedding into WebP fails). Both land in the ImageManipulator cache,
+    //    so skip re-conversion for those to avoid a wasteful double pass.
+    const isPreConverted =
+      finalFilePath.toLowerCase().endsWith('.webp') ||
+      finalFilePath.includes('ImageManipulator');
+    if (!isPreConverted) {
+      console.log('[EXIF] s3 — converting to WebP:', finalFilePath);
+      finalFilePath = await convertToWebP({ imagePath: finalFilePath });
+    } else {
+      console.log(
+        '[EXIF] s3 — already processed, skipping conversion:',
+        finalFilePath
+      );
+    }
+
+    // 4. Log EXIF of the final file just before upload
+    const exifFinal = await readExif(finalFilePath);
+    logExif('[s3] final file just before S3 upload', exifFinal);
+
+    // Update extension since convertToWebP might have changed it
+    fileType = finalFilePath.split('.').pop() || 'jpg';
+    // Update mime type based on actual resulting file type
+    if (fileType.toLowerCase() === 'webp') {
+      finalMime = 'image/webp';
+    } else if (['jpg', 'jpeg'].includes(fileType.toLowerCase())) {
+      finalMime = 'image/jpeg';
+    }
   }
-  const cleanFilePath = filePath.replace('file://', '');
+
+  const cleanFilePath = finalFilePath.replace('file://', '');
 
   // Create a ReadableStream from the file using chunks to avoid memory issues
   const fileStream = new ReadableStream({
@@ -111,11 +155,15 @@ const uploadImageToS3 = async ({
       client,
       params: {
         Bucket: 'schmooze-media',
-        Key: `${folder}/${uuid}.${mime ? mime.split('/')[1] : fileType}`, // Use the file name as the key
+        Key: `${folder}/${uuid}.${
+          finalMime ? finalMime.split('/')[1] : fileType
+        }`, // Use the file name as the key
         Body: fileStream, // Stream the file data
-        ContentType: mime
-          ? mime
-          : ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'].includes(fileType)
+        ContentType: finalMime
+          ? finalMime
+          : ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'].includes(
+              fileType.toLowerCase()
+            )
           ? `image/${fileType}`
           : `video/${fileType}`,
         StorageClass: 'INTELLIGENT_TIERING',
@@ -133,27 +181,27 @@ const uploadImageToS3 = async ({
       if (type === 'SCHMOOZE_INSIGHTS') {
         return {
           url: `${API_ORIGIN}/v1/third-party/s3/assets/schmooze-media/${folder}/${uuid}.${
-            mime ? mime.split('/')[1] : fileType
+            finalMime ? finalMime.split('/')[1] : fileType
           }`,
           awsId: result['Key'],
-          filePath,
+          filePath: finalFilePath,
         };
       }
       console.log('>>image', {
         url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder.replaceAll(
           '/',
           '_'
-        )}_${uuid}.${mime ? mime.split('/')[1] : fileType}`,
+        )}_${uuid}.${finalMime ? finalMime.split('/')[1] : fileType}`,
         awsId: result['Key'],
-        filePath,
+        filePath: finalFilePath,
       });
       return {
         url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder.replaceAll(
           '/',
           '_'
-        )}_${uuid}.${mime ? mime.split('/')[1] : fileType}`,
+        )}_${uuid}.${finalMime ? finalMime.split('/')[1] : fileType}`,
         awsId: result['Key'],
-        filePath,
+        filePath: finalFilePath,
       };
     } catch (error) {
       throw new Error('image upload failed', { cause: error });

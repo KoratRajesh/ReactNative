@@ -24,7 +24,8 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
-import { embedExif, readExif } from '@utils/media/exifUtils';
+import { diffExif, embedExif, logExif, readExif } from '@utils/media/exifUtils';
+import { convertToWebP } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
@@ -400,16 +401,37 @@ const MediaPicker = () => {
       urls.map(async (url) => {
         if (url.toLowerCase().endsWith('.heic')) {
           const exifBytes = await readExif(url);
+          logExif('MediaPicker handleSavePress — before HEIC→JPEG', exifBytes);
           const res = await manipulateAsync(url, [], {
             format: SaveFormat.JPEG,
           });
           if (exifBytes) {
             await embedExif(res.uri, exifBytes);
+            const exifAfter = await readExif(res.uri);
+            logExif(
+              'MediaPicker handleSavePress — after HEIC→JPEG + re-embed',
+              exifAfter
+            );
+            diffExif(
+              'MediaPicker handleSavePress — before vs after HEIC→JPEG',
+              exifBytes,
+              exifAfter
+            );
+          } else {
+            logExif(
+              'MediaPicker handleSavePress — after HEIC→JPEG (no EXIF to re-embed)',
+              null
+            );
           }
           return res.uri;
         }
         return url;
       })
+    );
+
+    // Convert all images to WebP just before upload (preserves EXIF internally)
+    const webpUrls = await Promise.all(
+      convertedUrls.map((url) => convertToWebP({ imagePath: url }))
     );
 
     AnalyticsManager.logEvent({
@@ -427,7 +449,7 @@ const MediaPicker = () => {
         onboarding_mode: userData?.flowName,
       },
     });
-    onSelectImages([...convertedUrls]);
+    onSelectImages([...webpUrls]);
     if (flow === 'aiphotopicker') {
       navigation.dispatch(StackActions.pop(POP_PAGES));
     } else {
