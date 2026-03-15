@@ -1710,6 +1710,12 @@ const PostOnboardingFlow = () => {
             interventionList: chatInterventionList,
           });
         }
+        if (interventionData.type === 'CITY_REFERRAL') {
+          if (interventionData.subtype === 'JOIN') {
+            referralSheetRef.current?.present();
+            consumeCurrentIntervention();
+          }
+        }
         if (interventionData.type === 'REFERRAL') {
           const { api_type, fetch_api } = interventionData.api_fetch_meta;
           switch (interventionData.subtype) {
@@ -4364,7 +4370,11 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+        <BottomSheet
+          ref={referralSheetRef}
+          paddingBottom={0}
+          onDismiss={processNextIntervention}
+        >
           <ReferralBottomSheet source="Profile Landing Page" />
         </BottomSheet>
         <Modal
