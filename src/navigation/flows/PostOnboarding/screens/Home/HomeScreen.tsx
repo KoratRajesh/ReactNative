@@ -73,6 +73,7 @@ import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenInter
 import { InitData } from '@types';
 import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
+import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
@@ -143,6 +144,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const { mutateAsync } = useInitDataMutation({});
 
   const ratingReviewRef = useRef<BottomSheetRef>(null);
+  const referralSheetRef = useRef<BottomSheetRef>(null);
 
   const textReviewRef = useRef<BottomSheetRef>(null);
   const secureEmailSheetRef = useRef<BottomSheetRef>(null);
@@ -1148,6 +1150,7 @@ const HomeScreen = ({ navigation }: Props) => {
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
+            onInviteFriends={() => referralSheetRef.current?.present()}
             onClose={() => {
               processNextIntervention();
               setIsReferralModalVisible((prev) => ({
@@ -1157,6 +1160,9 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
           />
         </Modal>
+        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+          <ReferralBottomSheet source="Chats" />
+        </BottomSheet>
         <UgcLeaderboardTopRankView openLeaderboard={openLeaderboard} />
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent

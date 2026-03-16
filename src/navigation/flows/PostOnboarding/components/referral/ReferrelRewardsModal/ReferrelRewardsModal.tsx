@@ -11,7 +11,7 @@ export type Props = {
   onClose: () => void;
   onPokeThemNow: () => void;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   body?: string;
   identifier?: string;
 };
@@ -35,7 +35,7 @@ const ReferrelRewardsModal = ({
       ? 'Start swiping to see profiles'
       : pokeProfiles.length > 0
       ? 'Poke them now'
-      : 'Got it';
+      : 'Ok, Got it';
 
   const renderTextWithHighlight = (text: string) => {
     const parts = text.split(/(\$\$[^$]+\$\$)/g);
@@ -47,7 +47,6 @@ const ReferrelRewardsModal = ({
           <StyledText
             key={`highlight-${part}`}
             style={{ color: colors.primary.blueShadesBlue_4 }}
-            variant="b2-m"
           >
             {cleanText}
           </StyledText>
@@ -126,9 +125,11 @@ const ReferrelRewardsModal = ({
           <StyledText style={styles.title} variant="h3">
             {title}
           </StyledText>
-          <StyledText style={styles.subtitle}>
-            {renderTextWithHighlight(subtitle)}
-          </StyledText>
+          {subtitle ? (
+            <StyledText style={styles.subtitle}>
+              {renderTextWithHighlight(subtitle)}
+            </StyledText>
+          ) : null}
         </View>
         <Show when={body.length > 0}>
           <View style={styles.infoWrap}>

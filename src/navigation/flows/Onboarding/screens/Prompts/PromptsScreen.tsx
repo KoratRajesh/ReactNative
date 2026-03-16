@@ -27,6 +27,7 @@ const PromptsScreen = ({ navigation }: Props) => {
       firstImage: data.userMedia[0]?.photoUrl,
       prompts: data.bioPromptResponses,
       flowName: data.flowName,
+      bio: data.userBio,
     }),
   });
   const increaseProgress = useProfileProgress(
@@ -34,7 +35,7 @@ const PromptsScreen = ({ navigation }: Props) => {
   );
   const { mutateAsync } = useUserDetailsMutation();
   const totalPrompts = userDetails?.prompts.length ?? 0;
-  const buttonLabel = totalPrompts > 0 ? 'Continue' : 'Skip';
+  const buttonLabel = userDetails?.bio ? 'Continue' : 'Skip';
   const onPressEdit = (item: Prompt, index: number) => {
     navigation.navigate('AddPrompts', {
       promt: item.prompt,

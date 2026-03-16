@@ -393,6 +393,10 @@ interface UserAppConfig {
   onboardingIdealMatchOpened: boolean;
   onboardingAboutMeOpened: boolean;
   shownSearchIconTooltip: boolean;
+  referralNudge: {
+    lifetimeShowCount: number;
+    lastShownTs: number;
+  };
   syAdvancedFilterFTUEShown: boolean;
   undoTipsShown: boolean;
 }

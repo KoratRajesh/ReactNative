@@ -434,6 +434,7 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.hideReferEarnInShareMeme ?? false,
       shownSearchIconTooltip:
         rawData.user_app_config.shownSearchIconTooltip ?? false,
+      referralNudge: rawData.user_app_config.referralNudge,
       syAdvancedFilterFTUEShown:
         rawData.user_app_config.syAdvancedFilterFTUEShown ?? false,
       undoTipsShown: rawData.user_app_config.undoTipsShown ?? false,

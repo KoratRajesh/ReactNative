@@ -1,11 +1,17 @@
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { BaseButton, BottomSheetRef, PlusIcon, StyledText } from '@components';
+import {
+  BaseButton,
+  BottomSheet,
+  BottomSheetRef,
+  PlusIcon,
+  StyledText,
+} from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useFetchReferralCard } from '@hooks';
@@ -58,8 +64,8 @@ const InviteFriendsCard = () => {
         <View style={styles.headerWrapper}>
           <StyledText variant="h4">Chat with your friends!</StyledText>
           <StyledText style={styles.description} variant="b2-m">
-            We know you enjoy memes with your friends. So, chat with your
-            friends here!
+            Add your friends to share memes you see on Schmooze (and maybe help
+            them find a date!)
           </StyledText>
         </View>
       </View>
@@ -70,11 +76,9 @@ const InviteFriendsCard = () => {
         size="lg"
         onPress={onPressInviteFriends}
       />
-      <InviteConnectionsBottomSheet
-        ref={referralSheetRef}
-        showRewardCard={false}
-        source={'Chats'}
-      />
+      <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+        <ReferralBottomSheet source="Chats" />
+      </BottomSheet>
     </View>
   );
 };

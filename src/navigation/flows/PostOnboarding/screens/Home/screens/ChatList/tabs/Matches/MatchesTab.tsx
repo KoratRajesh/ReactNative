@@ -1,5 +1,12 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
+import {
+  BottomModal,
+  BottomModalRef,
+  BottomSheet,
+  BottomSheetRef,
+  Show,
+  StyledText,
+} from '@components';
 import {
   ConversationsSection,
   MatchesEmptyStates,
@@ -25,6 +32,7 @@ import {
   sortChatRoomList,
   useAppAssets,
   useChatListQuery,
+  useReferralNudgeTrigger,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -35,6 +43,7 @@ import type { Props } from './types';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
 import styles from './styles';
 import { useRealm } from '@realm/react';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 
 const MatchesTab = ({
   maxVisibleConversations,
@@ -65,6 +74,14 @@ const MatchesTab = ({
   });
 
   const realm = useRealm();
+  const { data: userData } = useUserDetailsQuery();
+  const referralSheetRef = useRef<BottomSheetRef>(null);
+  useReferralNudgeTrigger({
+    sheetRef: referralSheetRef,
+    userId: userData?.userId,
+    gender: userData?.gender,
+    isActive: true,
+  });
 
   const calculateHasMatches = useCallback(
     (list) => {
@@ -144,6 +161,13 @@ const MatchesTab = ({
         <MatchesEmptyStates hasOutreach={chatRoomBooleans.hasOutreach} />
       }
     >
+      <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+        <ReferralBottomSheet
+          isChatNudge
+          heading="Invite and help your single friend find a match"
+          source="matchesTab"
+        />
+      </BottomSheet>
       <ScrollView
         contentContainerStyle={styles.wrapper}
         showsVerticalScrollIndicator={false}
