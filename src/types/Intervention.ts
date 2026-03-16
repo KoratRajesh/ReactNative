@@ -35,6 +35,7 @@ export interface ModalMeta {
   show_modal: boolean;
   title: string;
   other_meta?: {
+    city?: string;
     old_bs_score: number;
     new_bs_score: number;
     chatroom_id: string;
