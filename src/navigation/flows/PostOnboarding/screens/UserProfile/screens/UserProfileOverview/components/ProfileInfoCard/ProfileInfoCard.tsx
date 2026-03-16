@@ -74,7 +74,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [introShown, bookmarkIntroShown]);
+  }, [introShown, bookmarkIntroShown, isFocused]);
 
   const { data: aiCache } = useAIPromptCache();
   const { data: prompts = [] } = useUserDetailsQuery({
