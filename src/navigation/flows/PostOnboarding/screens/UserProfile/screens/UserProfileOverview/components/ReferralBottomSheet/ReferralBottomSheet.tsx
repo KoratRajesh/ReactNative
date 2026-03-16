@@ -197,30 +197,7 @@ const ReferralBottomSheet = ({
                 uri: referralCardData.icon,
               }}
             />
-            {city ? (
-              <View>
-                <StyledText
-                  variant="b2-b"
-                  style={{
-                    color: colors.typography.vampireBlack,
-                    textAlign: 'center',
-                  }}
-                >
-                  Refer 2 friends from {city}
-                </StyledText>
-                {!!normalSubtitle && (
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: colors.typography.onyx,
-                      textAlign: 'center',
-                    }}
-                  >
-                    {normalSubtitle}
-                  </StyledText>
-                )}
-              </View>
-            ) : boldSubtitle || normalSubtitle ? (
+            {boldSubtitle || normalSubtitle ? (
               <StyledText
                 variant="b2-b"
                 style={{
@@ -228,7 +205,7 @@ const ReferralBottomSheet = ({
                   textAlign: 'center',
                 }}
               >
-                {boldSubtitle}
+                {boldSubtitle} {city ? `from ${city}\n` : ''}
                 <StyledText
                   style={{ color: colors.typography.onyx, textAlign: 'center' }}
                   variant="b2-m"
