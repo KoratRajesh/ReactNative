@@ -749,7 +749,7 @@ const PostOnboardingFlow = () => {
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
   const navigation = useNavigation<PostOnboardingNavigationProp>();
-
+  const cityReferral = useRef<string>('');
   const schmoozedYouToastCountRef = useRef(0);
   const showMatchToastRef = useRef(false);
   const errorModalRef = useRef<AnimatedLottieView>(null);
@@ -1712,6 +1712,8 @@ const PostOnboardingFlow = () => {
         }
         if (interventionData.type === 'CITY_REFERRAL') {
           if (interventionData.subtype === 'JOIN') {
+            cityReferral.current =
+              interventionData.modal_meta?.other_meta?.city || '';
             referralSheetRef.current?.present();
             consumeCurrentIntervention();
           }
@@ -4375,7 +4377,10 @@ const PostOnboardingFlow = () => {
           paddingBottom={0}
           onDismiss={processNextIntervention}
         >
-          <ReferralBottomSheet source="Profile Landing Page" />
+          <ReferralBottomSheet
+            city={cityReferral.current}
+            source="Profile Landing Page"
+          />
         </BottomSheet>
         <Modal
           statusBarTranslucent

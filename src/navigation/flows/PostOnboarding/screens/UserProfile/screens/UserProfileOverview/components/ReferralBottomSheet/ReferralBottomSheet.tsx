@@ -27,6 +27,7 @@ const supportedPlatforms = {
 const ReferralBottomSheet = ({
   source,
   heading,
+  city, //when refer modal opens from intervention
 }: // isChatNudge,
 {
   source:
@@ -38,6 +39,7 @@ const ReferralBottomSheet = ({
     | 'matchesTab';
   isChatNudge?: boolean;
   heading?: string;
+  city?: string;
 }) => {
   const { data } = useUserDetailsQuery();
   const { data: referralCardData } = useFetchReferralCard();
@@ -195,7 +197,30 @@ const ReferralBottomSheet = ({
                 uri: referralCardData.icon,
               }}
             />
-            {boldSubtitle || normalSubtitle ? (
+            {city ? (
+              <View>
+                <StyledText
+                  variant="b2-b"
+                  style={{
+                    color: colors.typography.vampireBlack,
+                    textAlign: 'center',
+                  }}
+                >
+                  Refer 2 friends from {city}
+                </StyledText>
+                {!!normalSubtitle && (
+                  <StyledText
+                    variant="b2-m"
+                    style={{
+                      color: colors.typography.onyx,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {normalSubtitle}
+                  </StyledText>
+                )}
+              </View>
+            ) : boldSubtitle || normalSubtitle ? (
               <StyledText
                 variant="b2-b"
                 style={{
