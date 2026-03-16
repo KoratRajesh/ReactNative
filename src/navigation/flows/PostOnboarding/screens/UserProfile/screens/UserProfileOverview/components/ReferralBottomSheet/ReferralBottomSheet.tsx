@@ -142,6 +142,7 @@ const ReferralBottomSheet = ({
     await new Promise((resolve) => setTimeout(resolve, 1000));
     if (url) {
       setShowLoader(false);
+      await new Promise((resolve) => setTimeout(resolve, 500));
       await openNativeShareSheet({
         shareUrl: url,
         type: 'image',
