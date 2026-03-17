@@ -21,6 +21,7 @@ const AddPromptsHeader = ({
   onPressHeader,
   bioOnly = false,
   onTipsIconLayout,
+  isOnboarding,
 }: Props) => {
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
   const tipsIconRef = useRef<View>(null);
@@ -49,7 +50,15 @@ const AddPromptsHeader = ({
   return (
     <View style={styles.headerWrap}>
       {!bioOnly ? (
-        <View style={[styles.gradient, wrapperStyle]}>
+        <View
+          style={[
+            styles.gradient,
+            wrapperStyle,
+            isOnboarding
+              ? { elevation: 0, shadowOpacity: 0, backgroundColor: undefined }
+              : {},
+          ]}
+        >
           <TopNavIconButton
             icon={<BackWithShaftIcon color={colors.primary.yaleBlue} />}
             hitSlop={{
@@ -68,7 +77,15 @@ const AddPromptsHeader = ({
           </Pressable>
         </View>
       ) : (
-        <View style={[styles.gradient, wrapperStyle]}>
+        <View
+          style={[
+            styles.gradient,
+            wrapperStyle,
+            isOnboarding
+              ? { elevation: 0, shadowOpacity: 0, backgroundColor: undefined }
+              : {},
+          ]}
+        >
           <Pressable style={{ padding: dimensions[1.5] }} onPress={onPressBack}>
             <BackWithShaftIcon
               color={colors.primary.yaleBlue}
