@@ -322,6 +322,8 @@ export type OracleCuratedForYouRaw = {
   categories: OracleCuratedForYouCategorieRaw[];
   capture_about_me: boolean;
   capture_ideal_match: boolean;
+  any_about_me_data: boolean;
+  any_ideal_match_data: boolean;
   state: 'NO_MATCHES' | 'HAS_MATCHES' | 'ALL_REACTED' | 'NO_DATA';
   should_enable_notify: boolean;
   curation_id?: string;

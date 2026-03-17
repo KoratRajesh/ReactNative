@@ -392,6 +392,8 @@ const getOracleCuratedForYou = async () => {
     ) as OracleCuratedForYouCategorie[],
     captureAboutMe: response.data.capture_about_me,
     captureIdealMatch: response.data.capture_ideal_match,
+    anyAboutMeData: response.data.any_about_me_data,
+    anyIdealMatchData: response.data.any_ideal_match_data,
     state: response.data.state,
     shouldEnableNotify: response.data.should_enable_notify,
     curationId: response.data?.curation_id,
