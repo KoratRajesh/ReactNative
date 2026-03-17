@@ -15,8 +15,6 @@ import Toast from 'react-native-toast-message';
 import { checkIsAppInstalled } from '@utils';
 import styles from './styles';
 
-let INITIALISED_PLATFORM_LIST = false;
-
 const PlatformSection = ({
   contentId,
   contentType,
@@ -94,10 +92,7 @@ const PlatformSection = ({
         };
       });
     };
-    if (!INITIALISED_PLATFORM_LIST) {
-      checkAllPlatforms();
-      INITIALISED_PLATFORM_LIST = true;
-    }
+    checkAllPlatforms();
   }, [contentType, installedPlatformsData.isInitialized]);
 
   return (

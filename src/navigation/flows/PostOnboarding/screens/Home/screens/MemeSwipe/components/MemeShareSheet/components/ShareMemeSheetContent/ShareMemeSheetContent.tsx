@@ -58,7 +58,6 @@ const ShareMemeSheetContent = ({
       hideReferEarnInShareMeme: true,
     });
   };
-
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
