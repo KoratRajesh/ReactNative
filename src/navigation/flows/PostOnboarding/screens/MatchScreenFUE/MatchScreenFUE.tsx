@@ -21,7 +21,8 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FueWrapper } from '../../components';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
@@ -66,7 +67,21 @@ const MatchScreenFUE = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
 
+  const appearedEventRef = useRef(false);
+  useEffect(() => {
+    if (appearedEventRef.current) return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchGuide,
+      eventName: 'Appeared',
+    });
+    appearedEventRef.current = true;
+  }, []);
+
   const onSubmit = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchGuide,
+      eventName: 'Clicked',
+    });
     const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
     );
