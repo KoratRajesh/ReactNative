@@ -118,7 +118,10 @@ const FilterList = ({
       const getDisplayCount = (count, threshold = 500) =>
         count > threshold ? `${threshold}+` : count.toString();
 
-      const showCount = shouldShowCount(item.key);
+      const isMatchmaker = item.key === 'only_matchmaker_profiles';
+      const showCount = isMatchmaker
+        ? item.count > 0
+        : shouldShowCount(item.key);
 
       const title = showCount
         ? `${item.labelName} (${getDisplayCount(
@@ -179,10 +182,11 @@ const FilterList = ({
   const visibleFilters = filterConfig?.filters.filter((filter) => {
     if (activeFilterCount > 0) return true;
     if (filter.count > 0) return true;
-    console.log('filter', filter.labelName);
     switch (filter.key) {
       case 'only_with_hometown':
         return fieldFillStatus?.isHometownUpdated ?? false;
+      case 'only_matchmaker_profiles':
+        return true;
       default:
         return false;
     }

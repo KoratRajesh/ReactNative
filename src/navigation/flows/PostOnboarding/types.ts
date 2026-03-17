@@ -405,7 +405,7 @@ type PostOnboardingFlowStackParamList = {
   };
   ProfileVoiceInput: {
     type: 'about_me' | 'ideal_match';
-    onSuccess?: () => void;
+    onSuccess?: (props: Record<string, unknown>) => void;
     source: 'Match Maker Intro' | 'Match Maker' | 'Match Maker Result';
   };
   ProfileVoiceInputIntro: { interviewType: 'about_me' | 'ideal_match' };

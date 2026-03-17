@@ -3496,9 +3496,7 @@ const PostOnboardingFlow = () => {
             handleFreeComplimentNotifKilledMode();
             break;
           case 'curated_screen':
-            navigation.navigate('Home', {
-              screen: 'Meet',
-            });
+            navigation.navigate('Home', { screen: 'Meet' });
             break;
           case 'purchase-dropoff-trigger': {
             const productName = message.data['product-name'] as
@@ -3611,9 +3609,7 @@ const PostOnboardingFlow = () => {
             break;
           case 'curated_screen':
             refetchOracleCuratedForYou();
-            navigation.navigate('Home', {
-              screen: 'Meet',
-            });
+            navigation.navigate('Home', { screen: 'Meet' });
             break;
           case 'purchased-items-refetch':
             handlePurchaseItemsRefetch(message);

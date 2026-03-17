@@ -37,9 +37,8 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
   const onNavigateNext = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
-      onSuccess?.();
     }
-  }, [navigation, onSuccess]);
+  }, [navigation]);
 
   const onClose = useCallback(
     (props?: Record<string, unknown>) => {
@@ -94,9 +93,10 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     (props?: Record<string, unknown>) => {
       primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
       onNavigateNext();
+      onSuccess?.(props ?? {});
       logEvent('Completed', props);
     },
-    [logEvent, onNavigateNext]
+    [logEvent, onNavigateNext, onSuccess]
   );
 
   return (

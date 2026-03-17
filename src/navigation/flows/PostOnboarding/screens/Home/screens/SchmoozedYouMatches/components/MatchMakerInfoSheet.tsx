@@ -7,7 +7,11 @@ import { StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { useOracleCuratedForYouQuery } from '@hooks';
 
-const MatchMakerInfoSheet = ({ onPress }: { onPress: () => void }) => {
+const MatchMakerInfoSheet = ({
+  onPress,
+}: {
+  onPress: (type: 'about_me' | 'ideal_match' | 'profile') => void;
+}) => {
   const { data: curatedForYou } = useOracleCuratedForYouQuery({});
   const isHaveProfiles =
     (curatedForYou?.categories?.reduce(
@@ -22,7 +26,6 @@ const MatchMakerInfoSheet = ({ onPress }: { onPress: () => void }) => {
   const showResumeAboutMe = anyAboutMeData && captureAboutMe;
   const showResumeIdealMatch = anyIdealMatchData && captureIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
-
   const title =
     'These people found your profile through our Personal Matchmaker - Riya and liked your profile.';
   const info = isHaveProfiles
@@ -36,6 +39,15 @@ const MatchMakerInfoSheet = ({ onPress }: { onPress: () => void }) => {
     ? 'Resume your talk'
     : 'Talk to Riya';
 
+  const onPressCard = () => {
+    const type = isHaveProfiles
+      ? 'profile'
+      : captureAboutMe || anyAboutMeData
+      ? 'about_me'
+      : 'ideal_match';
+    onPress(type);
+  };
+
   return (
     <View style={styles.wrapper}>
       <HighlightedText
@@ -47,7 +59,7 @@ const MatchMakerInfoSheet = ({ onPress }: { onPress: () => void }) => {
         text={title}
         variant="b1-m"
       />
-      <Pressable style={styles.matchMakerCard} onPress={onPress}>
+      <Pressable style={styles.matchMakerCard} onPress={onPressCard}>
         <LinearGradient
           colors={['#02090D', '#071C2C', '#082235']}
           locations={[0, 0.6, 1]}

@@ -1,4 +1,4 @@
-import { LockIcon, Show, StyledText } from '@components';
+import { LockIcon, MatchMakerIcon, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors } from '@foundation';
 import { memo, useEffect, useMemo } from 'react';
@@ -28,6 +28,7 @@ const MatchItem = memo(
     shouldApplyMargin = true,
     shouldAnimate = true,
     showOtherInfoList = false,
+    isOracleMatch = false,
   }: Props) => {
     const isSuperliked = item.matchUserActions.isSuperliked;
     const isPoke = Boolean(item.matchUserActions.pokeNote);
@@ -96,6 +97,13 @@ const MatchItem = memo(
     }, [imageOpacity, imageScale, rowIndex, translateY]);
 
     const tagToRender = useMemo(() => {
+      if (isOracleMatch) {
+        return (
+          <View style={styles.matchMakerTag}>
+            <MatchMakerIcon size={12} />
+          </View>
+        );
+      }
       if (isRecentMatch) {
         return <NewTag />;
       }
@@ -103,7 +111,7 @@ const MatchItem = memo(
         return <View />;
       }
       return <ActiveTag title={item.otherUserProfile.activityStatus} />;
-    }, [isRecentMatch, item.otherUserProfile.activityStatus]);
+    }, [isRecentMatch, item.otherUserProfile.activityStatus, isOracleMatch]);
 
     const wrapperMargin = useMemo(() => {
       if (shouldApplyMargin) {

@@ -107,11 +107,11 @@ const MeetScreen = ({ navigation }: Props) => {
       };
     }, [])
   );
-  // TODO: Verify capture logic. Currently:
-  // false (or missing) -> Show capture option ??
-  // true -> Hide capture option ??
+
   const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
+  const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
+  const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
   const state = curatedForYou?.state ?? 'ALL_REACTED';
   //TODO: set condition for set true
   const showReactedtoallprofiles = state === 'ALL_REACTED';
@@ -769,6 +769,8 @@ const MeetScreen = ({ navigation }: Props) => {
                           when={state !== 'NO_DATA'}
                           fallback={
                             <MeetEmptyState
+                              isAnyAboutMeData={!anyAboutMeData}
+                              isAnyIdealMatchData={anyIdealMatchData}
                               isShowAboutMe={captureAboutMe}
                               isShowIdealMatch={captureIdealMatch}
                               onPressHeader={onPressHeader}

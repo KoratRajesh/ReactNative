@@ -99,6 +99,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       isFromAiSearch,
       screenType,
       analyticsProps = {},
+      onPressMatchMakerInfo,
     },
     ref
   ) => {
@@ -784,6 +785,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             variant={variant}
             onClosePress={onClosePress}
             onPressCompliment={onPressCompliment}
+            onPressMatchMakerInfo={onPressMatchMakerInfo}
             onPressMatchRec={onPressMatchRec}
             onPressPopularTag={onPressPopularTag}
             onReportPress={onReportPress}

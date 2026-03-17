@@ -85,6 +85,9 @@ const styles = StyleSheet.create({
   },
   imagePlaceholder: {
     backgroundColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.md,
+    height: CARD_HEIGHT - 20,
+    width: CARD_WIDTH,
     ...StyleSheet.absoluteFillObject,
   },
   imageWrapper: {

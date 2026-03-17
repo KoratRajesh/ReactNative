@@ -1,4 +1,10 @@
-import { ArrowIcon, FlashIcon, Show, StyledText } from '@components';
+import {
+  ArrowIcon,
+  FlashIcon,
+  MatchMakerIcon,
+  Show,
+  StyledText,
+} from '@components';
 import {
   ImageBackground,
   Pressable,
@@ -129,6 +135,11 @@ const ComplimentSection = ({
                         {item.matchUserActions.compliments[0].message}
                       </StyledText>
                     </View>
+                    {item.isOracleMatch ? (
+                      <View style={styles.matchMakerTag}>
+                        <MatchMakerIcon size={12} />
+                      </View>
+                    ) : null}
                   </LinearGradient>
                 </ImageBackground>
               </Pressable>

@@ -30,4 +30,7 @@ export interface Props {
   forUndo?: boolean;
   undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
   isFromAiSearch?: boolean;
+  onPressMatchMakerInfo?: (
+    type: 'about_me' | 'ideal_match' | 'profile'
+  ) => void;
 }

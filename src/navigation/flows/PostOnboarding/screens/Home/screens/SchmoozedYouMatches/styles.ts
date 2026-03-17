@@ -88,6 +88,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[10],
   },
+  matchMakerText: { flex: 1 },
   paginationLoader: {
     marginVertical: dimensions[4],
   },
@@ -105,6 +106,13 @@ const styles = StyleSheet.create({
   undoIcon: {
     bottom: 2,
     justifyContent: 'center',
+  },
+  whatsThis: { color: colors.primary.yaleBlue },
+  whatsThisWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 2,
+    paddingRight: 20,
   },
   whiteText: {
     color: colors.common.white,

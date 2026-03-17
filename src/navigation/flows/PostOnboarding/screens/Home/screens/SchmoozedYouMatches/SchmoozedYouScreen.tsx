@@ -1,8 +1,10 @@
 import {
+  ArrowIcon,
   BottomSheet,
   BottomSheetRef,
   FilterIcon,
   HeartIcon,
+  MatchMakerIcon,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -14,9 +16,11 @@ import {
   AdvancedFilterFTUE,
   EmptyFilterData,
   EmptyHometown,
+  EmptyMatchmaker,
   FilterList,
   MatchItem,
   MatchLoadingFallback,
+  MatchMakerInfoSheet,
   MoreMatchesSheet,
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
@@ -463,6 +467,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           if (filter.key === 'only_with_hometown') {
             return fieldFillStatus?.isHometownUpdated ?? false;
           }
+          if (filter.key === 'only_matchmaker_profiles') {
+            return true;
+          }
           return false;
         })
         ?.map((f) => f.key)
@@ -837,9 +844,58 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     []
   );
 
+  const matchMakerInfoSheetRef = useRef<BottomSheetRef>(null);
+  const onPressWhatsThis = () => {
+    matchMakerInfoSheetRef.current?.present();
+  };
+  const onOracleSuccess = useCallback(
+    (props?: Record<string, unknown>) => {
+      if (props?.['call_ended_by'] !== 'back_button') {
+        navigation.navigate('Home', { screen: 'Meet' });
+      }
+    },
+    [navigation]
+  );
+  const onMatchMakerInfoPress = (
+    type: 'about_me' | 'ideal_match' | 'profile'
+  ) => {
+    matchMakerInfoSheetRef.current?.dismiss();
+    if (type === 'profile') {
+      navigation.navigate('Home', { screen: 'Meet' });
+    } else {
+      navigation.navigate('ProfileVoiceInput', {
+        type,
+        source: 'Schmoozed You',
+        onSuccess: onOracleSuccess,
+      });
+    }
+  };
+
   const renderListItem = useCallback(
     ({ item }: { item: SyFlatListItem }) => {
       if (item.type === 'HEADER') {
+        if (selectedChip === 'only_matchmaker_profiles') {
+          return (
+            <View style={styles.sectionHeader}>
+              <MatchMakerIcon
+                color={colors.primary.blueShadesBlue_4}
+                size={16}
+              />
+              <StyledText style={styles.matchMakerText} variant="h4">
+                {'Matchmaker profiles'}
+              </StyledText>
+              <Pressable
+                style={styles.whatsThisWrapper}
+                onPress={onPressWhatsThis}
+              >
+                <StyledText style={styles.whatsThis} variant="b2-m">
+                  {'What’s this?'}
+                </StyledText>
+                <ArrowIcon color={colors.primary.yaleBlue} size={14} />
+              </Pressable>
+            </View>
+          );
+        }
         return (
           <View style={styles.sectionHeader}>
             <HeartIcon
@@ -868,6 +924,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <MatchItem
               flattenedIndex={item.flattenedIndex!}
               isLocked={!!item.isLocked}
+              isOracleMatch={item.match.isOracleMatch}
               isRecentMatch={checkIfIsRecentMatch(item.match!)}
               item={item.match}
               rowIndex={Math.floor(item.flattenedIndex! / NUM_COLS)}
@@ -877,7 +934,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       }
       return null;
     },
-    [checkIfIsRecentMatch, onPressMatchItem]
+    [checkIfIsRecentMatch, onPressMatchItem, selectedChip]
   );
 
   useSchmoozedYouTabVisit({
@@ -1308,7 +1365,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 onPress={() => goToFilterScreen('top_nav')}
               />
             </View>
-            <Show when={showProfileListingView}>
+            <Show
+              when={
+                showProfileListingView ||
+                selectedChip === 'only_matchmaker_profiles'
+              }
+            >
               <FilterList
                 activeFilterCount={activeFilterCount}
                 filterConfig={data?.filterConfig}
@@ -1320,7 +1382,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           </View>
           <Show
             fallback={<NoSchmoozedYouMatchesLayer />}
-            when={showProfileListingView || isFetching || isRefetching}
+            when={
+              showProfileListingView ||
+              isFetching ||
+              isRefetching ||
+              selectedChip === 'only_matchmaker_profiles'
+            }
           >
             <Show
               fallback={renderEmptyField}
@@ -1333,14 +1400,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 <Show
                   when={syGrid.length > 0}
                   fallback={
-                    <EmptyFilterData
-                      // isForReacted
-                      onTapEditFilter={() => goToFilterScreen('edit_filter')}
-                      // highlightWord={highlightWord}
-                      // subtitle={emptyStateSubtitle}
-                      // title={emptyStateTitle}
-                      // onTapExploreNow={onTapExploreNow}
-                    />
+                    selectedChip === 'only_matchmaker_profiles' ? (
+                      <EmptyMatchmaker />
+                    ) : (
+                      <EmptyFilterData
+                        // isForReacted
+                        onTapEditFilter={() => goToFilterScreen('edit_filter')}
+                        // highlightWord={highlightWord}
+                        // subtitle={emptyStateSubtitle}
+                        // title={emptyStateTitle}
+                        // onTapExploreNow={onTapExploreNow}
+                      />
+                    )
                   }
                 >
                   <FlashList<SyFlatListItem>
@@ -1446,6 +1517,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           userName={matchFeedbackNudgeData?.profile?.name ?? ''}
           onPressHelpUsKnowType={onPressHelpUsKnowType}
         />
+      </BottomSheet>
+      <BottomSheet ref={matchMakerInfoSheetRef}>
+        <MatchMakerInfoSheet onPress={onMatchMakerInfoPress} />
       </BottomSheet>
       <BottomSheet ref={bottomSheetRef} name="hometown" snapPoints={['90%']}>
         <HometownSheet

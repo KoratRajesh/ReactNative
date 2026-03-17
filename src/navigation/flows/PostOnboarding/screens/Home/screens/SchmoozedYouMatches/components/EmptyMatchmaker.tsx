@@ -1,7 +1,7 @@
 import { PrimaryButton, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -54,23 +54,24 @@ const EmptyMatchmaker = () => {
     { title: 'Finish the chat', isCompleted: false },
     { title: 'Get new profiles everyday', isCompleted: false },
   ];
+
+  const onSuccessCallback = useCallback(
+    (props?: Record<string, unknown>) => {
+      if (props?.['call_ended_by'] !== 'back_button') {
+        navigation.navigate('Home', { screen: 'Meet' });
+      }
+    },
+    [navigation]
+  );
+
   const onPress = () => {
-    if (!isHaveProfiles) {
-      navigation.navigate('Home', {
-        screen: 'Meet',
-      });
+    if (isHaveProfiles) {
+      navigation.navigate('Home', { screen: 'Meet' });
     } else {
       navigation.navigate('ProfileVoiceInput', {
         type: interviewType,
         source: 'Schmoozed You',
-        onSuccess: (props) => {
-          console.log('========>>>>>>', props);
-          if (props?.call_ended_by === 'back_button') {
-            navigation.navigate('Home', {
-              screen: 'Meet',
-            });
-          }
-        },
+        onSuccess: onSuccessCallback,
       });
     }
   };
