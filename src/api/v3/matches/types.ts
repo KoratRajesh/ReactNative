@@ -133,6 +133,7 @@ export interface MatchRaw {
   boost_nudge_meta?: {
     should_nudge: boolean;
   };
+  is_oracle_match?: boolean;
 }
 
 export interface OtherUserMiniProfileRaw {
@@ -152,6 +153,7 @@ export interface SyMiniViewRaw {
   match_user_actions: MatchUserActionsRaw;
   match_profile_highlights: { icon_url: string; text: string }[];
   cursor: string;
+  is_oracle_match?: boolean;
 }
 
 export interface PokeSuggestionMetaRaw {
