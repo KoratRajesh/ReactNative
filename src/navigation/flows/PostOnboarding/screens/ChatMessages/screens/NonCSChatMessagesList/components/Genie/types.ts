@@ -47,6 +47,7 @@ export type NewGenieViewProps = {
   messageId?: string;
   actionType?: AIHelperCallbackEnum;
   clearAiHelperCallback?: () => void;
+  onClose?: () => void;
 };
 
 export type AiListHeaderProps = {

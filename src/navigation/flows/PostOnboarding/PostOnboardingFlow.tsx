@@ -2501,7 +2501,6 @@ const PostOnboardingFlow = () => {
   ]);
 
   // Helper functions to improve readability
-
   useEffect(() => {
     if (!user || !config) return;
 
