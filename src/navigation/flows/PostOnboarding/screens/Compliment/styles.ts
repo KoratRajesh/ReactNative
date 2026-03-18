@@ -1,5 +1,5 @@
 import { dimensions } from '@foundation';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   chipWrapper: {
@@ -8,7 +8,6 @@ const styles = StyleSheet.create({
     paddingRight: 20,
   },
   inputContainer: {
-    paddingBottom: Platform.OS === 'ios' ? 34 : 0,
     paddingTop: 8,
   },
   tileWrapper: {

@@ -64,7 +64,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
   const queryClient = useQueryClient();
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
@@ -881,7 +881,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               }}
             />
           </ScrollView>
-          <View style={styles.inputContainer}>
+          <View style={[styles.inputContainer, { paddingBottom: bottom }]}>
             <ComplimentSection
               fromAICompliment={fromAICompliment}
               matchUserId={localMatch.otherUserProfile.userId}
