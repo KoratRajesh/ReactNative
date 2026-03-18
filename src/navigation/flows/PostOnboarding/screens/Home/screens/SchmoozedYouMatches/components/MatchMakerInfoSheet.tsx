@@ -36,7 +36,7 @@ const MatchMakerInfoSheet = ({
   const buttonTitle = isHaveProfiles
     ? 'See profiles'
     : showResume
-    ? 'Resume your talk'
+    ? 'Resume talking'
     : 'Talk to Riya';
 
   const source = {

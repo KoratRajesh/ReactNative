@@ -64,14 +64,14 @@ const MeetEmptyState = ({
 
   const showToggle = isShowIdealMatch && isShowAboutMe;
 
-  const buttonTitle = showResume ? 'Resume your talk' : 'Talk to riya';
+  const buttonTitle = showResume ? 'Resume talking' : 'Talk to riya';
   const onPressContinue = () => {
     onPressHeader(selectedChip);
   };
   const infoList = [
     { title: 'Start talking', isCompleted: true },
-    { title: 'Finish the chat', isCompleted: false },
-    { title: 'Get new profiles everyday', isCompleted: false },
+    { title: 'Complete the call', isCompleted: false },
+    { title: 'Get new profiles daily', isCompleted: false },
   ];
 
   return (
@@ -151,7 +151,7 @@ const MeetEmptyState = ({
               />
               {showResume ? (
                 <>
-                  <StyledText style={styles.whiteText} variant="b2-m">
+                  <StyledText style={styles.tDisabled} variant="b2">
                     {info}
                   </StyledText>
                   <ToDoList list={infoList} />
@@ -269,6 +269,7 @@ const styles = StyleSheet.create({
   },
   introSubtitleText: {
     fontFamily: GTMaruFont.Medium,
+    paddingBottom: 8,
     textAlign: 'center',
     width: '100%',
   },
@@ -304,6 +305,10 @@ const styles = StyleSheet.create({
   selectedChipText: {
     color: colors.greenShades.matchRecCard,
   },
+  tDisabled: {
+    color: colors.typography.tDisabled,
+    textAlign: 'center',
+  },
   take2Min: {
     alignSelf: 'center',
     backgroundColor: colors.common.white_8,
@@ -311,10 +316,6 @@ const styles = StyleSheet.create({
     color: colors.typography.tDisabled,
     paddingHorizontal: dimensions[1.5],
     paddingVertical: dimensions[0.5],
-  },
-  whiteText: {
-    color: colors.common.white,
-    textAlign: 'center',
   },
   wrapper: { flex: 1, paddingBottom: 60, paddingTop: 10 },
 });

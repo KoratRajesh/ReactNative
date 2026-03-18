@@ -572,8 +572,10 @@ const MeetScreen = ({ navigation }: Props) => {
           </View>
         </Show>
         <MeetFooterVoiceCard
-          captureAboutMe={captureAboutMe}
-          captureIdealMatch={captureIdealMatch}
+          isAnyAboutMeData={anyAboutMeData}
+          isAnyIdealMatchData={anyIdealMatchData}
+          isCaptureAboutMe={captureAboutMe}
+          isCaptureIdealMatch={captureIdealMatch}
           onPressFooter={onPressFooter}
           onSelectChip={onSelectFooterQuestion}
         />
@@ -584,6 +586,8 @@ const MeetScreen = ({ navigation }: Props) => {
       onSelectFooterQuestion,
       captureAboutMe,
       captureIdealMatch,
+      anyAboutMeData,
+      anyIdealMatchData,
       feedbackComponent,
       onPressFooter,
       showReactedtoallprofiles,
@@ -691,11 +695,11 @@ const MeetScreen = ({ navigation }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
+              <StyledText style={styles.betaTag} variant="c1-m">
+                BETA
+              </StyledText>
             </View>
           </View>
-          <StyledText style={styles.betaTag} variant="c1-m">
-            BETA Version
-          </StyledText>
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (
@@ -754,8 +758,10 @@ const MeetScreen = ({ navigation }: Props) => {
                           onPressNotifyMe={onPressNotifyMe}
                         />
                         <MeetFooterVoiceCard
-                          captureAboutMe={captureAboutMe}
-                          captureIdealMatch={captureIdealMatch}
+                          isAnyAboutMeData={anyAboutMeData}
+                          isAnyIdealMatchData={anyIdealMatchData}
+                          isCaptureAboutMe={captureAboutMe}
+                          isCaptureIdealMatch={captureIdealMatch}
                           onPressFooter={onPressFooter}
                           onSelectChip={onSelectFooterQuestion}
                         />

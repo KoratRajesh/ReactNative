@@ -1,12 +1,12 @@
 import { PrimaryButton, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, GTMaruFont } from '@foundation';
 import React, { useCallback } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { ToDoList } from '../../Meet/components';
-import { useOracleCuratedForYouQuery } from '@hooks';
+import { useOracleCuratedForYouQuery, useUserDetailsQuery } from '@hooks';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../types';
 import { useNavigation } from '@react-navigation/native';
 
@@ -46,14 +46,28 @@ const EmptyMatchmaker = () => {
   const buttonTitle = isHaveProfiles
     ? 'See profiles'
     : showResume
-    ? 'Resume your talk'
+    ? 'Resume talking'
     : 'Talk to Riya';
 
   const infoList = [
     { title: 'Start talking', isCompleted: true },
-    { title: 'Finish the chat', isCompleted: false },
-    { title: 'Get new profiles everyday', isCompleted: false },
+    { title: 'Complete the call', isCompleted: false },
+    { title: 'Get new profiles daily', isCompleted: false },
   ];
+
+  const source = {
+    normal: require('@images/chat-screen/dating-coach.webp'),
+    girls: require('@images/common/girls-profiles.webp'),
+    boys: require('@images/common/boys-profiles.webp'),
+  };
+
+  const { data: userDetails } = useUserDetailsQuery({});
+  const hasFemale = userDetails?.matchWithGenders.includes('Female');
+  const hasNonBinary = userDetails?.matchWithGenders.includes('Non-Binary');
+  const image = () => {
+    if (hasNonBinary || hasFemale) return source.girls;
+    return source.boys;
+  };
 
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
@@ -78,15 +92,7 @@ const EmptyMatchmaker = () => {
 
   return (
     <View style={styles.wrapper}>
-      <Pressable
-        style={[
-          styles.matchMakerCard,
-          {
-            gap: isHaveProfiles || showResume ? dimensions[5] : dimensions[6],
-          },
-        ]}
-        onPress={onPress}
-      >
+      <Pressable style={styles.matchMakerCard} onPress={onPress}>
         <LinearGradient
           colors={['#02090D', '#071C2C', '#082235']}
           locations={[0, 0.6, 1]}
@@ -97,12 +103,23 @@ const EmptyMatchmaker = () => {
           style={styles.bgImage}
         />
         <View style={styles.coachContainer}>
-          <FastImage
-            source={require('@images/chat-screen/dating-coach.webp')}
-            style={styles.coachImage}
-          />
+          {isHaveProfiles ? (
+            <FastImage source={image()} style={styles.profilesImage} />
+          ) : (
+            <FastImage
+              resizeMode="contain"
+              source={source.normal}
+              style={styles.coachImage}
+            />
+          )}
           <StyledText
-            style={{ color: colors.common.white, textAlign: 'center' }}
+            variant="h3"
+            style={{
+              fontSize: showResume ? 14 : 17,
+              color: colors.common.white,
+              fontFamily: GTMaruFont.Regular,
+              textAlign: 'center',
+            }}
           >
             {info}
           </StyledText>
@@ -124,7 +141,7 @@ const styles = StyleSheet.create({
     top: 0,
   },
   coachContainer: {
-    gap: dimensions[3],
+    gap: dimensions[5],
   },
   coachImage: {
     alignSelf: 'center',
@@ -133,9 +150,15 @@ const styles = StyleSheet.create({
   },
   matchMakerCard: {
     borderRadius: 40,
+    gap: dimensions[5],
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
+  },
+  profilesImage: {
+    alignSelf: 'center',
+    height: 90,
+    width: 97,
   },
   wrapper: {
     flex: 1,

@@ -61,8 +61,8 @@ const styles = StyleSheet.create({
     color: colors.typography.blueDisabled,
   },
   dashedView: {
-    bottom: 18,
-    left: 18,
+    bottom: 22,
+    left: 17.5,
     position: 'absolute',
     top: 15,
   },
