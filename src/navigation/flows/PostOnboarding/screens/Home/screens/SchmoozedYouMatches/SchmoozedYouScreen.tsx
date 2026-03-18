@@ -1340,7 +1340,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               <Pressable style={styles.undoIcon} onPress={onPressUndoSnooze}>
                 <UndoIcon
                   size={20}
-                  strokeWidth={1.6}
+                  strokeWidth={1.3}
                   color={
                     undoProfile
                       ? colors.primary.yaleBlue

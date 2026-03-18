@@ -33,6 +33,7 @@ const Header = ({
         <Pressable style={styles.undoIconWrap} onPress={onPressUndoSnooze}>
           <UndoIcon
             size={20}
+            strokeWidth={1.3}
             color={
               isUndoAvailable
                 ? colors.primary.yaleBlue

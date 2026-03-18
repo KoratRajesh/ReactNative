@@ -158,7 +158,7 @@ const FilterList = ({
               style={{
                 color:
                   selectedChip === item.key
-                    ? colors.typography.vampireBlack
+                    ? colors.primary.yaleBlue
                     : colors.typography.onyx,
               }}
             >

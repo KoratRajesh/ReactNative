@@ -1,6 +1,7 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
+const shadowColor = '#A7BDD1';
 const styles = StyleSheet.create({
   badge: {
     backgroundColor: colors.typography.vampireBlack,
@@ -69,6 +70,15 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     backgroundColor: colors.background.arcticBlue,
+    elevation: 4,
+    paddingBottom: dimensions[1],
+    shadowColor: shadowColor,
+    shadowOffset: {
+      height: 0,
+      width: 0,
+    },
+    shadowOpacity: 0.5,
+    shadowRadius: 4,
   },
   headerWrapper: {
     flexDirection: 'row',

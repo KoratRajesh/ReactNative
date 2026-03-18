@@ -6,6 +6,7 @@ import { colors, dimensions } from '@foundation';
 const FilterIcon = ({
   color = colors.primary.yaleBlue,
   size = dimensions[5],
+  strokeWidth = 1.6,
 }: Props) => {
   return (
     <View style={{ aspectRatio: 1, width: size }}>
@@ -15,7 +16,7 @@ const FilterIcon = ({
           stroke={color}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={1.6}
+          strokeWidth={strokeWidth}
         />
       </Svg>
     </View>

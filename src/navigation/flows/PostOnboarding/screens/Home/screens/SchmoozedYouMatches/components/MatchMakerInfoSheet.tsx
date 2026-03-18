@@ -5,7 +5,7 @@ import React from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { useOracleCuratedForYouQuery } from '@hooks';
+import { useOracleCuratedForYouQuery, useUserDetailsQuery } from '@hooks';
 
 const MatchMakerInfoSheet = ({
   onPress,
@@ -29,7 +29,7 @@ const MatchMakerInfoSheet = ({
   const title =
     'These people found your profile through our Personal Matchmaker - Riya and liked your profile.';
   const info = isHaveProfiles
-    ? 'We’ve found some new matches based on your conversation with Riya'
+    ? 'Riya found some new matches for you'
     : showResume
     ? 'Looks like you didn’t finish. Complete chat to get BEST Match'
     : 'I’m Riya, your personal Matchmaker. I’ll help you find your BEST Match ';
@@ -38,6 +38,20 @@ const MatchMakerInfoSheet = ({
     : showResume
     ? 'Resume your talk'
     : 'Talk to Riya';
+
+  const source = {
+    normal: require('@images/chat-screen/dating-coach.webp'),
+    boys: require('@images/common/boys-profiles.webp'),
+    girls: require('@images/common/girls-profiles.webp'),
+  };
+
+  const { data: userDetails } = useUserDetailsQuery({});
+  const hasFemale = userDetails?.matchWithGenders.includes('Female');
+  const hasNonBinary = userDetails?.matchWithGenders.includes('Non-Binary');
+  const image = () => {
+    if (hasNonBinary || hasFemale) return source.girls;
+    return source.boys;
+  };
 
   const onPressCard = () => {
     const type = isHaveProfiles
@@ -70,20 +84,27 @@ const MatchMakerInfoSheet = ({
           style={styles.bgImage}
         />
         <View style={styles.coachContainer}>
-          <FastImage
-            source={require('@images/chat-screen/dating-coach.webp')}
-            style={styles.coachImage}
-          />
+          {isHaveProfiles ? (
+            <FastImage
+              resizeMode="contain"
+              source={image()}
+              style={styles.profilesImage}
+            />
+          ) : (
+            <FastImage
+              resizeMode="contain"
+              source={source.normal}
+              style={styles.coachImage}
+            />
+          )}
           <HighlightedText
             color={colors.common.white}
             colorVariant="b2-m"
-            coloredWords={['BEST Match']}
+            coloredWords={['BEST Match', 'new matches for you']}
+            normalColor={colors.typography.tDisabled}
             style={{ flex: 1 }}
             text={info}
-            variant="b2-m"
-            normalColor={
-              showResume ? colors.common.white : colors.typography.onyx
-            }
+            variant="b2"
           />
         </View>
         <View style={styles.bottomButton}>
@@ -116,6 +137,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   coachContainer: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
   },
@@ -128,9 +150,12 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     gap: dimensions[3],
     overflow: 'hidden',
-    paddingBottom: dimensions[3],
-    paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[5],
+    padding: dimensions[3],
+  },
+  profilesImage: {
+    alignSelf: 'center',
+    height: 46,
+    width: 50,
   },
   wrapper: { gap: dimensions[5], paddingHorizontal: dimensions[5] },
 });
