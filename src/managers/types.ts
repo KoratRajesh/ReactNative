@@ -426,4 +426,5 @@ export enum EventEnum {
   MatchMakerScreen = 'Match Maker Screen',
   MatchMakerResult = 'Match Maker Result',
   MatchMakerUnreactedRevealedProfiles = 'Match Maker Unreacted Revealed Profiles',
+  MatchGuide = 'Match Guide',
 }

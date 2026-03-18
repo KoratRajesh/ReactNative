@@ -27,6 +27,7 @@ const supportedPlatforms = {
 const ReferralBottomSheet = ({
   source,
   heading,
+  city, //when refer modal opens from intervention
 }: // isChatNudge,
 {
   source:
@@ -38,6 +39,7 @@ const ReferralBottomSheet = ({
     | 'matchesTab';
   isChatNudge?: boolean;
   heading?: string;
+  city?: string;
 }) => {
   const { data } = useUserDetailsQuery();
   const { data: referralCardData } = useFetchReferralCard();
@@ -142,6 +144,7 @@ const ReferralBottomSheet = ({
     await new Promise((resolve) => setTimeout(resolve, 1000));
     if (url) {
       setShowLoader(false);
+      await new Promise((resolve) => setTimeout(resolve, 500));
       await openNativeShareSheet({
         shareUrl: url,
         type: 'image',
@@ -202,7 +205,7 @@ const ReferralBottomSheet = ({
                   textAlign: 'center',
                 }}
               >
-                {boldSubtitle}
+                {boldSubtitle} {city ? `from ${city}\n` : ''}
                 <StyledText
                   style={{ color: colors.typography.onyx, textAlign: 'center' }}
                   variant="b2-m"
