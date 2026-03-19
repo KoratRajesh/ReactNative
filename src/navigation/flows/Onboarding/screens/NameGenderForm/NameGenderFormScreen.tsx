@@ -249,11 +249,6 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     userAppConfig,
     client,
   ]);
-  useEffect(() => {
-    setTimeout(() => {
-      navigation.navigate('Prompts');
-    }, 1000);
-  }, [navigation]);
 
   const isDisabled = (isLoading && !isPaused) || disabled;
   return (
