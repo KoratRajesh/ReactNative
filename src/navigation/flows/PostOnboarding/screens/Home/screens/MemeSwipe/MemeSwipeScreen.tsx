@@ -643,14 +643,15 @@ const MemeSwipeScreen = () => {
       MetaInfoStorageKeys.ProfileRecOpenDate
     );
     if (recOpenDate !== todayDate || cardShownDate === todayDate) return;
+    const bucket = 'profile_rating_intro_card';
     const bsCard: MemeSwipeableItem = {
-      id: -16,
+      id: -111,
       hasAudio: false,
       meta: '',
       score: 0,
       type: 'image',
       tags: [],
-      bucket: 'profile_rating_intro_card',
+      bucket: bucket,
       thumbnailUrl: '',
       blurhash: '',
       contentUrl: '',
@@ -663,8 +664,11 @@ const MemeSwipeScreen = () => {
       QueryKeyGenerator.SwipeableMemes(),
       (oldData: SwipeableContentQueryData) => {
         if (!oldData?.list) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
         const filteredList = oldData.list.filter(
-          (item) => item.bucket !== 'profile_rating_intro_card'
+          (item) => item.bucket !== bucket
         );
 
         return {
@@ -699,14 +703,15 @@ const MemeSwipeScreen = () => {
       !(appconfig?.userAppConfig?.aiForProfileIntroCardShown ?? false) &&
       !isAiProfileLifetime
     ) {
+      const bucket = 'ai_for_profile_card';
       const aiProfileCard: MemeSwipeableItem = {
-        id: -16,
+        id: -112,
         hasAudio: false,
         meta: '',
         score: 0,
         type: 'image',
         tags: [],
-        bucket: 'ai_for_profile_card',
+        bucket: bucket,
         thumbnailUrl: '',
         blurhash: '',
         contentUrl: '',
@@ -719,8 +724,11 @@ const MemeSwipeScreen = () => {
         QueryKeyGenerator.SwipeableMemes(),
         (oldData: SwipeableContentQueryData) => {
           if (!oldData?.list) return oldData;
+          if (oldData.list.some((item) => item.bucket === bucket)) {
+            return oldData;
+          }
           const filteredList = oldData.list.filter(
-            (item) => item.bucket !== 'ai_for_profile_card'
+            (item) => item.bucket !== bucket
           );
           const insertAt = 4; // 5th position
           const safeIndex = Math.min(insertAt, filteredList.length);
