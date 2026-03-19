@@ -8,10 +8,9 @@ import {
 import { Pressable, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import { useCallback, useEffect, useState } from 'react';
-
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import ToDoList from './ToDoList';
+import { convertBase100ToHex } from '@utils';
 
 const MeetFooterVoiceCard = ({
   onPressFooter,
@@ -136,15 +135,6 @@ const MeetFooterVoiceCard = ({
         style={styles.contentWrap}
         onPress={() => onPressFooter(selectedChip)}
       >
-        <LinearGradient
-          colors={['#02090D', '#071C2C', '#082235']}
-          locations={[0, 0.6, 1]}
-          style={StyleSheet.absoluteFillObject}
-        />
-        <FastImage
-          source={require('@images/common/voice-input-bg.webp')}
-          style={styles.bgImage}
-        />
         <View style={styles.coachContainer}>
           <FastImage
             resizeMode="contain"
@@ -155,7 +145,7 @@ const MeetFooterVoiceCard = ({
             variant="h3"
             style={{
               fontSize: showResume ? 14 : 17,
-              color: colors.common.white,
+              color: colors.typography.tDisabled,
               fontFamily: GTMaruFont.Regular,
               textAlign: 'center',
             }}
@@ -178,18 +168,11 @@ export default MeetFooterVoiceCard;
 
 const chipViewBg = '#051B23';
 const chipBg = '#FFFFFF05';
+const borderColor = '#0D3B5C';
 const styles = StyleSheet.create({
   arrowDivider: {
     alignItems: 'center',
     opacity: 0.5,
-  },
-  bgImage: {
-    bottom: 0,
-    left: 0,
-    opacity: 0.5,
-    position: 'absolute',
-    right: 0,
-    top: 0,
   },
   chip: {
     alignItems: 'center',
@@ -220,7 +203,10 @@ const styles = StyleSheet.create({
     height: 60,
   },
   contentWrap: {
+    backgroundColor: colors.common.black + convertBase100ToHex(50),
+    borderColor: borderColor,
     borderRadius: 40,
+    borderWidth: 1,
     gap: dimensions[5],
     marginHorizontal: dimensions[5],
     overflow: 'hidden',

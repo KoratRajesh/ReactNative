@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
   },
   nameText: {
-    color: colors.typography.tDisabled,
+    color: colors.typography.onyx,
   },
   revealedBadge: {
     alignItems: 'center',

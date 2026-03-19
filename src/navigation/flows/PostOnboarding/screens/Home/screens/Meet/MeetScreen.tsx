@@ -419,31 +419,13 @@ const MeetScreen = ({ navigation }: Props) => {
     () => (
       <View style={styles.headerContainer}>
         <Show when={revealedProfilesCount > 0}>
-          <Pressable
-            style={styles.revealedProfilesButton}
+          <RevealedProfilesButton
+            count={revealedProfilesCount}
+            pendingMatches={
+              revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+            }
             onPress={onPressRevealedProfiles}
-          >
-            <View style={styles.revealedProfilesLeftContent}>
-              {revealPendingMatches?.pages?.[0]?.pendingMatches
-                ?.slice(0, 2)
-                .map((match, index) => (
-                  <FastImage
-                    key={match.otherUserProfile.userId}
-                    source={{
-                      uri: match.otherUserProfile.userMedia[0]?.photoUrl,
-                    }}
-                    style={[
-                      styles.revealedProfileAvatar,
-                      index === 1 && styles.revealedProfileAvatarOverlap,
-                    ]}
-                  />
-                ))}
-              <StyledText style={styles.revealedProfilesText} variant="b-ultra">
-                {`Revealed profiles (${revealedProfilesCount})`}
-              </StyledText>
-            </View>
-            <ArrowIcon color={colors.primary.yaleBlue} />
-          </Pressable>
+          />
         </Show>
         <Show when={!showReactedtoallprofiles}>
           <View style={styles.curatedTitleWrapper}>
@@ -710,36 +692,13 @@ const MeetScreen = ({ navigation }: Props) => {
               fallback={
                 <View style={styles.emptyStateWrapper}>
                   <Show when={revealedProfilesCount > 0}>
-                    <Pressable
-                      style={styles.revealedProfilesButton}
+                    <RevealedProfilesButton
+                      count={revealedProfilesCount}
+                      pendingMatches={
+                        revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+                      }
                       onPress={onPressRevealedProfiles}
-                    >
-                      <View style={styles.revealedProfilesLeftContent}>
-                        {revealPendingMatches?.pages?.[0]?.pendingMatches
-                          ?.slice(0, 2)
-                          .map((match, index) => (
-                            <FastImage
-                              key={match.otherUserProfile.userId}
-                              source={{
-                                uri: match.otherUserProfile.userMedia[0]
-                                  ?.photoUrl,
-                              }}
-                              style={[
-                                styles.revealedProfileAvatar,
-                                index === 1 &&
-                                  styles.revealedProfileAvatarOverlap,
-                              ]}
-                            />
-                          ))}
-                        <StyledText
-                          style={styles.revealedProfilesText}
-                          variant="b-ultra"
-                        >
-                          {`Revealed profiles (${revealedProfilesCount})`}
-                        </StyledText>
-                      </View>
-                      <ArrowIcon color={colors.primary.yaleBlue} />
-                    </Pressable>
+                    />
                   </Show>
                   <Show
                     when={state != 'NO_MATCHES'}
@@ -838,6 +797,39 @@ const MeetScreen = ({ navigation }: Props) => {
         />
       </BottomSheet>
     </ScreenFrame>
+  );
+};
+
+const RevealedProfilesButton = ({
+  onPress,
+  count,
+  pendingMatches,
+}: {
+  onPress: () => void;
+  count: number;
+  pendingMatches: MatchProfile[];
+}) => {
+  return (
+    <Pressable style={styles.revealedProfilesButton} onPress={onPress}>
+      <View style={styles.revealedProfilesLeftContent}>
+        {pendingMatches?.slice(0, 2).map((match, index) => (
+          <FastImage
+            key={match.otherUserProfile.userId}
+            source={{
+              uri: match.otherUserProfile.userMedia[0]?.photoUrl,
+            }}
+            style={[
+              styles.revealedProfileAvatar,
+              index === 1 && styles.revealedProfileAvatarOverlap,
+            ]}
+          />
+        ))}
+        <StyledText style={styles.revealedProfilesText} variant="b2-m">
+          {`Revealed profiles (${count})`}
+        </StyledText>
+      </View>
+      <ArrowIcon color={colors.background.blueDisabled} size={14} />
+    </Pressable>
   );
 };
 
