@@ -4,6 +4,7 @@ export type Props = {
   fromAICompliment: boolean;
   matchUserId: number;
   forPoke?: boolean;
+  isLoading?: boolean;
 };
 
 export type FocusRef = {

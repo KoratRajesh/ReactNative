@@ -43,6 +43,7 @@ const Compliment = ({
   matchUserId,
   fromAICompliment,
   forPoke = false,
+  isLoading = false,
 }: Props) => {
   const clubbedKey = QueryKeyGenerator.AIComplimentData(matchUserId);
   const { data: localComplimentData } = useLocalComplimentData();
@@ -556,6 +557,8 @@ const Compliment = ({
             inputRefs.current[index] = ref;
           }}
           multiline
+          editable={!isLoading}
+          focusable={!isLoading}
           maxLength={isFetching ? 0 : COMPLIMENT_MAX_LENGTH}
           numberOfLines={8}
           placeholder={`Say something nice :)`}

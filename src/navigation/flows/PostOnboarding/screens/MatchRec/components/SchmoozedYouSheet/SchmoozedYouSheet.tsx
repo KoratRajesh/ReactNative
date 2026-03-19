@@ -270,8 +270,8 @@ const SchmoozedYouSheet = ({
             <View style={styles.supervibeBalance}>
               <StyledText style={styles.balanceText} variant="b2-m">{`${
                 action === 'compliment'
-                  ? (availableItems?.itemsAvailable.compliment ?? 0) - 1
-                  : availableItems?.itemsAvailable.superlike
+                  ? availableItems?.itemsAvailable.compliment ?? 0
+                  : availableItems?.itemsAvailable.superlike ?? 0
               } ${
                 action === 'compliment' ? 'Compliment' : 'Supervibe'
               } left`}</StyledText>
