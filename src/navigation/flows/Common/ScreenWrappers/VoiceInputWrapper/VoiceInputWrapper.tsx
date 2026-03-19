@@ -8,6 +8,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -23,6 +24,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { AxiosHeaders, AxiosRequestConfig } from 'axios';
 import {
+  CallIcon,
+  CenterModal,
+  CenterModalRef,
+  Divider,
   LanguageIcon,
   LockIcon,
   MicOffIcon,
@@ -768,7 +773,7 @@ const VoiceInputWrapper = ({
     pipecatClientRef.current?.enableMic(!newMuted);
   };
 
-  const onStop = () => {
+  const onStop = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     const duration = callStartTimeRef.current
       ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
@@ -778,7 +783,7 @@ const VoiceInputWrapper = ({
       session_id: sessionId.current,
     });
     onSave('stop_button');
-  };
+  }, [onContinue, onSave]);
 
   const onAnimationFinish = useCallback(() => {
     if (hasNavigatedRef.current) return;
@@ -857,6 +862,18 @@ const VoiceInputWrapper = ({
       </StyledText>
     );
   };
+
+  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const onPressEndCall = () => {
+    confirmationModalRef.current?.present();
+  };
+  const onPressKeepTalking = () => {
+    confirmationModalRef.current?.dismiss();
+  };
+  const onPressSaveMyResponses = useCallback(async () => {
+    confirmationModalRef.current?.dismiss();
+    onStop();
+  }, [onStop]);
 
   return (
     <ScreenFrame screenName="VoiceInput">
@@ -1002,9 +1019,12 @@ const VoiceInputWrapper = ({
                           </Pressable>
                           <Pressable
                             style={styles.saveIconInner}
-                            onPress={onStop}
+                            onPress={onPressEndCall}
                           >
-                            <View style={styles.stopIcon} />
+                            <CallIcon
+                              color={colors.semantics.cinnamonRed}
+                              size={28}
+                            />
                           </Pressable>
                         </View>
                       </View>
@@ -1137,6 +1157,33 @@ const VoiceInputWrapper = ({
           )}
         </View>
       </Modal>
+      <CenterModal
+        ref={confirmationModalRef}
+        wrapperStyle={styles.confirmationModal}
+      >
+        <StyledText style={styles.confirmationTitle} variant="h3">
+          End this call?
+        </StyledText>
+        <View style={styles.confirmationOptions}>
+          <TouchableOpacity
+            style={styles.confirmationOption}
+            onPress={onPressSaveMyResponses}
+          >
+            <StyledText style={styles.confirmationOptionText}>
+              Yes, save my responses
+            </StyledText>
+          </TouchableOpacity>
+          <Divider color={colors.divider.dividerWhiteDiv} />
+          <TouchableOpacity
+            style={styles.confirmationOption}
+            onPress={onPressKeepTalking}
+          >
+            <StyledText style={styles.confirmationOptionText}>
+              Keep talking
+            </StyledText>
+          </TouchableOpacity>
+        </View>
+      </CenterModal>
       {/* <Modal
         statusBarTranslucent
         transparent
