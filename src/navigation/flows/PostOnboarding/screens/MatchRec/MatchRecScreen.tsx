@@ -19,6 +19,7 @@ import {
   BottomSheetRef,
   ClockIcon,
   CrossIcon,
+  LoadingModal,
   OutlinedText,
   PrimaryButton,
   ScreenFrame,
@@ -580,12 +581,81 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   }, [localMatchData, route.params.type]);
 
-  const { mutate } = useReactToMatchMutation({
+  const { mutate, isLoading } = useReactToMatchMutation({
     onError: () => {
       onSetUndoProfile();
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
+      const type = variables.payload.status;
       const undoLeft = data?.itemsAvailable?.undoSnooze ?? 0;
+      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+      if (config && localMatchData) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.LatestReactionOnMatchRec,
+          type
+        );
+        if (shortcutProfile === undefined) {
+          if (type !== 'snooze') {
+            if (route.params.type === 'pending') {
+              let matchRecCount =
+                primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+                0;
+              primitiveStorage.set(
+                MetaInfoStorageKeys.MatchRecCount,
+                (matchRecCount ?? 0) + 1
+              );
+              matchRecCount =
+                primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+                0;
+              if (
+                matchRecCount > 2 &&
+                !(
+                  (shouldBoostNudge || shouldAiProfileNudge) &&
+                  type === 'schmooze'
+                )
+              ) {
+                setTimeout(() => {
+                  updateInitData();
+                }, 2500);
+              }
+              if (shouldBoostNudge && type === 'schmooze') {
+                schmoozedYouWithBoostRef.current?.present();
+              } else if (shouldAiProfileNudge && type === 'schmooze') {
+                openSchmoozedYouWithAIProfilModal();
+              } else {
+                schmoozedYouRef.current?.present();
+              }
+            } else {
+              successMatchRef.current?.present();
+            }
+          } else {
+            updateInitData();
+          }
+        } else if (isFromGlobalSearch) {
+          // Global search profiles: show success screen and navigate back (like normal profiles)
+          if (type !== 'snooze') {
+            if (route.params.type === 'pending') {
+              schmoozedYouRef.current?.present();
+            } else {
+              successMatchRef.current?.present();
+            }
+          } else {
+            navigateBack();
+          }
+        } else {
+          // Shortcut profiles: navigate to next profile
+          if (type !== 'snooze') {
+            findShortcutProfileIndex();
+            if (route.params.type === 'pending') {
+              schmoozedYouRef.current?.present();
+            } else {
+              successMatchRef.current?.present();
+            }
+          } else {
+            navigateToShortcutNextProfile();
+          }
+        }
+      }
       if (canShowMemeSwipeEditProfile()) {
         queryClient.setQueryData(
           QueryKeyGenerator.Intervention(),
@@ -598,7 +668,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         );
       }
       const matchData =
-        action === 'schmooze' || action === 'superlike'
+        type === 'schmooze' || type === 'superlike'
           ? widgetState?.widgetDetails.reactedSchmooze
           : widgetState?.widgetDetails.reactedSnooze;
 
@@ -1497,74 +1567,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           return;
         }
       }
-      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       setAction(type);
       if (config && localMatchData) {
-        primitiveStorage.set(
-          MetaInfoStorageKeys.LatestReactionOnMatchRec,
-          type
-        );
-        if (shortcutProfile === undefined) {
-          if (type !== 'snooze') {
-            if (route.params.type === 'pending') {
-              let matchRecCount =
-                primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
-                0;
-              primitiveStorage.set(
-                MetaInfoStorageKeys.MatchRecCount,
-                (matchRecCount ?? 0) + 1
-              );
-              matchRecCount =
-                primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
-                0;
-              if (
-                matchRecCount > 2 &&
-                !(
-                  (shouldBoostNudge || shouldAiProfileNudge) &&
-                  type === 'schmooze'
-                )
-              ) {
-                setTimeout(() => {
-                  updateInitData();
-                }, 2500);
-              }
-              if (shouldBoostNudge && type === 'schmooze') {
-                schmoozedYouWithBoostRef.current?.present();
-              } else if (shouldAiProfileNudge && type === 'schmooze') {
-                openSchmoozedYouWithAIProfilModal();
-              } else {
-                schmoozedYouRef.current?.present();
-              }
-            } else {
-              successMatchRef.current?.present();
-            }
-          } else {
-            updateInitData();
-          }
-        } else if (isFromGlobalSearch) {
-          // Global search profiles: show success screen and navigate back (like normal profiles)
-          if (type !== 'snooze') {
-            if (route.params.type === 'pending') {
-              schmoozedYouRef.current?.present();
-            } else {
-              successMatchRef.current?.present();
-            }
-          } else {
-            navigateBack();
-          }
-        } else {
-          // Shortcut profiles: navigate to next profile
-          if (type !== 'snooze') {
-            findShortcutProfileIndex();
-            if (route.params.type === 'pending') {
-              schmoozedYouRef.current?.present();
-            } else {
-              successMatchRef.current?.present();
-            }
-          } else {
-            navigateToShortcutNextProfile();
-          }
-        }
         const nudgeShown = localComplimentMeta?.nudgeShown;
 
         if (type === 'schmooze') {
@@ -1645,17 +1649,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shouldNudgeToVerify,
       nudgePrompted,
       shouldBoostNudge,
-      shouldAiProfileNudge,
-      updateInitData,
-      findShortcutProfileIndex,
-      navigateToShortcutNextProfile,
       callSchmoozeEvent,
       callSupervibeEvent,
-      openSchmoozedYouWithAIProfilModal,
       showIncreaseYourChance,
       openIncreaseChanceModal,
-      isFromGlobalSearch,
-      navigateBack,
     ]
   );
   const navigateToCompliment = useCallback(
@@ -2747,6 +2744,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           isFreeComModalVisible={isFreeComModalVisible}
           isFreeComplimentAvailable={isFreeComplimentAvailable}
           isGet2xModalVisible={isGet2xModalVisible}
+          isLoading={isLoading}
           isPopularModalVisible={isPopularModalVisible}
           isTheOne={isTheOne}
           localMatchData={localMatchData}
@@ -3331,6 +3329,7 @@ const ModalProvider = React.memo(
     complimentCount,
     superLikeCount,
     undoYourSnooze,
+    isLoading,
     onDismissUndoInfo,
   }: {
     isPopularModalVisible: boolean;
@@ -3360,6 +3359,7 @@ const ModalProvider = React.memo(
     complimentCount: number;
     superLikeCount: number;
     undoYourSnooze: boolean;
+    isLoading: boolean;
     onDismissUndoInfo: () => void;
   }) => {
     return (
@@ -3463,6 +3463,14 @@ const ModalProvider = React.memo(
           <Suspense fallback={<View />}>
             <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
           </Suspense>
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isLoading}
+        >
+          <LoadingModal />
         </Modal>
       </>
     );
