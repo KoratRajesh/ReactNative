@@ -2,14 +2,14 @@ import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
 import { useAvailableCommunitiesQuery, useChatUnreadQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../types';
-import { HeaderProfileButton } from '../../../../components';
 import { Props } from './types';
 import TabBar from '../TabBar';
 import { View } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { getChatTabs } from '../../tabs';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const Header = ({
   selectedTab,
@@ -27,17 +27,18 @@ const Header = ({
     navigation.navigate('ArchivedChats');
   };
 
-  const navigateToProfileScreen = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: { initialCard: 'SUBSCRIPTION' },
-    });
-  };
-
   return (
-    <>
+    <LinearGradient
+      colors={['#DBEEFC', '#B5DDF7']}
+      end={{ x: 0, y: 1 }}
+      start={{ x: 0, y: 0 }}
+      style={{
+        borderBottomRightRadius: borderRadii.xl,
+        borderBottomLeftRadius: borderRadii.xl,
+        gap: dimensions[4],
+      }}
+    >
       <View style={styles.header}>
-        <HeaderProfileButton onPress={navigateToProfileScreen} />
         <View style={styles.headingWrapper}>
           <OutlinedText variant="h2-pro">Chats</OutlinedText>
         </View>
@@ -69,7 +70,7 @@ const Header = ({
           onChange={changeSelectedTab}
         />
       </View>
-    </>
+    </LinearGradient>
   );
 };
 

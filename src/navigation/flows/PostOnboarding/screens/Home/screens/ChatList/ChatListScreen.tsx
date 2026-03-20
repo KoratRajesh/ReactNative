@@ -6,7 +6,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -16,6 +16,7 @@ import { useRealm } from '@realm/react';
 import { ChatRoom } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, View } from 'react-native';
+import PagerView from 'react-native-pager-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from './components';
 import styles from './styles';
@@ -37,26 +38,44 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const tab = route.params?.tab ?? 'Matches';
   const { data: communityData } = useAvailableCommunitiesQuery({});
   const TABS = getChatTabs((communityData?.data.length ?? 0) > 0);
+
+  const pagerRef = useRef<PagerView>(null);
+
+  const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
+
   useEffect(() => {
     if (tab) {
-      setSelectedTab(tab);
+      const index = TABS.indexOf(tab as typeof TABS[number]);
+      if (index >= 0) {
+        setSelectedTab(tab as typeof TABS[number]);
+        pagerRef.current?.setPage(index);
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
+
+  const changeSelectedTab = (newTab: typeof TABS[number]) => {
+    if (
+      newTab === 'Matches' ||
+      newTab === 'Friends' ||
+      newTab === 'Community'
+    ) {
+      const index = TABS.indexOf(newTab);
+      setSelectedTab(newTab);
+      pagerRef.current?.setPage(index);
+    }
+  };
+
+  const onPageSelected = (e: { nativeEvent: { position: number } }) => {
+    const index = e.nativeEvent.position;
+    const newTab = TABS[index];
+    if (newTab) {
+      setSelectedTab(newTab);
+    }
+  };
 
   const [isUnread, setIsUnread] = useState(false);
 
-  const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
-  const changeSelectedTab = (tab: typeof TABS[number]) => {
-    if (tab === 'Matches' || tab === 'Friends' || tab === 'Community') {
-      // if (tab == 'Friends') {
-      //   AnalyticsManager.logEvent({
-      //     eventType: EventEnum.ChatsScreenFriends,
-      //     eventName: 'Add friends button',
-      //   });
-      // }
-      setSelectedTab(tab);
-    }
-  };
   const seenMutationtimeout = useRef<number | null>(null);
   const navigateToCSChatRoom = () => {
     AnalyticsManager.logEvent({
@@ -75,17 +94,6 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         });
       }, 500);
     }
-    // navigation.navigate('CustomerSupport', {
-    //   screen: 'CsAdminMessages',
-    //   params: {
-    //     messageList: [
-    //       {
-    //         type: 'text',
-    //         content: 'Hello Asif, nice to meet you! Welcome to Schmooze',
-    //       },
-    //     ],
-    //   },
-    // });
     navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
   };
   const [hasArchivedChats, setHasArchivedChats] = useState(false);
@@ -156,43 +164,20 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
 
-  const renderedTab: ReactNode = useMemo(() => {
-    switch (selectedTab) {
-      case 'Matches':
-        return (
-          <MatchesTab
-            maxVisibleConversations={MAX_CHATROOMS_VISIBLE}
-            setShowLinearGradient={setShowGradient}
-          />
-        );
-      case 'Friends':
-        return <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />;
-      case 'Community':
-        if (communityData?.data.length && communityData?.data.length > 0) {
-          return <CommunityTab />;
-        }
-        setSelectedTab('Matches');
-        // return null;
-        break;
-      default:
-        break;
-    }
-  }, [selectedTab, communityData?.data.length]);
-
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         {!!showGradient && (
           <LinearGradient
-            end={{ x: 0, y: 1 }} // Bottom
+            end={{ x: 0, y: 1 }}
             locations={[0, 0.1464, 0.3021, 0.65, 1]}
-            start={{ x: 0, y: 0 }} // Top
+            start={{ x: 0, y: 0 }}
             colors={[
-              'rgba(7, 39, 63, 0.2208)', // 0% - semi-transparent
-              'rgba(7, 39, 63, 0.368)', // 14.64%
-              'rgba(7, 39, 63, 0.552)', // 30.21%
-              'rgba(5, 25, 40, 0.782)', // 65%
-              'rgba(4, 20, 32, 0.92)', // 100% - nearly opaque
+              'rgba(7, 39, 63, 0.2208)',
+              'rgba(7, 39, 63, 0.368)',
+              'rgba(7, 39, 63, 0.552)',
+              'rgba(5, 25, 40, 0.782)',
+              'rgba(4, 20, 32, 0.92)',
             ]}
             style={{
               position: 'absolute',
@@ -228,7 +213,27 @@ const ChatListScreen = ({ navigation, route }: Props) => {
             </Pressable>
           }
         />
-        <View style={styles.cardContentWrapper}>{renderedTab}</View>
+        <PagerView
+          ref={pagerRef}
+          initialPage={0}
+          style={styles.cardContentWrapper}
+          onPageSelected={onPageSelected}
+        >
+          <View key="Matches" style={styles.card}>
+            <MatchesTab
+              maxVisibleConversations={MAX_CHATROOMS_VISIBLE}
+              setShowLinearGradient={setShowGradient}
+            />
+          </View>
+          <View key="Friends" style={styles.card}>
+            <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+          </View>
+          {TABS.includes('Community') && (
+            <View key="Community" style={styles.card}>
+              <CommunityTab />
+            </View>
+          )}
+        </PagerView>
       </View>
     </ScreenFrame>
   );
