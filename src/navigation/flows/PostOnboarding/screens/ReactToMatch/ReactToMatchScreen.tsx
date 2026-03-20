@@ -6,6 +6,7 @@ import {
   BottomSheetRef,
   CenterModal,
   CenterModalRef,
+  LoadingModal,
   ScreenFrame,
   StyledText,
 } from '@components';
@@ -132,9 +133,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     [config?.syFullViewNudgeToSchmoozeThreshold]
   );
 
-  const { mutate } = useReactToMatchMutation({
-    // this function (onMutate) is called at the end of the original onMutation function
-    onMutate: () => {
+  const { mutate, isLoading } = useReactToMatchMutation({
+    onSuccess: (data, payload) => {
+      const action = payload.payload.status;
       if (!!config && !config?.userAppConfig.firstSchmoozedYouMatchShown) {
         initMutate({
           firstSchmoozedYouMatchShown: true,
@@ -142,11 +143,15 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       }
       if (isFromShortcut) {
         if (
-          actionRef.current === 'schmooze' ||
-          actionRef.current === 'superlike'
+          action === 'schmooze' ||
+          action === 'superlike' ||
+          action === 'compliment'
         ) {
-          successMatchRef.current?.present();
+          setTimeout(() => {
+            successMatchRef.current?.present();
+          }, 300);
         } else {
+          checkForRefetch();
           navigateToShortcutNextProfile();
         }
       } else if (isFromAiSearch) {
@@ -187,11 +192,19 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           navigateToAiSearchNextProfile();
         }, 500);
       } else {
-        handlePostMatchAction();
+        if (
+          action === 'schmooze' ||
+          action === 'superlike' ||
+          action === 'compliment'
+        ) {
+          setTimeout(() => {
+            successMatchRef.current?.present();
+          }, 300);
+        } else {
+          checkForRefetch();
+          handlePostMatchAction();
+        }
       }
-    },
-    onSuccess: (data) => {
-      checkForRefetch();
       if (isFromUndo) {
         const undosLeft = data?.itemsAvailable?.undoSnooze ?? 0;
         setTimeout(() => {
@@ -244,7 +257,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       return;
     }
     if (actionRef.current === 'schmooze' || actionRef.current === 'superlike') {
-      successMatchRef.current?.present();
+      setTimeout(() => {
+        successMatchRef.current?.present();
+      }, 300);
       return;
     }
   }, [
@@ -618,8 +633,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   }, [queryClient, currentMatch, shortcutProfileIndex]);
 
   const navigateToAiSearchNextProfile = useCallback(async () => {
-    if (actionRef.current !== 'snooze') {
-      successMatchRef.current?.present();
+    const action = actionRef.current;
+    if (action !== 'snooze') {
+      setTimeout(() => {
+        successMatchRef.current?.present();
+      }, 300);
       return;
     }
     const searchTerm = primitiveStorage.getString(
@@ -1004,6 +1022,14 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         <Suspense fallback={<View />}>
           <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
         </Suspense>
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
+        <LoadingModal />
       </Modal>
     </BottomSheetProvider>
   );

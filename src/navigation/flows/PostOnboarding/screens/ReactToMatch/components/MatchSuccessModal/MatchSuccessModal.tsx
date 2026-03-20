@@ -57,10 +57,11 @@ const MatchSuccessModal = ({
   const progress = useSharedValue(100);
   const callNextAction = useRef(false);
 
-  const background_gradient =
+  const background_gradient = (
     routeParams.variant === 'blue'
       ? gradients.primaryBlue
-      : [colors.background.tidalGreen, colors.background.tidalGreen];
+      : [colors.background.tidalGreen, colors.background.tidalGreen]
+  ) as readonly [string, string];
   const title = isUnderage ? "It's a BFF" : "IT'S A MATCH";
 
   const { bottom } = useSafeAreaInsets();
@@ -128,7 +129,7 @@ const MatchSuccessModal = ({
       setChatRoomExists(true);
 
       // If progress is already complete, navigate immediately
-      if (progress.value === 100) {
+      if (progress.value === 0) {
         navigateToChatScreen();
       }
     }
