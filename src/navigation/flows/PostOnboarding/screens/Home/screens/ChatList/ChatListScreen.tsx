@@ -1,13 +1,12 @@
 import { ScreenFrame, Show, StyledText } from '@components';
 import {
-  useAvailableCommunitiesQuery,
   useCSChatRoomIdQuery,
   useUpdateLastReadTimeMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useRef, useState } from 'react';
-import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
+import { AICompanionTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
 
 import FastImage from '@d11/react-native-fast-image';
 import { constants, dimensions } from '@foundation';
@@ -36,8 +35,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     notifyOnChangeProps: ['data'],
   });
   const tab = route.params?.tab ?? 'Matches';
-  const { data: communityData } = useAvailableCommunitiesQuery({});
-  const TABS = getChatTabs((communityData?.data.length ?? 0) > 0);
+  const TABS = getChatTabs();
 
   const pagerRef = useRef<PagerView>(null);
 
@@ -55,15 +53,9 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   }, [tab]);
 
   const changeSelectedTab = (newTab: typeof TABS[number]) => {
-    if (
-      newTab === 'Matches' ||
-      newTab === 'Friends' ||
-      newTab === 'Community'
-    ) {
-      const index = TABS.indexOf(newTab);
-      setSelectedTab(newTab);
-      pagerRef.current?.setPage(index);
-    }
+    const index = TABS.indexOf(newTab);
+    setSelectedTab(newTab);
+    pagerRef.current?.setPage(index);
   };
 
   const onPageSelected = (e: { nativeEvent: { position: number } }) => {
@@ -225,14 +217,12 @@ const ChatListScreen = ({ navigation, route }: Props) => {
               setShowLinearGradient={setShowGradient}
             />
           </View>
+          <View key="AI companion" style={styles.card}>
+            <AICompanionTab />
+          </View>
           <View key="Friends" style={styles.card}>
             <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
           </View>
-          {TABS.includes('Community') && (
-            <View key="Community" style={styles.card}>
-              <CommunityTab />
-            </View>
-          )}
         </PagerView>
       </View>
     </ScreenFrame>

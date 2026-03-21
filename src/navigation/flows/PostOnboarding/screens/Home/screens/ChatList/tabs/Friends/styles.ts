@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  wrapper: { gap: dimensions[6] },
+  wrapper: { flexGrow: 1, gap: dimensions[6] },
 });
 
 export default styles;

@@ -1,14 +1,29 @@
-import { ForwardIcon, Show, StyledText, TextButton } from '@components';
-import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
+import {
+  ArrowDivider,
+  ArrowIcon,
+  BotIcon,
+  ForwardIcon,
+  Show,
+  StyledText,
+  TextButton,
+} from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import {
+  sortChatRoomList,
+  useAIBotV2Personas,
+  useAppAssets,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 import type { ChatRoom, MatchActionType, UserSentMessage } from '@types';
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Dimensions, Pressable, View } from 'react-native';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, TouchableOpacity, View } from 'react-native';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
 
-import { dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
@@ -16,19 +31,46 @@ import type { ChatListScreenNavigationProp } from '../../../../types';
 import ErrorFallback from '../ErrorFallback';
 import InviteFriendsCard from '../InviteFriendsCard';
 import MiniInviteCard from '../MiniInviteCard';
+import { primitiveStorage } from '@storage';
+import { RECENTLY_CALLED_KEY } from '../../../../../AiBotV2/constants';
 import styles from './styles';
 import type { Props } from './types';
-
-const screenHeight = Dimensions.get('screen').height;
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: icon } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
   });
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
+  const { data: personas } = useAIBotV2Personas({});
+  const firstPersona = personas?.[2];
+  const { data: initData } = useFetchInitData();
+  const recentlyCalled = firstPersona?.voiceAgentDetails?.voiceAgentId
+    ? primitiveStorage.getNumber(
+        RECENTLY_CALLED_KEY + '_' + firstPersona.voiceAgentDetails.voiceAgentId
+      )
+    : null;
+  const personaSubtitle = recentlyCalled
+    ? 'You recently had a call'
+    : firstPersona?.personalityDetails?.topics ?? '';
+  const isCallingEnabled =
+    !!firstPersona?.voiceAgentDetails?.voiceEnabled &&
+    !!firstPersona?.voiceAgentDetails?.voiceAgentId &&
+    initData?.aiCallStatus !== 'DISABLED';
+
+  const handleCalling = useCallback(() => {
+    navigation.navigate('PersonaSelectionScreen', {
+      screen: 'ChatScreen',
+      params: { chatroomId: '', selectedAgentIndex: 2 },
+    });
+    navigation.navigate('PersonaSelectionScreen', {
+      screen: 'CallScreen',
+      params: { selectedAgentIndex: 2 },
+    });
+  }, [navigation]);
 
   // TODO: Handle cases of archived/deleted chatrooms.
 
@@ -73,8 +115,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;
   const isErrorWithNoData = !chatrooms;
   const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
-
-  const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
   const seenMutationtimeout = useRef<number | null>(null);
@@ -163,18 +203,136 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       }
     }
   }
-
+  const renderFriendsPersonaCard = useCallback(() => {
+    return (
+      <Pressable
+        style={{
+          backgroundColor: colors.background.white,
+          borderRadius: borderRadii.md,
+          marginHorizontal: dimensions[4],
+          padding: dimensions[4],
+        }}
+        onPress={() => {
+          navigation.navigate('PersonaSelectionScreen', {
+            screen: 'ChatScreen',
+            params: { chatroomId: '', selectedAgentIndex: 2 },
+          });
+        }}
+      >
+        <View style={{ flexDirection: 'row', flex: 1, alignItems: 'center' }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              flex: 1,
+            }}
+          >
+            <BotIcon color={colors.primary.yaleBlue} />
+            <StyledText
+              variant="b1-m"
+              style={{
+                color: colors.primary.yaleBlue,
+                marginLeft: dimensions[1],
+              }}
+            >
+              AI companion
+            </StyledText>
+          </View>
+          <TouchableOpacity
+            hitSlop={16}
+            onPress={() => navigation.navigate('PersonaSelectionScreen')}
+          >
+            <ArrowIcon color={colors.primary.yaleBlue} />
+          </TouchableOpacity>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginTop: dimensions[5],
+          }}
+        >
+          <FastImage
+            source={{ uri: firstPersona?.personaImage }}
+            style={{
+              borderRadius: dimensions[5],
+              height: dimensions[10],
+              marginRight: dimensions[2],
+              width: dimensions[10],
+            }}
+          />
+          <View style={{ flex: 1 }}>
+            <StyledText variant="b1-m">
+              {firstPersona?.personaName ?? 'AI companion'}
+            </StyledText>
+            <StyledText
+              style={{ color: colors.typography.typoSecondary }}
+              variant="b2-m"
+            >
+              {personaSubtitle}
+            </StyledText>
+          </View>
+          <Show when={isCallingEnabled}>
+            <TouchableOpacity
+              style={{
+                alignContent: 'center',
+                backgroundColor: colors.semantics.aquaGreen,
+                borderRadius: 999,
+                height: 24,
+                justifyContent: 'center',
+                marginLeft: dimensions[2],
+                width: 24,
+              }}
+              onPress={handleCalling}
+            >
+              <FastImage
+                source={require('@images/invite-crush/call.webp')}
+                tintColor={colors.common.white}
+                style={{
+                  alignSelf: 'center',
+                  height: dimensions[3],
+                  width: dimensions[3],
+                }}
+              />
+            </TouchableOpacity>
+          </Show>
+        </View>
+      </Pressable>
+    );
+  }, [
+    firstPersona?.personaImage,
+    firstPersona?.personaName,
+    handleCalling,
+    isCallingEnabled,
+    navigation,
+    personaSubtitle,
+  ]);
   return (
     <Show
       when={!isListEmpty}
       fallback={
-        <View style={{ height: screenHeight * 0.75, justifyContent: 'center' }}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'space-evenly',
+          }}
+        >
           <InviteFriendsCard />
+          <View
+            style={{
+              width: '100%',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <ArrowDivider height={6} width={114} />
+          </View>
+          {renderFriendsPersonaCard()}
         </View>
       }
     >
       <>
         <MiniInviteCard friendsCount={chatrooms.length} />
+        {renderFriendsPersonaCard()}
         <View style={styles.wrapper}>
           <StyledText style={styles.heading} variant="b2-b">
             Conversations

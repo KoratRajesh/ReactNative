@@ -1,5 +1,5 @@
 import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
-import { useAvailableCommunitiesQuery, useChatUnreadQuery } from '@hooks';
+import { useChatUnreadQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../types';
 import { Props } from './types';
@@ -20,8 +20,7 @@ const Header = ({
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { data: unreadData } = useChatUnreadQuery();
-  const { data: communityAvailaibilityData } = useAvailableCommunitiesQuery({});
-  const TABS = getChatTabs((communityAvailaibilityData?.data.length ?? 0) > 0);
+  const TABS = getChatTabs();
 
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');
