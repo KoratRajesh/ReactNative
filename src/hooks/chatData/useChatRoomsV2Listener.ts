@@ -12,6 +12,7 @@ import { useUserDetailsQuery } from '../userDetails';
 import type { MnOChatRoom } from './useChatListQuery/types';
 import { parseMnOChatRoom } from './useChatListQuery/utils';
 import { reorderChatRoom, transformRawChatRoom } from './utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 // Module-level flag to ensure only one listener is active
 let isListenerActive = false;
@@ -241,104 +242,122 @@ const useChatRoomsV2Listener = () => {
       .collection('chatrooms_v2')
       .where('user_ids', 'array-contains', userData.userId);
 
-    const unsubscribe = query.onSnapshot((snapshot) => {
-      // On first load, set all chatrooms
-      if (
-        isFirstSnapshot.current &&
-        snapshot.metadata.fromCache === false &&
-        snapshot.docChanges().length === snapshot.docs.length
-      ) {
-        isFirstSnapshot.current = false;
+    const unsubscribe = query.onSnapshot(
+      (snapshot) => {
+        console.log(
+          'Received chatrooms snapshot with ',
+          snapshot.docChanges().length,
+          ' changes'
+        );
+        // On first load, set all chatrooms
+        if (
+          isFirstSnapshot.current &&
+          snapshot.metadata.fromCache === false &&
+          snapshot.docChanges().length === snapshot.docs.length
+        ) {
+          isFirstSnapshot.current = false;
 
-        const chatrooms: ChatRoom[] = [];
+          const chatrooms: ChatRoom[] = [];
 
-        snapshot.docs.forEach((doc) => {
-          const chatRoomRaw = doc.data() as ChatRoomRaw;
-          if (!chatRoomRaw) return;
+          snapshot.docs.forEach((doc) => {
+            const chatRoomRaw = doc.data() as ChatRoomRaw;
+            if (!chatRoomRaw) return;
 
-          const transformedChatroom = transformChatRoom(chatRoomRaw);
-          if (transformedChatroom) {
-            chatrooms.push(transformedChatroom);
-          }
-        });
+            const transformedChatroom = transformChatRoom(chatRoomRaw);
+            if (transformedChatroom) {
+              chatrooms.push(transformedChatroom);
+            }
+          });
 
-        queryClient.setQueryData(QueryKeyGenerator.ChatRoomsV2(), chatrooms);
-      } else {
-        // On subsequent updates, only update the changed documents
-        queryClient.setQueryData(
-          QueryKeyGenerator.ChatRoomsV2(),
-          (oldData: ChatRoom[] | undefined) => {
-            if (!oldData) {
-              // If no existing data, set all chatrooms
-              const chatrooms: ChatRoom[] = [];
+          queryClient.setQueryData(QueryKeyGenerator.ChatRoomsV2(), chatrooms);
+        } else {
+          // On subsequent updates, only update the changed documents
+          queryClient.setQueryData(
+            QueryKeyGenerator.ChatRoomsV2(),
+            (oldData: ChatRoom[] | undefined) => {
+              if (!oldData) {
+                // If no existing data, set all chatrooms
+                const chatrooms: ChatRoom[] = [];
 
-              snapshot.docs.forEach((doc) => {
-                const chatRoomRaw = doc.data() as ChatRoomRaw;
+                snapshot.docs.forEach((doc) => {
+                  const chatRoomRaw = doc.data() as ChatRoomRaw;
+                  if (!chatRoomRaw) return;
+
+                  const transformedChatroom = transformChatRoom(chatRoomRaw);
+                  if (transformedChatroom) {
+                    chatrooms.push(transformedChatroom);
+                  }
+                });
+
+                return chatrooms;
+              }
+
+              const updatedChatrooms = [...oldData];
+              handleRealmSync(snapshot);
+              snapshot.docChanges().forEach((change) => {
+                const chatRoomRaw = change.doc.data() as ChatRoomRaw;
                 if (!chatRoomRaw) return;
 
-                const transformedChatroom = transformChatRoom(chatRoomRaw);
-                if (transformedChatroom) {
-                  chatrooms.push(transformedChatroom);
+                const chatroom = transformChatRoom(chatRoomRaw);
+                if (!chatroom) return;
+
+                const existingIndex = updatedChatrooms.findIndex(
+                  (room) => room.chatRoomId === chatroom.chatRoomId
+                );
+
+                if (change.type === 'added') {
+                  // Add new chatroom if it doesn't exist
+                  if (existingIndex === -1) {
+                    updatedChatrooms.push(chatroom);
+                  }
+                } else if (change.type === 'modified') {
+                  // Update existing chatroom
+                  if (existingIndex !== -1) {
+                    updatedChatrooms[existingIndex] = chatroom;
+                  }
+                } else if (change.type === 'removed') {
+                  // Remove chatroom
+                  if (existingIndex !== -1) {
+                    updatedChatrooms.splice(existingIndex, 1);
+                  }
                 }
               });
 
-              return chatrooms;
+              return updatedChatrooms;
             }
+          );
+        }
 
-            const updatedChatrooms = [...oldData];
-            handleRealmSync(snapshot);
-            snapshot.docChanges().forEach((change) => {
-              const chatRoomRaw = change.doc.data() as ChatRoomRaw;
-              if (!chatRoomRaw) return;
+        // Update MatchTypeBasedChats query cache
+        const matchTypeData = (
+          snapshot && snapshot.docs ? snapshot.docs : []
+        ).map((doc) => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            user_ids: Array.isArray(data.user_ids) ? data.user_ids : [],
+            matchType: data.u1_match_action_type ?? 'NORMAL',
+            users: data.users ?? {},
+          };
+        });
 
-              const chatroom = transformChatRoom(chatRoomRaw);
-              if (!chatroom) return;
-
-              const existingIndex = updatedChatrooms.findIndex(
-                (room) => room.chatRoomId === chatroom.chatRoomId
-              );
-
-              if (change.type === 'added') {
-                // Add new chatroom if it doesn't exist
-                if (existingIndex === -1) {
-                  updatedChatrooms.push(chatroom);
-                }
-              } else if (change.type === 'modified') {
-                // Update existing chatroom
-                if (existingIndex !== -1) {
-                  updatedChatrooms[existingIndex] = chatroom;
-                }
-              } else if (change.type === 'removed') {
-                // Remove chatroom
-                if (existingIndex !== -1) {
-                  updatedChatrooms.splice(existingIndex, 1);
-                }
-              }
-            });
-
-            return updatedChatrooms;
-          }
+        queryClient.setQueryData(
+          QueryKeyGenerator.MatchTypeBasedChats(),
+          matchTypeData
         );
+      },
+      (error: Error) => {
+        AnalyticsManager.logEvent({
+          eventName: 'chatRoomsV2ListenerError',
+          eventType: EventEnum.ChatroomV2,
+          properties: {
+            errorMessage:
+              error instanceof Error ? error.message : 'Unknown_error',
+            userId: userData?.userId ?? -1,
+          },
+        });
       }
-
-      // Update MatchTypeBasedChats query cache
-      const matchTypeData = (
-        snapshot && snapshot.docs ? snapshot.docs : []
-      ).map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          user_ids: Array.isArray(data.user_ids) ? data.user_ids : [],
-          matchType: data.u1_match_action_type ?? 'NORMAL',
-          users: data.users ?? {},
-        };
-      });
-
-      queryClient.setQueryData(
-        QueryKeyGenerator.MatchTypeBasedChats(),
-        matchTypeData
-      );
-    });
+    );
 
     return () => {
       isListenerActive = false;

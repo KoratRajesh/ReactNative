@@ -2209,14 +2209,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             ? 'yes'
             : 'no'
           : 'NA';
+      const otherUser = matchProfile?.otherUserProfile;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: eventName ?? 'Profile Opened',
         properties: {
           incognito_mode: incognitoStatus ? 'on' : 'off',
-          current_location: matchProfileData?.matchDetails?.locationText,
-          current_match_location: matchProfileData?.otherUserProfile?.matchCity,
-          used_travel_pass: matchProfileData?.matchDetails?.isUsingTravelPass,
+          current_location: matchProfile?.matchDetails?.locationText,
+          current_match_location: matchProfile?.otherUserProfile?.matchCity,
+          used_travel_pass: matchProfile?.matchDetails?.isUsingTravelPass,
           is_revealed_profile: isFromGlobalSearch ? 'yes' : 'no',
           ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
           screen_ab_exp_variant: userType,
@@ -2227,6 +2228,37 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           are_zodiacs_same: areZodiacsSame,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
+          screen: 'MatchRec Screen',
+          profile_completion: otherUser?.profileCompletionPercentage ?? 0,
+          profile_verified: otherUser?.isProfileVerified ?? false,
+          photo_count: otherUser?.userMedia?.length ?? 0,
+          prompt_count: otherUser?.bioPromptResponses?.length ?? 0,
+          otherUserId: otherUser?.userId ?? -1,
+          myUserId: userDetails?.userId ?? -1,
+          myGender: userDetails?.gender ?? '',
+          otherUserGender: otherUser?.gender ?? '',
+          is_popular_profile:
+            otherUser?.popularProfileMeta?.isPopularProfile ?? false,
+          other_profile_likeness: otherUser?.likeabilityPercentage ?? 0,
+          reactions_on_other_profile: otherUser?.matchActionOnUserCount ?? 0,
+          tag_name: otherUser?.activityStatus ? 'active_match' : undefined,
+          premium_interaction: matchProfile?.matchUserActions?.isSuperliked
+            ? 'superliked'
+            : matchProfile?.matchUserActions?.compliments?.length > 0
+            ? 'complimented'
+            : undefined,
+          matchType:
+            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+          from_shortcut: shortcutProfile !== undefined,
+          is_snoozed_profile: !!undoProfile,
+          undo_balance: totalUndosLeft,
+          undo_button_state: undoProfile
+            ? 'NA'
+            : latestUndoProfile
+            ? 'enabled'
+            : 'disabled',
+          undo_ab_exp_variant: undoVariant,
+          ...getCommonProperties(),
           ...(flowName ? { flow: flowName } : {}),
           ...(route.params.props ?? {}),
           eligible_for_ai_compliment:
@@ -2239,10 +2271,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       route.params.props,
       flowName,
       userDetails?.sunsign,
+      userDetails?.userId,
+      userDetails?.gender,
+      getCommonProperties,
+      shortcutProfile,
+      undoProfile,
+      totalUndosLeft,
+      latestUndoProfile,
+      undoVariant,
       incognitoStatus,
-      matchProfileData?.matchDetails?.locationText,
-      matchProfileData?.matchDetails?.isUsingTravelPass,
-      matchProfileData?.otherUserProfile?.matchCity,
       isFromGlobalSearch,
       userType,
       route.params.type,
