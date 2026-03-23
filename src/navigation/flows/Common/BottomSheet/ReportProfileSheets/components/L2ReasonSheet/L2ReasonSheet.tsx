@@ -10,7 +10,7 @@ import React, {
 
 import {
   BackWithShaftIcon,
-  BaseButton,
+  PrimaryButton,
   Divider,
   Radio,
   ReportIcon,
@@ -166,7 +166,7 @@ const L2ReasonSheet = ({
         />
       </Show>
       <View style={l2Reasons.length > 7 ? styles.bottomBtnWrapper : null}>
-        <BaseButton
+        <PrimaryButton
           isDisabled={isDisabled}
           isLoading={isLoading}
           label={buttonLabel}

@@ -1,4 +1,4 @@
-import { StyleSheet, Dimensions } from 'react-native';
+import { Platform, StyleSheet, Dimensions } from 'react-native';
 import {
   borderRadii,
   colors,
@@ -36,6 +36,7 @@ export const styles = StyleSheet.create({
     gap: 12,
     justifyContent: 'center',
     marginTop: dimensions[2],
+    paddingBottom: Platform.OS === 'ios' ? 0 : dimensions[6],
     paddingHorizontal: dimensions[5],
   },
   galleryButton: {

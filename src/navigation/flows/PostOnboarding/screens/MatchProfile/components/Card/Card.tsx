@@ -308,7 +308,7 @@ const CardContent = ({
         </PaddedWrapper>
         <Show when={!!otherUserProfile.userBio}>
           <BioWidget
-            showReplyButton
+            isShowReplyButton
             bioPromptResponses={[otherUserProfile.userBio!]}
             isPokeProfile={false}
             matchType={'schmooze'}

@@ -6,14 +6,21 @@ import {
 } from '@utils';
 import { QueryClient, UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
-import { getUndoSnoozeProfiles } from '@api';
 import useSchmoozedYouDataHandler from './useSchmoozedYouDataHandler';
 import { ProfileFullData } from './useGetProfileFullData';
 import { useEffect, useRef } from 'react';
 import firestore from '@react-native-firebase/firestore';
 import { useQueryClient } from '@providers';
+import { MatchProfile } from '@api/v3/matches/types';
 
-type APIResponse = Awaited<ReturnType<typeof getUndoSnoozeProfiles>>;
+type APIResponse = {
+  userVariant?: string;
+  schmoozedYou?: MatchProfile;
+  pendingMatch?: MatchProfile;
+  shortcut?: MatchProfile;
+  aiSearch?: MatchProfile;
+};
+
 type QueryData = APIResponse;
 interface Options<TData>
   extends Omit<
@@ -153,7 +160,7 @@ const useUndoProfileQuery = <T = QueryData>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      const data = await getUndoSnoozeProfiles({ authToken });
+      const data = {} as APIResponse;
       if (data.schmoozedYou) {
         addProfilesToCache([data.schmoozedYou]);
       }

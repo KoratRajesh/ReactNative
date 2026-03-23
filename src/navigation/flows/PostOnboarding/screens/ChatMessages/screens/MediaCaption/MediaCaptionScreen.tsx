@@ -16,7 +16,7 @@ import ImageCropPicker from 'react-native-image-crop-picker';
 import compressImageToMaxSize from '@utils/media/compressImageToMaxSize';
 
 const MediaCaptionScreen = ({ navigation, route }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const textInputRef = useRef<ChatInputboxRef>(null);
   const [localImage, setLocalImage] = useState(route.params.localImage);
   const [text, setText] = useState('');
@@ -41,8 +41,8 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
     setLocalImage(croppedImage.path);
   }, [route.params.localImage]);
   return (
-    <KeyboardAdjustableFrame>
-      <ScreenFrame colors={gradients.primaryBlack}>
+    <ScreenFrame colors={gradients.primaryBlack}>
+      <KeyboardAdjustableFrame keyboardGap={8}>
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header
             navigateToPrevScreen={navigateToPrevScreen}
@@ -53,7 +53,7 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
             source={{ uri: localImage }}
             style={{ flex: 1 }}
           />
-          <View style={styles.chatInputWrapper}>
+          <View style={[styles.chatInputWrapper, { paddingBottom: bottom }]}>
             <View style={styles.inputRow}>
               <ChatInputBox
                 ref={textInputRef}
@@ -85,8 +85,8 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
             </View>
           </View>
         </View>
-      </ScreenFrame>
-    </KeyboardAdjustableFrame>
+      </KeyboardAdjustableFrame>
+    </ScreenFrame>
   );
 };
 

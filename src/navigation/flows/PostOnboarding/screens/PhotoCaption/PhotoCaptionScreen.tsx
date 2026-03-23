@@ -448,20 +448,6 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     handleSave();
   }, [handleSave]);
 
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  useEffect(() => {
-    const listenerShow = Keyboard.addListener('keyboardDidShow', (event) =>
-      setKeyboardHeight(event.endCoordinates.height)
-    );
-    const listenerHide = Keyboard.addListener('keyboardDidHide', () =>
-      setKeyboardHeight(0)
-    );
-    return () => {
-      listenerShow.remove();
-      listenerHide.remove();
-    };
-  }, []);
-
   // Sync TextInput values via ref to avoid remounting on photo change
   useEffect(() => {
     inputRefs.current.forEach((ref, index) => {
@@ -919,11 +905,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
   return (
     <>
       <View style={[styles.container, wrapperStyle]}>
-        <KeyboardAdjustableFrame
-          style={{
-            marginBottom: keyboardHeight > 0 ? 8 : 36,
-          }}
-        >
+        <KeyboardAdjustableFrame keyboardGap={8}>
           <HeaderView
             title={`Photos ${selectedIndex + 1}/${selectedPhotos.length}`}
             onBackPress={onBackPress}

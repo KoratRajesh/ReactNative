@@ -33,7 +33,7 @@ import { navigate } from '@navigation/NavigationService';
 import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useAnimatedStyle } from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -46,6 +46,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
   });
   const { data: config } = useFetchInitData();
   const navigation = useNavigation<PostOnboardingNavigationProp>();
+  const isFocused = useIsFocused();
   // const [animationFinish, setAnimationFinish] = useState(false);
   const [showIntroModal, setShowIntroModal] = useState(false);
   // const [bsCardY, setBsCardY] = useState<number>(0);
@@ -65,13 +66,15 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
 
   useEffect(() => {
     // if (!animationFinish) return;
-    const shouldShowIntro =
-      !introShown && !(bookmarkIntroShown && !bookmarkTooltipShown);
-    if (shouldShowIntro) {
-      setShowIntroModal(true);
+    if (isFocused) {
+      const shouldShowIntro =
+        !introShown && !(bookmarkIntroShown && !bookmarkTooltipShown);
+      if (shouldShowIntro) {
+        setShowIntroModal(true);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [introShown, bookmarkIntroShown]);
+  }, [introShown, bookmarkIntroShown, isFocused]);
 
   const { data: aiCache } = useAIPromptCache();
   const { data: prompts = [] } = useUserDetailsQuery({

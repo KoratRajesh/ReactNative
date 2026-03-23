@@ -165,19 +165,6 @@ interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
   otherUserId: number;
 }
 
-type GetUndoSnoozeProfilesAPIPayload = BaseAPIPayload;
-interface GetUndoSnoozeProfilesAPIResponse extends BaseAPIResponse {
-  data: {
-    user_variant: string;
-    profiles: {
-      SCHMOOZED_YOU: MatchRaw;
-      PENDING_MATCH: MatchRaw;
-      SHORTCUT: MatchRaw;
-      U1_AI_SEARCH_REVEAL: MatchRaw;
-    };
-  };
-}
-
 interface GetSingleSchmoozedYouMatchAPIResponse extends BaseAPIResponse {
   data: MatchRaw;
 }
@@ -250,8 +237,6 @@ export type {
   GetSingleSchmoozedYouMatchAPIResponse,
   GetSyFiltersAPIResponse,
   GetSyFiltersAPIResponseRaw,
-  GetUndoSnoozeProfilesAPIPayload,
-  GetUndoSnoozeProfilesAPIResponse,
   InvitedCrushData,
   InvitedCrushDataRaw,
   MatchFeedbackPayload,

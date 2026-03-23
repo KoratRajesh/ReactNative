@@ -5,4 +5,5 @@ export interface Props {
   children: ReactNode;
   style?: ViewStyle;
   extraPadding?: number;
+  keyboardGap?: number;
 }

@@ -168,7 +168,17 @@ const ProfilePicTile = ({
           </Pressable>
         </Show>
         <Pressable
-          style={[styles.image, { borderRadius: 20, overflow: 'hidden' }]}
+          style={[
+            styles.image,
+            {
+              borderRadius: 20,
+              overflow: 'hidden',
+              backgroundColor:
+                variant === 'blue'
+                  ? colors.primary.blueShadesBlue_11
+                  : colors.greenShades.matchRecCard,
+            },
+          ]}
           onPress={onPress}
         >
           <Blurhash

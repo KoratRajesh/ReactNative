@@ -153,7 +153,6 @@ const AISearchScreen = ({ navigation, route }) => {
     );
   });
 
-  const { bottom } = useSafeAreaInsets();
   const renderItem = ({
     item,
     index,
@@ -1225,7 +1224,7 @@ const AISearchScreen = ({ navigation, route }) => {
       </View>
     );
   }, []);
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   useEffect(() => {
     if (initialSearchView) {
       isQuickActionButtonClicked.current = false;
@@ -1235,7 +1234,7 @@ const AISearchScreen = ({ navigation, route }) => {
     <ScreenFrame>
       <ImageBackground
         resizeMode="contain"
-        style={styles.imageBackgroundContainer}
+        style={[styles.imageBackgroundContainer, { marginBottom: bottom }]}
         source={
           isSearchFetching || !initialSearchView || source === 'GLOBAL'
             ? undefined
@@ -1245,7 +1244,7 @@ const AISearchScreen = ({ navigation, route }) => {
         <KeyboardAdjustableFrame
           key={initialSearchView ? 'initial' : 'search_results'}
           extraPadding={!initialSearchView ? 0 : undefined}
-          style={styles.keyboardAdjustableFrame}
+          keyboardGap={source === 'GLOBAL' ? 0 : 4}
         >
           <View style={styles.mainContentContainer}>
             <View
@@ -1758,9 +1757,6 @@ const styles = StyleSheet.create({
   itemRelativeContainer: {
     position: 'relative',
   },
-  keyboardAdjustableFrame: {
-    marginBottom: 24,
-  },
   lottieAnimation: {
     height: 171,
     width: '100%',
@@ -2053,6 +2049,7 @@ const SearchBar = React.memo<{
         />
         <View style={styles.buttonWrapper}>
           <PrimaryButton
+            borderWidth={searchTerm.length < 2 ? 1.2 : 0}
             isDisabled={searchTerm.length < 2}
             label="Search"
             size="md"
