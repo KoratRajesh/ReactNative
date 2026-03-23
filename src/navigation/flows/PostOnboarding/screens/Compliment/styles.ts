@@ -7,6 +7,9 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingRight: 20,
   },
+  inputContainer: {
+    paddingTop: 8,
+  },
   tileWrapper: {
     marginBottom: dimensions[2],
   },

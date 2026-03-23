@@ -1,5 +1,5 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 
 const borderColor = '#494D51';
 const bgColor = '#282D33';
@@ -17,6 +17,7 @@ export default StyleSheet.create({
     borderColor: borderColor,
     borderRadius: borderRadii.xs,
     borderWidth: borderWidths.normal,
+    marginBottom: Platform.OS === 'ios' ? 34 : 0,
     marginHorizontal: dimensions[3],
     padding: dimensions[2],
   },

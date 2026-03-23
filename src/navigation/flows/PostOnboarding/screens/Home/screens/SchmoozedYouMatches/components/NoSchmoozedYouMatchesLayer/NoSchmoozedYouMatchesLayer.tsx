@@ -480,6 +480,10 @@ const NoSchmoozedYouMatchesLayer = () => {
       setEmptyNudgeIndex(currentIndex);
     }
   };
+  const onEmptyCardSnapToItem = (currentIndex: number) => {
+    prevEmptyIndexRef.current = currentIndex;
+    setEmptyNudgeIndex(currentIndex);
+  };
 
   return (
     <>
@@ -562,6 +566,7 @@ const NoSchmoozedYouMatchesLayer = () => {
               renderItem={renderEmptyCardItem}
               width={Dimensions.get('screen').width}
               onProgressChange={onEmptyCardProgressChange}
+              onSnapToItem={onEmptyCardSnapToItem}
             />
             {emptyNudgeCards?.length > 1 && (
               <View style={styles.bulletsWrap}>

@@ -708,14 +708,15 @@ const useReactToMatchMutation = ({
         ).length ?? 0) > 0
       ) {
         localUserAppConfig['boostProfileIntroCardShown'] = true;
+        const bucket = 'boost_intro_card';
         const boostProfileIntroCard: MemeSwipeableItem = {
-          id: -16,
+          id: -101,
           hasAudio: false,
           meta: '',
           score: 0,
           type: 'image',
           tags: [],
-          bucket: 'boost_intro_card',
+          bucket: bucket,
           thumbnailUrl: '',
           blurhash: '',
           contentUrl: '',
@@ -728,8 +729,11 @@ const useReactToMatchMutation = ({
           QueryKeyGenerator.SwipeableMemes(),
           (oldData: SwipeableContentQueryData) => {
             if (!oldData) return oldData;
+            if (oldData.list.some((item) => item.bucket === bucket)) {
+              return oldData;
+            }
             const updatedList = oldData.list.filter(
-              (item) => item.bucket !== 'boost_intro_card'
+              (item) => item.bucket !== bucket
             );
             return {
               ...oldData,

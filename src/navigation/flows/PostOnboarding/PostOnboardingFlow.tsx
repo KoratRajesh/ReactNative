@@ -984,14 +984,15 @@ const PostOnboardingFlow = () => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   }, [navigation]);
   const insertRelegionSelectionCard = useCallback(() => {
+    const bucket = 'religion_selection_card';
     const religionCard: MemeSwipeableItem = {
-      id: -17,
+      id: -103,
       hasAudio: false,
       meta: '',
       score: 0,
       type: 'image',
       tags: [],
-      bucket: 'religion_selection_card',
+      bucket: bucket,
       thumbnailUrl: '',
       blurhash: '',
       contentUrl: '',
@@ -1004,8 +1005,11 @@ const PostOnboardingFlow = () => {
       QueryKeyGenerator.SwipeableMemes(),
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'religion_selection_card'
+          (item) => item.bucket !== bucket
         );
         return {
           ...oldData,
@@ -1019,14 +1023,15 @@ const PostOnboardingFlow = () => {
     );
   }, [client]);
   const insertIntrestSelectionCard = useCallback(() => {
+    const bucket = 'intrest_selection_card';
     const intrestCard: MemeSwipeableItem = {
-      id: -18,
+      id: -104,
       hasAudio: false,
       meta: '',
       score: 0,
       type: 'image',
       tags: [],
-      bucket: 'intrest_selection_card',
+      bucket: bucket,
       thumbnailUrl: '',
       blurhash: '',
       contentUrl: '',
@@ -1039,8 +1044,11 @@ const PostOnboardingFlow = () => {
       QueryKeyGenerator.SwipeableMemes(),
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'intrest_selection_card'
+          (item) => item.bucket !== bucket
         );
         return {
           ...oldData,
@@ -1063,14 +1071,15 @@ const PostOnboardingFlow = () => {
       await refetchProfiles();
       if (isForCreate) {
         startTrackingShortcutTooltip();
+        const bucket = 'shortcut_intro_card';
         const shortcutIntroCard: MemeSwipeableItem = {
-          id: -16,
+          id: -105,
           hasAudio: false,
           meta: '',
           score: 0,
           type: 'image',
           tags: [],
-          bucket: 'shortcut_intro_card',
+          bucket: bucket,
           thumbnailUrl: '',
           blurhash: '',
           contentUrl: '',
@@ -1083,8 +1092,11 @@ const PostOnboardingFlow = () => {
           QueryKeyGenerator.SwipeableMemes(),
           (oldData: SwipeableContentQueryData) => {
             if (!oldData) return oldData;
+            if (oldData.list.some((item) => item.bucket === bucket)) {
+              return oldData;
+            }
             const updatedList = oldData.list.filter(
-              (item) => item.bucket !== 'shortcut_intro_card'
+              (item) => item.bucket !== bucket
             );
             return {
               ...oldData,
@@ -1102,14 +1114,15 @@ const PostOnboardingFlow = () => {
   );
 
   const handleGlobalAiSearchMemecard = useCallback(() => {
+    const bucket = 'global_ai_search_card';
     const memeCard: MemeSwipeableItem = {
-      id: -16,
+      id: -106,
       hasAudio: false,
       meta: '',
       score: 0,
       type: 'image',
       tags: [],
-      bucket: 'global_ai_search_card',
+      bucket: bucket,
       thumbnailUrl: '',
       blurhash: '',
       contentUrl: '',
@@ -1122,8 +1135,11 @@ const PostOnboardingFlow = () => {
       QueryKeyGenerator.SwipeableMemes(),
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'global_ai_search_card'
+          (item) => item.bucket !== bucket
         );
         return {
           ...oldData,
@@ -1134,14 +1150,15 @@ const PostOnboardingFlow = () => {
   }, [client]);
   //Expand match filter Logic
   const addExpandMatchFilterCard = useCallback(() => {
+    const bucket = 'expand_match_filter_card';
     const expandMatchFilterCard: MemeSwipeableItem = {
-      id: -16,
+      id: -107,
       hasAudio: false,
       meta: '',
       score: 0,
       type: 'image',
       tags: [],
-      bucket: 'expand_match_filter_card',
+      bucket: bucket,
       thumbnailUrl: '',
       blurhash: '',
       contentUrl: '',
@@ -1154,8 +1171,11 @@ const PostOnboardingFlow = () => {
       QueryKeyGenerator.SwipeableMemes(),
       (oldData: SwipeableContentQueryData) => {
         if (!oldData?.list) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'expand_match_filter_card'
+          (item) => item.bucket !== bucket
         );
         return {
           ...oldData,
@@ -1172,14 +1192,15 @@ const PostOnboardingFlow = () => {
   const { data: curatedForYou, refetch: refetchOracleCuratedForYou } =
     useOracleCuratedForYouQuery({});
   const insertCuratedProfilesCard = useCallback(() => {
+    const bucket = 'curated_profiles_card';
     const curatedProfilesCard: MemeSwipeableItem = {
-      id: -16,
+      id: -108,
       hasAudio: false,
       meta: '',
       score: 0,
       type: 'image',
       tags: [],
-      bucket: 'curated_profiles_card',
+      bucket: bucket,
       thumbnailUrl: '',
       blurhash: '',
       contentUrl: '',
@@ -1192,8 +1213,11 @@ const PostOnboardingFlow = () => {
       QueryKeyGenerator.SwipeableMemes(),
       (oldData: SwipeableContentQueryData) => {
         if (!oldData) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'curated_profiles_card'
+          (item) => item.bucket !== bucket
         );
         return {
           ...oldData,
@@ -1669,14 +1693,15 @@ const PostOnboardingFlow = () => {
         }
         if (interventionData.type === 'BLIND_DATE_SURVEY') {
           if (interventionData.subtype === 'MEME_CARD') {
+            const bucket = 'blind_date_survey_card';
             const freeCompCard: MemeSwipeableItem = {
-              id: -16,
+              id: -109,
               hasAudio: false,
               meta: '',
               score: 0,
               type: 'image',
               tags: [],
-              bucket: 'blind_date_survey_card',
+              bucket: bucket,
               thumbnailUrl: '',
               blurhash: '',
               contentUrl: '',
@@ -1689,8 +1714,11 @@ const PostOnboardingFlow = () => {
               QueryKeyGenerator.SwipeableMemes(),
               (oldData: SwipeableContentQueryData) => {
                 if (!oldData) return oldData;
+                if (oldData.list.some((item) => item.bucket === bucket)) {
+                  return oldData;
+                }
                 const updatedList = oldData.list.filter(
-                  (item) => item.bucket !== 'blind_date_survey_card'
+                  (item) => item.bucket !== bucket
                 );
                 return {
                   ...oldData,
@@ -3182,14 +3210,15 @@ const PostOnboardingFlow = () => {
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
     const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
     if (shownDate !== todayDateString && maxCount > shownCount) {
+      const bucket = 'free_compliment_card';
       const freeCompCard: MemeSwipeableItem = {
-        id: -16,
+        id: -110,
         hasAudio: false,
         meta: '',
         score: 0,
         type: 'image',
         tags: [],
-        bucket: 'free_compliment_card',
+        bucket: bucket,
         thumbnailUrl: '',
         blurhash: '',
         contentUrl: '',
@@ -3202,8 +3231,11 @@ const PostOnboardingFlow = () => {
         QueryKeyGenerator.SwipeableMemes(),
         (oldData: SwipeableContentQueryData) => {
           if (!oldData) return oldData;
+          if (oldData.list.some((item) => item.bucket === bucket)) {
+            return oldData;
+          }
           const updatedList = oldData.list.filter(
-            (item) => item.bucket !== 'free_compliment_card'
+            (item) => item.bucket !== bucket
           );
           return {
             ...oldData,

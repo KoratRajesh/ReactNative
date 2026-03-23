@@ -130,16 +130,15 @@ import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const MIN_BOTTOM_PADDING = dimensions[5];
-
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const [actionType, setActionType] = useState<AIHelperCallbackEnum>();
   const [messageId, setMessageId] = useState<string>();
   const [prefilledInput, setPrefilledInput] = useState('');
+
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
+    paddingBottom: bottom,
   };
   const wrapperTopStyle = {
     paddingTop: Math.max(dimensions[12], top),
@@ -1781,7 +1780,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             {isDeleted ||
             isSchmoozeStoriesChatRoom ||
             chatRoomDetailsLoading ? (
-              <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+              <KeyboardAdjustableFrame
+                keyboardGap={4}
+                style={styles.keyboardFrame}
+              >
                 <FastImage
                   source={require('@images/common/doodle-black.webp')}
                   style={styles.doodle}
@@ -1896,7 +1898,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   switch (sceneRoute.key) {
                     case 'chat':
                       return (
-                        <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+                        <KeyboardAdjustableFrame
+                          keyboardGap={4}
+                          style={styles.keyboardFrame}
+                        >
                           <FastImage
                             source={require('@images/common/doodle-black.webp')}
                             style={styles.doodle}

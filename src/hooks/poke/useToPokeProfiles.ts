@@ -21,14 +21,15 @@ const useToPokeProfiles = () => {
   const { mutate: initData } = useInitDataMutation();
   const client = useQueryClient();
   const addPokeIntroCard = useCallback(() => {
+    const bucket = 'poke_intro_card';
     const pokeIntroCard: MemeSwipeableItem = {
-      id: -16,
+      id: -102,
       hasAudio: false,
       meta: '',
       score: 0,
       type: 'image',
       tags: [],
-      bucket: 'poke_intro_card',
+      bucket: bucket,
       thumbnailUrl: '',
       blurhash: '',
       contentUrl: '',
@@ -41,8 +42,11 @@ const useToPokeProfiles = () => {
       QueryKeyGenerator.SwipeableMemes(),
       (oldData: SwipeableContentQueryData) => {
         if (!oldData?.list) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
         const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'poke_intro_card'
+          (item) => item.bucket !== bucket
         );
         return {
           ...oldData,

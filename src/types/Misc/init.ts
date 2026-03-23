@@ -397,6 +397,8 @@ interface UserAppConfig {
     lifetimeShowCount: number;
     lastShownTs: number;
   };
+  syAdvancedFilterFTUEShown: boolean;
+  undoTipsShown: boolean;
 }
 
 interface Chat {

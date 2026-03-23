@@ -15,13 +15,26 @@ import type { Props } from './types';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 const ANIMATION_DURATION = 100;
-const KeyboardAdjustableFrame = ({ children, style, extraPadding }: Props) => {
+const KeyboardAdjustableFrame = ({
+  children,
+  style,
+  extraPadding,
+  keyboardGap,
+}: Props) => {
   return Platform.OS === 'ios' ? (
-    <KeyboardAdjustableFrameIos extraPadding={extraPadding} style={style}>
+    <KeyboardAdjustableFrameIos
+      extraPadding={extraPadding}
+      keyboardGap={keyboardGap}
+      style={style}
+    >
       {children}
     </KeyboardAdjustableFrameIos>
   ) : (
-    <KeyboardAdjustableFrameAndroid extraPadding={extraPadding} style={style}>
+    <KeyboardAdjustableFrameAndroid
+      extraPadding={extraPadding}
+      keyboardGap={keyboardGap}
+      style={style}
+    >
       {children}
     </KeyboardAdjustableFrameAndroid>
   );
@@ -30,6 +43,7 @@ const KeyboardAdjustableFrameIos = ({
   children,
   style,
   extraPadding,
+  keyboardGap,
 }: Props) => {
   const animatedKeyboardHeight = useSharedValue(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -76,9 +90,8 @@ const KeyboardAdjustableFrameIos = ({
     return {
       flex: 1,
       paddingBottom: Math.max(
-        0,
-        extraPadding ??
-          keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
+        MIN_BOTTOM_PADDING - bottom,
+        extraPadding ?? keyboardHeight - bottom + (keyboardGap ?? 0)
       ),
     };
   });
@@ -94,6 +107,7 @@ const KeyboardAdjustableFrameAndroid = ({
   children,
   style,
   extraPadding,
+  keyboardGap,
 }: Props) => {
   const { height } = useKeyboardInsets();
   const { bottom } = useSafeAreaInsets();
@@ -141,9 +155,8 @@ const KeyboardAdjustableFrameAndroid = ({
     return {
       flex: 1,
       paddingBottom: Math.max(
-        0,
-        extraPadding ??
-          keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
+        MIN_BOTTOM_PADDING - bottom,
+        extraPadding ?? keyboardHeight - bottom + (keyboardGap ?? 0)
       ),
     };
   });

@@ -3,7 +3,7 @@ import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
 import { Modal, Pressable, View } from 'react-native';
 import { memo, useCallback } from 'react';
 // import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useInitDataMutation } from '@hooks';
 import { colors } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
@@ -21,13 +21,18 @@ const AdvancedFilterFTUE = ({
   onPressAction,
   activeFilterCount,
 }: AdvancedFilterFTUEProps) => {
+  const { mutate: initMutate } = useInitDataMutation();
+  const hideFTUE = useCallback(() => {
+    initMutate({ syAdvancedFilterFTUEShown: true });
+  }, [initMutate]);
+
   const handleClose = useCallback(() => {
+    hideFTUE();
     onClose();
-    primitiveStorage.set(MetaInfoStorageKeys.SYAdvancedFilterFTUEShown, 'true');
-  }, [onClose]);
+  }, [onClose, hideFTUE]);
 
   const handlePressAction = useCallback(() => {
-    primitiveStorage.set(MetaInfoStorageKeys.SYAdvancedFilterFTUEShown, 'true');
+    hideFTUE();
     onPressAction();
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.SchmoozedYouScreen,
@@ -38,7 +43,7 @@ const AdvancedFilterFTUE = ({
     //     syProfiles: syProfilesCount,
     //   },
     // });
-  }, [onPressAction]);
+  }, [onPressAction, hideFTUE]);
 
   return (
     <Modal

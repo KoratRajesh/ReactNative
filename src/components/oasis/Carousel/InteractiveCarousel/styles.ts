@@ -13,6 +13,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: 184,
   },
+  bgWrap: {
+    borderRadius: 16,
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   captionText: {
     color: colors.typography.onyx,
     paddingBottom: 28,
