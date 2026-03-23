@@ -8,6 +8,11 @@ const styles = StyleSheet.create({
     height: dimensions[14],
     width: dimensions[14],
   },
+  botLastMessage: {
+    color: colors.typography.onyx,
+    flexShrink: 1,
+    marginRight: dimensions[2],
+  },
   callButton: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -53,7 +58,9 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[2],
   },
   subtitle: {
-    color: colors.typography.onyx,
+    color: colors.typography.typoSecondary,
+    flexShrink: 1,
+    marginRight: dimensions[2],
   },
 });
 

@@ -254,10 +254,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
           <FastImage
             source={{ uri: firstPersona?.personaImage }}
             style={{
-              borderRadius: dimensions[5],
-              height: dimensions[10],
-              marginRight: dimensions[2],
-              width: dimensions[10],
+              borderRadius: borderRadii.full,
+              height: 52,
+              marginRight: dimensions[3],
+              aspectRatio: 1,
             }}
           />
           <View style={{ flex: 1 }}>
@@ -265,8 +265,11 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
               {firstPersona?.personaName ?? 'AI companion'}
             </StyledText>
             <StyledText
-              style={{ color: colors.typography.typoSecondary }}
               variant="b2-m"
+              style={{
+                color: colors.typography.typoSecondary,
+                marginTop: dimensions[2],
+              }}
             >
               {personaSubtitle}
             </StyledText>
@@ -313,7 +316,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         <View
           style={{
             flex: 1,
-            justifyContent: 'space-evenly',
+            justifyContent: 'center',
           }}
         >
           <InviteFriendsCard />
@@ -322,6 +325,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
               width: '100%',
               alignItems: 'center',
               justifyContent: 'center',
+              marginVertical: dimensions[10],
             }}
           >
             <ArrowDivider height={6} width={114} />

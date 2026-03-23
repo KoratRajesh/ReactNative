@@ -9,7 +9,7 @@ import {
 import React, { useEffect, useState } from 'react';
 
 import { Persona } from '@api/v1/ai-bot/types';
-import { Show, StyledText, Tag } from '@components';
+import { ArrowIcon, Show, StyledText, Tag } from '@components';
 import { RECENTLY_CALLED_KEY } from '../../../AiBotV2/constants';
 import {
   useAIBotV2Personas,
@@ -104,8 +104,8 @@ const BotCard = React.memo(
             <StyledText variant="b1-m">{persona.personaName}</StyledText>
             <StyledText
               numberOfLines={1}
-              style={styles.subtitle}
-              variant="b2-i"
+              style={isBotLastMessage ? styles.botLastMessage : styles.subtitle}
+              variant={isBotLastMessage ? 'b2-m' : 'b2-mi'}
             >
               {subtitle}
             </StyledText>
@@ -155,7 +155,7 @@ const AICompanionTab = () => {
   const { data: personas, isLoading } = useAIBotV2Personas({});
   const { data: userId } = useUserDetailsQuery({ select: (d) => d.userId });
   const [chatrooms, setChatrooms] = useState<AICompanionChatroom[]>([]);
-
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
   useEffect(() => {
     if (!userId || !personas?.length) return;
 
@@ -191,12 +191,44 @@ const AICompanionTab = () => {
       data={personas}
       keyExtractor={(item) => String(item.personaId)}
       showsVerticalScrollIndicator={false}
+      ListFooterComponent={
+        <TouchableOpacity
+          style={{
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginTop: dimensions[8],
+            flexDirection: 'row',
+          }}
+          onPress={() => {
+            navigation.navigate('PersonaSelectionScreen');
+          }}
+        >
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+            See all companions
+          </StyledText>
+          <View style={{ marginTop: dimensions[0.5] }}>
+            <ArrowIcon color={colors.primary.yaleBlue} />
+          </View>
+        </TouchableOpacity>
+      }
       ListHeaderComponent={
-        <View style={{ paddingHorizontal: dimensions[5] }}>
-          <StyledText style={{ marginTop: dimensions[4] }} variant="h4">
+        <View
+          style={{
+            paddingHorizontal: dimensions[5],
+            marginBottom: dimensions[5],
+          }}
+        >
+          <StyledText style={{ marginTop: dimensions[2] }} variant="h4">
             Choose your AI companion
           </StyledText>
-          <StyledText style={{ marginTop: dimensions[1] }} variant="b2-i">
+          <StyledText
+            variant="b2-i"
+            style={{
+              marginTop: dimensions[1],
+              color: colors.divider.dividerDark,
+            }}
+          >
             Judgement free zone
           </StyledText>
         </View>

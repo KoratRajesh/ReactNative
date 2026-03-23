@@ -15,7 +15,6 @@ const styles = StyleSheet.create({
   },
   tabSwitcherWrapper: {
     borderBottomColor: colors.divider.dividerBlueDiv,
-    borderBottomWidth: 1.2,
     paddingHorizontal: dimensions[5],
   },
   unreadSign: {

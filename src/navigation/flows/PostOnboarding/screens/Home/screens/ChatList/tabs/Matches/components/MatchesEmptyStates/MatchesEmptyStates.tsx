@@ -387,7 +387,11 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         </View>
       </Show>
       <TouchableOpacity
-        style={{ marginBottom: dimensions[4] }}
+        style={{
+          marginBottom: dimensions[4],
+          overflow: 'hidden',
+          borderRadius: borderRadii['3xl'],
+        }}
         onPress={() =>
           navigation.navigate('PersonaSelectionScreen', {
             screen: 'PersonaSelectionScreen',
@@ -400,7 +404,6 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
           end={{ x: 1, y: 0 }}
           start={{ x: 0, y: 0 }}
           style={{
-            padding: dimensions[2],
             borderRadius: borderRadii['3xl'],
             flexDirection: 'row',
             gap: dimensions[2],
@@ -410,11 +413,14 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
           <FastImage
             resizeMode={'contain'}
             source={require('@images/ai-bot-screen/ai-companion-men.webp')}
-            style={{ width: 113, height: 60 }}
+            style={{ width: 113, height: 60, marginLeft: dimensions[2] }}
           />
           <StyledText
-            style={{ color: colors.typography.typoWhite }}
             variant="h4"
+            style={{
+              color: colors.typography.typoWhite,
+              padding: dimensions[2],
+            }}
           >
             Talk with AI Companion
           </StyledText>

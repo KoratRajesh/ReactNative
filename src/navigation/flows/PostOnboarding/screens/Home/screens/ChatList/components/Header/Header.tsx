@@ -10,6 +10,7 @@ import { getChatTabs } from '../../tabs';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { NewMatchesSection } from '../../tabs/Matches/components';
 
 const Header = ({
   selectedTab,
@@ -34,7 +35,8 @@ const Header = ({
       style={{
         borderBottomRightRadius: borderRadii.xl,
         borderBottomLeftRadius: borderRadii.xl,
-        gap: dimensions[4],
+        gap: dimensions[3],
+        paddingBottom: dimensions[4],
       }}
     >
       <View style={styles.header}>
@@ -69,6 +71,7 @@ const Header = ({
           onChange={changeSelectedTab}
         />
       </View>
+      {selectedTab === 'Matches' && <NewMatchesSection />}
     </LinearGradient>
   );
 };
