@@ -25,4 +25,3 @@ export { default as TwoXProfilesCard } from './TwoXProfilesCard';
 export { default as MemeExhaustionShortcutCard } from './MemeExhaustionShortcutCard';
 export { default as ShortcutWidget } from './ShortcutWidget';
 export { default as CurrentLocationModal } from './CurrentLocationModal';
-export { default as UndoSnoozeWidget } from './UndoSnoozeWidget';

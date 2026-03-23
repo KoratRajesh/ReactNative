@@ -112,14 +112,6 @@ type SyFlatListItem = {
 };
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const [showFilterFTUENudge, setShowFilterFTUENudge] = useState(false);
-  useEffect(() => {
-    const ftueKey = primitiveStorage.getString(
-      MetaInfoStorageKeys.SYAdvancedFilterFTUEShown
-    );
-    if (!ftueKey) {
-      setShowFilterFTUENudge(true);
-    }
-  }, []);
   const { data: pokeProfilesData } = useToPokeProfiles();
   const { data: initData } = useFetchInitData();
   const { mutate: initMutate } = useInitDataMutation();
@@ -1327,6 +1319,16 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     user?.sunsign,
   ]);
 
+  useEffect(() => {
+    if (initData?.userAppConfig) {
+      const isFTUEShown =
+        initData?.userAppConfig?.syAdvancedFilterFTUEShown ?? false;
+      if (!isFTUEShown && showProfileListingView) {
+        setShowFilterFTUENudge(true);
+      }
+    }
+  }, [initData?.userAppConfig, showProfileListingView]);
+
   return (
     <>
       <ScreenFrame>
@@ -1540,7 +1542,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       </Modal>
       <AdvancedFilterFTUE
         activeFilterCount={activeFilterCount}
-        isVisible={showProfileListingView ? showFilterFTUENudge : false}
+        isVisible={showFilterFTUENudge}
         onClose={() => setShowFilterFTUENudge(false)}
         onPressAction={() => {
           setShowFilterFTUENudge(false);

@@ -131,8 +131,10 @@ const RenderedComponent = ({
     case 'PROMPTS':
       return (
         <Prompt
+          key="PROMPTS"
           bioPromptResponses={localMatch.otherUserProfile.bioPromptResponses}
           index={section === 'PROMPTS' ? index : 0}
+          type="PROMPT"
         />
       );
 
@@ -169,6 +171,7 @@ const RenderedComponent = ({
       );
       return (
         <Prompt
+          key="BIO"
           index={0}
           type="BIO"
           bioPromptResponses={[

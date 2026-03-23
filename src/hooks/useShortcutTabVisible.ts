@@ -36,17 +36,18 @@ const useShortcutTabVisible = (): boolean => {
 
   // Compute eligibility
   const isEligibleForShortcut = useMemo(() => {
+    if (!shortcutData) return undefined;
     const lastPage = shortcutData?.pages?.[shortcutData.pages.length - 1];
     if (!lastPage) return false;
     return (
       lastPage.isEligibleForShortcutV2 ||
       (lastPage.pendingMatchesTotalCount ?? 0) > 0
     );
-  }, [shortcutData?.pages]);
+  }, [shortcutData]);
 
   // Sync state & storage
   useEffect(() => {
-    // if (isEligibleForShortcut === undefined) return;
+    if (isEligibleForShortcut === undefined) return;
     if (!visible && isEligibleForShortcut) {
       setStorageValue(MetaInfoStorageKeys.isEligibleForShortcut, true);
       setVisible(true);

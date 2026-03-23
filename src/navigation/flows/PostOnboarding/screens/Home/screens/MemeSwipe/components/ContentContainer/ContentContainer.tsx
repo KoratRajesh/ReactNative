@@ -87,14 +87,15 @@ const ContentContainer = ({
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
     const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
     if (shownDate !== todayDateString && maxCount > shownCount) {
+      const bucket = 'free_compliment_card';
       const freeCompCard: MemeSwipeableItem = {
-        id: -16,
+        id: -113,
         hasAudio: false,
         meta: '',
         score: 0,
         type: 'image',
         tags: [],
-        bucket: 'free_compliment_card',
+        bucket: bucket,
         thumbnailUrl: '',
         blurhash: '',
         contentUrl: '',
@@ -107,8 +108,11 @@ const ContentContainer = ({
         QueryKeyGenerator.SwipeableMemes(),
         (oldData: SwipeableContentQueryData) => {
           if (!oldData || !oldData.list) return oldData;
+          if (oldData.list.some((item) => item.bucket === bucket)) {
+            return oldData;
+          }
           const updatedList = oldData.list.filter(
-            (item) => item.bucket !== 'free_compliment_card'
+            (item) => item.bucket !== bucket
           );
           return {
             ...oldData,
@@ -172,14 +176,15 @@ const ContentContainer = ({
       !configData.userAppConfig.aiCompanionIntroCardShown &&
       activityDaysCondition
     ) {
+      const bucket = 'ai_companion_intro_card';
       const aiCompanionIntroCard: MemeSwipeableItem = {
-        id: -16,
+        id: -114,
         hasAudio: false,
         meta: '',
         score: 0,
         type: 'image',
         tags: [],
-        bucket: 'ai_companion_intro_card',
+        bucket: bucket,
         thumbnailUrl: '',
         blurhash: '',
         contentUrl: '',
@@ -192,8 +197,11 @@ const ContentContainer = ({
         QueryKeyGenerator.SwipeableMemes(),
         (oldData: SwipeableContentQueryData) => {
           if (!oldData || !oldData.list) return oldData;
+          if (oldData.list.some((item) => item.bucket === bucket)) {
+            return oldData;
+          }
           const updatedList = oldData.list.filter(
-            (item) => item.bucket !== 'ai_companion_intro_card'
+            (item) => item.bucket !== bucket
           );
           const insertAt = 4;
           const safeIndex = Math.min(insertAt, updatedList?.length ?? 0);
@@ -533,7 +541,9 @@ const ContentContainer = ({
           args.data.bucket === 'religion_selection_card' ||
           args.data.bucket === 'intrest_selection_card' ||
           args.data.bucket === 'global_ai_search_card' ||
-          args.data.bucket === 'curated_profiles_card'
+          args.data.bucket === 'curated_profiles_card' ||
+          args.data.bucket === 'blind_date_survey_card' ||
+          (args.data.id <= -101 && args.data.id >= -200)
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {

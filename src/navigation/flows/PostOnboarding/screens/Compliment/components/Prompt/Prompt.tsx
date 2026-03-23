@@ -190,6 +190,7 @@ const Prompt = ({ bioPromptResponses, index, type }: Props) => {
         contentContainerStyle={styles.scrollWrapper}
         data={bioPromptResponses}
         decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
+        keyExtractor={(_, i) => i.toString()}
         keyboardShouldPersistTaps="handled"
         renderItem={renderItem}
         scrollEnabled={bioPromptResponses.length > 1}

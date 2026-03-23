@@ -35,7 +35,9 @@ import {
 } from '../Compliment/components';
 import { SchmoozedYouSheet } from '../MatchRec/components';
 import { Props } from './types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const PokeComplimentScreen = ({ navigation, route }: Props) => {
+  const { bottom } = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
   const { index, section: selectedSection, memes, userProfile } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
@@ -403,6 +405,7 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
           flex: 1,
           flexDirection: 'column',
           justifyContent: 'space-between',
+          paddingBottom: bottom,
         }}
       >
         <ComplimentHeader
@@ -415,11 +418,7 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
           }
           onTap0Count={onTap0Count}
         />
-        <KeyboardAdjustableFrame
-          style={{
-            marginBottom: keyboardHeight > 0 ? 8 : 24,
-          }}
-        >
+        <KeyboardAdjustableFrame keyboardGap={Platform.OS === 'ios' ? 0 : 8}>
           <ScrollView
             ref={scrollRef}
             automaticallyAdjustContentInsets

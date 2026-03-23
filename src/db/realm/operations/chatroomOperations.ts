@@ -1,3 +1,5 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { primitiveStorage } from '@storage';
 import { DBChatroom } from '@types';
 import { Realm, UpdateMode } from 'realm';
 
@@ -8,9 +10,21 @@ const addChatroomToRealm = ({
   realm: Realm;
   chatroom: DBChatroom;
 }) => {
-  realm.write(() => {
-    realm.create('Chatroom', chatroom, UpdateMode.Modified);
-  });
+  try {
+    realm.write(() => {
+      realm.create('Chatroom', chatroom, UpdateMode.Modified);
+    });
+  } catch (error) {
+    console.error('Error adding chatroom to realm:', error);
+    AnalyticsManager.logEvent({
+      eventName: 'addChatroomToRealmError',
+      eventType: EventEnum.ChatroomV2,
+      properties: {
+        errorMessage: error instanceof Error ? error.message : 'Unknown_error',
+        userId: primitiveStorage.getNumber('userId') || -1,
+      },
+    });
+  }
 };
 
 const addChatroomsToRealm = ({
@@ -20,11 +34,23 @@ const addChatroomsToRealm = ({
   realm: Realm;
   chatrooms: DBChatroom[];
 }) => {
-  realm.write(() => {
-    chatrooms.forEach((chatroom) => {
-      realm.create('Chatroom', chatroom, UpdateMode.Modified);
+  try {
+    realm.write(() => {
+      chatrooms.forEach((chatroom) => {
+        realm.create('Chatroom', chatroom, UpdateMode.Modified);
+      });
     });
-  });
+  } catch (error) {
+    console.error('Error adding chatrooms to realm:', error);
+    AnalyticsManager.logEvent({
+      eventName: 'addChatroomsToRealmError',
+      eventType: EventEnum.ChatroomV2,
+      properties: {
+        errorMessage: error instanceof Error ? error.message : 'Unknown_error',
+        userId: primitiveStorage.getNumber('userId') || -1,
+      },
+    });
+  }
 };
 
 const deleteChatroomFromRealm = ({
@@ -34,12 +60,24 @@ const deleteChatroomFromRealm = ({
   realm: Realm;
   chatroomId: string;
 }) => {
-  realm.write(() => {
-    const object = realm.objectForPrimaryKey('Chatroom', chatroomId);
-    if (object) {
-      realm.delete(object);
-    }
-  });
+  try {
+    realm.write(() => {
+      const object = realm.objectForPrimaryKey('Chatroom', chatroomId);
+      if (object) {
+        realm.delete(object);
+      }
+    });
+  } catch (error) {
+    console.error('Error deleting chatroom from realm:', error);
+    AnalyticsManager.logEvent({
+      eventName: 'deleteChatroomFromRealmError',
+      eventType: EventEnum.ChatroomV2,
+      properties: {
+        errorMessage: error instanceof Error ? error.message : 'Unknown_error',
+        userId: primitiveStorage.getNumber('userId') || -1,
+      },
+    });
+  }
 };
 
 export { deleteChatroomFromRealm, addChatroomToRealm, addChatroomsToRealm };

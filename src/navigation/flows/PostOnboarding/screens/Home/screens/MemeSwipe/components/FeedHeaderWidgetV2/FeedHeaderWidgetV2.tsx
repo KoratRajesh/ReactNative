@@ -45,7 +45,6 @@ import { useWidgetRotation } from './useWidgetRotation';
 const UNDO_COUNTDOWN = 8;
 const sessionLoggedWidgetTypes = new Set<string>();
 let lastSessionId = '';
-let initialUndoIdToIgnore: number | null | undefined = undefined; // Persistent across the app process
 
 const FeedHeaderWidgetV2 = () => {
   const isFocused = useIsFocused();
@@ -80,6 +79,9 @@ const FeedHeaderWidgetV2 = () => {
   const u2PokesCount = useMemo(() => {
     return syGrid?.find((item) => item.title === 'POKE')?.data?.length ?? 0;
   }, [syGrid]);
+  const firstSyPokeProfile = useMemo(() => {
+    return syGrid?.find((item) => item.title === 'POKE')?.data?.[0];
+  }, [syGrid]);
 
   const pokeProfiles = pokeProfilesData?.suggestions ?? [];
   const pokeProfile = pokeProfiles?.[0];
@@ -89,24 +91,8 @@ const FeedHeaderWidgetV2 = () => {
   const isInsightRevealed =
     !lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount !== 0;
 
-  // Capture the first UNDO profile that exists on app load to ignore it (persistent across the session)
-  useEffect(() => {
-    if (!isFocused) return;
-    if (initialUndoIdToIgnore === undefined && undoInfo !== undefined) {
-      initialUndoIdToIgnore =
-        undoInfo?.pendingMatch?.otherUserProfile?.userId || null;
-    }
-  }, [undoInfo, isFocused]);
-
   const undoProfile = useMemo(() => {
-    const profile = undoInfo?.pendingMatch;
-    if (
-      profile?.otherUserProfile?.userId &&
-      profile.otherUserProfile.userId === initialUndoIdToIgnore
-    ) {
-      return null;
-    }
-    return profile;
+    return undoInfo?.pendingMatch;
   }, [undoInfo]);
 
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
@@ -182,21 +168,26 @@ const FeedHeaderWidgetV2 = () => {
     }
 
     // P2: Poke
-    if (u2PokesCount > 0 || pokeProfile?.otherUserProfile) {
+    const hasPokeContext =
+      (u2PokesCount > 0 && firstSyPokeProfile) ||
+      !!pokeProfile?.otherUserProfile;
+    if (hasPokeContext) {
       widgets.push({
         type: 'POKE' as const,
         user2:
           u2PokesCount > 0
-            ? undefined
+            ? firstSyPokeProfile?.otherUserProfile?.firstName
             : pokeProfile?.otherUserProfile?.firstName,
         photoUrl:
           u2PokesCount > 0
-            ? undefined
+            ? firstSyPokeProfile?.otherUserProfile?.profilePhotoUrl
             : pokeProfile?.otherUserProfile?.userMedia?.[0]?.photoUrl,
         count: u2PokesCount,
         userGender: userDetails?.gender,
         targetGender:
-          u2PokesCount > 0 ? undefined : pokeProfile?.otherUserProfile?.gender,
+          u2PokesCount > 0
+            ? firstSyPokeProfile?.otherUserProfile?.gender
+            : pokeProfile?.otherUserProfile?.gender,
       });
     }
 
@@ -271,6 +262,7 @@ const FeedHeaderWidgetV2 = () => {
     isShortcutMinPostsInteracted,
     souldBeMaleAndMatchWithFemaleOnly,
     matchEquationData?.equation,
+    firstSyPokeProfile,
   ]);
 
   // Separate Undo from INSIGHT trigger to prevent unnecessary re-memoization on swipe
@@ -741,14 +733,17 @@ const ProductNugdeWidget = memo(
         //   });
         //   return;
         // }
-        navigation.navigate('MatchSuggestion', {
-          type: 'pending',
-          parent: 'meme-swipe',
-          undoFrom: 'meme-swipe',
-          undoProfile: undoProfile,
-        });
+        onTimerExpire?.();
+        setTimeout(() => {
+          navigation.navigate('MatchSuggestion', {
+            type: 'pending',
+            parent: 'meme-swipe',
+            undoFrom: 'meme-swipe',
+            undoProfile: undoProfile,
+          });
+        }, 0);
       }
-    }, [navigation, undoProfile]);
+    }, [undoProfile, navigation, onTimerExpire]);
 
     // Get widget name for analytics
     const getWidgetEventName = useCallback(
@@ -897,7 +892,7 @@ const ProductNugdeWidget = memo(
                 exactMatch
                 color={colors.primary.yaleBlue}
                 colorVariant="b2-m"
-                coloredWords={[name, 'your THE ONE']}
+                coloredWords={name ? [name, 'THE ONE'] : ['THE ONE']}
                 normalColor={colors.typography.vampireBlack}
                 style={styles.infoText}
                 text={description}

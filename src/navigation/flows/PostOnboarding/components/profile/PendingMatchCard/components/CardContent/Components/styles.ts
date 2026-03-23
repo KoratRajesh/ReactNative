@@ -40,9 +40,6 @@ export const styles = StyleSheet.create({
     width: '100%',
   },
   complimentRow: {
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',
   },

@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   animatedWrapper: {
+    alignItems: 'flex-end',
     justifyContent: 'flex-start',
   },
   complimentButton: {
@@ -15,12 +16,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   complimentView: {
-    alignItems: 'center',
-    alignSelf: 'flex-end',
     flexDirection: 'row',
-    gap: 0,
+    gap: 12,
   },
   container: {
+    flex: 1,
     height: 18,
     overflow: 'hidden',
   },
