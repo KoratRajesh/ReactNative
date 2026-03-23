@@ -24,7 +24,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { AxiosHeaders, AxiosRequestConfig } from 'axios';
 import {
-  CallIcon,
   CenterModal,
   CenterModalRef,
   Divider,
@@ -59,6 +58,7 @@ import getCommonHeaders from '@api/utils/getCommonHeaders';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CallIcon } from '@components/oasis/Icon/utils';
 
 const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;

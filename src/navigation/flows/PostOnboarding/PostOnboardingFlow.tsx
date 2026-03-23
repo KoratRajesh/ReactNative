@@ -57,6 +57,7 @@ import {
   RevealOraclePendingMatchesScreen,
   ProfileVoiceInputIntro,
   ProfileCompletionScreen,
+  MatchMakerChatScreen,
 } from './screens';
 
 import {
@@ -553,6 +554,10 @@ const screenConfig = [
   {
     name: 'ProfileCompletion',
     component: ProfileCompletionScreen,
+  },
+  {
+    name: 'MatchMakerChat',
+    component: MatchMakerChatScreen,
   },
 ] as const;
 

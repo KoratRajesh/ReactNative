@@ -489,7 +489,19 @@ const MeetScreen = ({ navigation }: Props) => {
     [logMeetScreenEvent, navigation]
   );
 
-  const onPressHeader = useCallback(
+  const onPressHeaderChat = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      // logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Tap to Speak', {
+      //   interview_type:
+      //     type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      // });
+      skipOpenedEventRef.current = true;
+      navigation.navigate('MatchMakerChat', { type, source: 'Match Maker' });
+    },
+    [navigation]
+  );
+
+  const onPressHeaderCall = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Tap to Speak', {
         interview_type:
@@ -738,7 +750,8 @@ const MeetScreen = ({ navigation }: Props) => {
                               isAnyIdealMatchData={anyIdealMatchData}
                               isShowAboutMe={captureAboutMe}
                               isShowIdealMatch={captureIdealMatch}
-                              onPressHeader={onPressHeader}
+                              onPressCall={onPressHeaderCall}
+                              onPressChat={onPressHeaderChat}
                               onSelectChip={onSelectQuestion}
                             />
                           }
