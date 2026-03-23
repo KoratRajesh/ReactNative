@@ -147,6 +147,22 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(dimensions[12], top),
   };
   const screenHeight = Dimensions.get('window').height;
+  const [navHeaderHeight, setNavHeaderHeight] = useState(0);
+  const navHeaderHeightDebounceRef = useRef<ReturnType<
+    typeof setTimeout
+  > | null>(null);
+  const onNavHeaderLayout = useCallback(
+    (e: { nativeEvent: { layout: { height: number } } }) => {
+      const height = e.nativeEvent.layout.height;
+      if (navHeaderHeightDebounceRef.current)
+        clearTimeout(navHeaderHeightDebounceRef.current);
+      navHeaderHeightDebounceRef.current = setTimeout(
+        () => setNavHeaderHeight(height),
+        500
+      );
+    },
+    []
+  );
   const genieTranslateY = useSharedValue(screenHeight);
   const genieAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: genieTranslateY.value }],
@@ -1720,7 +1736,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
         <ReplyOnSectionContext.Provider value={handleReplyPress}>
           <View style={[styles.wrapper, wrapperStyle]}>
-            <View style={[styles.headerWrapper, wrapperTopStyle]}>
+            <View
+              style={[styles.headerWrapper, wrapperTopStyle]}
+              onLayout={onNavHeaderLayout}
+            >
               <View style={styles.headerInsideWrapper}>
                 <MessagesPageHeader
                   matchtype={data?.u1MatchActionType}
@@ -1907,7 +1926,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   clearAiHelperCallback={clearAiHelperCallback}
                   lastMessage={lastMessage}
                   messageId={messageId}
-                  otherUserData={otherUserData}
+                  navHeaderHeight={navHeaderHeight}
+                  otherUserData={otherUserData ?? undefined}
                   selfId={selfUserId}
                   avatarUrl={
                     isDeleted

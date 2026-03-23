@@ -1,9 +1,4 @@
-import {
-  ChatRoomUser,
-  DBMessage,
-  DateStampMessage,
-  OtherProfile,
-} from '@types';
+import { ChatRoomUser, DateStampMessage, Message, OtherProfile } from '@types';
 
 import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
 import { BottomModalRef } from '@components';
@@ -31,7 +26,7 @@ export enum ActionType {
 
 export type NewGenieViewProps = {
   chatRoomId: string;
-  lastMessage?: Exclude<DBMessage, DateStampMessage>;
+  lastMessage?: Exclude<Message, DateStampMessage> | null;
   selfId: number;
   selectedTab?: number;
   otherUserData?: ChatRoomUser;
@@ -48,6 +43,7 @@ export type NewGenieViewProps = {
   actionType?: AIHelperCallbackEnum;
   clearAiHelperCallback?: () => void;
   onClose?: () => void;
+  navHeaderHeight?: number;
 };
 
 export type AiListHeaderProps = {
