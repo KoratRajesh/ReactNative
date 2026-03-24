@@ -72,7 +72,10 @@ const EmptyMatchmaker = () => {
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
       if (props?.['call_ended_by'] !== 'back_button') {
-        navigation.navigate('Home', { screen: 'Meet' });
+        navigation.navigate('Home', {
+          screen: 'Meet',
+          params: { source: 'match_maker_widget' },
+        });
       }
     },
     [navigation]
@@ -80,7 +83,10 @@ const EmptyMatchmaker = () => {
 
   const onPress = () => {
     if (isHaveProfiles) {
-      navigation.navigate('Home', { screen: 'Meet' });
+      navigation.navigate('Home', {
+        screen: 'Meet',
+        params: { source: 'match_maker_widget' },
+      });
     } else {
       navigation.navigate('ProfileVoiceInput', {
         type: interviewType,

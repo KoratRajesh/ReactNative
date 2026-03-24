@@ -67,7 +67,7 @@ const CuratedProfilesCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
   const navigation = useNavigation<NavigationProp>();
   const onPressSeeAllProfiles = () => {
     logEvent('Match Maker Card Clicked');
-    navigation.navigate('Meet');
+    navigation.navigate('Meet', { source: 'meme_card' });
   };
   return (
     <CardFrame extraStyles={styles.cardFrame}>
