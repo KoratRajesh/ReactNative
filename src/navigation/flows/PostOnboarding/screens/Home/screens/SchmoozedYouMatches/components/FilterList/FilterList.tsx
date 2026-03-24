@@ -103,6 +103,7 @@ const FilterList = ({
           eventName: 'Filter Clicked',
           properties: {
             filter: item.mixpanelKey,
+            no_of_profiles: item.count,
           },
         });
         if (item.key == 'only_verified_profiles') {

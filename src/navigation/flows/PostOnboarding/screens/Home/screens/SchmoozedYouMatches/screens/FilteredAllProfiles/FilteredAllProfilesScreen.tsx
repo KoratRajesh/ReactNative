@@ -31,8 +31,10 @@ import {
   useSchmoozedYouRefetch,
   useUndoProfileQuery,
   useUserDetailsQuery,
+  SchmoozedYouFilterFieldFlags,
 } from '@hooks';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { MatchItem, MoreMatchesSheet, EmptyFilterData } from '../../components';
 import Animated, {
   useAnimatedStyle,
@@ -129,32 +131,6 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     );
   }, [availableItems]);
 
-  const commonMixpanelProperties = useMemo(
-    () => ({
-      has_unlimited_likes: hasUnlimitedLikes ? 'yes' : 'no',
-      has_advanced_filters: hasAdvancedFilters ? 'yes' : 'no',
-    }),
-    [hasAdvancedFilters, hasUnlimitedLikes]
-  );
-
-  const logEvent = useCallback(
-    (
-      eventType: EventEnum,
-      eventName: string,
-      properties?: Record<string, unknown>
-    ) => {
-      AnalyticsManager.logEvent({
-        eventType,
-        eventName,
-        properties: {
-          ...commonMixpanelProperties,
-          ...(properties ?? {}),
-        },
-      });
-    },
-    [commonMixpanelProperties]
-  );
-
   const activeFilterCount = useMemo(() => {
     const filters = syData?.advancedFilters;
     if (!filters) return 0;
@@ -181,6 +157,129 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     ];
     return rules.filter(Boolean).length;
   }, [syData?.advancedFilters]);
+
+  const activeFilterNames = useMemo(() => {
+    const filters = syData?.advancedFilters;
+    if (!filters) return '';
+    const active: string[] = [];
+    if (
+      (!!filters.minAge && filters.minAge !== defaultFilters.minAge) ||
+      (!!filters.maxAge && filters.maxAge !== defaultFilters.maxAge)
+    )
+      active.push('age');
+    if (
+      (!!filters.minHeightInches &&
+        filters.minHeightInches !== defaultFilters.minHeightInches) ||
+      (!!filters.maxHeightInches &&
+        filters.maxHeightInches !== defaultFilters.maxHeightInches)
+    )
+      active.push('height');
+    if (
+      filters.allowBeyondMaxDistance !== undefined &&
+      filters.allowBeyondMaxDistance !== defaultFilters.allowBeyondMaxDistance
+    )
+      active.push('beyond_max_distance');
+    if (
+      !!filters.maxDistanceKm &&
+      filters.maxDistanceKm !== defaultFilters.maxDistanceKm
+    )
+      active.push('distance');
+    if ((filters.religiousBelief?.length ?? 0) > 0)
+      active.push('religious_belief');
+    if ((filters.datingIntentions?.length ?? 0) > 0)
+      active.push('dating_intentions');
+    if ((filters.smokingHabit?.length ?? 0) > 0) active.push('smoking_habit');
+    if ((filters.drinkingHabit?.length ?? 0) > 0) active.push('drinking_habit');
+    if ((filters.languages?.length ?? 0) > 0) active.push('languages');
+
+    return active.join(', ');
+  }, [syData?.advancedFilters]);
+
+  const [snapshotFilters, setSnapshotFilters] = useState({
+    count: activeFilterCount,
+    names: activeFilterNames,
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      setSnapshotFilters({
+        count: activeFilterCount,
+        names: activeFilterNames,
+      });
+    }, [activeFilterCount, activeFilterNames])
+  );
+
+  const fieldFillStatus =
+    queryClient.getQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField()
+    );
+
+  const visible_filters = useMemo(() => {
+    return (
+      syData?.filterConfig?.filters
+        ?.filter((filter) => {
+          if (filter.count > 0) return true;
+          if (filter.key === 'only_with_hometown') {
+            return fieldFillStatus?.isHometownUpdated ?? false;
+          }
+          if (filter.key === 'only_matchmaker_profiles') {
+            return true;
+          }
+          return false;
+        })
+        ?.map((f) => f.key)
+        .join(', ') ?? ''
+    );
+  }, [syData?.filterConfig?.filters, fieldFillStatus?.isHometownUpdated]);
+
+  const totalSyProfiles = useMemo(() => {
+    return (
+      syData?.bucketedSyMatches?.reduce(
+        (acc, item) => acc + item.matches.length,
+        0
+      ) ?? 0
+    );
+  }, [syData?.bucketedSyMatches]);
+
+  const showProfileListingView = useMemo(() => {
+    return totalSyProfiles > 0 || activeFilterCount > 0;
+  }, [activeFilterCount, totalSyProfiles]);
+
+  const commonMixpanelProperties = useMemo(
+    () => ({
+      has_unlimited_likes: hasUnlimitedLikes ? 'yes' : 'no',
+      has_advanced_filters: hasAdvancedFilters ? 'yes' : 'no',
+      is_filter_button_visible: showProfileListingView ? 'yes' : 'no',
+      visible_filters,
+      default_filters_count: snapshotFilters.count,
+      default_filters: snapshotFilters.names,
+    }),
+    [
+      hasAdvancedFilters,
+      hasUnlimitedLikes,
+      showProfileListingView,
+      visible_filters,
+      snapshotFilters,
+    ]
+  );
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType,
+        eventName,
+        properties: {
+          ...commonMixpanelProperties,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [commonMixpanelProperties]
+  );
 
   const goToFilterScreen = useCallback(
     (type: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter') => {
@@ -428,14 +527,10 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
       isLocked: boolean;
     }) => {
       if (isLocked) {
-        const filterKey =
-          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
-        const mixpanelKey = syData?.filterConfig.filters.find(
-          (filter) => filter.key === filterKey
-        )?.mixpanelKey;
-
         logEvent(EventEnum.SchmoozedYouScreen, 'Blurred Profile Clicked', {
-          filter: mixpanelKey,
+          filter: filterKey,
+          chip: filterKey,
+          section: bucketName,
           default_filters_count: activeFilterCount,
         });
         onPressSeeWhoLikesYou('locked_profile');
@@ -445,10 +540,11 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     },
     [
       activeFilterCount,
+      bucketName,
+      filterKey,
       logEvent,
       navigateToMatchScreen,
       onPressSeeWhoLikesYou,
-      syData?.filterConfig.filters,
     ]
   );
 

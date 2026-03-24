@@ -1,5 +1,5 @@
 import { PrimaryButton, StyledText } from '@components';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, dimensions, GTMaruFont } from '@foundation';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -32,6 +32,8 @@ const EmptyMatchmaker = () => {
 
   const showResumeAboutMe = anyAboutMeData && captureAboutMe;
   const showResumeIdealMatch = anyIdealMatchData && captureIdealMatch;
+  const showSeeProfiles =
+    !captureAboutMe && !captureIdealMatch && isHaveProfiles;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
   const interviewType = captureAboutMe ? 'about_me' : 'ideal_match';
 
@@ -43,13 +45,13 @@ const EmptyMatchmaker = () => {
     interviewType === 'about_me'
       ? 'Looks like you didn’t finish. Complete chat to get BEST Match'
       : 'Just a few more answers to unlock your matches';
-  const info = isHaveProfiles
+  const info = showSeeProfiles
     ? 'We’ve found some new matches based on your conversation with Riya'
     : showResume
     ? resumeText
     : emptyText;
 
-  const buttonTitle = isHaveProfiles
+  const buttonTitle = showSeeProfiles
     ? 'See profiles'
     : showResume
     ? 'Resume talking'
@@ -140,7 +142,7 @@ const EmptyMatchmaker = () => {
 
   const onPress = () => {
     logMeetScreenEvent('Clicked');
-    if (isHaveProfiles) {
+    if (showSeeProfiles) {
       navigation.navigate('Home', {
         screen: 'Meet',
         params: { source: 'match_maker_widget' },
@@ -163,7 +165,7 @@ const EmptyMatchmaker = () => {
 
   return (
     <View style={styles.wrapper}>
-      <Pressable style={styles.matchMakerCard} onPress={onPress}>
+      <View style={styles.matchMakerCard}>
         <LinearGradient
           colors={['#02090D', '#071C2C', '#082235']}
           locations={[0, 0.6, 1]}
@@ -174,7 +176,7 @@ const EmptyMatchmaker = () => {
           style={styles.bgImage}
         />
         <View style={styles.coachContainer}>
-          {isHaveProfiles ? (
+          {showSeeProfiles ? (
             <FastImage source={image()} style={styles.profilesImage} />
           ) : (
             <FastImage
@@ -195,9 +197,9 @@ const EmptyMatchmaker = () => {
             {info}
           </StyledText>
         </View>
-        {showResume && !isHaveProfiles ? <ToDoList list={infoList} /> : null}
+        {showResume && !showSeeProfiles ? <ToDoList list={infoList} /> : null}
         <PrimaryButton label={buttonTitle} size="lg" onPress={onPress} />
-      </Pressable>
+      </View>
     </View>
   );
 };

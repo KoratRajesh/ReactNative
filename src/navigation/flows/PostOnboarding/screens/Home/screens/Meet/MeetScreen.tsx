@@ -263,8 +263,6 @@ const MeetScreen = ({ navigation, route }: Props) => {
           source, //Match Maker Call
           ...voiceAnalytics,
           ...(properties ?? {}),
-          // other_user_id: <u2 user id>
-          // no_of_profiles: <count>
           // cta: <cta copy visible to the user>
         },
       });
@@ -347,9 +345,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
               cat?.count || cat?.profiles?.length || 0,
             curation_id: curatedForYou?.curationId,
             // filter: <Matchmaker></Matchmaker>
-            // is_revealed_profile: yes / no,
-            // ai_search_type: global_search
             flow: 'match_maker',
+            ...voiceAnalytics,
           }
         : {};
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
@@ -427,6 +424,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      voiceAnalytics,
       logMeetScreenEvent,
       availableItems?.itemsAvailable.u1AiSearchReveal,
       navigation,

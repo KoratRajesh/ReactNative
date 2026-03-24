@@ -1,16 +1,24 @@
 import { ArrowIcon, HighlightedText, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import React from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { useOracleCuratedForYouQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useOracleCuratedForYouQuery,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Audio } from 'expo-av';
 
 const MatchMakerInfoSheet = ({
   onPress,
+  from,
 }: {
   onPress: (type: 'about_me' | 'ideal_match' | 'profile') => void;
+  from: 'SY - Matchmaker - Tag' | 'Match Card - Tag';
 }) => {
   const { data: curatedForYou } = useOracleCuratedForYouQuery({});
   const isHaveProfiles =
@@ -26,14 +34,16 @@ const MatchMakerInfoSheet = ({
   const showResumeAboutMe = anyAboutMeData && captureAboutMe;
   const showResumeIdealMatch = anyIdealMatchData && captureIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
+  const showSeeProfiles =
+    !captureAboutMe && !captureIdealMatch && isHaveProfiles;
   const title =
     'These people found your profile through our Personal Matchmaker - Riya and liked your profile.';
-  const info = isHaveProfiles
+  const info = showSeeProfiles
     ? 'Riya found some new matches for you'
     : showResume
     ? 'Looks like you didn’t finish. Complete chat to get BEST Match'
     : 'I’m Riya, your personal Matchmaker. I’ll help you find your BEST Match ';
-  const buttonTitle = isHaveProfiles
+  const buttonTitle = showSeeProfiles
     ? 'See profiles'
     : showResume
     ? 'Resume talking'
@@ -54,13 +64,76 @@ const MatchMakerInfoSheet = ({
   };
 
   const onPressCard = () => {
-    const type = isHaveProfiles
+    const type = showSeeProfiles
       ? 'profile'
       : captureAboutMe || anyAboutMeData
       ? 'about_me'
       : 'ideal_match';
+    logMeetScreenEvent('Clicked');
     onPress(type);
   };
+
+  const { data: availableItems } = useFetchAvailableItems({});
+  const totalReveals = useMemo(() => {
+    return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
+  }, [availableItems]);
+
+  const matchMakerState = useMemo(() => {
+    if (anyAboutMeData && captureAboutMe) {
+      return 'about_me_started_not_finished';
+    }
+    if (anyIdealMatchData && captureIdealMatch) {
+      return 'ideal_match_started_not_finished';
+    }
+    if (!captureAboutMe && !captureIdealMatch) {
+      return 'both_done';
+    }
+    return 'both_not_started';
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
+  const voiceAnalytics = useMemo(() => {
+    if (!(captureAboutMe || captureIdealMatch)) return {};
+    return {
+      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+    };
+  }, [captureAboutMe, captureIdealMatch]);
+
+  const logMeetScreenEvent = useCallback(
+    async (eventName: string, properties?: Record<string, unknown>) => {
+      const { status: value } = await Audio.getPermissionsAsync();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchMakerWidget,
+        eventName,
+        properties: {
+          source: from,
+          flow: 'match_maker',
+          is_ai_search_bought: totalReveals > 0,
+          ai_search_balance: totalReveals,
+          microphone_access_status: value,
+          curation_id: curatedForYou?.curationId,
+          match_maker_state: matchMakerState,
+          cta: buttonTitle,
+          ...voiceAnalytics,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [
+      from,
+      buttonTitle,
+      curatedForYou?.curationId,
+      matchMakerState,
+      totalReveals,
+      voiceAnalytics,
+    ]
+  );
+
+  const appearedEventRef = useRef(false);
+  useCallback(() => {
+    if (appearedEventRef.current) return;
+    logMeetScreenEvent('Appeared');
+    appearedEventRef.current = true;
+  }, [logMeetScreenEvent]);
 
   return (
     <View style={styles.wrapper}>
@@ -84,7 +157,7 @@ const MatchMakerInfoSheet = ({
           style={styles.bgImage}
         />
         <View style={styles.coachContainer}>
-          {isHaveProfiles ? (
+          {showSeeProfiles ? (
             <FastImage
               resizeMode="contain"
               source={image()}

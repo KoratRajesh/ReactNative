@@ -1529,7 +1529,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         />
       </BottomSheet>
       <BottomSheet ref={matchMakerInfoSheetRef}>
-        <MatchMakerInfoSheet onPress={onMatchMakerInfoPress} />
+        <MatchMakerInfoSheet
+          from="SY - Matchmaker - Tag"
+          onPress={onMatchMakerInfoPress}
+        />
       </BottomSheet>
       <BottomSheet ref={bottomSheetRef} name="hometown" snapPoints={['90%']}>
         <HometownSheet
