@@ -410,7 +410,8 @@ type PostOnboardingFlowStackParamList = {
       | 'Match Maker Intro'
       | 'Match Maker'
       | 'Match Maker Result'
-      | 'Schmoozed You';
+      | 'Schmoozed You'
+      | 'Match Maker Widget';
   };
   ProfileVoiceInputIntro: { interviewType: 'about_me' | 'ideal_match' };
 };

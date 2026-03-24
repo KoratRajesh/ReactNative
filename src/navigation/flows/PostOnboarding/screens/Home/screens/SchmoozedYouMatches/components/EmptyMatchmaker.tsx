@@ -1,14 +1,20 @@
 import { PrimaryButton, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions, GTMaruFont } from '@foundation';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { ToDoList } from '../../Meet/components';
-import { useOracleCuratedForYouQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useOracleCuratedForYouQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../types';
 import { useNavigation } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Audio } from 'expo-av';
 
 const EmptyMatchmaker = () => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
@@ -81,7 +87,59 @@ const EmptyMatchmaker = () => {
     [navigation]
   );
 
+  const matchMakerState = useMemo(() => {
+    if (anyAboutMeData && captureAboutMe) {
+      return 'about_me_started_not_finished';
+    }
+    if (anyIdealMatchData && captureIdealMatch) {
+      return 'ideal_match_started_not_finished';
+    }
+    if (!captureAboutMe && !captureIdealMatch) {
+      return 'both_done';
+    }
+    return 'both_not_started';
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
+  const { data: availableItems } = useFetchAvailableItems({});
+  const totalReveals = useMemo(() => {
+    return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
+  }, [availableItems]);
+
+  const voiceAnalytics = useMemo(() => {
+    if (!(captureAboutMe || captureIdealMatch)) return {};
+    const isResume =
+      (anyAboutMeData && captureAboutMe) ||
+      (anyIdealMatchData && captureIdealMatch);
+    return {
+      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+      cta: isResume ? 'Resume talking' : 'Talk to Riya',
+    };
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
+  const logMeetScreenEvent = useCallback(
+    async (eventName: string, properties?: Record<string, unknown>) => {
+      const { status: value } = await Audio.getPermissionsAsync();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchMakerWidget,
+        eventName,
+        properties: {
+          source: 'SY - Matchmaker - Empty State',
+          flow: 'match_maker',
+          is_ai_search_bought: totalReveals > 0,
+          ai_search_balance: totalReveals,
+          microphone_access_status: value,
+          curation_id: curatedForYou?.curationId,
+          match_maker_state: matchMakerState,
+          ...voiceAnalytics,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [curatedForYou?.curationId, matchMakerState, totalReveals, voiceAnalytics]
+  );
+
   const onPress = () => {
+    logMeetScreenEvent('Clicked');
     if (isHaveProfiles) {
       navigation.navigate('Home', {
         screen: 'Meet',
@@ -95,6 +153,13 @@ const EmptyMatchmaker = () => {
       });
     }
   };
+
+  const appearedEventRef = useRef(false);
+  useCallback(() => {
+    if (appearedEventRef.current) return;
+    logMeetScreenEvent('Appeared');
+    appearedEventRef.current = true;
+  }, [logMeetScreenEvent]);
 
   return (
     <View style={styles.wrapper}>

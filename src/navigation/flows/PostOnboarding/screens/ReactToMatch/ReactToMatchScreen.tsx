@@ -742,7 +742,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       } else {
         navigation.navigate('ProfileVoiceInput', {
           type,
-          source: 'Match Maker',
+          source: 'Match Maker Widget',
           onSuccess: onSuccessCallback,
         });
       }

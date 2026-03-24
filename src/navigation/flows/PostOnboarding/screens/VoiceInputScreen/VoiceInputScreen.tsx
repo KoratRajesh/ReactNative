@@ -15,23 +15,45 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
   }, [availableItems]);
 
+  const matchMakerState = useMemo(() => {
+    if (!oracleMatches) return 'both_not_started';
+    const {
+      anyAboutMeData,
+      anyIdealMatchData,
+      captureAboutMe,
+      captureIdealMatch,
+    } = oracleMatches;
+    if (anyAboutMeData && captureAboutMe) {
+      return 'about_me_started_not_finished';
+    }
+    if (anyIdealMatchData && captureIdealMatch) {
+      return 'ideal_match_started_not_finished';
+    }
+    if (!captureAboutMe && !captureIdealMatch) {
+      return 'both_done';
+    }
+    return 'both_not_started';
+  }, [oracleMatches]);
+
   const logEvent = useCallback(
     (eventName: string, properties?: Record<string, unknown>) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchMakerCall,
         eventName,
         properties: {
-          source,
+          source, //<Nav Bar / Meme Card / Match Maker Widget></cta>
           flow: 'match_maker',
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
+          match_maker_state: matchMakerState,
+          // cta: <cta copy visible to the user>
           interview_type:
             type === 'about_me' ? 'Tell me about you' : 'Describe Match',
           ...(properties ?? {}),
         },
       });
     },
-    [source, totalReveals, type]
+    [source, totalReveals, type, matchMakerState]
   );
 
   const onNavigateNext = useCallback(() => {
@@ -59,16 +81,23 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     logEvent('Select Language');
   }, [logEvent]);
 
-  // const onTapToSpeak = useCallback(
-  //   (props?: Record<string, unknown>) => {
-  //     logEvent('Tap to Speak', props);
-  //   },
-  //   [logEvent]
-  // );
+  const onPressStopCall = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('Stop - Save Responses', props);
+    },
+    [logEvent]
+  );
 
-  const onContinue = useCallback(
+  const onEndPress = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Stop button', props);
+    },
+    [logEvent]
+  );
+
+  const onStopContinueCall = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('Stop - Continue Call', props);
     },
     [logEvent]
   );
@@ -106,10 +135,12 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       isResume={oracleMatches?.state !== 'NO_DATA'}
       type={type}
       onClose={onClose}
-      onContinue={onContinue}
+      onEndPress={onEndPress}
       onError={onError}
       onMicrophoneAccess={onMicrophoneAccess}
+      onPressStopCall={onPressStopCall}
       onSelectLanguage={onSelectLanguage}
+      onStopContinueCall={onStopContinueCall}
       onSuccess={onSuccessCallback}
     />
   );

@@ -837,13 +837,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   );
 
   const matchMakerInfoSheetRef = useRef<BottomSheetRef>(null);
-  const onPressWhatsThis = () => {
+  const onPressWhatsThis = useCallback(() => {
+    logEvent(EventEnum.SchmoozedYou, `What's This`);
     matchMakerInfoSheetRef.current?.present();
-  };
+  }, [logEvent]);
+
   const onOracleSuccess = useCallback(
     (props?: Record<string, unknown>) => {
       if (props?.['call_ended_by'] !== 'back_button') {
-        navigation.navigate('Home', { screen: 'Meet' });
+        navigation.navigate('Home', {
+          screen: 'Meet',
+          params: { source: 'match_maker_widget' },
+        });
       }
     },
     [navigation]
@@ -853,7 +858,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   ) => {
     matchMakerInfoSheetRef.current?.dismiss();
     if (type === 'profile') {
-      navigation.navigate('Home', { screen: 'Meet' });
+      navigation.navigate('Home', {
+        screen: 'Meet',
+        params: { source: 'match_maker_widget' },
+      });
     } else {
       navigation.navigate('ProfileVoiceInput', {
         type,
@@ -926,7 +934,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       }
       return null;
     },
-    [checkIfIsRecentMatch, onPressMatchItem, selectedChip]
+    [checkIfIsRecentMatch, onPressMatchItem, onPressWhatsThis, selectedChip]
   );
 
   useSchmoozedYouTabVisit({
