@@ -1,6 +1,12 @@
-import { ArrowDivider, StyledGradientText, StyledText } from '@components';
+import {
+  ArrowDivider,
+  CopyIcon,
+  CrossIcon,
+  ExplainIcon,
+  StyledGradientText,
+  StyledText,
+} from '@components';
 import CrossCircle from '@components/oasis/Icon/CrossCircle';
-import BotIcon from '@components/oasis/Icon/Bot';
 import { MessageIcon, WriteIcon } from '@components/oasis/Icon/OtherIcons';
 import { ActionType } from './types';
 import FastImage from '@d11/react-native-fast-image';
@@ -13,12 +19,15 @@ import {
 import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
 import { getSessionId } from '@hooks/genie/createSingleReadQuery';
 import {
+  BotType,
   GenieMessageModel,
   GenieMessageModelRaw,
 } from '@api/v1/chat/send/types';
 import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import { NavigationProp } from '../../types';
+import { useNavigation } from '@react-navigation/native';
 import firestore from '@react-native-firebase/firestore';
 import React, {
   forwardRef,
@@ -33,6 +42,7 @@ import {
   Animated,
   Dimensions,
   FlatList,
+  Image,
   Keyboard,
   Platform,
   Pressable,
@@ -41,6 +51,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Reanimated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ImageSendButton } from '../../../../components';
 import { NewGenieViewProps } from './types';
@@ -52,9 +71,23 @@ export type GeneiV2Ref = {
   getMessages: () => GenieMessageModel[];
 };
 
+type FirebaseChatMessage = {
+  sender: number;
+  created_at: number;
+  message_id?: string;
+};
+
 const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
   (
-    { avatarUrl, onClose, chatRoomId, lastMessage, otherUserData, selfId },
+    {
+      avatarUrl,
+      onClose,
+      chatRoomId,
+      lastMessage,
+      onCopyMessage,
+      otherUserData,
+      selfId,
+    },
     ref
   ) => {
     const windowHeight = Dimensions.get('window').height;
@@ -100,6 +133,11 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     });
     const [lastMessageDetails, setLastMessageDetails] =
       useState<GenieMessageModel | null>(null);
+
+    const [lastSelfMessage, setLastSelfMessage] =
+      useState<FirebaseChatMessage | null>(null);
+    const [lastOtherMessage, setLastOtherMessage] =
+      useState<FirebaseChatMessage | null>(null);
 
     const messages = useMemo(
       () => (aiMessages?.pages?.flat() ?? []) as GenieMessageModel[],
@@ -147,6 +185,39 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     }, [createdChatRoomId]);
 
     useEffect(() => {
+      if (!selfId || !otherUserData?.userId) return;
+      const chatsRef = firestore()
+        .collection('chatrooms_v2')
+        .doc(chatRoomId)
+        .collection('chats');
+
+      const unsubSelf = chatsRef
+        .where('sender', '==', selfId)
+        .orderBy('created_at', 'desc')
+        .limit(1)
+        .onSnapshot((snap) => {
+          if (!snap.empty) {
+            setLastSelfMessage(snap.docs[0].data() as FirebaseChatMessage);
+          }
+        });
+
+      const unsubOther = chatsRef
+        .where('sender', '==', otherUserData.userId)
+        .orderBy('created_at', 'desc')
+        .limit(1)
+        .onSnapshot((snap) => {
+          if (!snap.empty) {
+            setLastOtherMessage(snap.docs[0].data() as FirebaseChatMessage);
+          }
+        });
+
+      return () => {
+        unsubSelf();
+        unsubOther();
+      };
+    }, [chatRoomId, selfId, otherUserData?.userId]);
+
+    useEffect(() => {
       const showEvent =
         Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
       const hideEvent =
@@ -176,11 +247,16 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       };
     }, [bottomOffset]);
 
-    const notRepliedToPreviousMesssage =
-      lastMessage != null &&
-      'senderId' in lastMessage &&
-      (lastMessage as { senderId: number }).senderId !== selfId;
-
+    const notRepliedToPreviousMesssage = useMemo(() => {
+      if (!lastOtherMessage) return false;
+      if (!lastSelfMessage) return true;
+      return lastOtherMessage.created_at > lastSelfMessage.created_at;
+    }, [lastOtherMessage, lastSelfMessage]);
+    console.log('>>notRepliedToPreviousMesssage', {
+      notRepliedToPreviousMesssage,
+      lastOtherMessage,
+      lastSelfMessage,
+    });
     const handleSend = (text: string) => {
       if (!createdChatRoomId) return;
       const messageModel = getMessageModel(
@@ -209,31 +285,33 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
 
     const handleSendAction = useCallback(
       (type: ActionType) => {
-        if (!createdChatRoomId) return;
-        const parentMessageId =
-          (lastMessageRef.current as { messageId?: string })?.messageId ?? '';
+        if (!createdChatRoomId || !type) return;
+        const parentMessageId = lastOtherMessage?.message_id ?? '';
         let text = '';
         if (type === ActionType.REPLY_TO_MESSAGE) {
           text = `Can you suggest a few ideas on how to reply to ${otherUserData?.firstName} recent text`;
         } else if (type === ActionType.EXPLAIN_MESSAGE) {
           text = `I didn't understand the selected message. Can you explain it in simple words?`;
         }
-        const messageModel = getMessageModel(
+        const messageWithModel = getMessageModel(
           text,
-          type as unknown as 'TEXT_MESSAGE',
-          selfId ?? 0,
+          type as BotType,
+          selfId || 0,
           parentMessageId,
           chatRoomId,
           createdChatRoomId,
           sessionId.current,
-          otherUserData?.userId ?? 0
+          otherUserData?.userId || 0,
+          0,
+          undefined,
+          undefined
         );
         sendGenieMessageMutation({
           botType: type as unknown as 'TEXT_MESSAGE',
           chatRoomId: createdChatRoomId,
           isRetry: false,
-          message: messageModel,
-          messageId: messageModel.message_id,
+          message: messageWithModel,
+          messageId: messageWithModel.message_id,
           otherUserId: otherUserData?.userId ?? 0,
           parentMessageId,
         });
@@ -241,11 +319,64 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       [
         chatRoomId,
         createdChatRoomId,
+        lastOtherMessage?.message_id,
         otherUserData?.firstName,
         otherUserData?.userId,
         selfId,
         sendGenieMessageMutation,
       ]
+    );
+
+    const navigation = useNavigation<NavigationProp>();
+
+    const handleSendImage = useCallback(
+      (localImagePath: string) => {
+        navigation.navigate('MediaCaption', {
+          localImage: localImagePath,
+          onSubmitCaption: (newPath, caption) => {
+            if (!createdChatRoomId) return;
+            const messageModel = getMessageModel(
+              '',
+              'IMAGE_MESSAGE' as BotType,
+              selfId ?? 0,
+              '',
+              chatRoomId,
+              createdChatRoomId,
+              sessionId.current,
+              otherUserData?.userId ?? 0,
+              0,
+              undefined,
+              [{ image_url: newPath, image_caption: caption }]
+            );
+            sendGenieMessageMutation({
+              botType: 'IMAGE_MESSAGE',
+              chatRoomId: createdChatRoomId,
+              isRetry: false,
+              message: messageModel,
+              messageId: messageModel.message_id,
+              otherUserId: otherUserData?.userId ?? 0,
+              parentMessageId: '',
+            });
+          },
+        });
+      },
+      [
+        chatRoomId,
+        createdChatRoomId,
+        navigation,
+        otherUserData?.userId,
+        selfId,
+        sendGenieMessageMutation,
+      ]
+    );
+    const [replyMessage, setReplyMessage] = useState<
+      GenieMessageModel['content']['messages'][number] | null
+    >(null);
+    const onReplyToMessage = useCallback(
+      (message: GenieMessageModel['content']['messages'][number]) => {
+        setReplyMessage(message);
+      },
+      []
     );
 
     return (
@@ -273,7 +404,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           <Pressable onPress={() => Keyboard.dismiss()}>
             <GenieHeader onClose={onClose} />
             <LinearGradient
-              colors={['#0A273E', '#071C2C', '#061C2C', '#030B11', '#050505']}
+              colors={['#0A273E', '#071C2C']}
               end={{ x: 0, y: 1 }}
               start={{ x: 0, y: 0 }}
               style={{
@@ -282,12 +413,14 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                 maxHeight: maxSheetHeight,
               }}
             >
-              {hasMessages ? (
+              {hasMessages && !keyboardVisible ? (
                 <MessagesView
                   lastMessageDetails={lastMessageDetails}
                   maxListHeight={maxListHeight}
                   messages={messages ?? []}
                   selfId={selfId}
+                  onCopyMessage={onCopyMessage}
+                  onReplyToMessage={onReplyToMessage}
                 />
               ) : (
                 <EmptyState
@@ -296,6 +429,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                   notRepliedToPreviousMesssage={notRepliedToPreviousMesssage}
                   objectPronoun={objectPronoun}
                   possessivePronoun={possessivePronoun}
+                  onSendAction={handleSendAction}
                 />
               )}
               <View onLayout={onInputBoxLayout}>
@@ -305,8 +439,11 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                   notRepliedToPreviousMesssage={notRepliedToPreviousMesssage}
                   objectPronoun={objectPronoun}
                   possessivePronoun={possessivePronoun}
+                  replyMessage={replyMessage}
                   onActionSend={handleSendAction}
+                  onClearReplyMessage={() => setReplyMessage(null)}
                   onSend={handleSend}
+                  onSendImage={handleSendImage}
                 />
               </View>
             </LinearGradient>
@@ -377,12 +514,14 @@ const EmptyState = React.memo(
     keyboardVisible,
     objectPronoun = 'her',
     possessivePronoun = 'her',
+    onSendAction,
   }: {
     avatarUrl?: string;
     keyboardVisible: boolean;
     notRepliedToPreviousMesssage: boolean;
     objectPronoun?: string;
     possessivePronoun?: string;
+    onSendAction?: (type: ActionType) => void;
   }) => {
     const quickActionsOpacity = useRef(new Animated.Value(1)).current;
     const quickActionsMaxHeight = useRef(new Animated.Value(300)).current;
@@ -408,9 +547,11 @@ const EmptyState = React.memo(
         title: 'Conversation starter',
         icon: <MessageIcon />,
         disabled: false,
+        onPress: () => onSendAction?.(ActionType.CONVERSATION_STARTER_V2),
       },
       {
         title: 'Profile summary',
+        onPress: () => onSendAction?.(ActionType.PROFILE_SUMMARY),
         icon: (
           <FastImage
             source={{ uri: avatarUrl || '' }}
@@ -427,11 +568,13 @@ const EmptyState = React.memo(
         title: `How to reply ${objectPronoun}?`,
         disabled: true,
         icon: <WriteIcon />,
+        onPress: () => onSendAction?.(ActionType.REPLY_TO_MESSAGE),
       },
       {
         title: `Explain ${possessivePronoun} message`,
         disabled: true,
-        icon: null,
+        icon: <ExplainIcon />,
+        onPress: () => onSendAction?.(ActionType.EXPLAIN_MESSAGE),
       },
     ];
 
@@ -465,12 +608,11 @@ const EmptyState = React.memo(
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          style={{ width: '100%', marginTop: dimensions[6] }}
+          style={{ marginTop: dimensions[6] }}
         >
           {actions.map((action) => (
             <TouchableOpacity
               key={action.title}
-              disabled={action.disabled}
               style={{
                 borderRadius: borderRadii.md,
                 borderWidth: 1.2,
@@ -481,6 +623,11 @@ const EmptyState = React.memo(
                 paddingHorizontal: dimensions[4],
                 paddingVertical: dimensions[2],
                 marginLeft: dimensions[4],
+                opacity: action.disabled ? 0.5 : 1,
+              }}
+              onPress={() => {
+                if (action.disabled) return;
+                action.onPress();
               }}
             >
               {action.icon}
@@ -499,7 +646,6 @@ const EmptyState = React.memo(
         </ScrollView>
         <View
           style={{
-            flex: 1,
             gap: dimensions[1],
             backgroundColor: blueWithOpacity,
             marginHorizontal: dimensions[4],
@@ -535,42 +681,78 @@ const MessagesView = React.memo(
     lastMessageDetails,
     maxListHeight,
     selfId,
+    onCopyMessage,
+    onReplyToMessage,
   }: {
     messages: GenieMessageModel[];
     lastMessageDetails: GenieMessageModel | null;
     maxListHeight: number;
     selfId?: number;
+    onCopyMessage?: (
+      text: string,
+      suggestionId?: string,
+      requestId?: string,
+      responseGroupId?: string,
+      groupClass?: string
+    ) => void;
+    onReplyToMessage?: (
+      message: GenieMessageModel['content']['messages'][number]
+    ) => void;
   }) => {
     const isWaitingForBot =
       !!lastMessageDetails &&
       lastMessageDetails.sender !== 0 &&
       lastMessageDetails.sender === selfId;
 
+    const shimmerOpacity = useSharedValue(0);
+    const shimmerHeight = useSharedValue(0);
+    const shimmerAnimStyle = useAnimatedStyle(() => ({
+      height: shimmerHeight.value,
+      opacity: shimmerOpacity.value,
+      overflow: 'hidden',
+    }));
+
+    useEffect(() => {
+      shimmerOpacity.value = withTiming(isWaitingForBot ? 1 : 0, {
+        duration: 250,
+      });
+      shimmerHeight.value = withTiming(isWaitingForBot ? 110 : 0, {
+        duration: 250,
+      });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isWaitingForBot]);
+
     const renderItem = useCallback(
       ({ item }: { item: GenieMessageModel }) => (
-        <MessageBubble message={item} />
+        <Pressable key={item.messageId}>
+          <MessageBubble
+            message={item}
+            onCopyMessage={onCopyMessage}
+            onReplyToMessage={onReplyToMessage}
+          />
+        </Pressable>
       ),
-      []
+      [onCopyMessage, onReplyToMessage]
     );
 
     const keyExtractor = useCallback(
       (item: GenieMessageModel) => item.messageId,
       []
     );
-
     return (
       <FlatList
         inverted
-        ListHeaderComponent={isWaitingForBot ? <RiyaThinkingShimmer /> : null}
         contentContainerStyle={{ paddingVertical: dimensions[5] }}
-        data={[...messages].reverse()}
+        data={messages}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
-        style={{
-          maxHeight: maxListHeight,
-          paddingHorizontal: dimensions[4],
-        }}
+        style={{ maxHeight: maxListHeight, paddingHorizontal: dimensions[4] }}
+        ListHeaderComponent={
+          <Reanimated.View style={shimmerAnimStyle}>
+            <RiyaThinkingShimmer />
+          </Reanimated.View>
+        }
       />
     );
   }
@@ -656,34 +838,313 @@ const RiyaThinkingShimmer = React.memo(() => {
 const BOT_BUBBLE_BG = '#DEEDF714';
 
 const MessageBubble = React.memo(
-  ({ message }: { message: GenieMessageModel }) => {
+  ({
+    message,
+    onCopyMessage,
+    onReplyToMessage,
+  }: {
+    message: GenieMessageModel;
+    onCopyMessage?: (
+      text: string,
+      suggestionId?: string,
+      requestId?: string,
+      responseGroupId?: string,
+      groupClass?: string
+    ) => void;
+    onReplyToMessage?: (
+      message: GenieMessageModel['content']['messages'][number]
+    ) => void;
+  }) => {
+    const translateY = useSharedValue(40);
+    const bubbleAnimStyle = useAnimatedStyle(() => ({
+      transform: [{ translateY: translateY.value }],
+    }));
+
+    useEffect(() => {
+      translateY.value = withSpring(0, { damping: 22, stiffness: 280 });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    if (message.type === 'dateStamp') {
+      return null;
+    }
     const isUser = message.sender !== 0;
     const text = isUser
       ? message.content.messages?.[0]?.text ?? ''
       : message.content.messages?.map((m) => m.text).join('\n') ?? '';
-    return (
-      <View
-        style={{
-          alignSelf: isUser ? 'flex-end' : 'flex-start',
-          maxWidth: '80%',
-          marginVertical: dimensions[1],
-          backgroundColor: isUser
-            ? colors.primary.blueShadesBlue_3
-            : BOT_BUBBLE_BG,
-          borderRadius: borderRadii.md,
-          paddingHorizontal: dimensions[3],
-          paddingVertical: dimensions[2],
-          borderWidth: 0.8,
-          borderColor: isUser
-            ? colors.primary.blueShadesBlue_3
-            : colors.divider.dividerWhiteDiv,
-        }}
-      >
-        <StyledText style={{ color: colors.typography.typoWhite }} variant="b2">
-          {text}
-        </StyledText>
-      </View>
-    );
+
+    const userBubbleStyle = {
+      backgroundColor: colors.primary.blueShadesBlue_3,
+      borderTopLeftRadius: borderRadii.md,
+      borderBottomLeftRadius: borderRadii.md,
+      borderBottomRightRadius: borderRadii.md,
+      paddingVertical: dimensions[2],
+      paddingHorizontal: dimensions[2.5],
+      maxWidth: '80%',
+    };
+
+    const renderReplyContent = () => {
+      const content = message.content.messages;
+      if (!content?.length) return null;
+
+      return (
+        <View style={{ marginTop: dimensions[4] }}>
+          {content.map((c, index) => (
+            <React.Fragment key={`${index}-${c.text}`}>
+              {isUser ? (
+                <View style={{ flexDirection: 'row' }}>
+                  <View style={{ flex: 1 }} />
+                  <View
+                    style={{
+                      ...userBubbleStyle,
+                      backgroundColor: colors.someWhatBlack,
+                    }}
+                  >
+                    <StyledText
+                      variant="b2"
+                      style={{
+                        color: colors.typography.typoWhite,
+                        flexShrink: 1,
+                      }}
+                    >
+                      {c.text}
+                    </StyledText>
+                  </View>
+                </View>
+              ) : (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    gap: dimensions[2],
+                    alignSelf: 'flex-start',
+                  }}
+                >
+                  <StyledText
+                    variant="b2"
+                    style={{
+                      color: colors.typography.typoWhite,
+                      flex: 1,
+                      flexShrink: 1,
+                    }}
+                  >
+                    {c.text}
+                  </StyledText>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        onReplyToMessage?.(c);
+                      }}
+                    >
+                      <FastImage
+                        source={require('@images/behaviour-score/edit.webp')}
+                        tintColor={colors.background.tidalGreen}
+                        style={{
+                          width: 16,
+                          height: 16,
+                          marginRight: dimensions[2],
+                        }}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() =>
+                        onCopyMessage?.(
+                          c.text,
+                          c.suggestionId,
+                          message.requestId,
+                          message.responseGroupId,
+                          message.groupClass
+                        )
+                      }
+                    >
+                      <CopyIcon
+                        color={colors.background.tidalGreen}
+                        size={dimensions[4]}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+              {!isUser && index < content.length - 1 && (
+                <View
+                  style={{
+                    height: 1,
+                    backgroundColor: colors.divider.dividerWhiteDiv,
+                    marginVertical: dimensions[3],
+                  }}
+                />
+              )}
+            </React.Fragment>
+          ))}
+        </View>
+      );
+    };
+
+    const renderExplainContent = () => {
+      const content = message.content.messages;
+      if (!content?.length) return null;
+
+      return (
+        <View style={{ marginTop: dimensions[4] }}>
+          {content.map((c, index) => (
+            <View key={`${index}-${c.text}`}>
+              {isUser ? (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                  }}
+                >
+                  <View style={{ flex: 1 }} />
+                  <View
+                    style={{
+                      ...userBubbleStyle,
+                      backgroundColor: colors.someWhatBlack,
+                    }}
+                  >
+                    <StyledText
+                      variant="b2"
+                      style={{
+                        color: colors.typography.typoWhite,
+                        flexShrink: 1,
+                      }}
+                    >
+                      {c.text}
+                    </StyledText>
+                  </View>
+                </View>
+              ) : (
+                <View style={{ marginTop: dimensions[3] }}>
+                  <StyledText
+                    variant="b2"
+                    style={{
+                      color: colors.typography.typoWhite,
+                      marginBottom: dimensions[1],
+                    }}
+                  >
+                    {c.subHeader}
+                  </StyledText>
+                  <StyledText
+                    variant="b2"
+                    style={{
+                      color: colors.typography.typoWhite,
+                    }}
+                  >
+                    {c.text}
+                  </StyledText>
+                </View>
+              )}
+            </View>
+          ))}
+        </View>
+      );
+    };
+
+    const renderDefaultContent = () => {
+      return (
+        <View
+          style={{
+            alignSelf: isUser ? 'flex-end' : 'flex-start',
+            maxWidth: '80%',
+            marginVertical: dimensions[1],
+            backgroundColor: isUser
+              ? colors.primary.blueShadesBlue_3
+              : BOT_BUBBLE_BG,
+            borderRadius: borderRadii.md,
+            paddingHorizontal: dimensions[3],
+            paddingVertical: dimensions[2],
+            borderWidth: 0.8,
+            borderColor: isUser
+              ? colors.primary.blueShadesBlue_3
+              : colors.divider.dividerWhiteDiv,
+          }}
+        >
+          <StyledText
+            style={{ color: colors.typography.typoWhite }}
+            variant="b2"
+          >
+            {text}
+          </StyledText>
+        </View>
+      );
+    };
+
+    const renderImageContent = () => {
+      const media = message.content.media;
+      if (!media?.length) return renderDefaultContent();
+      const { imageUrl, imageCaption } = media[0];
+      return (
+        <View
+          style={{
+            alignSelf: 'flex-end',
+            maxWidth: '75%',
+            marginVertical: dimensions[1],
+            paddingHorizontal: dimensions[3],
+            paddingVertical: dimensions[2],
+            backgroundColor: colors.someWhatBlack,
+            borderTopLeftRadius: borderRadii.md,
+            borderBottomLeftRadius: borderRadii.md,
+            borderBottomRightRadius: borderRadii.md,
+          }}
+        >
+          {imageUrl.startsWith('http') ? (
+            <FastImage
+              source={{ uri: imageUrl }}
+              style={{
+                width: '100%',
+                aspectRatio: 0.8,
+                borderTopLeftRadius: borderRadii.md,
+                borderTopRightRadius: borderRadii.md,
+                borderBottomLeftRadius: imageCaption ? 0 : borderRadii.md,
+                borderBottomRightRadius: imageCaption ? 0 : borderRadii.md,
+              }}
+            />
+          ) : (
+            <Image
+              source={{ uri: imageUrl }}
+              style={{
+                width: '100%',
+                aspectRatio: 1,
+                borderTopLeftRadius: borderRadii.md,
+                borderTopRightRadius: borderRadii.md,
+                borderBottomLeftRadius: imageCaption ? 0 : borderRadii.md,
+                borderBottomRightRadius: imageCaption ? 0 : borderRadii.md,
+              }}
+            />
+          )}
+          {!!imageCaption && (
+            <View
+              style={{
+                borderBottomLeftRadius: borderRadii.md,
+                borderBottomRightRadius: borderRadii.md,
+                marginTop: dimensions[2],
+              }}
+            >
+              <StyledText
+                style={{ color: colors.typography.typoWhite, flexShrink: 1 }}
+                variant="b2-m"
+              >
+                {imageCaption}
+              </StyledText>
+            </View>
+          )}
+        </View>
+      );
+    };
+
+    const content = (() => {
+      console.log(message);
+      switch (message.messageType) {
+        case ActionType.REPLY_TO_MESSAGE:
+          return renderReplyContent();
+        case ActionType.EXPLAIN_MESSAGE:
+          return renderExplainContent();
+        case ActionType.IMAGE_MESSAGE:
+          return renderImageContent();
+        default:
+          return renderDefaultContent();
+      }
+    })();
+
+    return <Reanimated.View style={bubbleAnimStyle}>{content}</Reanimated.View>;
   }
 );
 
@@ -696,6 +1157,9 @@ const ChatInputBox = React.memo(
     objectPronoun = 'her',
     possessivePronoun = 'her',
     onActionSend,
+    onClearReplyMessage,
+    onSendImage,
+    replyMessage,
   }: {
     onSend: (text: string) => void;
     isLoading?: boolean;
@@ -704,6 +1168,9 @@ const ChatInputBox = React.memo(
     objectPronoun?: string;
     possessivePronoun?: string;
     onActionSend?: (type: ActionType) => void;
+    onClearReplyMessage?: () => void;
+    onSendImage?: (localImagePath: string) => void;
+    replyMessage?: GenieMessageModel['content']['messages'][number] | null;
   }) => {
     const [chatMessage, setChatMessage] = useState('');
 
@@ -718,7 +1185,7 @@ const ChatInputBox = React.memo(
         title: 'Conversation starter',
         icon: <MessageIcon />,
         disabled: false,
-        onPress: undefined as (() => void) | undefined,
+        onPress: () => onActionSend?.(ActionType.CONVERSATION_STARTER_V2),
       },
       {
         title: 'Profile summary',
@@ -733,7 +1200,7 @@ const ChatInputBox = React.memo(
           />
         ),
         disabled: false,
-        onPress: undefined as (() => void) | undefined,
+        onPress: () => onActionSend?.(ActionType.PROFILE_SUMMARY),
       },
       {
         title: `How to reply ${objectPronoun}?`,
@@ -744,76 +1211,140 @@ const ChatInputBox = React.memo(
       {
         title: `Explain ${possessivePronoun} message`,
         disabled: !notRepliedToPreviousMesssage,
-        icon: <BotIcon color={colors.typography.tDisabled} size={16} />,
+        icon: <ExplainIcon />,
         onPress: () => onActionSend?.(ActionType.EXPLAIN_MESSAGE),
       },
     ];
+    const replyText = replyMessage?.text;
     return (
       <View style={{ marginTop: dimensions[3] }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {actions.map((action) => (
-            <TouchableOpacity
-              key={action.title}
-              disabled={action.disabled}
+        {!replyMessage && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <Pressable
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                paddingVertical: dimensions[1.5],
-                paddingHorizontal: dimensions[2],
-                borderWidth: 1,
-                borderColor: colors.primary.blueShadesBlue_3,
-                borderRadius: borderRadii.full,
-                marginRight: dimensions[3],
-                opacity: action.disabled ? 0.5 : 1,
+                paddingLeft: dimensions[4],
               }}
-              onPress={action.onPress}
             >
-              {action.icon}
-              <StyledText
-                variant="b2-m"
-                style={{
-                  color: colors.typography.typoSecondary,
-                  marginLeft: dimensions[2],
-                }}
-              >
-                {action.title}
-              </StyledText>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+              {actions.map((action) => (
+                <TouchableOpacity
+                  key={action.title}
+                  disabled={action.disabled}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    paddingVertical: dimensions[1.5],
+                    paddingHorizontal: dimensions[2],
+                    borderWidth: 1,
+                    borderColor: colors.primary.blueShadesBlue_3,
+                    borderRadius: borderRadii.full,
+                    marginRight: dimensions[3],
+                    opacity: action.disabled ? 0.5 : 1,
+                  }}
+                  onPress={action.onPress}
+                >
+                  {action.icon}
+                  <StyledText
+                    variant="b2-m"
+                    style={{
+                      color: colors.typography.typoSecondary,
+                      marginLeft: dimensions[2],
+                    }}
+                  >
+                    {action.title}
+                  </StyledText>
+                </TouchableOpacity>
+              ))}
+            </Pressable>
+          </ScrollView>
+        )}
+
         <View
           style={{
-            flexDirection: 'row',
             alignItems: 'center',
             marginHorizontal: dimensions[4],
             marginBottom: dimensions[3],
             marginTop: dimensions[5],
-            borderRadius: borderRadii.full,
+            borderRadius: borderRadii.md,
             borderWidth: 1,
             borderColor: colors.divider.dividerWhiteDiv,
-            paddingHorizontal: dimensions[3],
-            paddingVertical: dimensions[2],
             backgroundColor: colors.background.white,
+            padding: dimensions[3],
           }}
         >
-          <TextInput
-            multiline
-            placeholder="Ask riya..."
-            placeholderTextColor={colors.typography.tDisabled}
-            style={{ flex: 1, color: colors.typography.vampireBlack }}
-            value={chatMessage}
-            onChangeText={setChatMessage}
-          />
-          {chatMessage.trim().length === 0 ? (
-            <ImageSendButton onSend={() => {}} />
-          ) : (
-            <TouchableOpacity onPress={handleSend}>
-              <FastImage
-                source={require('@images/chat-screen/sendbutton.webp')}
-                style={{ width: dimensions[6], height: dimensions[6] }}
-              />
-            </TouchableOpacity>
+          {!!replyMessage && (
+            <Reanimated.View
+              entering={FadeIn}
+              exiting={FadeOut}
+              layout={LinearTransition}
+              style={{
+                backgroundColor: colors.monoVariants.chillGrey_1,
+                borderRadius: borderRadii.md,
+                padding: dimensions[3],
+                width: '100%',
+                flexDirection: 'row',
+                gap: dimensions[3],
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <StyledText
+                style={{ color: colors.typography.onyx, flexShrink: 1 }}
+                variant="b2-m"
+              >
+                {replyText}
+              </StyledText>
+              <TouchableOpacity hitSlop={16} onPress={onClearReplyMessage}>
+                <CrossIcon
+                  color={colors.primary.yaleBlue}
+                  size={dimensions[4]}
+                />
+              </TouchableOpacity>
+            </Reanimated.View>
           )}
+          {!!replyMessage && (
+            <View
+              style={{
+                height: 1,
+                backgroundColor: colors.divider.dividerWhiteDiv,
+                width: '100%',
+                marginVertical: dimensions[3],
+              }}
+            />
+          )}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: dimensions[3],
+            }}
+          >
+            <TextInput
+              multiline
+              placeholder={!replyMessage ? 'Ask riya...' : 'How to tweak'}
+              placeholderTextColor={colors.typography.tDisabled}
+              value={chatMessage}
+              style={{
+                flex: 1,
+                color: colors.typography.vampireBlack,
+              }}
+              onChangeText={setChatMessage}
+            />
+            {chatMessage.trim().length === 0 && !replyMessage ? (
+              <ImageSendButton onSend={onSendImage ?? (() => {})} />
+            ) : (
+              <TouchableOpacity
+                style={{ opacity: !chatMessage ? 0.5 : 1 }}
+                onPress={handleSend}
+              >
+                <FastImage
+                  source={require('@images/chat-screen/sendbutton.webp')}
+                  style={{ width: dimensions[6], height: dimensions[6] }}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </View>
     );

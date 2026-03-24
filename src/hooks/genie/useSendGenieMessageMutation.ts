@@ -16,6 +16,7 @@ import { QueryKeyGenerator } from '@utils';
 import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import { updateMessageInPages } from '@hooks/chatData/utils';
 import { useAuth } from '@hooks';
+import { useRef } from 'react';
 
 type MutationArgs = {
   chatRoomId: string;
@@ -57,6 +58,7 @@ export default function useSendGenieMessageMutation({
 }: Options = {}) {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
+  const uploadedImageUrlRef = useRef<string | undefined>();
 
   const chatMessageMutation = useMutation({
     mutationFn: async ({ message, isRetry, retryForGroupdId, requestId }) => {
@@ -85,6 +87,7 @@ export default function useSendGenieMessageMutation({
         if (isLocalPath) {
           const data = await uploadImage(imageUrl);
           finalImageUrl = data?.url ?? '';
+          uploadedImageUrlRef.current = finalImageUrl;
         }
         return await sendGenieMessage({
           ...message,
@@ -170,9 +173,25 @@ export default function useSendGenieMessageMutation({
               return currentData;
             }
 
+            const s3Url = uploadedImageUrlRef.current;
+            uploadedImageUrlRef.current = undefined;
             const updatedMessage = {
               ...messageObj,
               sendStatus: 'sent' as const,
+              ...(s3Url &&
+                messageObj.type !== 'dateStamp' &&
+                'content' in messageObj &&
+                messageObj.content.media?.length && {
+                  content: {
+                    ...messageObj.content,
+                    media: [
+                      {
+                        ...messageObj.content.media[0],
+                        imageUrl: s3Url,
+                      },
+                    ],
+                  },
+                }),
             };
 
             const updatedPages = updateMessageInPages(
