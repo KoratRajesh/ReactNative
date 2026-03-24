@@ -32,6 +32,7 @@ import {
   useUndoProfileQuery,
   useUserDetailsQuery,
   SchmoozedYouFilterFieldFlags,
+  useOracleCuratedForYouQuery,
 } from '@hooks';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
@@ -214,6 +215,18 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
       QueryKeyGenerator.SchmoozedYouFilterField()
     );
 
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const hideMatchMaker = useMemo(() => {
+    if (!curatedForYou) return true;
+    const hasProfiles =
+      curatedForYou.categories?.some((cat) => cat.profiles.length > 0) ?? false;
+    return (
+      !hasProfiles &&
+      !curatedForYou.captureAboutMe &&
+      !curatedForYou.captureIdealMatch
+    );
+  }, [curatedForYou]);
+
   const visible_filters = useMemo(() => {
     return (
       syData?.filterConfig?.filters
@@ -223,14 +236,18 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
             return fieldFillStatus?.isHometownUpdated ?? false;
           }
           if (filter.key === 'only_matchmaker_profiles') {
-            return true;
+            return !hideMatchMaker;
           }
           return false;
         })
         ?.map((f) => f.key)
         .join(', ') ?? ''
     );
-  }, [syData?.filterConfig?.filters, fieldFillStatus?.isHometownUpdated]);
+  }, [
+    syData?.filterConfig?.filters,
+    fieldFillStatus?.isHometownUpdated,
+    hideMatchMaker,
+  ]);
 
   const totalSyProfiles = useMemo(() => {
     return (

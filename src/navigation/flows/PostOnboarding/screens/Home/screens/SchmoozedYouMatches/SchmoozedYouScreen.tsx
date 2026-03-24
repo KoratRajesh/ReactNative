@@ -63,6 +63,7 @@ import {
   useFetchSyBucketData,
   useInitDataMutation,
   useMatchFeedbackNudge,
+  useOracleCuratedForYouQuery,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useSchmoozedYouRefetch,
@@ -451,6 +452,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     );
   }, [availableItems]);
 
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const hideMatchMaker = useMemo(() => {
+    if (!curatedForYou) return true;
+    const hasProfiles =
+      curatedForYou.categories?.some((cat) => cat.profiles.length > 0) ?? false;
+    return (
+      !hasProfiles &&
+      !curatedForYou.captureAboutMe &&
+      !curatedForYou.captureIdealMatch
+    );
+  }, [curatedForYou]);
+
   const visible_filters = useMemo(() => {
     return (
       data?.filterConfig?.filters
@@ -460,14 +473,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             return fieldFillStatus?.isHometownUpdated ?? false;
           }
           if (filter.key === 'only_matchmaker_profiles') {
-            return true;
+            return !hideMatchMaker;
           }
           return false;
         })
         ?.map((f) => f.key)
         .join(', ') ?? ''
     );
-  }, [data?.filterConfig?.filters, fieldFillStatus?.isHometownUpdated]);
+  }, [
+    data?.filterConfig?.filters,
+    fieldFillStatus?.isHometownUpdated,
+    hideMatchMaker,
+  ]);
 
   const commonMixpanelProperties = useMemo(
     () => ({
