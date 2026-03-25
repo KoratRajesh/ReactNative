@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     marginTop: dimensions[2],
   },
   thinkingText: {
-    color: colors.primary.yaleBlue,
+    color: colors.typography.blueDisabled_2,
   },
   title: { color: colors.common.white, flex: 1 },
   userBubble: {

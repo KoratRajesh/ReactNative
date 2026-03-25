@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import {
   CenterModal,
   CenterModalRef,
@@ -19,7 +20,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import FastImage, { Source } from '@d11/react-native-fast-image';
@@ -37,6 +37,14 @@ import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screen
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { useQuery } from '@tanstack/react-query';
+// import { LinearGradient } from 'expo-linear-gradient';
+
+const thinkingPhrases = [
+  'Riya is thinking',
+  'Riya is understanding',
+  'Riya’s analysing',
+  'Riya’s processing',
+];
 
 type MatchMakerChatListItem = {
   id: number;
@@ -76,6 +84,9 @@ const TypingMessage = ({
       const interval = setInterval(() => {
         setDisplayText(message.substring(0, index + 1));
         index++;
+        if (index % 3 === 0) {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }
         if (index >= message.length) {
           clearInterval(interval);
           setIsTyping(false);
@@ -88,9 +99,38 @@ const TypingMessage = ({
   }, [message, isAI, isLast]);
 
   return (
-    <StyledText style={styles.messageText} variant="b2">
+    <StyledText
+      variant="b2"
+      style={{
+        color: isAI ? colors.common.white : colors.typography.blueDisabled,
+        flex: 1,
+      }}
+    >
       {displayText}
-      {isTyping ? ' █' : null}
+      {isTyping ? (
+        <StyledText style={{ color: colors.common.white }}> █</StyledText>
+      ) : null}
+    </StyledText>
+  );
+};
+
+const ThinkingDotsText = ({ message }: { message: string }) => {
+  const [dots, setDots] = useState('.');
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setDots((prev) => {
+        if (prev === '.') return '..';
+        if (prev === '..') return '...';
+        return '.';
+      });
+    }, 600);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <StyledText style={styles.thinkingText} variant="b2-m">
+      {message}
+      {dots}
     </StyledText>
   );
 };
@@ -102,10 +142,9 @@ export const MatchMakerChatWrapper = ({
   onClose,
 }: Props) => {
   const textInputRef = useRef<ChatInputboxRef>(null);
-  const { top, bottom } = useSafeAreaInsets();
-  const wrapperStyle = {
+  const { top } = useSafeAreaInsets();
+  const headerWrapper = {
     paddingTop: Math.max(dimensions[12], top),
-    paddingBottom: bottom,
   };
 
   const { data: userData } = useUserDetailsQuery();
@@ -138,7 +177,7 @@ export const MatchMakerChatWrapper = ({
         type: 'AI',
         message: startData.bot_text,
         senderName: 'Riya',
-        senderAvatar: require('@images/common/bot-riya.webp'),
+        senderAvatar: require('@images/chat-screen/dating-coach.webp'),
       };
       queryClient.setQueryData(
         messagesKey,
@@ -156,7 +195,7 @@ export const MatchMakerChatWrapper = ({
           type: 'AI',
           message: data.bot_text,
           senderName: 'Riya',
-          senderAvatar: require('@images/common/bot-riya.webp'),
+          senderAvatar: require('@images/chat-screen/dating-coach.webp'),
         };
         queryClient.setQueryData(
           messagesKey,
@@ -304,7 +343,7 @@ export const MatchMakerChatWrapper = ({
         return (
           <View style={styles.thinkingContainer}>
             <FastImage source={senderAvatar} style={styles.avatar} />
-            <StyledText style={styles.thinkingText}>{message}</StyledText>
+            <ThinkingDotsText message={message} />
           </View>
         );
       }
@@ -357,8 +396,9 @@ export const MatchMakerChatWrapper = ({
     const thinkingMsg: MatchMakerChatListItem = {
       id: Date.now() + 1,
       type: 'THINKING',
-      message: 'Riya is thinking...',
-      senderAvatar: require('@images/common/bot-riya.webp'),
+      message:
+        thinkingPhrases[Math.floor(Math.random() * thinkingPhrases.length)],
+      senderAvatar: require('@images/chat-screen/dating-coach.webp'),
     };
 
     queryClient.setQueryData(
@@ -385,20 +425,23 @@ export const MatchMakerChatWrapper = ({
 
   return (
     <ReplyProvider>
-      <ScreenFrame>
-        <KeyboardAdjustableFrame>
+      <ScreenFrame
+        colors={['#071F31', '#06131E']}
+        screenName="match-maker-chat"
+      >
+        <KeyboardAdjustableFrame keyboardGap={8}>
           <View style={styles.wrapper}>
-            <LinearGradient
-              colors={['#050505', '#04111B', '#06292D']}
+            {/* <LinearGradient
+              colors={['#071F31', '#06131E']}
               end={{ x: 0, y: 0 }}
               start={{ x: 0, y: 1 }}
               style={styles.bgOverlay}
-            />
+            /> */}
             <FastImage
               source={require('@images/common/voice-input-bg.webp')}
               style={styles.bgImage}
             />
-            <View style={[styles.header, wrapperStyle]}>
+            <View style={[styles.header, headerWrapper]}>
               <View style={styles.headerWrapper}>
                 <Pressable style={styles.closeButton} onPress={onPressEndCall}>
                   <CrossIcon color={colors.common.white} size={dimensions[5]} />
@@ -424,7 +467,6 @@ export const MatchMakerChatWrapper = ({
               <View style={styles.footer}>
                 <ChatInputBox
                   ref={textInputRef}
-                  boxContentStyle={{ paddingVertical: 6 }}
                   placeholder="Write answer"
                   otherRenderedMessageOptions={
                     <Pressable style={styles.sendButton} onPress={onPressSend}>
@@ -439,6 +481,7 @@ export const MatchMakerChatWrapper = ({
                   onSend={onPressSend}
                 />
               </View>
+              {isSending ? <View style={styles.overlay} /> : null}
             </View>
           </View>
         </KeyboardAdjustableFrame>
@@ -447,7 +490,7 @@ export const MatchMakerChatWrapper = ({
           wrapperStyle={styles.confirmationModal}
         >
           <StyledText style={styles.confirmationTitle} variant="h3">
-            End this call?
+            Leaving this chat?
           </StyledText>
           <View style={styles.confirmationOptions}>
             <TouchableOpacity
@@ -455,7 +498,7 @@ export const MatchMakerChatWrapper = ({
               onPress={onPressSaveMyResponses}
             >
               <StyledText style={styles.confirmationOptionText}>
-                Yes, save my responses
+                Yes, save my anwser
               </StyledText>
             </TouchableOpacity>
             <Divider color={colors.divider.dividerWhiteDiv} />
@@ -464,7 +507,7 @@ export const MatchMakerChatWrapper = ({
               onPress={onPressKeepTalking}
             >
               <StyledText style={styles.confirmationOptionText}>
-                Keep talking
+                Continue chatting
               </StyledText>
             </TouchableOpacity>
           </View>
