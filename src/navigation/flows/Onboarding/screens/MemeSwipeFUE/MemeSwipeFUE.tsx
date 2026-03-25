@@ -11,6 +11,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { OutlinedText, ScreenFrame, StyledText } from '@components';
 import {
   useAppAssets,
+  useOnboardingFieldGuard,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -24,6 +25,7 @@ import { View } from 'react-native';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useFinishOnboardingHandler } from '../../providers';
+import type { NavigationProp } from '../../types';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -34,6 +36,12 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
   });
   const { data: profileCompletionPercentage } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
+  });
+  const { checkAndRedirect } = useOnboardingFieldGuard({
+    screen: 'MemeSwipeFUE',
+    navigateTo: (screen) =>
+      (navigation as unknown as NavigationProp).navigate(screen),
+    matchPreferencesScreen: 'MatchPreferencesInit',
   });
   const queryClient = useQueryClient();
   const finishOnboarding = useFinishOnboardingHandler();
@@ -138,6 +146,11 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
       eventType: EventEnum.OnboardingSchmoozeGuide,
       eventName: 'Continue button',
     });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const redirected = await checkAndRedirect();
+    if (redirected) return;
+
     userMutation({ onboardingStatus: 'COMPLETED', isOnboarding: true });
     AnalyticsManager.sendAppEventToAdjust(
       AdjustEventTokenEnum.OnboardingCompleted

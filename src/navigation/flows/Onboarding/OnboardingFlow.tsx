@@ -92,6 +92,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       flowName: data.flowName,
       dobTs: data.dobTs,
       dob: data.dob,
+      name: data.firstName,
+      gender: data.gender,
+      matchPreferences: data.matchWithGenders,
+      photos: data.userMedia,
     }),
   });
 
@@ -214,9 +218,38 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                   parent: 'age',
                 });
               } else {
-                navigation.navigate('NotificationPermission', {
-                  showProgress: true,
-                });
+                // Check for required onboarding completion
+                const hasName =
+                  userData?.name && userData.name.trim().length > 0;
+                const hasGender = userData?.gender;
+                const hasMatchPreferences = userData?.matchPreferences;
+                const hasPhotos =
+                  Array.isArray(userData?.photos) &&
+                  userData.photos.filter((photo) => photo.isVerified).length >
+                    0;
+
+                const isNewFlow = data?.onboardingFlowInit === 'NEW';
+
+                if (!hasName) {
+                  navigation.navigate(
+                    !isNewFlow ? 'NameGenderFormNonAd' : 'NameGenderForm'
+                  );
+                } else if (!hasGender) {
+                  navigation.navigate(
+                    isNewFlow ? 'NameGenderForm' : 'GenderForm'
+                  );
+                } else if (!hasPhotos) {
+                  navigation.navigate('PhotoUpload', {
+                    incognitoStatus: userData?.incognitoStatus ?? false,
+                    showPicker: false,
+                  });
+                } else if (!hasMatchPreferences) {
+                  navigation.navigate('MatchPreferencesInit');
+                } else {
+                  navigation.navigate('NotificationPermission', {
+                    showProgress: true,
+                  });
+                }
               }
             }
           }
@@ -234,6 +267,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     // };
   }, [
     config?.isUnderageFlowActive,
+    data?.onboardingFlowInit,
     facebookMutate,
     increaseProgress,
     isReady,

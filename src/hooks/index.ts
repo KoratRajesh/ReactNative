@@ -28,6 +28,7 @@ export {
   default as useAlbumMediaQuery,
 } from './useAlbumMediaQuery';
 export { default as useBottomSheetBackHandler } from './useBottomSheetBackHandler';
+export { useOnboardingFieldGuard } from './useOnboardingFieldGuard';
 export { default as useCityInterestsMutation } from './useCityInterestsMutation';
 export {
   Suggestions,
