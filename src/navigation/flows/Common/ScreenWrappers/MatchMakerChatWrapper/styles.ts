@@ -32,8 +32,9 @@ const styles = StyleSheet.create({
   },
   bubble: {
     borderRadius: borderRadii.md,
+    gap: dimensions[1],
     maxWidth: '88%',
-    padding: dimensions[4],
+    padding: dimensions[3],
   },
   bubbleContainer: {
     marginVertical: dimensions[2],
@@ -43,8 +44,7 @@ const styles = StyleSheet.create({
   bubbleHeader: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[2],
-    marginBottom: dimensions[2],
+    gap: dimensions[1],
   },
   chatEndText: {
     color: colors.typography.onyx,
@@ -53,7 +53,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   chatInputWrapper: {
-    paddingBottom: dimensions[6],
     paddingHorizontal: dimensions[3],
     paddingTop: dimensions[2],
     width: '100%',
@@ -133,8 +132,10 @@ const styles = StyleSheet.create({
   listWrapper: {
     flex: 1,
   },
-  messageText: {
-    color: colors.common.white,
+  overlay: {
+    backgroundColor: colors.primary.blueShadesBlue_0,
+    opacity: 0.5,
+    ...StyleSheet.absoluteFillObject,
   },
   sendButton: {
     alignSelf: 'center',
@@ -169,7 +170,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[3],
   },
 });
 

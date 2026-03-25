@@ -675,6 +675,13 @@ const MeetScreen = ({ navigation }: Props) => {
     }
   }, [authToken, handleGrant, logMeetScreenEvent]);
 
+  const showBetaVersionTag =
+    !isLoading &&
+    !hasCuratedProfiles &&
+    state !== 'NO_MATCHES' &&
+    !showCuratingProfiles &&
+    state === 'NO_DATA';
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -692,11 +699,18 @@ const MeetScreen = ({ navigation }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
-              <StyledText style={styles.betaTag} variant="c1-m">
-                BETA
-              </StyledText>
+              {!showBetaVersionTag ? (
+                <StyledText style={styles.betaTag} variant="c1-m">
+                  BETA
+                </StyledText>
+              ) : null}
             </View>
           </View>
+          {showBetaVersionTag ? (
+            <StyledText style={styles.betaTag} variant="c1-m">
+              BETA Version
+            </StyledText>
+          ) : null}
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (

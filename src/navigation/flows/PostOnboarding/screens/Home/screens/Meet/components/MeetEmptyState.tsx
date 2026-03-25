@@ -40,7 +40,7 @@ const MeetEmptyState = ({
   const showResumeIdealMatch = isAnyIdealMatchData && isShowIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
   const info = showResumeAboutMe
-    ? 'Looks like you didn’t finish. Complete chat to get BEST Match'
+    ? 'Looks like you didn’t finish. Complete your conversation to get BEST Match'
     : showResumeIdealMatch
     ? 'Just a few more answers to unlock your matches'
     : '';
@@ -81,7 +81,7 @@ const MeetEmptyState = ({
 
   const infoList = [
     { title: 'Start talking', isCompleted: true },
-    { title: 'Complete the call', isCompleted: false },
+    { title: 'Complete the conversation', isCompleted: false },
     { title: 'Get new profiles daily', isCompleted: false },
   ];
 
@@ -203,6 +203,7 @@ const MeetEmptyState = ({
                     borderWidth={0}
                     label={button1Title}
                     size="md"
+                    style={{ gap: 6 }}
                     variant="white"
                     icon={
                       <ChatIcon color={colors.primary.yaleBlue} size={16} />
@@ -216,6 +217,7 @@ const MeetEmptyState = ({
                     icon={<PhoneIcon />}
                     label={button2Title}
                     size="md"
+                    style={{ gap: 6 }}
                     variant="aquaGreen"
                     onPress={onCallPress}
                   />
@@ -294,8 +296,11 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[3],
   },
   contentWrap: {
+    borderBottomLeftRadius: dimensions[5],
+    borderBottomRightRadius: dimensions[5],
     borderColor: colors.primary.blueShadesBlue_1,
-    borderRadius: dimensions[10],
+    borderTopLeftRadius: dimensions[10],
+    borderTopRightRadius: dimensions[10],
     borderWidth: borderWidths.normal,
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
