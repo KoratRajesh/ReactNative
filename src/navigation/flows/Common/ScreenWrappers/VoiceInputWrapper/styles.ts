@@ -57,6 +57,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
+  chatCallWrap: {
+    ...StyleSheet.absoluteFillObject,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
   confirmationModal: {
     gap: dimensions[6],
     paddingHorizontal: dimensions[3],
@@ -111,6 +116,9 @@ const styles = StyleSheet.create({
     height: 1.2,
     opacity: 0.16,
   },
+  endText: {
+    color: colors.semantics.cinnamonRedRed_1,
+  },
   flex1: {
     flex: 1,
   },
@@ -153,6 +161,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: dimensions[8],
     justifyContent: 'center',
+  },
+  iconTextWrap: {
+    alignItems: 'center',
+    gap: dimensions[3],
   },
   infoText: {
     color: colors.typography.typoSecondary,

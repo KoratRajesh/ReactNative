@@ -8,7 +8,6 @@ import {
   Modal,
   Platform,
   Pressable,
-  StyleSheet,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -170,7 +169,7 @@ const VoiceInputWrapper = ({
 
   const animatedTopSpacerStyle = useAnimatedStyle(() => ({
     flex: 1 - introAnim.value,
-    height: introAnim.value * 92,
+    height: introAnim.value * 120,
   }));
 
   const [sessionStatus, setSessionStatus] = useState<
@@ -918,7 +917,17 @@ const VoiceInputWrapper = ({
         </Animated.View>
         <Animated.View style={[styles.container, animatedContainerStyle]}>
           <Animated.View style={animatedTopSpacerStyle} />
-          <Animated.View layout={LinearTransition} style={styles.contentInside}>
+          <Animated.View
+            layout={LinearTransition}
+            style={[
+              styles.contentInside,
+              !isIntroFinished &&
+                variant === 'A' && {
+                  borderBottomLeftRadius: 20,
+                  borderBottomRightRadius: 20,
+                },
+            ]}
+          >
             <LinearGradient
               colors={['#000000', '#000000', '#04111B']}
               style={styles.bgGradient}
@@ -933,7 +942,10 @@ const VoiceInputWrapper = ({
                 ]}
               >
                 <View style={styles.contentInsideWrap}>
-                  <StyledText style={styles.betaTag} variant="c1-m">
+                  <StyledText
+                    style={[styles.betaTag, { marginBottom: 8 }]}
+                    variant="c1-m"
+                  >
                     BETA Version
                   </StyledText>
                   <View style={styles.avatarContainer}>
@@ -1031,19 +1043,29 @@ const VoiceInputWrapper = ({
                       <View style={styles.activeControls}>
                         <View style={styles.pausedState}>
                           <Pressable
-                            style={styles.muteUnmuteIcon}
+                            style={styles.iconTextWrap}
                             onPress={onToggleMute}
                           >
-                            {isMuted ? <MicOffIcon /> : <MicOnIcon />}
+                            <View style={styles.muteUnmuteIcon}>
+                              {isMuted ? <MicOffIcon /> : <MicOnIcon />}
+                            </View>
+                            <StyledText style={styles.infoText} variant="b2-m">
+                              {isMuted ? 'Unmute' : 'Mute'}
+                            </StyledText>
                           </Pressable>
                           <Pressable
-                            style={styles.saveIconInner}
+                            style={styles.iconTextWrap}
                             onPress={onPressEndCall}
                           >
-                            <CallIcon
-                              color={colors.semantics.cinnamonRed}
-                              size={28}
-                            />
+                            <View style={styles.saveIconInner}>
+                              <CallIcon
+                                color={colors.semantics.cinnamonRed}
+                                size={28}
+                              />
+                            </View>
+                            <StyledText style={styles.endText} variant="b2-m">
+                              End
+                            </StyledText>
                           </Pressable>
                         </View>
                       </View>
@@ -1060,7 +1082,7 @@ const VoiceInputWrapper = ({
                     <View
                       style={[
                         styles.contentIntroInsideWrap,
-                        { paddingHorizontal: 16 },
+                        { paddingHorizontal: 20 },
                       ]}
                     >
                       <View style={styles.introInfo}>
@@ -1086,7 +1108,7 @@ const VoiceInputWrapper = ({
                         source={require('@images/common/bot-riya.webp')}
                         style={styles.botRiya}
                       />
-                      <StyledText style={styles.descText} variant="b2-m">
+                      <StyledText style={styles.descText} variant="b1">
                         The more she knows about you, the better she can help
                         you find your perfect match.
                       </StyledText>
@@ -1130,7 +1152,7 @@ const VoiceInputWrapper = ({
                         style={styles.botRiya}
                       />
                       <StyledText
-                        variant="b2-m"
+                        variant="b1"
                         style={[
                           styles.descText,
                           { paddingHorizontal: dimensions[4] },
@@ -1142,7 +1164,7 @@ const VoiceInputWrapper = ({
                       <View style={styles.buttonContainer}>
                         <LinearGradient
                           colors={['#093B5D', '#03253A']}
-                          style={StyleSheet.absoluteFillObject}
+                          style={styles.chatCallWrap}
                         />
                         <View style={styles.buttonRow}>
                           <View style={styles.buttonItem}>
