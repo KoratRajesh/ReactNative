@@ -1,4 +1,4 @@
-import { ArrowIcon, HighlightedText, StyledText } from '@components';
+import { ArrowIcon, HighlightedText, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import React, { useCallback, useMemo, useRef } from 'react';
@@ -62,6 +62,15 @@ const MatchMakerInfoSheet = ({
     if (hasNonBinary || hasFemale) return source.girls;
     return source.boys;
   };
+
+  const hideMatchMaker = useMemo(() => {
+    if (!curatedForYou) return true;
+    return (
+      !isHaveProfiles &&
+      !curatedForYou.captureAboutMe &&
+      !curatedForYou.captureIdealMatch
+    );
+  }, [curatedForYou, isHaveProfiles]);
 
   const onPressCard = () => {
     const type = showSeeProfiles
@@ -146,50 +155,52 @@ const MatchMakerInfoSheet = ({
         text={title}
         variant="b1-m"
       />
-      <Pressable style={styles.matchMakerCard} onPress={onPressCard}>
-        <LinearGradient
-          colors={['#02090D', '#071C2C', '#082235']}
-          locations={[0, 0.6, 1]}
-          style={StyleSheet.absoluteFillObject}
-        />
-        <FastImage
-          source={require('@images/common/voice-input-bg.webp')}
-          style={styles.bgImage}
-        />
-        <View style={styles.coachContainer}>
-          {showSeeProfiles ? (
-            <FastImage
-              resizeMode="contain"
-              source={image()}
-              style={styles.profilesImage}
-            />
-          ) : (
-            <FastImage
-              resizeMode="contain"
-              source={source.normal}
-              style={styles.coachImage}
-            />
-          )}
-          <HighlightedText
-            color={colors.common.white}
-            colorVariant="b2-m"
-            coloredWords={['BEST Match', 'new matches for you']}
-            normalColor={colors.typography.tDisabled}
-            style={{ flex: 1 }}
-            text={info}
-            variant="b2"
+      <Show when={!hideMatchMaker}>
+        <Pressable style={styles.matchMakerCard} onPress={onPressCard}>
+          <LinearGradient
+            colors={['#02090D', '#071C2C', '#082235']}
+            locations={[0, 0.6, 1]}
+            style={StyleSheet.absoluteFillObject}
           />
-        </View>
-        <View style={styles.bottomButton}>
-          <StyledText
-            style={{ color: colors.background.tidalGreen }}
-            variant="b2-m"
-          >
-            {buttonTitle}
-          </StyledText>
-          <ArrowIcon color={colors.background.tidalGreen} size={12} />
-        </View>
-      </Pressable>
+          <FastImage
+            source={require('@images/common/voice-input-bg.webp')}
+            style={styles.bgImage}
+          />
+          <View style={styles.coachContainer}>
+            {showSeeProfiles ? (
+              <FastImage
+                resizeMode="contain"
+                source={image()}
+                style={styles.profilesImage}
+              />
+            ) : (
+              <FastImage
+                resizeMode="contain"
+                source={source.normal}
+                style={styles.coachImage}
+              />
+            )}
+            <HighlightedText
+              color={colors.common.white}
+              colorVariant="b2-m"
+              coloredWords={['BEST Match', 'new matches for you']}
+              normalColor={colors.typography.tDisabled}
+              style={{ flex: 1 }}
+              text={info}
+              variant="b2"
+            />
+          </View>
+          <View style={styles.bottomButton}>
+            <StyledText
+              style={{ color: colors.background.tidalGreen }}
+              variant="b2-m"
+            >
+              {buttonTitle}
+            </StyledText>
+            <ArrowIcon color={colors.background.tidalGreen} size={12} />
+          </View>
+        </Pressable>
+      </Show>
     </View>
   );
 };
