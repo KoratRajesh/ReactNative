@@ -4,7 +4,6 @@ import {
   BottomSheetRef,
   FilterIcon,
   HeartIcon,
-  MatchMakerIcon,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -902,28 +901,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const renderListItem = useCallback(
     ({ item }: { item: SyFlatListItem }) => {
       if (item.type === 'HEADER') {
-        if (selectedChip === 'only_matchmaker_profiles') {
-          return (
-            <View style={styles.sectionHeader}>
-              <MatchMakerIcon
-                color={colors.primary.blueShadesBlue_4}
-                size={16}
-              />
-              <StyledText style={styles.matchMakerText} variant="h4">
-                {'Matchmaker profiles'}
-              </StyledText>
-              <Pressable
-                style={styles.whatsThisWrapper}
-                onPress={onPressWhatsThis}
-              >
-                <StyledText style={styles.whatsThis} variant="b2-m">
-                  {'What’s this?'}
-                </StyledText>
-                <ArrowIcon color={colors.primary.yaleBlue} size={14} />
-              </Pressable>
-            </View>
-          );
-        }
         return (
           <View style={styles.sectionHeader}>
             <HeartIcon
@@ -962,7 +939,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       }
       return null;
     },
-    [checkIfIsRecentMatch, onPressMatchItem, onPressWhatsThis, selectedChip]
+    [checkIfIsRecentMatch, onPressMatchItem]
   );
 
   useSchmoozedYouTabVisit({
@@ -1471,17 +1448,38 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                       />
                     }
                     ListHeaderComponent={
-                      <SYListHeader
-                        hasMatches={hasMatches}
-                        navigateToMatchScreen={navigateToMatchScreen}
-                        seeAllComplimentedYou={seeAllComplimentedYou}
-                        seeAllPokedYou={seeAllPokedYou}
-                        setIncognitoOffModal={setIncognitoOffModal}
-                        syGrid={syGrid}
-                        totalSyProfiles={totalSyProfiles}
-                        u2_pokes_count={u2_pokes_count}
-                        onPokeHeaderPress={onPokeHeaderPress}
-                      />
+                      <>
+                        {selectedChip === 'only_matchmaker_profiles' ? (
+                          <View style={styles.sectionHeader}>
+                            <Pressable
+                              style={styles.whatsThisWrapper}
+                              onPress={onPressWhatsThis}
+                            >
+                              <StyledText
+                                style={styles.whatsThis}
+                                variant="b1-mi"
+                              >
+                                {'See how this works'}
+                              </StyledText>
+                              <ArrowIcon
+                                color={colors.primary.yaleBlue}
+                                size={14}
+                              />
+                            </Pressable>
+                          </View>
+                        ) : null}
+                        <SYListHeader
+                          hasMatches={hasMatches}
+                          navigateToMatchScreen={navigateToMatchScreen}
+                          seeAllComplimentedYou={seeAllComplimentedYou}
+                          seeAllPokedYou={seeAllPokedYou}
+                          setIncognitoOffModal={setIncognitoOffModal}
+                          syGrid={syGrid}
+                          totalSyProfiles={totalSyProfiles}
+                          u2_pokes_count={u2_pokes_count}
+                          onPokeHeaderPress={onPokeHeaderPress}
+                        />
+                      </>
                     }
                     onScroll={handleScroll}
                   />
