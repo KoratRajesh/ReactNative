@@ -109,7 +109,7 @@ const VoiceInputWrapper = ({
   };
   const introAnim = useSharedValue(0);
   const [isIntroFinished, setIsIntroFinished] = useState(false);
-  const button1Title = isResume ? 'Resume chat' : 'Chat'; //showResume
+  const button1Title = 'Chat';
   const button2Title = isResume ? 'Talk directly' : 'Talk directly'; //showResume
 
   const onPressTalkToRiya = () => {

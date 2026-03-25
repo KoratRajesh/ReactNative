@@ -1,4 +1,5 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const aiBubbleColor = '#214867';
@@ -9,6 +10,14 @@ const styles = StyleSheet.create({
   },
   aiContainer: {
     alignItems: 'flex-start',
+  },
+  analysingPreferenceView: {
+    alignItems: 'center',
+    backgroundColor: colors.typography.vampireBlack,
+    borderRadius: 16,
+    overflow: 'hidden',
+    padding: 16,
+    width: '100%',
   },
   avatar: {
     borderRadius: borderRadii.full,
@@ -86,12 +95,12 @@ const styles = StyleSheet.create({
   },
   contentContainerStyle: { paddingBottom: dimensions[2] },
   divider: {
-    backgroundColor: colors.typography.onyx,
+    backgroundColor: colors.typography.tDisabled,
     height: 1.2,
     opacity: 0.16,
   },
   footer: {
-    height: 48,
+    flexDirection: 'row',
   },
   footerIconWrap: {
     paddingTop: 2.5,
@@ -110,17 +119,23 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: colors.divider.dividerGreenDiv,
+    flex: 1,
     letterSpacing: 1,
     paddingBottom: dimensions[1],
   },
+  headerTitleWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
   headerView: {
-    backgroundColor: colors.common.black,
+    backgroundColor: colors.common.black + convertBase100ToHex(50),
     borderRadius: borderRadii.lg,
     gap: dimensions[2],
     marginBottom: dimensions[3],
     marginHorizontal: dimensions[5],
-    padding: dimensions[3],
-    paddingHorizontal: dimensions[5],
+    padding: dimensions[5],
   },
   headerWrapper: {
     alignItems: 'center',

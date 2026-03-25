@@ -68,7 +68,7 @@ const MeetEmptyState = ({
   const showToggle = isShowIdealMatch && isShowAboutMe;
 
   // const buttonTitle = showResume ? 'Resume talking' : 'Talk to riya';
-  const button1Title = showResume ? 'Resume chat' : 'Chat';
+  const button1Title = 'Chat';
   const button2Title = showResume ? 'Talk directly' : 'Talk directly';
 
   const onChatPress = () => {

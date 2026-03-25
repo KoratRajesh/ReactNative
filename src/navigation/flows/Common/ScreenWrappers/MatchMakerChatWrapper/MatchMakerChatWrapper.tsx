@@ -13,9 +13,12 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, TouchableOpacity, View } from 'react-native';
+import { Keyboard, Pressable, TouchableOpacity, View } from 'react-native';
 import { QueryKeyGenerator } from '@utils';
 import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -42,8 +45,8 @@ import { useQuery } from '@tanstack/react-query';
 const thinkingPhrases = [
   'Riya is thinking',
   'Riya is understanding',
-  'Riya’s analysing',
-  'Riya’s processing',
+  'Riya is analysing',
+  'Riya is processing',
 ];
 
 type MatchMakerChatListItem = {
@@ -84,7 +87,7 @@ const TypingMessage = ({
       const interval = setInterval(() => {
         setDisplayText(message.substring(0, index + 1));
         index++;
-        if (index % 3 === 0) {
+        if (index % 5 === 0) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         }
         if (index >= message.length) {
@@ -92,7 +95,7 @@ const TypingMessage = ({
           setIsTyping(false);
           onFinished?.();
         }
-      }, 15);
+      }, 40);
       return () => clearInterval(interval);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,7 +111,7 @@ const TypingMessage = ({
     >
       {displayText}
       {isTyping ? (
-        <StyledText style={{ color: colors.common.white }}> █</StyledText>
+        <StyledText style={{ color: colors.common.white }}> ❙</StyledText>
       ) : null}
     </StyledText>
   );
@@ -142,7 +145,7 @@ export const MatchMakerChatWrapper = ({
   onClose,
 }: Props) => {
   const textInputRef = useRef<ChatInputboxRef>(null);
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const headerWrapper = {
     paddingTop: Math.max(dimensions[12], top),
   };
@@ -205,10 +208,20 @@ export const MatchMakerChatWrapper = ({
           ]
         );
         if (data.is_done) {
-          // Handle chat finished state if needed
+          setShowAnalyse(true);
         }
       },
     });
+
+  const [delayedIsSending, setDelayedIsSending] = useState(false);
+  useEffect(() => {
+    if (isSending) {
+      setDelayedIsSending(true);
+    } else {
+      const timer = setTimeout(() => setDelayedIsSending(false), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [isSending]);
 
   useEffect(() => {
     console.log(
@@ -222,6 +235,11 @@ export const MatchMakerChatWrapper = ({
     type === 'about_me'
       ? 'Share your story with Riya'
       : 'Riya find your "Best match"';
+
+  const [showHeader, setShowHeader] = useState(false);
+  const onPressCloseHeader = () => {
+    setShowHeader(true);
+  };
 
   const confirmationModalRef = useRef<CenterModalRef>(null);
   const onPressEndCall = () => {
@@ -246,17 +264,22 @@ export const MatchMakerChatWrapper = ({
   }, [messages]);
 
   const chatListRef = useRef<FlashListRef<MatchMakerChatListItem>>(null);
-  const headerView = (
+  const headerView = showHeader ? null : (
     <View style={styles.headerView}>
-      <StyledText style={styles.headerTitle} variant="c1-m">
-        Quick things to know:
-      </StyledText>
+      <View style={styles.headerTitleWrap}>
+        <StyledText style={styles.headerTitle} variant="c1-m">
+          Quick things to know:
+        </StyledText>
+        <Pressable onPress={onPressCloseHeader}>
+          <CrossIcon color={colors.divider.dividerGreenDiv} size={16} />
+        </Pressable>
+      </View>
       <View style={styles.footerInfoWrap}>
         <View style={styles.footerIconWrap}>
           <LanguageIcon color={colors.typography.typoSecondary} size={14} />
         </View>
         <StyledText style={styles.footerText} variant="b2">
-          {`Riya responds in English but she understands any language you speak.`}
+          {`Riya responds in English but she understands any language you type.`}
         </StyledText>
       </View>
       <View style={styles.divider} />
@@ -265,7 +288,7 @@ export const MatchMakerChatWrapper = ({
           <LockIcon color={colors.typography.typoSecondary} size={12} />
         </View>
         <StyledText style={styles.footerText} variant="b2">
-          {`Voice data stay private.`}
+          {`Chat data stay private.`}
         </StyledText>
       </View>
     </View>
@@ -289,18 +312,14 @@ export const MatchMakerChatWrapper = ({
   }));
 
   const analysingPreferenceView = () => (
-    <View
-      style={{
-        backgroundColor: colors.typography.vampireBlack,
-        marginHorizontal: 20,
-        padding: 16,
-        borderRadius: 16,
-        alignItems: 'center',
-        overflow: 'hidden',
-      }}
+    <Animated.View
+      entering={FadeIn}
+      exiting={FadeOut}
+      layout={LinearTransition}
+      style={styles.analysingPreferenceView}
     >
       <StyledText style={{ color: colors.common.white }} variant="b2-m">
-        Riya is analysing your preference
+        Chat ended. Riya is analysing your preferences
       </StyledText>
       <View
         style={{
@@ -322,7 +341,7 @@ export const MatchMakerChatWrapper = ({
           ]}
         />
       </View>
-    </View>
+    </Animated.View>
   );
 
   const renderListItem = useCallback(
@@ -383,7 +402,7 @@ export const MatchMakerChatWrapper = ({
 
   const onPressSend = (text?: string | unknown) => {
     const messageToSend = typeof text === 'string' ? text : chatMessage;
-    if (!messageToSend.trim() || !sessionId || isSending) return;
+    if (!messageToSend.trim() || !sessionId || delayedIsSending) return;
 
     const userMsg: MatchMakerChatListItem = {
       id: Date.now(),
@@ -412,13 +431,14 @@ export const MatchMakerChatWrapper = ({
     setChatMessage('');
     textInputRef.current?.setText('');
 
+    Keyboard.dismiss();
     sendTurn({
       session_id: sessionId as string,
       text: messageToSend,
     });
   };
 
-  const showAnalyse = false;
+  const [showAnalyse, setShowAnalyse] = useState(false);
   const handleChangeChatMessage = useCallback((text: string) => {
     setChatMessage(text);
   }, []);
@@ -429,8 +449,8 @@ export const MatchMakerChatWrapper = ({
         colors={['#071F31', '#06131E']}
         screenName="match-maker-chat"
       >
-        <KeyboardAdjustableFrame keyboardGap={8}>
-          <View style={styles.wrapper}>
+        <View style={styles.wrapper}>
+          <KeyboardAdjustableFrame keyboardGap={8}>
             {/* <LinearGradient
               colors={['#071F31', '#06131E']}
               end={{ x: 0, y: 0 }}
@@ -460,31 +480,43 @@ export const MatchMakerChatWrapper = ({
                 renderItem={renderListItem}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
+                maintainVisibleContentPosition={{
+                  autoscrollToBottomThreshold: 0,
+                }}
               />
-              <Show when={showAnalyse}>{analysingPreferenceView()}</Show>
             </View>
-            <View style={styles.chatInputWrapper}>
-              <View style={styles.footer}>
-                <ChatInputBox
-                  ref={textInputRef}
-                  placeholder="Write answer"
-                  otherRenderedMessageOptions={
-                    <Pressable style={styles.sendButton} onPress={onPressSend}>
-                      <SendIcon
-                        color={colors.common.white}
-                        fillColor={colors.divider.dividerBlueDiv}
-                        size={26}
-                      />
-                    </Pressable>
-                  }
-                  onChangeText={handleChangeChatMessage}
-                  onSend={onPressSend}
-                />
-              </View>
-              {isSending ? <View style={styles.overlay} /> : null}
+            <View style={[styles.chatInputWrapper, { paddingBottom: bottom }]}>
+              <Show
+                when={showAnalyse}
+                fallback={
+                  <View style={styles.footer}>
+                    <ChatInputBox
+                      ref={textInputRef}
+                      placeholder="Write answer"
+                      otherRenderedMessageOptions={
+                        <Pressable
+                          style={styles.sendButton}
+                          onPress={onPressSend}
+                        >
+                          <SendIcon
+                            color={colors.common.white}
+                            fillColor={colors.divider.dividerBlueDiv}
+                            size={26}
+                          />
+                        </Pressable>
+                      }
+                      onChangeText={handleChangeChatMessage}
+                      onSend={onPressSend}
+                    />
+                  </View>
+                }
+              >
+                {analysingPreferenceView()}
+              </Show>
+              {delayedIsSending ? <View style={styles.overlay} /> : null}
             </View>
-          </View>
-        </KeyboardAdjustableFrame>
+          </KeyboardAdjustableFrame>
+        </View>
         <CenterModal
           ref={confirmationModalRef}
           wrapperStyle={styles.confirmationModal}
