@@ -1,7 +1,10 @@
 import { BottomModal, BottomModalRef, StyledText } from '@components';
 import { FlatList, Pressable, View } from 'react-native';
-import { SchmoozedYouFilterFieldFlags } from '@hooks';
-import { useCallback, useEffect } from 'react';
+import {
+  SchmoozedYouFilterFieldFlags,
+  useOracleCuratedForYouQuery,
+} from '@hooks';
+import { useCallback, useEffect, useMemo } from 'react';
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
@@ -103,6 +106,7 @@ const FilterList = ({
           eventName: 'Filter Clicked',
           properties: {
             filter: item.mixpanelKey,
+            no_of_profiles: item.count,
           },
         });
         if (item.key == 'only_verified_profiles') {
@@ -179,6 +183,18 @@ const FilterList = ({
   );
   const verificationModalRef = useRef<BottomModalRef>(null);
 
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const hideMatchMaker = useMemo(() => {
+    if (!curatedForYou) return true;
+    const hasProfiles =
+      curatedForYou.categories?.some((cat) => cat.profiles.length > 0) ?? false;
+    return (
+      !hasProfiles &&
+      !curatedForYou.captureAboutMe &&
+      !curatedForYou.captureIdealMatch
+    );
+  }, [curatedForYou]);
+
   const visibleFilters = filterConfig?.filters.filter((filter) => {
     if (activeFilterCount > 0) return true;
     if (filter.count > 0) return true;
@@ -186,7 +202,7 @@ const FilterList = ({
       case 'only_with_hometown':
         return fieldFillStatus?.isHometownUpdated ?? false;
       case 'only_matchmaker_profiles':
-        return true;
+        return !hideMatchMaker;
       default:
         return false;
     }

@@ -93,9 +93,23 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     [logEvent]
   );
 
-  const onContinue = useCallback(
+  const onPressStopCall = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('Stop - Save Responses', props);
+    },
+    [logEvent]
+  );
+
+  const onEndPress = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Stop button', props);
+    },
+    [logEvent]
+  );
+
+  const onStopContinueCall = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('Stop - Continue Call', props);
     },
     [logEvent]
   );
@@ -134,10 +148,12 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         type={type}
         variant="A"
         onClose={onSkipPress}
-        onContinue={onContinue}
+        onEndPress={onEndPress}
         onError={onError}
         onMicrophoneAccess={onMicrophoneAccess}
+        onPressStopCall={onPressStopCall}
         onSelectLanguage={onSelectLanguage}
+        onStopContinueCall={onStopContinueCall}
         onSuccess={onSuccess}
         onTapToSpeak={onTapToSpeak}
         onPressChat={() => {

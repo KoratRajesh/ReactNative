@@ -94,7 +94,9 @@ const VoiceInputWrapper = ({
   onClose,
   onTapToSpeak,
   onMicrophoneAccess,
-  onContinue,
+  onEndPress,
+  onPressStopCall,
+  onStopContinueCall,
   onError,
   isResume = false,
   startAutomatically = false,
@@ -131,11 +133,6 @@ const VoiceInputWrapper = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow, type]);
-
-  // const animatedHeaderStyle = useAnimatedStyle(() => ({
-  //   opacity: introAnim.value,
-  //   transform: [{ translateY: (1 - introAnim.value) * -100 }],
-  // }));
 
   const animatedBottomStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -785,12 +782,12 @@ const VoiceInputWrapper = ({
     const duration = callStartTimeRef.current
       ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
       : 0;
-    onContinue?.({
+    onPressStopCall?.({
       call_duration: duration,
       session_id: sessionId.current,
     });
     onSave('stop_button');
-  }, [onContinue, onSave]);
+  }, [onPressStopCall, onSave]);
 
   const onAnimationFinish = useCallback(() => {
     if (hasNavigatedRef.current) return;
@@ -872,9 +869,24 @@ const VoiceInputWrapper = ({
 
   const confirmationModalRef = useRef<CenterModalRef>(null);
   const onPressEndCall = () => {
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onEndPress?.({
+      call_duration: duration,
+      session_id: sessionId.current,
+    });
     confirmationModalRef.current?.present();
   };
+
   const onPressKeepTalking = () => {
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onStopContinueCall?.({
+      call_duration: duration,
+      session_id: sessionId.current,
+    });
     confirmationModalRef.current?.dismiss();
   };
   const onPressSaveMyResponses = useCallback(async () => {

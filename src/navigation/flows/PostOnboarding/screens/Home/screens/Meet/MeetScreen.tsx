@@ -60,7 +60,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
-const MeetScreen = ({ navigation }: Props) => {
+const MeetScreen = ({ navigation, route }: Props) => {
+  const source = route.params?.source || 'nav_bar';
   const { top } = useSafeAreaInsets();
 
   const scrollHandler = useTabBarScrollHandler();
@@ -135,6 +136,7 @@ const MeetScreen = ({ navigation }: Props) => {
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
       isFocusedLoggedRef.current = false;
+      navigation.setParams({ source: undefined });
     });
     return unsubscribe;
   }, [navigation]);
@@ -207,6 +209,34 @@ const MeetScreen = ({ navigation }: Props) => {
     return (captureIdealMatch ? 1 : 0) + (captureAboutMe ? 1 : 0);
   }, [captureIdealMatch, captureAboutMe]);
 
+  const hasCuratedProfiles = useMemo(() => {
+    return (curatedForYou?.categories ?? []).length > 0;
+  }, [curatedForYou?.categories]);
+
+  const voiceAnalytics = useMemo(() => {
+    if (!(captureAboutMe || captureIdealMatch)) return {};
+    const isResume =
+      (anyAboutMeData && captureAboutMe) ||
+      (anyIdealMatchData && captureIdealMatch);
+    return {
+      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+      cta: isResume ? 'Resume talking' : 'Talk to Riya',
+    };
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
+  const matchMakerState = useMemo(() => {
+    if (anyAboutMeData && captureAboutMe) {
+      return 'about_me_started_not_finished';
+    }
+    if (anyIdealMatchData && captureIdealMatch) {
+      return 'ideal_match_started_not_finished';
+    }
+    if (!captureAboutMe && !captureIdealMatch) {
+      return 'both_done';
+    }
+    return 'both_not_started';
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
   const logMeetScreenEvent = useCallback(
     async (
       eventType: EventEnum,
@@ -229,11 +259,18 @@ const MeetScreen = ({ navigation }: Props) => {
           curation_id: curatedForYou?.curationId,
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
+          match_maker_state: matchMakerState,
+          source, //Match Maker Call
+          ...voiceAnalytics,
           ...(properties ?? {}),
+          // cta: <cta copy visible to the user>
         },
       });
     },
     [
+      source,
+      voiceAnalytics,
+      matchMakerState,
       curatedForYou?.curationId,
       matchMakerBuckets,
       bucketWiseCount,
@@ -301,11 +338,15 @@ const MeetScreen = ({ navigation }: Props) => {
       );
       const analyticsProps = cat
         ? {
+            tag: 'Matchmaker',
             selected_bucket: cat?.categoryName,
             custom_header: cat?.categoryHeader,
             profiles_in_selected_bucket:
               cat?.count || cat?.profiles?.length || 0,
             curation_id: curatedForYou?.curationId,
+            // filter: <Matchmaker></Matchmaker>
+            flow: 'match_maker',
+            ...voiceAnalytics,
           }
         : {};
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
@@ -383,6 +424,7 @@ const MeetScreen = ({ navigation }: Props) => {
       }
     },
     [
+      voiceAnalytics,
       logMeetScreenEvent,
       availableItems?.itemsAvailable.u1AiSearchReveal,
       navigation,
@@ -481,10 +523,12 @@ const MeetScreen = ({ navigation }: Props) => {
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', {
-        type,
-        source: 'Match Maker Result',
-      });
+      setTimeout(() => {
+        navigation.navigate('ProfileVoiceInput', {
+          type,
+          source: 'Match Maker Result',
+        });
+      }, 100);
     },
     [logMeetScreenEvent, navigation]
   );
@@ -511,14 +555,15 @@ const MeetScreen = ({ navigation }: Props) => {
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type, source: 'Match Maker' });
+      setTimeout(() => {
+        navigation.navigate('ProfileVoiceInput', {
+          type,
+          source: 'Match Maker',
+        });
+      }, 100);
     },
     [logMeetScreenEvent, navigation]
   );
-
-  const hasCuratedProfiles = useMemo(() => {
-    return (curatedForYou?.categories ?? []).length > 0;
-  }, [curatedForYou?.categories]);
 
   const onPressHaveFeedback = useCallback(() => {
     logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA');
@@ -763,7 +808,7 @@ const MeetScreen = ({ navigation }: Props) => {
                           when={state !== 'NO_DATA'}
                           fallback={
                             <MeetEmptyState
-                              isAnyAboutMeData={!anyAboutMeData}
+                              isAnyAboutMeData={anyAboutMeData}
                               isAnyIdealMatchData={anyIdealMatchData}
                               isShowAboutMe={captureAboutMe}
                               isShowIdealMatch={captureIdealMatch}
