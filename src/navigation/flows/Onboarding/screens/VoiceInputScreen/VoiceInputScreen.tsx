@@ -142,7 +142,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         onTapToSpeak={onTapToSpeak}
         onPressChat={() => {
           console.log('===>');
-          navigation.navigate('MatchMakerChat', {
+          navigation.navigate('MatchMakerOnboardingChat', {
             type,
             source: 'Match Maker',
           });

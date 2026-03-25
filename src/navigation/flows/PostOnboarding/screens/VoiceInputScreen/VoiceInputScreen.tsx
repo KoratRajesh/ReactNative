@@ -111,6 +111,12 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       onMicrophoneAccess={onMicrophoneAccess}
       onSelectLanguage={onSelectLanguage}
       onSuccess={onSuccessCallback}
+      onPressChat={() => {
+        navigation.navigate('MatchMakerProfileChat', {
+          type,
+          source,
+        });
+      }}
     />
   );
 };

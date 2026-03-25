@@ -496,7 +496,10 @@ const MeetScreen = ({ navigation }: Props) => {
       //     type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       // });
       skipOpenedEventRef.current = true;
-      navigation.navigate('MatchMakerChat', { type, source: 'Match Maker' });
+      navigation.navigate('MatchMakerProfileChat', {
+        type,
+        source: 'Match Maker',
+      });
     },
     [navigation]
   );

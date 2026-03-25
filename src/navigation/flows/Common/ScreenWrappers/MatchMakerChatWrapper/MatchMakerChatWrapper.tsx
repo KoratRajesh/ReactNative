@@ -7,39 +7,36 @@ import {
   LockIcon,
   ScreenFrame,
   SendIcon,
+  Show,
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Animated,
-  Platform,
-  Pressable,
-  TouchableOpacity,
-  UIManager,
-  View,
-} from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, TouchableOpacity, View } from 'react-native';
+import { QueryKeyGenerator } from '@utils';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import FastImage, { Source } from '@d11/react-native-fast-image';
 import { FlashList, FlashListRef } from '@shopify/flash-list';
-import firestore from '@react-native-firebase/firestore';
-import { usePaginatedAIBotQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useSendMatchMakerTurnMutation,
+  useStartMatchMakerChatQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import { LeftAngleTriangle2 } from '@components/shapes/Triangle/Triangle';
 import { Props } from './types';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-// import { AIBotV2Message } from '@api/v1/ai-bot/types';
 import { ReplyProvider } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
-
-if (
-  Platform.OS === 'android' &&
-  UIManager.setLayoutAnimationEnabledExperimental
-) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
+import { useQueryClient } from '@providers';
+import { useQuery } from '@tanstack/react-query';
 
 type MatchMakerChatListItem = {
   id: number;
@@ -56,10 +53,12 @@ const TypingMessage = ({
   message,
   isAI,
   isLast,
+  onFinished,
 }: {
   message: string;
   isAI: boolean;
   isLast: boolean;
+  onFinished?: () => void;
 }) => {
   const [displayText, setDisplayText] = useState(isAI && isLast ? '' : message);
   const [isTyping, setIsTyping] = useState(isAI && isLast);
@@ -80,6 +79,7 @@ const TypingMessage = ({
         if (index >= message.length) {
           clearInterval(interval);
           setIsTyping(false);
+          onFinished?.();
         }
       }, 15);
       return () => clearInterval(interval);
@@ -111,45 +111,73 @@ export const MatchMakerChatWrapper = ({
   const { data: userData } = useUserDetailsQuery();
   const userName = userData?.firstName || 'You';
 
-  // const [lastMessageDetails, setLastMessageDetails] =
-  //   useState<AIBotV2Message | null>(null);
-  const [chatroomId, setChatroomId] = useState<string | undefined>(undefined);
-  const [conversationId, setConversationId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const messagesKey = QueryKeyGenerator.MatchMakerChatMessages(type);
+  const { data: messages = [] } = useQuery<MatchMakerChatListItem[]>({
+    queryKey: messagesKey,
+    enabled: false,
+    initialData: [],
+  });
+
+  const initialMessagesCount = useRef(messages.length);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [typedIds, setTypedIds] = useState(new Set<number>());
+
+  const startMatchMakerQuery = useStartMatchMakerChatQuery({
+    interview_type: type,
+    enabled: !!type && !sessionId,
+  });
+
+  const { data: startData } = startMatchMakerQuery;
 
   useEffect(() => {
-    setChatroomId(undefined);
+    if (startData?.session_id && !sessionId) {
+      setSessionId(startData.session_id);
+      const botMsg: MatchMakerChatListItem = {
+        id: Date.now(),
+        type: 'AI',
+        message: startData.bot_text,
+        senderName: 'Riya',
+        senderAvatar: require('@images/common/bot-riya.webp'),
+      };
+      queryClient.setQueryData(
+        messagesKey,
+        (prev: MatchMakerChatListItem[] | undefined) =>
+          prev?.length === 0 ? [botMsg] : prev
+      );
+    }
+  }, [startData, sessionId, queryClient, messagesKey]);
+
+  const { mutate: sendTurn, isLoading: isSending } =
+    useSendMatchMakerTurnMutation({
+      onSuccess: (data) => {
+        const botMsg: MatchMakerChatListItem = {
+          id: Date.now(),
+          type: 'AI',
+          message: data.bot_text,
+          senderName: 'Riya',
+          senderAvatar: require('@images/common/bot-riya.webp'),
+        };
+        queryClient.setQueryData(
+          messagesKey,
+          (prev: MatchMakerChatListItem[] | undefined) => [
+            ...(prev || []).filter((m) => m.type !== 'THINKING'),
+            botMsg,
+          ]
+        );
+        if (data.is_done) {
+          // Handle chat finished state if needed
+        }
+      },
+    });
+
+  useEffect(() => {
     console.log(
       'MatchMakerChatWrapper mounted with source:',
       source,
       !!onSuccess
     );
   }, [source, onSuccess]);
-
-  const { refetch } = usePaginatedAIBotQuery({
-    chatroomId: chatroomId,
-    conversationId: conversationId ?? '',
-  });
-
-  useEffect(() => {
-    if (chatroomId) {
-      const unsubscribe = firestore()
-        .collection('ai-companion_chatrooms')
-        .doc(chatroomId)
-        .onSnapshot((snapshot) => {
-          if (snapshot && snapshot.exists()) {
-            const data = snapshot.data();
-            if (data) {
-              setConversationId(data.current_conversation_id);
-              setTimeout(() => {
-                refetch();
-              }, 1000);
-            }
-          }
-        });
-
-      return () => unsubscribe();
-    }
-  }, [chatroomId, conversationId, refetch]);
 
   const title =
     type === 'about_me'
@@ -170,70 +198,13 @@ export const MatchMakerChatWrapper = ({
 
   const [chatMessage, setChatMessage] = useState('');
 
-  const chatData = useMemo(() => {
-    const results: MatchMakerChatListItem[] = [
-      {
-        id: 1,
-        type: 'AI',
-        senderName: 'Riya',
-        senderAvatar: require('@images/common/bot-riya.webp'),
-        message:
-          'Hi! I’m Riya, your personal AI matchmaker. I’m here to help you find someone you’ll truly vibe with.',
-      },
-      {
-        id: 2,
-        type: 'AI',
-        senderName: 'Riya',
-        senderAvatar: require('@images/common/bot-riya.webp'),
-        message:
-          'To get started, tell me a bit about what makes you, well... you! What does a perfect Sunday look like for you?',
-      },
-      {
-        id: 3,
-        type: 'USER',
-        senderName: userName,
-        senderAvatar: { uri: userData?.userMedia?.[0]?.photoUrl ?? '' },
-        message:
-          'I love lazy Sundays! Wake up late, have a brunch at Hole in the Wall, and binge watch a new show 🍿',
-      },
-      {
-        id: 4,
-        type: 'AI',
-        senderName: 'Riya',
-        senderAvatar: require('@images/common/bot-riya.webp'),
-        message:
-          'That sounds cozy! I love a good binge-watch session. What kind of shows are you into lately? Any favorites?',
-      },
-      {
-        id: 5,
-        type: 'USER',
-        senderName: userName,
-        senderAvatar: { uri: userData?.userMedia?.[0]?.photoUrl ?? '' },
-        message:
-          'I actually just finished "The Bear". It was so intense but so good! Now I’m looking for something lighter.',
-      },
-      {
-        id: 6,
-        type: 'AI',
-        senderName: 'Riya',
-        senderAvatar: require('@images/common/bot-riya.webp'),
-        message:
-          'The Bear is amazing! Maybe something like "Ted Lasso" or "Schitt’s Creek" next? They’re definitely a lighter vibe. The Bear is amazing! Maybe something like "Ted Lasso" or "Schitt’s Creek" next? They’re definitely a lighter vibe.',
-      },
-      // {
-      //   id: 7,
-      //   type: 'CHAT_ENDED',
-      //   message: 'You chat has ended.',
-      // },
-    ];
-    return results;
-  }, [userName, userData?.userMedia]);
-
   useEffect(() => {
-    if (chatData.length > 0) {
-      chatListRef.current?.scrollToEnd({ animated: true });
+    if (messages.length > 0) {
+      setTimeout(() => {
+        chatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
     }
-  }, [chatData.length]);
+  }, [messages]);
 
   const chatListRef = useRef<FlashListRef<MatchMakerChatListItem>>(null);
   const headerView = (
@@ -269,15 +240,14 @@ export const MatchMakerChatWrapper = ({
     />
   );
 
-  const progressAnim = useRef(new Animated.Value(100)).current;
+  const progress = useSharedValue(100);
   useEffect(() => {
-    Animated.timing(progressAnim, {
-      toValue: 0,
-      duration: 20000,
-      useNativeDriver: false,
-    }).start();
-    return () => progressAnim.stopAnimation();
-  }, [progressAnim]);
+    progress.value = withTiming(0, { duration: 20000 });
+  }, [progress]);
+
+  const animatedProgressStyle = useAnimatedStyle(() => ({
+    width: `${progress.value}%`,
+  }));
 
   const analysingPreferenceView = () => (
     <View
@@ -304,14 +274,13 @@ export const MatchMakerChatWrapper = ({
         }}
       >
         <Animated.View
-          style={{
-            backgroundColor: colors.background.tidalGreen,
-            height: '100%',
-            width: progressAnim.interpolate({
-              inputRange: [0, 100],
-              outputRange: ['0%', '100%'],
-            }),
-          }}
+          style={[
+            {
+              backgroundColor: colors.background.tidalGreen,
+              height: '100%',
+            },
+            animatedProgressStyle,
+          ]}
         />
       </View>
     </View>
@@ -319,8 +288,10 @@ export const MatchMakerChatWrapper = ({
 
   const renderListItem = useCallback(
     ({ item, index }: { item: MatchMakerChatListItem; index: number }) => {
-      const { type, message, senderName, senderAvatar } = item;
-      const isLast = index === chatData.length - 1;
+      const { type, message, senderName, senderAvatar, id } = item;
+      const isLast = index === messages.length - 1;
+      const shouldAnimate =
+        isLast && index >= initialMessagesCount.current && !typedIds.has(id);
       const isAI = type === 'AI';
       if (type === 'CHAT_ENDED') {
         return (
@@ -358,18 +329,56 @@ export const MatchMakerChatWrapper = ({
                 {senderName}
               </StyledText>
             </View>
-            <TypingMessage isAI={isAI} isLast={isLast} message={message} />
+            <TypingMessage
+              isAI={isAI}
+              isLast={shouldAnimate}
+              message={message}
+              onFinished={() => setTypedIds((prev) => new Set(prev).add(id))}
+            />
           </View>
         </View>
       );
     },
-    [chatData.length]
+    [messages.length, typedIds]
   );
 
-  const onPressSend = () => {
-    console.log('====>>>', chatMessage);
+  const onPressSend = (text?: string | unknown) => {
+    const messageToSend = typeof text === 'string' ? text : chatMessage;
+    if (!messageToSend.trim() || !sessionId || isSending) return;
+
+    const userMsg: MatchMakerChatListItem = {
+      id: Date.now(),
+      type: 'USER',
+      message: messageToSend,
+      senderName: userName,
+      senderAvatar: { uri: userData?.userMedia?.[0]?.photoUrl ?? '' },
+    };
+
+    const thinkingMsg: MatchMakerChatListItem = {
+      id: Date.now() + 1,
+      type: 'THINKING',
+      message: 'Riya is thinking...',
+      senderAvatar: require('@images/common/bot-riya.webp'),
+    };
+
+    queryClient.setQueryData(
+      messagesKey,
+      (prev: MatchMakerChatListItem[] | undefined) => [
+        ...(prev || []),
+        userMsg,
+        thinkingMsg,
+      ]
+    );
+    setChatMessage('');
+    textInputRef.current?.setText('');
+
+    sendTurn({
+      session_id: sessionId as string,
+      text: messageToSend,
+    });
   };
 
+  const showAnalyse = false;
   const handleChangeChatMessage = useCallback((text: string) => {
     setChatMessage(text);
   }, []);
@@ -403,16 +412,13 @@ export const MatchMakerChatWrapper = ({
                 ListFooterComponent={footerView}
                 ListHeaderComponent={headerView}
                 contentContainerStyle={styles.contentContainerStyle}
-                data={chatData}
+                data={messages}
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={renderListItem}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
-                onContentSizeChange={() =>
-                  chatListRef.current?.scrollToEnd({ animated: true })
-                }
               />
-              {analysingPreferenceView()}
+              <Show when={showAnalyse}>{analysingPreferenceView()}</Show>
             </View>
             <View style={styles.chatInputWrapper}>
               <View style={styles.footer}>
