@@ -22,17 +22,17 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
-import { Props } from './types';
 import FastImage, { Source } from '@d11/react-native-fast-image';
 import { FlashList, FlashListRef } from '@shopify/flash-list';
-import { KeyboardAdjustableFrame } from '../ChatMessages/components';
-import { ReplyProvider } from '../ChatMessages/providers';
-import { ChatInputBox } from '../../components';
-import { ChatInputboxRef } from '../../components/chat/ChatInputBox/types';
 import firestore from '@react-native-firebase/firestore';
 import { usePaginatedAIBotQuery, useUserDetailsQuery } from '@hooks';
 import { LeftAngleTriangle2 } from '@components/shapes/Triangle/Triangle';
-import { AIBotV2Message } from '@api/v1/ai-bot/types';
+import { Props } from './types';
+import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
+// import { AIBotV2Message } from '@api/v1/ai-bot/types';
+import { ReplyProvider } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
 
 if (
   Platform.OS === 'android' &&
@@ -95,10 +95,13 @@ const TypingMessage = ({
   );
 };
 
-const MatchMakerChatScreen = ({ navigation, route }: Props) => {
-  const { type, source } = route.params ?? {};
+export const MatchMakerChatWrapper = ({
+  type,
+  source,
+  onSuccess,
+  onClose,
+}: Props) => {
   const textInputRef = useRef<ChatInputboxRef>(null);
-  console.log('===> interviewType: ', source, type);
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(dimensions[12], top),
@@ -106,46 +109,29 @@ const MatchMakerChatScreen = ({ navigation, route }: Props) => {
   };
 
   const { data: userData } = useUserDetailsQuery();
-  // const selfId = userData?.userId;
   const userName = userData?.firstName || 'You';
 
-  // const { data: personaScreenData = [] } = useAIBotV2Personas({});
-  // const selectedAgent = personaScreenData?.[0]; // Add selectedAgent definition
-  // const [parentMessage, setParentMessage] = useState<AIBotV2Message | null>(
-  //   null
-  // );
-  const [lastMessageDetails, setLastMessageDetails] =
-    useState<AIBotV2Message | null>(null);
+  // const [lastMessageDetails, setLastMessageDetails] =
+  //   useState<AIBotV2Message | null>(null);
   const [chatroomId, setChatroomId] = useState<string | undefined>(undefined);
-  // const { mutate: createAIBotV2ChatroomMutation } =
-  //   useCreateaiBotV2ChatroomMutation({
-  //     onSuccess: (data) => {
-  //       setChatroomId(data);
-  //     },
-  //   });
   const [conversationId, setConversationId] = useState<string | null>(null);
-  // useEffect(() => {
-  //   if (selectedAgent?.personaId) {
-  //     createAIBotV2ChatroomMutation({ persona_id: selectedAgent?.personaId });
-  //   }
-  // }, [createAIBotV2ChatroomMutation, selectedAgent.personaId]);
-  const {
-    // data: messagesData,
-    // fetchNextPage,
-    // hasNextPage,
-    // isFetchingNextPage,
-    // isLoading,
-    refetch,
-  } = usePaginatedAIBotQuery({
+
+  useEffect(() => {
+    setChatroomId(undefined);
+    console.log(
+      'MatchMakerChatWrapper mounted with source:',
+      source,
+      !!onSuccess
+    );
+  }, [source, onSuccess]);
+
+  const { refetch } = usePaginatedAIBotQuery({
     chatroomId: chatroomId,
     conversationId: conversationId ?? '',
   });
 
-  console.log('====>>', lastMessageDetails);
-
   useEffect(() => {
     if (chatroomId) {
-      setChatroomId(undefined);
       const unsubscribe = firestore()
         .collection('ai-companion_chatrooms')
         .doc(chatroomId)
@@ -153,13 +139,10 @@ const MatchMakerChatScreen = ({ navigation, route }: Props) => {
           if (snapshot && snapshot.exists()) {
             const data = snapshot.data();
             if (data) {
-              setLastMessageDetails(data.last_message_details);
-              if (conversationId !== data.current_conversation_id) {
-                setConversationId(data.current_conversation_id);
-                setTimeout(() => {
-                  refetch();
-                }, 1000);
-              }
+              setConversationId(data.current_conversation_id);
+              setTimeout(() => {
+                refetch();
+              }, 1000);
             }
           }
         });
@@ -182,10 +165,8 @@ const MatchMakerChatScreen = ({ navigation, route }: Props) => {
   };
   const onPressSaveMyResponses = useCallback(async () => {
     confirmationModalRef.current?.dismiss();
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
-  }, [navigation]);
+    onClose?.();
+  }, [onClose]);
 
   const [chatMessage, setChatMessage] = useState('');
 
@@ -239,16 +220,10 @@ const MatchMakerChatScreen = ({ navigation, route }: Props) => {
         message:
           'The Bear is amazing! Maybe something like "Ted Lasso" or "Schitt’s Creek" next? They’re definitely a lighter vibe. The Bear is amazing! Maybe something like "Ted Lasso" or "Schitt’s Creek" next? They’re definitely a lighter vibe.',
       },
-      {
-        id: 7,
-        type: 'CHAT_ENDED',
-        message: 'You chat has ended.',
-      },
       // {
-      //   id: 8,
-      //   type: 'THINKING',
-      //   message: 'Riya is thinking',
-      //   senderAvatar: require('@images/common/bot-riya.webp'),
+      //   id: 7,
+      //   type: 'CHAT_ENDED',
+      //   message: 'You chat has ended.',
       // },
     ];
     return results;
@@ -293,12 +268,6 @@ const MatchMakerChatScreen = ({ navigation, route }: Props) => {
       }}
     />
   );
-
-  // const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-  //   const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
-  //   const currentScrollY = contentOffset.y;
-  //   console.log('==> ', currentScrollY, layoutMeasurement, contentSize);
-  // };
 
   const progressAnim = useRef(new Animated.Value(100)).current;
   useEffect(() => {
@@ -397,23 +366,6 @@ const MatchMakerChatScreen = ({ navigation, route }: Props) => {
     [chatData.length]
   );
 
-  // const onMomentumScrollEnd = (
-  //   event: NativeSyntheticEvent<NativeScrollEvent>
-  // ) => {
-  //   const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
-  //   const isAtBottom =
-  //     layoutMeasurement.height + contentOffset.y >= contentSize.height - 20;
-  //   console.log(isAtBottom);
-  //   const hasSomeLockedMatches = flattenedSyData.some((item) => item.isLocked);
-  //   if (isAtBottom && hasSomeLockedMatches) {
-  //     moreMatchesSheetRef.current?.present();
-  //     logEvent(EventEnum.UnlimitedLikesBS, 'Appeared', {
-  //       filter: bucketName,
-  //       screen: 'Filtered All Profiles Screen',
-  //     });
-  //   }
-  // };
-
   const onPressSend = () => {
     console.log('====>>>', chatMessage);
   };
@@ -456,11 +408,9 @@ const MatchMakerChatScreen = ({ navigation, route }: Props) => {
                 renderItem={renderListItem}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
-                // onMomentumScrollEnd={onMomentumScrollEnd}
                 onContentSizeChange={() =>
                   chatListRef.current?.scrollToEnd({ animated: true })
                 }
-                // onScroll={handleScroll}
               />
               {analysingPreferenceView()}
             </View>
@@ -517,5 +467,3 @@ const MatchMakerChatScreen = ({ navigation, route }: Props) => {
     </ReplyProvider>
   );
 };
-
-export default MatchMakerChatScreen;

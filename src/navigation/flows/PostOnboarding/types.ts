@@ -409,9 +409,11 @@ type PostOnboardingFlowStackParamList = {
     source: 'Match Maker Intro' | 'Match Maker' | 'Match Maker Result';
   };
   ProfileVoiceInputIntro: { interviewType: 'about_me' | 'ideal_match' };
-  MatchMakerChat: {
+  MatchMakerProfileChat: {
     type: 'about_me' | 'ideal_match';
     source: 'Match Maker Intro' | 'Match Maker' | 'Match Maker Result';
+    onSuccess?: (properties?: Record<string, unknown>) => void;
+    onClose?: () => void;
   };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';

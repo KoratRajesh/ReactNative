@@ -4,5 +4,5 @@ import type { PostOnboardingFlowStackParamList } from '../../types';
 
 export type Props = NativeStackScreenProps<
   PostOnboardingFlowStackParamList,
-  'MatchMakerChat'
+  'MatchMakerProfileChat'
 >;

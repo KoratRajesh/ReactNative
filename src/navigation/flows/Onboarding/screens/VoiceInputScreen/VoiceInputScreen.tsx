@@ -132,6 +132,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         flow={'onboarding'}
         isResume={false}
         type={type}
+        variant="A"
         onClose={onSkipPress}
         onContinue={onContinue}
         onError={onError}
@@ -139,6 +140,13 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         onSelectLanguage={onSelectLanguage}
         onSuccess={onSuccess}
         onTapToSpeak={onTapToSpeak}
+        onPressChat={() => {
+          console.log('===>');
+          navigation.navigate('MatchMakerChat', {
+            type,
+            source: 'Match Maker',
+          });
+        }}
       />
     </View>
   );

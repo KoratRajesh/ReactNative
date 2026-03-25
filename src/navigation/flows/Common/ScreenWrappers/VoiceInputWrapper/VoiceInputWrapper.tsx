@@ -8,6 +8,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  StyleSheet,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -26,11 +27,13 @@ import { AxiosHeaders, AxiosRequestConfig } from 'axios';
 import {
   CenterModal,
   CenterModalRef,
+  ChatIcon,
   Divider,
   LanguageIcon,
   LockIcon,
   MicOffIcon,
   MicOnIcon,
+  PhoneIcon,
   PrimaryButton,
   ReloadIcon,
   ScreenFrame,
@@ -96,7 +99,9 @@ const VoiceInputWrapper = ({
   isResume = false,
   startAutomatically = false,
   onIntroFinished,
-  onContinueButtonPress,
+  onTalkToRiyaPress,
+  variant = 'A',
+  onPressChat,
 }: VoiceInputWrapperProps) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -104,9 +109,11 @@ const VoiceInputWrapper = ({
   };
   const introAnim = useSharedValue(0);
   const [isIntroFinished, setIsIntroFinished] = useState(false);
+  const button1Title = isResume ? 'Resume chat' : 'Chat'; //showResume
+  const button2Title = isResume ? 'Talk directly' : 'Talk directly'; //showResume
 
-  const onPressContinue = () => {
-    onContinueButtonPress?.();
+  const onPressTalkToRiya = () => {
+    onTalkToRiyaPress?.();
     introAnim.value = withTiming(1, { duration: ANIMATION_DURATION });
     setTimeout(() => {
       setIsIntroFinished(true);
@@ -1037,52 +1044,136 @@ const VoiceInputWrapper = ({
                   pointerEvents="box-none"
                   style={[animatedIntroStyle, styles.intro]}
                 >
-                  <View style={styles.contentIntroInsideWrap}>
-                    <View style={styles.introInfo}>
-                      <StyledText style={styles.introTileText} variant="h2">
-                        Meet Riya
+                  {variant === 'B' ? (
+                    <View
+                      style={[
+                        styles.contentIntroInsideWrap,
+                        { paddingHorizontal: 16 },
+                      ]}
+                    >
+                      <View style={styles.introInfo}>
+                        <StyledText style={styles.introTileText} variant="h2">
+                          Meet Riya
+                        </StyledText>
+                        <StyledGradientText
+                          colors={['#E1F5A2', '#8DCFA3']}
+                          style={styles.introSubtitleText}
+                          variant="h2"
+                        >
+                          Our AI Matchmaker
+                        </StyledGradientText>
+                        <StyledText
+                          style={[styles.betaTag, { marginTop: 16 }]}
+                          variant="c1-m"
+                        >
+                          BETA Version
+                        </StyledText>
+                      </View>
+                      <FastImage
+                        resizeMode="contain"
+                        source={require('@images/common/bot-riya.webp')}
+                        style={styles.botRiya}
+                      />
+                      <StyledText style={styles.descText} variant="b2-m">
+                        The more she knows about you, the better she can help
+                        you find your perfect match.
                       </StyledText>
-                      <StyledGradientText
-                        colors={['#E1F5A2', '#8DCFA3']}
-                        style={styles.introSubtitleText}
-                        variant="h2"
-                      >
-                        Our AI Matchmaker
-                      </StyledGradientText>
-                      <StyledText
-                        style={[styles.betaTag, { marginTop: 16 }]}
-                        variant="c1-m"
-                      >
-                        BETA Version
-                      </StyledText>
+                      <PrimaryButton
+                        label="Talk to riya"
+                        onPress={onPressTalkToRiya}
+                      />
+                      <View style={styles.privateRecordingWrap}>
+                        <LockIcon color={colors.typography.onyx} size={12} />
+                        <StyledText
+                          style={styles.privateRecordingText}
+                          variant="b2"
+                        >
+                          Recordings stay private
+                        </StyledText>
+                      </View>
                     </View>
-                    <FastImage
-                      resizeMode="contain"
-                      source={require('@images/common/bot-riya.webp')}
-                      style={styles.botRiya}
-                    />
-                    <StyledText style={styles.descText} variant="b2-m">
-                      The more she knows about you, the better she can help you
-                      find your perfect match.
-                    </StyledText>
-                    <PrimaryButton
-                      label="Talk to riya"
-                      onPress={onPressContinue}
-                    />
-                    <View style={styles.privateRecordingWrap}>
-                      <LockIcon color={colors.typography.onyx} size={12} />
+                  ) : (
+                    <View style={styles.contentIntroInsideWrap}>
+                      <View style={styles.introInfo}>
+                        <StyledText style={styles.introTileText} variant="h2">
+                          Meet Riya
+                        </StyledText>
+                        <StyledGradientText
+                          colors={['#E1F5A2', '#8DCFA3']}
+                          style={styles.introSubtitleText}
+                          variant="h2"
+                        >
+                          Personal Matchmaker
+                        </StyledGradientText>
+                        <StyledText
+                          style={[styles.betaTag, { marginTop: 16 }]}
+                          variant="c1-m"
+                        >
+                          BETA Version
+                        </StyledText>
+                      </View>
+                      <FastImage
+                        resizeMode="contain"
+                        source={require('@images/common/bot-riya.webp')}
+                        style={styles.botRiya}
+                      />
                       <StyledText
-                        style={styles.privateRecordingText}
-                        variant="b2"
+                        variant="b2-m"
+                        style={[
+                          styles.descText,
+                          { paddingHorizontal: dimensions[4] },
+                        ]}
                       >
-                        Recordings stay private
+                        Tell Riya what you’re looking for so she can find the
+                        right match.
                       </StyledText>
+                      <View style={styles.buttonContainer}>
+                        <LinearGradient
+                          colors={['#093B5D', '#03253A']}
+                          style={StyleSheet.absoluteFillObject}
+                        />
+                        <View style={styles.buttonRow}>
+                          <View style={styles.buttonItem}>
+                            <PrimaryButton
+                              borderWidth={0}
+                              label={button1Title}
+                              size="md"
+                              variant="white"
+                              icon={
+                                <ChatIcon
+                                  color={colors.primary.yaleBlue}
+                                  size={16}
+                                />
+                              }
+                              onPress={onPressChat}
+                            />
+                          </View>
+                          <View style={styles.buttonItem}>
+                            <PrimaryButton
+                              borderWidth={0}
+                              icon={<PhoneIcon />}
+                              label={button2Title}
+                              size="md"
+                              variant="aquaGreen"
+                              onPress={onPressTalkToRiya}
+                            />
+                          </View>
+                        </View>
+                      </View>
                     </View>
-                  </View>
+                  )}
                 </Animated.View>
               )}
             </View>
           </Animated.View>
+          {!isIntroFinished && variant === 'A' && (
+            <View style={styles.privateRecording}>
+              <LockIcon color={colors.typography.tDisabled} size={12} />
+              <StyledText style={styles.privateRecordingTxt} variant="b2">
+                Recordings stay private
+              </StyledText>
+            </View>
+          )}
           <View style={styles.flex1} />
         </Animated.View>
         <Animated.View style={[styles.footer, animatedBottomStyle]}>

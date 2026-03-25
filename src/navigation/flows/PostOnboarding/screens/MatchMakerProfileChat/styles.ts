@@ -1,0 +1,176 @@
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const aiBubbleColor = '#214867';
+const styles = StyleSheet.create({
+  aiBubble: {
+    backgroundColor: aiBubbleColor,
+    borderTopLeftRadius: 0,
+  },
+  aiContainer: {
+    alignItems: 'flex-start',
+  },
+  avatar: {
+    borderRadius: borderRadii.full,
+    height: dimensions[5],
+    width: dimensions[5],
+  },
+  bgImage: {
+    aspectRatio: 1.36,
+    left: 0,
+    opacity: 0.7,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  bgOverlay: StyleSheet.absoluteFillObject,
+  botTriangleContainer: {
+    left: 10,
+    position: 'absolute',
+    top: 0,
+    zIndex: 1,
+  },
+  bubble: {
+    borderRadius: borderRadii.md,
+    maxWidth: '88%',
+    padding: dimensions[4],
+  },
+  bubbleContainer: {
+    marginVertical: dimensions[2],
+    paddingHorizontal: dimensions[5],
+    width: '100%',
+  },
+  bubbleHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginBottom: dimensions[2],
+  },
+  chatEndText: {
+    color: colors.typography.onyx,
+    paddingVertical: dimensions[2],
+    textAlign: 'center',
+    width: '100%',
+  },
+  chatInputWrapper: {
+    paddingBottom: dimensions[6],
+    paddingHorizontal: dimensions[3],
+    paddingTop: dimensions[2],
+    width: '100%',
+  },
+  closeButton: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    height: dimensions[8],
+    justifyContent: 'center',
+  },
+  confirmationModal: {
+    gap: dimensions[6],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[6],
+  },
+  confirmationOption: {
+    paddingVertical: dimensions[2],
+  },
+  confirmationOptionText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  confirmationOptions: {
+    gap: dimensions[1],
+  },
+  confirmationTitle: {
+    textAlign: 'center',
+  },
+  contentContainerStyle: { paddingBottom: dimensions[2] },
+  divider: {
+    backgroundColor: colors.typography.onyx,
+    height: 1.2,
+    opacity: 0.16,
+  },
+  footer: {
+    height: 48,
+  },
+  footerIconWrap: {
+    paddingTop: 2.5,
+  },
+  footerInfoWrap: {
+    flexDirection: 'row',
+    gap: dimensions[3],
+  },
+  footerText: {
+    color: colors.typography.tDisabled,
+    flex: 1,
+  },
+  header: {
+    alignItems: 'center',
+    paddingBottom: dimensions[2],
+  },
+  headerTitle: {
+    color: colors.divider.dividerGreenDiv,
+    letterSpacing: 1,
+    paddingBottom: dimensions[1],
+  },
+  headerView: {
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.lg,
+    gap: dimensions[2],
+    marginBottom: dimensions[3],
+    marginHorizontal: dimensions[5],
+    padding: dimensions[3],
+    paddingHorizontal: dimensions[5],
+  },
+  headerWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+    marginBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
+  },
+  listWrapper: {
+    flex: 1,
+  },
+  messageText: {
+    color: colors.common.white,
+  },
+  sendButton: {
+    alignSelf: 'center',
+  },
+  senderName: {
+    color: colors.background.tidalGreen,
+  },
+  thinkingContainer: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginHorizontal: dimensions[5],
+    marginTop: dimensions[2],
+  },
+  thinkingText: {
+    color: colors.primary.yaleBlue,
+  },
+  title: { color: colors.common.white, flex: 1 },
+  userBubble: {
+    backgroundColor: colors.typography.vampireBlack,
+    borderTopRightRadius: 0,
+  },
+  userContainer: {
+    alignItems: 'flex-end',
+  },
+  userTriangleContainer: {
+    position: 'absolute',
+    right: 10,
+    top: 0,
+    transform: [{ scaleX: -1 }],
+    zIndex: 1,
+  },
+  wrapper: {
+    flex: 1,
+    gap: dimensions[3],
+  },
+});
+
+export default styles;
