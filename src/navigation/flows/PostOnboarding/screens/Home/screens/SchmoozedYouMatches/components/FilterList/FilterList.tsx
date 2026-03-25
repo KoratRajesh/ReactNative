@@ -195,13 +195,6 @@ const FilterList = ({
     );
   }, [curatedForYou]);
 
-  useEffect(() => {
-    if (selectedChip === 'only_matchmaker_profiles' && hideMatchMaker) {
-      setSelectedChip('all');
-      toggleFilter('all');
-    }
-  }, [hideMatchMaker, selectedChip, setSelectedChip, toggleFilter]);
-
   const visibleFilters = filterConfig?.filters.filter((filter) => {
     if (activeFilterCount > 0) return true;
     if (filter.count > 0) return true;

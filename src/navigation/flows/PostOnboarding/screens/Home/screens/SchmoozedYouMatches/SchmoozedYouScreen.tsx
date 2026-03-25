@@ -464,6 +464,17 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     );
   }, [curatedForYou]);
 
+  useEffect(() => {
+    if (
+      selectedChip === 'only_matchmaker_profiles' &&
+      hideMatchMaker &&
+      totalSyProfiles === 0
+    ) {
+      setSelectedChip('all');
+      toggleFilter('all');
+    }
+  }, [hideMatchMaker, selectedChip, toggleFilter, totalSyProfiles]);
+
   const visible_filters = useMemo(() => {
     return (
       data?.filterConfig?.filters
