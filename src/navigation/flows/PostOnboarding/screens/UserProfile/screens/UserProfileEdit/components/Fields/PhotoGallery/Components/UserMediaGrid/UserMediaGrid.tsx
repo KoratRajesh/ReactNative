@@ -13,6 +13,7 @@ import Svg, { Path } from 'react-native-svg';
 import { borderWidths, colors } from '@foundation';
 import {
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useAppAssets,
   useFetchInitData,
   useUserDetailsQuery,
@@ -251,6 +252,11 @@ const RenderCard = ({
   is_ai_for_profile_purchased,
 }: RenderCardProps) => {
   const { data: userData } = useUserDetailsQuery();
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
   const onPressPlus = () => {
@@ -261,6 +267,13 @@ const RenderCard = ({
         is_profile_verified,
         is_ai_for_profile_purchased,
         onboarding_mode: userData?.flowName,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+        photos:
+          userData?.userMedia?.filter(
+            (m) => m.humanFaceReviewState !== 'PLACEHOLDER'
+          ).length ?? 0,
       },
     });
     onPressPlusBotton();

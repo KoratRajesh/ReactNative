@@ -16,6 +16,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import {
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useBehaviourScore,
   useUserDetailsQuery,
 } from '@hooks';
@@ -96,7 +97,11 @@ const ScoringCriteriaDetails = ({
   );
   const isMale = userData?.gender === 'Male';
   const [title, setTitle] = useState('');
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const onPressTileNudge = (
     criteriaType: ScoringCriteriaType,
     title: string
@@ -108,6 +113,9 @@ const ScoringCriteriaDetails = ({
         action: 'improve_with_ai',
         type: 'profile_rating',
         is_ai_tag_visible: true,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     console.log(criteriaType, title);
@@ -247,7 +255,6 @@ const InsightCard = ({
   const number = index + 1;
   const wrapStyle =
     index === 0 ? { paddingTop: 12 } : isLast ? { height: 16 } : {};
-
   return (
     <View
       style={[

@@ -13,8 +13,8 @@ import { Modal, View } from 'react-native';
 import { Props, SubmitProps } from './types';
 import { dimensions, gradients } from '@foundation';
 import {
-  useAIPromptCache,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useFetchInitData,
   useUserDetailsQuery,
   useUserMediaMutation,
@@ -76,21 +76,13 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [introShown, bookmarkIntroShown, isFocused]);
 
-  const { data: aiCache } = useAIPromptCache();
-  const { data: prompts = [] } = useUserDetailsQuery({
-    select: (data) => data.bioPromptResponses,
-  });
-  const isAnyPromptEligibleForAiTag = useMemo(() => {
-    if (!aiCache?.cache?.length || !prompts?.length) return false;
-    return prompts.some((prompt) => {
-      if (prompt.is_external) return false;
-      const isSuperbAnswer = aiCache.cache.some(
-        (item) => item.prompt === prompt.prompt && !prompt.is_external
-      );
-      return !isSuperbAnswer;
-    });
-  }, [aiCache?.cache, prompts]);
-  const aiPromptVisible = prompts.length < 2 || isAnyPromptEligibleForAiTag;
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
 
   const navigateToProfileEditScreen = () => {
     AnalyticsManager.logEvent({
@@ -100,7 +92,9 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
         current_profile_completion_score: percentComplete,
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
-        is_ai_tag_on_prompt_visible: aiPromptVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     navigation.navigate('UserProfile', {
@@ -115,8 +109,6 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
   };
 
   const { mutateAsync } = useUserMediaMutation({});
-  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
-    useAiProfileFeatureStatus();
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({

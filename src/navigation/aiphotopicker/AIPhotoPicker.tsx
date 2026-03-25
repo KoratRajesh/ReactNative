@@ -27,6 +27,7 @@ import {
 import {
   GalleryMediaItem,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useUserDetailsQuery,
   useUserMediaMutation,
   useWelcomeApiQuery,
@@ -338,6 +339,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     const getPhotosLoading = useRef(false);
     const [isProcessFinished, setIsProcessFinished] = useState(false);
     const [totalProcessed, setTotalProcessed] = useState(0);
+    const [processingTimeMs, setProcessingTimeMs] = useState(0);
+    const startTimeRef = useRef(0);
     const previouslySavedImages = useRef<PhotoData[]>([]);
 
     useEffect(() => {
@@ -428,9 +431,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         }
         setShowLoadingFooter(true);
         getPhotosLoading.current = true;
+        startTimeRef.current = Date.now();
         try {
-          // const startTime = Date.now();
-
           const res = await AiPhotoPickerModule.getPhotos(referenceImage);
           console.log('res:', res);
           if (res.data && res.data.length === 0) {
@@ -460,6 +462,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         } catch (error) {
           console.error(error);
         } finally {
+          setProcessingTimeMs(Date.now() - startTimeRef.current);
           setIsProcessFinished(true);
           getPhotosLoading.current = false;
           if (!firstEventReceived) {
@@ -477,6 +480,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       processedPhotos,
       firstEventReceived,
       showLoadingFooter,
+      processingTimeMs,
     };
   };
 
@@ -531,6 +535,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     showLoadingFooter,
     isProcessFinished,
     totalProcessed,
+    processingTimeMs,
   } = usePhotoProcessing(referenceImage);
   const { progressValue, viewType } = useProgressAnimation(
     firstEventReceived,
@@ -553,12 +558,17 @@ const AIPhotoPicker = ({ navigation }: Props) => {
             is_processing_finished: isFinished,
             photos_processed: totalProcessed,
             photos_fetched: processedPhotos.length,
-            processing_time_in_ms: 0,
+            processing_time_in_ms: processingTimeMs,
           },
         });
       }
     },
-    [processedPhotos.length, totalProcessed, userInfo?.verificationState]
+    [
+      processedPhotos.length,
+      processingTimeMs,
+      totalProcessed,
+      userInfo?.verificationState,
+    ]
   );
   useEffect(() => {
     if (isProcessFinished) {
@@ -701,7 +711,11 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     usePhotoQuery({
       initialData: userData?.userMedia ?? [],
     });
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const handleSavePress = useCallback(async () => {
     allowToBack.current = true;
     loaderRef.current?.play();
@@ -728,7 +742,6 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         return url;
       })
     );
-
     if (onSave) {
       onSave(convertedUrls);
       setLoading(false);
@@ -761,6 +774,9 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         photos_fetched: processedPhotos.length,
         source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         onboarding_mode: userData?.flowName,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
 
@@ -849,19 +865,22 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     // }
   }, [
     selectedItems,
+    onSave,
     isOnboarding,
     userInfo?.verificationState,
     isAiProfileLifetime,
     processedPhotos.length,
     welcomeData?.onboardingFlowInit,
     userData?.flowName,
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
     isVerifiedUser,
+    navigation,
     updatePhoto,
     getSelectedPhotosArray,
     mutateAsync,
     addMultiplePhotos,
-    navigation,
-    onSave,
   ]);
 
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);

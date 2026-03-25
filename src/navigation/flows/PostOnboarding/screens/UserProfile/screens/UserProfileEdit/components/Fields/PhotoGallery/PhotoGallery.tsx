@@ -35,6 +35,7 @@ import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useFetchInitData,
   useInitDataMutation,
   useInstagramTokenQuery,
@@ -838,7 +839,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [navigateToAiFlow, onSelectAiPhotos]
   );
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const onAiPhotoPress = useCallback(
     async (from: 'nudge' | 'bs') => {
       AnalyticsManager.logEvent({
@@ -848,6 +853,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           is_ai_for_profile_purchased: isAiProfileLifetime,
           is_profile_verified: userData?.verificationState === 'VERIFIED',
           onboarding_mode: userData?.onboardingMode,
+          is_ai_for_profile_visible: isAiForProfileVisible,
+          is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+          is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
         },
       });
       if (operation === 'UPDATE' && selectedPhoto?.uuid) {
@@ -877,12 +885,15 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       isAiProfileLifetime,
       userData?.verificationState,
       userData?.onboardingMode,
+      isAiForProfileVisible,
+      isAiTagOnPromptVisible,
+      isAiTagOnPhotosVisible,
       operation,
       selectedPhoto?.uuid,
       navigateToAiFlow,
+      onSelectAiPhotos,
       navigation,
       onSuccessAIPlans,
-      onSelectAiPhotos,
     ]
   );
 
@@ -895,6 +906,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
         onboarding_mode: userData?.onboardingMode,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     if (configData?.isCustomMediaPickerEnabled) {
@@ -920,6 +934,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     isAiProfileLifetime,
     userData?.verificationState,
     userData?.onboardingMode,
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
     operation,
@@ -935,6 +952,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
         onboarding_mode: userData?.onboardingMode,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     if (hasPermission) {

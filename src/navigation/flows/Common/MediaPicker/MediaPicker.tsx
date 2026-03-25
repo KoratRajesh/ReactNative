@@ -13,6 +13,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 import {
   GalleryMediaItem,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useAlbumMediaQuery,
   useUserDetailsQuery,
   useWelcomeApiQuery,
@@ -387,7 +388,11 @@ const MediaPicker = () => {
       verificationState: data.verificationState,
     }),
   });
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const handleSavePress = useCallback(async () => {
     if (selectedItems.length === 0) return;
 
@@ -420,6 +425,9 @@ const MediaPicker = () => {
         photos_fetched: 0,
         source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         onboarding_mode: userData?.flowName,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     onSelectImages([...convertedUrls]);
@@ -435,6 +443,9 @@ const MediaPicker = () => {
     isAiProfileLifetime,
     welcomeData?.onboardingFlowInit,
     userData?.flowName,
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
     onSelectImages,
     flow,
     navigation,
