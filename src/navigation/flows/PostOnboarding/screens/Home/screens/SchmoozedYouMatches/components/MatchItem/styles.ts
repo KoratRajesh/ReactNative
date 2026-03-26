@@ -52,6 +52,15 @@ const styles = StyleSheet.create({
   matchActionWrapper: {
     width: imageWidth,
   },
+  matchMakerTag: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    position: 'absolute',
+    right: 8,
+    top: 8,
+  },
   media: {
     flex: 1,
     width: '100%',
@@ -71,7 +80,6 @@ const styles = StyleSheet.create({
     right: 8,
     top: 8,
   },
-
   recentText: { color: colors.primary.blueShadesBlue_4 },
   topRadius: {
     borderTopLeftRadius: dimensions[3],

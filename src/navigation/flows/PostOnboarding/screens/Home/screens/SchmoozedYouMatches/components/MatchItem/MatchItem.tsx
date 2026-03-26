@@ -28,7 +28,8 @@ const MatchItem = memo(
     shouldApplyMargin = true,
     shouldAnimate = true,
     showOtherInfoList = false,
-  }: Props) => {
+  }: // isOracleMatch = false,
+  Props) => {
     const isSuperliked = item.matchUserActions.isSuperliked;
     const isPoke = Boolean(item.matchUserActions.pokeNote);
     const isComplimented = item.matchUserActions.compliments.length > 0;
@@ -96,6 +97,13 @@ const MatchItem = memo(
     }, [imageOpacity, imageScale, rowIndex, translateY]);
 
     const tagToRender = useMemo(() => {
+      // if (isOracleMatch) {
+      //   return (
+      //     <View style={styles.matchMakerTag}>
+      //       <MatchMakerIcon size={12} />
+      //     </View>
+      //   );
+      // }
       if (isRecentMatch) {
         return <NewTag />;
       }

@@ -523,6 +523,8 @@ const transformInitData = (rawData: Init_Raw) => {
           };
         })
       : [],
+    isMatchMakerMonetizationEnabled:
+      rawData.is_match_maker_monetization_enabled ?? true,
   };
   return transformedData;
 };

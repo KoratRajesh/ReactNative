@@ -429,4 +429,6 @@ export enum EventEnum {
   MatchGuide = 'Match Guide',
 
   ChatroomV2 = 'Chatroom V2',
+  MatchMakerWidget = 'Match Maker Widget',
+  SchmoozedYou = 'Schmoozed You',
 }

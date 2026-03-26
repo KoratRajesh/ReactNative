@@ -97,16 +97,16 @@ const useOracleRevealPendingMatchMutation = ({
             itemsAvailable: {
               ...oldData?.itemsAvailable,
               u1AiSearchReveal:
-                data.purchaseItemDetails.itemsAvailable.u1AiSearchReveal >= 0
-                  ? data.purchaseItemDetails.itemsAvailable.u1AiSearchReveal
-                  : oldData?.itemsAvailable.u1AiSearchReveal,
+                data.purchaseItemDetails?.itemsAvailable?.u1AiSearchReveal >= 0
+                  ? data.purchaseItemDetails?.itemsAvailable?.u1AiSearchReveal
+                  : oldData?.itemsAvailable?.u1AiSearchReveal,
             },
             itemsAllocated: {
               ...oldData?.itemsAllocated,
               u1AiSearchReveal:
-                data.purchaseItemDetails.itemsAllocated.u1AiSearchReveal >= 0
-                  ? data.purchaseItemDetails.itemsAllocated.u1AiSearchReveal
-                  : oldData?.itemsAllocated.u1AiSearchReveal,
+                data.purchaseItemDetails?.itemsAllocated?.u1AiSearchReveal >= 0
+                  ? data.purchaseItemDetails?.itemsAllocated?.u1AiSearchReveal
+                  : oldData?.itemsAllocated?.u1AiSearchReveal,
             },
           };
         }

@@ -21,3 +21,5 @@ export { default as TooltipUndoTips } from './TooltipUndoTips/TooltipUndoTips';
 export { default as PokeHeader } from './PokeHeader/PokeHeader';
 export { default as SYListHeader } from './SYListHeader/SYListHeader';
 export { default as SYListFooter } from './SYListFooter/SYListFooter';
+export { default as MatchMakerInfoSheet } from './MatchMakerInfoSheet';
+export { default as EmptyMatchmaker } from './EmptyMatchmaker';

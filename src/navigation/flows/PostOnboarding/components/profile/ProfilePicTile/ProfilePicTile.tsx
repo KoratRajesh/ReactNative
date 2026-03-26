@@ -3,6 +3,7 @@ import {
   AnimatedModal,
   BottomSheet,
   BottomSheetRef,
+  // MatchMakerIcon,
   Show,
   StyledText,
   Tooltip,
@@ -26,12 +27,13 @@ import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/Invite
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+// import { MatchMakerInfoSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0.7)',
   'rgba(0, 0, 0, 1)',
-];
+] as const;
 
 const ActiveTag = ({ title }: { title: string }) => {
   return (
@@ -66,6 +68,8 @@ const ProfilePicTile = ({
   pokeNote,
   isPopularProfile,
   onPressPopularTag,
+  // isOracleMatch = false,
+  // onPressMatchMakerInfo,
   showReplyButton = false,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
@@ -133,6 +137,23 @@ const ProfilePicTile = ({
       },
     };
   }, [mediaDetails]);
+
+  // const matchMakerInfoSheetRef = useRef<BottomSheetRef>(null);
+  // const onMatchMakerInfoPress = () => {
+  //    AnalyticsManager.logEvent({
+  //     eventType: EventEnum.MatchRecCard,
+  //     eventName: 'Tag Clicked',
+  //     properties: {
+  //       tag: 'Matchmaker',
+  //     },
+  //   });
+  //   matchMakerInfoSheetRef.current?.present();
+  // };
+
+  // const onPressMatchMaker = (type: 'about_me' | 'ideal_match' | 'profile') => {
+  //   matchMakerInfoSheetRef.current?.dismiss();
+  //   onPressMatchMakerInfo?.(type);
+  // };
 
   const caption = mediaDetails.caption;
   return (
@@ -232,6 +253,17 @@ const ProfilePicTile = ({
           </Show>
           {children}
         </LinearGradient>
+        {/* <Show when={isOracleMatch}>
+          <Pressable
+            style={styles.matchMakerTag}
+            onPress={onMatchMakerInfoPress}
+          >
+            <MatchMakerIcon size={14} />
+            <StyledText style={styles.matchMakerTagText} variant="c1-m">
+              Matchmaker
+            </StyledText>
+          </Pressable>
+        </Show> */}
         <Show when={!!activityStatus && !isPopularProfile}>
           <ActiveTag title={activityStatus ?? ''} />
         </Show>
@@ -334,6 +366,12 @@ const ProfilePicTile = ({
           }}
         />
       </BottomSheet>
+      {/* <BottomSheet ref={matchMakerInfoSheetRef}>
+        <MatchMakerInfoSheet
+          from="Match Card - Tag"
+          onPress={onPressMatchMaker}
+        />
+      </BottomSheet> */}
     </View>
   );
 };

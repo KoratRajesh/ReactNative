@@ -1,35 +1,43 @@
-import { ArrowDivider, HeartIcon, StyledText, UserIcon } from '@components';
+import {
+  ArrowDivider,
+  HeartIcon,
+  PrimaryButton,
+  StyledText,
+  UserIcon,
+} from '@components';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import { useCallback, useEffect, useState } from 'react';
-
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import ToDoList from './ToDoList';
+import { convertBase100ToHex } from '@utils';
 
 const MeetFooterVoiceCard = ({
   onPressFooter,
-  captureIdealMatch,
-  captureAboutMe,
+  isCaptureIdealMatch,
+  isCaptureAboutMe,
   onSelectChip,
+  isAnyAboutMeData,
+  isAnyIdealMatchData,
 }: {
   onPressFooter: (type: 'ideal_match' | 'about_me') => void;
-  // eslint-disable-next-line react/boolean-prop-naming
-  captureIdealMatch: boolean;
-  // eslint-disable-next-line react/boolean-prop-naming
-  captureAboutMe: boolean;
+  isCaptureIdealMatch: boolean;
+  isCaptureAboutMe: boolean;
+  isAnyAboutMeData: boolean;
+  isAnyIdealMatchData: boolean;
   onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
 }) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
-    captureIdealMatch ? 'ideal_match' : 'about_me'
+    isCaptureIdealMatch ? 'ideal_match' : 'about_me'
   );
 
   useEffect(() => {
-    if (captureIdealMatch && !captureAboutMe) {
+    if (isCaptureIdealMatch && !isCaptureAboutMe) {
       setSelectedChip('ideal_match');
-    } else if (!captureIdealMatch && captureAboutMe) {
+    } else if (!isCaptureIdealMatch && isCaptureAboutMe) {
       setSelectedChip('about_me');
     }
-  }, [captureIdealMatch, captureAboutMe]);
+  }, [isCaptureIdealMatch, isCaptureAboutMe]);
 
   const onPressOptionChip = useCallback(
     (type: 'ideal_match' | 'about_me') => {
@@ -39,16 +47,27 @@ const MeetFooterVoiceCard = ({
     [onSelectChip]
   );
 
-  if (!captureAboutMe && !captureIdealMatch) {
+  if (!isCaptureAboutMe && !isCaptureIdealMatch) {
     return null;
   }
 
-  const title =
-    selectedChip === 'ideal_match'
-      ? `Riya will help you find your "Best match"`
-      : `Share your story with Riya`;
+  const showToggle = isCaptureAboutMe && isCaptureIdealMatch;
+  const showResumeAboutMe = isAnyAboutMeData && isCaptureAboutMe;
+  const showResumeIdealMatch = isAnyIdealMatchData && isCaptureIdealMatch;
+  const showResume = showResumeAboutMe || showResumeIdealMatch;
+  const buttonTitle = showResume ? 'Resume talking' : 'Talk to Riya';
 
-  const showToggle = captureAboutMe && captureIdealMatch;
+  const title = showResumeAboutMe
+    ? 'Looks like you didn’t finish. Complete chat to get BEST Match'
+    : showResumeIdealMatch
+    ? `Just a few more answers to unlock your matches`
+    : `Now tell Riya about your ideal match`;
+
+  const infoList = [
+    { title: 'Start talking', isCompleted: true },
+    { title: 'Complete the call', isCompleted: false },
+    { title: 'Get new profiles daily', isCompleted: false },
+  ];
 
   return (
     <View style={styles.wrapper}>
@@ -112,45 +131,34 @@ const MeetFooterVoiceCard = ({
           </View>
         )}
       </View>
-      <View style={styles.matchMaker}>
-        <StyledText style={styles.headeText} variant="b1">
-          YOUR MATCHMAKER
-        </StyledText>
-        <StyledText style={styles.updateText} variant="b1">
-          {`Update this. The better Riya knows you, the better she matches.`}
-        </StyledText>
-      </View>
       <Pressable
         style={styles.contentWrap}
         onPress={() => onPressFooter(selectedChip)}
       >
-        <LinearGradient
-          colors={['#02090D', '#071C2C', '#082235']}
-          locations={[0, 0.6, 1]}
-          style={styles.bg1Gradient}
-        />
-        <FastImage
-          source={require('@images/common/voice-input-bg.webp')}
-          style={styles.bgWrap}
-        />
-        <FastImage
-          source={require('@images/chat-screen/dating-coach.webp')}
-          style={styles.botRiya}
-        />
-        <StyledText style={styles.contentInsideText} variant="b-ultra">
-          {title}
-        </StyledText>
-        <View style={styles.micAction}>
-          <View pointerEvents="none" style={styles.micIconInner}>
-            <FastImage
-              source={require('@images/common/microphone.webp')}
-              style={styles.micIcon}
-            />
-          </View>
-          <StyledText style={styles.infoText} variant="b2">
-            Tap to talk
+        <View style={styles.coachContainer}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/chat-screen/dating-coach.webp')}
+            style={styles.coachImage}
+          />
+          <StyledText
+            variant="h3"
+            style={{
+              fontSize: showResume ? 14 : 17,
+              color: colors.typography.tDisabled,
+              fontFamily: GTMaruFont.Regular,
+              textAlign: 'center',
+            }}
+          >
+            {title}
           </StyledText>
         </View>
+        {showResume ? <ToDoList list={infoList} /> : null}
+        <PrimaryButton
+          label={buttonTitle}
+          size="lg"
+          onPress={() => onPressFooter(selectedChip)}
+        />
       </Pressable>
     </View>
   );
@@ -160,26 +168,11 @@ export default MeetFooterVoiceCard;
 
 const chipViewBg = '#051B23';
 const chipBg = '#FFFFFF05';
+const borderColor = '#0D3B5C';
 const styles = StyleSheet.create({
   arrowDivider: {
     alignItems: 'center',
     opacity: 0.5,
-  },
-  bg1Gradient: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  bgWrap: {
-    bottom: 0,
-    left: 0,
-    opacity: 0.5,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-  botRiya: {
-    alignSelf: 'center',
-    aspectRatio: 1,
-    height: 56,
   },
   chip: {
     alignItems: 'center',
@@ -201,15 +194,24 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     padding: dimensions[2],
   },
-  contentInsideText: {
-    color: colors.common.white,
-    textAlign: 'center',
+  coachContainer: {
+    gap: dimensions[5],
+  },
+  coachImage: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: 60,
   },
   contentWrap: {
+    backgroundColor: colors.common.black + convertBase100ToHex(50),
+    borderColor: borderColor,
     borderRadius: 40,
+    borderWidth: 1,
     gap: dimensions[5],
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[5],
     padding: dimensions[4],
   },
   emptyState: {
@@ -222,46 +224,11 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[1],
     width: '100%',
   },
-  headeText: {
-    color: colors.common.white,
-    letterSpacing: 2,
-    textAlign: 'center',
-  },
-  infoText: {
-    color: colors.typography.typoSecondary,
-  },
-  matchMaker: {
-    flex: 1,
-    gap: dimensions[3],
-    marginBottom: dimensions[5],
-    marginHorizontal: dimensions[5],
-  },
-  micAction: {
-    alignItems: 'center',
-    gap: dimensions[3],
-    paddingVertical: dimensions[2],
-  },
-  micIcon: {
-    aspectRatio: 1,
-    height: dimensions[8],
-  },
-  micIconInner: {
-    alignItems: 'center',
-    aspectRatio: 1,
-    backgroundColor: colors.greenShades.gShadesGreen_9,
-    borderRadius: 35,
-    height: dimensions[15],
-    justifyContent: 'center',
-  },
   selectedChip: {
     backgroundColor: colors.common.white_17,
   },
   selectedChipText: {
     color: colors.greenShades.matchRecCard,
-  },
-  updateText: {
-    color: colors.typography.typoSecondary,
-    textAlign: 'center',
   },
   wrapper: { flex: 1, gap: 8, paddingVertical: dimensions[3] },
 });
