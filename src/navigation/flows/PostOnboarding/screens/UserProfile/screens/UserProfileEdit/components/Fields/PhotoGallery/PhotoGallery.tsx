@@ -467,7 +467,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       onSubmit,
     ]
   );
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const handleOnSaveAdd = useCallback(
     async (
       updatedPhotos: {
@@ -602,6 +606,40 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             addPhoto(data, isVerificationFlow);
           }
           await onSubmit({ isUpdate: false });
+          const aiPickerStats = (() => {
+            try {
+              const raw = primitiveStorage.getString(
+                MetaInfoStorageKeys.AiPickerSessionStats
+              );
+              return raw ? JSON.parse(raw) : null;
+            } catch {
+              return null;
+            }
+          })();
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfilePictures,
+            eventName: 'Photo Saved',
+            properties: {
+              is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+              is_ai_for_profile_visible: isAiForProfileVisible,
+              is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+              is_ai_for_profile_purchased: isAiProfileLifetime,
+              is_profile_verified: userData?.verificationState === 'VERIFIED',
+              add_photo_method: flow,
+              is_ai_photo_picker_used: flow === 'ai_photo_picker',
+              sample_photo_method: aiPickerStats?.sample_photo_method ?? null,
+              photos_processed: aiPickerStats?.photos_processed ?? null,
+              photos_fetched: aiPickerStats?.photos_fetched ?? null,
+              processing_time_in_ms:
+                aiPickerStats?.processing_time_in_ms ?? null,
+              is_processing_finished:
+                aiPickerStats?.is_processing_finished != null
+                  ? aiPickerStats.is_processing_finished
+                    ? 'yes'
+                    : 'no'
+                  : null,
+            },
+          });
         } else if (hasCaptionChanges || hasOrderChanged) {
           await onSubmit({ isUpdate: false });
         }
@@ -618,6 +656,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       userMedia,
       getSelectedPhotosArray,
       isAiProfileLifetime,
+      isAiForProfileVisible,
+      isAiTagOnPhotosVisible,
+      isAiTagOnPromptVisible,
+
       userData?.verificationState,
       userData?.onboardingMode,
       captionState,
@@ -839,11 +881,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [navigateToAiFlow, onSelectAiPhotos]
   );
-  const {
-    isAiForProfileVisible,
-    isAiTagOnPromptVisible,
-    isAiTagOnPhotosVisible,
-  } = useAiProfileVisibilityBits();
+
   const onAiPhotoPress = useCallback(
     async (from: 'nudge' | 'bs') => {
       AnalyticsManager.logEvent({

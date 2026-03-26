@@ -743,6 +743,16 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       })
     );
     if (onSave) {
+      primitiveStorage.set(
+        MetaInfoStorageKeys.AiPickerSessionStats,
+        JSON.stringify({
+          sample_photo_method: userPhotoType,
+          photos_processed: totalProcessed,
+          photos_fetched: processedPhotos.length,
+          processing_time_in_ms: processingTimeMs,
+          is_processing_finished: isProcessFinished,
+        })
+      );
       onSave(convertedUrls);
       setLoading(false);
       if (isVerifiedUser) {
@@ -876,6 +886,10 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     isAiTagOnPromptVisible,
     isAiTagOnPhotosVisible,
     isVerifiedUser,
+    userPhotoType,
+    totalProcessed,
+    processingTimeMs,
+    isProcessFinished,
     navigation,
     updatePhoto,
     getSelectedPhotosArray,
