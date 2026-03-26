@@ -133,6 +133,7 @@ export interface MatchRaw {
   boost_nudge_meta?: {
     should_nudge: boolean;
   };
+  is_oracle_match?: boolean;
 }
 
 export interface OtherUserMiniProfileRaw {
@@ -152,6 +153,7 @@ export interface SyMiniViewRaw {
   match_user_actions: MatchUserActionsRaw;
   match_profile_highlights: { icon_url: string; text: string }[];
   cursor: string;
+  is_oracle_match?: boolean;
 }
 
 export interface PokeSuggestionMetaRaw {
@@ -322,6 +324,8 @@ export type OracleCuratedForYouRaw = {
   categories: OracleCuratedForYouCategorieRaw[];
   capture_about_me: boolean;
   capture_ideal_match: boolean;
+  any_about_me_data: boolean;
+  any_ideal_match_data: boolean;
   state: 'NO_MATCHES' | 'HAS_MATCHES' | 'ALL_REACTED' | 'NO_DATA';
   should_enable_notify: boolean;
   curation_id?: string;

@@ -174,6 +174,11 @@ const PokedYou = ({
                         {item.matchUserActions.pokeNote}
                       </StyledText>
                     </View>
+                    {/* {item.isOracleMatch ? (
+                      <View style={styles.matchMakerTag}>
+                        <MatchMakerIcon size={12} />
+                      </View>
+                    ) : null} */}
                   </LinearGradient>
                 </ImageBackground>
               </Pressable>

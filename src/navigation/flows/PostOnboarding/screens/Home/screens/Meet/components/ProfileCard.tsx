@@ -85,6 +85,9 @@ const styles = StyleSheet.create({
   },
   imagePlaceholder: {
     backgroundColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.md,
+    height: CARD_HEIGHT - 20,
+    width: CARD_WIDTH,
     ...StyleSheet.absoluteFillObject,
   },
   imageWrapper: {
@@ -97,7 +100,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
   },
   nameText: {
-    color: colors.typography.tDisabled,
+    color: colors.typography.onyx,
   },
   revealedBadge: {
     alignItems: 'center',

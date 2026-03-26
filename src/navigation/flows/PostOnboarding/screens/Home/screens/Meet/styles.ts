@@ -1,4 +1,5 @@
 import { borderRadii, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 import { StyleSheet } from 'react-native';
 
@@ -11,7 +12,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[0.5],
   },
   bgImage: {
-    aspectRatio: 1.2,
+    aspectRatio: 1.36,
     left: 0,
     opacity: 0.7,
     position: 'absolute',
@@ -23,6 +24,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   curatedTitleText: {
+    paddingRight: 2,
     textAlign: 'center',
   },
   curatedTitleWrapper: {
@@ -62,7 +64,7 @@ const styles = StyleSheet.create({
   },
   haveFeedback: {
     alignItems: 'center',
-    marginTop: dimensions[5],
+    marginTop: dimensions[3],
   },
   haveFeedbackText: { color: colors.background.tidalGreen },
   header: {
@@ -123,26 +125,24 @@ const styles = StyleSheet.create({
   },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
   revealedProfileAvatar: {
-    borderColor: colors.background.arcticBlue,
-    borderRadius: 14,
-    borderWidth: 1.2,
-    height: 28,
-    width: 28,
+    borderColor: colors.typography.vampireBlack,
+    borderRadius: 12,
+    borderWidth: 1,
+    height: 24,
+    width: 24,
   },
   revealedProfileAvatarOverlap: {
     marginLeft: -dimensions[4],
   },
   revealedProfilesButton: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderColor: colors.divider.dividerBlueDiv,
+    backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(38),
     borderRadius: borderRadii.sm,
-    borderWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginHorizontal: dimensions[5],
     paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[3],
+    paddingVertical: dimensions[2],
   },
   revealedProfilesLeftContent: {
     alignItems: 'center',
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   revealedProfilesText: {
-    color: colors.primary.yaleBlue,
+    color: colors.typography.blueDisabled,
   },
   rightLeaf: {
     height: 20,

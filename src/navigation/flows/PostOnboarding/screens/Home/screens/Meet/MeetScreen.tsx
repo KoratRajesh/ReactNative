@@ -60,7 +60,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
-const MeetScreen = ({ navigation }: Props) => {
+const MeetScreen = ({ navigation, route }: Props) => {
+  const source = route.params?.source || 'nav_bar';
   const { top } = useSafeAreaInsets();
 
   const scrollHandler = useTabBarScrollHandler();
@@ -107,11 +108,11 @@ const MeetScreen = ({ navigation }: Props) => {
       };
     }, [])
   );
-  // TODO: Verify capture logic. Currently:
-  // false (or missing) -> Show capture option ??
-  // true -> Hide capture option ??
+
   const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
+  const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
+  const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
   const state = curatedForYou?.state ?? 'ALL_REACTED';
   //TODO: set condition for set true
   const showReactedtoallprofiles = state === 'ALL_REACTED';
@@ -135,6 +136,7 @@ const MeetScreen = ({ navigation }: Props) => {
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
       isFocusedLoggedRef.current = false;
+      navigation.setParams({ source: undefined });
     });
     return unsubscribe;
   }, [navigation]);
@@ -207,6 +209,34 @@ const MeetScreen = ({ navigation }: Props) => {
     return (captureIdealMatch ? 1 : 0) + (captureAboutMe ? 1 : 0);
   }, [captureIdealMatch, captureAboutMe]);
 
+  const hasCuratedProfiles = useMemo(() => {
+    return (curatedForYou?.categories ?? []).length > 0;
+  }, [curatedForYou?.categories]);
+
+  const voiceAnalytics = useMemo(() => {
+    if (!(captureAboutMe || captureIdealMatch)) return {};
+    const isResume =
+      (anyAboutMeData && captureAboutMe) ||
+      (anyIdealMatchData && captureIdealMatch);
+    return {
+      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+      cta: isResume ? 'Resume talking' : 'Talk to Riya',
+    };
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
+  const matchMakerState = useMemo(() => {
+    if (anyAboutMeData && captureAboutMe) {
+      return 'about_me_started_not_finished';
+    }
+    if (anyIdealMatchData && captureIdealMatch) {
+      return 'ideal_match_started_not_finished';
+    }
+    if (!captureAboutMe && !captureIdealMatch) {
+      return 'both_done';
+    }
+    return 'both_not_started';
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
   const logMeetScreenEvent = useCallback(
     async (
       eventType: EventEnum,
@@ -229,11 +259,18 @@ const MeetScreen = ({ navigation }: Props) => {
           curation_id: curatedForYou?.curationId,
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
+          match_maker_state: matchMakerState,
+          source, //Match Maker Call
+          ...voiceAnalytics,
           ...(properties ?? {}),
+          // cta: <cta copy visible to the user>
         },
       });
     },
     [
+      source,
+      voiceAnalytics,
+      matchMakerState,
       curatedForYou?.curationId,
       matchMakerBuckets,
       bucketWiseCount,
@@ -301,11 +338,15 @@ const MeetScreen = ({ navigation }: Props) => {
       );
       const analyticsProps = cat
         ? {
+            tag: 'Matchmaker',
             selected_bucket: cat?.categoryName,
             custom_header: cat?.categoryHeader,
             profiles_in_selected_bucket:
               cat?.count || cat?.profiles?.length || 0,
             curation_id: curatedForYou?.curationId,
+            // filter: <Matchmaker></Matchmaker>
+            flow: 'match_maker',
+            ...voiceAnalytics,
           }
         : {};
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
@@ -383,6 +424,7 @@ const MeetScreen = ({ navigation }: Props) => {
       }
     },
     [
+      voiceAnalytics,
       logMeetScreenEvent,
       availableItems?.itemsAvailable.u1AiSearchReveal,
       navigation,
@@ -419,31 +461,13 @@ const MeetScreen = ({ navigation }: Props) => {
     () => (
       <View style={styles.headerContainer}>
         <Show when={revealedProfilesCount > 0}>
-          <Pressable
-            style={styles.revealedProfilesButton}
+          <RevealedProfilesButton
+            count={revealedProfilesCount}
+            pendingMatches={
+              revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+            }
             onPress={onPressRevealedProfiles}
-          >
-            <View style={styles.revealedProfilesLeftContent}>
-              {revealPendingMatches?.pages?.[0]?.pendingMatches
-                ?.slice(0, 2)
-                .map((match, index) => (
-                  <FastImage
-                    key={match.otherUserProfile.userId}
-                    source={{
-                      uri: match.otherUserProfile.userMedia[0]?.photoUrl,
-                    }}
-                    style={[
-                      styles.revealedProfileAvatar,
-                      index === 1 && styles.revealedProfileAvatarOverlap,
-                    ]}
-                  />
-                ))}
-              <StyledText style={styles.revealedProfilesText} variant="b-ultra">
-                {`Revealed profiles (${revealedProfilesCount})`}
-              </StyledText>
-            </View>
-            <ArrowIcon color={colors.primary.yaleBlue} />
-          </Pressable>
+          />
         </Show>
         <Show when={!showReactedtoallprofiles}>
           <View style={styles.curatedTitleWrapper}>
@@ -499,10 +523,12 @@ const MeetScreen = ({ navigation }: Props) => {
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', {
-        type,
-        source: 'Match Maker Result',
-      });
+      setTimeout(() => {
+        navigation.navigate('ProfileVoiceInput', {
+          type,
+          source: 'Match Maker Result',
+        });
+      }, 100);
     },
     [logMeetScreenEvent, navigation]
   );
@@ -514,14 +540,15 @@ const MeetScreen = ({ navigation }: Props) => {
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type, source: 'Match Maker' });
+      setTimeout(() => {
+        navigation.navigate('ProfileVoiceInput', {
+          type,
+          source: 'Match Maker',
+        });
+      }, 100);
     },
     [logMeetScreenEvent, navigation]
   );
-
-  const hasCuratedProfiles = useMemo(() => {
-    return (curatedForYou?.categories ?? []).length > 0;
-  }, [curatedForYou?.categories]);
 
   const onPressHaveFeedback = useCallback(() => {
     logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA');
@@ -572,8 +599,10 @@ const MeetScreen = ({ navigation }: Props) => {
           </View>
         </Show>
         <MeetFooterVoiceCard
-          captureAboutMe={captureAboutMe}
-          captureIdealMatch={captureIdealMatch}
+          isAnyAboutMeData={anyAboutMeData}
+          isAnyIdealMatchData={anyIdealMatchData}
+          isCaptureAboutMe={captureAboutMe}
+          isCaptureIdealMatch={captureIdealMatch}
           onPressFooter={onPressFooter}
           onSelectChip={onSelectFooterQuestion}
         />
@@ -584,6 +613,8 @@ const MeetScreen = ({ navigation }: Props) => {
       onSelectFooterQuestion,
       captureAboutMe,
       captureIdealMatch,
+      anyAboutMeData,
+      anyIdealMatchData,
       feedbackComponent,
       onPressFooter,
       showReactedtoallprofiles,
@@ -691,11 +722,11 @@ const MeetScreen = ({ navigation }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
+              <StyledText style={styles.betaTag} variant="c1-m">
+                BETA
+              </StyledText>
             </View>
           </View>
-          <StyledText style={styles.betaTag} variant="c1-m">
-            BETA Version
-          </StyledText>
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (
@@ -706,36 +737,13 @@ const MeetScreen = ({ navigation }: Props) => {
               fallback={
                 <View style={styles.emptyStateWrapper}>
                   <Show when={revealedProfilesCount > 0}>
-                    <Pressable
-                      style={styles.revealedProfilesButton}
+                    <RevealedProfilesButton
+                      count={revealedProfilesCount}
+                      pendingMatches={
+                        revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+                      }
                       onPress={onPressRevealedProfiles}
-                    >
-                      <View style={styles.revealedProfilesLeftContent}>
-                        {revealPendingMatches?.pages?.[0]?.pendingMatches
-                          ?.slice(0, 2)
-                          .map((match, index) => (
-                            <FastImage
-                              key={match.otherUserProfile.userId}
-                              source={{
-                                uri: match.otherUserProfile.userMedia[0]
-                                  ?.photoUrl,
-                              }}
-                              style={[
-                                styles.revealedProfileAvatar,
-                                index === 1 &&
-                                  styles.revealedProfileAvatarOverlap,
-                              ]}
-                            />
-                          ))}
-                        <StyledText
-                          style={styles.revealedProfilesText}
-                          variant="b-ultra"
-                        >
-                          {`Revealed profiles (${revealedProfilesCount})`}
-                        </StyledText>
-                      </View>
-                      <ArrowIcon color={colors.primary.yaleBlue} />
-                    </Pressable>
+                    />
                   </Show>
                   <Show
                     when={state != 'NO_MATCHES'}
@@ -754,8 +762,10 @@ const MeetScreen = ({ navigation }: Props) => {
                           onPressNotifyMe={onPressNotifyMe}
                         />
                         <MeetFooterVoiceCard
-                          captureAboutMe={captureAboutMe}
-                          captureIdealMatch={captureIdealMatch}
+                          isAnyAboutMeData={anyAboutMeData}
+                          isAnyIdealMatchData={anyIdealMatchData}
+                          isCaptureAboutMe={captureAboutMe}
+                          isCaptureIdealMatch={captureIdealMatch}
                           onPressFooter={onPressFooter}
                           onSelectChip={onSelectFooterQuestion}
                         />
@@ -769,6 +779,8 @@ const MeetScreen = ({ navigation }: Props) => {
                           when={state !== 'NO_DATA'}
                           fallback={
                             <MeetEmptyState
+                              isAnyAboutMeData={anyAboutMeData}
+                              isAnyIdealMatchData={anyIdealMatchData}
                               isShowAboutMe={captureAboutMe}
                               isShowIdealMatch={captureIdealMatch}
                               onPressHeader={onPressHeader}
@@ -830,6 +842,39 @@ const MeetScreen = ({ navigation }: Props) => {
         />
       </BottomSheet>
     </ScreenFrame>
+  );
+};
+
+const RevealedProfilesButton = ({
+  onPress,
+  count,
+  pendingMatches,
+}: {
+  onPress: () => void;
+  count: number;
+  pendingMatches: MatchProfile[];
+}) => {
+  return (
+    <Pressable style={styles.revealedProfilesButton} onPress={onPress}>
+      <View style={styles.revealedProfilesLeftContent}>
+        {pendingMatches?.slice(0, 2).map((match, index) => (
+          <FastImage
+            key={match.otherUserProfile.userId}
+            source={{
+              uri: match.otherUserProfile.userMedia[0]?.photoUrl,
+            }}
+            style={[
+              styles.revealedProfileAvatar,
+              index === 1 && styles.revealedProfileAvatarOverlap,
+            ]}
+          />
+        ))}
+        <StyledText style={styles.revealedProfilesText} variant="b2-m">
+          {`Revealed profiles (${count})`}
+        </StyledText>
+      </View>
+      <ArrowIcon color={colors.background.blueDisabled} size={14} />
+    </Pressable>
   );
 };
 
