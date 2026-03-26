@@ -223,31 +223,41 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                   userData?.name && userData.name.trim().length > 0;
                 const hasGender = userData?.gender;
                 const hasMatchPreferences = userData?.matchPreferences;
-                const hasPhotos =
-                  Array.isArray(userData?.photos) &&
-                  userData.photos.filter((photo) => photo.isVerified).length >
-                    0;
-
                 const isNewFlow = data?.onboardingFlowInit === 'NEW';
 
                 if (!hasName) {
                   navigation.navigate(
                     !isNewFlow ? 'NameGenderFormNonAd' : 'NameGenderForm'
                   );
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Onboarding,
+                    eventName: 'Missing field redirect',
+                    properties: { missing_field: 'first_name', screen },
+                  });
                 } else if (!hasGender) {
                   navigation.navigate(
                     isNewFlow ? 'NameGenderForm' : 'GenderForm'
                   );
-                } else if (!hasPhotos) {
-                  navigation.navigate('PhotoUpload', {
-                    incognitoStatus: userData?.incognitoStatus ?? false,
-                    showPicker: false,
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Onboarding,
+                    eventName: 'Missing field redirect',
+                    properties: { missing_field: 'gender', screen },
                   });
                 } else if (!hasMatchPreferences) {
-                  navigation.navigate('MatchPreferencesInit');
+                  navigation.navigate('MatchPreferences');
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Onboarding,
+                    eventName: 'Missing field redirect',
+                    properties: { missing_field: 'match preferences', screen },
+                  });
                 } else {
                   navigation.navigate('NotificationPermission', {
                     showProgress: true,
+                  });
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Onboarding,
+                    eventName: 'Notification permission',
+                    properties: { missing_field: null, screen },
                   });
                 }
               }
