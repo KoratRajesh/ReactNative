@@ -32,6 +32,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAuth,
   useFetchAvailableItems,
+  useFetchInitData,
   useOracleCuratedForYouQuery,
   useOracleFeedbackMutation,
   useOracleNotifyMeMutation,
@@ -116,6 +117,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const state = curatedForYou?.state ?? 'ALL_REACTED';
   //TODO: set condition for set true
   const showReactedtoallprofiles = state === 'ALL_REACTED';
+  const { data: isMatchMakerMonetizationEnabled } = useFetchInitData({
+    select: (data) => data.isMatchMakerMonetizationEnabled,
+  });
   const { data: availableItems } = useFetchAvailableItems({});
   const { mutateAsync: revealMatchMutation } =
     useOracleRevealPendingMatchMutation({});
@@ -370,8 +374,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
       }
 
       if (
-        !availableItems?.itemsAvailable?.u1AiSearchReveal ||
-        availableItems?.itemsAvailable.u1AiSearchReveal <= 0
+        isMatchMakerMonetizationEnabled &&
+        (!availableItems?.itemsAvailable?.u1AiSearchReveal ||
+          availableItems?.itemsAvailable.u1AiSearchReveal <= 0)
       ) {
         skipOpenedEventRef.current = true;
         logMeetScreenEvent(
@@ -432,6 +437,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       revealedProfiles,
       curatedForYou?.categories,
       curatedForYou?.curationId,
+      isMatchMakerMonetizationEnabled,
     ]
   );
 
