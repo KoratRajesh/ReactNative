@@ -1,4 +1,4 @@
-import { getScaledImage } from '@utils';
+import { convertKeysToCamel, getScaledImage } from '@utils';
 
 import type {
   AskAQuestionMessage,
@@ -575,6 +575,15 @@ export const transformGenieMessage = (
               imageUrl: media.image_url,
             };
           })
+        : [],
+      about: rawMessage.content.about,
+      into: rawMessage.content.into,
+      impress: rawMessage.content.impress,
+      commonGround: rawMessage.content.common_ground,
+      tabs: rawMessage.content.tabs
+        ? (convertKeysToCamel(
+            rawMessage.content.tabs
+          ) as GenieMessageModel['content']['tabs'])
         : [],
     },
     sender: rawMessage.sender,

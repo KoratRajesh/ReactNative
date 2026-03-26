@@ -36,7 +36,13 @@ type BotType =
   | 'PERSONALISED_MESSAGE'
   | 'REPLY_MESSAGE'
   | 'IMAGE_MESSAGE'
-  | 'TEXT_MESSAGE';
+  | 'TEXT_MESSAGE'
+  | 'CONVERSATION_STARTER_V2'
+  | 'TEXT'
+  | 'TEXT_REPLY'
+  | 'PROFILE_SUMMARY'
+  | 'FREE_TEXT'
+  | 'FREE_TEXT_REPLY';
 
 type SendMessageApi = typeof sendGenieMessage;
 type MutationContext = {
@@ -181,12 +187,15 @@ export default function useSendGenieMessageMutation({
               ...(s3Url &&
                 messageObj.type !== 'dateStamp' &&
                 'content' in messageObj &&
-                messageObj.content.media?.length && {
+                typeof messageObj.content === 'object' &&
+                messageObj.content !== null &&
+                'media' in messageObj.content &&
+                (messageObj.content as { media?: unknown[] }).media?.length && {
                   content: {
                     ...messageObj.content,
                     media: [
                       {
-                        ...messageObj.content.media[0],
+                        ...(messageObj.content as { media: unknown[] }).media[0],
                         imageUrl: s3Url,
                       },
                     ],
