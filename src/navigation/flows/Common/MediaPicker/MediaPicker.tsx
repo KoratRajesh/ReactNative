@@ -19,6 +19,7 @@ import {
   useWelcomeApiQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   StackActions,
   useNavigation,
@@ -90,6 +91,7 @@ const MediaPicker = () => {
   >();
 
   // Refs
+  const screenOpenTimeRef = useRef(Date.now());
   const getAlbumCountRef = useRef(0);
   const viewShotRef = useRef<ViewShot>(null!);
   const translationXRef = useRef<number>(0);
@@ -411,7 +413,6 @@ const MediaPicker = () => {
         return url;
       })
     );
-
     AnalyticsManager.logEvent({
       eventType: isOnboarding
         ? EventEnum.OnboardingPictures
@@ -428,10 +429,12 @@ const MediaPicker = () => {
         is_ai_for_profile_visible: isAiForProfileVisible,
         is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
         is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+        add_photo_method: flow,
       },
     });
+
     onSelectImages([...convertedUrls]);
-    if (flow === 'aiphotopicker') {
+    if (flow === 'ai_photo_picker') {
       navigation.dispatch(StackActions.pop(POP_PAGES));
     } else {
       navigation.goBack();
@@ -450,6 +453,52 @@ const MediaPicker = () => {
     flow,
     navigation,
   ]);
+
+  useEffect(() => {
+    if (flow !== 'ai_photo_picker') return;
+    const openTime = screenOpenTimeRef.current;
+    return () => {
+      const aiPickerProgressStats: Record<string, unknown> | null = (() => {
+        try {
+          const raw = primitiveStorage.getString(
+            MetaInfoStorageKeys.AiPickerProgressStats
+          );
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      })();
+      const aiPickerSessionStats: Record<string, unknown> | null = (() => {
+        try {
+          const raw = primitiveStorage.getString(
+            MetaInfoStorageKeys.AiPickerSessionStats
+          );
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      })();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PickingYourPhotos,
+        eventName: 'Drop-off',
+        properties: {
+          flow: 'ai_photo_picker',
+          is_profile_verified:
+            userInfo?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+          photos_processed: aiPickerProgressStats?.photos_processed ?? null,
+          photos_fetched: aiPickerProgressStats?.photos_fetched ?? null,
+          processing_time_in_ms: Date.now() - openTime,
+          is_processing_finished:
+            aiPickerSessionStats?.is_processing_finished != null
+              ? aiPickerSessionStats.is_processing_finished
+                ? 'yes'
+                : 'no'
+              : null,
+        },
+      });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleGoBack = useCallback(() => {
     navigation.goBack();

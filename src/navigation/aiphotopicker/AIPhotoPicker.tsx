@@ -339,6 +339,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     const getPhotosLoading = useRef(false);
     const [isProcessFinished, setIsProcessFinished] = useState(false);
     const [totalProcessed, setTotalProcessed] = useState(0);
+    const [totalImages, setTotalImages] = useState(0);
     const [processingTimeMs, setProcessingTimeMs] = useState(0);
     const startTimeRef = useRef(0);
     const previouslySavedImages = useRef<PhotoData[]>([]);
@@ -353,7 +354,21 @@ const AIPhotoPicker = ({ navigation }: Props) => {
           const progressSub = moduleWithEvents.addListener(
             'FaceComparisonProgress',
             (data: EventResponse) => {
-              setTotalProcessed(data.totalProcessed ?? 0);
+              const latestTotalProcessed = data.totalProcessed ?? 0;
+              const latestTotalImages = data.totalImages ?? 0;
+              setTotalProcessed(latestTotalProcessed);
+              setTotalImages(latestTotalImages);
+              try {
+                primitiveStorage.set(
+                  MetaInfoStorageKeys.AiPickerProgressStats,
+                  JSON.stringify({
+                    photos_processed: latestTotalProcessed,
+                    photos_fetched: latestTotalImages,
+                  })
+                );
+              } catch {
+                // ignore storage errors
+              }
               if (
                 Array.isArray(data?.data?.results) &&
                 data.data.results.length > 0
@@ -476,6 +491,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
 
     return {
       totalProcessed,
+      totalImages,
       isProcessFinished,
       processedPhotos,
       firstEventReceived,
@@ -777,6 +793,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         : EventEnum.EditProfilePictures,
       eventName: 'Save Button',
       properties: {
+        add_photo_method: 'ai_photo_picker',
         pics_selected: urls.length,
         is_profile_verified: userInfo?.verificationState === 'VERIFIED',
         is_ai_for_profile_used: true,

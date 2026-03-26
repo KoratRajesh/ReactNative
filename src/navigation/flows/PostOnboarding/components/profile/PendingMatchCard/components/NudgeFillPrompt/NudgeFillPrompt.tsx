@@ -82,7 +82,6 @@ const NudgeFillPrompt = ({
     }),
   });
   const { isAiProfileLifetime } = useAiProfileFeatureStatus();
-
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     addPromptSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
@@ -93,6 +92,9 @@ const NudgeFillPrompt = ({
         from: 'u1_match_rec',
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
         //"option : Write with AI
       },
     });

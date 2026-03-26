@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   EditButtonProps,
   PlusButtonProps,
@@ -13,7 +12,6 @@ import Svg, { Path } from 'react-native-svg';
 import { borderWidths, colors } from '@foundation';
 import {
   useAiProfileFeatureStatus,
-  useAiProfileVisibilityBits,
   useAppAssets,
   useFetchInitData,
   useUserDetailsQuery,
@@ -243,39 +241,15 @@ const RenderCard = ({
   photoData,
   onPressPlusBotton,
   editPhoto,
-  // isLoading,
-  // index,
-  // isMainTagVisible,
-  // showAiMode,
-  // onPressAddQuickly,
-  is_profile_verified,
-  is_ai_for_profile_purchased,
-}: RenderCardProps) => {
-  const { data: userData } = useUserDetailsQuery();
-  const {
-    isAiForProfileVisible,
-    isAiTagOnPromptVisible,
-    isAiTagOnPhotosVisible,
-  } = useAiProfileVisibilityBits();
+}: // isLoading,
+// index,
+// isMainTagVisible,
+// showAiMode,
+// onPressAddQuickly,
+RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
   const onPressPlus = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'Add Photo',
-      properties: {
-        is_profile_verified,
-        is_ai_for_profile_purchased,
-        onboarding_mode: userData?.flowName,
-        is_ai_for_profile_visible: isAiForProfileVisible,
-        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
-        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
-        photos:
-          userData?.userMedia?.filter(
-            (m) => m.humanFaceReviewState !== 'PLACEHOLDER'
-          ).length ?? 0,
-      },
-    });
     onPressPlusBotton();
   };
   const onClick = status === 'success' ? editImage : onPressPlus;

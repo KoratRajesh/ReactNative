@@ -201,6 +201,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
       navigation.navigate('MediaPicker', {
         isOnboarding: false,
         maxLimit: 1,
+        flow: 'ai_photo_picker',
         onSelectPhotos: async (photos: string[]) => {
           if (!photos?.length) {
             return;

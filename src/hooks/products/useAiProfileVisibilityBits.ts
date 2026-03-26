@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 
 import { useAIPromptCache, useUserDetailsQuery } from '@hooks/userDetails';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import useAiProfileFeatureStatus from './useAiProfileFeatureStatus';
 
 const useAiProfileVisibilityBits = () => {
-  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
-    useAiProfileFeatureStatus();
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
 
   const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -44,16 +44,21 @@ const useAiProfileVisibilityBits = () => {
     });
   }, [aiCache?.cache, prompts]);
 
-  const isAiForProfileVisible =
-    !isAiProfileLifetime && aiProfileAssistantAvailable;
+  const usePromptAi =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedMakeItBetterPrompt) ??
+    false;
+  const useAiPhotoPicker =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
+  const showAIPhotoPicker =
+    aiProfileAssistantAvailable && userMedia.length < 6 && !useAiPhotoPicker;
+  const isAiForProfileVisible = !usePromptAi || showAIPhotoPicker;
   const isAiTagOnPromptVisible =
     prompts.length < 2 || isAnyPromptEligibleForAiTag;
-  const isAiTagOnPhotosVisible = aiProfileAssistantAvailable && !isRejectedFlow;
 
   return {
     isAiForProfileVisible,
     isAiTagOnPromptVisible,
-    isAiTagOnPhotosVisible,
+    isAiTagOnPhotosVisible: showAIPhotoPicker,
     isRejectedFlow,
   };
 };

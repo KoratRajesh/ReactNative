@@ -2,6 +2,7 @@ import {
   AIPromptCacheData,
   useAIPromptFeedback,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useUserDetailsQuery,
 } from '@hooks';
 import AiFeedbackContainer, {
@@ -86,7 +87,14 @@ const AddPromtAnswer = ({
         AnalyticsManager.logEvent({
           eventType: EventEnum.EditProfilePrompt,
           eventName: 'AI feedback generated',
-          properties: { prompt: selectedPrompt, response: answer, aiFeedback },
+          properties: {
+            prompt: selectedPrompt,
+            response: answer,
+            aiFeedback,
+            is_ai_for_profile_visible: isAiForProfileVisible,
+            is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+            is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+          },
         });
         setUiState((prev) => ({ ...prev, isAiPromptVisible: true }));
       },
@@ -142,7 +150,11 @@ const AddPromtAnswer = ({
     }
     debouncedAnswerSetter(text);
   };
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
   const { data: userData } = useUserDetailsQuery({
@@ -162,6 +174,9 @@ const AddPromtAnswer = ({
         response: answer,
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
@@ -179,7 +194,10 @@ const AddPromtAnswer = ({
     aiProfileAssistantAvailable,
     answer,
     getUserPromptFeedback,
+    isAiForProfileVisible,
     isAiProfileLifetime,
+    isAiTagOnPhotosVisible,
+    isAiTagOnPromptVisible,
     isOnboarding,
     openAiPurchase,
     selectedPrompt,
@@ -195,7 +213,13 @@ const AddPromtAnswer = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIPromptFeedback,
       eventName: 'Use this',
-      properties: { prompt: selectedPrompt, response: aiFeedback },
+      properties: {
+        prompt: selectedPrompt,
+        response: aiFeedback,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+      },
     });
     textInputRef.current?.setNativeProps({ text: aiFeedback });
     textInputRef.current?.focus();
