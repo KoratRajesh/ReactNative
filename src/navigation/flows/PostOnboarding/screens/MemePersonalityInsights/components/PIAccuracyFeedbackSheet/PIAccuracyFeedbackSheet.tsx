@@ -4,7 +4,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { Keyboard, View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { colors, dimensions } from '@foundation';
@@ -13,6 +13,7 @@ import { useState } from 'react';
 import TextArea from '../TextArea';
 import styles from './styles';
 import type { Props } from './types';
+import { KeyboardAdjustableFrame } from '../../../ChatMessages/components';
 
 const FEEDBACK_MAX_LENGTH: number = 200;
 // Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -48,7 +49,7 @@ const PIAccuracyFeedbackSheet = ({
     onSubmit(feedback);
   };
 
-  return (
+  const feedbackUi = (
     <Animated.View style={[styles.bottomSheet, animatedPaddingStyle]}>
       <View style={styles.bottomSheetContent}>
         <View style={styles.headerWrap}>
@@ -101,6 +102,13 @@ const PIAccuracyFeedbackSheet = ({
         />
       </View>
     </Animated.View>
+  );
+  return Platform.OS === 'ios' ? (
+    <KeyboardAdjustableFrame keyboardGap={8}>
+      {feedbackUi}
+    </KeyboardAdjustableFrame>
+  ) : (
+    feedbackUi
   );
 };
 
