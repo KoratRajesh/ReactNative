@@ -238,8 +238,8 @@ const Header = () => {
       >
         <TouchableOpacity
           style={{
-            paddingHorizontal: dimensions[2],
-            paddingVertical: dimensions[2],
+            paddingHorizontal: dimensions[1.5],
+            paddingVertical: dimensions[1.5],
             backgroundColor: colors.greenShades.gShadesGreen_10,
             borderRadius: borderRadii.sm,
             flexDirection: 'row',
@@ -264,8 +264,8 @@ const Header = () => {
         </TouchableOpacity>
         <TouchableOpacity
           style={{
-            paddingHorizontal: dimensions[2],
-            paddingVertical: dimensions[2],
+            paddingHorizontal: dimensions[1.5],
+            paddingVertical: dimensions[1.5],
             backgroundColor: colors.greenShades.gShadesGreen_10,
             borderRadius: borderRadii.sm,
             flexDirection: 'row',
@@ -300,7 +300,7 @@ const Header = () => {
         style={[
           {
             alignSelf: 'center',
-            height: 40,
+            height: 32,
             left: 0,
             position: 'absolute',
             right: 0,

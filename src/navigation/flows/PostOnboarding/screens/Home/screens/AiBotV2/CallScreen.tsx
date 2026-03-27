@@ -733,7 +733,6 @@ const CallScreenContent = () => {
 
   useEffect(() => {
     if (sessionStarted) {
-      console.log('>>Session already started, skipping');
       return;
     }
 
@@ -852,7 +851,6 @@ const CallScreenContent = () => {
       }
     } else if (appState !== 'active') {
       pcClientRef.current?.enableMic(false);
-      pcClientRef.current?.sendClientMessage('stop');
       backgroundTimeoutRef.current = setTimeout(() => {
         console.log('>>Disconnecting call in timeout');
         pcClientRef.current?.disconnect();

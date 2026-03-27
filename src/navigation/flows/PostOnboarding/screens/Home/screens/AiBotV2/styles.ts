@@ -87,8 +87,7 @@ export const styles = StyleSheet.create({
     borderRadius: borderRadii.lg,
     borderWidth: 1,
     flex: 1,
-    paddingBottom: dimensions[4],
-    padding: dimensions[4],
+    padding: dimensions[3],
   },
   inputInnerRow: {
     alignItems: 'center',
@@ -96,7 +95,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   inputRowContainer: {
-    alignItems: 'flex-end',
+    alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
