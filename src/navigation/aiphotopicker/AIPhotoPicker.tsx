@@ -950,7 +950,52 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       });
     }
   }, [userInfo?.verificationState, userPhotoType]);
-
+  const screenOpenTimeRef = useRef(Date.now());
+  console.log('>>here');
+  useEffect(() => {
+    const openTime = screenOpenTimeRef.current;
+    return () => {
+      const aiPickerProgressStats: Record<string, unknown> | null = (() => {
+        try {
+          const raw = primitiveStorage.getString(
+            MetaInfoStorageKeys.AiPickerProgressStats
+          );
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      })();
+      const aiPickerSessionStats: Record<string, unknown> | null = (() => {
+        try {
+          const raw = primitiveStorage.getString(
+            MetaInfoStorageKeys.AiPickerSessionStats
+          );
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      })();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PickingYourPhotos,
+        eventName: 'Drop-off',
+        properties: {
+          flow: 'ai_photo_picker',
+          is_profile_verified:
+            userInfo?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+          photos_processed: aiPickerProgressStats?.photos_processed ?? null,
+          photos_fetched: aiPickerProgressStats?.photos_fetched ?? null,
+          processing_time_in_ms: Date.now() - openTime,
+          is_processing_finished:
+            aiPickerSessionStats?.is_processing_finished != null
+              ? aiPickerSessionStats.is_processing_finished
+                ? 'yes'
+                : 'no'
+              : null,
+        },
+      });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <>
       <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue }}>
