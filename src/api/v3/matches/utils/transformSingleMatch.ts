@@ -276,6 +276,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
           pokeNote: match_user_actions?.poke_note,
         }
       : { compliments: [], isSuperliked: false, hasCrush: false },
+    isOracleMatch: match.is_oracle_match ?? false,
   };
   return transformedMatch;
 };

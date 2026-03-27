@@ -101,7 +101,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
     //   ? innerShadows['zero']
     //   : innerShadows['sm'];
     const isBoxLessRounded = hasHeader;
-    const boxShadow = innerShadows['zero'];
+    const boxShadow = innerShadows.zero;
 
     const textInputRef = useRef<TextInput>(null);
     const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

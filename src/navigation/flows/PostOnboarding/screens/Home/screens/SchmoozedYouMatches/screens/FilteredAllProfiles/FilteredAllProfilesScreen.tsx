@@ -31,8 +31,11 @@ import {
   useSchmoozedYouRefetch,
   useUndoProfileQuery,
   useUserDetailsQuery,
+  SchmoozedYouFilterFieldFlags,
+  useOracleCuratedForYouQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { MatchItem, MoreMatchesSheet, EmptyFilterData } from '../../components';
 import Animated, {
   useAnimatedStyle,
@@ -72,16 +75,6 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
   const isGoingToReactToMatchRef = useRef(false);
   const previousScrollY = useRef(0);
-
-  const [showFilterFTUENudge, setShowFilterFTUENudge] = useState(false);
-  useEffect(() => {
-    const searchKey = primitiveStorage.getString(
-      MetaInfoStorageKeys.SYAdvancedFilterFTUEShown
-    );
-    if (!searchKey) {
-      setShowFilterFTUENudge(true);
-    }
-  }, []);
 
   // Filter button animation logic
   const [textWidth, setTextWidth] = useState(0);
@@ -139,32 +132,6 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     );
   }, [availableItems]);
 
-  const commonMixpanelProperties = useMemo(
-    () => ({
-      has_unlimited_likes: hasUnlimitedLikes ? 'yes' : 'no',
-      has_advanced_filters: hasAdvancedFilters ? 'yes' : 'no',
-    }),
-    [hasAdvancedFilters, hasUnlimitedLikes]
-  );
-
-  const logEvent = useCallback(
-    (
-      eventType: EventEnum,
-      eventName: string,
-      properties?: Record<string, unknown>
-    ) => {
-      AnalyticsManager.logEvent({
-        eventType,
-        eventName,
-        properties: {
-          ...commonMixpanelProperties,
-          ...(properties ?? {}),
-        },
-      });
-    },
-    [commonMixpanelProperties]
-  );
-
   const activeFilterCount = useMemo(() => {
     const filters = syData?.advancedFilters;
     if (!filters) return 0;
@@ -191,6 +158,145 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     ];
     return rules.filter(Boolean).length;
   }, [syData?.advancedFilters]);
+
+  const activeFilterNames = useMemo(() => {
+    const filters = syData?.advancedFilters;
+    if (!filters) return '';
+    const active: string[] = [];
+    if (
+      (!!filters.minAge && filters.minAge !== defaultFilters.minAge) ||
+      (!!filters.maxAge && filters.maxAge !== defaultFilters.maxAge)
+    )
+      active.push('age');
+    if (
+      (!!filters.minHeightInches &&
+        filters.minHeightInches !== defaultFilters.minHeightInches) ||
+      (!!filters.maxHeightInches &&
+        filters.maxHeightInches !== defaultFilters.maxHeightInches)
+    )
+      active.push('height');
+    if (
+      filters.allowBeyondMaxDistance !== undefined &&
+      filters.allowBeyondMaxDistance !== defaultFilters.allowBeyondMaxDistance
+    )
+      active.push('beyond_max_distance');
+    if (
+      !!filters.maxDistanceKm &&
+      filters.maxDistanceKm !== defaultFilters.maxDistanceKm
+    )
+      active.push('distance');
+    if ((filters.religiousBelief?.length ?? 0) > 0)
+      active.push('religious_belief');
+    if ((filters.datingIntentions?.length ?? 0) > 0)
+      active.push('dating_intentions');
+    if ((filters.smokingHabit?.length ?? 0) > 0) active.push('smoking_habit');
+    if ((filters.drinkingHabit?.length ?? 0) > 0) active.push('drinking_habit');
+    if ((filters.languages?.length ?? 0) > 0) active.push('languages');
+
+    return active.join(', ');
+  }, [syData?.advancedFilters]);
+
+  const [snapshotFilters, setSnapshotFilters] = useState({
+    count: activeFilterCount,
+    names: activeFilterNames,
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      setSnapshotFilters({
+        count: activeFilterCount,
+        names: activeFilterNames,
+      });
+    }, [activeFilterCount, activeFilterNames])
+  );
+
+  const fieldFillStatus =
+    queryClient.getQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField()
+    );
+
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const hideMatchMaker = useMemo(() => {
+    if (!curatedForYou) return true;
+    const hasProfiles =
+      curatedForYou.categories?.some((cat) => cat.profiles.length > 0) ?? false;
+    return (
+      !hasProfiles &&
+      !curatedForYou.captureAboutMe &&
+      !curatedForYou.captureIdealMatch
+    );
+  }, [curatedForYou]);
+
+  const visible_filters = useMemo(() => {
+    return (
+      syData?.filterConfig?.filters
+        ?.filter((filter) => {
+          if (filter.count > 0) return true;
+          if (filter.key === 'only_with_hometown') {
+            return fieldFillStatus?.isHometownUpdated ?? false;
+          }
+          if (filter.key === 'only_matchmaker_profiles') {
+            return !hideMatchMaker;
+          }
+          return false;
+        })
+        ?.map((f) => f.key)
+        .join(', ') ?? ''
+    );
+  }, [
+    syData?.filterConfig?.filters,
+    fieldFillStatus?.isHometownUpdated,
+    hideMatchMaker,
+  ]);
+
+  const totalSyProfiles = useMemo(() => {
+    return (
+      syData?.bucketedSyMatches?.reduce(
+        (acc, item) => acc + item.matches.length,
+        0
+      ) ?? 0
+    );
+  }, [syData?.bucketedSyMatches]);
+
+  const showProfileListingView = useMemo(() => {
+    return totalSyProfiles > 0 || activeFilterCount > 0;
+  }, [activeFilterCount, totalSyProfiles]);
+
+  const commonMixpanelProperties = useMemo(
+    () => ({
+      has_unlimited_likes: hasUnlimitedLikes ? 'yes' : 'no',
+      has_advanced_filters: hasAdvancedFilters ? 'yes' : 'no',
+      is_filter_button_visible: showProfileListingView ? 'yes' : 'no',
+      visible_filters,
+      default_filters_count: snapshotFilters.count,
+      default_filters: snapshotFilters.names,
+    }),
+    [
+      hasAdvancedFilters,
+      hasUnlimitedLikes,
+      showProfileListingView,
+      visible_filters,
+      snapshotFilters,
+    ]
+  );
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType,
+        eventName,
+        properties: {
+          ...commonMixpanelProperties,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [commonMixpanelProperties]
+  );
 
   const goToFilterScreen = useCallback(
     (type: 'ftue' | 'floating_button' | 'top_nav' | 'edit_filter') => {
@@ -438,14 +544,10 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
       isLocked: boolean;
     }) => {
       if (isLocked) {
-        const filterKey =
-          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
-        const mixpanelKey = syData?.filterConfig.filters.find(
-          (filter) => filter.key === filterKey
-        )?.mixpanelKey;
-
         logEvent(EventEnum.SchmoozedYouScreen, 'Blurred Profile Clicked', {
-          filter: mixpanelKey,
+          filter: filterKey,
+          chip: filterKey,
+          section: bucketName,
           default_filters_count: activeFilterCount,
         });
         onPressSeeWhoLikesYou('locked_profile');
@@ -455,10 +557,11 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
     },
     [
       activeFilterCount,
+      bucketName,
+      filterKey,
       logEvent,
       navigateToMatchScreen,
       onPressSeeWhoLikesYou,
-      syData?.filterConfig.filters,
     ]
   );
 
@@ -621,51 +724,49 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
             onScroll={handleScroll}
           />
         </Show>
-        <Show when={!showFilterFTUENudge}>
-          <Pressable
-            style={styles.filterIconWrapper}
-            onPress={() => goToFilterScreen('floating_button')}
+        <Pressable
+          style={styles.filterIconWrapper}
+          onPress={() => goToFilterScreen('floating_button')}
+        >
+          <View
+            style={[styles.filterIcon, activeFilterCount > 0 && { gap: 12 }]}
           >
-            <View
-              style={[styles.filterIcon, activeFilterCount > 0 && { gap: 12 }]}
+            <FilterWhiteIcon />
+            {activeFilterCount > 0 && (
+              <View style={styles.badge}>
+                <StyledText style={styles.badgeText} variant="c1-m">
+                  {activeFilterCount}
+                </StyledText>
+              </View>
+            )}
+            <Animated.View
+              style={useAnimatedStyle(() => ({
+                opacity: textWidth > 0 ? animatedWidth.value / textWidth : 1,
+                width: textWidth > 0 ? animatedWidth.value : undefined,
+                overflow: 'hidden',
+              }))}
             >
-              <FilterWhiteIcon />
-              {activeFilterCount > 0 && (
-                <View style={styles.badge}>
-                  <StyledText style={styles.badgeText} variant="c1-m">
-                    {activeFilterCount}
-                  </StyledText>
-                </View>
-              )}
-              <Animated.View
-                style={useAnimatedStyle(() => ({
-                  opacity: textWidth > 0 ? animatedWidth.value / textWidth : 1,
-                  width: textWidth > 0 ? animatedWidth.value : undefined,
-                  overflow: 'hidden',
-                }))}
+              <View
+                onLayout={(event: LayoutChangeEvent) => {
+                  const { width } = event.nativeEvent.layout;
+                  if (width > 0 && textWidth === 0) {
+                    setTextWidth(width);
+                    animatedWidth.value = width;
+                  }
+                }}
               >
-                <View
-                  onLayout={(event: LayoutChangeEvent) => {
-                    const { width } = event.nativeEvent.layout;
-                    if (width > 0 && textWidth === 0) {
-                      setTextWidth(width);
-                      animatedWidth.value = width;
-                    }
-                  }}
+                <StyledText
+                  ellipsizeMode="tail"
+                  numberOfLines={1}
+                  style={[styles.whiteText, { marginLeft: dimensions[2] }]}
+                  variant="h4"
                 >
-                  <StyledText
-                    ellipsizeMode="tail"
-                    numberOfLines={1}
-                    style={[styles.whiteText, { marginLeft: dimensions[2] }]}
-                    variant="h4"
-                  >
-                    More filters
-                  </StyledText>
-                </View>
-              </Animated.View>
-            </View>
-          </Pressable>
-        </Show>
+                  More filters
+                </StyledText>
+              </View>
+            </Animated.View>
+          </View>
+        </Pressable>
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet

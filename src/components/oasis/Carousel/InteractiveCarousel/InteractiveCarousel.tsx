@@ -98,6 +98,19 @@ const InteractiveCarousel = ({
   };
   return (
     <View style={styles.container}>
+      <View
+        style={[
+          styles.bgWrap,
+          {
+            borderBottomLeftRadius: !showComplimentSection ? 16 : 0,
+            borderBottomRightRadius: !showComplimentSection ? 16 : 0,
+            backgroundColor:
+              flowVariant === 'blue'
+                ? colors.primary.blueShadesBlue_11
+                : colors.greenShades.matchRecCard,
+          },
+        ]}
+      />
       <Carousel
         ref={ref}
         pagingEnabled
@@ -123,6 +136,7 @@ const InteractiveCarousel = ({
             <AddPhotosNudge
               hasPhotos={hasPhotos}
               name={otherUserName}
+              showComplimentSection={showComplimentSection}
               onPress={onAddPhotosQuickly}
             />
           ) : (
@@ -182,6 +196,10 @@ const InteractiveCarousel = ({
                       borderTopLeftRadius: 16,
                       borderTopRightRadius: 16,
                       width: roundedWidth,
+                      backgroundColor:
+                        flowVariant === 'blue'
+                          ? colors.primary.blueShadesBlue_11
+                          : colors.greenShades.matchRecCard,
                     }}
                   >
                     <Blurhash
@@ -265,10 +283,12 @@ const AddPhotosNudge = React.memo(
     onPress,
     name,
     hasPhotos,
+    showComplimentSection,
   }: {
     onPress?: () => void;
     name: string;
     hasPhotos: boolean;
+    showComplimentSection: boolean;
   }) => {
     const { data } = useUserDetailsQuery();
     const allPhotos = React.useMemo(() => {
@@ -354,7 +374,11 @@ const AddPhotosNudge = React.memo(
       >
         <LinearGradient
           colors={['#071C2C', '#050505']}
-          style={StyleSheet.absoluteFillObject}
+          style={{
+            ...StyleSheet.absoluteFillObject,
+            borderBottomLeftRadius: !showComplimentSection ? 16 : 0,
+            borderBottomRightRadius: !showComplimentSection ? 16 : 0,
+          }}
         />
         <Pressable style={styles.avatarRow} onPress={onPressAddPhotosQuickly}>
           {userPhotos}

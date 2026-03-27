@@ -42,6 +42,9 @@ export interface Props {
     | 'U1_ORACLE_CURATED_PENDING';
   isFromAiSearch?: boolean;
   analyticsProps?: Record<string, unknown>;
+  onPressMatchMakerInfo?: (
+    type: 'about_me' | 'ideal_match' | 'profile'
+  ) => void;
 }
 
 export type PendingMatchRef = {

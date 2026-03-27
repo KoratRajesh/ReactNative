@@ -91,6 +91,7 @@ const CardContent = ({
   forUndo = false,
   undoFrom,
   isFromAiSearch = false,
+  onPressMatchMakerInfo,
 }: Props) => {
   const {
     matchDetails,
@@ -436,7 +437,7 @@ const CardContent = ({
   const isPopularProfile =
     variant !== 'blue' &&
     (otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false);
-  console.log('>>otherUserProfile', otherUserProfile);
+  const isOracleMatch = data.isOracleMatch ?? false;
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -446,6 +447,7 @@ const CardContent = ({
             compliment={compliments.length > 0 ? compliments[0] : null}
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}
+            isOracleMatch={isOracleMatch}
             isPokeProfile={isPokeProfile}
             isPopularProfile={isPopularProfile}
             isSuperLiked={isSuperliked}
@@ -463,6 +465,7 @@ const CardContent = ({
             showUGCBadge={
               otherUserProfile.ugcUserData?.type === 'UGC_FEATURED_CREATOR'
             }
+            onPressMatchMakerInfo={onPressMatchMakerInfo}
             onPressMatchRec={onPressMatchRec}
             onPressPhoto={() => onTapPhotos(0)}
             onPressPopularTag={onPressPopularTag}

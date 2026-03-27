@@ -9,8 +9,6 @@ import type {
   GetSingleSchmoozedYouMatchAPIPayload,
   GetSingleSchmoozedYouMatchAPIResponse,
   GetSyFiltersAPIResponseRaw,
-  GetUndoSnoozeProfilesAPIPayload,
-  GetUndoSnoozeProfilesAPIResponse,
   InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
   MatchFeedbackPayload,
@@ -392,6 +390,8 @@ const getOracleCuratedForYou = async () => {
     ) as OracleCuratedForYouCategorie[],
     captureAboutMe: response.data.capture_about_me,
     captureIdealMatch: response.data.capture_ideal_match,
+    anyAboutMeData: response.data.any_about_me_data,
+    anyIdealMatchData: response.data.any_ideal_match_data,
     state: response.data.state,
     shouldEnableNotify: response.data.should_enable_notify,
     curationId: response.data?.curation_id,
@@ -514,26 +514,6 @@ const boostProfile = async () => {
   return data;
 };
 
-const getUndoSnoozeProfiles = async ({
-  authToken,
-  abortSignal,
-}: GetUndoSnoozeProfilesAPIPayload) => {
-  const { data } = await fetcher<GetUndoSnoozeProfilesAPIResponse>(
-    `${PATH_PREFIX}/last-snoozed-profile`,
-    { headers: getHeaders({ authToken }), signal: abortSignal }
-  );
-
-  const format = (match?: MatchRaw) =>
-    match?.other_user_profile ? transformSingleMatch(match) : undefined;
-  return {
-    userVariant: data.user_variant,
-    schmoozedYou: format(data.profiles.SCHMOOZED_YOU),
-    pendingMatch: format(),
-    shortcut: format(data.profiles.SHORTCUT),
-    aiSearch: format(data.profiles.U1_AI_SEARCH_REVEAL),
-  };
-};
-
 const getFullViewForUserIds = async (
   userIds: number[]
 ): Promise<MatchProfile[]> => {
@@ -646,7 +626,6 @@ export {
   getShouldShowMatchFeedback,
   getSingleSchmoozedYouMatch,
   getSyFilters,
-  getUndoSnoozeProfiles,
   getWidget,
   inviteCrush,
   postAISearchFeedback,

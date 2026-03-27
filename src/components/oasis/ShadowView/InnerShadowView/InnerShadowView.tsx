@@ -17,6 +17,8 @@ const InnerShadowView = ({
   const { backgroundColor, outerWrapperRadiusStyles, innerRadiusStyles } =
     getStyleValues(StyleSheet.flatten(style));
 
+  const showShadow = shadowOffset.x !== 0 || shadowOffset.y !== 0;
+
   return (
     <View
       style={[
@@ -27,21 +29,25 @@ const InnerShadowView = ({
       ]}
       {...props}
     >
-      {/* Dark overlay */}
-      <View style={[styles.darkOverlay, innerRadiusStyles]} />
+      {showShadow ? (
+        <>
+          {/* Dark overlay */}
+          <View style={[styles.darkOverlay, innerRadiusStyles]} />
 
-      {/* Bright overlay */}
-      <View
-        style={[
-          innerRadiusStyles,
-          styles.brightOverlay,
-          {
-            backgroundColor,
-            bottom: shadowOffset.y,
-            right: shadowOffset.x,
-          },
-        ]}
-      />
+          {/* Bright overlay */}
+          <View
+            style={[
+              innerRadiusStyles,
+              styles.brightOverlay,
+              {
+                backgroundColor,
+                bottom: shadowOffset.y,
+                right: shadowOffset.x,
+              },
+            ]}
+          />
+        </>
+      ) : null}
 
       {children}
     </View>
