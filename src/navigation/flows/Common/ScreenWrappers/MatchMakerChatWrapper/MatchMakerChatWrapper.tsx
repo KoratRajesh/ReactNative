@@ -40,7 +40,7 @@ import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screen
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { useQuery } from '@tanstack/react-query';
-// import { LinearGradient } from 'expo-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
 
 const thinkingPhrases = [
   'Riya is thinking',
@@ -144,6 +144,7 @@ export const MatchMakerChatWrapper = ({
   onSuccess,
   onClose,
 }: Props) => {
+  const navigation = useNavigation();
   const textInputRef = useRef<ChatInputboxRef>(null);
   const { top, bottom } = useSafeAreaInsets();
   const headerWrapper = {
@@ -242,13 +243,35 @@ export const MatchMakerChatWrapper = ({
   };
 
   const confirmationModalRef = useRef<CenterModalRef>(null);
-  const onPressEndCall = () => {
-    confirmationModalRef.current?.present();
-  };
+
+  const onPressEndCall = useCallback(() => {
+    const hasUserMessage = messages.some((m) => m.type === 'USER');
+    if (sessionId && hasUserMessage) {
+      confirmationModalRef.current?.present();
+    } else {
+      allowGoBackRef.current = true;
+      onClose?.();
+    }
+  }, [sessionId, messages, onClose]);
+
   const onPressKeepTalking = () => {
     confirmationModalRef.current?.dismiss();
   };
+
+  const allowGoBackRef = useRef(false);
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      if (allowGoBackRef.current) {
+        return;
+      }
+      e.preventDefault();
+      onPressEndCall();
+    });
+    return unsubscribe;
+  }, [navigation, onPressEndCall]);
+
   const onPressSaveMyResponses = useCallback(async () => {
+    allowGoBackRef.current = true;
     confirmationModalRef.current?.dismiss();
     onClose?.();
   }, [onClose]);
@@ -451,12 +474,6 @@ export const MatchMakerChatWrapper = ({
       >
         <View style={styles.wrapper}>
           <KeyboardAdjustableFrame keyboardGap={8}>
-            {/* <LinearGradient
-              colors={['#071F31', '#06131E']}
-              end={{ x: 0, y: 0 }}
-              start={{ x: 0, y: 1 }}
-              style={styles.bgOverlay}
-            /> */}
             <FastImage
               source={require('@images/common/voice-input-bg.webp')}
               style={styles.bgImage}

@@ -15,6 +15,7 @@ import {
 const VoiceInputScreen = ({ navigation, route }: Props) => {
   const { type } = route.params;
   const { data: userData } = useUserDetailsQuery();
+  const user_variant: 'A' | 'B' = 'B';
 
   const { mutate: initData } = useInitDataMutation();
   const { data: config } = useFetchInitData();
@@ -64,6 +65,8 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           cta: type === 'about_me' ? 'talk_to_riya' : 'tap_to_speak',
           source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
           onboarding_mode: userData?.flowName,
+          matchmaker_onboarding_variant:
+            user_variant === 'B' ? 'call_and_chat' : 'only_call',
         },
       });
     },
@@ -130,6 +133,17 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     [logEvent]
   );
 
+  const onPressChat = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('CTA Clicked', props);
+      navigation.navigate('MatchMakerOnboardingChat', {
+        type,
+        source: 'Match Maker',
+      });
+    },
+    [logEvent, navigation, type]
+  );
+
   const onSuccess = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Completed', props);
@@ -146,23 +160,17 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         flow={'onboarding'}
         isResume={false}
         type={type}
-        variant="A"
+        variant={user_variant}
         onClose={onSkipPress}
         onEndPress={onEndPress}
         onError={onError}
         onMicrophoneAccess={onMicrophoneAccess}
+        onPressChat={onPressChat}
         onPressStopCall={onPressStopCall}
         onSelectLanguage={onSelectLanguage}
         onStopContinueCall={onStopContinueCall}
         onSuccess={onSuccess}
         onTapToSpeak={onTapToSpeak}
-        onPressChat={() => {
-          console.log('===>');
-          navigation.navigate('MatchMakerOnboardingChat', {
-            type,
-            source: 'Match Maker',
-          });
-        }}
       />
     </View>
   );

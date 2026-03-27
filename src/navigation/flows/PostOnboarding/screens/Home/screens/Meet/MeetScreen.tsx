@@ -522,7 +522,24 @@ const MeetScreen = ({ navigation, route }: Props) => {
     [logMeetScreenEvent]
   );
 
-  const onPressFooter = useCallback(
+  const onPressFooterChat = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      // logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
+      //   interview_type:
+      //     type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      // });
+      skipOpenedEventRef.current = true;
+      setTimeout(() => {
+        navigation.navigate('MatchMakerProfileChat', {
+          type,
+          source: 'Match Maker',
+        });
+      }, 100);
+    },
+    [navigation]
+  );
+
+  const onPressFooterCall = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
         interview_type:
@@ -546,10 +563,12 @@ const MeetScreen = ({ navigation, route }: Props) => {
       //     type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       // });
       skipOpenedEventRef.current = true;
-      navigation.navigate('MatchMakerProfileChat', {
-        type,
-        source: 'Match Maker',
-      });
+      setTimeout(() => {
+        navigation.navigate('MatchMakerProfileChat', {
+          type,
+          source: 'Match Maker',
+        });
+      }, 100);
     },
     [navigation]
   );
@@ -624,7 +643,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
           isAnyIdealMatchData={anyIdealMatchData}
           isCaptureAboutMe={captureAboutMe}
           isCaptureIdealMatch={captureIdealMatch}
-          onPressFooter={onPressFooter}
+          onPressCall={onPressFooterCall}
+          onPressChat={onPressFooterChat}
           onSelectChip={onSelectFooterQuestion}
         />
         {feedbackComponent}
@@ -637,7 +657,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
       anyAboutMeData,
       anyIdealMatchData,
       feedbackComponent,
-      onPressFooter,
+      onPressFooterCall,
+      onPressFooterChat,
       showReactedtoallprofiles,
     ]
   );
@@ -801,7 +822,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
                           isAnyIdealMatchData={anyIdealMatchData}
                           isCaptureAboutMe={captureAboutMe}
                           isCaptureIdealMatch={captureIdealMatch}
-                          onPressFooter={onPressFooter}
+                          onPressCall={onPressFooterCall}
+                          onPressChat={onPressFooterChat}
                           onSelectChip={onSelectFooterQuestion}
                         />
                       </ScrollView>

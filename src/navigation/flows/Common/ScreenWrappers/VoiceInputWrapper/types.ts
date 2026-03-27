@@ -13,7 +13,7 @@ export interface VoiceInputWrapperProps {
   isResume?: boolean;
   startAutomatically?: boolean;
   onIntroFinished?: () => void;
-  onTalkToRiyaPress?: () => void;
+  onTalkToRiyaPress?: (properties?: Record<string, unknown>) => void;
   variant?: 'A' | 'B';
   onPressChat?: (properties?: Record<string, unknown>) => void;
 }

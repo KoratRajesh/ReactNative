@@ -114,7 +114,7 @@ const VoiceInputWrapper = ({
   const button2Title = isResume ? 'Talk directly' : 'Talk directly'; //showResume
 
   const onPressTalkToRiya = () => {
-    onTalkToRiyaPress?.();
+    onTalkToRiyaPress?.({ selected_cta: button2Title });
     introAnim.value = withTiming(1, { duration: ANIMATION_DURATION });
     setTimeout(() => {
       setIsIntroFinished(true);
@@ -893,6 +893,10 @@ const VoiceInputWrapper = ({
     onStop();
   }, [onStop]);
 
+  const onTapChat = useCallback(async () => {
+    onPressChat?.({ selected_cta: button1Title });
+  }, [onPressChat, button1Title]);
+
   return (
     <ScreenFrame screenName="VoiceInput">
       <View style={styles.wrapper}>
@@ -922,7 +926,7 @@ const VoiceInputWrapper = ({
             style={[
               styles.contentInside,
               !isIntroFinished &&
-                variant === 'A' && {
+                variant === 'B' && {
                   borderBottomLeftRadius: 20,
                   borderBottomRightRadius: 20,
                 },
@@ -1078,7 +1082,7 @@ const VoiceInputWrapper = ({
                   pointerEvents="box-none"
                   style={[animatedIntroStyle, styles.intro]}
                 >
-                  {variant === 'B' ? (
+                  {variant === 'A' ? (
                     <View
                       style={[
                         styles.contentIntroInsideWrap,
@@ -1179,7 +1183,7 @@ const VoiceInputWrapper = ({
                                   size={16}
                                 />
                               }
-                              onPress={onPressChat}
+                              onPress={onTapChat}
                             />
                           </View>
                           <View style={styles.buttonItem}>
@@ -1200,7 +1204,7 @@ const VoiceInputWrapper = ({
               )}
             </View>
           </Animated.View>
-          {!isIntroFinished && variant === 'A' && (
+          {!isIntroFinished && variant === 'B' && (
             <View style={styles.privateRecording}>
               <LockIcon color={colors.typography.tDisabled} size={12} />
               <StyledText style={styles.privateRecordingTxt} variant="b2">
