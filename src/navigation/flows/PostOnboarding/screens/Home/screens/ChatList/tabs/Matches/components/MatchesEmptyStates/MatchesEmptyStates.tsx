@@ -420,6 +420,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
             style={{
               color: colors.typography.typoWhite,
               padding: dimensions[2],
+              flexShrink: 1,
             }}
           >
             Talk with AI Companion

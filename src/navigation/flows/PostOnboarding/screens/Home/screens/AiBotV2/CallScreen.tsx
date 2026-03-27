@@ -1,1152 +1,1179 @@
-// import {
-//   Alert,
-//   AppState,
-//   AppStateStatus,
-//   Linking,
-//   Modal,
-//   Platform,
-//   TouchableOpacity,
-//   View,
-// } from 'react-native';
-// import { AnalyticsManager, EventEnum } from '@managers';
-// import {
-//   AvailableItemsQueryData,
-//   useAIBotV2Personas,
-//   useEndAIBotCallMutation,
-//   useFetchAvailableItems,
-//   useFetchInitData,
-//   useStartAIBotCallMutation,
-//   useUserDetailsQuery,
-// } from '@hooks';
-// import {
-//   CALL_ENDED_FEEDBACK_TOAST_EVENT,
-//   CALL_SCREEN_LINEAR_GRADIENT_PROPS,
-//   LISTNING_LOTTIE,
-//   RECENTLY_CALLED_KEY,
-//   SELECTED_LANDUAGE_AI_COMPANION_KEY,
-//   SPEAKING_LOTTIE,
-// } from './constants';
-// import {
-//   CallIcon,
-//   HoldFilledIcon,
-//   InfoIcon,
-//   MikeIcon,
-//   MikeOff,
-//   StyledText,
-//   WarningIcon,
-// } from '@components';
-// import { CallTimeEnded, TwoLineStreamingText } from './components';
-// import {
-//   ConversationConfig,
-//   ElevenLabsProvider,
-//   useConversation,
-// } from '@elevenlabs/react-native';
-// import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-// import React, { useCallback, useEffect, useRef, useState } from 'react';
-// import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-// import { colors, dimensions } from '@foundation';
+import {
+  Alert,
+  AppState,
+  AppStateStatus,
+  Linking,
+  Modal,
+  Platform,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  AvailableItemsQueryData,
+  useAIBotV2Personas,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
+import {
+  CALL_ENDED_FEEDBACK_TOAST_EVENT,
+  CALL_SCREEN_LINEAR_GRADIENT_PROPS,
+  LISTNING_LOTTIE,
+  RECENTLY_CALLED_KEY,
+  SELECTED_LANDUAGE_AI_COMPANION_KEY,
+  SPEAKING_LOTTIE,
+} from './constants';
+import {
+  CallIcon,
+  HoldFilledIcon,
+  InfoIcon,
+  MikeIcon,
+  MikeOff,
+  StyledText,
+  WarningIcon,
+} from '@components';
+import { CallTimeEnded } from './components';
+import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  CompositeNavigationProp,
+  RouteProp,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import { colors, dimensions } from '@foundation';
 
-import { View } from 'react-native';
+import { AIBotV2StackParamList } from './types';
+import { PostOnboardingFlowStackParamList } from '../../../../../types';
+import AnimatedLottieView from 'lottie-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Audio } from 'expo-av';
+import CryptoJS from 'crypto-js';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import LanguageSelectionModal from './components/LanguageSelectionModal';
+import { LinearGradient } from 'expo-linear-gradient';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import NetInfo from '@react-native-community/netinfo';
+import { PipecatClient } from '@pipecat-ai/client-js';
+import { QueryKeyGenerator } from '@utils';
+import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
+import { fetchRefreshToken } from '@api/utils/ApiClient';
+import getClientSignature from '@api/utils/getClientSignature';
+import getCommonHeaders from '@api/utils/getCommonHeaders';
+import { queryClient } from '@providers';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSound } from '@hooks/useSound';
 
-// import { AIBotV2StackParamList } from './types';
-// import AnimatedLottieView from 'lottie-react-native';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
-// import { Audio } from 'expo-av';
-// import { EventRegister } from 'react-native-event-listeners';
-// import FastImage from '@d11/react-native-fast-image';
-// import LanguageSelectionModal from './components/LanguageSelectionModal';
-// import { LinearGradient } from 'expo-linear-gradient';
-// import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-// import NetInfo from '@react-native-community/netinfo';
-// import { QueryKeyGenerator } from '@utils';
-// import { queryClient } from '@providers';
-// import { styles } from './styles';
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
-// import { useSound } from '@hooks/useSound';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const ringingSound = require('@assets/sounds/Ringing.mp3');
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const connectedSound = require('@assets/sounds/call_connected.mp3');
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const disconnectedSound = require('@assets/sounds/call_disconnected.mp3');
 
-// // eslint-disable-next-line @typescript-eslint/no-var-requires
-// const ringingSound = require('@assets/sounds/Ringing.mp3');
-// // eslint-disable-next-line @typescript-eslint/no-var-requires
-// const connectedSound = require('@assets/sounds/call_connected.mp3');
-// // eslint-disable-next-line @typescript-eslint/no-var-requires
-// const disconnectedSound = require('@assets/sounds/call_disconnected.mp3');
-// let INITIAL_CONTEXT_SENT = false;
-// let sessionStarted = false;
+const AI_COMPANION_BOT_URL =
+  'https://vhagar.schmooze.tech/ai-voice/v2/companion/';
+const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
 
-// const CallTimer = React.memo(
-//   ({
-//     callStatus,
-//   }: {
-//     callStatus: 'connected' | 'disconnected' | 'connecting' | 'disconnecting';
-//   }) => {
-//     const [callDuration, setCallDuration] = useState(0);
-//     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+const ensureFreshAuthToken = async (): Promise<string> => {
+  const authToken = primitiveStorage.getString(StorageKeys.AuthToken) || '';
+  const authTokenExpiryTime = primitiveStorage.getNumber(
+    StorageKeys.AuthTokenExpiryTime
+  );
+  const refreshToken =
+    primitiveStorage.getString(StorageKeys.RefreshToken) || '';
+  if (
+    authToken &&
+    authTokenExpiryTime &&
+    Date.now() > authTokenExpiryTime - TOKEN_REFRESH_BUFFER_MS
+  ) {
+    const response = await fetchRefreshToken(authToken, refreshToken);
+    return response.authToken;
+  }
+  return authToken;
+};
 
-//     useEffect(() => {
-//       if (callStatus === 'connected') {
-//         setCallDuration(0);
-//         timerRef.current = setInterval(() => {
-//           setCallDuration((prev) => prev + 1);
-//         }, 1000);
-//       } else {
-//         if (timerRef.current) {
-//           clearInterval(timerRef.current);
-//           timerRef.current = null;
-//         }
-//       }
+const createRequestSignature = (
+  url: string,
+  method: string,
+  body: string,
+  date: number
+): string => {
+  const convertToUnicode = (str: string): string =>
+    // eslint-disable-next-line no-control-regex
+    str.replace(/[^\u0000-\u007F]/g, (char) => {
+      return '\\u' + char.codePointAt(0)?.toString(16).padStart(4, '0');
+    });
+  const stringToSign = `${method}&${url.split('?')[0]}&&&${
+    body === '{}' ? '' : body
+  }&${Math.floor(date / 1000)}&4fc6a4f3b1110317`;
+  const hmac = CryptoJS.HmacSHA256(
+    convertToUnicode(stringToSign),
+    'b00b89993af92d1b1963177261649fff22f09f06e286bc4d3b0a89baf4fbe7ea'
+  );
+  return hmac.toString(CryptoJS.enc.Hex);
+};
 
-//       return () => {
-//         if (timerRef.current) {
-//           clearInterval(timerRef.current);
-//           timerRef.current = null;
-//         }
-//       };
-//     }, [callStatus]);
-//     const formatCallDuration = useCallback((seconds: number) => {
-//       const mins = Math.floor(seconds / 60);
-//       const secs = seconds % 60;
-//       return `${mins.toString().padStart(2, '0')}:${secs
-//         .toString()
-//         .padStart(2, '0')}`;
-//     }, []);
+let sessionStarted = false;
 
-//     return (
-//       <StyledText style={styles.callScreenCallTimerText} variant="b1">
-//         {formatCallDuration(callDuration)}
-//       </StyledText>
-//     );
-//   }
-// );
+type CallStatus = 'disconnected' | 'connecting' | 'connected' | 'disconnecting';
 
-// CallTimer.displayName = 'CallTimer';
+const CallTimer = React.memo(({ callStatus }: { callStatus: CallStatus }) => {
+  const [callDuration, setCallDuration] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-// const CallScreenContent = () => {
-//   const purchasedProductRef = useRef<boolean>(false);
-//   const [isInternetReachable, setIsInternetReachable] = useState(true);
-//   const [appState, setAppState] = useState<AppStateStatus>('active');
-//   const prevAppStateRef = useRef<AppStateStatus>('active');
-//   const isConnectedAtleastOnceRef = useRef(false);
-//   const [subtitle, setSubtitle] = useState('');
-//   const startTime = useRef<number>(0);
-//   const initialAvailableCallDurationInSecondsRef = useRef<number>(0);
-//   const subtitleTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
-//     undefined
-//   );
-//   const backgroundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-//     null
-//   );
-//   const { data: initData } = useFetchInitData();
-//   const hasHandledLimitExhaustionRef = useRef(false);
-//   const hasCalledEndCallMutationRef = useRef(false);
-//   const { data: availbaleItems } = useFetchAvailableItems({});
-//   const availableCallDuration =
-//     availbaleItems?.itemsAvailable.aiCallSecond ?? 0;
-//   const [isCallLimitExausted, setIsCallLimitExausted] = useState(
-//     availableCallDuration <= 1 && initData?.aiCallStatus === 'PAID'
-//   );
-//   const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
-//     useState(false);
+  useEffect(() => {
+    if (callStatus === 'connected') {
+      setCallDuration(0);
+      timerRef.current = setInterval(() => {
+        setCallDuration((prev) => prev + 1);
+      }, 1000);
+    } else {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    }
 
-//   useEffect(() => {
-//     if (purchasedProductRef.current) {
-//       return;
-//     }
-//     // Check if limit is exhausted based on seconds, not minutes
-//     const newIsCallLimitExhausted = availableCallDuration <= 1;
-//     setIsCallLimitExausted((prev) => {
-//       if (prev !== newIsCallLimitExhausted) {
-//         return newIsCallLimitExhausted && initData?.aiCallStatus === 'PAID';
-//       }
-//       return prev;
-//     });
-//   }, [availableCallDuration, initData?.aiCallStatus]);
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [callStatus]);
+  const formatCallDuration = useCallback((seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs
+      .toString()
+      .padStart(2, '0')}`;
+  }, []);
 
-//   // const [language, setLanguage] = useState<string | null>(null);
-//   const { data: userData } = useUserDetailsQuery({});
-//   const { mutate: startCallMutation } = useStartAIBotCallMutation({});
-//   const { mutate: endCallMutation } = useEndAIBotCallMutation({});
+  return (
+    <StyledText style={styles.callScreenCallTimerText} variant="b1">
+      {formatCallDuration(callDuration)}
+    </StyledText>
+  );
+});
 
-//   const fullMessageRef = useRef('');
-//   const chunkIndexRef = useRef(0);
-//   const isDisplayingChunksRef = useRef(false);
-//   const { data: personaScreenData = [] } = useAIBotV2Personas({});
-//   const navigation =
-//     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
-//   const route = useRoute<RouteProp<AIBotV2StackParamList, 'CallScreen'>>();
-//   const { selectedAgentIndex } = route.params;
-//   const selectedAgent = personaScreenData[selectedAgentIndex];
-//   const hasShownAlert = useRef(false);
-//   const [isMicMuted, setIsMicMuted] = useState(false);
-//   const { play, stop } = useSound({
-//     enabled: isInternetReachable && !isCallLimitExausted,
-//   });
-//   const selectedLanguageRef = useRef<string>('');
-//   useEffect(() => {
-//     const handleSelectedLanguage = () => {
-//       AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY).then((value) => {
-//         if (value) {
-//           selectedLanguageRef.current = value;
-//         }
-//       });
-//     };
-//     handleSelectedLanguage();
-//   }, []);
-//   const handleAgentMessage = useCallback((fullText: string) => {
-//     if (subtitleTimeoutRef.current) {
-//       clearTimeout(subtitleTimeoutRef.current);
-//     }
+CallTimer.displayName = 'CallTimer';
 
-//     fullMessageRef.current = fullText;
-//     isDisplayingChunksRef.current = true;
+const CallScreenContent = () => {
+  const purchasedProductRef = useRef<boolean>(false);
+  const [isInternetReachable, setIsInternetReachable] = useState(true);
+  const [appState, setAppState] = useState<AppStateStatus>('active');
+  const prevAppStateRef = useRef<AppStateStatus>('active');
+  const isConnectedAtleastOnceRef = useRef(false);
+  const [subtitle, setSubtitle] = useState('');
+  const startTime = useRef<number>(0);
+  const initialAvailableCallDurationInSecondsRef = useRef<number>(0);
+  const subtitleTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
+  const backgroundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+  const { data: initData } = useFetchInitData();
+  const hasHandledLimitExhaustionRef = useRef(false);
+  const hasCalledEndCallMutationRef = useRef(false);
+  const { data: availbaleItems } = useFetchAvailableItems({});
+  const availableCallDuration =
+    availbaleItems?.itemsAvailable.aiCallSecond ?? 0;
+  const [isCallLimitExausted, setIsCallLimitExausted] = useState(
+    availableCallDuration <= 1 && initData?.aiCallStatus === 'PAID'
+  );
+  const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
+    useState(false);
 
-//     // Split text into chunks (approximately 2 lines worth of words)
-//     const words = fullText.split(' ');
-//     const wordsPerChunk = 15; // Approximately 2 lines worth of words
-//     const chunks: string[] = [];
+  useEffect(() => {
+    if (purchasedProductRef.current) {
+      return;
+    }
+    const newIsCallLimitExhausted = availableCallDuration <= 1;
+    setIsCallLimitExausted((prev) => {
+      if (prev !== newIsCallLimitExhausted) {
+        return newIsCallLimitExhausted && initData?.aiCallStatus === 'PAID';
+      }
+      return prev;
+    });
+  }, [availableCallDuration, initData?.aiCallStatus]);
 
-//     // Create chunks
-//     for (let i = 0; i < words.length; i += wordsPerChunk) {
-//       const chunk = words.slice(i, i + wordsPerChunk).join(' ');
-//       chunks.push(chunk);
-//     }
+  const { data: userData } = useUserDetailsQuery({});
 
-//     // Display chunks progressively with timing based on speech
-//     const displayChunk = (index: number) => {
-//       if (index >= chunks.length) {
-//         isDisplayingChunksRef.current = false;
-//         subtitleTimeoutRef.current = setTimeout(() => {
-//           setSubtitle('');
-//         }, 2000);
-//         return;
-//       }
+  const { data: personaScreenData = [] } = useAIBotV2Personas({});
+  const navigation =
+    useNavigation<
+      CompositeNavigationProp<
+        NativeStackNavigationProp<AIBotV2StackParamList>,
+        NativeStackNavigationProp<PostOnboardingFlowStackParamList>
+      >
+    >();
+  const route = useRoute<RouteProp<AIBotV2StackParamList, 'CallScreen'>>();
+  const { selectedAgentIndex } = route.params;
+  const selectedAgent = personaScreenData[selectedAgentIndex];
+  const hasShownAlert = useRef(false);
+  const [isMicMuted, setIsMicMuted] = useState(false);
+  const { play, stop } = useSound({
+    enabled: isInternetReachable && !isCallLimitExausted,
+  });
+  const selectedLanguageRef = useRef<string>('');
 
-//       const currentChunk = chunks[index];
-//       console.log('>>Current chunk:', currentChunk);
-//       setSubtitle(currentChunk);
+  // Pipecat state
+  const [callStatus, setCallStatus] = useState<CallStatus>('disconnected');
+  const [isBotSpeaking, setIsBotSpeaking] = useState(false);
+  const pcClientRef = useRef<PipecatClient | null>(null);
+  const sessionIdRef = useRef('');
+  const isDevicesInitializedRef = useRef(false);
+  const isConnectedSoundPlayedRef = useRef(false);
+  const pendingDisconnectRef = useRef(false);
 
-//       // Estimate timing based on text length and speech rate
-//       // Adjust these values based on agent's speech speed
-//       const wordsInChunk = currentChunk.split(' ').length;
-//       const estimatedDuration = wordsInChunk * 300 + 200;
-//       subtitleTimeoutRef.current = setTimeout(() => {
-//         displayChunk(index + 1);
-//       }, estimatedDuration);
-//     };
+  const pcClient = useMemo(
+    () =>
+      new PipecatClient({
+        // @ts-expect-error - type mismatch between client-js and daily-transport
+        transport: new RNDailyTransport({
+          startVideoOff: true,
+        }),
+        enableMic: true,
+        enableCam: false,
+        callbacks: {
+          onBotTtsText: (data) => {
+            // fires word by word as bot speaks
+            setSubtitle((prev) => prev + ' ' + data.text);
+          },
+          onBotStoppedSpeaking: () => {
+            setTimeout(() => setSubtitle(''), 1500);
+          },
+        },
+      }),
+    []
+  );
 
-//     chunkIndexRef.current = 0;
-//     displayChunk(0);
-//   }, []);
-//   const checkAndUpdateRemainingTime = useCallback(() => {
-//     if (startTime.current === 0 || hasHandledLimitExhaustionRef.current) {
-//       return;
-//     }
-//     const endTime = Date.now();
-//     const duration = endTime - startTime.current;
-//     const durationInSeconds = Math.floor(duration / 1000);
-//     const remainingDurationInSeconds =
-//       initialAvailableCallDurationInSecondsRef.current - durationInSeconds;
-//     queryClient.setQueryData(
-//       QueryKeyGenerator.AvailableItems(),
-//       (oldData: AvailableItemsQueryData) => {
-//         return {
-//           ...oldData,
-//           itemsAvailable: {
-//             ...oldData.itemsAvailable,
-//             aiCallSecond: Math.max(remainingDurationInSeconds, 0),
-//           },
-//         };
-//       }
-//     );
-//   }, []);
-//   const isSentPreviousContextPromptRef = useRef(false);
-//   const connectionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-//     null
-//   );
-//   const onConnect = useCallback(
-//     (props: { conversationId: string }) => {
-//       if (connectionTimeoutRef.current) {
-//         clearTimeout(connectionTimeoutRef.current);
-//         connectionTimeoutRef.current = null;
-//       }
-//       startTime.current = Date.now();
+  useEffect(() => {
+    const handleSelectedLanguage = () => {
+      AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY).then((value) => {
+        if (value) {
+          selectedLanguageRef.current = value;
+        }
+      });
+    };
+    handleSelectedLanguage();
+  }, []);
 
-//       initialAvailableCallDurationInSecondsRef.current = availableCallDuration;
-//       isSentPreviousContextPromptRef.current = false;
-//       connectionTimeoutRef.current = setTimeout(() => {
-//         checkAndUpdateRemainingTime();
-//       }, Math.max(initialAvailableCallDurationInSecondsRef.current - 1, 0) * 1000);
-//       // Reset refs for new call
-//       hasHandledLimitExhaustionRef.current = false;
-//       hasCalledEndCallMutationRef.current = false;
-//       primitiveStorage.set(
-//         MetaInfoStorageKeys.CallConversationId,
-//         props.conversationId
-//       );
-//       startCallMutation({
-//         conversation_id: props.conversationId,
-//         persona_id: selectedAgent?.personaId ?? 0,
-//       });
+  const checkAndUpdateRemainingTime = useCallback(() => {
+    if (startTime.current === 0 || hasHandledLimitExhaustionRef.current) {
+      return;
+    }
+    const endTime = Date.now();
+    const duration = endTime - startTime.current;
+    const durationInSeconds = Math.floor(duration / 1000);
+    const remainingDurationInSeconds =
+      initialAvailableCallDurationInSecondsRef.current - durationInSeconds;
+    queryClient.setQueryData(
+      QueryKeyGenerator.AvailableItems(),
+      (oldData: AvailableItemsQueryData) => {
+        return {
+          ...oldData,
+          itemsAvailable: {
+            ...oldData.itemsAvailable,
+            aiCallSecond: Math.max(remainingDurationInSeconds, 0),
+          },
+        };
+      }
+    );
+  }, []);
 
-//       setIsMicMuted(false);
-//     },
-//     [
-//       availableCallDuration,
-//       checkAndUpdateRemainingTime,
-//       selectedAgent?.personaId,
-//       startCallMutation,
-//     ]
-//   );
-//   const onDisconnect = useCallback(() => {
-//     // Prevent duplicate calls to endCallMutation
-//     if (hasCalledEndCallMutationRef.current) {
-//       return;
-//     }
-//     hasCalledEndCallMutationRef.current = true;
-//     checkAndUpdateRemainingTime();
-//     if (connectionTimeoutRef.current) {
-//       clearTimeout(connectionTimeoutRef.current);
-//       connectionTimeoutRef.current = null;
-//     }
-//     sessionStarted = false;
-//     const conversationId =
-//       primitiveStorage.getString(MetaInfoStorageKeys.CallConversationId) ?? '';
-//     if (conversationId) {
-//       endCallMutation({
-//         conversation_id: conversationId,
-//         persona_id: selectedAgent?.personaId ?? 0,
-//       });
-//     }
-//     setIsMicMuted(false);
-//   }, [endCallMutation, selectedAgent?.personaId, checkAndUpdateRemainingTime]);
+  const connectionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
 
-//   const onMessage = useCallback(
-//     (props: { message: string; source: 'user' | 'ai' }) => {
-//       checkAndUpdateRemainingTime();
-//       const newMessage = {
-//         role: props.source === 'user' ? 'user' : 'agent',
-//         message: props.message,
-//         timestamp: new Date(),
-//       };
-//       const storedConversation = primitiveStorage.getString(
-//         MetaInfoStorageKeys.PreviousConversationKey +
-//           `_${selectedAgent?.personaId}`
-//       );
-//       if (storedConversation) {
-//         const parsedConversation = JSON.parse(storedConversation);
-//         parsedConversation.push(newMessage);
-//         const last50Messages = parsedConversation.slice(-50);
-//         primitiveStorage.set(
-//           MetaInfoStorageKeys.PreviousConversationKey +
-//             `_${selectedAgent?.personaId}`,
-//           JSON.stringify(last50Messages)
-//         );
-//       } else {
-//         primitiveStorage.set(
-//           MetaInfoStorageKeys.PreviousConversationKey +
-//             `_${selectedAgent?.personaId}`,
-//           JSON.stringify([newMessage])
-//         );
-//       }
-//       // const previousContext = primitiveStorage.getString(Media);
-//       if (props.source === 'ai') {
-//         // Handle agent response for progressive subtitles
-//         handleAgentMessage(props.message);
-//       } else {
-//         // User is speaking, clear subtitles
-//         if (subtitleTimeoutRef.current) {
-//           clearTimeout(subtitleTimeoutRef.current);
-//         }
-//         isDisplayingChunksRef.current = false;
-//       }
-//     },
-//     [checkAndUpdateRemainingTime, handleAgentMessage, selectedAgent?.personaId]
-//   );
+  const getContext = useCallback(() => {
+    let structuredPrompt = '';
+    const previousConversation = primitiveStorage.getString(
+      MetaInfoStorageKeys.PreviousConversationKey +
+        `_${selectedAgent?.personaId}`
+    );
+    if (previousConversation) {
+      const parsedConversation = JSON.parse(previousConversation);
+      if (Array.isArray(parsedConversation) && parsedConversation.length > 0) {
+        structuredPrompt = `
+        You are having a conversation with a user. You are to continue the conversation based on the previous conversation.\n
+        Previous conversation:\n${parsedConversation
+          .map(
+            (message: { role: string; message: string; timestamp: Date }) => {
+              const roleLabel = message.role === 'user' ? 'User' : 'Agent';
+              return `${roleLabel}: ${message.message}`;
+            }
+          )
+          .join('\n')}`;
+      }
+    }
+    return structuredPrompt;
+  }, [selectedAgent?.personaId]);
 
-//   const onError = useCallback((message: string, context?: unknown) => {
-//     console.error('>>Conversation error:', message, context);
-//   }, []);
+  // Stable refs for callbacks used inside Pipecat event handlers
+  const availableCallDurationRef = useRef(availableCallDuration);
+  useEffect(() => {
+    availableCallDurationRef.current = availableCallDuration;
+  }, [availableCallDuration]);
 
-//   const lastModeRef = useRef<'speaking' | 'listening'>('listening');
+  const selectedAgentPersonaIdRef = useRef(selectedAgent?.personaId);
+  useEffect(() => {
+    selectedAgentPersonaIdRef.current = selectedAgent?.personaId;
+  }, [selectedAgent?.personaId]);
 
-//   const onModeChange = useCallback(
-//     (prop: { mode: 'speaking' | 'listening' }) => {
-//       if (lastModeRef.current !== prop.mode) {
-//         console.log('>>Conversation mode changed:', prop.mode);
-//         lastModeRef.current = prop.mode;
+  const checkAndUpdateRemainingTimeRef = useRef(checkAndUpdateRemainingTime);
+  useEffect(() => {
+    checkAndUpdateRemainingTimeRef.current = checkAndUpdateRemainingTime;
+  }, [checkAndUpdateRemainingTime]);
 
-//         if (prop.mode === 'speaking') {
-//           // Agent started speaking - prepare for subtitles
-//           console.log('🎤 Agent started speaking');
-//         } else {
-//           // Agent stopped speaking
-//           // Don't clear timeout if we're still displaying chunks
-//           // The chunks will handle clearing the subtitle after they finish
-//           if (!isDisplayingChunksRef.current && subtitleTimeoutRef.current) {
-//             clearTimeout(subtitleTimeoutRef.current);
-//             subtitleTimeoutRef.current = setTimeout(() => {
-//               setSubtitle('');
-//             }, 2000);
-//           }
-//         }
-//       }
-//     },
-//     []
-//   );
+  const playRef = useRef(play);
+  useEffect(() => {
+    playRef.current = play;
+  }, [play]);
 
-//   const onStatusChange = useCallback(
-//     (prop: {
-//       status: 'disconnected' | 'connecting' | 'connected' | 'disconnecting';
-//     }) => {
-//       if (prop.status === 'connecting') {
-//         play(ringingSound);
-//       } else if (prop.status === 'connected') {
-//         // stop().then(() => {
-//         //   play(connectedSound);
-//         // });
-//       } else if (prop.status === 'disconnected') {
-//         isConnectedAtleastOnceRef.current && play(disconnectedSound);
-//       }
-//     },
-//     [play]
-//   );
+  // Set up Pipecat event listeners
+  useEffect(() => {
+    pcClient.on('connected', () => {
+      if (pendingDisconnectRef.current) {
+        pcClient.disconnect();
+        return;
+      }
 
-//   const onCanSendFeedbackChange = useCallback(
-//     (prop: { canSendFeedback: boolean }) => {
-//       console.log('>>Can send feedback changed:', prop.canSendFeedback);
-//     },
-//     []
-//   );
+      const conversationId = sessionIdRef.current;
 
-//   const onUnhandledClientToolCall = useCallback((params: unknown) => {
-//     console.log('>>Unhandled client tool call:', params);
-//   }, []);
+      if (connectionTimeoutRef.current) {
+        clearTimeout(connectionTimeoutRef.current);
+        connectionTimeoutRef.current = null;
+      }
+      startTime.current = Date.now();
+      initialAvailableCallDurationInSecondsRef.current =
+        availableCallDurationRef.current;
+      connectionTimeoutRef.current = setTimeout(() => {
+        checkAndUpdateRemainingTimeRef.current();
+      }, Math.max(initialAvailableCallDurationInSecondsRef.current - 1, 0) * 1000);
+      hasHandledLimitExhaustionRef.current = false;
+      hasCalledEndCallMutationRef.current = false;
+      primitiveStorage.set(
+        MetaInfoStorageKeys.CallConversationId,
+        conversationId
+      );
+      setIsMicMuted(false);
+      setCallStatus('connected');
+      isConnectedAtleastOnceRef.current = true;
+    });
 
-//   const conversation = useConversation({
-//     onConnect,
-//     onDisconnect,
-//     onMessage: onMessage,
-//     onError,
-//     onModeChange,
-//     onStatusChange,
-//     onCanSendFeedbackChange,
-//     onUnhandledClientToolCall,
-//   });
+    pcClient.on('disconnected', () => {
+      setCallStatus('disconnected');
+      setIsBotSpeaking(false);
+      if (isConnectedAtleastOnceRef.current) {
+        playRef.current(disconnectedSound);
+      }
 
-//   useEffect(() => {
-//     if (isCallLimitExausted && !hasHandledLimitExhaustionRef.current) {
-//       hasHandledLimitExhaustionRef.current = true;
-//       conversation.setMicMuted(true);
-//       setIsMicMuted(true);
-//       conversation.sendUserMessage('stop talking');
-//       setSubtitle('');
-//       conversation.endSession();
-//     }
-//   }, [conversation, isCallLimitExausted]);
-//   useEffect(() => {
-//     const subscription = AppState.addEventListener('change', (state) => {
-//       setAppState(state);
-//     });
-//     return () => {
-//       subscription.remove();
-//     };
-//   }, []);
-//   useEffect(() => {
-//     const internetListener = NetInfo.addEventListener((state) => {
-//       if (state.isInternetReachable === false) {
-//         setIsInternetReachable(false);
-//       } else {
-//         setIsInternetReachable(true);
-//       }
-//     });
-//     return internetListener;
-//   }, []);
-//   const sessionStartedRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-//   const isConnectedSoundPlayedRef = useRef(false);
-//   useEffect(() => {
-//     if (conversation.status === 'connected') {
-//       if (!isConnectedSoundPlayedRef.current) {
-//         stop().then(() => {
-//           play(connectedSound);
-//         });
-//         isConnectedSoundPlayedRef.current = true;
-//         AnalyticsManager.logEvent({
-//           eventType: EventEnum.AIBotV2,
-//           eventName: 'Call Connected',
-//           properties: {
-//             persona_id: selectedAgent?.personaId ?? '',
-//             voice_agent_id: selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
-//             screen_ab_exp_name: 'ai_companion_monetisation_experiment',
-//             screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
-//             screen_ab_platform: 'Growthbook',
-//             bot_language: selectedLanguageRef.current,
-//           },
-//         });
-//       }
-//     }
-//   }, [
-//     conversation.status,
-//     play,
-//     selectedAgent.hasFreeCallSeconds,
-//     selectedAgent?.personaId,
-//     selectedAgent.voiceAgentDetails?.voiceAgentId,
-//     stop,
-//   ]);
+      if (hasCalledEndCallMutationRef.current) {
+        return;
+      }
+      hasCalledEndCallMutationRef.current = true;
+      checkAndUpdateRemainingTimeRef.current();
+      if (connectionTimeoutRef.current) {
+        clearTimeout(connectionTimeoutRef.current);
+        connectionTimeoutRef.current = null;
+      }
+      sessionStarted = false;
+      setIsMicMuted(false);
+    });
 
-//   const getContext = useCallback(() => {
-//     let structuredPrompt = '';
-//     const previousConversation = primitiveStorage.getString(
-//       MetaInfoStorageKeys.PreviousConversationKey +
-//         `_${selectedAgent?.personaId}`
-//     );
-//     if (previousConversation) {
-//       const parsedConversation = JSON.parse(previousConversation);
-//       if (Array.isArray(parsedConversation) && parsedConversation.length > 0) {
-//         structuredPrompt = `
-//         You are having a conversation with a user. You are to continue the conversation based on the previous conversation.\n
-//         Previous conversation:\n${parsedConversation
-//           .map(
-//             (message: { role: string; message: string; timestamp: Date }) => {
-//               const roleLabel = message.role === 'user' ? 'User' : 'Agent';
-//               return `${roleLabel}: ${message.message}`;
-//             }
-//           )
-//           .join('\n')}`;
-//       }
-//     }
-//     return structuredPrompt;
-//   }, [selectedAgent?.personaId]);
-//   useEffect(() => {
-//     if (
-//       conversation.status === 'connected' &&
-//       !isSentPreviousContextPromptRef.current &&
-//       !INITIAL_CONTEXT_SENT
-//     ) {
-//       INITIAL_CONTEXT_SENT = true;
-//       isSentPreviousContextPromptRef.current = true;
-//       const context = getContext();
-//       if (context) {
-//         setTimeout(() => {
-//           conversation.sendUserMessage(
-//             `first greet user in ${
-//               selectedLanguageRef.current || 'english'
-//             } and respond on the previous context and continue with previous conversation in ${
-//               selectedLanguageRef.current
-//             }`
-//           );
-//         }, 500);
-//       } else {
-//         setTimeout(() => {
-//           conversation.sendUserMessage(
-//             `first greet user in ${
-//               selectedLanguageRef.current || 'english'
-//             } and then continue this conversation like new conversation`
-//           );
-//         }, 500);
-//       }
-//     }
-//   }, [getContext, conversation]);
-//   useEffect(() => {
-//     if (sessionStarted) {
-//       console.log('>>Session already started, skipping');
-//       return;
-//     }
+    pcClient.on('botStartedSpeaking', () => {
+      setIsBotSpeaking(true);
+      setSubtitle('');
+    });
 
-//     const requestMicrophonePermission = async () => {
-//       try {
-//         const { status: existingStatus, canAskAgain } =
-//           await Audio.getPermissionsAsync();
-//         let finalStatus = existingStatus;
-//         if (finalStatus !== 'granted' && canAskAgain) {
-//           const requestedStatus = await Audio.requestPermissionsAsync();
-//           finalStatus = requestedStatus.status;
-//         }
-//         if (finalStatus === 'granted') {
-//           if (isCallLimitExausted) {
-//             return;
-//           }
-//           sessionStarted = true;
-//           // if (!language) {
-//           //   setIsLanguageSelectionModalVisible(true);
-//           //   sessionStarted = false;
-//           //   return;
-//           // }
-//           let language = selectedLanguageRef.current;
-//           if (!language) {
-//             language =
-//               (await AsyncStorage.getItem(
-//                 SELECTED_LANDUAGE_AI_COMPANION_KEY
-//               )) || 'english';
-//           }
-//           const otherOptions = {
-//             dynamicVariables: {
-//               previous_context: getContext(),
-//               language: language || 'English',
-//             },
-//           } as ConversationConfig;
-//           const options = {
-//             agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
-//             userId: userData?.userId?.toString() ?? '',
-//             ...otherOptions,
-//           } as ConversationConfig;
-//           await conversation.startSession(options);
-//           AnalyticsManager.logEvent({
-//             eventType: EventEnum.AIBotV2,
-//             eventName: 'Microphone permission granted',
-//             properties: {
-//               persona_id: selectedAgent?.personaId ?? '',
-//               voice_agent_id:
-//                 selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
-//               screen_ab_exp_name: 'ai_companion_monetisation_experiment',
-//               screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
-//                 ? 'A'
-//                 : 'B',
-//               screen_ab_platform: 'Growthbook',
-//               bot_language: selectedLanguageRef.current,
-//             },
-//           });
-//         } else {
-//           if (!hasShownAlert.current) {
-//             hasShownAlert.current = true;
-//             showPermissionDeniedAlert();
-//           }
-//         }
-//       } catch (error) {
-//         console.error('Error requesting microphone permission:', error);
-//         sessionStarted = false;
-//         showPermissionDeniedAlert();
-//       }
-//     };
+    pcClient.on('botStoppedSpeaking', () => {
+      setIsBotSpeaking(false);
+      if (subtitleTimeoutRef.current) {
+        clearTimeout(subtitleTimeoutRef.current);
+      }
+      subtitleTimeoutRef.current = setTimeout(() => {
+        setSubtitle('');
+      }, 1500);
+    });
 
-//     const showPermissionDeniedAlert = () => {
-//       Alert.alert(
-//         'Microphone access required',
-//         'You must enable microphone access in your settings for voice recognition features',
-//         [
-//           {
-//             text: 'Cancel',
-//             style: 'cancel',
-//             onPress: () => {
-//               if (navigation.canGoBack()) {
-//                 navigation.goBack();
-//               }
-//             },
-//           },
-//           {
-//             text: 'Settings',
-//             onPress: async () => {
-//               if (Platform.OS === 'ios') {
-//                 await Linking.openURL('app-settings:');
-//               } else {
-//                 await Linking.openSettings();
-//               }
-//             },
-//           },
-//         ],
-//         { cancelable: false }
-//       );
-//     };
-//     if (sessionStartedRef.current) {
-//       clearTimeout(sessionStartedRef.current);
-//     }
-//     sessionStartedRef.current = setTimeout(() => {
-//       if (isInternetReachable) {
-//         requestMicrophonePermission();
-//       } else {
-//         sessionStarted = false;
-//         console.log('>>Disconnecting call in requestMicrophonePermission');
-//         conversation.endSession();
-//       }
-//     }, 1000);
-//     return () => {
-//       if (sessionStartedRef.current) {
-//         clearTimeout(sessionStartedRef.current);
-//       }
-//     };
-//   }, [
-//     conversation,
-//     getContext,
-//     isCallLimitExausted,
-//     isInternetReachable,
-//     navigation,
-//     selectedAgent.hasFreeCallSeconds,
-//     selectedAgent?.personaId,
-//     selectedAgent.voiceAgentDetails?.voiceAgentId,
-//     userData?.userId,
-//   ]);
-//   useEffect(() => {
-//     const prevAppState = prevAppStateRef.current;
-//     const isTransitioningToActive =
-//       prevAppState !== 'active' && appState === 'active';
+    pcClient.on('botTtsText', (data) => {
+      if (data.text) {
+        setSubtitle((prev) => (prev ? prev + ' ' + data.text : data.text));
+      }
+    });
 
-//     if (isTransitioningToActive) {
-//       if (backgroundTimeoutRef.current) {
-//         clearTimeout(backgroundTimeoutRef.current);
-//         backgroundTimeoutRef.current = null;
-//       }
-//       conversation.setMicMuted(false);
-//       if (!sessionStarted && !isCallLimitExausted) {
-//         const otherOptions = {
-//           dynamicVariables: {
-//             previous_context: getContext(),
-//             language: selectedLanguageRef.current || 'English',
-//           },
-//         } as ConversationConfig;
-//         const options = {
-//           agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
-//           userId: userData?.userId?.toString() ?? '',
-//           ...otherOptions,
-//         } as ConversationConfig;
-//         sessionStarted = true;
-//         conversation.startSession(options);
-//       }
-//     } else if (appState !== 'active') {
-//       conversation.setMicMuted(true);
-//       // conversation.endSession();
-//       conversation.sendUserMessage('stop talking');
-//       // Start 30-second timeout to stop agent and disconnect if user doesn't come back
-//       backgroundTimeoutRef.current = setTimeout(() => {
-//         // Stop the agent from talking
-//         conversation.sendUserMessage('stop talking');
-//         // Disconnect the call
-//         console.log('>>Disconnecting call in timeout');
-//         endCallMutation({
-//           conversation_id:
-//             primitiveStorage.getString(
-//               MetaInfoStorageKeys.CallConversationId
-//             ) ?? '',
-//           persona_id: selectedAgent?.personaId ?? 0,
-//         });
-//         conversation.endSession();
+    pcClient.on('botOutput', (data) => {
+      const text = data.text?.trim();
+      if (!text || !data.spoken) return;
 
-//         backgroundTimeoutRef.current = null;
-//         sessionStarted = false;
-//       }, 30000); //
-//     }
+      checkAndUpdateRemainingTimeRef.current();
+      const newMessage = {
+        role: 'agent',
+        message: text,
+        timestamp: new Date(),
+      };
+      const personaId = selectedAgentPersonaIdRef.current;
+      const storedConversation = primitiveStorage.getString(
+        MetaInfoStorageKeys.PreviousConversationKey + `_${personaId}`
+      );
+      if (storedConversation) {
+        const parsedConversation = JSON.parse(storedConversation);
+        parsedConversation.push(newMessage);
+        const last50Messages = parsedConversation.slice(-50);
+        primitiveStorage.set(
+          MetaInfoStorageKeys.PreviousConversationKey + `_${personaId}`,
+          JSON.stringify(last50Messages)
+        );
+      } else {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.PreviousConversationKey + `_${personaId}`,
+          JSON.stringify([newMessage])
+        );
+      }
+    });
 
-//     prevAppStateRef.current = appState;
-//     return () => {
-//       if (backgroundTimeoutRef.current) {
-//         clearTimeout(backgroundTimeoutRef.current);
-//         backgroundTimeoutRef.current = null;
-//       }
-//     };
-//   }, [
-//     appState,
-//     conversation,
-//     endCallMutation,
-//     getContext,
-//     isCallLimitExausted,
-//     selectedAgent?.personaId,
-//     selectedAgent?.voiceAgentDetails?.voiceAgentId,
-//     userData?.userId,
-//   ]);
-//   const handleCleanupBeforeRemove = useCallback(async () => {
-//     try {
-//       if (subtitleTimeoutRef.current) {
-//         clearTimeout(subtitleTimeoutRef.current);
-//       }
-//       INITIAL_CONTEXT_SENT = false;
-//       console.log('>>Disconnecting call in handleCleanupBeforeRemove');
-//       conversation.endSession();
-//       if (isConnectedAtleastOnceRef.current) {
-//         primitiveStorage.set(
-//           MetaInfoStorageKeys.LastAiCallDuration,
-//           (Date.now() - startTime.current) / 1000
-//         );
-//         EventRegister.emit(CALL_ENDED_FEEDBACK_TOAST_EVENT);
-//         primitiveStorage.set(
-//           RECENTLY_CALLED_KEY +
-//             '_' +
-//             selectedAgent.voiceAgentDetails?.voiceAgentId,
-//           Date.now()
-//         );
-//       }
-//       stop();
-//       AnalyticsManager.logEvent({
-//         eventType: EventEnum.AIBotV2,
-//         eventName: 'Disconnect Call',
-//         properties: {
-//           persona_id: selectedAgent?.personaId ?? '',
-//           voice_agent_id: selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
-//           screen_ab_exp_name: 'ai_companion_monetisation_experiment',
-//           screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
-//           screen_ab_platform: 'Growthbook',
-//           remaining_balance: availbaleItems?.itemsAvailable?.aiCallSecond ?? 0,
-//           balance_unit: 'seconds',
-//           bot_language: selectedLanguageRef.current,
-//         },
-//       });
-//     } catch (error) {
-//       console.error(
-//         '>>Error cleaning up before remove:',
-//         error,
-//         selectedAgent.voiceAgentDetails?.voiceAgentId
-//       );
-//     }
-//   }, [
-//     conversation,
-//     stop,
-//     selectedAgent?.personaId,
-//     selectedAgent.voiceAgentDetails?.voiceAgentId,
-//     selectedAgent.hasFreeCallSeconds,
-//     availbaleItems?.itemsAvailable.aiCallSecond,
-//   ]);
-//   useEffect(() => {
-//     const unsubscribe = navigation.addListener(
-//       'beforeRemove',
-//       handleCleanupBeforeRemove
-//     );
+    pcClient.on('userStartedSpeaking', () => {
+      checkAndUpdateRemainingTimeRef.current();
+      if (subtitleTimeoutRef.current) {
+        clearTimeout(subtitleTimeoutRef.current);
+      }
+      setSubtitle('');
+    });
 
-//     return unsubscribe;
-//   }, [handleCleanupBeforeRemove, navigation]);
+    pcClient.on('userTranscript', (data) => {
+      // Only store final transcripts (not interim/partial results)
+      if (!data.final || !data.text?.trim()) return;
+      const text = data.text.trim();
+      const personaId = selectedAgentPersonaIdRef.current;
+      const newMessage = { role: 'user', message: text, timestamp: new Date() };
+      const storedConversation = primitiveStorage.getString(
+        MetaInfoStorageKeys.PreviousConversationKey + `_${personaId}`
+      );
+      if (storedConversation) {
+        const parsedConversation = JSON.parse(storedConversation);
+        parsedConversation.push(newMessage);
+        primitiveStorage.set(
+          MetaInfoStorageKeys.PreviousConversationKey + `_${personaId}`,
+          JSON.stringify(parsedConversation.slice(-50))
+        );
+      } else {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.PreviousConversationKey + `_${personaId}`,
+          JSON.stringify([newMessage])
+        );
+      }
+    });
 
-//   const { top, bottom } = useSafeAreaInsets();
-//   const getGradientContainerStyle = useCallback(
-//     () => ({
-//       ...styles.callScreenGradientContainer,
-//       paddingTop: Math.max(top, 60),
-//       paddingBottom: bottom,
-//     }),
-//     [top, bottom]
-//   );
-//   const getBottomContainerStyle = useCallback(
-//     () => ({
-//       ...styles.callScreenBottomContainer,
-//       paddingBottom: Math.max(52, bottom),
-//     }),
-//     [bottom]
-//   );
-//   const getCallStatusText = useCallback(
-//     (status: 'disconnected' | 'connecting' | 'connected' | 'disconnecting') => {
-//       if (isCallLimitExausted) {
-//         return '';
-//       }
-//       if (status === 'connected' && isMicMuted) {
-//         return 'Mic is off';
-//       }
-//       switch (status) {
-//         case 'disconnected':
-//           return '';
-//         case 'connecting':
-//           return 'Connecting...';
-//         case 'connected':
-//           if (conversation.isSpeaking) {
-//             return '';
-//           }
-//           return '👂🏻 Listening! speak now';
-//         case 'disconnecting':
-//           return 'Disconnecting...';
-//         default:
-//           return '';
-//       }
-//     },
-//     [conversation.isSpeaking, isMicMuted, isCallLimitExausted]
-//   );
-//   const isTogglingMic = useRef(false);
-//   const toggleMicrophone = useCallback(async () => {
-//     if (conversation.status === 'connected' && !isTogglingMic.current) {
-//       try {
-//         isTogglingMic.current = true;
-//         const newMutedState = !isMicMuted;
-//         conversation.setMicMuted(newMutedState);
-//         setIsMicMuted(newMutedState);
-//         setTimeout(() => {
-//           isTogglingMic.current = false;
-//         }, 300);
-//       } catch (error) {
-//         console.error('>>Error toggling microphone:', error);
-//         isTogglingMic.current = false;
-//       }
-//     }
-//   }, [conversation, isMicMuted]);
-//   useEffect(() => {
-//     if (conversation.status === 'connected') {
-//       isConnectedAtleastOnceRef.current = true;
-//     }
-//   }, [conversation.status]);
+    pcClient.on('transportStateChanged', (state) => {
+      // Only manage status here; sounds are handled in startSession and disconnected event
+      if (state === 'connecting' || state === 'authenticating') {
+        setCallStatus('connecting');
+      } else if (state === 'disconnecting') {
+        setCallStatus('disconnecting');
+      }
+    });
 
-//   const getMicIcon = useCallback(() => {
-//     if (isMicMuted && isCallLimitExausted) {
-//       return (
-//         <TouchableOpacity
-//           disabled
-//           hitSlop={32}
-//           style={styles.callScreenMicButton}
-//         >
-//           <MikeIcon color={colors.typography.onyx} size={dimensions[6]} />
-//         </TouchableOpacity>
-//       );
-//     } else if (isMicMuted) {
-//       return (
-//         <TouchableOpacity
-//           hitSlop={32}
-//           style={styles.callScreenMicButton}
-//           onPress={toggleMicrophone}
-//         >
-//           <MikeOff
-//             color={colors.semantics.cinnamonRedRed_1}
-//             size={dimensions[6]}
-//           />
-//         </TouchableOpacity>
-//       );
-//     } else {
-//       return (
-//         <TouchableOpacity
-//           disabled={conversation.status !== 'connected'}
-//           hitSlop={32}
-//           style={styles.callScreenMicButton}
-//           onPress={toggleMicrophone}
-//         >
-//           <MikeIcon
-//             size={dimensions[6]}
-//             color={
-//               conversation.status === 'connected'
-//                 ? colors.common.white
-//                 : colors.typography.onyx
-//             }
-//           />
-//         </TouchableOpacity>
-//       );
-//     }
-//   }, [conversation.status, isCallLimitExausted, isMicMuted, toggleMicrophone]);
+    pcClient.on('error', (error) => {
+      if (pendingDisconnectRef.current) return;
 
-//   const onSuccessAIPlans = useCallback(
-//     (type: string, label: string, didBuyAnything?: boolean) => {
-//       if (didBuyAnything) {
-//         setTimeout(async () => {
-//           setIsCallLimitExausted(false);
-//           setIsMicMuted(false);
-//           conversation.setMicMuted(false);
-//           let language = selectedLanguageRef.current;
-//           if (!language) {
-//             language =
-//               (await AsyncStorage.getItem(
-//                 SELECTED_LANDUAGE_AI_COMPANION_KEY
-//               )) || 'english';
-//           }
-//           const otherOptions = {
-//             dynamicVariables: {
-//               previous_context: getContext(),
-//               language: language || 'English',
-//             },
-//           } as ConversationConfig;
-//           const options = {
-//             agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
-//             userId: userData?.userId?.toString() ?? '',
-//             ...otherOptions,
-//           } as ConversationConfig;
-//           conversation.startSession(options);
-//           purchasedProductRef.current = false;
-//         }, 1000);
-//       } else {
-//         navigation.goBack();
-//       }
-//     },
-//     [
-//       conversation,
-//       getContext,
-//       navigation,
-//       selectedAgent?.voiceAgentDetails?.voiceAgentId,
-//       userData?.userId,
-//     ]
-//   );
+      const isFatal = (error.data as { fatal?: boolean })?.fatal !== false;
 
-//   return (
-//     <LinearGradient
-//       colors={CALL_SCREEN_LINEAR_GRADIENT_PROPS.colors}
-//       end={CALL_SCREEN_LINEAR_GRADIENT_PROPS.end}
-//       start={CALL_SCREEN_LINEAR_GRADIENT_PROPS.start}
-//       style={getGradientContainerStyle()}
-//     >
-//       <View style={styles.callScreenHeaderContainer}>
-//         <StyledText style={styles.callScreenHeaderText} variant="h3">
-//           {selectedAgent.personalityDetails.personaType} {' - '}{' '}
-//           {selectedAgent.personaName}
-//         </StyledText>
-//         {conversation.status === 'connected' && !isCallLimitExausted && (
-//           <CallTimer callStatus={conversation.status} />
-//         )}
-//         {isCallLimitExausted ? (
-//           <StyledText style={styles.callScreenCallTimerText}>
-//             on hold
-//           </StyledText>
-//         ) : null}
-//       </View>
-//       <View style={styles.callScreenLottieContainer}>
-//         <AnimatedLottieView
-//           autoPlay
-//           loop
-//           style={styles.callScreenLottieView}
-//           source={{
-//             uri: isCallLimitExausted
-//               ? ''
-//               : conversation.isSpeaking
-//               ? SPEAKING_LOTTIE
-//               : LISTNING_LOTTIE,
-//           }}
-//         />
-//         <FastImage
-//           source={{ uri: selectedAgent.personaImage }}
-//           style={styles.callScreenPersonaImage}
-//         />
-//         {!!isCallLimitExausted && (
-//           <View style={{ marginTop: -dimensions[4] }}>
-//             <HoldFilledIcon />
-//           </View>
-//         )}
-//       </View>
-//       {isCallLimitExausted ? (
-//         <CallTimeEnded
-//           buttonLabel="Extend the call"
-//           hasFreeCallSeconds={selectedAgent.hasFreeCallSeconds}
-//           infoText=" Call will resume after recharge"
-//           personaId={selectedAgent?.personaId ?? 0}
-//           title={'Your talk-time is over. Buy more mins to keep talking.'}
-//           icon={
-//             <WarningIcon
-//               color={colors.semantics.cinnamonRedRed_1}
-//               size={dimensions[6]}
-//             />
-//           }
-//           infoIcon={
-//             <InfoIcon
-//               color={colors.typography.blueDisabled_2}
-//               size={dimensions[3]}
-//             />
-//           }
-//           onExtendCall={() => {
-//             AnalyticsManager.logEvent({
-//               eventType: EventEnum.AIBotLimitExhaustion,
-//               eventName: 'CTA Clicked',
-//               properties: {
-//                 persona_id: selectedAgent?.personaId ?? 0,
-//                 cta: 'extend_call',
-//                 screen_ab_exp_name: 'ai_companion_monetisation_experiment',
-//                 screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
-//                   ? 'A'
-//                   : 'B',
-//                 screen_ab_platform: 'Growthbook',
-//                 bot_language: selectedLanguageRef.current,
-//               },
-//             });
-//             purchasedProductRef.current = true;
-//             navigation.navigate('Monetization', {
-//               screen: 'AICallTemplateScreen',
-//               params: {
-//                 groupType: 'AI_CALL_SECOND',
-//                 isSwipeable: false,
-//                 onSuccess: onSuccessAIPlans,
-//                 source: 'Ongoing Call',
-//               },
-//             });
-//           }}
-//         />
-//       ) : (
-//         !!subtitle.length && (
-//           <TwoLineStreamingText
-//             containerStyle={styles.callScreenSubtitleContainer}
-//             delay={200}
-//             subtitle={subtitle}
-//             textStyle={styles.callScreenSubtitleText}
-//           />
-//         )
-//       )}
-//       <View style={getBottomContainerStyle()}>
-//         {
-//           <StyledText style={styles.callScreenStatusText} variant={'b-ultra'}>
-//             {getCallStatusText(conversation.status)}
-//           </StyledText>
-//         }
-//         <View style={styles.callScreenControlsRow}>
-//           {getMicIcon()}
-//           {!isInternetReachable && !isCallLimitExausted ? (
-//             <StyledText
-//               style={styles.callScreenNoInternetText}
-//               variant={'b2-m'}
-//             >
-//               No internet
-//             </StyledText>
-//           ) : (
-//             !!conversation.isSpeaking &&
-//             !isCallLimitExausted && (
-//               <TouchableOpacity
-//                 style={styles.callScreenInterruptButton}
-//                 onPress={() => {
-//                   conversation.sendUserMessage('stop talking');
-//                   setSubtitle('');
-//                   AnalyticsManager.logEvent({
-//                     eventType: EventEnum.AIBotV2,
-//                     eventName: 'Tap to interrupt',
-//                     properties: {
-//                       persona_id: selectedAgent?.personaId ?? '',
-//                       voice_agent_id:
-//                         selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
-//                       screen_ab_exp_name:
-//                         'ai_companion_monetisation_experiment',
-//                       screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
-//                         ? 'A'
-//                         : 'B',
-//                       screen_ab_platform: 'Growthbook',
-//                       bot_language: selectedLanguageRef.current,
-//                     },
-//                   });
-//                 }}
-//               >
-//                 <StyledText
-//                   style={styles.callScreenInterruptButtonText}
-//                   variant="b2-m"
-//                 >
-//                   {'Tap to interrupt'}
-//                 </StyledText>
-//               </TouchableOpacity>
-//             )
-//           )}
-//           <TouchableOpacity
-//             hitSlop={32}
-//             style={styles.callScreenEndCallButton}
-//             onPress={() => {
-//               if (isCallLimitExausted) {
-//                 navigation.navigate('Monetization', {
-//                   screen: 'AICallTemplateScreen',
-//                   params: {
-//                     groupType: 'AI_CALL_SECOND',
-//                     isSwipeable: false,
-//                     onSuccess: onSuccessAIPlans,
-//                     source: 'Ongoing Call',
-//                   },
-//                 });
-//                 return;
-//               }
-//               navigation.goBack();
-//             }}
-//           >
-//             <CallIcon
-//               color={colors.semantics.cinnamonRedRed_1}
-//               size={dimensions[6]}
-//             />
-//           </TouchableOpacity>
-//         </View>
-//       </View>
-//       <Modal transparent visible={isLanguageSelectionModalVisible}>
-//         <LanguageSelectionModal
-//           onSelectLanguage={(language) => {
-//             // setLanguage(language);
-//             console.log('=> language =>', language);
-//             setIsLanguageSelectionModalVisible(false);
-//           }}
-//         />
-//       </Modal>
-//     </LinearGradient>
-//   );
-// };
+      // Non-fatal TTS errors (e.g. Sarvam language mismatch) don't interrupt
+      // the call — suppress them to avoid noisy logs.
+      if (!isFatal) {
+        return;
+      }
+
+      console.error('>>Conversation error:', error);
+    });
+
+    pcClientRef.current = pcClient;
+
+    return () => {
+      pendingDisconnectRef.current = true;
+      pcClient.disconnect();
+    };
+  }, [pcClient]);
+
+  // Play connected sound when status changes to connected
+  useEffect(() => {
+    if (callStatus === 'connected') {
+      if (!isConnectedSoundPlayedRef.current) {
+        stop().then(() => {
+          play(connectedSound);
+        });
+        isConnectedSoundPlayedRef.current = true;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AIBotV2,
+          eventName: 'Call Connected',
+          properties: {
+            persona_id: selectedAgent?.personaId ?? '',
+            voice_agent_id: selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+            screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+            screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
+            screen_ab_platform: 'Growthbook',
+            bot_language: selectedLanguageRef.current,
+          },
+        });
+      }
+    }
+  }, [
+    callStatus,
+    play,
+    selectedAgent.hasFreeCallSeconds,
+    selectedAgent?.personaId,
+    selectedAgent.voiceAgentDetails?.voiceAgentId,
+    stop,
+  ]);
+
+  // Initial context and language are passed via requestData to the bot server.
+  // No need to send them again via sendText after connection.
+
+  const startSession = useCallback(async () => {
+    if (!pcClientRef.current) return;
+    try {
+      pendingDisconnectRef.current = false;
+      // Start ringing and show connecting immediately, before async ops
+      setCallStatus('connecting');
+      play(ringingSound);
+
+      let language = selectedLanguageRef.current;
+      if (!language) {
+        language =
+          (await AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY)) ||
+          'english';
+      }
+
+      const authToken = await ensureFreshAuthToken();
+      const endpoint = AI_COMPANION_BOT_URL + 'start_bot';
+      const requestBody = JSON.stringify({
+        persona_id: selectedAgent?.personaId,
+        voice_agent_id: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+        user_id: userData?.userId,
+        language,
+        previous_context: getContext(),
+      });
+
+      const commonHeaders = await getCommonHeaders();
+      const date = Date.now();
+      const requestSignature = createRequestSignature(
+        endpoint,
+        'POST',
+        requestBody,
+        date
+      );
+      const clientSignature = getClientSignature(date, requestSignature);
+
+      const headers = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        ...commonHeaders,
+        ClientSignature: clientSignature,
+        Authorization: authToken || '',
+      };
+
+      if (!isDevicesInitializedRef.current) {
+        await pcClientRef.current.initDevices();
+        isDevicesInitializedRef.current = true;
+      }
+
+      const data = (await pcClientRef.current.startBot({
+        endpoint,
+        headers: new Headers(headers),
+        requestData: {
+          persona_id: selectedAgent?.personaId ?? null,
+          voice_agent_id:
+            selectedAgent?.voiceAgentDetails?.voiceAgentId ?? null,
+          user_id: userData?.userId ?? null,
+          language,
+          previous_context: getContext(),
+        },
+      })) as { session_id: string; room_url: string; token: string };
+
+      sessionIdRef.current = data.session_id;
+      await pcClientRef.current.connect(data);
+      if (pendingDisconnectRef.current) {
+        pcClientRef.current.disconnect();
+        return;
+      }
+    } catch (error) {
+      console.error('Error starting session:', error);
+      setCallStatus('disconnected');
+      sessionStarted = false;
+    }
+  }, [
+    selectedAgent?.personaId,
+    selectedAgent?.voiceAgentDetails?.voiceAgentId,
+    userData?.userId,
+    getContext,
+    play,
+  ]);
+
+  // Handle call limit exhausted
+  useEffect(() => {
+    if (isCallLimitExausted && !hasHandledLimitExhaustionRef.current) {
+      hasHandledLimitExhaustionRef.current = true;
+      pcClientRef.current?.enableMic(false);
+      setIsMicMuted(true);
+      setSubtitle('');
+      pcClientRef.current?.disconnect();
+    }
+  }, [isCallLimitExausted]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      setAppState(state);
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const internetListener = NetInfo.addEventListener((state) => {
+      if (state.isInternetReachable === false) {
+        setIsInternetReachable(false);
+      } else {
+        setIsInternetReachable(true);
+      }
+    });
+    return internetListener;
+  }, []);
+
+  const sessionStartedRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (sessionStarted) {
+      console.log('>>Session already started, skipping');
+      return;
+    }
+
+    const requestMicrophonePermission = async () => {
+      try {
+        const { status: existingStatus, canAskAgain } =
+          await Audio.getPermissionsAsync();
+        let finalStatus = existingStatus;
+        if (finalStatus !== 'granted' && canAskAgain) {
+          const requestedStatus = await Audio.requestPermissionsAsync();
+          finalStatus = requestedStatus.status;
+        }
+        if (finalStatus === 'granted') {
+          if (isCallLimitExausted) {
+            return;
+          }
+          sessionStarted = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AIBotV2,
+            eventName: 'Microphone permission granted',
+            properties: {
+              persona_id: selectedAgent?.personaId ?? '',
+              voice_agent_id:
+                selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+              screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+              screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                ? 'A'
+                : 'B',
+              screen_ab_platform: 'Growthbook',
+              bot_language: selectedLanguageRef.current,
+            },
+          });
+          await startSession();
+        } else {
+          if (!hasShownAlert.current) {
+            hasShownAlert.current = true;
+            showPermissionDeniedAlert();
+          }
+        }
+      } catch (error) {
+        console.error('Error requesting microphone permission:', error);
+        sessionStarted = false;
+        showPermissionDeniedAlert();
+      }
+    };
+
+    const showPermissionDeniedAlert = () => {
+      Alert.alert(
+        'Microphone access required',
+        'You must enable microphone access in your settings for voice recognition features',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
+            onPress: () => {
+              if (navigation.canGoBack()) {
+                navigation.goBack();
+              }
+            },
+          },
+          {
+            text: 'Settings',
+            onPress: async () => {
+              if (Platform.OS === 'ios') {
+                await Linking.openURL('app-settings:');
+              } else {
+                await Linking.openSettings();
+              }
+            },
+          },
+        ],
+        { cancelable: false }
+      );
+    };
+
+    if (sessionStartedRef.current) {
+      clearTimeout(sessionStartedRef.current);
+    }
+    sessionStartedRef.current = setTimeout(() => {
+      if (isInternetReachable) {
+        requestMicrophonePermission();
+      } else {
+        sessionStarted = false;
+        console.log('>>Disconnecting call in requestMicrophonePermission');
+        pcClientRef.current?.disconnect();
+      }
+    }, 1000);
+    return () => {
+      if (sessionStartedRef.current) {
+        clearTimeout(sessionStartedRef.current);
+      }
+    };
+  }, [
+    isCallLimitExausted,
+    isInternetReachable,
+    navigation,
+    selectedAgent.hasFreeCallSeconds,
+    selectedAgent?.personaId,
+    selectedAgent.voiceAgentDetails?.voiceAgentId,
+    startSession,
+  ]);
+
+  useEffect(() => {
+    const prevAppState = prevAppStateRef.current;
+    const isTransitioningToActive =
+      prevAppState !== 'active' && appState === 'active';
+    if (isTransitioningToActive) {
+      if (backgroundTimeoutRef.current) {
+        clearTimeout(backgroundTimeoutRef.current);
+        backgroundTimeoutRef.current = null;
+      }
+      pcClientRef.current?.enableMic(true);
+      if (!sessionStarted && !isCallLimitExausted) {
+        sessionStarted = true;
+        startSession();
+      }
+    } else if (appState !== 'active') {
+      pcClientRef.current?.enableMic(false);
+      pcClientRef.current?.sendClientMessage('stop');
+      backgroundTimeoutRef.current = setTimeout(() => {
+        console.log('>>Disconnecting call in timeout');
+        pcClientRef.current?.disconnect();
+        backgroundTimeoutRef.current = null;
+        sessionStarted = false;
+      }, 30000);
+    }
+
+    prevAppStateRef.current = appState;
+    return () => {
+      if (backgroundTimeoutRef.current) {
+        clearTimeout(backgroundTimeoutRef.current);
+        backgroundTimeoutRef.current = null;
+      }
+    };
+  }, [appState, isCallLimitExausted, selectedAgent.personaId, startSession]);
+
+  const handleCleanupBeforeRemove = useCallback(async () => {
+    try {
+      if (subtitleTimeoutRef.current) {
+        clearTimeout(subtitleTimeoutRef.current);
+      }
+      console.log('>>Disconnecting call in handleCleanupBeforeRemove');
+      pcClientRef.current?.disconnect();
+      if (isConnectedAtleastOnceRef.current) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.LastAiCallDuration,
+          (Date.now() - startTime.current) / 1000
+        );
+        EventRegister.emit(CALL_ENDED_FEEDBACK_TOAST_EVENT);
+        primitiveStorage.set(
+          RECENTLY_CALLED_KEY +
+            '_' +
+            selectedAgent.voiceAgentDetails?.voiceAgentId,
+          Date.now()
+        );
+      }
+      stop();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIBotV2,
+        eventName: 'Disconnect Call',
+        properties: {
+          persona_id: selectedAgent?.personaId ?? '',
+          voice_agent_id: selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+          screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+          screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
+          screen_ab_platform: 'Growthbook',
+          remaining_balance: availbaleItems?.itemsAvailable?.aiCallSecond ?? 0,
+          balance_unit: 'seconds',
+          bot_language: selectedLanguageRef.current,
+        },
+      });
+      pcClient.disconnect();
+    } catch (error) {
+      console.error(
+        '>>Error cleaning up before remove:',
+        error,
+        selectedAgent.voiceAgentDetails?.voiceAgentId
+      );
+    }
+  }, [
+    stop,
+    selectedAgent?.personaId,
+    selectedAgent.voiceAgentDetails?.voiceAgentId,
+    selectedAgent.hasFreeCallSeconds,
+    availbaleItems?.itemsAvailable?.aiCallSecond,
+    pcClient,
+  ]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener(
+      'beforeRemove',
+      handleCleanupBeforeRemove
+    );
+    return unsubscribe;
+  }, [handleCleanupBeforeRemove, navigation]);
+
+  const { top, bottom } = useSafeAreaInsets();
+  const getGradientContainerStyle = useCallback(
+    () => ({
+      ...styles.callScreenGradientContainer,
+      paddingTop: Math.max(top, 60),
+      paddingBottom: bottom,
+    }),
+    [top, bottom]
+  );
+  const getBottomContainerStyle = useCallback(
+    () => ({
+      ...styles.callScreenBottomContainer,
+      paddingBottom: Math.max(52, bottom),
+    }),
+    [bottom]
+  );
+  const getCallStatusText = useCallback(
+    (status: CallStatus) => {
+      if (isCallLimitExausted) {
+        return '';
+      }
+      if (status === 'connected' && isMicMuted) {
+        return 'Mic is off';
+      }
+      switch (status) {
+        case 'disconnected':
+          return '';
+        case 'connecting':
+          return 'Connecting...';
+        case 'connected':
+          if (isBotSpeaking) {
+            return '';
+          }
+          return '👂🏻 Listening! speak now';
+        case 'disconnecting':
+          return 'Disconnecting...';
+        default:
+          return '';
+      }
+    },
+    [isBotSpeaking, isMicMuted, isCallLimitExausted]
+  );
+
+  const isTogglingMic = useRef(false);
+  const toggleMicrophone = useCallback(async () => {
+    if (callStatus === 'connected' && !isTogglingMic.current) {
+      try {
+        isTogglingMic.current = true;
+        const newMutedState = !isMicMuted;
+        pcClientRef.current?.enableMic(!newMutedState);
+        setIsMicMuted(newMutedState);
+        setTimeout(() => {
+          isTogglingMic.current = false;
+        }, 300);
+      } catch (error) {
+        console.error('>>Error toggling microphone:', error);
+        isTogglingMic.current = false;
+      }
+    }
+  }, [callStatus, isMicMuted]);
+
+  const getMicIcon = useCallback(() => {
+    if (isMicMuted && isCallLimitExausted) {
+      return (
+        <TouchableOpacity
+          disabled
+          hitSlop={32}
+          style={styles.callScreenMicButton}
+        >
+          <MikeIcon color={colors.typography.onyx} size={dimensions[6]} />
+        </TouchableOpacity>
+      );
+    } else if (isMicMuted) {
+      return (
+        <TouchableOpacity
+          hitSlop={32}
+          style={styles.callScreenMicButton}
+          onPress={toggleMicrophone}
+        >
+          <MikeOff
+            color={colors.semantics.cinnamonRedRed_1}
+            size={dimensions[6]}
+          />
+        </TouchableOpacity>
+      );
+    } else {
+      return (
+        <TouchableOpacity
+          disabled={callStatus !== 'connected'}
+          hitSlop={32}
+          style={styles.callScreenMicButton}
+          onPress={toggleMicrophone}
+        >
+          <MikeIcon
+            size={dimensions[6]}
+            color={
+              callStatus === 'connected'
+                ? colors.common.white
+                : colors.typography.onyx
+            }
+          />
+        </TouchableOpacity>
+      );
+    }
+  }, [callStatus, isCallLimitExausted, isMicMuted, toggleMicrophone]);
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        setTimeout(async () => {
+          setIsCallLimitExausted(false);
+          setIsMicMuted(false);
+          pcClientRef.current?.enableMic(true);
+          isConnectedSoundPlayedRef.current = false;
+          sessionStarted = true;
+          purchasedProductRef.current = false;
+          await startSession();
+        }, 1000);
+      } else {
+        navigation.goBack();
+      }
+    },
+    [navigation, startSession]
+  );
+
+  return (
+    <LinearGradient
+      colors={CALL_SCREEN_LINEAR_GRADIENT_PROPS.colors}
+      end={CALL_SCREEN_LINEAR_GRADIENT_PROPS.end}
+      start={CALL_SCREEN_LINEAR_GRADIENT_PROPS.start}
+      style={getGradientContainerStyle()}
+    >
+      <View style={styles.callScreenHeaderContainer}>
+        <StyledText style={styles.callScreenHeaderText} variant="h3">
+          {selectedAgent.personalityDetails.personaType} {' - '}{' '}
+          {selectedAgent.personaName}
+        </StyledText>
+        {callStatus === 'connected' && !isCallLimitExausted && (
+          <CallTimer callStatus={callStatus} />
+        )}
+        {isCallLimitExausted ? (
+          <StyledText style={styles.callScreenCallTimerText}>
+            on hold
+          </StyledText>
+        ) : null}
+      </View>
+      <View style={styles.callScreenLottieContainer}>
+        <AnimatedLottieView
+          autoPlay
+          loop
+          style={styles.callScreenLottieView}
+          source={{
+            uri: isCallLimitExausted
+              ? ''
+              : isBotSpeaking
+              ? SPEAKING_LOTTIE
+              : LISTNING_LOTTIE,
+          }}
+        />
+        <FastImage
+          source={{ uri: selectedAgent.personaImage }}
+          style={styles.callScreenPersonaImage}
+        />
+        {!!isCallLimitExausted && (
+          <View style={{ marginTop: -dimensions[4] }}>
+            <HoldFilledIcon />
+          </View>
+        )}
+      </View>
+      {isCallLimitExausted ? (
+        <CallTimeEnded
+          buttonLabel="Extend the call"
+          hasFreeCallSeconds={selectedAgent.hasFreeCallSeconds}
+          infoText=" Call will resume after recharge"
+          personaId={selectedAgent?.personaId ?? 0}
+          title={'Your talk-time is over. Buy more mins to keep talking.'}
+          icon={
+            <WarningIcon
+              color={colors.semantics.cinnamonRedRed_1}
+              size={dimensions[6]}
+            />
+          }
+          infoIcon={
+            <InfoIcon
+              color={colors.typography.blueDisabled_2}
+              size={dimensions[3]}
+            />
+          }
+          onExtendCall={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.AIBotLimitExhaustion,
+              eventName: 'CTA Clicked',
+              properties: {
+                persona_id: selectedAgent?.personaId ?? 0,
+                cta: 'extend_call',
+                screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+                screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                  ? 'A'
+                  : 'B',
+                screen_ab_platform: 'Growthbook',
+                bot_language: selectedLanguageRef.current,
+              },
+            });
+            purchasedProductRef.current = true;
+            navigation.navigate('Monetization', {
+              screen: 'AICallTemplateScreen',
+              params: {
+                groupType: 'AI_CALL_SECOND',
+                isSwipeable: false,
+                onSuccess: onSuccessAIPlans,
+                source: 'Ongoing Call',
+              },
+            });
+          }}
+        />
+      ) : (
+        !!subtitle.length && (
+          <StyledText
+            variant="b1-m"
+            style={[
+              styles.callScreenSubtitleContainer,
+              styles.callScreenSubtitleText,
+            ]}
+          >
+            {subtitle}
+          </StyledText>
+        )
+      )}
+      <View style={getBottomContainerStyle()}>
+        {
+          <StyledText style={styles.callScreenStatusText} variant={'b-ultra'}>
+            {getCallStatusText(callStatus)}
+          </StyledText>
+        }
+        <View style={styles.callScreenControlsRow}>
+          {getMicIcon()}
+          {!isInternetReachable && !isCallLimitExausted ? (
+            <StyledText
+              style={styles.callScreenNoInternetText}
+              variant={'b2-m'}
+            >
+              No internet
+            </StyledText>
+          ) : (
+            !!isBotSpeaking &&
+            !isCallLimitExausted && (
+              <TouchableOpacity
+                style={styles.callScreenInterruptButton}
+                onPress={() => {
+                  // Unmute mic so VAD picks up any sound and interrupts the bot naturally
+                  pcClientRef.current?.enableMic(true);
+                  setIsMicMuted(false);
+                  setSubtitle('');
+                  pcClientRef.current?.sendText('stop');
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.AIBotV2,
+                    eventName: 'Tap to interrupt',
+                    properties: {
+                      persona_id: selectedAgent?.personaId ?? '',
+                      voice_agent_id:
+                        selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+                      screen_ab_exp_name:
+                        'ai_companion_monetisation_experiment',
+                      screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                        ? 'A'
+                        : 'B',
+                      screen_ab_platform: 'Growthbook',
+                      bot_language: selectedLanguageRef.current,
+                    },
+                  });
+                }}
+              >
+                <StyledText
+                  style={styles.callScreenInterruptButtonText}
+                  variant="b2-m"
+                >
+                  {'Tap to interrupt'}
+                </StyledText>
+              </TouchableOpacity>
+            )
+          )}
+          <TouchableOpacity
+            hitSlop={32}
+            style={styles.callScreenEndCallButton}
+            onPress={() => {
+              if (isCallLimitExausted) {
+                navigation.navigate('Monetization', {
+                  screen: 'AICallTemplateScreen',
+                  params: {
+                    groupType: 'AI_CALL_SECOND',
+                    isSwipeable: false,
+                    onSuccess: onSuccessAIPlans,
+                    source: 'Ongoing Call',
+                  },
+                });
+                return;
+              }
+              navigation.goBack();
+            }}
+          >
+            <CallIcon
+              color={colors.semantics.cinnamonRedRed_1}
+              size={dimensions[6]}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+      <Modal transparent visible={isLanguageSelectionModalVisible}>
+        <LanguageSelectionModal
+          onSelectLanguage={(language) => {
+            console.log('=> language =>', language);
+            setIsLanguageSelectionModalVisible(false);
+          }}
+        />
+      </Modal>
+    </LinearGradient>
+  );
+};
 
 const CallScreen = () => {
-  return (
-    <View />
-    // <ElevenLabsProvider>
-    //   <CallScreenContent />
-    // </ElevenLabsProvider>
-  );
+  return <CallScreenContent />;
 };
 
 export default CallScreen;
