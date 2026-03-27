@@ -82,7 +82,7 @@ const connectedSound = require('@assets/sounds/call_connected.mp3');
 const disconnectedSound = require('@assets/sounds/call_disconnected.mp3');
 
 const AI_COMPANION_BOT_URL =
-  'https://vhagar.schmooze.tech/ai-voice/v2/companion/';
+  'https://drogon.schmooze.tech/ai-voice/v2/companion/';
 const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
 
 const ensureFreshAuthToken = async (): Promise<string> => {
