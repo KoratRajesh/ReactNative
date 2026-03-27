@@ -103,7 +103,11 @@ const PIAccuracyFeedbackSheet = ({
       </View>
     </Animated.View>
   );
-  return Platform.OS === 'ios' ? (
+
+  const isIos18OrAbove =
+    Platform.OS === 'ios' && parseInt(Platform.Version as string, 10) > 18;
+
+  return isIos18OrAbove ? (
     <KeyboardAdjustableFrame keyboardGap={8}>
       {feedbackUi}
     </KeyboardAdjustableFrame>
