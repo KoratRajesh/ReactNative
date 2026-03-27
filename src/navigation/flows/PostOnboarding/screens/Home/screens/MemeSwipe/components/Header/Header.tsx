@@ -3,14 +3,19 @@ import {
   AiSearchIcon,
   BellIcon,
   BotIcon,
-  OutlinedText,
   PreferenceIcon,
   Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { Animated, TouchableOpacity, View } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+} from 'react-native-reanimated';
+import { TouchableOpacity, View } from 'react-native';
+import AnimatedLottieView from 'lottie-react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useAvailableNotificationCentreTopics,
@@ -196,60 +201,40 @@ const Header = () => {
     navigation.navigate('NotificationCenter');
   };
 
-  const scaleAnim = useRef(new Animated.Value(0.8)).current;
-  const opacityAnim = useRef(new Animated.Value(1)).current;
-  const tabsScaleAnim = useRef(new Animated.Value(0.8)).current;
-  const tabsOpacityAnim = useRef(new Animated.Value(0)).current;
+  const lottieRef = useRef<AnimatedLottieView>(null);
 
-  useEffect(() => {
-    scaleAnim.setValue(0.8);
-    opacityAnim.setValue(1);
-    tabsScaleAnim.setValue(0.8);
-    tabsOpacityAnim.setValue(0);
+  const lottieOpacity = useSharedValue(1);
+  const tabsOpacity = useSharedValue(0);
+  const tabsScale = useSharedValue(0.8);
 
-    Animated.sequence([
-      Animated.timing(scaleAnim, {
-        toValue: 1,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-      Animated.timing(scaleAnim, {
-        toValue: 0.8,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacityAnim, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-      Animated.parallel([
-        Animated.timing(tabsScaleAnim, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-        Animated.timing(tabsOpacityAnim, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-      ]),
-    ]).start();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const lottieAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: lottieOpacity.value,
+  }));
+
+  const tabsAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: tabsOpacity.value,
+    transform: [{ scale: tabsScale.value }],
+  }));
+
+  const handleLottieFinish = () => {
+    lottieOpacity.value = 0;
+    tabsOpacity.value = withTiming(1, { duration: 300 });
+    tabsScale.value = withTiming(1, { duration: 300 });
+  };
 
   const renderMoreTabs = () => {
     return (
       <Animated.View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          flex: 1,
-          gap: dimensions[1],
-          justifyContent: 'space-evenly',
-          transform: [{ scale: tabsScaleAnim }],
-          opacity: tabsOpacityAnim,
-        }}
+        style={[
+          {
+            flexDirection: 'row',
+            alignItems: 'center',
+            flex: 1,
+            gap: dimensions[1],
+            justifyContent: 'space-evenly',
+          },
+          tabsAnimatedStyle,
+        ]}
       >
         <TouchableOpacity
           style={{
@@ -312,19 +297,25 @@ const Header = () => {
       <HeaderProfileButton onPress={navigateToProfileScreen} />
       <Animated.View
         pointerEvents="none"
-        style={{
-          ...styles.headerText,
-          transform: [{ scale: scaleAnim }],
-          opacity: opacityAnim,
-          position: 'absolute',
-          alignSelf: 'center',
-          left: 0,
-          right: 0,
-        }}
+        style={[
+          {
+            alignSelf: 'center',
+            height: 40,
+            left: 0,
+            position: 'absolute',
+            right: 0,
+          },
+          lottieAnimatedStyle,
+        ]}
       >
-        <OutlinedText shadowVariant="sm" variant="h2-pro">
-          SCHMOOZE
-        </OutlinedText>
+        <AnimatedLottieView
+          ref={lottieRef}
+          autoPlay
+          loop={false}
+          source={require('@lottie/common/schmooze-top-nav.json')}
+          style={{ flex: 1 }}
+          onAnimationFinish={handleLottieFinish}
+        />
       </Animated.View>
       {renderMoreTabs()}
       <View style={styles.headerButtons}>

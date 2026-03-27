@@ -1,12 +1,19 @@
 import { ScreenFrame, Show, StyledText } from '@components';
 import {
+  useAvailableCommunitiesQuery,
   useCSChatRoomIdQuery,
   useUpdateLastReadTimeMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useRef, useState } from 'react';
-import { AICompanionTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
+import {
+  AICompanionTab,
+  CommunityTab,
+  FriendsTab,
+  MatchesTab,
+  getChatTabs,
+} from './tabs';
 
 import FastImage from '@d11/react-native-fast-image';
 import { constants, dimensions } from '@foundation';
@@ -35,7 +42,9 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     notifyOnChangeProps: ['data'],
   });
   const tab = route.params?.tab ?? 'Matches';
-  const TABS = getChatTabs();
+  const { data: communityData } = useAvailableCommunitiesQuery({});
+  const showCommunityTab = (communityData?.data.length ?? 0) > 0;
+  const TABS = getChatTabs(showCommunityTab);
 
   const pagerRef = useRef<PagerView>(null);
 
@@ -223,6 +232,11 @@ const ChatListScreen = ({ navigation, route }: Props) => {
           <View key="Friends" style={styles.card}>
             <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
           </View>
+          {showCommunityTab ? (
+            <View key="Community" style={styles.card}>
+              <CommunityTab />
+            </View>
+          ) : null}
         </PagerView>
       </View>
     </ScreenFrame>

@@ -1595,7 +1595,7 @@ const FooterComponent = React.memo(
                 <PrimaryButton
                   borderWidth={0}
                   isDisabled={isLoading}
-                  label={havePreviousContext ? 'Resume call' : 'Call'}
+                  label={'Call'}
                   size={'lgStreach'}
                   variant={'aquaGreen'}
                   icon={

@@ -1,3 +1,7 @@
-export const getChatTabs = (): ('Matches' | 'AI companion' | 'Friends')[] => {
-  return ['Matches', 'AI companion', 'Friends'];
+export const getChatTabs = (
+  showCommunityTab: boolean
+): ('Matches' | 'AI companion' | 'Friends' | 'Community')[] => {
+  return showCommunityTab
+    ? ['Matches', 'AI companion', 'Friends', 'Community']
+    : ['Matches', 'AI companion', 'Friends'];
 };

@@ -587,10 +587,12 @@ export const styles = StyleSheet.create({
   },
   callScreenSubtitleContainer: {
     backgroundColor: colors.typography.vampireBlack,
-    padding: dimensions[4],
     borderRadius: borderRadii.md,
     marginTop: dimensions[5],
     marginHorizontal: dimensions[4],
+  },
+  callScreenSubtitleContentContainer: {
+    padding: dimensions[4],
   },
   callScreenBottomContainer: {
     paddingHorizontal: dimensions[4],

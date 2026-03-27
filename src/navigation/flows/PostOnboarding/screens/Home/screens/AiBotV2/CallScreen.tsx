@@ -5,6 +5,7 @@ import {
   Linking,
   Modal,
   Platform,
+  ScrollView,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -175,6 +176,18 @@ const CallScreenContent = () => {
   const prevAppStateRef = useRef<AppStateStatus>('active');
   const isConnectedAtleastOnceRef = useRef(false);
   const [subtitle, setSubtitle] = useState('');
+  const subtitleScrollRef = useRef<ScrollView>(null);
+  const subtitleScrollIntervalRef = useRef<ReturnType<
+    typeof setInterval
+  > | null>(null);
+  // Queue-based subtitle streaming: buffer accumulates all incoming chunks,
+  // a single interval drains it char-by-char so nothing is ever skipped.
+  const subtitleBufferRef = useRef('');
+  const subtitleCharIndexRef = useRef(0);
+  const isBotSpeakingForSubtitleRef = useRef(false);
+  const subtitleStreamIntervalRef = useRef<ReturnType<
+    typeof setInterval
+  > | null>(null);
   const startTime = useRef<number>(0);
   const initialAvailableCallDurationInSecondsRef = useRef<number>(0);
   const subtitleTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -246,15 +259,6 @@ const CallScreenContent = () => {
         }),
         enableMic: true,
         enableCam: false,
-        callbacks: {
-          onBotTtsText: (data) => {
-            // fires word by word as bot speaks
-            setSubtitle((prev) => prev + ' ' + data.text);
-          },
-          onBotStoppedSpeaking: () => {
-            setTimeout(() => setSubtitle(''), 1500);
-          },
-        },
       }),
     []
   );
@@ -268,6 +272,63 @@ const CallScreenContent = () => {
       });
     };
     handleSelectedLanguage();
+  }, []);
+
+  const startSubtitleStreamRef = useRef(() => {
+    if (subtitleStreamIntervalRef.current) return;
+    subtitleStreamIntervalRef.current = setInterval(() => {
+      const buf = subtitleBufferRef.current;
+      const idx = subtitleCharIndexRef.current;
+      if (idx < buf.length) {
+        subtitleCharIndexRef.current = idx + 1;
+        setSubtitle(buf.slice(0, subtitleCharIndexRef.current));
+      } else if (!isBotSpeakingForSubtitleRef.current) {
+        // Bot has stopped and buffer is drained — stop the interval.
+        if (subtitleStreamIntervalRef.current) {
+          clearInterval(subtitleStreamIntervalRef.current);
+          subtitleStreamIntervalRef.current = null;
+        }
+        if (subtitleTimeoutRef.current) {
+          clearTimeout(subtitleTimeoutRef.current);
+        }
+        subtitleTimeoutRef.current = setTimeout(() => {
+          subtitleBufferRef.current = '';
+          subtitleCharIndexRef.current = 0;
+          setSubtitle('');
+        }, 1500);
+      }
+    }, 50);
+  });
+
+  const clearSubtitleStreamRef = useRef(() => {
+    if (subtitleStreamIntervalRef.current) {
+      clearInterval(subtitleStreamIntervalRef.current);
+      subtitleStreamIntervalRef.current = null;
+    }
+    if (subtitleTimeoutRef.current) {
+      clearTimeout(subtitleTimeoutRef.current);
+    }
+    subtitleBufferRef.current = '';
+    subtitleCharIndexRef.current = 0;
+    isBotSpeakingForSubtitleRef.current = false;
+    setSubtitle('');
+  });
+
+  // Auto-scroll subtitle to bottom every 2s while bot is speaking
+  useEffect(() => {
+    if (subtitleScrollIntervalRef.current) {
+      clearInterval(subtitleScrollIntervalRef.current);
+      subtitleScrollIntervalRef.current = null;
+    }
+    subtitleScrollIntervalRef.current = setInterval(() => {
+      subtitleScrollRef.current?.scrollToEnd({ animated: true });
+    }, 1000);
+    return () => {
+      if (subtitleScrollIntervalRef.current) {
+        clearInterval(subtitleScrollIntervalRef.current);
+        subtitleScrollIntervalRef.current = null;
+      }
+    };
   }, []);
 
   const checkAndUpdateRemainingTime = useCallback(() => {
@@ -344,7 +405,7 @@ const CallScreenContent = () => {
 
   // Set up Pipecat event listeners
   useEffect(() => {
-    pcClient.on('connected', () => {
+    const onConnected = () => {
       if (pendingDisconnectRef.current) {
         pcClient.disconnect();
         return;
@@ -371,9 +432,9 @@ const CallScreenContent = () => {
       setIsMicMuted(false);
       setCallStatus('connected');
       isConnectedAtleastOnceRef.current = true;
-    });
+    };
 
-    pcClient.on('disconnected', () => {
+    const onDisconnected = () => {
       setCallStatus('disconnected');
       setIsBotSpeaking(false);
       if (isConnectedAtleastOnceRef.current) {
@@ -391,30 +452,28 @@ const CallScreenContent = () => {
       }
       sessionStarted = false;
       setIsMicMuted(false);
-    });
+    };
 
-    pcClient.on('botStartedSpeaking', () => {
+    const onBotStartedSpeaking = () => {
       setIsBotSpeaking(true);
-      setSubtitle('');
-    });
+      isBotSpeakingForSubtitleRef.current = true;
+      clearSubtitleStreamRef.current();
+    };
 
-    pcClient.on('botStoppedSpeaking', () => {
+    const onBotStoppedSpeaking = () => {
       setIsBotSpeaking(false);
-      if (subtitleTimeoutRef.current) {
-        clearTimeout(subtitleTimeoutRef.current);
-      }
-      subtitleTimeoutRef.current = setTimeout(() => {
-        setSubtitle('');
-      }, 1500);
-    });
+      // Signal the interval to stop once it drains the remaining buffer.
+      isBotSpeakingForSubtitleRef.current = false;
+    };
 
-    pcClient.on('botTtsText', (data) => {
+    const onBotTtsText = (data: { text?: string }) => {
       if (data.text) {
-        setSubtitle((prev) => (prev ? prev + ' ' + data.text : data.text));
+        subtitleBufferRef.current += data.text;
+        startSubtitleStreamRef.current();
       }
-    });
+    };
 
-    pcClient.on('botOutput', (data) => {
+    const onBotOutput = (data: { text?: string; spoken?: boolean }) => {
       const text = data.text?.trim();
       if (!text || !data.spoken) return;
 
@@ -442,17 +501,14 @@ const CallScreenContent = () => {
           JSON.stringify([newMessage])
         );
       }
-    });
+    };
 
-    pcClient.on('userStartedSpeaking', () => {
+    const onUserStartedSpeaking = () => {
       checkAndUpdateRemainingTimeRef.current();
-      if (subtitleTimeoutRef.current) {
-        clearTimeout(subtitleTimeoutRef.current);
-      }
-      setSubtitle('');
-    });
+      clearSubtitleStreamRef.current();
+    };
 
-    pcClient.on('userTranscript', (data) => {
+    const onUserTranscript = (data: { final?: boolean; text?: string }) => {
       // Only store final transcripts (not interim/partial results)
       if (!data.final || !data.text?.trim()) return;
       const text = data.text.trim();
@@ -474,18 +530,18 @@ const CallScreenContent = () => {
           JSON.stringify([newMessage])
         );
       }
-    });
+    };
 
-    pcClient.on('transportStateChanged', (state) => {
+    const onTransportStateChanged = (state: string) => {
       // Only manage status here; sounds are handled in startSession and disconnected event
       if (state === 'connecting' || state === 'authenticating') {
         setCallStatus('connecting');
       } else if (state === 'disconnecting') {
         setCallStatus('disconnecting');
       }
-    });
+    };
 
-    pcClient.on('error', (error) => {
+    const onError = (error: { data?: unknown }) => {
       if (pendingDisconnectRef.current) return;
 
       const isFatal = (error.data as { fatal?: boolean })?.fatal !== false;
@@ -497,11 +553,32 @@ const CallScreenContent = () => {
       }
 
       console.error('>>Conversation error:', error);
-    });
+    };
+
+    pcClient.on('connected', onConnected);
+    pcClient.on('disconnected', onDisconnected);
+    pcClient.on('botStartedSpeaking', onBotStartedSpeaking);
+    pcClient.on('botStoppedSpeaking', onBotStoppedSpeaking);
+    pcClient.on('botTtsText', onBotTtsText);
+    pcClient.on('botOutput', onBotOutput);
+    pcClient.on('userStartedSpeaking', onUserStartedSpeaking);
+    pcClient.on('userTranscript', onUserTranscript);
+    pcClient.on('transportStateChanged', onTransportStateChanged);
+    pcClient.on('error', onError);
 
     pcClientRef.current = pcClient;
 
     return () => {
+      pcClient.off('connected', onConnected);
+      pcClient.off('disconnected', onDisconnected);
+      pcClient.off('botStartedSpeaking', onBotStartedSpeaking);
+      pcClient.off('botStoppedSpeaking', onBotStoppedSpeaking);
+      pcClient.off('botTtsText', onBotTtsText);
+      pcClient.off('botOutput', onBotOutput);
+      pcClient.off('userStartedSpeaking', onUserStartedSpeaking);
+      pcClient.off('userTranscript', onUserTranscript);
+      pcClient.off('transportStateChanged', onTransportStateChanged);
+      pcClient.off('error', onError);
       pendingDisconnectRef.current = true;
       pcClient.disconnect();
     };
@@ -1070,15 +1147,16 @@ const CallScreenContent = () => {
         />
       ) : (
         !!subtitle.length && (
-          <StyledText
-            variant="b1-m"
-            style={[
-              styles.callScreenSubtitleContainer,
-              styles.callScreenSubtitleText,
-            ]}
+          <ScrollView
+            ref={subtitleScrollRef}
+            contentContainerStyle={styles.callScreenSubtitleContentContainer}
+            showsVerticalScrollIndicator={false}
+            style={[styles.callScreenSubtitleContainer, { maxHeight: 75 }]}
           >
-            {subtitle}
-          </StyledText>
+            <StyledText style={styles.callScreenSubtitleText} variant="b1-m">
+              {subtitle}
+            </StyledText>
+          </ScrollView>
         )
       )}
       <View style={getBottomContainerStyle()}>
