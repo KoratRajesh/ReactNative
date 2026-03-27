@@ -427,7 +427,7 @@ const MediaPicker = () => {
         is_ai_for_profile_visible: isAiForProfileVisible,
         is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
         is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
-        add_photo_method: flow,
+        add_photo_method: 'gallery',
       },
     });
 
