@@ -34,7 +34,12 @@ import {
   StyledText,
   WarningIcon,
 } from '@components';
-import { CallTimeEnded } from './components';
+import {
+  CompositeNavigationProp,
+  RouteProp,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
 import React, {
   useCallback,
@@ -43,19 +48,13 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  CompositeNavigationProp,
-  RouteProp,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
 
 import { AIBotV2StackParamList } from './types';
-import { PostOnboardingFlowStackParamList } from '../../../../../types';
 import AnimatedLottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Audio } from 'expo-av';
+import { CallTimeEnded } from './components';
 import CryptoJS from 'crypto-js';
 import { EventRegister } from 'react-native-event-listeners';
 import FastImage from '@d11/react-native-fast-image';
@@ -64,6 +63,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import NetInfo from '@react-native-community/netinfo';
 import { PipecatClient } from '@pipecat-ai/client-js';
+import { PostOnboardingFlowStackParamList } from '../../../../../types';
 import { QueryKeyGenerator } from '@utils';
 import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import { fetchRefreshToken } from '@api/utils/ApiClient';
@@ -82,7 +82,7 @@ const connectedSound = require('@assets/sounds/call_connected.mp3');
 const disconnectedSound = require('@assets/sounds/call_disconnected.mp3');
 
 const AI_COMPANION_BOT_URL =
-  'https://drogon.schmooze.tech/ai-voice/v2/companion/';
+  'https://vhagar.schmooze.tech/ai-voice/v2/companion/';
 const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
 
 const ensureFreshAuthToken = async (): Promise<string> => {
@@ -617,11 +617,12 @@ const CallScreenContent = () => {
 
   // Initial context and language are passed via requestData to the bot server.
   // No need to send them again via sendText after connection.
-
+  const isConnecting = useRef(false);
   const startSession = useCallback(async () => {
-    if (!pcClientRef.current) return;
+    if (!pcClientRef.current || isConnecting.current) return;
     try {
       pendingDisconnectRef.current = false;
+      isConnecting.current = true;
       // Start ringing and show connecting immediately, before async ops
       setCallStatus('connecting');
       play(ringingSound);
@@ -681,6 +682,7 @@ const CallScreenContent = () => {
 
       sessionIdRef.current = data.session_id;
       await pcClientRef.current.connect(data);
+      isConnecting.current = false;
       if (pendingDisconnectRef.current) {
         pcClientRef.current.disconnect();
         return;
