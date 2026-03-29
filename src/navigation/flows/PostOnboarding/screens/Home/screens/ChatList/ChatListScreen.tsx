@@ -164,7 +164,27 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
-
+  const pagerChild = [
+    <View key="Matches" style={styles.card}>
+      <MatchesTab
+        maxVisibleConversations={MAX_CHATROOMS_VISIBLE}
+        setShowLinearGradient={setShowGradient}
+      />
+    </View>,
+    <View key="AI companion" style={styles.card}>
+      <AICompanionTab />
+    </View>,
+    <View key="Friends" style={styles.card}>
+      <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+    </View>,
+    showCommunityTab ? (
+      <View key="Community" style={styles.card}>
+        <CommunityTab />
+      </View>
+    ) : (
+      <View />
+    ),
+  ];
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -220,23 +240,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
           style={styles.cardContentWrapper}
           onPageSelected={onPageSelected}
         >
-          <View key="Matches" style={styles.card}>
-            <MatchesTab
-              maxVisibleConversations={MAX_CHATROOMS_VISIBLE}
-              setShowLinearGradient={setShowGradient}
-            />
-          </View>
-          <View key="AI companion" style={styles.card}>
-            <AICompanionTab />
-          </View>
-          <View key="Friends" style={styles.card}>
-            <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-          </View>
-          {showCommunityTab ? (
-            <View key="Community" style={styles.card}>
-              <CommunityTab />
-            </View>
-          ) : null}
+          {pagerChild}
         </PagerView>
       </View>
     </ScreenFrame>
