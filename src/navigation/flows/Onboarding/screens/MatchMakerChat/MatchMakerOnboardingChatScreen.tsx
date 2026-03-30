@@ -26,18 +26,6 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
   const { data: config } = useFetchInitData();
 
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
-  const onNavigateNext = useCallback(() => {
-    if (type === 'about_me') {
-      navigation.navigate('NotificationPermission', { showProgress: true });
-    } else {
-      if (userData?.flowName === FlowName.LOW_EFFORT) {
-        navigation.navigate('AppIntroVideo');
-      } else {
-        navigation.navigate('SchmoozeIntro');
-      }
-    }
-  }, [navigation, type, userData?.flowName]);
-
   const eventType =
     type === 'about_me'
       ? EventEnum.OnboardingTellMeAboutYou
@@ -85,14 +73,14 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
 
   const onPressStopChat = useCallback(
     (props?: Record<string, unknown>) => {
-      logEvent('Stop - Save Responses', props);
+      logEvent('Chat : Close - Save Responses', props);
     },
     [logEvent]
   );
 
   const onStopContinueChat = useCallback(
     (props?: Record<string, unknown>) => {
-      logEvent('Stop - Continue Call', props);
+      logEvent('Chat : Close - Continue Chat', props);
     },
     [logEvent]
   );
@@ -104,15 +92,19 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
   const onSuccess = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Completed', props);
-      onNavigateNext();
-      //     // if (navigation.canGoBack()) {
-      //     //   navigation.goBack();
-      //     // }
       // if (props?.call_ended_by !== 'swipe_back') {
-      //   onNavigateNext();
+      if (type === 'about_me') {
+        navigation.navigate('NotificationPermission', { showProgress: true });
+      } else {
+        if (userData?.flowName === FlowName.LOW_EFFORT) {
+          navigation.navigate('AppIntroVideo');
+        } else {
+          navigation.navigate('SchmoozeIntro');
+        }
+      }
       // }
     },
-    [logEvent, onNavigateNext]
+    [logEvent, navigation, type, userData?.flowName]
   );
 
   return (

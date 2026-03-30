@@ -6,16 +6,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useFetchInitData } from '@hooks';
 
 const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
-  const { type, source } = route.params;
+  const { type, source, onSuccess } = route.params;
 
   const { data: config } = useFetchInitData();
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
-
-  const onClose = useCallback(() => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
-  }, [navigation]);
 
   const logEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
@@ -50,14 +44,14 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
 
   const onPressStopChat = useCallback(
     (props?: Record<string, unknown>) => {
-      logEvent('Stop - Save Responses', props);
+      logEvent('Chat : Close - Save Responses', props);
     },
     [logEvent]
   );
 
   const onStopContinueChat = useCallback(
     (props?: Record<string, unknown>) => {
-      logEvent('Stop - Continue Call', props);
+      logEvent('Chat : Close - Continue Chat', props);
     },
     [logEvent]
   );
@@ -66,18 +60,17 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
     logEvent('Chat Started', {});
   }, [logEvent]);
 
-  const onSuccess = useCallback(
+  const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Completed', props);
-      onClose();
-      //     // if (navigation.canGoBack()) {
-      //     //   navigation.goBack();
-      //     // }
       // if (props?.call_ended_by !== 'swipe_back') {
-      //   onNavigateNext();
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+      onSuccess?.();
       // }
     },
-    [logEvent, onClose]
+    [logEvent, navigation, onSuccess]
   );
   return (
     <View style={{ flex: 1 }}>
@@ -90,7 +83,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
         onFirstMessage={onFirstMessage}
         onPressStopChat={onPressStopChat}
         onStopContinueChat={onStopContinueChat}
-        onSuccess={onSuccess}
+        onSuccess={onSuccessCallback}
       />
     </View>
   );

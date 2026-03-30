@@ -38,6 +38,13 @@ const TryPersonalMatchMaker = ({
       navigation.navigate('MatchMakerProfileChat', {
         type: isShowAboutMe ? 'about_me' : 'ideal_match',
         source: 'SY Empty State',
+        onSuccess: () => {
+          setTimeout(() => {
+            navigation.navigate('Meet', {
+              source: 'sy_empty_state',
+            });
+          }, 300);
+        },
       });
     }, 100);
   };
@@ -47,6 +54,13 @@ const TryPersonalMatchMaker = ({
       navigation.navigate('ProfileVoiceInput', {
         type: isShowAboutMe ? 'about_me' : 'ideal_match',
         source: 'Match Maker',
+        onSuccess: () => {
+          setTimeout(() => {
+            navigation.navigate('Meet', {
+              source: 'sy_empty_state',
+            });
+          }, 300);
+        },
       });
     }, 100);
   };

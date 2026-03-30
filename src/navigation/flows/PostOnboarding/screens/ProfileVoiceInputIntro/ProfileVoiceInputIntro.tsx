@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
 import {
   useFetchAvailableItems,
+  useFetchInitData,
   useInterventionQueue,
   useOracleCuratedForYouQuery,
 } from '@hooks';
@@ -53,6 +54,8 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
   }, [navigation, processNextIntervention]);
 
   const lottieRef = useRef<AnimatedLottieView>(null);
+  const { data: config } = useFetchInitData();
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
 
   const { data: availableItems } = useFetchAvailableItems();
   const { data: curatedForYou } = useOracleCuratedForYouQuery({});
@@ -89,10 +92,13 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
             availableItems?.itemsAvailable?.u1AiSearchReveal || 0,
           cta: 'Try now',
           match_maker_state: matchMakerState,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
         },
       });
     },
     [
+      matchmakerTextVariant,
       availableItems?.itemsAvailable?.u1AiSearchReveal,
       interviewType,
       matchMakerState,

@@ -423,6 +423,7 @@ type PostOnboardingFlowStackParamList = {
       | 'Schmoozed You'
       | 'Match Maker Widget';
     onClose?: () => void;
+    onSuccess?: () => void;
   };
 };
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
