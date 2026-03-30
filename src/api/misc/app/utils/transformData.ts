@@ -525,6 +525,7 @@ const transformInitData = (rawData: Init_Raw) => {
       : [],
     isMatchMakerMonetizationEnabled:
       rawData.is_match_maker_monetization_enabled ?? true,
+    matchreactionFabVariant: rawData.matchreaction_fab_variant ?? 'A',
   };
   return transformedData;
 };

@@ -180,6 +180,8 @@ const CardContent = ({
             profileData?.popularProfileMeta?.isPopularProfile ?? false,
           popular_profile_nudge_shown: profileNudgePrompted,
           from_shortcut: forShortcut,
+          ab_exp: 'quick_action_button',
+          // ab_exp_var: initData?.aiBotData ? 'A' : 'B',
           time_spent,
           has_compliment_balance:
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
@@ -677,19 +679,17 @@ const CardContent = ({
         ) : null}
         {!isPokeProfile && (
           <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
-            <PaddedWrapper>
-              <ActionSection
-                matchType={matchType}
-                show2xBlocker={show2xBlocker}
-                showClose={forUndo}
-                variant={variant}
-                onClosePress={onClosePress}
-                onReportPress={onReportPress}
-                onSchmooze={schmoozeMatch}
-                onSnooze={snoozeMatch}
-                onSuperVibe={superVibeMatch}
-              />
-            </PaddedWrapper>
+            <ActionSection
+              matchType={matchType}
+              show2xBlocker={show2xBlocker}
+              showClose={forUndo}
+              variant={variant}
+              onClosePress={onClosePress}
+              onReportPress={onReportPress}
+              onSchmooze={schmoozeMatch}
+              onSnooze={snoozeMatch}
+              onSuperVibe={superVibeMatch}
+            />
           </View>
         )}
       </View>

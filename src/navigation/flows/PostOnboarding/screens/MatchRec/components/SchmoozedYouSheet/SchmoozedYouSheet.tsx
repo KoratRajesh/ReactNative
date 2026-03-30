@@ -141,12 +141,12 @@ const SchmoozedYouSheet = ({
             </Show>
             <OutlinedText shadowVariant="lg" variant="h2-pro">
               {action === 'superlike'
-                ? 'Supervibed'
+                ? 'SUPERVIBED'
                 : action == 'poke'
-                ? 'Poked'
+                ? 'POKED'
                 : action === 'compliment'
-                ? 'Complimented'
-                : 'Schmoozed'}
+                ? 'COMPLIMENTED'
+                : 'SCHMOOZED'}
             </OutlinedText>
           </View>
           <Show when={forShortcut || action == 'poke'}>
@@ -192,12 +192,12 @@ const SchmoozedYouSheet = ({
                 style={[styles.badge, { opacity: opacity.current }]}
                 source={
                   action === 'superlike'
-                    ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
+                    ? require('@images/match-recommendation-screen/supervibe-seal.webp')
                     : action === 'compliment'
                     ? require('@images/match-recommendation-screen/green-complimented.webp')
                     : action == 'poke'
                     ? require('@images/match-recommendation-screen/pokedBadge.webp')
-                    : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+                    : require('@images/match-recommendation-screen/schmooze-seal.webp')
                 }
               />
             </View>
@@ -211,12 +211,12 @@ const SchmoozedYouSheet = ({
                   style={[styles.badge, { opacity: opacity.current }]}
                   source={
                     action === 'superlike'
-                      ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
+                      ? require('@images/match-recommendation-screen/supervibe-seal.webp')
                       : action === 'compliment'
                       ? require('@images/match-recommendation-screen/green-complimented.webp')
                       : action == 'poke'
                       ? require('@images/match-recommendation-screen/pokedBadge.webp')
-                      : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+                      : require('@images/match-recommendation-screen/schmooze-seal.webp')
                   }
                 />
               </Animated.View>

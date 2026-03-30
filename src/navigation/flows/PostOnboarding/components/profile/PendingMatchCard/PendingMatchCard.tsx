@@ -209,6 +209,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         user_zodiac: myZodiac || 'not visible',
         other_user_zodiac: u2Zodiac || 'not visible',
         are_zodiacs_same: areZodiacsSame,
+        ab_exp: 'quick_action_button',
+        // ab_exp_var: initData?.aiBotData ? 'A' : 'B',
         ...(flowName ? { flow: flowName } : {}),
       };
     }, [
@@ -821,8 +823,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               style={styles.schmoozedYouBadge}
               source={
                 data.matchUserActions.isSuperliked
-                  ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
-                  : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+                  ? require('@images/match-recommendation-screen/supervibe-seal.webp')
+                  : require('@images/match-recommendation-screen/schmooze-seal.webp')
               }
             />
             <View style={styles.bottomSheetTextWrapper}>

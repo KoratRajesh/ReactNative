@@ -1037,6 +1037,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         screen_ab_platform: 'Firebase',
       }),
       is_snoozed_profile: !!undoProfile,
+      ab_exp: 'quick_action_button',
+      // ab_exp_var: initData?.aiBotData ? 'A' : 'B',
       undo_balance: totalUndosLeft,
       undo_button_state: undoProfile
         ? 'NA'
@@ -2252,6 +2254,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           from_shortcut: shortcutProfile !== undefined,
           is_snoozed_profile: !!undoProfile,
           undo_balance: totalUndosLeft,
+          ab_exp: 'quick_action_button',
+          // ab_exp_var: initData?.aiBotData ? 'A' : 'B',
           undo_button_state: undoProfile
             ? 'NA'
             : latestUndoProfile
