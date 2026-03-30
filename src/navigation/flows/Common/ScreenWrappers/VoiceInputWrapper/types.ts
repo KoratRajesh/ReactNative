@@ -14,6 +14,6 @@ export interface VoiceInputWrapperProps {
   startAutomatically?: boolean;
   onIntroFinished?: () => void;
   onTalkToRiyaPress?: (properties?: Record<string, unknown>) => void;
-  variant?: 'A' | 'B';
+  variant: string;
   onPressChat?: (properties?: Record<string, unknown>) => void;
 }

@@ -416,7 +416,12 @@ type PostOnboardingFlowStackParamList = {
   ProfileVoiceInputIntro: { interviewType: 'about_me' | 'ideal_match' };
   MatchMakerProfileChat: {
     type: 'about_me' | 'ideal_match';
-    source: 'Match Maker Intro' | 'Match Maker' | 'Match Maker Result';
+    source:
+      | 'Match Maker Intro'
+      | 'Match Maker'
+      | 'Match Maker Result'
+      | 'Schmoozed You'
+      | 'Match Maker Widget';
     onSuccess?: (properties?: Record<string, unknown>) => void;
     onClose?: () => void;
   };

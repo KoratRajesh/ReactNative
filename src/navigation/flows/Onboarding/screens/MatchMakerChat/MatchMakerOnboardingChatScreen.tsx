@@ -10,7 +10,7 @@ type Props = NativeStackScreenProps<
 >;
 
 const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
-  const { type, source, onSuccess } = route.params ?? {};
+  const { type, onSuccess } = route.params ?? {};
 
   const onClose = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -21,7 +21,8 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
   return (
     <View style={{ flex: 1 }}>
       <MatchMakerChatWrapper
-        source={source}
+        flow="onboarding"
+        source={'Onboarding'}
         type={type}
         onClose={onClose}
         onSuccess={onSuccess}

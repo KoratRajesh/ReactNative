@@ -101,7 +101,7 @@ const VoiceInputWrapper = ({
   startAutomatically = false,
   onIntroFinished,
   onTalkToRiyaPress,
-  variant = 'A',
+  variant,
   onPressChat,
 }: VoiceInputWrapperProps) => {
   const { top } = useSafeAreaInsets();

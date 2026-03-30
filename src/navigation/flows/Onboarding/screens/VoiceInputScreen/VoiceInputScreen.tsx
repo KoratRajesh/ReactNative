@@ -15,10 +15,9 @@ import {
 const VoiceInputScreen = ({ navigation, route }: Props) => {
   const { type } = route.params;
   const { data: userData } = useUserDetailsQuery();
-  const user_variant: 'A' | 'B' = 'B';
-
   const { mutate: initData } = useInitDataMutation();
   const { data: config } = useFetchInitData();
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
   useEffect(() => {
     const onboardingAboutMeOpened =
       config?.userAppConfig?.onboardingAboutMeOpened ?? false;
@@ -66,11 +65,17 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
           onboarding_mode: userData?.flowName,
           matchmaker_onboarding_variant:
-            user_variant === 'B' ? 'call_and_chat' : 'only_call',
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
         },
       });
     },
-    [eventType, type, userData?.flowName, welcomeData?.onboardingFlowInit]
+    [
+      matchmakerTextVariant,
+      eventType,
+      type,
+      userData?.flowName,
+      welcomeData?.onboardingFlowInit,
+    ]
   );
 
   const screenOpenEventRef = useRef(false);
@@ -138,7 +143,6 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       logEvent('CTA Clicked', props);
       navigation.navigate('MatchMakerOnboardingChat', {
         type,
-        source: 'Match Maker',
       });
     },
     [logEvent, navigation, type]
@@ -160,7 +164,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         flow={'onboarding'}
         isResume={false}
         type={type}
-        variant={user_variant}
+        variant={matchmakerTextVariant}
         onClose={onSkipPress}
         onEndPress={onEndPress}
         onError={onError}

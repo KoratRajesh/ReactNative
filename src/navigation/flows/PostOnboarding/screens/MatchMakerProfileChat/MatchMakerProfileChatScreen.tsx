@@ -15,6 +15,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
   return (
     <View style={{ flex: 1 }}>
       <MatchMakerChatWrapper
+        flow="matchmaker_tab"
         source={source}
         type={type}
         onClose={onClose}

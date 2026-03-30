@@ -38,6 +38,7 @@ import {
   useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useIsMemeExhausted,
+  useOracleCuratedForYouQuery,
   useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
@@ -55,6 +56,7 @@ import { useToPokeProfiles } from '@hooks/poke';
 import IncognitoModeOffNudgeCard from './IncognitoModeOffNudgeCard';
 import remoteConfig from '@react-native-firebase/remote-config';
 import SYEmptyAiProfileCard from '../SYEmptyAiProfileCard';
+import TryPersonalMatchMaker from '../TryPersonalMatchMaker';
 
 const IncognitoOffModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/components').then((module) => ({
@@ -422,6 +424,13 @@ const NoSchmoozedYouMatchesLayer = () => {
       <SYEmptyBoostCard onPressBoost={onPressBoost} />
     ) : item === 'ai-profile' ? (
       <SYEmptyAiProfileCard onPressAiProfile={onPressAiProfile} />
+    ) : item === 'match-maker' ? (
+      <TryPersonalMatchMaker
+        isAnyAboutMeData={anyAboutMeData}
+        isAnyIdealMatchData={anyIdealMatchData}
+        isShowAboutMe={captureAboutMe}
+        isShowIdealMatch={captureIdealMatch}
+      />
     ) : (
       <View />
     );
@@ -433,13 +442,26 @@ const NoSchmoozedYouMatchesLayer = () => {
   const prevEmptyIndexRef = useRef(-1);
   const [emptyNudgeIndex, setEmptyNudgeIndex] = useState(0);
   const [emptyNudgeCards, setEmptyNudgeCards] = useState<SyEmptyCard[]>([]);
+
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
+  const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
+  const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
+  const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+
   useEffect(() => {
     if (!isAiProfileLifetime) {
-      setEmptyNudgeCards(['ai-profile', 'boost']);
+      if (captureAboutMe || captureIdealMatch) {
+        setEmptyNudgeCards(['ai-profile', 'match-maker']);
+      } else {
+        setEmptyNudgeCards(['ai-profile']);
+      }
+    } else if (captureAboutMe || captureIdealMatch) {
+      setEmptyNudgeCards(['match-maker']);
     } else {
       setEmptyNudgeCards(['boost']);
     }
-  }, [isAiProfileLifetime]);
+  }, [captureAboutMe, captureIdealMatch, isAiProfileLifetime]);
 
   useEffect(() => {
     if (emptyNudgeCards.length > 0 && isFocused) {
@@ -452,6 +474,8 @@ const NoSchmoozedYouMatchesLayer = () => {
             emptyNudgeCards.length > 1
               ? emptyNudgeCards[ind] === 'boost'
                 ? cta_shown
+                : emptyNudgeCards[ind] === 'match-maker'
+                ? 'chat, talk directly' //TODO:
                 : 'Try Now'
               : cta_shown,
           exp_variant: coachButtonVariant,

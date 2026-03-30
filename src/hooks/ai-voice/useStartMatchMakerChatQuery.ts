@@ -21,14 +21,17 @@ interface Options<TData>
 const useStartMatchMakerChatQuery = <T = QueryData>(
   {
     interview_type,
+    meeting_from_flow,
     enabled,
     onError,
     ...options
   }: Options<T> & {
     interview_type: 'about_me' | 'ideal_match';
+    meeting_from_flow: 'onboarding' | 'matchmaker_tab';
     enabled: boolean;
   } = {
     interview_type: 'about_me',
+    meeting_from_flow: 'matchmaker_tab',
     enabled: false,
   }
 ) => {
@@ -43,6 +46,7 @@ const useStartMatchMakerChatQuery = <T = QueryData>(
       }
       return startMatchMakerChat({
         interview_type,
+        meeting_from_flow,
         authToken,
       });
     },

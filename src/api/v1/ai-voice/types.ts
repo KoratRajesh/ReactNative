@@ -2,6 +2,7 @@ import { BasePayload } from '@api/misc/app/types';
 
 interface MatchMakerChatStartPayload extends BasePayload {
   interview_type: 'about_me' | 'ideal_match';
+  meeting_from_flow: 'onboarding' | 'matchmaker_tab';
 }
 
 interface MatchMakerChatTurnPayload extends BasePayload {

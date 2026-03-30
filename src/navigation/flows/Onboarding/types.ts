@@ -121,7 +121,6 @@ export type OnboardingFlowStackParamList = {
   VoiceInput: { type: 'about_me' | 'ideal_match'; onSuccess?: () => void };
   MatchMakerOnboardingChat: {
     type: 'about_me' | 'ideal_match';
-    source: 'Match Maker Intro' | 'Match Maker' | 'Match Maker Result';
     onSuccess?: (properties?: Record<string, unknown>) => void;
   };
 };

@@ -143,6 +143,7 @@ export const MatchMakerChatWrapper = ({
   source,
   onSuccess,
   onClose,
+  flow,
 }: Props) => {
   const navigation = useNavigation();
   const textInputRef = useRef<ChatInputboxRef>(null);
@@ -168,6 +169,7 @@ export const MatchMakerChatWrapper = ({
 
   const startMatchMakerQuery = useStartMatchMakerChatQuery({
     interview_type: type,
+    meeting_from_flow: flow,
     enabled: !!type && !sessionId,
   });
 
