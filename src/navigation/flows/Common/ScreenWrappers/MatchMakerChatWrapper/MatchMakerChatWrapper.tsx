@@ -239,6 +239,8 @@ const MatchMakerChatWrapper = ({
     const chat_count = messages.length;
     const user_chat_count = messages.filter((m) => m.type === 'USER').length;
     const properties = { chat_count, user_chat_count };
+    allowGoBackRef.current = true;
+    onPressStopChat?.(properties);
     if (sessionId) {
       endChat({ session_id: sessionId });
     } else {
@@ -247,8 +249,6 @@ const MatchMakerChatWrapper = ({
       firstMessageSent.current = false;
       queryClient.setQueryData(messagesKey, []);
     }
-    allowGoBackRef.current = true;
-    onPressStopChat?.(properties);
   }, [endChat, messages, messagesKey, onPressStopChat, queryClient, sessionId]);
 
   const [chatMessage, setChatMessage] = useState('');

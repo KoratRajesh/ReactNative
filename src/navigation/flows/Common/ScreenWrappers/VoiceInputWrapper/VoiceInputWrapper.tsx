@@ -61,7 +61,6 @@ import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CallIcon } from '@components/oasis/Icon/utils';
-import { useFetchInitData } from '@hooks';
 
 const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;
@@ -124,13 +123,9 @@ const VoiceInputWrapper = ({
     }, ANIMATION_DURATION);
   };
 
-  const { data: config } = useFetchInitData();
-  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
-
   const isForOnboardingIdealMatch =
     flow === 'onboarding' && type === 'ideal_match';
-  const skipIntroForIdealMatch =
-    isForOnboardingIdealMatch && matchmakerTextVariant === 'A';
+  const skipIntroForIdealMatch = isForOnboardingIdealMatch && variant === 'A';
   useEffect(() => {
     if (skipIntroForIdealMatch || flow === 'profile') {
       setIsIntroFinished(true);
@@ -1170,8 +1165,9 @@ const VoiceInputWrapper = ({
                           { paddingHorizontal: dimensions[4] },
                         ]}
                       >
-                        Tell Riya what you’re looking for so she can find the
-                        right match.
+                        {isForOnboardingIdealMatch
+                          ? `Talk to Riya. She'll help you find your best match.`
+                          : `Tell Riya what you’re looking for so she can find the right match.`}
                       </StyledText>
                       <View style={styles.buttonContainer}>
                         <LinearGradient
