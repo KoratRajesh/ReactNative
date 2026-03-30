@@ -1,12 +1,3 @@
-import { ScreenFrame, Show, StyledText } from '@components';
-import {
-  useAvailableCommunitiesQuery,
-  useCSChatRoomIdQuery,
-  useUpdateLastReadTimeMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useEffect, useRef, useState } from 'react';
 import {
   AICompanionTab,
   CommunityTab,
@@ -14,19 +5,28 @@ import {
   MatchesTab,
   getChatTabs,
 } from './tabs';
-
-import FastImage from '@d11/react-native-fast-image';
-import { constants, dimensions } from '@foundation';
-import firestore from '@react-native-firebase/firestore';
-import { useRealm } from '@realm/react';
-import { ChatRoom } from '@types';
-import { LinearGradient } from 'expo-linear-gradient';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
-import PagerView from 'react-native-pager-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScreenFrame, Show, StyledText } from '@components';
+import { constants, dimensions } from '@foundation';
+import {
+  useAvailableCommunitiesQuery,
+  useCSChatRoomIdQuery,
+  useUpdateLastReadTimeMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useEffect, useRef, useState } from 'react';
+
+import { ChatRoom } from '@types';
+import FastImage from '@d11/react-native-fast-image';
 import { Header } from './components';
-import styles from './styles';
+import { LinearGradient } from 'expo-linear-gradient';
+import PagerView from 'react-native-pager-view';
 import type { Props } from './types';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useRealm } from '@realm/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
