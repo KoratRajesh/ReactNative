@@ -9,4 +9,5 @@ export type Props = {
   shouldApplyMargin?: boolean;
   shouldAnimate?: boolean;
   showOtherInfoList?: boolean;
+  isOracleMatch?: boolean;
 };

@@ -33,6 +33,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     height: dimensions[9],
+    width: '100%',
   },
 });
 

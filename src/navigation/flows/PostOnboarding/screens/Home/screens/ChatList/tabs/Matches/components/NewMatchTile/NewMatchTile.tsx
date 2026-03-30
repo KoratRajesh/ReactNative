@@ -37,7 +37,6 @@ const NewMatchTile = ({
         return null;
     }
   }, [matchtype]);
-
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <View style={styles.ringWrapper}>

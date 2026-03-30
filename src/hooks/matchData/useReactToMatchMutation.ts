@@ -237,6 +237,22 @@ const useReactToMatchMutation = ({
     );
   };
 
+  const checkIfOracleEmptyThenRefetch = () => {
+    const data = queryClient.getQueryData<OracleCuratedForYouQueryData>(
+      QueryKeyGenerator.OracleCuratedForYou()
+    );
+    if (!data) return;
+    const totalProfilesCount = data.categories.reduce(
+      (acc, cat) => acc + (cat.profiles?.length || 0),
+      0
+    );
+    if (totalProfilesCount === 0) {
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.OracleCuratedForYou(),
+      });
+    }
+  };
+
   const updateSchmoozedYouData = (
     matchId: number,
     isVerified: boolean,
@@ -472,6 +488,12 @@ const useReactToMatchMutation = ({
       }
       if (payload.payload.screenType === 'SHORTCUT') {
         checkIfEmptyThenRefetch();
+      }
+      if (
+        payload.payload.screenType === 'U1_ORACLE_CURATED_PENDING' ||
+        payload.payload.screenType === 'U1_ORACLE_CURATED_REVEAL'
+      ) {
+        checkIfOracleEmptyThenRefetch();
       }
       // this is very bad practice todo amir migrate it
       queryClient.setQueryData(

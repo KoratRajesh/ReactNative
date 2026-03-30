@@ -15,25 +15,32 @@ import {
 } from '@foundation';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useCallback, useEffect, useState } from 'react';
-
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView } from 'react-native-gesture-handler';
+import { MeetEmptyStateProps } from '../types';
+import ToDoList from './ToDoList';
 
 const MeetEmptyState = ({
   onPressHeader,
   isShowIdealMatch,
   isShowAboutMe,
+  isAnyAboutMeData,
+  isAnyIdealMatchData,
   onSelectChip,
-}: {
-  onPressHeader: (type: 'ideal_match' | 'about_me') => void;
-  isShowIdealMatch: boolean;
-  isShowAboutMe: boolean;
-  onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
-}) => {
+}: MeetEmptyStateProps) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     isShowIdealMatch ? 'ideal_match' : 'about_me'
   );
+
+  const showResumeAboutMe = isAnyAboutMeData && isShowAboutMe;
+  const showResumeIdealMatch = isAnyIdealMatchData && isShowIdealMatch;
+  const showResume = showResumeAboutMe || showResumeIdealMatch;
+  const info = showResumeAboutMe
+    ? 'Looks like you didn’t finish. Complete chat to get BEST Match'
+    : showResumeIdealMatch
+    ? 'Just a few more answers to unlock your matches'
+    : '';
 
   useEffect(() => {
     if (isShowIdealMatch && !isShowAboutMe) {
@@ -57,9 +64,15 @@ const MeetEmptyState = ({
 
   const showToggle = isShowIdealMatch && isShowAboutMe;
 
+  const buttonTitle = showResume ? 'Resume talking' : 'Talk to riya';
   const onPressContinue = () => {
     onPressHeader(selectedChip);
   };
+  const infoList = [
+    { title: 'Start talking', isCompleted: true },
+    { title: 'Complete the call', isCompleted: false },
+    { title: 'Get new profiles daily', isCompleted: false },
+  ];
 
   return (
     <ScrollView
@@ -136,32 +149,43 @@ const MeetEmptyState = ({
                 source={require('@images/common/bot-riya.webp')}
                 style={styles.botRiya}
               />
-              <View style={styles.introInfo}>
-                <StyledText style={styles.introTileText} variant="h2">
-                  Hi I’m Riya 👋
-                </StyledText>
-                <View style={styles.introSubtitleWrap}>
-                  <StyledText style={styles.introTileText} variant="h2">
-                    I’ll help you find your
+              {showResume ? (
+                <>
+                  <StyledText style={styles.tDisabled} variant="b2">
+                    {info}
                   </StyledText>
-                  <StyledGradientText
-                    colors={['#E1F5A2', '#8DCFA3']}
-                    style={styles.introSubtitleText}
-                    variant="h3"
-                  >
-                    BEST Match
-                  </StyledGradientText>
+                  <ToDoList list={infoList} />
+                </>
+              ) : (
+                <View style={styles.introInfo}>
+                  <StyledText style={styles.introTileText} variant="h2">
+                    Hi I’m Riya 👋
+                  </StyledText>
+                  <View style={styles.introSubtitleWrap}>
+                    <StyledText style={styles.introTileText} variant="h2">
+                      I’ll help you find your
+                    </StyledText>
+                    <StyledGradientText
+                      colors={['#E1F5A2', '#8DCFA3']}
+                      style={styles.introSubtitleText}
+                      variant="h3"
+                    >
+                      BEST Match
+                    </StyledGradientText>
+                  </View>
                 </View>
-              </View>
+              )}
               <View style={{ gap: dimensions[5] }}>
                 <PrimaryButton
-                  label="Talk to riya"
+                  label={buttonTitle}
                   size="lg"
                   onPress={onPressContinue}
                 />
-                <StyledText style={styles.take2Min} variant="c1-i">
-                  Will take ~2 min
-                </StyledText>
+                {!showResume && (
+                  <StyledText style={styles.take2Min} variant="c1-i">
+                    Will take ~2 min
+                  </StyledText>
+                )}
               </View>
             </View>
           </View>
@@ -189,7 +213,7 @@ const styles = StyleSheet.create({
   botRiya: {
     alignSelf: 'center',
     aspectRatio: 1,
-    height: 160,
+    height: 144,
   },
   chip: {
     alignItems: 'center',
@@ -245,6 +269,7 @@ const styles = StyleSheet.create({
   },
   introSubtitleText: {
     fontFamily: GTMaruFont.Medium,
+    paddingBottom: 8,
     textAlign: 'center',
     width: '100%',
   },
@@ -279,6 +304,10 @@ const styles = StyleSheet.create({
   },
   selectedChipText: {
     color: colors.greenShades.matchRecCard,
+  },
+  tDisabled: {
+    color: colors.typography.tDisabled,
+    textAlign: 'center',
   },
   take2Min: {
     alignSelf: 'center',

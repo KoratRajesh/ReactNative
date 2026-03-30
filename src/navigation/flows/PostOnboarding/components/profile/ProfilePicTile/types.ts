@@ -32,6 +32,10 @@ export interface Props {
   isPopularProfile: boolean;
   onPressPopularTag?: () => void;
   showReplyButton?: boolean;
+  isOracleMatch?: boolean;
+  onPressMatchMakerInfo?: (
+    type: 'about_me' | 'ideal_match' | 'profile'
+  ) => void;
 }
 
 export interface MatchRecToolTipProps {

@@ -46,6 +46,7 @@ const transformSyMiniView = (match: SyMiniViewRaw): SyMiniViewProfile => {
       text: highlight.text,
     })),
     cursor: match.cursor,
+    isOracleMatch: match.is_oracle_match ?? false,
   };
 };
 

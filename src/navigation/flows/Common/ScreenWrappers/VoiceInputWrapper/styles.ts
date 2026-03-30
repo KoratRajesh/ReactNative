@@ -47,6 +47,24 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: 160,
   },
+  confirmationModal: {
+    gap: dimensions[6],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[6],
+  },
+  confirmationOption: {
+    paddingVertical: dimensions[2],
+  },
+  confirmationOptionText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  confirmationOptions: {
+    gap: dimensions[1],
+  },
+  confirmationTitle: {
+    textAlign: 'center',
+  },
   container: {
     flex: 1,
     width: '100%',

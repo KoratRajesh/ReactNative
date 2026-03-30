@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   title: {
-    color: colors.background.arcticBlue,
+    color: colors.typography.typoSecondary,
     paddingHorizontal: dimensions[5],
   },
 });

@@ -62,12 +62,18 @@ const HeaderProfileButton = ({ onPress }: Props) => {
         <Animated.View
           style={[
             styles.percentWrapper,
-            !hasPhoto ? { backgroundColor: colors.semantics.cinnamonRed } : {},
+            {
+              backgroundColor: hasPhoto
+                ? colors.background.tidalGreen
+                : colors.semantics.cinnamonRed,
+            },
           ]}
         >
           <StyledText
-            style={!hasPhoto ? { color: colors.common.white } : null}
             variant="c1-m"
+            style={{
+              color: hasPhoto ? colors.primary.yaleBlue : colors.common.white,
+            }}
           >
             {data?.profileCompletionPercentage}%
           </StyledText>

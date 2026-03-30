@@ -22,7 +22,14 @@ type HomeScreenTabParamList = {
   AIBot: undefined;
   Insights: undefined;
   Shortcut: { paymentSuccessGroupType?: PurchasableGroupTypes };
-  Meet: undefined;
+  Meet: {
+    source?:
+      | 'nav_bar'
+      | 'meme_card'
+      | 'match_maker_widget'
+      | 'notification'
+      | 'match_maker_call';
+  };
 };
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;
