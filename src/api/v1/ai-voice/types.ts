@@ -10,6 +10,10 @@ interface MatchMakerChatTurnPayload extends BasePayload {
   text: string;
 }
 
+interface MatchMakerChatEndPayload extends BasePayload {
+  session_id: string;
+}
+
 type MatchMakerChatStartResponse = { session_id: string; bot_text: string };
 
 type MatchMakerChatTurnResponse = {
@@ -22,6 +26,7 @@ type MatchMakerChatTurnResponse = {
 export {
   MatchMakerChatStartPayload,
   MatchMakerChatTurnPayload,
+  MatchMakerChatEndPayload,
   MatchMakerChatStartResponse,
   MatchMakerChatTurnResponse,
 };

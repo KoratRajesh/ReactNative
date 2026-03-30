@@ -31,6 +31,7 @@ import {
   useSendMatchMakerTurnMutation,
   useStartMatchMakerChatQuery,
   useUserDetailsQuery,
+  useEndMatchMakerChatMutation,
 } from '@hooks';
 import { LeftAngleTriangle2 } from '@components/shapes/Triangle/Triangle';
 import { Props } from './types';
@@ -60,90 +61,17 @@ type MatchMakerChatListItem = {
 const leftTriangle = <LeftAngleTriangle2 color={'#264A67'} size={12} />;
 const rightTriangle = <LeftAngleTriangle2 color={'#050505'} size={12} />;
 
-const TypingMessage = ({
-  message,
-  isAI,
-  isLast,
-  onFinished,
-}: {
-  message: string;
-  isAI: boolean;
-  isLast: boolean;
-  onFinished?: () => void;
-}) => {
-  const [displayText, setDisplayText] = useState(isAI && isLast ? '' : message);
-  const [isTyping, setIsTyping] = useState(isAI && isLast);
-
-  useEffect(() => {
-    if (!isAI || !isLast) {
-      setDisplayText(message);
-      setIsTyping(false);
-      return;
-    }
-
-    if (displayText.length < message.length) {
-      setIsTyping(true);
-      let index = 0;
-      const interval = setInterval(() => {
-        setDisplayText(message.substring(0, index + 1));
-        index++;
-        if (index % 5 === 0) {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        }
-        if (index >= message.length) {
-          clearInterval(interval);
-          setIsTyping(false);
-          onFinished?.();
-        }
-      }, 40);
-      return () => clearInterval(interval);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [message, isAI, isLast]);
-
-  return (
-    <StyledText
-      variant="b2"
-      style={{
-        color: isAI ? colors.common.white : colors.typography.blueDisabled,
-        flex: 1,
-      }}
-    >
-      {displayText}
-      {isTyping ? (
-        <StyledText style={{ color: colors.common.white }}> ❙</StyledText>
-      ) : null}
-    </StyledText>
-  );
-};
-
-const ThinkingDotsText = ({ message }: { message: string }) => {
-  const [dots, setDots] = useState('.');
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setDots((prev) => {
-        if (prev === '.') return '..';
-        if (prev === '..') return '...';
-        return '.';
-      });
-    }, 600);
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <StyledText style={styles.thinkingText} variant="b2-m">
-      {message}
-      {dots}
-    </StyledText>
-  );
-};
-
-export const MatchMakerChatWrapper = ({
+const MatchMakerChatWrapper = ({
   type,
-  source,
   onSuccess,
-  onClose,
+  onFirstMessage,
   flow,
+  // source,
+  // onError,
+  onClose,
+  onEndPress,
+  onPressStopChat,
+  onStopContinueChat,
 }: Props) => {
   const navigation = useNavigation();
   const textInputRef = useRef<ChatInputboxRef>(null);
@@ -157,6 +85,7 @@ export const MatchMakerChatWrapper = ({
 
   const queryClient = useQueryClient();
   const messagesKey = QueryKeyGenerator.MatchMakerChatMessages(type);
+
   const { data: messages = [] } = useQuery<MatchMakerChatListItem[]>({
     queryKey: messagesKey,
     enabled: false,
@@ -166,6 +95,15 @@ export const MatchMakerChatWrapper = ({
   const initialMessagesCount = useRef(messages.length);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [typedIds, setTypedIds] = useState(new Set<number>());
+  const firstMessageSent = useRef(false);
+  const { mutate: endChat } = useEndMatchMakerChatMutation({
+    onSuccess: () => {
+      setSessionId(null);
+      setTypedIds(new Set());
+      firstMessageSent.current = false;
+      queryClient.setQueryData(messagesKey, []);
+    },
+  });
 
   const startMatchMakerQuery = useStartMatchMakerChatQuery({
     interview_type: type,
@@ -211,6 +149,12 @@ export const MatchMakerChatWrapper = ({
           ]
         );
         if (data.is_done) {
+          const chat_count = messages.length;
+          const user_chat_count = messages.filter(
+            (m) => m.type === 'USER'
+          ).length;
+          const properties = { chat_count, user_chat_count };
+          onSuccess?.(properties);
           setShowAnalyse(true);
         }
       },
@@ -226,14 +170,6 @@ export const MatchMakerChatWrapper = ({
     }
   }, [isSending]);
 
-  useEffect(() => {
-    console.log(
-      'MatchMakerChatWrapper mounted with source:',
-      source,
-      !!onSuccess
-    );
-  }, [source, onSuccess]);
-
   const title =
     type === 'about_me'
       ? 'Share your story with Riya'
@@ -246,17 +182,29 @@ export const MatchMakerChatWrapper = ({
 
   const confirmationModalRef = useRef<CenterModalRef>(null);
 
-  const onPressEndCall = useCallback(() => {
-    const hasUserMessage = messages.some((m) => m.type === 'USER');
-    if (sessionId && hasUserMessage) {
+  const onPressEndCall = useCallback(
+    (isFromSwipeBack?: boolean) => {
+      const chat_count = messages.length;
+      const user_chat_count = messages.filter((m) => m.type === 'USER').length;
+      const properties = {
+        chat_count,
+        user_chat_count,
+        chat_ended_by: isFromSwipeBack ? 'swipe_back' : 'close_button',
+      };
+      onEndPress?.(properties);
       confirmationModalRef.current?.present();
-    } else {
-      allowGoBackRef.current = true;
-      onClose?.();
-    }
-  }, [sessionId, messages, onClose]);
+    },
+    [messages, onEndPress]
+  );
 
   const onPressKeepTalking = () => {
+    const chat_count = messages.length;
+    const user_chat_count = messages.filter((m) => m.type === 'USER').length;
+    const properties = {
+      chat_count,
+      user_chat_count,
+    };
+    onStopContinueChat?.(properties);
     confirmationModalRef.current?.dismiss();
   };
 
@@ -267,16 +215,36 @@ export const MatchMakerChatWrapper = ({
         return;
       }
       e.preventDefault();
-      onPressEndCall();
+      onPressEndCall(true);
     });
     return unsubscribe;
   }, [navigation, onPressEndCall]);
 
   const onPressSaveMyResponses = useCallback(async () => {
-    allowGoBackRef.current = true;
     confirmationModalRef.current?.dismiss();
-    onClose?.();
-  }, [onClose]);
+    const chat_count = messages.length;
+    const user_chat_count = messages.filter((m) => m.type === 'USER').length;
+    const properties = { chat_count, user_chat_count };
+    if (sessionId) {
+      endChat({ session_id: sessionId });
+    } else {
+      setSessionId(null);
+      setTypedIds(new Set());
+      firstMessageSent.current = false;
+      queryClient.setQueryData(messagesKey, []);
+    }
+    allowGoBackRef.current = true;
+    onPressStopChat?.(properties);
+    onClose?.(properties);
+  }, [
+    endChat,
+    messages,
+    messagesKey,
+    onClose,
+    onPressStopChat,
+    queryClient,
+    sessionId,
+  ]);
 
   const [chatMessage, setChatMessage] = useState('');
 
@@ -428,7 +396,10 @@ export const MatchMakerChatWrapper = ({
   const onPressSend = (text?: string | unknown) => {
     const messageToSend = typeof text === 'string' ? text : chatMessage;
     if (!messageToSend.trim() || !sessionId || delayedIsSending) return;
-
+    if (!firstMessageSent.current) {
+      onFirstMessage?.();
+      firstMessageSent.current = true;
+    }
     const userMsg: MatchMakerChatListItem = {
       id: Date.now(),
       type: 'USER',
@@ -482,7 +453,10 @@ export const MatchMakerChatWrapper = ({
             />
             <View style={[styles.header, headerWrapper]}>
               <View style={styles.headerWrapper}>
-                <Pressable style={styles.closeButton} onPress={onPressEndCall}>
+                <Pressable
+                  style={styles.closeButton}
+                  onPress={() => onPressEndCall(false)}
+                >
                   <CrossIcon color={colors.common.white} size={dimensions[5]} />
                 </Pressable>
                 <StyledText style={styles.title}>{title}</StyledText>
@@ -567,3 +541,83 @@ export const MatchMakerChatWrapper = ({
     </ReplyProvider>
   );
 };
+
+const TypingMessage = ({
+  message,
+  isAI,
+  isLast,
+  onFinished,
+}: {
+  message: string;
+  isAI: boolean;
+  isLast: boolean;
+  onFinished?: () => void;
+}) => {
+  const [displayText, setDisplayText] = useState(isAI && isLast ? '' : message);
+  const [isTyping, setIsTyping] = useState(isAI && isLast);
+
+  useEffect(() => {
+    if (!isAI || !isLast) {
+      setDisplayText(message);
+      setIsTyping(false);
+      return;
+    }
+
+    if (displayText.length < message.length) {
+      setIsTyping(true);
+      let index = 0;
+      const interval = setInterval(() => {
+        setDisplayText(message.substring(0, index + 1));
+        index++;
+        if (index % 5 === 0) {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }
+        if (index >= message.length) {
+          clearInterval(interval);
+          setIsTyping(false);
+          onFinished?.();
+        }
+      }, 40);
+      return () => clearInterval(interval);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [message, isAI, isLast]);
+
+  return (
+    <StyledText
+      variant="b2"
+      style={{
+        color: isAI ? colors.common.white : colors.typography.blueDisabled,
+        flex: 1,
+      }}
+    >
+      {displayText}
+      {isTyping ? (
+        <StyledText style={{ color: colors.common.white }}> ❙</StyledText>
+      ) : null}
+    </StyledText>
+  );
+};
+
+const ThinkingDotsText = ({ message }: { message: string }) => {
+  const [dots, setDots] = useState('.');
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setDots((prev) => {
+        if (prev === '.') return '..';
+        if (prev === '..') return '...';
+        return '.';
+      });
+    }, 600);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <StyledText style={styles.thinkingText} variant="b2-m">
+      {message}
+      {dots}
+    </StyledText>
+  );
+};
+
+export default MatchMakerChatWrapper;
