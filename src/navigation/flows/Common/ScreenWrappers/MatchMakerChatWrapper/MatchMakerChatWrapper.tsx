@@ -13,7 +13,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, TouchableOpacity, View } from 'react-native';
+import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
 import { QueryKeyGenerator } from '@utils';
 import Animated, {
   FadeIn,
@@ -44,6 +44,8 @@ import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
 
 const thinkingPhrases = [
   'Riya is thinking',
@@ -85,6 +87,8 @@ const MatchMakerChatWrapper = ({
   const userName = userData?.firstName || 'You';
   const { data: configData } = useFetchInitData({});
   const { mutate: initMutate } = useInitDataMutation();
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showAnalyse, setShowAnalyse] = useState(false);
 
   const shownQuickThingsInMMChat =
     configData?.userAppConfig?.shownQuickThingsInMMChat ?? false;
@@ -161,13 +165,7 @@ const MatchMakerChatWrapper = ({
           ]
         );
         if (data.is_done) {
-          const chat_count = messages.length;
-          const user_chat_count = messages.filter(
-            (m) => m.type === 'USER'
-          ).length;
-          const properties = { chat_count, user_chat_count };
-          onSuccess?.(properties);
-          setShowAnalyse(true);
+          onSave('call_concluded');
         }
       },
     });
@@ -222,6 +220,47 @@ const MatchMakerChatWrapper = ({
     confirmationModalRef.current?.dismiss();
   };
 
+  const onSave = useCallback(
+    async (call_ended_by: string) => {
+      const chat_count = messages.length;
+      const user_chat_count = messages.filter((m) => m.type === 'USER').length;
+      setShowAnalyse(true);
+      setTimeout(() => {
+        setShowSuccess(true);
+        if (flow === 'onboarding') {
+          setTimeout(() => {
+            onSuccess?.({
+              session_id: sessionId,
+              call_ended_by,
+              chat_count,
+              user_chat_count,
+            });
+            setShowSuccess(false);
+            queryClient.setQueryData(messagesKey, []);
+            setSessionId(null);
+            firstMessageSent.current = false;
+          }, 700);
+        } else {
+          setTimeout(() => {
+            setShowSuccess(false);
+            onSuccess?.({
+              session_id: sessionId,
+              call_ended_by,
+              chat_count,
+              user_chat_count,
+            });
+            queryClient.setQueryData(messagesKey, []);
+            setSessionId(null);
+            firstMessageSent.current = false;
+          }, 5000);
+        }
+      }, 2000);
+    },
+    [flow, messages, onSuccess, sessionId, queryClient, messagesKey]
+  );
+
+  const onAnimationFinish = useCallback(() => {}, []);
+
   const allowGoBackRef = useRef(false);
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', (e) => {
@@ -249,7 +288,16 @@ const MatchMakerChatWrapper = ({
       firstMessageSent.current = false;
       queryClient.setQueryData(messagesKey, []);
     }
-  }, [endChat, messages, messagesKey, onPressStopChat, queryClient, sessionId]);
+    onSave('stop_button');
+  }, [
+    endChat,
+    messages,
+    messagesKey,
+    onPressStopChat,
+    onSave,
+    queryClient,
+    sessionId,
+  ]);
 
   const [chatMessage, setChatMessage] = useState('');
 
@@ -304,10 +352,13 @@ const MatchMakerChatWrapper = ({
     />
   );
 
-  const progress = useSharedValue(100);
+  const progress = useSharedValue(0);
   useEffect(() => {
-    progress.value = withTiming(0, { duration: 20000 });
-  }, [progress]);
+    if (showAnalyse) {
+      progress.value = 0;
+      progress.value = withTiming(100, { duration: 2000 });
+    }
+  }, [showAnalyse, progress]);
 
   const animatedProgressStyle = useAnimatedStyle(() => ({
     width: `${progress.value}%`,
@@ -391,6 +442,7 @@ const MatchMakerChatWrapper = ({
             </View>
             <TypingMessage
               isAI={isAI}
+              isAnalysing={showAnalyse}
               isLast={shouldAnimate}
               message={message}
               onFinished={() => {
@@ -404,7 +456,7 @@ const MatchMakerChatWrapper = ({
         </View>
       );
     },
-    [messages.length, typedIds, scrollToEnd]
+    [messages.length, typedIds, scrollToEnd, showAnalyse]
   );
 
   const onPressSend = (text?: string | unknown) => {
@@ -448,7 +500,6 @@ const MatchMakerChatWrapper = ({
     });
   };
 
-  const [showAnalyse, setShowAnalyse] = useState(false);
   const handleChangeChatMessage = useCallback((text: string) => {
     setChatMessage(text);
   }, []);
@@ -524,6 +575,49 @@ const MatchMakerChatWrapper = ({
             </View>
           </KeyboardAdjustableFrame>
         </View>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showSuccess}
+        >
+          <View style={styles.successOverlay}>
+            <LinearGradient
+              colors={['#071F31', '#06131E']}
+              style={styles.bgWrap}
+            />
+            <FastImage
+              source={require('@images/common/voice-input-bg.webp')}
+              style={styles.bgImage}
+            />
+            {flow === 'onboarding' ? (
+              <View style={styles.successContentWrap}>
+                <AnimatedLottieView
+                  autoPlay
+                  loop={false}
+                  source={require('@lottie/common/tick-mark.json')}
+                  style={styles.successLottie}
+                  onAnimationFinish={onAnimationFinish}
+                />
+                <StyledText style={styles.successText} variant="h2">
+                  Riya got your type.
+                </StyledText>
+              </View>
+            ) : (
+              <>
+                <StyledText style={styles.successText} variant="h2">
+                  {`Riya got your type. Searching your match...`}
+                </StyledText>
+                <AnimatedLottieView
+                  autoPlay
+                  loop
+                  source={require('@lottie/common/voice-search.json')}
+                  style={styles.curatingLottie}
+                />
+              </>
+            )}
+          </View>
+        </Modal>
         <CenterModal
           ref={confirmationModalRef}
           wrapperStyle={styles.confirmationModal}
@@ -560,18 +654,20 @@ const TypingMessage = ({
   message,
   isAI,
   isLast,
+  isAnalysing,
   onFinished,
 }: {
   message: string;
   isAI: boolean;
   isLast: boolean;
+  isAnalysing?: boolean;
   onFinished?: () => void;
 }) => {
   const [displayText, setDisplayText] = useState(isAI && isLast ? '' : message);
   const [isTyping, setIsTyping] = useState(isAI && isLast);
 
   useEffect(() => {
-    if (!isAI || !isLast) {
+    if (!isAI || !isLast || isAnalysing) {
       setDisplayText(message);
       setIsTyping(false);
       return;
@@ -579,7 +675,7 @@ const TypingMessage = ({
 
     if (displayText.length < message.length) {
       setIsTyping(true);
-      let index = 0;
+      let index = displayText.length;
       const interval = setInterval(() => {
         setDisplayText(message.substring(0, index + 1));
         index++;
@@ -595,7 +691,7 @@ const TypingMessage = ({
       return () => clearInterval(interval);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [message, isAI, isLast]);
+  }, [message, isAI, isLast, isAnalysing]);
 
   return (
     <StyledText

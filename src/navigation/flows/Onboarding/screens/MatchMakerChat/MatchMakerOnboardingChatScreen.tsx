@@ -19,7 +19,7 @@ type Props = NativeStackScreenProps<
 >;
 
 const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
-  const { type, onSuccess } = route.params ?? {};
+  const { type } = route.params ?? {};
 
   const { data: userData } = useUserDetailsQuery();
   const { data: welcomeData } = useWelcomeApiQuery();
@@ -83,23 +83,11 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
     [logEvent]
   );
 
-  // const onClose = useCallback(
-  //   (properties?: Record<string, unknown>) => {
-  //     logEvent('Chat Ended', properties);
-  //     onNavigateNext();
-  //     // if (navigation.canGoBack()) {
-  //     //   navigation.goBack();
-  //     // }
-  //   },
-  //   [logEvent, onNavigateNext]
-  // );
-
   const onPressStopChat = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Stop - Save Responses', props);
-      onNavigateNext();
     },
-    [logEvent, onNavigateNext]
+    [logEvent]
   );
 
   const onStopContinueChat = useCallback(
@@ -112,6 +100,20 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
   const onFirstMessage = useCallback(() => {
     logEvent('Chat Started', {});
   }, [logEvent]);
+
+  const onSuccess = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('Completed', props);
+      onNavigateNext();
+      //     // if (navigation.canGoBack()) {
+      //     //   navigation.goBack();
+      //     // }
+      // if (props?.call_ended_by !== 'swipe_back') {
+      //   onNavigateNext();
+      // }
+    },
+    [logEvent, onNavigateNext]
+  );
 
   return (
     <View style={styles.flex1}>

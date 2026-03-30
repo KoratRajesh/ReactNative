@@ -422,7 +422,6 @@ type PostOnboardingFlowStackParamList = {
       | 'Match Maker Result'
       | 'Schmoozed You'
       | 'Match Maker Widget';
-    onSuccess?: (properties?: Record<string, unknown>) => void;
     onClose?: () => void;
   };
 };

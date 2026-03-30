@@ -33,6 +33,7 @@ const styles = StyleSheet.create({
     top: 0,
   },
   bgOverlay: StyleSheet.absoluteFillObject,
+  bgWrap: StyleSheet.absoluteFillObject,
   botTriangleContainer: {
     left: 10,
     position: 'absolute',
@@ -94,6 +95,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   contentContainerStyle: { paddingBottom: dimensions[2] },
+  curatingLottie: {
+    height: dimensions[16],
+    width: '100%',
+  },
   divider: {
     backgroundColor: colors.typography.tDisabled,
     height: 1.2,
@@ -157,6 +162,22 @@ const styles = StyleSheet.create({
   },
   senderName: {
     color: colors.background.tidalGreen,
+  },
+  successContentWrap: { alignItems: 'center', gap: dimensions[8] },
+  successLottie: {
+    aspectRatio: 1,
+    height: dimensions[25],
+  },
+  successOverlay: {
+    gap: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  successText: {
+    color: colors.common.white,
+    textAlign: 'center',
   },
   thinkingContainer: {
     alignItems: 'center',
