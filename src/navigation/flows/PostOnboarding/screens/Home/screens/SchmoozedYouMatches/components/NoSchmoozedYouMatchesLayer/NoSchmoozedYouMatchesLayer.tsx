@@ -452,7 +452,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   useEffect(() => {
     if (!isAiProfileLifetime) {
       if (captureAboutMe || captureIdealMatch) {
-        setEmptyNudgeCards(['ai-profile', 'match-maker']);
+        setEmptyNudgeCards(['match-maker', 'ai-profile']);
       } else {
         setEmptyNudgeCards(['ai-profile']);
       }
