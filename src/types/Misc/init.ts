@@ -258,7 +258,7 @@ interface Init_Raw {
   };
   interest_categories: UserInterestCategoryRaw[];
   is_match_maker_monetization_enabled: boolean;
-  matchreaction_fab_variant: boolean;
+  matchreaction_fab_variant: string;
 }
 
 interface UserInterestCategoryRaw {

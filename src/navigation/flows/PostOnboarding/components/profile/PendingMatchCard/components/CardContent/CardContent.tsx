@@ -181,7 +181,7 @@ const CardContent = ({
           popular_profile_nudge_shown: profileNudgePrompted,
           from_shortcut: forShortcut,
           ab_exp: 'quick_action_button',
-          // ab_exp_var: initData?.aiBotData ? 'A' : 'B',
+          ab_exp_var: config?.matchreactionFabVariant ?? 'A',
           time_spent,
           has_compliment_balance:
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
@@ -190,6 +190,7 @@ const CardContent = ({
       });
     },
     [
+      config?.matchreactionFabVariant,
       availableItems?.itemsAvailable?.compliment,
       backgroundTime,
       data?.otherUserProfile,

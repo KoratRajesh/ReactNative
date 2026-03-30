@@ -210,10 +210,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         other_user_zodiac: u2Zodiac || 'not visible',
         are_zodiacs_same: areZodiacsSame,
         ab_exp: 'quick_action_button',
-        // ab_exp_var: initData?.aiBotData ? 'A' : 'B',
+        ab_exp_var: config?.matchreactionFabVariant ?? 'A',
         ...(flowName ? { flow: flowName } : {}),
       };
     }, [
+      config?.matchreactionFabVariant,
       flowName,
       isUndoProfile,
       recentMatches,

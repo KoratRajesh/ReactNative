@@ -456,7 +456,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         profileData?.popularProfileMeta?.isPopularProfile ?? false,
       from_shortcut: userProfile !== undefined,
       ab_exp: 'quick_action_button',
-      // ab_exp_var: initData?.aiBotData ? 'A' : 'B',
+      ab_exp_var: config?.matchreactionFabVariant ?? 'A',
       has_compliment_balance:
         (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
       has_supervibe_balance:
@@ -464,6 +464,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       caption_added: hasCaption ? 'yes' : 'no',
     };
   }, [
+    config?.matchreactionFabVariant,
     availableItems?.itemsAvailable?.compliment,
     availableItems?.itemsAvailable?.superlike,
     hasCaption,

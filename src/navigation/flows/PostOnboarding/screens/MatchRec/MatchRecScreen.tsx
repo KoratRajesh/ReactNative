@@ -1038,7 +1038,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }),
       is_snoozed_profile: !!undoProfile,
       ab_exp: 'quick_action_button',
-      // ab_exp_var: initData?.aiBotData ? 'A' : 'B',
+      ab_exp_var: initData?.matchreactionFabVariant ?? 'A',
       undo_balance: totalUndosLeft,
       undo_button_state: undoProfile
         ? 'NA'
@@ -1051,6 +1051,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       are_zodiacs_same: areZodiacsSame,
     };
   }, [
+    initData?.matchreactionFabVariant,
     route.params.props,
     flowName,
     complimentCount,
@@ -2255,7 +2256,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           is_snoozed_profile: !!undoProfile,
           undo_balance: totalUndosLeft,
           ab_exp: 'quick_action_button',
-          // ab_exp_var: initData?.aiBotData ? 'A' : 'B',
+          ab_exp_var: initData?.matchreactionFabVariant ?? 'A',
           undo_button_state: undoProfile
             ? 'NA'
             : latestUndoProfile
@@ -2272,6 +2273,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
     },
     [
+      initData?.matchreactionFabVariant,
       route.params.props,
       flowName,
       userDetails?.sunsign,
