@@ -25,6 +25,7 @@ type HomeScreenTabParamList = {
   Meet: {
     source?:
       | 'nav_bar'
+      | 'sy_empty_state'
       | 'meme_card'
       | 'match_maker_widget'
       | 'notification'
