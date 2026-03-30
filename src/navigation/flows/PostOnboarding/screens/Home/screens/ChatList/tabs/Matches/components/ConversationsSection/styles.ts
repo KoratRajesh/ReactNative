@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     paddingHorizontal: dimensions[5],
   },
-  wrapper: { gap: dimensions[1] },
+  wrapper: { gap: dimensions[1], marginTop: dimensions[3] },
 });
 
 export default styles;

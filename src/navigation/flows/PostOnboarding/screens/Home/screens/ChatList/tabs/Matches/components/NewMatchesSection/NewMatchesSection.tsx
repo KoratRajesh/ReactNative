@@ -350,7 +350,6 @@ const NewMatchesSection = () => {
       shownAskAiTooltipInNewMatch: true,
     });
   };
-
   return (
     <>
       <Show when={(chatrooms?.length ?? 0) > 0}>

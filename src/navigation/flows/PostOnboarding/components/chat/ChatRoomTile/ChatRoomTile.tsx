@@ -151,7 +151,6 @@ const ChatRoomTile = ({
       isUnread ? { color: colors.typography.vampireBlack } : styles.message,
     [isUnread]
   );
-
   return (
     <View style={styles.wrapper}>
       <View>
@@ -259,7 +258,6 @@ const MessageIconsRow = React.memo(
     if (!shouldShowIcons) {
       return null;
     }
-
     return (
       <View style={styles.iconRow}>
         <Show when={isSentBySelf}>

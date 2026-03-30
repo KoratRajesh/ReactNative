@@ -1,7 +1,7 @@
 import { JSX } from 'react';
 import { getChatTabs } from '../../tabs';
 
-const tabs = getChatTabs(true);
+const tabs = getChatTabs();
 export type IChatTab = typeof tabs[number];
 export interface Props {
   selectedTab?: IChatTab;
