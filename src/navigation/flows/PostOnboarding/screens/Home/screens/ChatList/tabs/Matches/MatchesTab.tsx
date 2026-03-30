@@ -32,6 +32,7 @@ import {
   sortChatRoomList,
   useAppAssets,
   useChatListQuery,
+  useGenieEventParams,
   useReferralNudgeTrigger,
   useUserDetailsQuery,
 } from '@hooks';
@@ -134,6 +135,7 @@ const MatchesTab = ({
       setRefreshing(false);
     }, 2000);
   }, [refetchNewMatches, refreshConversations]);
+  const { getCommonProperties } = useGenieEventParams();
   const openChatRoomsSheet = useCallback(async () => {
     chatRoomSheetRef.current?.present();
     setShowLinearGradient?.(true);
@@ -143,9 +145,11 @@ const MatchesTab = ({
       eventName: 'Ask AI CTA click',
       properties: {
         first_time_user: !value ? 'yes' : 'no',
+        cta: 'dating_coach',
+        ...getCommonProperties(),
       },
     });
-  }, [setShowLinearGradient]);
+  }, [getCommonProperties, setShowLinearGradient]);
   const _setShowAskAiFloatingButton = useCallback(
     (value: boolean) => {
       if (value !== showAskAiFloatingButton) {

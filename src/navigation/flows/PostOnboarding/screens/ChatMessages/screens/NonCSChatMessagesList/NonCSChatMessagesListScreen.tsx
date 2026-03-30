@@ -253,6 +253,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   }, [openSchmoozeAI]);
 
+  const selectedTab = route.params.selectedTab;
+  const fromRouteSelectedTab = useRef(false);
+  useEffect(() => {
+    if (!fromRouteSelectedTab.current && selectedTab === 1) {
+      fromRouteSelectedTab.current = true;
+      Keyboard.dismiss();
+      setGeneiSource('dating_coach_lottie');
+      setShownewGeneiView(true);
+    }
+  }, [selectedTab]);
+
   // const getMessageCount = async () => {
   //   try {
   //     const messagesCollection = await firestore()
@@ -930,6 +941,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   ]);
   const onChatIdeaPress = useCallback(() => {
     setActionType(AIHelperCallbackEnum.PERSONALIZE_TEXT);
+    setGeneiSource('dating_coach_button');
     setTimeout(() => {
       setShownewGeneiView(true);
     }, 1000);
@@ -1104,8 +1116,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const coachButtonVariant =
     remoteConfig().getString('dating_coach_button_variant') || 'A';
+  const [geneiSource, setGeneiSource] = useState<
+    'dating_coach_button' | 'dating_coach_lottie' | undefined
+  >(undefined);
   const onPressChatAssistant = useCallback(() => {
     setShownewGeneiView(true);
+    setGeneiSource('dating_coach_button');
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
       eventName: 'Dating Coach V3 Button',
@@ -1613,6 +1629,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       });
       setActionType(type);
       setMessageId(messageId);
+      setGeneiSource('dating_coach_button');
       setTimeout(() => {
         setShownewGeneiView(true);
       }, 1000);
@@ -1886,7 +1903,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       </Show>
                       <Show when={showGineeAi}>
                         <DatingCoachChatNudge
-                          onPressAskMe={() => setShownewGeneiView(true)}
+                          onPressAskMe={() => {
+                            setGeneiSource('dating_coach_button');
+                            setShownewGeneiView(true);
+                          }}
                         />
                       </Show>
                       <InputBox
@@ -1929,6 +1949,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   navHeaderHeight={navHeaderHeight}
                   otherUserData={otherUserData ?? undefined}
                   selfId={selfUserId}
+                  source={geneiSource}
                   avatarUrl={
                     isDeleted
                       ? icon ?? ''

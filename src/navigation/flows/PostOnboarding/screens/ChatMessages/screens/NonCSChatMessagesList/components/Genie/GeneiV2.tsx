@@ -13,6 +13,7 @@ import {
   DatingIdeasIcon,
 } from '@components/oasis/Icon/OtherIcons';
 import { ActionType } from './types';
+import { useGenieEventParams } from '@hooks/genie';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useOtherUserDetailsQuery } from '@hooks';
@@ -100,6 +101,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       actionType,
       messageId,
       clearAiHelperCallback,
+      source,
     },
     ref
   ) => {
@@ -143,6 +145,17 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       gender === 'male' ? 'him' : gender === 'female' ? 'her' : 'them';
     const possessivePronoun =
       gender === 'male' ? 'his' : gender === 'female' ? 'her' : 'their';
+
+    const interactionFlow = useRef<string>('');
+    const viewType = useRef<'grid' | 'chip' | 'none'>('none');
+    const { logGenieEvent } = useGenieEventParams({
+      chatRoomId,
+      selfId,
+      otherUserId: otherUserData?.userId,
+      source,
+      interactionFlow,
+      viewType,
+    });
 
     const createChatRoomMutation = useCreateGenieChatRoomMutation();
     const { mutate: sendGenieMessageMutation, isLoading } =
@@ -209,7 +222,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
 
     useEffect(() => {
       return () => {
-        return;
+        // return; // todo amir remove this
         console.log(createdChatRoomId, '>>cleaning up genie chatroom');
         if (!createdChatRoomId) return;
         clearSessionId(createdChatRoomId);
@@ -321,7 +334,9 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         parentMessageId,
         isRetry: false,
       });
+
       // Clear reply message and selected nested message after sending
+      interactionFlow.current = 'user_input';
       if (replyMessage && selectedNestedMessage) {
         replyMessaagesRef.current.push({
           id: parentMessageId,
@@ -331,6 +346,9 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         setReplyMessage(null);
         setSelectedNestedMessage(null);
       }
+      logGenieEvent('Option Selected', {
+        user_input_text: text,
+      });
     };
 
     const lastMessageRef = useRef(lastMessage);
@@ -346,16 +364,21 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           parentMessageId || lastOtherMessage?.message_id || '';
         let text = '';
         if (type === ActionType.REPLY_TO_MESSAGE) {
+          interactionFlow.current = 'reply_to_message';
           text = `Can you suggest a few ideas on how to reply to ${otherUserData?.firstName} recent text`;
         } else if (type === ActionType.CONVERSATION_STARTER_V2) {
+          interactionFlow.current = 'start_a_conversation';
           text =
             'Hey, can you suggest conversation starter ideas for ' +
             otherUserData?.firstName;
         } else if (type === ActionType.EXPLAIN_MESSAGE) {
+          interactionFlow.current = 'explain_message';
           text = `I didn't understand the selected message. Can you explain it in simple words?`;
         } else if (type === ActionType.PROFILE_SUMMARY) {
+          interactionFlow.current = 'profile_summary';
           text = `${otherUserData?.firstName}'s profile summary`;
         } else if (type === ActionType.DATING_IDEAS) {
+          interactionFlow.current = 'date_ideas';
           text = `Can you suggest some fun dating ideas for me and ${otherUserData?.firstName}?`;
         }
         const messageWithModel = getMessageModel(
@@ -371,7 +394,6 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           undefined,
           undefined
         );
-        console.log('>>messageWithModel', messageWithModel);
         sendGenieMessageMutation({
           botType: type,
           chatRoomId: createdChatRoomId,
@@ -381,12 +403,14 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           otherUserId: otherUserData?.userId ?? 0,
           parentMessageId: _parentMessageId,
         });
+        logGenieEvent('Option Selected');
       },
       [
         chatRoomId,
         createdChatRoomId,
         isLoading,
         lastOtherMessage?.message_id,
+        logGenieEvent,
         otherUserData?.firstName,
         otherUserData?.userId,
         selfId,
@@ -420,6 +444,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
 
     const handleSendImage = useCallback(
       (localImagePath: string) => {
+        interactionFlow.current = 'send_image';
         if (isLoading) {
           return;
         }
@@ -451,15 +476,17 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
             });
           },
         });
+        logGenieEvent('Option Selected');
       },
       [
-        chatRoomId,
-        createdChatRoomId,
-        navigation,
-        otherUserData?.userId,
-        selfId,
-        sendGenieMessageMutation,
         isLoading,
+        navigation,
+        logGenieEvent,
+        createdChatRoomId,
+        selfId,
+        chatRoomId,
+        otherUserData?.userId,
+        sendGenieMessageMutation,
       ]
     );
     const onReplyToMessage = useCallback(
@@ -472,7 +499,6 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       },
       []
     );
-
     return (
       <Pressable
         style={{ flex: 1 }}
@@ -530,17 +556,20 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                   notRepliedToPreviousMesssage={notRepliedToPreviousMesssage}
                   objectPronoun={objectPronoun}
                   possessivePronoun={possessivePronoun}
+                  setViewType={() => (viewType.current = 'grid')}
                   onSendAction={handleSendAction}
                 />
               )}
               <View onLayout={onInputBoxLayout}>
                 <ChatInputBox
                   avatarUrl={avatarUrl}
+                  hasMessages={hasMessages}
                   isLoading={isLoading}
                   notRepliedToPreviousMesssage={notRepliedToPreviousMesssage}
                   objectPronoun={objectPronoun}
                   possessivePronoun={possessivePronoun}
                   replyMessage={selectedNestedMessage}
+                  setViewType={() => (viewType.current = 'chip')}
                   onActionSend={handleSendAction}
                   onSend={handleSend}
                   onSendImage={handleSendImage}
@@ -621,6 +650,7 @@ const EmptyState = React.memo(
     notRepliedToPreviousMesssage,
     onSendAction,
     isLoading,
+    setViewType,
   }: {
     avatarUrl?: string;
     keyboardVisible: boolean;
@@ -629,6 +659,7 @@ const EmptyState = React.memo(
     possessivePronoun?: string;
     onSendAction?: (type: ActionType) => void;
     isLoading?: boolean;
+    setViewType?: () => void;
   }) => {
     const quickActionsOpacity = useRef(new Animated.Value(1)).current;
     const quickActionsMaxHeight = useRef(new Animated.Value(300)).current;
@@ -654,7 +685,10 @@ const EmptyState = React.memo(
         title: 'Conversation starter',
         icon: <MessageIcon />,
         disabled: isLoading ? true : false,
-        onPress: () => onSendAction?.(ActionType.CONVERSATION_STARTER_V2),
+        onPress: () => {
+          setViewType?.();
+          onSendAction?.(ActionType.CONVERSATION_STARTER_V2);
+        },
       },
       {
         title: 'Profile summary',
@@ -675,19 +709,28 @@ const EmptyState = React.memo(
         title: `How to reply ${objectPronoun}?`,
         disabled: isLoading ? true : !notRepliedToPreviousMesssage,
         icon: <WriteIcon />,
-        onPress: () => onSendAction?.(ActionType.REPLY_TO_MESSAGE),
+        onPress: () => {
+          setViewType?.();
+          onSendAction?.(ActionType.REPLY_TO_MESSAGE);
+        },
       },
       {
         title: `Explain ${possessivePronoun} message`,
         disabled: isLoading ? true : !notRepliedToPreviousMesssage,
         icon: <ExplainIcon />,
-        onPress: () => onSendAction?.(ActionType.EXPLAIN_MESSAGE),
+        onPress: () => {
+          setViewType?.();
+          onSendAction?.(ActionType.EXPLAIN_MESSAGE);
+        },
       },
       {
         title: 'Dating ideas',
         disabled: isLoading ? true : false,
         icon: <DatingIdeasIcon />,
-        onPress: () => onSendAction?.(ActionType.DATING_IDEAS),
+        onPress: () => {
+          setViewType?.();
+          onSendAction?.(ActionType.DATING_IDEAS);
+        },
       },
     ];
 
@@ -1912,6 +1955,8 @@ const ChatInputBox = React.memo(
     onClearReplyMessage,
     onSendImage,
     replyMessage,
+    hasMessages,
+    setViewType,
   }: {
     onSend: (text: string, botType: BotType) => void;
     isLoading?: boolean;
@@ -1923,6 +1968,8 @@ const ChatInputBox = React.memo(
     onClearReplyMessage?: () => void;
     onSendImage?: (localImagePath: string) => void;
     replyMessage?: GenieMessageModel['content']['messages'][number] | null;
+    hasMessages?: boolean;
+    setViewType?: () => void;
   }) => {
     const [chatMessage, setChatMessage] = useState('');
 
@@ -1938,7 +1985,10 @@ const ChatInputBox = React.memo(
         title: 'Conversation starter',
         icon: <MessageIcon />,
         disabled: isLoading ? true : false,
-        onPress: () => onActionSend?.(ActionType.CONVERSATION_STARTER_V2),
+        onPress: () => {
+          setViewType?.();
+          onActionSend?.(ActionType.CONVERSATION_STARTER_V2);
+        },
       },
       {
         title: 'Profile summary',
@@ -1953,31 +2003,43 @@ const ChatInputBox = React.memo(
           />
         ),
         disabled: isLoading ? true : false,
-        onPress: () => onActionSend?.(ActionType.PROFILE_SUMMARY),
+        onPress: () => {
+          setViewType?.();
+          onActionSend?.(ActionType.PROFILE_SUMMARY);
+        },
       },
       {
         title: `How to reply ${objectPronoun}?`,
         disabled: isLoading ? true : !notRepliedToPreviousMesssage,
         icon: <WriteIcon />,
-        onPress: () => onActionSend?.(ActionType.REPLY_TO_MESSAGE),
+        onPress: () => {
+          setViewType?.();
+          onActionSend?.(ActionType.REPLY_TO_MESSAGE);
+        },
       },
       {
         title: `Explain ${possessivePronoun} message`,
         disabled: isLoading ? true : !notRepliedToPreviousMesssage,
         icon: <ExplainIcon />,
-        onPress: () => onActionSend?.(ActionType.EXPLAIN_MESSAGE),
+        onPress: () => {
+          setViewType?.();
+          onActionSend?.(ActionType.EXPLAIN_MESSAGE);
+        },
       },
       {
         title: 'Dating ideas',
         disabled: isLoading ? true : false,
         icon: <DatingIdeasIcon />,
-        onPress: () => onActionSend?.(ActionType.DATING_IDEAS),
+        onPress: () => {
+          setViewType?.();
+          onActionSend?.(ActionType.DATING_IDEAS);
+        },
       },
     ];
     const replyText = replyMessage?.text;
     return (
       <View style={{ marginTop: dimensions[3] }}>
-        {!replyMessage && (
+        {!replyMessage && hasMessages ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <Pressable
               style={{
@@ -2017,7 +2079,7 @@ const ChatInputBox = React.memo(
               ))}
             </Pressable>
           </ScrollView>
-        )}
+        ) : null}
 
         <View
           style={{
