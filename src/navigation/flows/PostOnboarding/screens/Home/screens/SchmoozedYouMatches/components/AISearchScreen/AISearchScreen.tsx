@@ -865,7 +865,6 @@ const AISearchScreen = ({ navigation, route }) => {
           }}
         >
           <Pressable
-            disabled={item.revealed}
             style={styles.globalSearchItemPressable}
             onPress={async () => {
               logEvent(EventEnum.AISearchResult, 'Profile Clicked', {
@@ -880,6 +879,20 @@ const AISearchScreen = ({ navigation, route }) => {
                   ? 'quick_action_button'
                   : 'manual_input',
               });
+              if (item.revealed) {
+                navigation.navigate('MatchSuggestion', {
+                  type: 'pending',
+                  parent: 'meme-swipe',
+                  animation: 'slide_from_bottom',
+                  globalSearchSelectedProfile:
+                    revealPendingMatchesData?.pages?.[0]?.pendingMatches.find(
+                      (p) => p.otherUserProfile.userId === item.userId
+                    ),
+                  screenType: 'U1_AI_SEARCH_REVEAL',
+                  undoFrom: 'global-ai-search',
+                });
+                return;
+              }
               logEvent(
                 EventEnum.AISearchResult,
                 'Profile Mini-Reveal - Appeared',
@@ -1013,6 +1026,7 @@ const AISearchScreen = ({ navigation, route }) => {
       navigation,
       profileCompletion,
       revealPendingMatchMutation,
+      revealPendingMatchesData?.pages,
       searchTerm,
       source,
       sourceForEvent,

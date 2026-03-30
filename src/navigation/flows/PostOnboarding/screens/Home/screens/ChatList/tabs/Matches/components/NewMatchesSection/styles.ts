@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     paddingHorizontal: dimensions[5],
   },
-  wrapper: { flex: 1, gap: dimensions[3] },
+  wrapper: { gap: dimensions[3] },
 });
 
 export default styles;

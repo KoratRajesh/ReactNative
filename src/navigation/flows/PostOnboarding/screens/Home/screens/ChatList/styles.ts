@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   card: {
@@ -39,10 +39,6 @@ const styles = StyleSheet.create({
   },
   talkToUsWrap: {
     alignItems: 'center',
-    backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thick,
     flexDirection: 'row',
     gap: dimensions[1],
     height: dimensions[8],

@@ -2,14 +2,16 @@ import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
 import { useAvailableCommunitiesQuery, useChatUnreadQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../types';
-import { HeaderProfileButton } from '../../../../components';
 import { Props } from './types';
 import TabBar from '../TabBar';
-import { View } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { Pressable, View } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { getChatTabs } from '../../tabs';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { NewMatchesSection } from '../../tabs/Matches/components';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const Header = ({
   selectedTab,
@@ -20,24 +22,27 @@ const Header = ({
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { data: unreadData } = useChatUnreadQuery();
-  const { data: communityAvailaibilityData } = useAvailableCommunitiesQuery({});
-  const TABS = getChatTabs((communityAvailaibilityData?.data.length ?? 0) > 0);
+  const { data: communityData } = useAvailableCommunitiesQuery({});
+  const showCommunityTab = (communityData?.data.length ?? 0) > 0;
+  const TABS = getChatTabs(showCommunityTab);
 
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');
   };
 
-  const navigateToProfileScreen = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: { initialCard: 'SUBSCRIPTION' },
-    });
-  };
-
   return (
-    <>
+    <LinearGradient
+      colors={['#DBEEFC', '#B5DDF7']}
+      end={{ x: 0, y: 1 }}
+      start={{ x: 0, y: 0 }}
+      style={{
+        borderBottomRightRadius: borderRadii.xl,
+        borderBottomLeftRadius: borderRadii.xl,
+        gap: dimensions[3],
+        paddingBottom: dimensions[4],
+      }}
+    >
       <View style={styles.header}>
-        <HeaderProfileButton onPress={navigateToProfileScreen} />
         <View style={styles.headingWrapper}>
           <OutlinedText variant="h2-pro">Chats</OutlinedText>
         </View>
@@ -62,14 +67,23 @@ const Header = ({
           </Show>
         </View>
       </View>
-      <View style={styles.tabSwitcherWrapper}>
-        <TabBar
-          initialValue={selectedTab}
-          options={TABS}
-          onChange={changeSelectedTab}
-        />
-      </View>
-    </>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingHorizontal: dimensions[4],
+        }}
+      >
+        <Pressable>
+          <TabBar
+            initialValue={selectedTab}
+            options={TABS}
+            onChange={changeSelectedTab}
+          />
+        </Pressable>
+      </ScrollView>
+      {selectedTab === 'Matches' && <NewMatchesSection />}
+    </LinearGradient>
   );
 };
 

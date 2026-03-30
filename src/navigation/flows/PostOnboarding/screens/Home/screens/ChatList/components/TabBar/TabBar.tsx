@@ -84,7 +84,7 @@ const TabBar = ({ options, initialValue, onChange }: Props) => {
         <View style={styles.singleTabWrapper}>
           <StyledText
             style={isSelected ? styles.selectedChipText : styles.onyxText}
-            variant={isSelected ? 'b2-b' : 'b2-m'}
+            variant={'b2-m'}
           >
             {option === 'Matches' ? (isUnderage ? 'BFF' : 'Matches') : option}
           </StyledText>
@@ -97,9 +97,6 @@ const TabBar = ({ options, initialValue, onChange }: Props) => {
             <View style={styles.unreadIcon} />
           </Show>
         </View>
-        <Show when={isSelected}>
-          <View style={styles.selectedChipBar} />
-        </Show>
       </Pressable>
     );
   });
