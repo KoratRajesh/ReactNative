@@ -4,6 +4,7 @@ import { Props } from './types';
 import MatchMakerChatWrapper from '@navigation/flows/Common/ScreenWrappers/MatchMakerChatWrapper/MatchMakerChatWrapper';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useFetchInitData } from '@hooks';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
   const { type, source, onSuccess } = route.params;
@@ -62,6 +63,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
 
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
+      primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
       logEvent('Completed', props);
       // if (props?.call_ended_by !== 'swipe_back') {
       if (navigation.canGoBack()) {
