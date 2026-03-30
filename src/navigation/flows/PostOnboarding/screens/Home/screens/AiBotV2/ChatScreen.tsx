@@ -1595,7 +1595,7 @@ const FooterComponent = React.memo(
                 <PrimaryButton
                   borderWidth={0}
                   isDisabled={isLoading}
-                  label={havePreviousContext ? 'Resume call' : 'Call'}
+                  label={'Call'}
                   size={'lgStreach'}
                   variant={'aquaGreen'}
                   icon={
@@ -1629,14 +1629,7 @@ const FooterComponent = React.memo(
         ) : (
           <Animated.View style={styles.inputViewContainer}>
             <View style={styles.inputRowContainer}>
-              <View
-                style={[
-                  styles.inputBorder,
-                  {
-                    paddingTop: parentMessage ? dimensions[2] : dimensions[2.5],
-                  },
-                ]}
-              >
+              <View style={styles.inputBorder}>
                 <Show when={!!parentMessage}>
                   <View style={styles.parentMessageContainer}>
                     <View style={styles.parentMessageContent}>
@@ -1699,28 +1692,29 @@ const FooterComponent = React.memo(
                         }}
                       />
                     </Pressable>
-                  ) : null}
-                  <Animated.View
-                    pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
-                    style={[
-                      styles.sendButtonContainer,
-                      {
-                        opacity: sendButtonOpacity,
-                        transform: [{ scale: sendButtonScale }],
-                      },
-                    ]}
-                  >
-                    <Pressable
-                      hitSlop={dimensions[2]}
-                      style={styles.sendButtonInner}
-                      onPress={() => sendTextMessage(chatMessage)}
+                  ) : (
+                    <Animated.View
+                      pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
+                      style={[
+                        styles.sendButtonContainer,
+                        {
+                          opacity: sendButtonOpacity,
+                          transform: [{ scale: sendButtonScale }],
+                        },
+                      ]}
                     >
-                      <FastImage
-                        source={require('@images/chat-screen/sendbutton.webp')}
-                        style={styles.sendButtonImage}
-                      />
-                    </Pressable>
-                  </Animated.View>
+                      <Pressable
+                        hitSlop={dimensions[2]}
+                        style={styles.sendButtonInner}
+                        onPress={() => sendTextMessage(chatMessage)}
+                      >
+                        <FastImage
+                          source={require('@images/chat-screen/sendbutton.webp')}
+                          style={styles.sendButtonImage}
+                        />
+                      </Pressable>
+                    </Animated.View>
+                  )}
                 </View>
               </View>
               {!!shouldShowCallButton && !!isCallingEnabled ? (

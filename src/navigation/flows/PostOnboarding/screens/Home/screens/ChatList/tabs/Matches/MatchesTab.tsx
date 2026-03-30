@@ -7,11 +7,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  ConversationsSection,
-  MatchesEmptyStates,
-  NewMatchesSection,
-} from './components';
+import { ConversationsSection, MatchesEmptyStates } from './components';
 import {
   FlatList,
   RefreshControl,
@@ -175,7 +171,6 @@ const MatchesTab = ({
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <NewMatchesSection />
         <ConversationsSection maxVisibleCount={maxVisibleConversations} />
       </ScrollView>
       {!!showAskAiFloatingButton && (
