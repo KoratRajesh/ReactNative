@@ -401,6 +401,7 @@ interface UserAppConfig {
   };
   syAdvancedFilterFTUEShown: boolean;
   undoTipsShown: boolean;
+  shownQuickThingsInMMChat: boolean;
 }
 
 interface Chat {

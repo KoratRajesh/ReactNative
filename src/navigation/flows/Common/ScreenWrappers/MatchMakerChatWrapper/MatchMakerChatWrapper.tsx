@@ -32,6 +32,8 @@ import {
   useStartMatchMakerChatQuery,
   useUserDetailsQuery,
   useEndMatchMakerChatMutation,
+  useFetchInitData,
+  useInitDataMutation,
 } from '@hooks';
 import { LeftAngleTriangle2 } from '@components/shapes/Triangle/Triangle';
 import { Props } from './types';
@@ -81,7 +83,17 @@ const MatchMakerChatWrapper = ({
 
   const { data: userData } = useUserDetailsQuery();
   const userName = userData?.firstName || 'You';
-  // const { data: configData } = useFetchInitData({});
+  const { data: configData } = useFetchInitData({});
+  const { mutate: initMutate } = useInitDataMutation();
+
+  const shownQuickThingsInMMChat =
+    configData?.userAppConfig?.shownQuickThingsInMMChat ?? false;
+  const [hideHeader, setHideHeader] = useState(shownQuickThingsInMMChat);
+  useEffect(() => {
+    if (shownQuickThingsInMMChat) {
+      setHideHeader(true);
+    }
+  }, [shownQuickThingsInMMChat]);
 
   const queryClient = useQueryClient();
   const messagesKey = QueryKeyGenerator.MatchMakerChatMessages(type);
@@ -175,9 +187,11 @@ const MatchMakerChatWrapper = ({
       ? 'Share your story with Riya'
       : 'Riya find your "Best match"';
 
-  const [showHeader, setShowHeader] = useState(false);
   const onPressCloseHeader = () => {
-    setShowHeader(true);
+    setHideHeader(true);
+    if (!shownQuickThingsInMMChat) {
+      initMutate({ shownQuickThingsInMMChat: true });
+    }
   };
 
   const confirmationModalRef = useRef<CenterModalRef>(null);
@@ -252,7 +266,7 @@ const MatchMakerChatWrapper = ({
   }, [messages, scrollToEnd]);
 
   const chatListRef = useRef<FlashListRef<MatchMakerChatListItem>>(null);
-  const headerView = showHeader ? null : (
+  const headerView = hideHeader ? null : (
     <View style={styles.headerView}>
       <View style={styles.headerTitleWrap}>
         <StyledText style={styles.headerTitle} variant="c1-m">

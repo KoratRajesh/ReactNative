@@ -438,6 +438,8 @@ const transformInitData = (rawData: Init_Raw) => {
       syAdvancedFilterFTUEShown:
         rawData.user_app_config.syAdvancedFilterFTUEShown ?? false,
       undoTipsShown: rawData.user_app_config.undoTipsShown ?? false,
+      shownQuickThingsInMMChat:
+        rawData.user_app_config.shownQuickThingsInMMChat ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
