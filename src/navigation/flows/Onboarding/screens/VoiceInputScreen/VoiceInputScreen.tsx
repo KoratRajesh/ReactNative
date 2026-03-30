@@ -60,12 +60,12 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         eventType,
         eventName,
         properties: {
-          ...(properties ?? {}),
           cta: type === 'about_me' ? 'talk_to_riya' : 'tap_to_speak',
           source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
           onboarding_mode: userData?.flowName,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          ...(properties ?? {}),
         },
       });
     },
@@ -138,6 +138,13 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     [logEvent]
   );
 
+  const onTalkToRiyaPress = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('CTA Clicked', props);
+    },
+    [logEvent]
+  );
+
   const onPressChat = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('CTA Clicked', props);
@@ -174,6 +181,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         onSelectLanguage={onSelectLanguage}
         onStopContinueCall={onStopContinueCall}
         onSuccess={onSuccess}
+        onTalkToRiyaPress={onTalkToRiyaPress}
         onTapToSpeak={onTapToSpeak}
       />
     </View>

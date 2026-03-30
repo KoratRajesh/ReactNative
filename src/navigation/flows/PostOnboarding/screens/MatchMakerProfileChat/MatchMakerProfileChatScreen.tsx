@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { View } from 'react-native';
-import { MatchMakerChatWrapper } from '../../../Common/ScreenWrappers/MatchMakerChatWrapper/MatchMakerChatWrapper';
 import { Props } from './types';
+import MatchMakerChatWrapper from '@navigation/flows/Common/ScreenWrappers/MatchMakerChatWrapper/MatchMakerChatWrapper';
 
 const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
   const { type, source, onSuccess } = route.params;

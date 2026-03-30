@@ -243,6 +243,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
     return 'both_not_started';
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
 
+  const { data: config } = useFetchInitData();
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
   const logMeetScreenEvent = useCallback(
     async (
       eventType: EventEnum,
@@ -266,6 +268,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
           match_maker_state: matchMakerState,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           source, //Match Maker Call
           ...voiceAnalytics,
           ...(properties ?? {}),
@@ -274,6 +278,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       });
     },
     [
+      matchmakerTextVariant,
       source,
       voiceAnalytics,
       matchMakerState,
@@ -352,6 +357,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
             curation_id: curatedForYou?.curationId,
             // filter: <Matchmaker></Matchmaker>
             flow: 'match_maker',
+            matchmaker_onboarding_variant:
+              matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
             ...voiceAnalytics,
           }
         : {};
@@ -443,6 +450,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      matchmakerTextVariant,
       voiceAnalytics,
       logMeetScreenEvent,
       availableItems?.itemsAvailable.u1AiSearchReveal,

@@ -285,11 +285,13 @@ const VoiceInputWrapper = ({
         const duration = callStartTimeRef.current
           ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
           : 0;
-        onSuccess?.({
-          call_duration: duration,
-          session_id: sessionId.current,
-          call_ended_by: 'back_button',
-        });
+        if (duration > 0) {
+          onSuccess?.({
+            call_duration: duration,
+            session_id: sessionId.current,
+            call_ended_by: 'back_button',
+          });
+        }
         hasNavigatedRef.current = true;
         pcClient.disconnect();
         return false;
