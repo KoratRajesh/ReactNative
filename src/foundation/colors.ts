@@ -30,6 +30,7 @@ const colors = {
     fluorescentYellow: '#fffc00',
     handleColor: '#CBE4F5',
     queenBlue: '#456B84',
+    darkSlateBlue: '#435768',
   },
   background: {
     arcticBlue: '#DEEDF7',

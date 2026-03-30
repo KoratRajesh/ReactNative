@@ -228,7 +228,7 @@ type BotType =
   | 'PROFILE_SUMMARY'
   | 'FREE_TEXT'
   | 'FREE_TEXT_REPLY'
-  | 'DATING_IDEAS';
+  | 'DATE_IDEAS';
 
 type GenieMessageModel = {
   messageId: string;
@@ -251,6 +251,9 @@ type GenieMessageModel = {
       tabName: string;
       messages: { text: string; subHeader: string; suggestionId?: string }[];
     }[];
+    casual: string[];
+    adventure: string[];
+    vibe: string[];
   };
   sender: number;
   appsideTimestamp?: number;
@@ -316,6 +319,9 @@ type GenieMessageModelRaw = {
         suggestion_id?: string;
       }
     ];
+    casual: string[];
+    adventure: string[];
+    vibe: string[];
     about?: string[];
     into?: string[];
     impress?: string[];

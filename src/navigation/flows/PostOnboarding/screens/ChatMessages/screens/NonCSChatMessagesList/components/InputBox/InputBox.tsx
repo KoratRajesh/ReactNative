@@ -60,6 +60,7 @@ const InputBox = ({
   profileSectionReply,
   onClearProfileSctionReply,
   hideAIAssistant = false,
+  isEmptyChat = false,
   onMessageSend,
   coachButtonVariant = 'A',
 }: Props) => {
@@ -84,6 +85,7 @@ const InputBox = ({
   const wrapperStyle = {
     paddingBottom: 0,
   };
+
   const textInputRef = useRef<ChatInputboxRef>(null);
   const { data } = usePopulateChatInputQuery();
 
@@ -95,7 +97,11 @@ const InputBox = ({
   }, [profileSectionReply]);
 
   const { data: featureDetails } = useChatAssistantDetailsQuery();
-
+  useEffect(() => {
+    if (isAIAssistantVisible && isEmptyChat) {
+      setIsAIAssistantVisible(false);
+    }
+  }, [isAIAssistantVisible, isEmptyChat]);
   useEffect(() => {
     if (data) {
       textInputRef.current?.setText(data?.text);

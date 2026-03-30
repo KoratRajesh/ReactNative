@@ -131,6 +131,8 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
+import LottieView from 'lottie-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -1530,10 +1532,33 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const hoursLeft = useMemo(() => {
     return Math.floor(msLeft / constants.MS_IN_HOUR);
   }, [msLeft]);
-
+  const { data: chatMessages } = useChatMessagesQuery({
+    chatRoomId,
+  });
+  const messagesData = useMemo(() => {
+    const flatMessages = chatMessages?.pages.flat() || [];
+    return flatMessages;
+  }, [chatMessages?.pages]);
   const isEmptyChat = useMemo(() => {
     return data?.lastMessageDetails === null && !isDeleted;
   }, [data?.lastMessageDetails, isDeleted]);
+  const _isEmptyChat = useMemo(() => {
+    const userMessages = messagesData.filter((message) =>
+      [
+        'text',
+        'media',
+        'mediaReply',
+        'textReply',
+        'aiGift',
+        'matchUserAction',
+        'clickableLink',
+        'povReply',
+        'csQueryInitiation',
+        'profileSectionReply',
+      ].includes(message.type)
+    );
+    return userMessages.length === 0;
+  }, [messagesData]);
 
   const showTimerHeader = useMemo(() => {
     const isDeleted =
@@ -1748,6 +1773,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     canBuyReadReceipt &&
     !showReadReceiptContainer &&
     !showSecondReadReceiptNudge;
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1839,6 +1865,61 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   usermatchType={route.params.usermatchType}
                   onReportProfile={onReportProfile}
                 />
+                {!!_isEmptyChat && (
+                  <TouchableOpacity
+                    style={{
+                      paddingHorizontal: dimensions[4],
+                      marginBottom: dimensions[3],
+                    }}
+                    onPress={() => setShownewGeneiView(true)}
+                  >
+                    <LinearGradient
+                      colors={['#0E5E91', '#03253A']}
+                      end={{ x: 1, y: 0 }}
+                      start={{ x: 0, y: 0 }}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: 12,
+                        borderRadius: 40,
+                      }}
+                    >
+                      <View
+                        style={{
+                          flex: 1,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <FastImage
+                          source={require('@images/chat-screen/dating-coach.webp')}
+                          style={{
+                            height: 36,
+                            aspectRatio: 1,
+                            marginRight: dimensions[2],
+                          }}
+                        />
+                        <StyledText
+                          variant="b1-m"
+                          style={{
+                            color: colors.typography.typoWhite,
+                            flexShrink: 1,
+                          }}
+                        >
+                          I know {otherUserData?.firstName} profile. Ask me
+                          anything.
+                        </StyledText>
+                      </View>
+                      <LottieView
+                        autoPlay
+                        loop
+                        source={require('@lottie/common/arrow-2.json')}
+                        style={{ height: 30, aspectRatio: 1 }}
+                      />
+                    </LinearGradient>
+                  </TouchableOpacity>
+                )}
                 <Show when={otherUserData?.userId === 18868}>
                   <InstagramFollowContainer />
                 </Show>
@@ -1913,6 +1994,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                         chatRoomId={chatRoomId}
                         coachButtonVariant={coachButtonVariant}
                         hideAIAssistant={showGineeAi}
+                        isEmptyChat={_isEmptyChat}
                         prefilledInput={prefilledInput}
                         profileSectionReply={profileReplyInfo}
                         scrollToBottom={scrollToBottom}
@@ -1927,42 +2009,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </Show>
                 </Show>
               </KeyboardAdjustableFrame>
-              <Animated.View
-                style={[
-                  {
-                    position: 'absolute',
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    bottom: 0,
-                  },
-                  genieAnimatedStyle,
-                ]}
-              >
-                <GeneiV2
-                  ref={newGenieViewRef}
-                  actionType={actionType}
-                  chatRoomId={chatRoomId}
-                  clearAiHelperCallback={clearAiHelperCallback}
-                  lastMessage={lastMessage}
-                  messageId={messageId}
-                  navHeaderHeight={navHeaderHeight}
-                  otherUserData={otherUserData ?? undefined}
-                  selfId={selfUserId}
-                  source={geneiSource}
-                  avatarUrl={
-                    isDeleted
-                      ? icon ?? ''
-                      : avatarUrl.includes('cloudinary')
-                      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
-                          avatarUrl
-                        )}`
-                      : avatarUrl
-                  }
-                  onClose={() => setShownewGeneiView(false)}
-                  onCopyMessage={onCopyMessage}
-                />
-              </Animated.View>
             </View>
           </View>
         </ReplyOnSectionContext.Provider>
@@ -2188,6 +2234,42 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       {!!chatRoomId && !isSchmoozeStoriesChatRoom && (
         <LongPressCopilotView chatRoomId={chatRoomId} />
       )}
+      <Animated.View
+        style={[
+          {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0,
+          },
+          genieAnimatedStyle,
+        ]}
+      >
+        <GeneiV2
+          ref={newGenieViewRef}
+          actionType={actionType}
+          chatRoomId={chatRoomId}
+          clearAiHelperCallback={clearAiHelperCallback}
+          lastMessage={lastMessage}
+          messageId={messageId}
+          navHeaderHeight={navHeaderHeight}
+          otherUserData={otherUserData ?? undefined}
+          selfId={selfUserId}
+          source={geneiSource}
+          avatarUrl={
+            isDeleted
+              ? icon ?? ''
+              : avatarUrl.includes('cloudinary')
+              ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                  avatarUrl
+                )}`
+              : avatarUrl
+          }
+          onClose={() => setShownewGeneiView(false)}
+          onCopyMessage={onCopyMessage}
+        />
+      </Animated.View>
     </BottomSheetProvider>
   );
 };

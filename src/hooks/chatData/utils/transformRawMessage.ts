@@ -561,6 +561,9 @@ export const transformGenieMessage = (
     createdAt: rawMessage.created_at,
     updatedAt: rawMessage.updated_at,
     content: {
+      casual: rawMessage.content.casual,
+      adventure: rawMessage.content.adventure,
+      vibe: rawMessage.content.vibe,
       header: rawMessage.content.header,
       sectionType: rawMessage.content.section_type,
       messages: (rawMessage.content.messages || []).map((message) => ({
