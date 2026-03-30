@@ -9,7 +9,6 @@ export interface Props {
     | 'Match Maker Widget'
     | 'Onboarding';
   onSuccess?: (properties?: Record<string, unknown>) => void;
-  onClose?: (properties?: Record<string, unknown>) => void;
   onFirstMessage?: () => void;
   onError?: (error: string) => void;
   onEndPress?: (properties?: Record<string, unknown>) => void;

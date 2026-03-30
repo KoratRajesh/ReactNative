@@ -18,7 +18,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
         flow="matchmaker_tab"
         source={source}
         type={type}
-        onClose={onClose}
+        onPressStopChat={onClose}
         onSuccess={onSuccess}
       />
     </View>

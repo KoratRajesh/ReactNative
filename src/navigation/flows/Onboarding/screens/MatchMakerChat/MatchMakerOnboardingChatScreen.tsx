@@ -83,22 +83,23 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
     [logEvent]
   );
 
-  const onClose = useCallback(
-    (properties?: Record<string, unknown>) => {
-      logEvent('Chat Ended', properties);
-      onNavigateNext();
-      // if (navigation.canGoBack()) {
-      //   navigation.goBack();
-      // }
-    },
-    [logEvent, onNavigateNext]
-  );
+  // const onClose = useCallback(
+  //   (properties?: Record<string, unknown>) => {
+  //     logEvent('Chat Ended', properties);
+  //     onNavigateNext();
+  //     // if (navigation.canGoBack()) {
+  //     //   navigation.goBack();
+  //     // }
+  //   },
+  //   [logEvent, onNavigateNext]
+  // );
 
   const onPressStopChat = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Stop - Save Responses', props);
+      onNavigateNext();
     },
-    [logEvent]
+    [logEvent, onNavigateNext]
   );
 
   const onStopContinueChat = useCallback(
@@ -118,7 +119,6 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
         flow="onboarding"
         source={'Onboarding'}
         type={type}
-        onClose={onClose}
         onEndPress={onEndPress}
         onError={onError}
         onFirstMessage={onFirstMessage}

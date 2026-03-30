@@ -13,7 +13,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, Pressable, TouchableOpacity, View } from 'react-native';
+import { Pressable, TouchableOpacity, View } from 'react-native';
 import { QueryKeyGenerator } from '@utils';
 import Animated, {
   FadeIn,
@@ -68,7 +68,6 @@ const MatchMakerChatWrapper = ({
   flow,
   // source,
   // onError,
-  onClose,
   onEndPress,
   onPressStopChat,
   onStopContinueChat,
@@ -82,6 +81,7 @@ const MatchMakerChatWrapper = ({
 
   const { data: userData } = useUserDetailsQuery();
   const userName = userData?.firstName || 'You';
+  // const { data: configData } = useFetchInitData({});
 
   const queryClient = useQueryClient();
   const messagesKey = QueryKeyGenerator.MatchMakerChatMessages(type);
@@ -235,26 +235,21 @@ const MatchMakerChatWrapper = ({
     }
     allowGoBackRef.current = true;
     onPressStopChat?.(properties);
-    onClose?.(properties);
-  }, [
-    endChat,
-    messages,
-    messagesKey,
-    onClose,
-    onPressStopChat,
-    queryClient,
-    sessionId,
-  ]);
+  }, [endChat, messages, messagesKey, onPressStopChat, queryClient, sessionId]);
 
   const [chatMessage, setChatMessage] = useState('');
 
+  const scrollToEnd = useCallback((animated = true) => {
+    setTimeout(() => {
+      chatListRef.current?.scrollToEnd({ animated });
+    }, 100);
+  }, []);
+
   useEffect(() => {
     if (messages.length > 0) {
-      setTimeout(() => {
-        chatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
+      scrollToEnd();
     }
-  }, [messages]);
+  }, [messages, scrollToEnd]);
 
   const chatListRef = useRef<FlashListRef<MatchMakerChatListItem>>(null);
   const headerView = showHeader ? null : (
@@ -384,13 +379,18 @@ const MatchMakerChatWrapper = ({
               isAI={isAI}
               isLast={shouldAnimate}
               message={message}
-              onFinished={() => setTypedIds((prev) => new Set(prev).add(id))}
+              onFinished={() => {
+                setTypedIds((prev) => new Set(prev).add(id));
+                if (isLast) {
+                  scrollToEnd();
+                }
+              }}
             />
           </View>
         </View>
       );
     },
-    [messages.length, typedIds]
+    [messages.length, typedIds, scrollToEnd]
   );
 
   const onPressSend = (text?: string | unknown) => {
@@ -427,7 +427,7 @@ const MatchMakerChatWrapper = ({
     setChatMessage('');
     textInputRef.current?.setText('');
 
-    Keyboard.dismiss();
+    // Keyboard.dismiss();
     sendTurn({
       session_id: sessionId as string,
       text: messageToSend,
@@ -570,7 +570,7 @@ const TypingMessage = ({
         setDisplayText(message.substring(0, index + 1));
         index++;
         if (index % 5 === 0) {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         }
         if (index >= message.length) {
           clearInterval(interval);
