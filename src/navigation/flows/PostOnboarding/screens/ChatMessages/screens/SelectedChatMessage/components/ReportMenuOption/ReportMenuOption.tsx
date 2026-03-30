@@ -102,7 +102,7 @@ const ReportMenuOption = ({
               marginLeft: dimensions[1],
             }}
           >
-            Ask Dating coach
+            Ask Riya
           </StyledText>
         </View>
         <View style={{ height: dimensions[2] }} />
@@ -140,7 +140,15 @@ const ReportMenuOption = ({
                 variant="b2-m"
                 onPress={explainThisText}
               >
-                Explain this text
+                Explain{' '}
+                {otherUserData?.otherUserProfile?.gender?.toLowerCase() ==
+                'male'
+                  ? 'his'
+                  : otherUserData?.otherUserProfile?.gender?.toLowerCase() ==
+                    'female'
+                  ? 'her'
+                  : 'their'}{' '}
+                message?
               </StyledText>
               <LinearGradient
                 colors={['#0D3B5C', '#0E5E91']}

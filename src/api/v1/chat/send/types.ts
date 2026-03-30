@@ -227,7 +227,8 @@ type BotType =
   | 'TEXT_REPLY'
   | 'PROFILE_SUMMARY'
   | 'FREE_TEXT'
-  | 'FREE_TEXT_REPLY';
+  | 'FREE_TEXT_REPLY'
+  | 'DATING_IDEAS';
 
 type GenieMessageModel = {
   messageId: string;

@@ -28,6 +28,7 @@ export enum ActionType {
   PROFILE_SUMMARY = 'PROFILE_SUMMARY',
   FREE_TEXT_REPLY = 'FREE_TEXT_REPLY',
   FREE_TEXT = 'FREE_TEXT',
+  DATING_IDEAS = 'DATING_IDEAS',
 }
 
 export type NewGenieViewProps = {

@@ -539,7 +539,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
     return listener;
   }, [chatRoomId, genieActionMutate, navigation, otherUserData?.userId]);
-  console.log('>>chatroomid', chatRoomId);
+
   const logChatroomEvents = useCallback(
     ({
       eventName,
