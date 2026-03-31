@@ -711,7 +711,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           }}
         >
           <Pressable onPress={() => Keyboard.dismiss()}>
-            {hasMessages || keyboardVisible ? (
+            {hasMessages && !keyboardVisible ? (
               <GenieHeader
                 onClose={() => {
                   AnalyticsManager.logEvent({
@@ -904,6 +904,15 @@ const EmptyState = React.memo(
         disabled: isLoading ? true : false,
       },
       {
+        title: 'Dating ideas',
+        disabled: isLoading ? true : false,
+        icon: <DatingIdeasIcon />,
+        onPress: () => {
+          setViewType?.();
+          onSendAction?.(ActionType.DATE_IDEAS);
+        },
+      },
+      {
         title: `How to reply ${objectPronoun}?`,
         disabled: isLoading ? true : !notRepliedToPreviousMesssage,
         icon: <WriteIcon />,
@@ -919,15 +928,6 @@ const EmptyState = React.memo(
         onPress: () => {
           setViewType?.();
           onSendAction?.(ActionType.EXPLAIN_MESSAGE);
-        },
-      },
-      {
-        title: 'Dating ideas',
-        disabled: isLoading ? true : false,
-        icon: <DatingIdeasIcon />,
-        onPress: () => {
-          setViewType?.();
-          onSendAction?.(ActionType.DATE_IDEAS);
         },
       },
     ];
@@ -1551,12 +1551,7 @@ const MessageBubble = React.memo(
             messages: tab.messages.slice(visibleMessageCount),
           };
         });
-        onGiveMore?.(
-          tabName,
-          remaining,
-          allTabs,
-          selectedMessages.slice(visibleMessageCount).length
-        );
+        onGiveMore?.(tabName, remaining, allTabs);
         setHasLoadedMore(true);
       };
       return (
@@ -2154,6 +2149,7 @@ const MessageBubble = React.memo(
                   }}
                 >
                   <StyledText
+                    numberOfLines={1}
                     variant="b2"
                     style={{
                       color: colors.typography.typoWhite,
@@ -2408,6 +2404,15 @@ const ChatInputBox = React.memo(
           },
         },
         {
+          title: 'Dating ideas',
+          disabled: isLoading ? true : false,
+          icon: <DatingIdeasIcon />,
+          onPress: () => {
+            setViewType?.();
+            onActionSend?.(ActionType.DATE_IDEAS);
+          },
+        },
+        {
           title: `How to reply ${objectPronoun}?`,
           disabled: isLoading ? true : !notRepliedToPreviousMesssage,
           icon: <WriteIcon />,
@@ -2423,15 +2428,6 @@ const ChatInputBox = React.memo(
           onPress: () => {
             setViewType?.();
             onActionSend?.(ActionType.EXPLAIN_MESSAGE);
-          },
-        },
-        {
-          title: 'Dating ideas',
-          disabled: isLoading ? true : false,
-          icon: <DatingIdeasIcon />,
-          onPress: () => {
-            setViewType?.();
-            onActionSend?.(ActionType.DATE_IDEAS);
           },
         },
       ];
