@@ -18,7 +18,7 @@ type NavigationProp = CompositeNavigationProp<
   NativeStackNavigationProp<InternalChatMessagesScreenStackParamList>,
   NativeStackNavigationProp<PostOnboardingFlowStackParamList>
 >;
-const ImageSendButton = ({ onSend, onPress }: Props) => {
+const ImageSendButton = ({ onSend, onPress, onSelectPhotos }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const sendImageFromGallery = useCallback(() => {
     onPress?.();
@@ -100,6 +100,7 @@ const ImageSendButton = ({ onSend, onPress }: Props) => {
       freestyleCrop: true,
       isOnboarding: false,
       onSelectPhotos: async (photos: string[]) => {
+        onSelectPhotos?.();
         if (photos.length > 0) {
           setTimeout(() => {
             onSend(photos[0]);
@@ -120,7 +121,7 @@ const ImageSendButton = ({ onSend, onPress }: Props) => {
         });
       }
     }*/
-  }, [navigation, onSend]);
+  }, [navigation, onSelectPhotos, onSend]);
 
   return (
     <>

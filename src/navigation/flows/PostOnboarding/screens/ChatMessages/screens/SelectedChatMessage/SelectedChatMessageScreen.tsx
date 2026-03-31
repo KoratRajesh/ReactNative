@@ -103,7 +103,19 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const askCupid = useCallback(() => {
     dismissScreen();
   }, [dismissScreen]);
-
+  const appearedEventSentRef = useRef<boolean>(false);
+  useEffect(() => {
+    if (!appearedEventSentRef.current) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Long Press - Modal Appeared',
+        properties: {
+          chatroom_id: chatRoomId,
+        },
+      });
+      appearedEventSentRef.current = true;
+    }
+  }, [chatRoomId]);
   const copyMessage = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIChatScreen,

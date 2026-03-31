@@ -221,7 +221,21 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
 
     const createChatRoomMutation = useCreateGenieChatRoomMutation();
     const { mutate: sendGenieMessageMutation, isLoading } =
-      useSendGenieMessageMutation();
+      useSendGenieMessageMutation({
+        onSuccess: (data, variables) => {
+          if (variables.botType === 'IMAGE_MESSAGE') {
+            logGenieEvent(
+              'Image Response',
+              {
+                text_added_with_image:
+                  variables.message.content?.media?.[0]?.image_caption,
+                response_text: data?.content?.messages?.[0]?.text, //its not availble for now
+              },
+              EventEnum.DATING_COACH_V2
+            );
+          }
+        },
+      });
     const {
       data: aiMessages,
       hasNextPage,
@@ -411,6 +425,11 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
             pages: [[fakeUserMsg, ...(firstPage ?? [])], ...rest],
           };
         });
+        logGenieEvent(
+          'Generate More Button',
+          { dating_coach_source: source },
+          EventEnum.DATING_COACH_V2
+        );
         setIsFakeLoading(true);
         setTimeout(() => {
           const ts2 = Date.now();
@@ -444,7 +463,14 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           setIsFakeLoading(false);
         }, 5000);
       },
-      [createdChatRoomId, queryClient, selfId, otherUserData?.userId]
+      [
+        createdChatRoomId,
+        queryClient,
+        selfId,
+        otherUserData?.userId,
+        logGenieEvent,
+        source,
+      ]
     );
 
     useEffect(() => {
@@ -587,6 +613,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         'Option Selected',
         {
           user_input_text: text,
+          parent_message_id: parentMessageId,
         },
         EventEnum.DATING_COACH_V2
       );
@@ -736,6 +763,11 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
               otherUserId: otherUserData?.userId ?? 0,
               parentMessageId: '',
             });
+            logGenieEvent(
+              'Image Shared',
+              { text_added_with_image: caption, user_input_text: caption },
+              EventEnum.DATING_COACH_V2
+            );
           },
         });
         logGenieEvent('Option Selected', undefined, EventEnum.DATING_COACH_V2);
@@ -763,6 +795,27 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         }, 1000);
       },
       []
+    );
+    const handleEditButtonPress = useCallback(
+      (
+        parentMessage: GenieMessageModel,
+        nestedMessage: GenieMessageModel['content']['messages'][number],
+        optionIndex: number
+      ) => {
+        console.log('>>parent', parentMessage, nestedMessage, optionIndex);
+        logGenieEvent(
+          'Edit Button',
+          {
+            user_input_text: nestedMessage.text,
+            category: parentMessage.groupClass,
+            option_index: optionIndex,
+            dating_coach_source: source,
+            response_type: 'edit',
+          },
+          EventEnum.DATING_COACH_V2
+        );
+      },
+      [logGenieEvent, source]
     );
     return (
       <Pressable
@@ -828,6 +881,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                   selfId={selfId}
                   sendMessageLoading={isLoading}
                   onCopyMessage={handleCopyMessage}
+                  onEditButtonPress={handleEditButtonPress}
                   onGiveMore={handleGiveMore}
                   onGiveMoreReply={handleGiveMoreReply}
                   onReplyToMessage={onReplyToMessage}
@@ -866,9 +920,23 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                     setReplyMessage(null);
                     setSelectedNestedMessage(null);
                   }}
+                  onHowToTweakFocus={() =>
+                    logGenieEvent(
+                      'Edit - How to tweak',
+                      undefined,
+                      EventEnum.DATING_COACH_V2
+                    )
+                  }
                   onPressImageIcon={() =>
                     logGenieEvent(
                       'Add Image',
+                      undefined,
+                      EventEnum.DATING_COACH_V2
+                    )
+                  }
+                  onSelectPhotos={() =>
+                    logGenieEvent(
+                      'Image Selected',
                       undefined,
                       EventEnum.DATING_COACH_V2
                     )
@@ -1107,6 +1175,7 @@ const MessagesView = React.memo(
     objectPronoun = 'her',
     selfId,
     onCopyMessage,
+    onEditButtonPress,
     onReplyToMessage,
     replyMessaagesRef,
     hasNextPage,
@@ -1137,6 +1206,11 @@ const MessagesView = React.memo(
       responseGroupId?: string,
       groupClass?: string,
       tabName?: string
+    ) => void;
+    onEditButtonPress?: (
+      parentMessage: GenieMessageModel,
+      nestedMessage: GenieMessageModel['content']['messages'][number],
+      optionIndex: number
     ) => void;
     onReplyToMessage?: (
       parentMessage: GenieMessageModel,
@@ -1233,6 +1307,7 @@ const MessagesView = React.memo(
                 isConversationStarterFirstMessage
               }
               onCopyMessage={onCopyMessage}
+              onEditButtonPress={onEditButtonPress}
               onGiveMore={onGiveMore}
               onGiveMoreReply={onGiveMoreReply}
               onReplyToMessage={onReplyToMessage}
@@ -1245,6 +1320,7 @@ const MessagesView = React.memo(
         avatarUrl,
         objectPronoun,
         onCopyMessage,
+        onEditButtonPress,
         onGiveMore,
         onGiveMoreReply,
         onReplyToMessage,
@@ -1367,6 +1443,7 @@ const MessageBubble = React.memo(
     shouldShowConversationStarterTabLoader = false,
     objectPronoun = 'her',
     onCopyMessage,
+    onEditButtonPress,
     onGiveMore,
     onGiveMoreReply,
     onReplyToMessage,
@@ -1400,6 +1477,11 @@ const MessageBubble = React.memo(
     onGiveMoreReply?: (
       remainingMessages: GenieMessageModel['content']['messages'],
       messageType: BotType
+    ) => void;
+    onEditButtonPress?: (
+      parentMessage: GenieMessageModel,
+      nestedMessage: GenieMessageModel['content']['messages'][number],
+      optionIndex: number
     ) => void;
     onReplyToMessage?: (
       parentMessage: GenieMessageModel,
@@ -1487,6 +1569,7 @@ const MessageBubble = React.memo(
                       hitSlop={8}
                       onPress={() => {
                         onReplyToMessage?.(message, c);
+                        onEditButtonPress?.(message, c, index + 1);
                       }}
                     >
                       <FastImage
@@ -1724,7 +1807,10 @@ const MessageBubble = React.memo(
                       >
                         <TouchableOpacity
                           hitSlop={8}
-                          onPress={() => onReplyToMessage?.(message, m)}
+                          onPress={() => {
+                            onReplyToMessage?.(message, m);
+                            onEditButtonPress?.(message, m, index + 1);
+                          }}
                         >
                           <FastImage
                             source={require('@images/behaviour-score/edit.webp')}
@@ -2329,6 +2415,7 @@ const MessageBubble = React.memo(
                     <TouchableOpacity
                       onPress={() => {
                         onReplyToMessage?.(message, m);
+                        onEditButtonPress?.(message, m, index + 1);
                       }}
                     >
                       <FastImage
@@ -2360,12 +2447,7 @@ const MessageBubble = React.memo(
                   </View>
                 </View>
                 {index < message.content.messages!.length - 1 && (
-                  <View
-                    style={{
-                      backgroundColor: colors.divider.dividerWhiteDiv,
-                      height: 1,
-                    }}
-                  />
+                  <View style={styles.replyMessageDivider} />
                 )}
               </View>
             ))}
@@ -2425,12 +2507,14 @@ const ChatInputBox = React.memo(
       possessivePronoun?: string;
       onActionSend?: (type: ActionType) => void;
       onClearReplyMessage?: () => void;
+      onHowToTweakFocus?: () => void;
       onSendImage?: (localImagePath: string) => void;
       onPressImageIcon?: () => void;
       replyMessage?: GenieMessageModel['content']['messages'][number] | null;
       hasMessages?: boolean;
       setViewType?: () => void;
       keyboardVisible?: boolean;
+      onSelectPhotos?: () => void;
     }
   >(
     (
@@ -2443,12 +2527,14 @@ const ChatInputBox = React.memo(
         possessivePronoun = 'her',
         onActionSend,
         onClearReplyMessage,
+        onHowToTweakFocus,
         onSendImage,
         onPressImageIcon,
         replyMessage,
         hasMessages,
         setViewType,
         keyboardVisible,
+        onSelectPhotos,
       },
       ref
     ) => {
@@ -2601,10 +2687,16 @@ const ChatInputBox = React.memo(
                   ...textVariants['b1-m'],
                 }}
                 onChangeText={setChatMessage}
+                onFocus={() => {
+                  if (replyMessage) {
+                    onHowToTweakFocus?.();
+                  }
+                }}
               />
               {chatMessage.trim().length === 0 && !replyMessage ? (
                 <ImageSendButton
                   onPress={onPressImageIcon}
+                  onSelectPhotos={onSelectPhotos}
                   onSend={onSendImage ?? (() => {})}
                 />
               ) : (
