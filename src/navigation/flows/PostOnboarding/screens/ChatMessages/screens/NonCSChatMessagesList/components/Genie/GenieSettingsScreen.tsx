@@ -48,7 +48,10 @@ const GenieSettingsScreen = () => {
     >().params || {};
   const navigation = useNavigation();
   const chatRoomId = params?.chatRoomId || '';
-  const { getCommonProperties } = useGenieEventParams({ chatRoomId });
+  const { getCommonProperties } = useGenieEventParams({
+    chatRoomId,
+    source: 'genie_settings_screen',
+  });
   const createChatRoomMutation = useCreateGenieChatRoomMutation();
   const { data: frequentlySelectedLanguages = [] } = useFetchInitData({
     select: (data) => data.frequentlySelectedLanguages,
@@ -62,9 +65,16 @@ const GenieSettingsScreen = () => {
       setGenieLanguageMutation({
         languages: selectedLanguages,
       });
-      //TODO amir complete this save language here
+      console.log('>>here', selectedLanguages);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Save Language',
+        properties: {
+          ...getCommonProperties(),
+        },
+      });
     },
-    [setGenieLanguageMutation]
+    [getCommonProperties, setGenieLanguageMutation]
   );
   const onPressNo = useCallback(() => {
     confirmationModalRef.current?.dismiss();

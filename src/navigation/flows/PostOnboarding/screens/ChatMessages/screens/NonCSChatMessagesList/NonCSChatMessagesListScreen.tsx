@@ -1140,6 +1140,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         chatroomId: chatRoomId,
         variant: coachButtonVariant,
         ...getCommonProperties(),
+        source: 'dating_coach_button',
       },
     });
   }, [chatRoomId, coachButtonVariant, getCommonProperties]);
@@ -1862,7 +1863,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       paddingHorizontal: dimensions[4],
                       marginBottom: dimensions[3],
                     }}
-                    onPress={() => setShownewGeneiView(true)}
+                    onPress={() => {
+                      setShownewGeneiView(true);
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.Chatroom,
+                        eventName: 'Dating Coach V3 Button',
+                        properties: {
+                          ...getCommonProperties(),
+                          source: 'dating_coach_lottie',
+                        },
+                      });
+                    }}
                   >
                     <LinearGradient
                       colors={['#0E5E91', '#03253A']}

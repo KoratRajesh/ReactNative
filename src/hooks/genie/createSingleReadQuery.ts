@@ -101,7 +101,7 @@ const getGenieChatroomsCountAndSendAnalytics = async (userId) => {
     const count = countSnap.data().count;
     AnalyticsManager.logEvent({
       eventName: 'Number of chatrooms',
-      eventType: EventEnum.GENEI_CHATROOMS_COUNT,
+      eventType: EventEnum.GENIE_CHATROOMS_COUNT,
       properties: {
         no_of_genie_chatrooms: count,
       },

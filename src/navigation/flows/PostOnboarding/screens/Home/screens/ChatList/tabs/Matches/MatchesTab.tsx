@@ -301,8 +301,9 @@ const ChatRoomSheet = React.memo(
           eventType: EventEnum.CHATROOM_SELECTION_BS,
           eventName: 'Select Chatroom',
           properties: {
-            first_time_user: !value ? 'yes' : 'no',
             ...getCommonProperties(),
+            first_time_user: !value ? 'yes' : 'no',
+            chatroom_id: data.chatRoomId,
           },
         });
       },

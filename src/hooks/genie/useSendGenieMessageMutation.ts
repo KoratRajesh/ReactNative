@@ -124,7 +124,7 @@ export default function useSendGenieMessageMutation({
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
-    onMutate: ({
+    onMutate: async ({
       chatRoomId,
       message,
       isRetry,
@@ -132,10 +132,12 @@ export default function useSendGenieMessageMutation({
       parentMessageId,
       messageId,
       otherUserId,
-    }): MutationContext => {
+    }): Promise<MutationContext> => {
       const messageObj = transformGenieMessage(message);
 
       const query = QueryKeyGenerator.GenieChatMessages(chatRoomId);
+
+      await queryClient.cancelQueries({ queryKey: query });
 
       const previousData =
         queryClient.getQueryData<InfiniteData<Message[]>>(query);
@@ -195,7 +197,8 @@ export default function useSendGenieMessageMutation({
                     ...messageObj.content,
                     media: [
                       {
-                        ...(messageObj.content as { media: unknown[] }).media[0],
+                        ...(messageObj.content as { media: unknown[] })
+                          .media[0],
                         imageUrl: s3Url,
                       },
                     ],

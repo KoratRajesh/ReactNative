@@ -1,8 +1,13 @@
 import {
   ArrowDivider,
+  ArrowIcon,
+  BottomModal,
+  BottomModalRef,
+  Chip,
   CopyIcon,
   CrossIcon,
   ExplainIcon,
+  PrimaryButton,
   StyledGradientText,
   StyledText,
 } from '@components';
@@ -12,14 +17,17 @@ import {
   WriteIcon,
   DatingIdeasIcon,
 } from '@components/oasis/Icon/OtherIcons';
-import { ActionType } from './types';
+import { ActionType, AskAiLanguageBottomSheetProps } from './types';
+import { SHOW_LANGUAGE_SELECTION_KEY } from './constants';
 import { useGenieEventParams } from '@hooks/genie';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions, textVariants } from '@foundation';
-import { useOtherUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useOtherUserDetailsQuery } from '@hooks';
 import {
   useCreateGenieChatRoomMutation,
+  useGetGenieLanguage,
   useSendGenieMessageMutation,
+  useSetGenieLanguage,
 } from '@hooks/genie';
 import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
 import {
@@ -32,6 +40,7 @@ import {
   GenieMessageModelRaw,
 } from '@api/v1/chat/send/types';
 import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -147,6 +156,14 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     const [createdChatRoomId, setCreatedChatRoomId] = useState('');
     const sessionId = useRef('');
 
+    const askAiLanguageBottomSheetRef = useRef<BottomModalRef>(undefined);
+    const { mutate: setGenieLanguageMutation, isLoading: isSettingLanguage } =
+      useSetGenieLanguage();
+    const { data: genieLanguageData } = useGetGenieLanguage();
+    const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+    const showSelectLanguageSheetRef = useRef(false);
+    const afterLanguageChangeCallback = useRef<() => void>(() => {});
+
     const { data: fullOtherUserData } = useOtherUserDetailsQuery({
       userId: otherUserData?.userId ?? 0,
     });
@@ -159,6 +176,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       gender === 'male' ? 'his' : gender === 'female' ? 'her' : 'their';
 
     const interactionFlow = useRef<string>('');
+    const isSendingActionRef = useRef(false);
     const viewType = useRef<'grid' | 'chip' | 'none'>('none');
     const chatInputRef = useRef<{ focus: () => void }>(null);
     const { logGenieEvent, getCommonProperties } = useGenieEventParams({
@@ -176,7 +194,8 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         suggestionId?: string,
         requestId?: string,
         responseGroupId?: string,
-        groupClass?: string
+        groupClass?: string,
+        tabName?: string
       ) => {
         logGenieEvent(
           'Copy Button',
@@ -185,6 +204,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
             requestId,
             responseGroupId,
             groupClass,
+            tabName,
           },
           EventEnum.DATING_COACH_V2
         );
@@ -213,8 +233,6 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     const [lastMessageDetails, setLastMessageDetails] =
       useState<GenieMessageModel | null>(null);
 
-    const [lastSelfMessage, setLastSelfMessage] =
-      useState<FirebaseChatMessage | null>(null);
     const [lastOtherMessage, setLastOtherMessage] =
       useState<FirebaseChatMessage | null>(null);
 
@@ -248,6 +266,47 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     const queryClient = useQueryClient();
     const [isFakeLoading, setIsFakeLoading] = useState(false);
     const [selectedTabIndex, setSelectedTabIndex] = useState(0);
+
+    useEffect(() => {
+      if (genieLanguageData?.languages?.length > 0) {
+        setSelectedLanguages(genieLanguageData.languages);
+      }
+    }, [genieLanguageData]);
+
+    useEffect(() => {
+      AsyncStorage.getItem(SHOW_LANGUAGE_SELECTION_KEY).then((value) => {
+        if (!value) {
+          showSelectLanguageSheetRef.current = true;
+        }
+      });
+    }, []);
+
+    const disableLanguageSelectionForNextTime = useCallback(async () => {
+      showSelectLanguageSheetRef.current = false;
+      AsyncStorage.setItem(SHOW_LANGUAGE_SELECTION_KEY, 'false');
+    }, []);
+
+    const onLangugageSave = useCallback(async () => {
+      if (
+        selectedLanguages &&
+        selectedLanguages.length > 0 &&
+        setGenieLanguageMutation
+      ) {
+        setGenieLanguageMutation(
+          { languages: selectedLanguages },
+          {
+            onSuccess: () => {
+              typeof afterLanguageChangeCallback.current === 'function' &&
+                afterLanguageChangeCallback.current();
+              askAiLanguageBottomSheetRef.current?.dismiss();
+            },
+            onError: (error) => {
+              console.error('Failed to set genie language:', error);
+            },
+          }
+        );
+      }
+    }, [selectedLanguages, setGenieLanguageMutation]);
 
     const handleGiveMore = useCallback(
       (
@@ -421,16 +480,6 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         .doc(chatRoomId)
         .collection('chats');
 
-      const unsubSelf = chatsRef
-        .where('sender', '==', selfId)
-        .orderBy('created_at', 'desc')
-        .limit(1)
-        .onSnapshot((snap) => {
-          if (!snap.empty) {
-            setLastSelfMessage(snap.docs[0].data() as FirebaseChatMessage);
-          }
-        });
-
       const unsubOther = chatsRef
         .where('sender', '==', otherUserData.userId)
         .orderBy('created_at', 'desc')
@@ -442,7 +491,6 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         });
 
       return () => {
-        unsubSelf();
         unsubOther();
       };
     }, [chatRoomId, selfId, otherUserData?.userId]);
@@ -480,9 +528,8 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
 
     const notRepliedToPreviousMesssage = useMemo(() => {
       if (!lastOtherMessage) return false;
-      if (!lastSelfMessage) return true;
-      return lastOtherMessage.created_at > lastSelfMessage.created_at;
-    }, [lastOtherMessage, lastSelfMessage]);
+      return true;
+    }, [lastOtherMessage]);
     const replyMessaagesRef = useRef<
       Array<{
         id: string;
@@ -492,6 +539,12 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     >([]);
     const handleSend = (text: string, botType: BotType) => {
       if (!createdChatRoomId) return;
+      if (showSelectLanguageSheetRef.current) {
+        askAiLanguageBottomSheetRef.current?.present();
+        disableLanguageSelectionForNextTime();
+        afterLanguageChangeCallback.current = () => handleSend(text, botType);
+        return;
+      }
 
       const parentMessageId = replyMessage?.messageId ?? '';
       const suggestionId = selectedNestedMessage?.suggestionId ?? '';
@@ -543,11 +596,19 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     lastMessageRef.current = lastMessage;
 
     const handleSendAction = useCallback(
-      (type: ActionType, parentMessageId?: string) => {
-        if (isLoading) {
+      (type: ActionType, parentMessageId?: string, ignoreEvent?: boolean) => {
+        if (isLoading || isSendingActionRef.current) {
           return;
         }
         if (!createdChatRoomId || !type) return;
+        isSendingActionRef.current = true;
+        if (showSelectLanguageSheetRef.current) {
+          askAiLanguageBottomSheetRef.current?.present();
+          disableLanguageSelectionForNextTime();
+          afterLanguageChangeCallback.current = () =>
+            handleSendAction(type, parentMessageId);
+          return;
+        }
         const _parentMessageId =
           parentMessageId || lastOtherMessage?.message_id || '';
         let text = '';
@@ -589,13 +650,20 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           otherUserId: otherUserData?.userId ?? 0,
           parentMessageId: _parentMessageId,
         });
-        logGenieEvent('Option Selected', undefined, EventEnum.DATING_COACH_V2);
+        if (!ignoreEvent) {
+          logGenieEvent(
+            'Option Selected',
+            undefined,
+            EventEnum.DATING_COACH_V2
+          );
+        }
       },
       [
         chatRoomId,
         createdChatRoomId,
         isLoading,
         lastOtherMessage?.message_id,
+        disableLanguageSelectionForNextTime,
         logGenieEvent,
         objectPronoun,
         otherUserData?.firstName,
@@ -607,6 +675,12 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     );
 
     useEffect(() => {
+      if (!isLoading) {
+        isSendingActionRef.current = false;
+      }
+    }, [isLoading]);
+
+    useEffect(() => {
       if (!actionType || !createdChatRoomId || !messageId) return;
       const mapActionToType = {
         EXPLAIN_TEXT: ActionType.EXPLAIN_MESSAGE,
@@ -616,7 +690,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         mapActionToType[actionType as keyof typeof mapActionToType];
       if (mappedType) {
         setTimeout(() => {
-          handleSendAction(mappedType, messageId);
+          handleSendAction(mappedType, messageId, true);
         }, 500);
         clearAiHelperCallback?.();
       }
@@ -792,11 +866,25 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                     setReplyMessage(null);
                     setSelectedNestedMessage(null);
                   }}
+                  onPressImageIcon={() =>
+                    logGenieEvent(
+                      'Add Image',
+                      undefined,
+                      EventEnum.DATING_COACH_V2
+                    )
+                  }
                 />
               </View>
             </LinearGradient>
           </Pressable>
         </Animated.View>
+        <AskAiLanguageBottomSheet
+          ref={askAiLanguageBottomSheetRef}
+          isSettingLanguage={isSettingLanguage}
+          selectedLanguages={selectedLanguages}
+          onLanguageListChage={setSelectedLanguages}
+          onLangugageSave={onLangugageSave}
+        />
       </Pressable>
     );
   }
@@ -890,7 +978,10 @@ const EmptyState = React.memo(
       },
       {
         title: 'Profile summary',
-        onPress: () => onSendAction?.(ActionType.PROFILE_SUMMARY),
+        onPress: () => {
+          setViewType?.();
+          onSendAction?.(ActionType.PROFILE_SUMMARY);
+        },
         icon: (
           <FastImage
             source={{ uri: avatarUrl || '' }}
@@ -1044,7 +1135,8 @@ const MessagesView = React.memo(
       suggestionId?: string,
       requestId?: string,
       responseGroupId?: string,
-      groupClass?: string
+      groupClass?: string,
+      tabName?: string
     ) => void;
     onReplyToMessage?: (
       parentMessage: GenieMessageModel,
@@ -1297,7 +1389,8 @@ const MessageBubble = React.memo(
       suggestionId?: string,
       requestId?: string,
       responseGroupId?: string,
-      groupClass?: string
+      groupClass?: string,
+      tabName?: string
     ) => void;
     onGiveMore?: (
       tabName: string,
@@ -1532,6 +1625,7 @@ const MessageBubble = React.memo(
       }
       const tabs = message.content?.tabs ?? [];
       const selectedMessages = tabs[selectedTabIndex]?.messages ?? [];
+      const selectedTabName = tabs[selectedTabIndex]?.tabName ?? '';
       if (
         isConversationStarterTabLoading &&
         !shouldShowConversationStarterTabLoader
@@ -1649,7 +1743,8 @@ const MessageBubble = React.memo(
                               m.suggestionId,
                               message.requestId,
                               message.responseGroupId,
-                              message.groupClass
+                              message.groupClass,
+                              selectedTabName
                             )
                           }
                         >
@@ -2331,6 +2426,7 @@ const ChatInputBox = React.memo(
       onActionSend?: (type: ActionType) => void;
       onClearReplyMessage?: () => void;
       onSendImage?: (localImagePath: string) => void;
+      onPressImageIcon?: () => void;
       replyMessage?: GenieMessageModel['content']['messages'][number] | null;
       hasMessages?: boolean;
       setViewType?: () => void;
@@ -2348,6 +2444,7 @@ const ChatInputBox = React.memo(
         onActionSend,
         onClearReplyMessage,
         onSendImage,
+        onPressImageIcon,
         replyMessage,
         hasMessages,
         setViewType,
@@ -2506,7 +2603,10 @@ const ChatInputBox = React.memo(
                 onChangeText={setChatMessage}
               />
               {chatMessage.trim().length === 0 && !replyMessage ? (
-                <ImageSendButton onSend={onSendImage ?? (() => {})} />
+                <ImageSendButton
+                  onPress={onPressImageIcon}
+                  onSend={onSendImage ?? (() => {})}
+                />
               ) : (
                 <TouchableOpacity
                   style={{ opacity: !chatMessage ? 0.5 : 1 }}
@@ -2524,4 +2624,118 @@ const ChatInputBox = React.memo(
       );
     }
   )
+);
+
+const AskAiLanguageBottomSheet = React.memo(
+  ({
+    ref,
+    onLanguageListChage,
+    selectedLanguages,
+    onLangugageSave,
+    isSettingLanguage,
+  }: AskAiLanguageBottomSheetProps) => {
+    const { data: frequentlySelectedLanguages = [] } = useFetchInitData({
+      select: (data) => data.frequentlySelectedLanguages,
+    });
+    return (
+      <BottomModal ref={ref}>
+        <View
+          style={{
+            paddingHorizontal: dimensions[4],
+            paddingTop: dimensions[52 / 4],
+            paddingBottom: dimensions[25],
+          }}
+        >
+          <FastImage
+            source={require('@images/chat-screen/dating-coach.webp')}
+            style={{
+              position: 'absolute',
+              top: -40,
+              height: 80,
+              aspectRatio: 1,
+              alignSelf: 'center',
+            }}
+          />
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <FastImage
+              source={require('@assets/images/user-profile-edit-screen/language.webp')}
+              style={{
+                width: dimensions[4],
+                height: dimensions[4],
+                marginRight: dimensions[2],
+              }}
+            />
+            <StyledText style={{ color: colors.primary.yaleBlue }} variant="h4">
+              Which languages do you talk in?
+            </StyledText>
+          </View>
+          <View
+            style={{
+              marginTop: dimensions[4],
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: 12,
+            }}
+          >
+            {frequentlySelectedLanguages.map((language) => {
+              const isSelected = selectedLanguages?.includes(language);
+              return (
+                <Chip
+                  key={language}
+                  isSelected={isSelected || false}
+                  label={language}
+                  onPress={() => {
+                    if (
+                      language?.toLowerCase() === 'english' &&
+                      selectedLanguages?.findIndex(
+                        (lang) => lang?.toLowerCase() === 'english'
+                      ) !== -1
+                    ) {
+                      return;
+                    }
+                    if (
+                      selectedLanguages &&
+                      selectedLanguages?.length >= 2 &&
+                      selectedLanguages?.findIndex(
+                        (lang) =>
+                          lang?.toLowerCase() === language?.toLowerCase()
+                      ) === -1
+                    ) {
+                      return;
+                    }
+                    const newSelectedLanguages = selectedLanguages?.includes(
+                      language
+                    )
+                      ? selectedLanguages.filter((lang) => lang != language)
+                      : [...(selectedLanguages || []), language];
+                    onLanguageListChage?.(newSelectedLanguages);
+                  }}
+                />
+              );
+            })}
+          </View>
+        </View>
+        <View
+          style={{
+            alignSelf: 'center',
+            bottom: dimensions[5],
+            position: 'absolute',
+            left: dimensions[5],
+            right: dimensions[5],
+          }}
+        >
+          <PrimaryButton
+            iconPosition="right"
+            isDisabled={isSettingLanguage || false}
+            isLoading={isSettingLanguage || false}
+            label="Save language"
+            icon={
+              <ArrowIcon color={colors.background.white} size={dimensions[4]} />
+            }
+            onPress={onLangugageSave}
+          />
+        </View>
+      </BottomModal>
+    );
+  }
 );
