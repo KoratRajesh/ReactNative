@@ -67,15 +67,12 @@ const ActionModal = ({
     };
   }, []);
 
-  const onPressButton = useCallback(
-    (fn: () => void) => {
-      onClose();
-      setTimeout(() => {
-        fn();
-      }, 0);
-    },
-    [onClose]
-  );
+  const onPressButton = useCallback((fn: () => void) => {
+    // onClose();
+    setTimeout(() => {
+      fn();
+    }, 0);
+  }, []);
 
   const callEvent = (section: string, properties: Record<string, unknown>) => {
     AnalyticsManager.logEvent({
@@ -183,7 +180,7 @@ const ActionModal = ({
                   <FastImage
                     resizeMode="contain"
                     source={require('@images/common/Thunder3D.webp')}
-                    style={styles.complimentIcon}
+                    style={[styles.complimentIcon, { height: 24 }]}
                   />
                   <StyledText style={styles.useFreeAiText}>
                     Use FREE AI Compliment
@@ -228,7 +225,12 @@ const ActionModal = ({
                       style={[styles.buttonIcon, { width: 98 }]}
                     />
                     <Show when={totalSupervibes > 0}>
-                      <View style={styles.supervibeBalance}>
+                      <View
+                        style={[
+                          styles.supervibeBalance,
+                          { borderColor: colors.common.black },
+                        ]}
+                      >
                         <StyledText style={styles.balance} variant="b2-m">
                           {`${totalSupervibes} left`}
                         </StyledText>
