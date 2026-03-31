@@ -1,4 +1,3 @@
-import { fetcher, getHeaders } from '@api/utils';
 import {
   MatchMakerChatEndPayload,
   MatchMakerChatStartPayload,
@@ -6,9 +5,9 @@ import {
   MatchMakerChatTurnPayload,
   MatchMakerChatTurnResponse,
 } from './types';
+import { fetcher, getHeaders } from '@api/utils';
 
 const AI_VOICE_BASE_URL = '/ai-voice/v1/text';
-// const BASE_URL = 'https://vhagar.schmooze.tech';
 
 const startMatchMakerChat = async (payload: MatchMakerChatStartPayload) => {
   const { authToken, ...rest } = payload;
