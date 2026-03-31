@@ -74,10 +74,18 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ImageSendButton } from '../../../../components';
 import { NewGenieViewProps } from './types';
 import { getMessageModel } from '@utils/utility';
+import { InfiniteData } from '@tanstack/react-query';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { Message } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+import {
+  styles,
+  SHIMMER_DARK,
+  SHIMMER_LIGHT,
+  BOT_BUBBLE_BG,
+  userBubbleStyle,
+} from './styles';
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 
@@ -115,7 +123,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       GenieMessageModel['content']['messages'][number] | null
     >(null);
     const windowHeight = Dimensions.get('window').height;
-    const maxSheetHeight = windowHeight * 0.75;
+    const maxSheetHeight = windowHeight * 0.8;
     const [inputBoxHeight, setInputBoxHeight] = useState(80);
     const maxListHeight = maxSheetHeight - inputBoxHeight;
     const inputBoxHeightDebounceRef = useRef<ReturnType<
@@ -238,6 +246,148 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [chatRoomId]);
     const queryClient = useQueryClient();
+    const [isFakeLoading, setIsFakeLoading] = useState(false);
+    const [selectedTabIndex, setSelectedTabIndex] = useState(0);
+
+    const handleGiveMore = useCallback(
+      (
+        tabName: string,
+        _remainingMessages: GenieMessageModel['content']['messages'],
+        allTabs: NonNullable<GenieMessageModel['content']['tabs']>,
+        key?: number
+      ) => {
+        if (!createdChatRoomId) return;
+        const queryKey = QueryKeyGenerator.GenieChatMessages(createdChatRoomId);
+        const ts = Date.now();
+        const fakeUserMsg: GenieMessageModel = {
+          messageId: `fake-give-more-user-${ts}`,
+          messageType: 'CONVERSATION_STARTER_V2',
+          createdAt: ts,
+          updatedAt: ts,
+          content: {
+            header: '',
+            messages: [{ text: `More ${tabName}`, subHeader: '' }],
+            casual: [],
+            adventure: [],
+            vibe: [],
+          },
+          sender: selfId ?? 1,
+          parentMessageId: '',
+          otherUserId: otherUserData?.userId ?? 0,
+        };
+        queryClient.setQueryData<InfiniteData<Message[]>>(queryKey, (data) => {
+          if (!data) return data;
+          const [firstPage, ...rest] = data.pages;
+          return {
+            ...data,
+            pages: [[fakeUserMsg, ...(firstPage ?? [])], ...rest],
+          };
+        });
+        setIsFakeLoading(true);
+        setTimeout(() => {
+          const ts2 = Date.now();
+          const fakeBotMsg: GenieMessageModel = {
+            messageId: `fake-give-more-bot-${ts2}${key ? `key-${key}` : ''}`,
+            messageType: 'CONVERSATION_STARTER_V2',
+            createdAt: ts2,
+            updatedAt: ts2,
+            content: {
+              header: '',
+              messages: [],
+              casual: [],
+              adventure: [],
+              vibe: [],
+              tabs: allTabs,
+            },
+            sender: 0,
+            parentMessageId: '',
+            otherUserId: otherUserData?.userId ?? 0,
+          };
+          queryClient.setQueryData<InfiniteData<Message[]>>(
+            queryKey,
+            (data) => {
+              if (!data) return data;
+              const [firstPage, ...rest] = data.pages;
+              return {
+                ...data,
+                pages: [[fakeBotMsg, ...(firstPage ?? [])], ...rest],
+              };
+            }
+          );
+          setIsFakeLoading(false);
+        }, 5000);
+      },
+      [createdChatRoomId, queryClient, selfId, otherUserData?.userId]
+    );
+
+    const handleGiveMoreReply = useCallback(
+      (
+        remainingMessages: GenieMessageModel['content']['messages'],
+        messageType: BotType
+      ) => {
+        if (!createdChatRoomId) return;
+        const queryKey = QueryKeyGenerator.GenieChatMessages(createdChatRoomId);
+        const ts = Date.now();
+        const fakeUserMsg: GenieMessageModel = {
+          messageId: `fake-reply-user-${ts}`,
+          messageType,
+          createdAt: ts,
+          updatedAt: ts,
+          content: {
+            header: '',
+            messages: [{ text: 'More reply suggestions', subHeader: '' }],
+            casual: [],
+            adventure: [],
+            vibe: [],
+          },
+          sender: selfId ?? 1,
+          parentMessageId: '',
+          otherUserId: otherUserData?.userId ?? 0,
+        };
+        queryClient.setQueryData<InfiniteData<Message[]>>(queryKey, (data) => {
+          if (!data) return data;
+          const [firstPage, ...rest] = data.pages;
+          return {
+            ...data,
+            pages: [[fakeUserMsg, ...(firstPage ?? [])], ...rest],
+          };
+        });
+        setIsFakeLoading(true);
+        setTimeout(() => {
+          const ts2 = Date.now();
+          const fakeBotMsg: GenieMessageModel = {
+            messageId: `fake-reply-bot-${ts2}`,
+            messageType,
+            createdAt: ts2,
+            updatedAt: ts2,
+            content: {
+              header: '',
+              messages: remainingMessages,
+              casual: [],
+              adventure: [],
+              vibe: [],
+            },
+            sender: 0,
+            parentMessageId: '',
+            otherUserId: otherUserData?.userId ?? 0,
+          };
+          queryClient.setQueryData<InfiniteData<Message[]>>(
+            queryKey,
+            (data) => {
+              if (!data) return data;
+              const [firstPage, ...rest] = data.pages;
+              return {
+                ...data,
+                pages: [[fakeBotMsg, ...(firstPage ?? [])], ...rest],
+              };
+            }
+          );
+          setIsFakeLoading(false);
+        }, 5000);
+      },
+      [createdChatRoomId, queryClient, selfId, otherUserData?.userId]
+    );
+
     useEffect(() => {
       if (!createdChatRoomId) return;
       const chatroomRef = firestore()
@@ -256,7 +406,6 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
 
     useEffect(() => {
       return () => {
-        // return; // todo amir remove this
         console.log(createdChatRoomId, '>>cleaning up genie chatroom');
         if (!createdChatRoomId) return;
         clearSessionId(createdChatRoomId);
@@ -404,15 +553,13 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         let text = '';
         if (type === ActionType.REPLY_TO_MESSAGE) {
           interactionFlow.current = 'reply_to_message';
-          text = `Can you suggest a few ideas on how to reply to ${otherUserData?.firstName} recent text`;
+          text = `How to reply ${objectPronoun}?`;
         } else if (type === ActionType.CONVERSATION_STARTER_V2) {
           interactionFlow.current = 'start_a_conversation';
-          text =
-            'Hey, can you suggest conversation starter ideas for ' +
-            otherUserData?.firstName;
+          text = 'Conversation starter';
         } else if (type === ActionType.EXPLAIN_MESSAGE) {
           interactionFlow.current = 'explain_message';
-          text = `I didn't understand the selected message. Can you explain it in simple words?`;
+          text = `Explain ${possessivePronoun} message`;
         } else if (type === ActionType.PROFILE_SUMMARY) {
           interactionFlow.current = 'profile_summary';
           text = `${otherUserData?.firstName}'s profile summary`;
@@ -450,8 +597,10 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         isLoading,
         lastOtherMessage?.message_id,
         logGenieEvent,
+        objectPronoun,
         otherUserData?.firstName,
         otherUserData?.userId,
+        possessivePronoun,
         selfId,
         sendGenieMessageMutation,
       ]
@@ -543,7 +692,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     );
     return (
       <Pressable
-        style={{ flex: 1 }}
+        style={styles.geneiPressable}
         onPress={() => {
           Keyboard.dismiss();
           onClose?.();
@@ -552,15 +701,13 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         <BlurView
           experimentalBlurMethod="dimezisBlurView"
           intensity={50}
-          style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
+          style={styles.geneiBlurView}
           tint="dark"
         />
         <Animated.View
           style={{
-            position: 'absolute',
+            ...styles.geneiAnimatedView,
             bottom: bottomOffset,
-            left: 0,
-            right: 0,
           }}
         >
           <Pressable onPress={() => Keyboard.dismiss()}>
@@ -586,8 +733,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
               end={{ x: 0, y: 1 }}
               start={{ x: 0, y: 0 }}
               style={{
-                borderTopLeftRadius: borderRadii.md,
-                borderTopRightRadius: borderRadii.md,
+                ...styles.linearGradientContainer,
                 maxHeight: maxSheetHeight,
                 paddingBottom: safeAreaBottom,
               }}
@@ -597,16 +743,21 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                   avatarUrl={avatarUrl}
                   fetchNextPage={fetchNextPage}
                   hasNextPage={hasNextPage}
+                  isFakeLoading={isFakeLoading}
                   isFetchingNextPage={isFetchingNextPage}
                   lastMessageDetails={lastMessageDetails}
                   maxListHeight={maxListHeight}
                   messages={messages ?? []}
                   objectPronoun={objectPronoun}
                   replyMessaagesRef={replyMessaagesRef}
+                  selectedTabIndex={selectedTabIndex}
                   selfId={selfId}
                   sendMessageLoading={isLoading}
                   onCopyMessage={handleCopyMessage}
+                  onGiveMore={handleGiveMore}
+                  onGiveMoreReply={handleGiveMoreReply}
                   onReplyToMessage={onReplyToMessage}
+                  onTabChange={setSelectedTabIndex}
                 />
               ) : (
                 !replyMessage && (
@@ -654,25 +805,11 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
 export default React.memo(GnieV2);
 const LargeGeneiHeader = React.memo(() => {
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'column',
-          flex: 1,
-          padding: dimensions[4],
-        }}
-      >
+    <View style={styles.largeHeaderContainer}>
+      <View style={styles.largeHeaderContent}>
         <FastImage
           source={require('@images/chat-screen/dating-coach.webp')}
-          style={{ height: 80, aspectRatio: 1, marginRight: dimensions[4] }}
+          style={styles.largeHeaderImage}
         />
         <StyledText
           variant="h3-m"
@@ -690,25 +827,11 @@ const LargeGeneiHeader = React.memo(() => {
 });
 const GenieHeader = React.memo(({ onClose }: { onClose?: () => void }) => {
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingRight: dimensions[4],
-      }}
-    >
-      <View
-        style={{
-          flex: 1,
-          flexDirection: 'row',
-          alignItems: 'center',
-          padding: dimensions[4],
-        }}
-      >
+    <View style={styles.genieHeaderContainer}>
+      <View style={styles.genieHeaderLeft}>
         <FastImage
           source={require('@images/chat-screen/dating-coach.webp')}
-          style={{ height: 32, aspectRatio: 1, marginRight: dimensions[3] }}
+          style={styles.genieHeaderImage}
         />
         <StyledText
           style={{ color: colors.background.arcticBlue }}
@@ -721,15 +844,7 @@ const GenieHeader = React.memo(({ onClose }: { onClose?: () => void }) => {
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         onPress={onClose}
       >
-        <View
-          style={{
-            shadowColor: colors.common.black,
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.35,
-            shadowRadius: 4,
-            elevation: 4,
-          }}
-        >
+        <View style={styles.genieHeaderShadow}>
           <CrossCircle
             backgroundColor="#00000052"
             borderColor="#BDD5E5"
@@ -763,7 +878,6 @@ const EmptyState = React.memo(
     isLoading?: boolean;
     setViewType?: () => void;
   }) => {
-    const blueWithOpacity = '#DEEDF714';
     const actions = [
       {
         title: 'Conversation starter',
@@ -818,22 +932,9 @@ const EmptyState = React.memo(
       },
     ];
     return (
-      <Animated.View
-        style={{
-          overflow: 'hidden',
-        }}
-      >
+      <Animated.View style={styles.emptyStateAnimated}>
         {!keyboardVisible && (
-          <View
-            style={{
-              width: '100%',
-              alignItems: 'center',
-              flexDirection: 'row',
-              justifyContent: 'center',
-              marginTop: dimensions[4],
-              gap: dimensions[5],
-            }}
-          >
+          <View style={styles.emptyStateDivider}>
             <ArrowDivider />
             <StyledText
               style={{ color: colors.typography.typoSecondary }}
@@ -848,23 +949,16 @@ const EmptyState = React.memo(
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            style={{ marginTop: dimensions[6] }}
+            style={styles.emptyStateScrollView}
           >
             {actions.map((action, index) => (
               <TouchableOpacity
                 key={action.title}
                 style={{
-                  borderRadius: borderRadii.md,
-                  borderWidth: 1.2,
+                  ...styles.emptyStateButton,
                   borderColor: action.disabled
                     ? colors.divider.dividerWhiteDiv
                     : colors.others.darkSlateBlue,
-                  width: 128,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingHorizontal: dimensions[4],
-                  paddingVertical: dimensions[2],
-                  marginLeft: dimensions[4],
                   opacity: action.disabled ? 0.2 : 1,
                   marginRight: index === actions.length - 1 ? dimensions[4] : 0,
                 }}
@@ -889,16 +983,7 @@ const EmptyState = React.memo(
           </ScrollView>
         )}
 
-        <View
-          style={{
-            gap: dimensions[1],
-            backgroundColor: blueWithOpacity,
-            marginHorizontal: dimensions[4],
-            borderRadius: borderRadii.lg,
-            marginTop: dimensions[7],
-            paddingVertical: dimensions[3],
-          }}
-        >
+        <View style={styles.emptyStateInfoBox}>
           <StyledText
             variant="b1-m"
             style={{
@@ -938,6 +1023,11 @@ const MessagesView = React.memo(
     isFetchingNextPage,
     sendMessageLoading,
     avatarUrl,
+    onGiveMore,
+    onGiveMoreReply,
+    isFakeLoading,
+    selectedTabIndex,
+    onTabChange,
   }: {
     messages: GenieMessageModel[];
     lastMessageDetails: GenieMessageModel | null;
@@ -946,6 +1036,9 @@ const MessagesView = React.memo(
     selfId?: number;
     sendMessageLoading?: boolean;
     avatarUrl?: string;
+    isFakeLoading?: boolean;
+    selectedTabIndex: number;
+    onTabChange: (index: number) => void;
     onCopyMessage?: (
       text: string,
       suggestionId?: string,
@@ -967,11 +1060,21 @@ const MessagesView = React.memo(
     hasNextPage?: boolean;
     fetchNextPage?: () => void;
     isFetchingNextPage?: boolean;
+    onGiveMore?: (
+      tabName: string,
+      remainingMessages: GenieMessageModel['content']['messages'],
+      allTabs: NonNullable<GenieMessageModel['content']['tabs']>
+    ) => void;
+    onGiveMoreReply?: (
+      remainingMessages: GenieMessageModel['content']['messages'],
+      messageType: BotType
+    ) => void;
   }) => {
     const isWaitingForBot =
-      !!lastMessageDetails &&
-      lastMessageDetails.sender !== 0 &&
-      lastMessageDetails.sender === selfId;
+      isFakeLoading ||
+      (!!lastMessageDetails &&
+        lastMessageDetails.sender !== 0 &&
+        lastMessageDetails.sender === selfId);
 
     const shimmerOpacity = useSharedValue(0);
     const shimmerHeight = useSharedValue(0);
@@ -980,6 +1083,11 @@ const MessagesView = React.memo(
       opacity: shimmerOpacity.value,
       overflow: 'hidden',
     }));
+    const [
+      isConversationStarterTabLoading,
+      setIsConversationStarterTabLoading,
+    ] = useState(false);
+    const hasTabLoadingMountedRef = useRef(false);
 
     useEffect(() => {
       shimmerOpacity.value = withTiming(isWaitingForBot ? 1 : 0, {
@@ -990,26 +1098,69 @@ const MessagesView = React.memo(
       });
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isWaitingForBot]);
+    const latestConversationStarterBotMessageId = useMemo(
+      () =>
+        messages.find(
+          (msg) =>
+            msg.sender === 0 &&
+            msg.messageType === ActionType.CONVERSATION_STARTER_V2
+        )?.messageId,
+      [messages]
+    );
 
+    useEffect(() => {
+      if (!hasTabLoadingMountedRef.current) {
+        hasTabLoadingMountedRef.current = true;
+        return;
+      }
+      setIsConversationStarterTabLoading(true);
+      const timeout = setTimeout(() => {
+        setIsConversationStarterTabLoading(false);
+      }, 5000);
+      return () => clearTimeout(timeout);
+    }, [selectedTabIndex]);
     const renderItem = useCallback(
-      ({ item }: { item: GenieMessageModel }) => (
-        <Pressable key={item.messageId}>
-          <MessageBubble
-            avatarUrl={avatarUrl}
-            message={item}
-            objectPronoun={objectPronoun}
-            replyMessaagesRef={replyMessaagesRef}
-            onCopyMessage={onCopyMessage}
-            onReplyToMessage={onReplyToMessage}
-          />
-        </Pressable>
-      ),
+      ({ item }: { item: GenieMessageModel }) => {
+        const isConversationStarterFirstMessage =
+          item.messageType === ActionType.CONVERSATION_STARTER_V2 &&
+          !item.messageId.startsWith('fake');
+        const isLatestConversationStarterMessage =
+          item.messageId === latestConversationStarterBotMessageId;
+        return (
+          <Pressable key={item.messageId}>
+            <MessageBubble
+              avatarUrl={avatarUrl}
+              isConversationStarterTabLoading={isConversationStarterTabLoading}
+              isFirstMessage={isConversationStarterFirstMessage}
+              isLatestMessage={isLatestConversationStarterMessage}
+              message={item}
+              objectPronoun={objectPronoun}
+              replyMessaagesRef={replyMessaagesRef}
+              selectedTabIndex={selectedTabIndex}
+              shouldShowConversationStarterTabLoader={
+                isConversationStarterFirstMessage
+              }
+              onCopyMessage={onCopyMessage}
+              onGiveMore={onGiveMore}
+              onGiveMoreReply={onGiveMoreReply}
+              onReplyToMessage={onReplyToMessage}
+              onTabChange={onTabChange}
+            />
+          </Pressable>
+        );
+      },
       [
         avatarUrl,
         objectPronoun,
         onCopyMessage,
+        onGiveMore,
+        onGiveMoreReply,
         onReplyToMessage,
         replyMessaagesRef,
+        selectedTabIndex,
+        latestConversationStarterBotMessageId,
+        isConversationStarterTabLoading,
+        onTabChange,
       ]
     );
 
@@ -1032,27 +1183,23 @@ const MessagesView = React.memo(
         setTimeout(() => {
           flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
         }, 2000);
+        setTimeout(() => {
+          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        }, 5000);
       }
     }, [sendMessageLoading]);
     return (
       <FlatList
         ref={flatListRef}
         inverted
-        contentContainerStyle={{ paddingVertical: dimensions[5] }}
+        contentContainerStyle={styles.messagesContentContainer}
         data={messages}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
-        style={{ maxHeight: maxListHeight, paddingHorizontal: dimensions[4] }}
         ListFooterComponent={
           isFetchingNextPage ? (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                paddingVertical: dimensions[3],
-              }}
-            >
+            <View style={styles.loadingIndicatorContainer}>
               <ActivityIndicator
                 color={colors.typography.typoWhite}
                 size="small"
@@ -1069,6 +1216,10 @@ const MessagesView = React.memo(
           minIndexForVisible: 0,
           autoscrollToTopThreshold: 100,
         }}
+        style={{
+          maxHeight: maxListHeight,
+          ...styles.messagesListContainer,
+        }}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
       />
@@ -1076,68 +1227,31 @@ const MessagesView = React.memo(
   }
 );
 
-const SHIMMER_DARK = '#1A3A52';
-const SHIMMER_LIGHT = '#2A5070';
+const SHIMMER_COLORS = [SHIMMER_DARK, SHIMMER_LIGHT, SHIMMER_DARK];
 
 const RiyaThinkingShimmer = React.memo(() => {
   return (
-    <View
-      style={{
-        alignSelf: 'flex-start',
-        marginVertical: dimensions[1],
-        borderRadius: borderRadii.md,
-        borderColor: colors.primary.blueShadesBlue_3,
-        paddingTop: dimensions[3],
-        paddingBottom: dimensions[2],
-      }}
-    >
+    <View style={styles.shimmerPlaceholderContainer}>
       <ShimmerPlaceholder
-        shimmerColors={[SHIMMER_DARK, SHIMMER_LIGHT, SHIMMER_DARK]}
-        style={{
-          height: 10,
-          width: '100%',
-          borderRadius: borderRadii.sm,
-          marginBottom: dimensions[3],
-        }}
+        shimmerColors={SHIMMER_COLORS}
+        style={styles.shimmerPlaceholder}
       />
       <ShimmerPlaceholder
-        shimmerColors={[SHIMMER_DARK, SHIMMER_LIGHT, SHIMMER_DARK]}
-        style={{
-          height: 10,
-          minWidth: '100%',
-          borderRadius: borderRadii.sm,
-          marginBottom: dimensions[3],
-        }}
+        shimmerColors={SHIMMER_COLORS}
+        style={styles.shimmerPlaceholderMin}
       />
       <ShimmerPlaceholder
-        shimmerColors={[SHIMMER_DARK, SHIMMER_LIGHT, SHIMMER_DARK]}
-        style={{
-          height: 10,
-          minWidth: '100%',
-          borderRadius: borderRadii.sm,
-          marginBottom: dimensions[3],
-        }}
+        shimmerColors={SHIMMER_COLORS}
+        style={styles.shimmerPlaceholderMin}
       />
       <ShimmerPlaceholder
-        shimmerColors={[SHIMMER_DARK, SHIMMER_LIGHT, SHIMMER_DARK]}
-        style={{
-          height: 10,
-          minWidth: '100%',
-          borderRadius: borderRadii.sm,
-          marginBottom: dimensions[3],
-        }}
+        shimmerColors={SHIMMER_COLORS}
+        style={styles.shimmerPlaceholderMin}
       />
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: dimensions[2],
-          marginTop: dimensions[2],
-        }}
-      >
+      <View style={styles.shimmerFooter}>
         <FastImage
           source={require('@images/chat-screen/dating-coach.webp')}
-          style={{ height: 16, width: 16, borderRadius: borderRadii.full }}
+          style={styles.shimmerFooterImage}
         />
         <StyledGradientText
           colors={['#7DAECE', '#4080AA']}
@@ -1152,26 +1266,47 @@ const RiyaThinkingShimmer = React.memo(() => {
   );
 });
 
-const BOT_BUBBLE_BG = '#DEEDF714';
-
 const MessageBubble = React.memo(
   ({
     message,
+    isFirstMessage = false,
+    isLatestMessage = false,
+    isConversationStarterTabLoading = false,
+    shouldShowConversationStarterTabLoader = false,
     objectPronoun = 'her',
     onCopyMessage,
+    onGiveMore,
+    onGiveMoreReply,
     onReplyToMessage,
     replyMessaagesRef,
     avatarUrl,
+    selectedTabIndex,
+    onTabChange,
   }: {
     message: GenieMessageModel;
+    isFirstMessage?: boolean;
+    isLatestMessage?: boolean;
+    isConversationStarterTabLoading?: boolean;
+    shouldShowConversationStarterTabLoader?: boolean;
     objectPronoun?: string;
     avatarUrl?: string;
+    selectedTabIndex: number;
+    onTabChange: (index: number) => void;
     onCopyMessage?: (
       text: string,
       suggestionId?: string,
       requestId?: string,
       responseGroupId?: string,
       groupClass?: string
+    ) => void;
+    onGiveMore?: (
+      tabName: string,
+      remainingMessages: GenieMessageModel['content']['messages'],
+      allTabs: NonNullable<GenieMessageModel['content']['tabs']>
+    ) => void;
+    onGiveMoreReply?: (
+      remainingMessages: GenieMessageModel['content']['messages'],
+      messageType: BotType
     ) => void;
     onReplyToMessage?: (
       parentMessage: GenieMessageModel,
@@ -1189,14 +1324,21 @@ const MessageBubble = React.memo(
     const bubbleAnimStyle = useAnimatedStyle(() => ({
       transform: [{ translateY: translateY.value }],
     }));
-    const [selectedTabIndex, setSelectedTabIndex] = useState(0);
     const [visibleMessageCount, setVisibleMessageCount] = useState(4);
-    const [visibleReplyCount, setVisibleReplyCount] = useState(4);
+    const visibleReplyCount = 4;
+    const [hasLoadedMore, setHasLoadedMore] = useState(false);
+    const [hasReplyLoadedMore, setHasReplyLoadedMore] = useState(false);
 
     useEffect(() => {
       translateY.value = withSpring(0, { damping: 22, stiffness: 280 });
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    useEffect(() => {
+      // Reset visible message count and hasLoadedMore when tab changes
+      setVisibleMessageCount(4);
+      setHasLoadedMore(false);
+    }, [selectedTabIndex]);
 
     if (message.type === 'dateStamp') {
       return null;
@@ -1206,27 +1348,17 @@ const MessageBubble = React.memo(
       ? message.content.messages?.[0]?.text ?? ''
       : message.content.messages?.map((m) => m.text).join('\n') ?? '';
 
-    const userBubbleStyle = {
-      backgroundColor: colors.primary.blueShadesBlue_3,
-      borderTopLeftRadius: borderRadii.md,
-      borderBottomLeftRadius: borderRadii.md,
-      borderBottomRightRadius: borderRadii.md,
-      paddingVertical: dimensions[2],
-      paddingHorizontal: dimensions[2.5],
-      maxWidth: '80%',
-    };
-
     const renderReplyContent = () => {
       const content = message.content.messages;
       if (!content?.length) return null;
 
       const visibleContent = content.slice(0, visibleReplyCount);
       return (
-        <View style={{ marginTop: dimensions[5] }}>
+        <View style={styles.replyContentContainer}>
           {visibleContent.map((c, index) => (
             <React.Fragment key={`${index}-${c.text}`}>
               {isUser ? (
-                <View style={{ flexDirection: 'row' }}>
+                <View style={styles.replyUserBubble}>
                   <View style={{ flex: 1 }} />
                   <View
                     style={{
@@ -1246,13 +1378,7 @@ const MessageBubble = React.memo(
                   </View>
                 </View>
               ) : (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    gap: dimensions[2],
-                    alignSelf: 'flex-start',
-                  }}
-                >
+                <View style={styles.replyTextContainer}>
                   <StyledText
                     variant="b2"
                     style={{
@@ -1301,28 +1427,18 @@ const MessageBubble = React.memo(
                 </View>
               )}
               {!isUser && index < visibleContent.length - 1 && (
-                <View
-                  style={{
-                    height: 1,
-                    backgroundColor: colors.divider.dividerWhiteDiv,
-                    marginVertical: dimensions[4],
-                    opacity: 0.2,
-                  }}
-                />
+                <View style={styles.replyMessageDivider} />
               )}
             </React.Fragment>
           ))}
-          {visibleReplyCount < content.length && (
+          {!hasReplyLoadedMore && visibleReplyCount < content.length ? (
             <TouchableOpacity
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: dimensions[3],
-                borderRadius: borderRadii.lg,
-                backgroundColor: colors.common.black_30,
-                marginTop: dimensions[5],
+              style={styles.giveMoreButton}
+              onPress={() => {
+                const remaining = content.slice(visibleReplyCount);
+                onGiveMoreReply?.(remaining, message.messageType);
+                setHasReplyLoadedMore(true);
               }}
-              onPress={() => setVisibleReplyCount((c) => c + 4)}
             >
               <StyledText
                 style={{ color: colors.background.tidalGreen }}
@@ -1331,7 +1447,7 @@ const MessageBubble = React.memo(
                 Give more
               </StyledText>
             </TouchableOpacity>
-          )}
+          ) : null}
         </View>
       );
     };
@@ -1341,15 +1457,11 @@ const MessageBubble = React.memo(
       if (!content?.length) return null;
 
       return (
-        <View style={{ marginTop: dimensions[4] }}>
+        <View style={styles.explainContentContainer}>
           {content.map((c, index) => (
             <View key={`${index}-${c.text}`}>
               {isUser ? (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                  }}
-                >
+                <View style={styles.replyUserBubble}>
                   <View style={{ flex: 1 }} />
                   <View
                     style={{
@@ -1420,139 +1532,152 @@ const MessageBubble = React.memo(
       }
       const tabs = message.content?.tabs ?? [];
       const selectedMessages = tabs[selectedTabIndex]?.messages ?? [];
+      if (
+        isConversationStarterTabLoading &&
+        !shouldShowConversationStarterTabLoader
+      ) {
+        return null;
+      }
+      const handleGiveMorePress = () => {
+        console.log(
+          '>>visibleMessageCountt',
+          selectedMessages.slice(visibleMessageCount)
+        );
+        const tabName = tabs[selectedTabIndex]?.tabName ?? '';
+        const remaining = selectedMessages.slice(visibleMessageCount);
+        const allTabs = tabs.map((tab) => {
+          return {
+            tabName: tab.tabName,
+            messages: tab.messages.slice(visibleMessageCount),
+          };
+        });
+        onGiveMore?.(
+          tabName,
+          remaining,
+          allTabs,
+          selectedMessages.slice(visibleMessageCount).length
+        );
+        setHasLoadedMore(true);
+      };
       return (
-        <View style={{ marginTop: dimensions[6], gap: dimensions[6] }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            {tabs.map((tab, index) => {
-              const isSelected = index === selectedTabIndex;
-              return (
+        <View style={styles.conversationStarterContainer}>
+          {!!isFirstMessage && (
+            <View style={styles.tabsContainer}>
+              {tabs.map((tab, index) => (
                 <TouchableOpacity
                   key={tab.tabName}
                   style={{
-                    alignItems: 'center',
-                    borderColor: isSelected
-                      ? colors.greenShades.gShadesGreen_8
-                      : colors.primary.blueShadesBlue_3,
-                    borderRadius: borderRadii.md,
-                    borderWidth: 1,
-                    flexDirection: 'row',
-                    marginRight: dimensions[2],
-                    paddingHorizontal: dimensions[3],
-                    paddingVertical: dimensions[1],
+                    ...styles.tabButton,
+                    borderColor:
+                      index === selectedTabIndex
+                        ? colors.greenShades.gShadesGreen_8
+                        : colors.primary.blueShadesBlue_3,
+                  }}
+                  onPress={() => {
+                    if (index === selectedTabIndex) return;
+                    onTabChange(index);
+                    setVisibleMessageCount(4);
                   }}
                 >
                   <StyledText
                     variant="b2"
                     style={{
-                      color: isSelected
-                        ? colors.greenShades.gShadesGreen_8
-                        : colors.typography.blueDisabled,
-                    }}
-                    onPress={() => {
-                      setSelectedTabIndex(index);
-                      setVisibleMessageCount(4);
+                      color:
+                        index === selectedTabIndex
+                          ? colors.greenShades.gShadesGreen_8
+                          : colors.typography.blueDisabled,
                     }}
                   >
                     {tab.tabName}
                   </StyledText>
                 </TouchableOpacity>
-              );
-            })}
-          </View>
+              ))}
+            </View>
+          )}
           <Reanimated.View
             key={selectedTabIndex}
             entering={FadeIn}
             exiting={FadeOut}
             layout={LinearTransition}
-            style={{ gap: dimensions[3] }}
+            style={styles.messagesList}
           >
-            {selectedMessages.slice(0, visibleMessageCount).map((m, index) => (
-              <Reanimated.View
-                key={m.suggestionId ?? m.text}
-                entering={FadeIn}
-                exiting={FadeOut}
-                layout={LinearTransition}
-              >
-                <View
-                  style={{
-                    alignSelf: 'flex-start',
-                    flexDirection: 'row',
-                    gap: dimensions[2],
-                  }}
-                >
-                  <StyledText
-                    variant="b2"
-                    style={{
-                      color: colors.background.arcticBlue,
-                      flex: 1,
-                      flexShrink: 1,
-                    }}
+            {isConversationStarterTabLoading &&
+            shouldShowConversationStarterTabLoader ? (
+              <RiyaThinkingShimmer />
+            ) : null}
+            {!isConversationStarterTabLoading &&
+              selectedMessages.slice(0, visibleMessageCount).map((m, index) => {
+                const msgKey = m.suggestionId ?? m.text;
+                return (
+                  <Reanimated.View
+                    key={msgKey}
+                    entering={FadeIn}
+                    exiting={FadeOut}
+                    layout={LinearTransition}
                   >
-                    {m.text}
-                  </StyledText>
-                  <View
-                    style={{
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                      gap: dimensions[4],
-                    }}
-                  >
-                    <TouchableOpacity
-                      hitSlop={8}
-                      onPress={() => onReplyToMessage?.(message, m)}
-                    >
-                      <FastImage
-                        source={require('@images/behaviour-score/edit.webp')}
-                        tintColor={colors.background.tidalGreen}
+                    <View style={styles.messageItem}>
+                      <StyledText
+                        variant="b2"
                         style={{
-                          height: 16,
-                          width: 16,
+                          color: colors.background.arcticBlue,
+                          flex: 1,
+                          flexShrink: 1,
                         }}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      hitSlop={8}
-                      onPress={() =>
-                        onCopyMessage?.(
-                          m.text,
-                          m.suggestionId,
-                          message.requestId,
-                          message.responseGroupId,
-                          message.groupClass
-                        )
-                      }
-                    >
-                      <CopyIcon
-                        color={colors.background.tidalGreen}
-                        size={dimensions[4]}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-                {index <
-                  selectedMessages.slice(0, visibleMessageCount).length - 1 && (
-                  <View
-                    style={{
-                      backgroundColor: colors.divider.dividerWhiteDiv,
-                      height: 1,
-                      opacity: 0.1,
-                      marginTop: dimensions[4],
-                    }}
-                  />
-                )}
-              </Reanimated.View>
-            ))}
-            {visibleMessageCount < selectedMessages.length && (
+                      >
+                        {m.text}
+                      </StyledText>
+                      <View
+                        style={{
+                          alignItems: 'center',
+                          flexDirection: 'row',
+                          gap: dimensions[4],
+                        }}
+                      >
+                        <TouchableOpacity
+                          hitSlop={8}
+                          onPress={() => onReplyToMessage?.(message, m)}
+                        >
+                          <FastImage
+                            source={require('@images/behaviour-score/edit.webp')}
+                            tintColor={colors.background.tidalGreen}
+                            style={{
+                              height: 16,
+                              width: 16,
+                            }}
+                          />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          hitSlop={8}
+                          onPress={() =>
+                            onCopyMessage?.(
+                              m.text,
+                              m.suggestionId,
+                              message.requestId,
+                              message.responseGroupId,
+                              message.groupClass
+                            )
+                          }
+                        >
+                          <CopyIcon
+                            color={colors.background.tidalGreen}
+                            size={dimensions[4]}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                    {index <
+                      selectedMessages.slice(0, visibleMessageCount).length -
+                        1 && <View style={styles.messageDivider} />}
+                  </Reanimated.View>
+                );
+              })}
+            {!isConversationStarterTabLoading &&
+            !hasLoadedMore &&
+            visibleMessageCount < selectedMessages.length &&
+            isLatestMessage ? (
               <TouchableOpacity
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: dimensions[3],
-                  borderRadius: borderRadii.lg,
-                  backgroundColor: colors.common.black_30,
-                  marginTop: dimensions[5],
-                }}
-                onPress={() => setVisibleMessageCount((c) => c + 4)}
+                style={styles.giveMoreButton}
+                onPress={handleGiveMorePress}
               >
                 <StyledText
                   style={{ color: colors.background.tidalGreen }}
@@ -1561,7 +1686,7 @@ const MessageBubble = React.memo(
                   Give more
                 </StyledText>
               </TouchableOpacity>
-            )}
+            ) : null}
           </Reanimated.View>
         </View>
       );
@@ -1605,15 +1730,9 @@ const MessageBubble = React.memo(
       }
       const { about, into, impress, commonGround, heading } = message.content;
       return (
-        <View style={{ marginTop: dimensions[4], gap: dimensions[4] }}>
+        <View style={styles.profileSummaryContainer}>
           {!!heading && (
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: dimensions[2],
-              }}
-            >
+            <View style={styles.profileHeading}>
               {!!(heading.firstName || heading.age) && (
                 <StyledText
                   style={{ color: colors.typography.blueDisabled }}
@@ -1631,7 +1750,7 @@ const MessageBubble = React.memo(
             </View>
           )}
           {!!about?.length && (
-            <View style={{ gap: dimensions[3] }}>
+            <View style={styles.sectionGap}>
               <StyledText
                 style={{ color: colors.typography.typoWhite }}
                 variant="b2-b"
@@ -1640,10 +1759,7 @@ const MessageBubble = React.memo(
               </StyledText>
               <View>
                 {about.map((item) => (
-                  <View
-                    key={item}
-                    style={{ flexDirection: 'row', gap: dimensions[1] }}
-                  >
+                  <View key={item} style={styles.bulletPointContainer}>
                     <StyledText
                       variant="b2"
                       style={{
@@ -1666,15 +1782,12 @@ const MessageBubble = React.memo(
               </View>
             </View>
           )}
-          <View
-            style={{
-              height: 1,
-              backgroundColor: colors.divider.dividerWhiteDiv,
-              opacity: 0.2,
-            }}
-          />
+          {!!about?.length &&
+            (!!into?.length || !!impress?.length || !!commonGround?.length) && (
+              <View style={styles.profileSectionDivider} />
+            )}
           {!!into?.length && (
-            <View style={{ gap: dimensions[3] }}>
+            <View style={styles.sectionGap}>
               <StyledText
                 style={{ color: colors.typography.typoWhite }}
                 variant="b2-b"
@@ -1687,19 +1800,9 @@ const MessageBubble = React.memo(
                     : "They're"
                 } into:`}
               </StyledText>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              <View style={styles.tagsContainer}>
                 {into.map((item) => (
-                  <View
-                    key={item}
-                    style={{
-                      backgroundColor: colors.common.black_30,
-                      borderRadius: 100,
-                      marginBottom: dimensions[2],
-                      marginRight: dimensions[2],
-                      paddingHorizontal: dimensions[3],
-                      paddingVertical: dimensions[1],
-                    }}
-                  >
+                  <View key={item} style={styles.tagBubble}>
                     <StyledText
                       style={{ color: colors.typography.typoSecondary }}
                       variant="b2-m"
@@ -1711,15 +1814,11 @@ const MessageBubble = React.memo(
               </View>
             </View>
           )}
-          <View
-            style={{
-              height: 1,
-              backgroundColor: colors.divider.dividerWhiteDiv,
-              opacity: 0.2,
-            }}
-          />
+          {!!into?.length && (!!impress?.length || !!commonGround?.length) && (
+            <View style={styles.profileSectionDivider} />
+          )}
           {!!impress?.length && (
-            <View style={{ gap: dimensions[3] }}>
+            <View style={styles.sectionGap}>
               <StyledText
                 style={{ color: colors.typography.typoWhite }}
                 variant="b2-b"
@@ -1728,10 +1827,7 @@ const MessageBubble = React.memo(
               </StyledText>
               <View>
                 {impress.map((item) => (
-                  <View
-                    key={item}
-                    style={{ flexDirection: 'row', gap: dimensions[1] }}
-                  >
+                  <View key={item} style={styles.bulletPointContainer}>
                     <StyledText
                       variant="b2"
                       style={{
@@ -1755,8 +1851,11 @@ const MessageBubble = React.memo(
               </View>
             </View>
           )}
+          {!!impress?.length && !!commonGround?.length && (
+            <View style={styles.profileSectionDivider} />
+          )}
           {!!commonGround?.length && (
-            <View style={{ gap: dimensions[3] }}>
+            <View style={styles.sectionGap}>
               <StyledText
                 style={{ color: colors.typography.typoWhite }}
                 variant="b2-b"
@@ -1764,10 +1863,7 @@ const MessageBubble = React.memo(
                 🤝 Common ground:
               </StyledText>
               {commonGround.map((item) => (
-                <View
-                  key={item}
-                  style={{ flexDirection: 'row', gap: dimensions[1] }}
-                >
+                <View key={item} style={styles.bulletPointContainer}>
                   <StyledText
                     variant="b2"
                     style={{
@@ -1817,7 +1913,7 @@ const MessageBubble = React.memo(
       }
       const content = message.content;
       return (
-        <View style={{ marginTop: dimensions[4] }}>
+        <View style={styles.datingIdeasContainer}>
           {!!message.content.header && (
             <StyledText
               variant="b2-b"
@@ -1874,14 +1970,7 @@ const MessageBubble = React.memo(
           )}
           {!!content.casual?.length &&
             (!!content.adventure?.length || !!content.vibe?.length) && (
-              <View
-                style={{
-                  height: 1.2,
-                  opacity: 0.2,
-                  backgroundColor: colors.divider.dividerWhiteDiv,
-                  marginVertical: dimensions[4],
-                }}
-              />
+              <View style={styles.datingIdeasDivider} />
             )}
           {!!content.adventure?.length && (
             <View>
@@ -1926,14 +2015,7 @@ const MessageBubble = React.memo(
             </View>
           )}
           {!!content.vibe?.length && !!content.adventure?.length && (
-            <View
-              style={{
-                height: 1.2,
-                opacity: 0.2,
-                backgroundColor: colors.divider.dividerWhiteDiv,
-                marginVertical: dimensions[4],
-              }}
-            />
+            <View style={styles.datingIdeasDivider} />
           )}
           {!!content.vibe?.length && (
             <View>
@@ -1985,16 +2067,10 @@ const MessageBubble = React.memo(
       return (
         <View
           style={{
-            alignSelf: isUser ? 'flex-end' : 'flex-start',
-            maxWidth: '80%',
-            marginVertical: dimensions[1],
+            ...styles.defaultBubbleContainer,
             backgroundColor: isUser
               ? colors.primary.blueShadesBlue_3
               : BOT_BUBBLE_BG,
-            borderRadius: borderRadii.md,
-            paddingHorizontal: dimensions[3],
-            paddingVertical: dimensions[2],
-            borderWidth: 0.8,
             borderColor: isUser
               ? colors.primary.blueShadesBlue_3
               : colors.divider.dividerWhiteDiv,
@@ -2015,27 +2091,12 @@ const MessageBubble = React.memo(
       if (!media?.length) return renderDefaultContent();
       const { imageUrl, imageCaption } = media[0];
       return (
-        <View
-          style={{
-            alignSelf: 'flex-end',
-            maxWidth: '75%',
-            marginVertical: dimensions[1],
-            paddingHorizontal: dimensions[3],
-            paddingVertical: dimensions[2],
-            backgroundColor: colors.someWhatBlack,
-            borderTopLeftRadius: borderRadii.md,
-            borderBottomLeftRadius: borderRadii.md,
-            borderBottomRightRadius: borderRadii.md,
-          }}
-        >
+        <View style={styles.imageBubbleContainer}>
           {imageUrl.startsWith('http') ? (
             <FastImage
               source={{ uri: imageUrl }}
               style={{
-                width: '100%',
-                aspectRatio: 0.8,
-                borderTopLeftRadius: borderRadii.md,
-                borderTopRightRadius: borderRadii.md,
+                ...styles.imageWithCaption,
                 borderBottomLeftRadius: imageCaption ? 0 : borderRadii.md,
                 borderBottomRightRadius: imageCaption ? 0 : borderRadii.md,
               }}
@@ -2054,13 +2115,7 @@ const MessageBubble = React.memo(
             />
           )}
           {!!imageCaption && (
-            <View
-              style={{
-                borderBottomLeftRadius: borderRadii.md,
-                borderBottomRightRadius: borderRadii.md,
-                marginTop: dimensions[2],
-              }}
-            >
+            <View style={styles.imageCaptionContainer}>
               <StyledText
                 style={{ color: colors.typography.typoWhite, flexShrink: 1 }}
                 variant="b2-m"
@@ -2168,13 +2223,7 @@ const MessageBubble = React.memo(
                 key={index}
                 style={{ marginTop: dimensions[2], gap: dimensions[2] }}
               >
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    gap: dimensions[2],
-                    alignSelf: 'flex-start',
-                  }}
-                >
+                <View style={styles.replyTextContainer}>
                   <StyledText
                     variant="b2"
                     style={{
@@ -2388,29 +2437,16 @@ const ChatInputBox = React.memo(
       ];
       const replyText = replyMessage?.text;
       return (
-        <View style={{ marginTop: dimensions[3] }}>
+        <View style={styles.inputBoxContainer}>
           {!replyMessage && !!hasMessages && !keyboardVisible ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <Pressable
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingLeft: dimensions[4],
-                }}
-              >
+              <Pressable style={styles.actionsPressable}>
                 {actions.map((action) => (
                   <TouchableOpacity
                     key={action.title}
                     disabled={action.disabled}
                     style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingVertical: dimensions[1.5],
-                      paddingHorizontal: dimensions[2],
-                      borderWidth: 1,
-                      borderColor: colors.primary.blueShadesBlue_3,
-                      borderRadius: borderRadii.full,
-                      marginRight: dimensions[3],
+                      ...styles.actionButton,
                       opacity: action.disabled ? 0.5 : 1,
                     }}
                     onPress={action.onPress}
@@ -2433,15 +2469,8 @@ const ChatInputBox = React.memo(
 
           <View
             style={{
-              alignItems: 'center',
-              marginHorizontal: dimensions[4],
-              marginBottom: dimensions[3],
-              marginTop: dimensions[5],
+              ...styles.inputFieldContainer,
               borderRadius: replyMessage ? 20 : 40,
-              borderWidth: 1,
-              borderColor: colors.divider.dividerWhiteDiv,
-              backgroundColor: colors.background.white,
-              padding: dimensions[3],
             }}
           >
             {!!replyMessage && (
@@ -2449,16 +2478,7 @@ const ChatInputBox = React.memo(
                 entering={FadeIn}
                 exiting={FadeOut}
                 layout={LinearTransition}
-                style={{
-                  backgroundColor: colors.monoVariants.chillGrey_1,
-                  padding: dimensions[3],
-                  width: '100%',
-                  flexDirection: 'row',
-                  gap: dimensions[3],
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderRadius: borderRadii.md,
-                }}
+                style={styles.replyBoxContainer}
               >
                 <StyledText
                   style={{ color: colors.typography.onyx, flexShrink: 1 }}
@@ -2474,23 +2494,8 @@ const ChatInputBox = React.memo(
                 </TouchableOpacity>
               </Reanimated.View>
             )}
-            {!!replyMessage && (
-              <View
-                style={{
-                  height: 1,
-                  backgroundColor: colors.divider.dividerWhiteDiv,
-                  width: '100%',
-                  marginVertical: dimensions[3],
-                }}
-              />
-            )}
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: dimensions[3],
-              }}
-            >
+            {!!replyMessage && <View style={styles.replyDivider} />}
+            <View style={styles.textInputContainer}>
               <TextInput
                 ref={textInputRef}
                 multiline
@@ -2513,7 +2518,7 @@ const ChatInputBox = React.memo(
                 >
                   <FastImage
                     source={require('@images/chat-screen/sendbutton.webp')}
-                    style={{ width: dimensions[6], height: dimensions[6] }}
+                    style={styles.sendButtonContainer}
                   />
                 </TouchableOpacity>
               )}

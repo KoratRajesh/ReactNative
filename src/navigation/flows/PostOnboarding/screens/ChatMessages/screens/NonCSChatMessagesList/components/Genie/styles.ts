@@ -8,6 +8,23 @@ import {
 
 const { width: screenWidth } = Dimensions.get('window');
 
+// Color constants from GeneiV2.tsx
+export const SHIMMER_DARK = '#1A3A52';
+export const SHIMMER_LIGHT = '#2A5070';
+export const BOT_BUBBLE_BG = '#DEEDF714';
+export const BLUE_WITH_OPACITY = '#DEEDF714';
+
+// Reusable bubble style
+export const userBubbleStyle = {
+  backgroundColor: colors.primary.blueShadesBlue_3,
+  borderTopLeftRadius: borderRadii.md,
+  borderBottomLeftRadius: borderRadii.md,
+  borderBottomRightRadius: borderRadii.md,
+  paddingVertical: dims[2],
+  paddingHorizontal: dims[2.5],
+  maxWidth: '80%',
+};
+
 const textColor = '#79855A';
 export const styles = StyleSheet.create({
   bgWrap: StyleSheet.absoluteFillObject,
@@ -637,6 +654,400 @@ export const styles = StyleSheet.create({
 
   headerText: {
     flex: 1,
+  },
+
+  // GeneiV2.tsx styles
+  geneiPressable: {
+    flex: 1,
+  },
+
+  geneiBlurView: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute' as const,
+    right: 0,
+    top: 0,
+  },
+
+  geneiAnimatedView: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute' as const,
+    right: 0,
+  },
+
+  largeHeaderContainer: {
+    alignItems: 'center' as const,
+    flexDirection: 'row' as const,
+    justifyContent: 'center' as const,
+  },
+
+  largeHeaderContent: {
+    alignItems: 'center' as const,
+    flexDirection: 'column' as const,
+    flex: 1,
+    justifyContent: 'center' as const,
+    padding: dims[4],
+  },
+
+  largeHeaderImage: {
+    aspectRatio: 1,
+    height: 80,
+    marginRight: dims[4],
+  },
+
+  genieHeaderContainer: {
+    alignItems: 'center' as const,
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    paddingRight: dims[4],
+  },
+
+  genieHeaderLeft: {
+    alignItems: 'center' as const,
+    flex: 1,
+    flexDirection: 'row' as const,
+    padding: dims[4],
+  },
+
+  genieHeaderImage: {
+    aspectRatio: 1,
+    height: 32,
+    marginRight: dims[3],
+  },
+
+  genieHeaderShadow: {
+    elevation: 4,
+    shadowColor: colors.common.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
+  },
+
+  linearGradientContainer: {
+    borderTopLeftRadius: borderRadii.md,
+    borderTopRightRadius: borderRadii.md,
+  },
+
+  // Empty state styles
+  emptyStateAnimated: {
+    overflow: 'hidden' as const,
+  },
+
+  emptyStateDivider: {
+    alignItems: 'center' as const,
+    flexDirection: 'row' as const,
+    gap: dims[5],
+    justifyContent: 'center' as const,
+    marginTop: dims[4],
+    width: '100%',
+  },
+
+  emptyStateScrollView: {
+    marginTop: dims[6],
+  },
+
+  emptyStateButton: {
+    alignItems: 'center' as const,
+    borderRadius: borderRadii.md,
+    borderWidth: 1.2,
+    justifyContent: 'center' as const,
+    marginLeft: dims[4],
+    paddingHorizontal: dims[4],
+    paddingVertical: dims[2],
+    width: 128,
+  },
+
+  emptyStateInfoBox: {
+    backgroundColor: BLUE_WITH_OPACITY,
+    borderRadius: borderRadii.lg,
+    gap: dims[1],
+    marginHorizontal: dims[4],
+    marginTop: dims[7],
+    paddingVertical: dims[3],
+  },
+
+  // Messages view styles
+  messagesListContainer: {
+    paddingHorizontal: dims[4],
+  },
+
+  messagesContentContainer: {
+    paddingVertical: dims[5],
+  },
+
+  shimmerPlaceholderContainer: {
+    alignSelf: 'flex-start' as const,
+    borderColor: colors.primary.blueShadesBlue_3,
+    borderRadius: borderRadii.md,
+    marginVertical: dims[1],
+    paddingBottom: dims[2],
+    paddingTop: dims[3],
+  },
+
+  shimmerPlaceholder: {
+    borderRadius: borderRadii.sm,
+    height: 10,
+    marginBottom: dims[3],
+    width: '100%',
+  },
+
+  shimmerPlaceholderMin: {
+    borderRadius: borderRadii.sm,
+    height: 10,
+    marginBottom: dims[3],
+    minWidth: '100%',
+  },
+
+  shimmerFooter: {
+    alignItems: 'center' as const,
+    flexDirection: 'row' as const,
+    gap: dims[2],
+    marginTop: dims[2],
+  },
+
+  shimmerFooterImage: {
+    borderRadius: borderRadii.full,
+    height: 16,
+    width: 16,
+  },
+
+  // Message bubble styles
+  replyContentContainer: {
+    marginTop: dims[5],
+  },
+
+  replyMessageDivider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: 1,
+    marginVertical: dims[4],
+    opacity: 0.2,
+  },
+
+  replyUserBubble: {
+    flexDirection: 'row' as const,
+  },
+
+  replyTextContainer: {
+    alignSelf: 'flex-start' as const,
+    flexDirection: 'row' as const,
+    gap: dims[2],
+  },
+
+  giveMoreButton: {
+    alignItems: 'center' as const,
+    backgroundColor: colors.common.black_30,
+    borderRadius: borderRadii.lg,
+    justifyContent: 'center' as const,
+    marginTop: dims[5],
+    padding: dims[3],
+  },
+
+  explainContentContainer: {
+    marginTop: dims[4],
+  },
+
+  conversationStarterContainer: {
+    gap: dims[6],
+    marginTop: dims[6],
+  },
+
+  tabsContainer: {
+    alignItems: 'center' as const,
+    flexDirection: 'row' as const,
+  },
+
+  tabButton: {
+    alignItems: 'center' as const,
+    borderRadius: borderRadii.md,
+    borderWidth: 1,
+    flexDirection: 'row' as const,
+    marginRight: dims[2],
+    paddingHorizontal: dims[3],
+    paddingVertical: dims[1],
+  },
+
+  messagesList: {
+    gap: dims[3],
+  },
+
+  messageItem: {
+    alignSelf: 'flex-start' as const,
+    flexDirection: 'row' as const,
+    gap: dims[2],
+  },
+
+  messageDivider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: 1,
+    marginTop: dims[4],
+    opacity: 0.1,
+  },
+
+  profileSummaryContainer: {
+    gap: dims[4],
+    marginTop: dims[4],
+  },
+
+  profileHeading: {
+    alignItems: 'center' as const,
+    flexDirection: 'row' as const,
+    gap: dims[2],
+  },
+
+  profileSectionDivider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: 1,
+    opacity: 0.2,
+  },
+
+  sectionGap: {
+    gap: dims[3],
+  },
+
+  bulletPointContainer: {
+    flexDirection: 'row' as const,
+    gap: dims[1],
+  },
+
+  tagsContainer: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+  },
+
+  tagBubble: {
+    backgroundColor: colors.common.black_30,
+    borderRadius: 100,
+    marginBottom: dims[2],
+    marginRight: dims[2],
+    paddingHorizontal: dims[3],
+    paddingVertical: dims[1],
+  },
+
+  datingIdeasContainer: {
+    marginTop: dims[4],
+  },
+
+  datingIdeasDivider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: 1.2,
+    marginVertical: dims[4],
+    opacity: 0.2,
+  },
+
+  defaultBubbleContainer: {
+    alignSelf: 'flex-start' as const,
+    borderRadius: borderRadii.md,
+    borderWidth: 0.8,
+    marginVertical: dims[1],
+    maxWidth: '80%',
+    paddingHorizontal: dims[3],
+    paddingVertical: dims[2],
+  },
+
+  imageBubbleContainer: {
+    alignSelf: 'flex-end' as const,
+    backgroundColor: colors.someWhatBlack,
+    borderBottomLeftRadius: borderRadii.md,
+    borderBottomRightRadius: borderRadii.md,
+    borderTopLeftRadius: borderRadii.md,
+    marginVertical: dims[1],
+    maxWidth: '75%',
+    paddingHorizontal: dims[3],
+    paddingVertical: dims[2],
+  },
+
+  imageWithCaption: {
+    aspectRatio: 0.8,
+    borderTopLeftRadius: borderRadii.md,
+    borderTopRightRadius: borderRadii.md,
+    width: '100%',
+  },
+
+  imageCaptionContainer: {
+    borderBottomLeftRadius: borderRadii.md,
+    borderBottomRightRadius: borderRadii.md,
+    marginTop: dims[2],
+  },
+
+  // Chat input box styles
+  inputBoxContainer: {
+    marginTop: dims[3],
+  },
+
+  actionsScrollView: {
+    marginTop: dims[6],
+  },
+
+  actionsPressable: {
+    alignItems: 'center' as const,
+    flexDirection: 'row' as const,
+    paddingLeft: dims[4],
+  },
+
+  actionButton: {
+    alignItems: 'center' as const,
+    borderColor: colors.primary.blueShadesBlue_3,
+    borderRadius: borderRadii.full,
+    borderWidth: 1,
+    flexDirection: 'row' as const,
+    marginRight: dims[3],
+    paddingHorizontal: dims[2],
+    paddingVertical: dims[1.5],
+  },
+
+  inputFieldContainer: {
+    alignItems: 'center' as const,
+    backgroundColor: colors.background.white,
+    borderColor: colors.divider.dividerWhiteDiv,
+    borderWidth: 1,
+    marginBottom: dims[3],
+    marginHorizontal: dims[4],
+    marginTop: dims[5],
+    padding: dims[3],
+  },
+
+  inputFieldWithReply: {
+    borderRadius: 20,
+  },
+
+  inputFieldWithoutReply: {
+    borderRadius: 40,
+  },
+
+  replyBoxContainer: {
+    alignItems: 'center' as const,
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderRadius: borderRadii.md,
+    flexDirection: 'row' as const,
+    gap: dims[3],
+    justifyContent: 'space-between' as const,
+    padding: dims[3],
+    width: '100%',
+  },
+
+  replyDivider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: 1,
+    marginVertical: dims[3],
+    width: '100%',
+  },
+
+  textInputContainer: {
+    alignItems: 'center' as const,
+    flexDirection: 'row' as const,
+    gap: dims[3],
+  },
+
+  sendButtonContainer: {
+    height: dims[6],
+    width: dims[6],
+  },
+
+  loadingIndicatorContainer: {
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    paddingVertical: dims[3],
   },
 });
 

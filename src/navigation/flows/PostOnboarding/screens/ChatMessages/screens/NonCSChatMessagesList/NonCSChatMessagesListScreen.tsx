@@ -7,7 +7,6 @@ import {
   BottomMenuSheetContent,
   CoachBottomSheet,
   DateSafetyModal,
-  DatingCoachChatNudge,
   DeletedBottomMenuSheetContent,
   InputBox,
   InstagramFollowContainer,
@@ -1543,33 +1542,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const hoursLeft = useMemo(() => {
     return Math.floor(msLeft / constants.MS_IN_HOUR);
   }, [msLeft]);
-  const { data: chatMessages } = useChatMessagesQuery({
-    chatRoomId,
-  });
-  const messagesData = useMemo(() => {
-    const flatMessages = chatMessages?.pages.flat() || [];
-    return flatMessages;
-  }, [chatMessages?.pages]);
   const isEmptyChat = useMemo(() => {
     return data?.lastMessageDetails === null && !isDeleted;
   }, [data?.lastMessageDetails, isDeleted]);
-  const _isEmptyChat = useMemo(() => {
-    const userMessages = messagesData.filter((message) =>
-      [
-        'text',
-        'media',
-        'mediaReply',
-        'textReply',
-        'aiGift',
-        'matchUserAction',
-        'clickableLink',
-        'povReply',
-        'csQueryInitiation',
-        'profileSectionReply',
-      ].includes(message.type)
-    );
-    return userMessages.length === 0;
-  }, [messagesData]);
 
   const showTimerHeader = useMemo(() => {
     const isDeleted =
@@ -1881,7 +1856,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onReportProfile={onReportProfile}
                 />
 
-                {!!_isEmptyChat && (
+                {!!showGineeAi && (
                   <TouchableOpacity
                     style={{
                       paddingHorizontal: dimensions[4],
@@ -1998,19 +1973,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                           navigateToCsChatroom={navigateToCsChatroom}
                         />
                       </Show>
-                      <Show when={showGineeAi}>
+                      {/* <Show when={showGineeAi}>
                         <DatingCoachChatNudge
                           onPressAskMe={() => {
                             setGeneiSource('dating_coach_button');
                             setShownewGeneiView(true);
                           }}
                         />
-                      </Show>
+                      </Show> */}
                       <InputBox
                         chatRoomId={chatRoomId}
                         coachButtonVariant={coachButtonVariant}
                         hideAIAssistant={showGineeAi}
-                        isEmptyChat={_isEmptyChat}
                         prefilledInput={prefilledInput}
                         profileSectionReply={profileReplyInfo}
                         scrollToBottom={scrollToBottom}
