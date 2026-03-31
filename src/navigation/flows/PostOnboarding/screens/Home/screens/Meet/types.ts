@@ -17,7 +17,8 @@ export const ClickedCuratedNotifyMe = {
 };
 
 export type MeetEmptyStateProps = {
-  onPressHeader: (type: 'ideal_match' | 'about_me') => void;
+  onPressCall: (type: 'ideal_match' | 'about_me') => void;
+  onPressChat: (type: 'ideal_match' | 'about_me') => void;
   isShowIdealMatch: boolean;
   isShowAboutMe: boolean;
   isAnyAboutMeData: boolean;

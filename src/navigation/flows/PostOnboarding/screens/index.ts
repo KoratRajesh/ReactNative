@@ -53,6 +53,8 @@ export { default as ProfileCompletionScreen } from './ProfileCompletion';
 export { default as VoiceInputScreen } from './VoiceInputScreen';
 export { default as ProfileVoiceInputIntro } from './ProfileVoiceInputIntro';
 export { default as RevealOraclePendingMatchesScreen } from './RevealOraclePendingMatches';
+export { default as MatchMakerProfileChatScreen } from './MatchMakerProfileChat';
+
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';

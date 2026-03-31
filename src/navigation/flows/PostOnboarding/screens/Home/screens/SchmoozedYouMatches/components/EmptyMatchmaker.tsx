@@ -8,6 +8,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { ToDoList } from '../../Meet/components';
 import {
   useFetchAvailableItems,
+  useFetchInitData,
   useOracleCuratedForYouQuery,
   useUserDetailsQuery,
 } from '@hooks';
@@ -70,24 +71,15 @@ const EmptyMatchmaker = () => {
   };
 
   const { data: userDetails } = useUserDetailsQuery({});
+  const { data: config } = useFetchInitData();
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
+
   const hasFemale = userDetails?.matchWithGenders.includes('Female');
   const hasNonBinary = userDetails?.matchWithGenders.includes('Non-Binary');
   const image = () => {
     if (hasNonBinary || hasFemale) return source.girls;
     return source.boys;
   };
-
-  const onSuccessCallback = useCallback(
-    (props?: Record<string, unknown>) => {
-      if (props?.['call_ended_by'] !== 'back_button') {
-        navigation.navigate('Home', {
-          screen: 'Meet',
-          params: { source: 'match_maker_widget' },
-        });
-      }
-    },
-    [navigation]
-  );
 
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
@@ -132,28 +124,28 @@ const EmptyMatchmaker = () => {
           microphone_access_status: value,
           curation_id: curatedForYou?.curationId,
           match_maker_state: matchMakerState,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           ...voiceAnalytics,
           ...(properties ?? {}),
         },
       });
     },
-    [curatedForYou?.curationId, matchMakerState, totalReveals, voiceAnalytics]
+    [
+      matchmakerTextVariant,
+      curatedForYou?.curationId,
+      matchMakerState,
+      totalReveals,
+      voiceAnalytics,
+    ]
   );
 
   const onPress = () => {
     logMeetScreenEvent('Clicked');
-    if (showSeeProfiles) {
-      navigation.navigate('Home', {
-        screen: 'Meet',
-        params: { source: 'match_maker_widget' },
-      });
-    } else {
-      navigation.navigate('ProfileVoiceInput', {
-        type: interviewType,
-        source: 'Schmoozed You',
-        onSuccess: onSuccessCallback,
-      });
-    }
+    navigation.navigate('Home', {
+      screen: 'Meet',
+      params: { source: 'match_maker_widget' },
+    });
   };
 
   const appearedEventRef = useRef(false);

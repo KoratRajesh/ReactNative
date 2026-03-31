@@ -7,6 +7,7 @@ import { StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import {
   useFetchAvailableItems,
+  useFetchInitData,
   useOracleCuratedForYouQuery,
   useUserDetailsQuery,
 } from '@hooks';
@@ -107,6 +108,9 @@ const MatchMakerInfoSheet = ({
     };
   }, [captureAboutMe, captureIdealMatch]);
 
+  const { data: config } = useFetchInitData();
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
+
   const logMeetScreenEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
       const { status: value } = await Audio.getPermissionsAsync();
@@ -122,12 +126,15 @@ const MatchMakerInfoSheet = ({
           curation_id: curatedForYou?.curationId,
           match_maker_state: matchMakerState,
           cta: buttonTitle,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           ...voiceAnalytics,
           ...(properties ?? {}),
         },
       });
     },
     [
+      matchmakerTextVariant,
       from,
       buttonTitle,
       curatedForYou?.curationId,
