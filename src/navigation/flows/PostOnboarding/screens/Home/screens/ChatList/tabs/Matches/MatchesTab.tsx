@@ -286,6 +286,7 @@ const ChatRoomSheet = React.memo(
           : profilePicUrl,
       []
     );
+    const { getCommonProperties } = useGenieEventParams();
     const navigateToChatRoom = useCallback(
       async (data) => {
         ref.current?.dismiss();
@@ -301,10 +302,11 @@ const ChatRoomSheet = React.memo(
           eventName: 'Select Chatroom',
           properties: {
             first_time_user: !value ? 'yes' : 'no',
+            ...getCommonProperties(),
           },
         });
       },
-      [ref]
+      [getCommonProperties, ref]
     );
     const renderItem = ({ item: chatRoomDetails }) => {
       const chatroom = chatRoomDetails;

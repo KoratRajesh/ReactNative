@@ -23,11 +23,11 @@ import {
   useFetchInitData,
   useGetGenieLanguage,
   useSetGenieLanguage,
-  useUserDetailsQuery,
 } from '@hooks';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { clearSessionId } from '@hooks/genie/createSingleReadQuery';
+import { useGenieEventParams } from '@hooks/genie';
 import { AnalyticsManager, EventEnum } from '@managers';
 import * as Haptics from 'expo-haptics';
 import { useQueryClient } from '@providers';
@@ -36,7 +36,6 @@ import _Toast from 'react-native-toast-message';
 import FastImage from '@d11/react-native-fast-image';
 const GenieSettingsScreen = () => {
   const queryClient = useQueryClient();
-  const { data: userData } = useUserDetailsQuery();
   const { top, bottom } = useSafeAreaInsets();
   const { mutate: setGenieLanguageMutation } = useSetGenieLanguage();
   const confirmationModalRef = useRef(null);
@@ -49,6 +48,7 @@ const GenieSettingsScreen = () => {
     >().params || {};
   const navigation = useNavigation();
   const chatRoomId = params?.chatRoomId || '';
+  const { getCommonProperties } = useGenieEventParams({ chatRoomId });
   const createChatRoomMutation = useCreateGenieChatRoomMutation();
   const { data: frequentlySelectedLanguages = [] } = useFetchInitData({
     select: (data) => data.frequentlySelectedLanguages,
@@ -100,21 +100,25 @@ const GenieSettingsScreen = () => {
     }
   }, [chatRoomId, createChatRoomMutation, navigation, queryClient]);
 
-  const onSubmitFeedback = useCallback((feedback: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.DATING_COACH_V2,
-      eventName: 'Submit feedback',
-      properties: {
-        feedback: feedback,
-      },
-    });
-    piAccuracyFeedbackSheetRef.current?.dismiss();
-    _Toast.show({
-      type: 'successToast',
-      text1: 'Submitted!',
-      text2: 'Thanks for your feedback',
-    });
-  }, []);
+  const onSubmitFeedback = useCallback(
+    (feedback: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Submit feedback',
+        properties: {
+          feedback: feedback,
+          ...getCommonProperties(),
+        },
+      });
+      piAccuracyFeedbackSheetRef.current?.dismiss();
+      _Toast.show({
+        type: 'successToast',
+        text1: 'Submitted!',
+        text2: 'Thanks for your feedback',
+      });
+    },
+    [getCommonProperties]
+  );
   const messages = params?.getMessages?.() || [];
   return (
     <ScreenFrame>
@@ -191,8 +195,8 @@ const GenieSettingsScreen = () => {
               );
             })}
           </View>
-          <View style={styles.settingsDivider} />
-          {!!messages?.length && (
+          {/* <View style={styles.settingsDivider} /> */}
+          {/* {!!messages?.length && (
             <TouchableOpacity
               style={styles.settingsActionButton}
               onPress={() => {
@@ -218,7 +222,7 @@ const GenieSettingsScreen = () => {
                 {`Clear ${userData?.firstName}'s AI chat history`}
               </StyledText>
             </TouchableOpacity>
-          )}
+          )} */}
           {!!messages?.length && <View style={styles.settingsDivider} />}
           <TouchableOpacity
             style={{ flexDirection: 'row', alignItems: 'center' }}

@@ -254,6 +254,11 @@ type GenieMessageModel = {
     casual: string[];
     adventure: string[];
     vibe: string[];
+    heading?: {
+      firstName?: string;
+      age?: number;
+      isVerified?: boolean;
+    };
   };
   sender: number;
   appsideTimestamp?: number;
@@ -330,6 +335,11 @@ type GenieMessageModelRaw = {
       tab_name: string;
       messages: { text: string; sub_header: string; suggestion_id?: string }[];
     }[];
+    heading?: {
+      first_name?: string;
+      age?: number;
+      is_verified?: boolean;
+    };
   };
   sender: number;
   parent_message_id: string;

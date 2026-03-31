@@ -38,6 +38,7 @@ import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import { createProfileSectionReplyMessage } from '@utils/createProfileSectionReplyMessage';
 import styles from './styles';
+import { useGenieEventParams } from '@hooks/genie';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
@@ -64,6 +65,10 @@ const InputBox = ({
   onMessageSend,
   coachButtonVariant = 'A',
 }: Props) => {
+  const { getCommonProperties } = useGenieEventParams({
+    chatRoomId,
+    selfId: selfUserId,
+  });
   const { data: chatMessages } = useChatMessagesQuery({
     chatRoomId,
     enabled: false,
@@ -321,11 +326,12 @@ const InputBox = ({
         eventType: EventEnum.DATING_COACH_TOOLTIP,
         eventName: 'Appeared',
         properties: {
+          ...getCommonProperties(),
           source: 'chatroom',
         },
       });
     }
-  }, [showNudge]);
+  }, [getCommonProperties, showNudge]);
 
   return (
     <View

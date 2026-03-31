@@ -76,6 +76,8 @@ import { NewGenieViewProps } from './types';
 import { getMessageModel } from '@utils/utility';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 
@@ -150,7 +152,8 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
 
     const interactionFlow = useRef<string>('');
     const viewType = useRef<'grid' | 'chip' | 'none'>('none');
-    const { logGenieEvent } = useGenieEventParams({
+    const chatInputRef = useRef<{ focus: () => void }>(null);
+    const { logGenieEvent, getCommonProperties } = useGenieEventParams({
       chatRoomId,
       selfId,
       otherUserId: otherUserData?.userId,
@@ -158,6 +161,35 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       interactionFlow,
       viewType,
     });
+
+    const handleCopyMessage = useCallback(
+      (
+        text: string,
+        suggestionId?: string,
+        requestId?: string,
+        responseGroupId?: string,
+        groupClass?: string
+      ) => {
+        logGenieEvent(
+          'Copy Button',
+          {
+            suggestionId,
+            requestId,
+            responseGroupId,
+            groupClass,
+          },
+          EventEnum.DATING_COACH_V2
+        );
+        onCopyMessage?.(
+          text,
+          suggestionId,
+          requestId,
+          responseGroupId,
+          groupClass
+        );
+      },
+      [logGenieEvent, onCopyMessage]
+    );
 
     const createChatRoomMutation = useCreateGenieChatRoomMutation();
     const { mutate: sendGenieMessageMutation, isLoading } =
@@ -349,9 +381,13 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         setReplyMessage(null);
         setSelectedNestedMessage(null);
       }
-      logGenieEvent('Option Selected', {
-        user_input_text: text,
-      });
+      logGenieEvent(
+        'Option Selected',
+        {
+          user_input_text: text,
+        },
+        EventEnum.DATING_COACH_V2
+      );
     };
 
     const lastMessageRef = useRef(lastMessage);
@@ -406,7 +442,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           otherUserId: otherUserData?.userId ?? 0,
           parentMessageId: _parentMessageId,
         });
-        logGenieEvent('Option Selected');
+        logGenieEvent('Option Selected', undefined, EventEnum.DATING_COACH_V2);
       },
       [
         chatRoomId,
@@ -479,7 +515,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
             });
           },
         });
-        logGenieEvent('Option Selected');
+        logGenieEvent('Option Selected', undefined, EventEnum.DATING_COACH_V2);
       },
       [
         isLoading,
@@ -499,6 +535,9 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       ) => {
         setReplyMessage(parentMessage);
         setSelectedNestedMessage(nestedMessage);
+        setTimeout(() => {
+          chatInputRef.current?.focus();
+        }, 1000);
       },
       []
     );
@@ -526,7 +565,19 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         >
           <Pressable onPress={() => Keyboard.dismiss()}>
             {hasMessages || keyboardVisible ? (
-              <GenieHeader onClose={onClose} />
+              <GenieHeader
+                onClose={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.DATING_COACH_V2,
+                    eventName: 'Close Button',
+                    properties: {
+                      chatRoomId: chatRoomId,
+                      ...getCommonProperties(),
+                    },
+                  });
+                  onClose?.();
+                }}
+              />
             ) : (
               <LargeGeneiHeader />
             )}
@@ -543,6 +594,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
             >
               {hasMessages && !keyboardVisible && !replyMessage ? (
                 <MessagesView
+                  avatarUrl={avatarUrl}
                   fetchNextPage={fetchNextPage}
                   hasNextPage={hasNextPage}
                   isFetchingNextPage={isFetchingNextPage}
@@ -553,7 +605,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                   replyMessaagesRef={replyMessaagesRef}
                   selfId={selfId}
                   sendMessageLoading={isLoading}
-                  onCopyMessage={onCopyMessage}
+                  onCopyMessage={handleCopyMessage}
                   onReplyToMessage={onReplyToMessage}
                 />
               ) : (
@@ -572,6 +624,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
               )}
               <View onLayout={onInputBoxLayout}>
                 <ChatInputBox
+                  ref={chatInputRef}
                   avatarUrl={avatarUrl}
                   hasMessages={hasMessages}
                   isLoading={isLoading}
@@ -655,9 +708,12 @@ const GenieHeader = React.memo(({ onClose }: { onClose?: () => void }) => {
       >
         <FastImage
           source={require('@images/chat-screen/dating-coach.webp')}
-          style={{ height: 32, aspectRatio: 1, marginRight: dimensions[4] }}
+          style={{ height: 32, aspectRatio: 1, marginRight: dimensions[3] }}
         />
-        <StyledText style={{ color: colors.typography.typoWhite }} variant="h4">
+        <StyledText
+          style={{ color: colors.background.arcticBlue }}
+          variant="h4"
+        >
           {"I'm Riya, Your dating coach"}
         </StyledText>
       </View>
@@ -677,7 +733,7 @@ const GenieHeader = React.memo(({ onClose }: { onClose?: () => void }) => {
           <CrossCircle
             backgroundColor="#00000052"
             borderColor="#BDD5E5"
-            borderWidth={1.2}
+            borderWidth={0.8}
             color={colors.background.tidalGreen}
             size={32}
           />
@@ -881,6 +937,7 @@ const MessagesView = React.memo(
     fetchNextPage,
     isFetchingNextPage,
     sendMessageLoading,
+    avatarUrl,
   }: {
     messages: GenieMessageModel[];
     lastMessageDetails: GenieMessageModel | null;
@@ -888,6 +945,7 @@ const MessagesView = React.memo(
     objectPronoun?: string;
     selfId?: number;
     sendMessageLoading?: boolean;
+    avatarUrl?: string;
     onCopyMessage?: (
       text: string,
       suggestionId?: string,
@@ -937,6 +995,7 @@ const MessagesView = React.memo(
       ({ item }: { item: GenieMessageModel }) => (
         <Pressable key={item.messageId}>
           <MessageBubble
+            avatarUrl={avatarUrl}
             message={item}
             objectPronoun={objectPronoun}
             replyMessaagesRef={replyMessaagesRef}
@@ -945,7 +1004,13 @@ const MessagesView = React.memo(
           />
         </Pressable>
       ),
-      [objectPronoun, onCopyMessage, onReplyToMessage, replyMessaagesRef]
+      [
+        avatarUrl,
+        objectPronoun,
+        onCopyMessage,
+        onReplyToMessage,
+        replyMessaagesRef,
+      ]
     );
 
     const keyExtractor = useCallback(
@@ -961,7 +1026,12 @@ const MessagesView = React.memo(
     const flatListRef = useRef<FlatList>(null);
     useEffect(() => {
       if (sendMessageLoading) {
-        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        setTimeout(() => {
+          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        }, 500);
+        setTimeout(() => {
+          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        }, 2000);
       }
     }, [sendMessageLoading]);
     return (
@@ -1091,9 +1161,11 @@ const MessageBubble = React.memo(
     onCopyMessage,
     onReplyToMessage,
     replyMessaagesRef,
+    avatarUrl,
   }: {
     message: GenieMessageModel;
     objectPronoun?: string;
+    avatarUrl?: string;
     onCopyMessage?: (
       text: string,
       suggestionId?: string,
@@ -1119,6 +1191,7 @@ const MessageBubble = React.memo(
     }));
     const [selectedTabIndex, setSelectedTabIndex] = useState(0);
     const [visibleMessageCount, setVisibleMessageCount] = useState(4);
+    const [visibleReplyCount, setVisibleReplyCount] = useState(4);
 
     useEffect(() => {
       translateY.value = withSpring(0, { damping: 22, stiffness: 280 });
@@ -1147,9 +1220,10 @@ const MessageBubble = React.memo(
       const content = message.content.messages;
       if (!content?.length) return null;
 
+      const visibleContent = content.slice(0, visibleReplyCount);
       return (
-        <View style={{ marginTop: dimensions[4] }}>
-          {content.map((c, index) => (
+        <View style={{ marginTop: dimensions[5] }}>
+          {visibleContent.map((c, index) => (
             <React.Fragment key={`${index}-${c.text}`}>
               {isUser ? (
                 <View style={{ flexDirection: 'row' }}>
@@ -1182,7 +1256,7 @@ const MessageBubble = React.memo(
                   <StyledText
                     variant="b2"
                     style={{
-                      color: colors.typography.typoWhite,
+                      color: colors.background.arcticBlue,
                       flex: 1,
                       flexShrink: 1,
                     }}
@@ -1191,6 +1265,7 @@ const MessageBubble = React.memo(
                   </StyledText>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <TouchableOpacity
+                      hitSlop={8}
                       onPress={() => {
                         onReplyToMessage?.(message, c);
                       }}
@@ -1201,11 +1276,12 @@ const MessageBubble = React.memo(
                         style={{
                           width: 16,
                           height: 16,
-                          marginRight: dimensions[2],
+                          marginRight: dimensions[4],
                         }}
                       />
                     </TouchableOpacity>
                     <TouchableOpacity
+                      hitSlop={8}
                       onPress={() =>
                         onCopyMessage?.(
                           c.text,
@@ -1224,17 +1300,38 @@ const MessageBubble = React.memo(
                   </View>
                 </View>
               )}
-              {!isUser && index < content.length - 1 && (
+              {!isUser && index < visibleContent.length - 1 && (
                 <View
                   style={{
                     height: 1,
                     backgroundColor: colors.divider.dividerWhiteDiv,
-                    marginVertical: dimensions[3],
+                    marginVertical: dimensions[4],
+                    opacity: 0.2,
                   }}
                 />
               )}
             </React.Fragment>
           ))}
+          {visibleReplyCount < content.length && (
+            <TouchableOpacity
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: dimensions[3],
+                borderRadius: borderRadii.lg,
+                backgroundColor: colors.common.black_30,
+                marginTop: dimensions[5],
+              }}
+              onPress={() => setVisibleReplyCount((c) => c + 4)}
+            >
+              <StyledText
+                style={{ color: colors.background.tidalGreen }}
+                variant="b2-m"
+              >
+                Give more
+              </StyledText>
+            </TouchableOpacity>
+          )}
         </View>
       );
     };
@@ -1274,18 +1371,18 @@ const MessageBubble = React.memo(
               ) : (
                 <View style={{ marginTop: dimensions[3] }}>
                   <StyledText
-                    variant="b2"
+                    variant="b2-b"
                     style={{
-                      color: colors.typography.typoWhite,
+                      color: colors.background.arcticBlue,
                       marginBottom: dimensions[1],
                     }}
                   >
                     {c.subHeader}
                   </StyledText>
                   <StyledText
-                    variant="b2"
+                    variant="b2-m"
                     style={{
-                      color: colors.typography.typoWhite,
+                      color: colors.typography.typoSecondary,
                     }}
                   >
                     {c.text}
@@ -1384,9 +1481,9 @@ const MessageBubble = React.memo(
                   }}
                 >
                   <StyledText
-                    variant="b2-m"
+                    variant="b2"
                     style={{
-                      color: colors.typography.typoWhite,
+                      color: colors.background.arcticBlue,
                       flex: 1,
                       flexShrink: 1,
                     }}
@@ -1480,9 +1577,19 @@ const MessageBubble = React.memo(
             <View
               style={{
                 ...userBubbleStyle,
+                flexDirection: 'row',
+                gap: dimensions[2],
                 backgroundColor: colors.someWhatBlack,
               }}
             >
+              <FastImage
+                source={{ uri: avatarUrl }}
+                style={{
+                  width: 20,
+                  height: 20,
+                  borderRadius: 10,
+                }}
+              />
               <StyledText
                 variant="b2"
                 style={{
@@ -1496,9 +1603,33 @@ const MessageBubble = React.memo(
           </View>
         );
       }
-      const { about, into, impress, commonGround } = message.content;
+      const { about, into, impress, commonGround, heading } = message.content;
       return (
         <View style={{ marginTop: dimensions[4], gap: dimensions[4] }}>
+          {!!heading && (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: dimensions[2],
+              }}
+            >
+              {!!(heading.firstName || heading.age) && (
+                <StyledText
+                  style={{ color: colors.typography.blueDisabled }}
+                  variant="b-ultra"
+                >
+                  {[heading.firstName, heading.age].filter(Boolean).join(', ')}
+                </StyledText>
+              )}
+              {!!heading.isVerified && (
+                <FastImage
+                  source={require('@images/profile-verification-screen/verified-icon.webp')}
+                  style={{ height: dimensions[4], width: dimensions[4] }}
+                />
+              )}
+            </View>
+          )}
           {!!about?.length && (
             <View style={{ gap: dimensions[3] }}>
               <StyledText
@@ -1507,21 +1638,41 @@ const MessageBubble = React.memo(
               >
                 👤 About {objectPronoun}:
               </StyledText>
-              {about.map((item) => (
-                <View key={item}>
-                  <StyledText
-                    variant="b2"
-                    style={{
-                      color: colors.typography.typoWhite,
-                      marginBottom: dimensions[1],
-                    }}
+              <View>
+                {about.map((item) => (
+                  <View
+                    key={item}
+                    style={{ flexDirection: 'row', gap: dimensions[1] }}
                   >
-                    {item}
-                  </StyledText>
-                </View>
-              ))}
+                    <StyledText
+                      variant="b2"
+                      style={{
+                        color: colors.background.arcticBlue,
+                        marginBottom: dimensions[1],
+                      }}
+                    >
+                      •
+                    </StyledText>
+                    <StyledText
+                      variant="b2"
+                      style={{
+                        color: colors.background.arcticBlue,
+                      }}
+                    >
+                      {item}
+                    </StyledText>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
+          <View
+            style={{
+              height: 1,
+              backgroundColor: colors.divider.dividerWhiteDiv,
+              opacity: 0.2,
+            }}
+          />
           {!!into?.length && (
             <View style={{ gap: dimensions[3] }}>
               <StyledText
@@ -1543,15 +1694,15 @@ const MessageBubble = React.memo(
                     style={{
                       backgroundColor: colors.common.black_30,
                       borderRadius: 100,
-                      marginBottom: dimensions[1],
-                      marginRight: dimensions[1],
+                      marginBottom: dimensions[2],
+                      marginRight: dimensions[2],
                       paddingHorizontal: dimensions[3],
                       paddingVertical: dimensions[1],
                     }}
                   >
                     <StyledText
-                      style={{ color: colors.typography.typoWhite }}
-                      variant="b2"
+                      style={{ color: colors.typography.typoSecondary }}
+                      variant="b2-m"
                     >
                       {item}
                     </StyledText>
@@ -1560,6 +1711,13 @@ const MessageBubble = React.memo(
               </View>
             </View>
           )}
+          <View
+            style={{
+              height: 1,
+              backgroundColor: colors.divider.dividerWhiteDiv,
+              opacity: 0.2,
+            }}
+          />
           {!!impress?.length && (
             <View style={{ gap: dimensions[3] }}>
               <StyledText
@@ -1568,19 +1726,33 @@ const MessageBubble = React.memo(
               >
                 {`⚡ Impress ${objectPronoun}:`}
               </StyledText>
-              {impress.map((item) => (
-                <View key={item}>
-                  <StyledText
-                    variant="b2"
-                    style={{
-                      color: colors.typography.typoWhite,
-                      marginBottom: dimensions[1],
-                    }}
+              <View>
+                {impress.map((item) => (
+                  <View
+                    key={item}
+                    style={{ flexDirection: 'row', gap: dimensions[1] }}
                   >
-                    {item}
-                  </StyledText>
-                </View>
-              ))}
+                    <StyledText
+                      variant="b2"
+                      style={{
+                        color: colors.background.arcticBlue,
+                        marginBottom: dimensions[1],
+                      }}
+                    >
+                      •
+                    </StyledText>
+                    <StyledText
+                      variant="b2"
+                      style={{
+                        color: colors.background.arcticBlue,
+                        marginBottom: dimensions[1],
+                      }}
+                    >
+                      {item}
+                    </StyledText>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
           {!!commonGround?.length && (
@@ -1592,7 +1764,19 @@ const MessageBubble = React.memo(
                 🤝 Common ground:
               </StyledText>
               {commonGround.map((item) => (
-                <View key={item}>
+                <View
+                  key={item}
+                  style={{ flexDirection: 'row', gap: dimensions[1] }}
+                >
+                  <StyledText
+                    variant="b2"
+                    style={{
+                      color: colors.background.arcticBlue,
+                      marginBottom: dimensions[1],
+                    }}
+                  >
+                    •
+                  </StyledText>
                   <StyledText
                     variant="b2"
                     style={{
@@ -1632,7 +1816,6 @@ const MessageBubble = React.memo(
         );
       }
       const content = message.content;
-      console.log('>>>content', message);
       return (
         <View style={{ marginTop: dimensions[4] }}>
           {!!message.content.header && (
@@ -1656,13 +1839,32 @@ const MessageBubble = React.memo(
                   marginBottom: dimensions[3],
                 }}
               >
-                Casual ideas:
+                Casual
               </StyledText>
               {content.casual.map((item) => (
-                <View key={item} style={{ marginBottom: dimensions[1] }}>
+                <View
+                  key={item}
+                  style={{
+                    marginBottom: dimensions[1],
+                    flexDirection: 'row',
+                    gap: dimensions[1],
+                  }}
+                >
                   <StyledText
-                    style={{ color: colors.typography.typoWhite }}
                     variant="b2"
+                    style={{
+                      color: colors.background.arcticBlue,
+                      marginBottom: dimensions[1],
+                    }}
+                  >
+                    •
+                  </StyledText>
+                  <StyledText
+                    variant="b2"
+                    style={{
+                      color: colors.background.arcticBlue,
+                      flexShrink: 1,
+                    }}
                   >
                     {item}
                   </StyledText>
@@ -1670,14 +1872,17 @@ const MessageBubble = React.memo(
               ))}
             </View>
           )}
-          <View
-            style={{
-              height: 1.2,
-              opacity: 0.2,
-              backgroundColor: colors.divider.dividerWhiteDiv,
-              marginVertical: dimensions[4],
-            }}
-          />
+          {!!content.casual?.length &&
+            (!!content.adventure?.length || !!content.vibe?.length) && (
+              <View
+                style={{
+                  height: 1.2,
+                  opacity: 0.2,
+                  backgroundColor: colors.divider.dividerWhiteDiv,
+                  marginVertical: dimensions[4],
+                }}
+              />
+            )}
           {!!content.adventure?.length && (
             <View>
               <StyledText
@@ -1690,10 +1895,29 @@ const MessageBubble = React.memo(
                 Adventure
               </StyledText>
               {content.adventure.map((item) => (
-                <View key={item} style={{ marginBottom: dimensions[1] }}>
+                <View
+                  key={item}
+                  style={{
+                    marginBottom: dimensions[1],
+                    flexDirection: 'row',
+                    gap: dimensions[1],
+                  }}
+                >
                   <StyledText
-                    style={{ color: colors.typography.typoWhite }}
                     variant="b2"
+                    style={{
+                      color: colors.background.arcticBlue,
+                      marginBottom: dimensions[1],
+                    }}
+                  >
+                    •
+                  </StyledText>
+                  <StyledText
+                    variant="b2"
+                    style={{
+                      color: colors.background.arcticBlue,
+                      flexShrink: 1,
+                    }}
                   >
                     {item}
                   </StyledText>
@@ -1701,14 +1925,16 @@ const MessageBubble = React.memo(
               ))}
             </View>
           )}
-          <View
-            style={{
-              height: 1.2,
-              opacity: 0.2,
-              backgroundColor: colors.divider.dividerWhiteDiv,
-              marginVertical: dimensions[4],
-            }}
-          />
+          {!!content.vibe?.length && !!content.adventure?.length && (
+            <View
+              style={{
+                height: 1.2,
+                opacity: 0.2,
+                backgroundColor: colors.divider.dividerWhiteDiv,
+                marginVertical: dimensions[4],
+              }}
+            />
+          )}
           {!!content.vibe?.length && (
             <View>
               <StyledText
@@ -1721,10 +1947,29 @@ const MessageBubble = React.memo(
                 Vibe
               </StyledText>
               {content.vibe.map((item) => (
-                <View key={item} style={{ marginBottom: dimensions[1] }}>
+                <View
+                  key={item}
+                  style={{
+                    marginBottom: dimensions[1],
+                    flexDirection: 'row',
+                    gap: dimensions[1],
+                  }}
+                >
                   <StyledText
-                    style={{ color: colors.typography.typoWhite }}
                     variant="b2"
+                    style={{
+                      color: colors.background.arcticBlue,
+                      marginBottom: dimensions[1],
+                    }}
+                  >
+                    •
+                  </StyledText>
+                  <StyledText
+                    variant="b2"
+                    style={{
+                      color: colors.background.arcticBlue,
+                      flexShrink: 1,
+                    }}
                   >
                     {item}
                   </StyledText>
@@ -1952,7 +2197,7 @@ const MessageBubble = React.memo(
                         style={{
                           width: 16,
                           height: 16,
-                          marginRight: dimensions[2],
+                          marginRight: dimensions[4],
                         }}
                       />
                     </TouchableOpacity>
@@ -2029,232 +2274,253 @@ const MessageBubble = React.memo(
   }
 );
 const ChatInputBox = React.memo(
-  ({
-    onSend,
-    isLoading,
-    avatarUrl,
-    notRepliedToPreviousMesssage,
-    objectPronoun = 'her',
-    possessivePronoun = 'her',
-    onActionSend,
-    onClearReplyMessage,
-    onSendImage,
-    replyMessage,
-    hasMessages,
-    setViewType,
-    keyboardVisible,
-  }: {
-    onSend: (text: string, botType: BotType) => void;
-    isLoading?: boolean;
-    avatarUrl?: string;
-    notRepliedToPreviousMesssage?: boolean;
-    objectPronoun?: string;
-    possessivePronoun?: string;
-    onActionSend?: (type: ActionType) => void;
-    onClearReplyMessage?: () => void;
-    onSendImage?: (localImagePath: string) => void;
-    replyMessage?: GenieMessageModel['content']['messages'][number] | null;
-    hasMessages?: boolean;
-    setViewType?: () => void;
-    keyboardVisible?: boolean;
-  }) => {
-    const [chatMessage, setChatMessage] = useState('');
+  React.forwardRef<
+    { focus: () => void },
+    {
+      onSend: (text: string, botType: BotType) => void;
+      isLoading?: boolean;
+      avatarUrl?: string;
+      notRepliedToPreviousMesssage?: boolean;
+      objectPronoun?: string;
+      possessivePronoun?: string;
+      onActionSend?: (type: ActionType) => void;
+      onClearReplyMessage?: () => void;
+      onSendImage?: (localImagePath: string) => void;
+      replyMessage?: GenieMessageModel['content']['messages'][number] | null;
+      hasMessages?: boolean;
+      setViewType?: () => void;
+      keyboardVisible?: boolean;
+    }
+  >(
+    (
+      {
+        onSend,
+        isLoading,
+        avatarUrl,
+        notRepliedToPreviousMesssage,
+        objectPronoun = 'her',
+        possessivePronoun = 'her',
+        onActionSend,
+        onClearReplyMessage,
+        onSendImage,
+        replyMessage,
+        hasMessages,
+        setViewType,
+        keyboardVisible,
+      },
+      ref
+    ) => {
+      const textInputRef = useRef<TextInput>(null);
+      useImperativeHandle(ref, () => ({
+        focus: () => textInputRef.current?.focus(),
+      }));
+      const [chatMessage, setChatMessage] = useState('');
 
-    const handleSend = () => {
-      if (!chatMessage.trim() || isLoading) return;
-      onSend(chatMessage.trim(), ActionType.FREE_TEXT);
-      setChatMessage('');
-      onClearReplyMessage?.();
-    };
+      useEffect(() => {
+        if (isLoading) {
+          setChatMessage('');
+        }
+      }, [isLoading]);
 
-    const actions = [
-      {
-        title: 'Conversation starter',
-        icon: <MessageIcon />,
-        disabled: isLoading ? true : false,
-        onPress: () => {
-          setViewType?.();
-          onActionSend?.(ActionType.CONVERSATION_STARTER_V2);
-        },
-      },
-      {
-        title: 'Profile summary',
-        icon: (
-          <FastImage
-            source={{ uri: avatarUrl || '' }}
-            style={{
-              width: dimensions[5],
-              aspectRatio: 1,
-              borderRadius: borderRadii.full,
-            }}
-          />
-        ),
-        disabled: isLoading ? true : false,
-        onPress: () => {
-          setViewType?.();
-          onActionSend?.(ActionType.PROFILE_SUMMARY);
-        },
-      },
-      {
-        title: `How to reply ${objectPronoun}?`,
-        disabled: isLoading ? true : !notRepliedToPreviousMesssage,
-        icon: <WriteIcon />,
-        onPress: () => {
-          setViewType?.();
-          onActionSend?.(ActionType.REPLY_TO_MESSAGE);
-        },
-      },
-      {
-        title: `Explain ${possessivePronoun} message`,
-        disabled: isLoading ? true : !notRepliedToPreviousMesssage,
-        icon: <ExplainIcon />,
-        onPress: () => {
-          setViewType?.();
-          onActionSend?.(ActionType.EXPLAIN_MESSAGE);
-        },
-      },
-      {
-        title: 'Dating ideas',
-        disabled: isLoading ? true : false,
-        icon: <DatingIdeasIcon />,
-        onPress: () => {
-          setViewType?.();
-          onActionSend?.(ActionType.DATE_IDEAS);
-        },
-      },
-    ];
-    const replyText = replyMessage?.text;
-    return (
-      <View style={{ marginTop: dimensions[3] }}>
-        {!replyMessage && !!hasMessages && !keyboardVisible ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <Pressable
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingLeft: dimensions[4],
-              }}
-            >
-              {actions.map((action) => (
-                <TouchableOpacity
-                  key={action.title}
-                  disabled={action.disabled}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    paddingVertical: dimensions[1.5],
-                    paddingHorizontal: dimensions[2],
-                    borderWidth: 1,
-                    borderColor: colors.primary.blueShadesBlue_3,
-                    borderRadius: borderRadii.full,
-                    marginRight: dimensions[3],
-                    opacity: action.disabled ? 0.5 : 1,
-                  }}
-                  onPress={action.onPress}
-                >
-                  {action.icon}
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: colors.typography.typoSecondary,
-                      marginLeft: dimensions[2],
-                    }}
-                  >
-                    {action.title}
-                  </StyledText>
-                </TouchableOpacity>
-              ))}
-            </Pressable>
-          </ScrollView>
-        ) : null}
+      const handleSend = () => {
+        if (!chatMessage.trim() || isLoading) return;
+        onSend(chatMessage.trim(), ActionType.FREE_TEXT);
+        setChatMessage('');
+        onClearReplyMessage?.();
+        Keyboard.dismiss();
+      };
 
-        <View
-          style={{
-            alignItems: 'center',
-            marginHorizontal: dimensions[4],
-            marginBottom: dimensions[3],
-            marginTop: dimensions[5],
-            borderRadius: 20,
-            borderWidth: 1,
-            borderColor: colors.divider.dividerWhiteDiv,
-            backgroundColor: colors.background.white,
-            padding: dimensions[3],
-          }}
-        >
-          {!!replyMessage && (
-            <Reanimated.View
-              entering={FadeIn}
-              exiting={FadeOut}
-              layout={LinearTransition}
+      const actions = [
+        {
+          title: 'Conversation starter',
+          icon: <MessageIcon />,
+          disabled: isLoading ? true : false,
+          onPress: () => {
+            setViewType?.();
+            onActionSend?.(ActionType.CONVERSATION_STARTER_V2);
+          },
+        },
+        {
+          title: 'Profile summary',
+          icon: (
+            <FastImage
+              source={{ uri: avatarUrl || '' }}
               style={{
-                backgroundColor: colors.monoVariants.chillGrey_1,
-                padding: dimensions[3],
-                width: '100%',
-                flexDirection: 'row',
-                gap: dimensions[3],
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <StyledText
-                style={{ color: colors.typography.onyx, flexShrink: 1 }}
-                variant="b2-m"
-              >
-                {replyText}
-              </StyledText>
-              <TouchableOpacity hitSlop={16} onPress={onClearReplyMessage}>
-                <CrossIcon
-                  color={colors.primary.yaleBlue}
-                  size={dimensions[4]}
-                />
-              </TouchableOpacity>
-            </Reanimated.View>
-          )}
-          {!!replyMessage && (
-            <View
-              style={{
-                height: 1,
-                backgroundColor: colors.divider.dividerWhiteDiv,
-                width: '100%',
-                marginVertical: dimensions[3],
+                width: dimensions[5],
+                aspectRatio: 1,
+                borderRadius: borderRadii.full,
               }}
             />
-          )}
+          ),
+          disabled: isLoading ? true : false,
+          onPress: () => {
+            setViewType?.();
+            onActionSend?.(ActionType.PROFILE_SUMMARY);
+          },
+        },
+        {
+          title: `How to reply ${objectPronoun}?`,
+          disabled: isLoading ? true : !notRepliedToPreviousMesssage,
+          icon: <WriteIcon />,
+          onPress: () => {
+            setViewType?.();
+            onActionSend?.(ActionType.REPLY_TO_MESSAGE);
+          },
+        },
+        {
+          title: `Explain ${possessivePronoun} message`,
+          disabled: isLoading ? true : !notRepliedToPreviousMesssage,
+          icon: <ExplainIcon />,
+          onPress: () => {
+            setViewType?.();
+            onActionSend?.(ActionType.EXPLAIN_MESSAGE);
+          },
+        },
+        {
+          title: 'Dating ideas',
+          disabled: isLoading ? true : false,
+          icon: <DatingIdeasIcon />,
+          onPress: () => {
+            setViewType?.();
+            onActionSend?.(ActionType.DATE_IDEAS);
+          },
+        },
+      ];
+      const replyText = replyMessage?.text;
+      return (
+        <View style={{ marginTop: dimensions[3] }}>
+          {!replyMessage && !!hasMessages && !keyboardVisible ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <Pressable
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingLeft: dimensions[4],
+                }}
+              >
+                {actions.map((action) => (
+                  <TouchableOpacity
+                    key={action.title}
+                    disabled={action.disabled}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      paddingVertical: dimensions[1.5],
+                      paddingHorizontal: dimensions[2],
+                      borderWidth: 1,
+                      borderColor: colors.primary.blueShadesBlue_3,
+                      borderRadius: borderRadii.full,
+                      marginRight: dimensions[3],
+                      opacity: action.disabled ? 0.5 : 1,
+                    }}
+                    onPress={action.onPress}
+                  >
+                    {action.icon}
+                    <StyledText
+                      variant="b2-m"
+                      style={{
+                        color: colors.typography.typoSecondary,
+                        marginLeft: dimensions[2],
+                      }}
+                    >
+                      {action.title}
+                    </StyledText>
+                  </TouchableOpacity>
+                ))}
+              </Pressable>
+            </ScrollView>
+          ) : null}
+
           <View
             style={{
-              flexDirection: 'row',
               alignItems: 'center',
-              gap: dimensions[3],
+              marginHorizontal: dimensions[4],
+              marginBottom: dimensions[3],
+              marginTop: dimensions[5],
+              borderRadius: replyMessage ? 20 : 40,
+              borderWidth: 1,
+              borderColor: colors.divider.dividerWhiteDiv,
+              backgroundColor: colors.background.white,
+              padding: dimensions[3],
             }}
           >
-            <TextInput
-              multiline
-              placeholder={!replyMessage ? 'Ask riya...' : 'How to tweak'}
-              placeholderTextColor={colors.typography.tDisabled}
-              value={chatMessage}
-              style={{
-                flex: 1,
-                color: colors.typography.vampireBlack,
-                ...textVariants['b1-m'],
-              }}
-              onChangeText={setChatMessage}
-            />
-            {chatMessage.trim().length === 0 && !replyMessage ? (
-              <ImageSendButton onSend={onSendImage ?? (() => {})} />
-            ) : (
-              <TouchableOpacity
-                style={{ opacity: !chatMessage ? 0.5 : 1 }}
-                onPress={handleSend}
+            {!!replyMessage && (
+              <Reanimated.View
+                entering={FadeIn}
+                exiting={FadeOut}
+                layout={LinearTransition}
+                style={{
+                  backgroundColor: colors.monoVariants.chillGrey_1,
+                  padding: dimensions[3],
+                  width: '100%',
+                  flexDirection: 'row',
+                  gap: dimensions[3],
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  borderRadius: borderRadii.md,
+                }}
               >
-                <FastImage
-                  source={require('@images/chat-screen/sendbutton.webp')}
-                  style={{ width: dimensions[6], height: dimensions[6] }}
-                />
-              </TouchableOpacity>
+                <StyledText
+                  style={{ color: colors.typography.onyx, flexShrink: 1 }}
+                  variant="b2-m"
+                >
+                  {replyText}
+                </StyledText>
+                <TouchableOpacity hitSlop={16} onPress={onClearReplyMessage}>
+                  <CrossIcon
+                    color={colors.primary.yaleBlue}
+                    size={dimensions[4]}
+                  />
+                </TouchableOpacity>
+              </Reanimated.View>
             )}
+            {!!replyMessage && (
+              <View
+                style={{
+                  height: 1,
+                  backgroundColor: colors.divider.dividerWhiteDiv,
+                  width: '100%',
+                  marginVertical: dimensions[3],
+                }}
+              />
+            )}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: dimensions[3],
+              }}
+            >
+              <TextInput
+                ref={textInputRef}
+                multiline
+                placeholder={!replyMessage ? 'Ask riya...' : 'How to tweak'}
+                placeholderTextColor={colors.typography.tDisabled}
+                value={chatMessage}
+                style={{
+                  flex: 1,
+                  color: colors.typography.vampireBlack,
+                  ...textVariants['b1-m'],
+                }}
+                onChangeText={setChatMessage}
+              />
+              {chatMessage.trim().length === 0 && !replyMessage ? (
+                <ImageSendButton onSend={onSendImage ?? (() => {})} />
+              ) : (
+                <TouchableOpacity
+                  style={{ opacity: !chatMessage ? 0.5 : 1 }}
+                  onPress={handleSend}
+                >
+                  <FastImage
+                    source={require('@images/chat-screen/sendbutton.webp')}
+                    style={{ width: dimensions[6], height: dimensions[6] }}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         </View>
-      </View>
-    );
-  }
+      );
+    }
+  )
 );

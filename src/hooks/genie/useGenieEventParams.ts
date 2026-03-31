@@ -44,7 +44,7 @@ export default function useGenieEventParams({
 
   const { data: chatMessagesData } = useChatMessagesQuery({
     chatRoomId: chatRoomId ?? '',
-    enabled: false,
+    enabled: !!chatRoomId,
   });
 
   const chatroomState = useMemo<ChatroomState | undefined>(() => {
@@ -97,9 +97,13 @@ export default function useGenieEventParams({
   ]);
 
   const logGenieEvent = useCallback(
-    (eventName: string, properties?: GenieEventProperties) => {
+    (
+      eventName: string,
+      properties?: GenieEventProperties,
+      eventType: EventEnum = EventEnum.DATING_COACH_V2
+    ) => {
       AnalyticsManager.logEvent({
-        eventType: EventEnum.DATING_COACH_V2,
+        eventType,
         eventName,
         properties: {
           ...getCommonProperties(),

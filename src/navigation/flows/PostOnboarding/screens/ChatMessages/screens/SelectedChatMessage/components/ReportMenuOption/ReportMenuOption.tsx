@@ -1,4 +1,4 @@
-import { BotIcon, ReportIcon, StyledText } from '@components';
+import { ReportIcon, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 import MagicWand from '@components/oasis/Icon/MagicWand';
@@ -9,6 +9,7 @@ import { useCallback } from 'react';
 import { Dimensions, View } from 'react-native';
 import MenuOption from '../MenuOption';
 import { AIHelperCallbackEnum, type Props } from './types';
+import FastImage from '@d11/react-native-fast-image';
 const _colors = ['#03253A', '#093B5D'].reverse();
 const start = { x: 0, y: 0 };
 const end = { x: 0, y: 1 };
@@ -73,14 +74,6 @@ const ReportMenuOption = ({
         }
         onPress={onPressReport}
       />
-      <View
-        style={{
-          height: 2,
-          backgroundColor: colors.divider.dividerWhiteDiv,
-          width: '100%',
-          marginBottom: dimensions[4],
-        }}
-      />
       <LinearGradient
         colors={_colors}
         end={end}
@@ -95,7 +88,13 @@ const ReportMenuOption = ({
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <BotIcon color={colors.typography.blueDivText} size={dimensions[4]} />
+          <FastImage
+            source={require('@images/chat-screen/dating-coach.webp')}
+            style={{
+              width: 15,
+              aspectRatio: 1,
+            }}
+          />
           <StyledText
             style={{
               color: colors.typography.blueDivText,
@@ -135,6 +134,14 @@ const ReportMenuOption = ({
                 borderRadius: 11,
               }}
             >
+              <View style={{ marginBottom: dimensions[2] }}>
+                <MagicWand
+                  fillColor={colors.greenShades.gShadesGreen_9}
+                  size={dimensions[4]}
+                  strokeColor={colors.greenShades.gShadesGreen_9}
+                  strokeWidth={1}
+                />
+              </View>
               <StyledText
                 style={{ color: colors.greenShades.gShadesGreen_9 }}
                 variant="b2-m"
@@ -150,36 +157,6 @@ const ReportMenuOption = ({
                   : 'their'}{' '}
                 message?
               </StyledText>
-              <LinearGradient
-                colors={['#0D3B5C', '#0E5E91']}
-                end={{ x: 0.5, y: 0 }}
-                start={{ x: 0.5, y: 1 }} // 0deg → bottom to top
-                style={{
-                  position: 'absolute',
-                  bottom: dimensions[1],
-                  right: dimensions[1],
-                  padding: 2,
-                  borderRadius: borderRadii.full,
-                  overflow: 'hidden',
-                }}
-              >
-                <LinearGradient
-                  colors={_colors}
-                  locations={locations}
-                  start={start}
-                  style={{
-                    padding: dimensions[1],
-                    borderRadius: borderRadii.full,
-                  }}
-                >
-                  <MagicWand
-                    fillColor={colors.greenShades.gShadesGreen_9}
-                    size={0}
-                    strokeColor={colors.greenShades.gShadesGreen_9}
-                    strokeWidth={1}
-                  />
-                </LinearGradient>
-              </LinearGradient>
             </LinearGradient>
           </LinearGradient>
 
@@ -207,6 +184,14 @@ const ReportMenuOption = ({
                 width: Dimensions.get('window').width * 0.32,
               }}
             >
+              <View style={{ marginBottom: dimensions[2] }}>
+                <MagicWand
+                  fillColor={colors.greenShades.gShadesGreen_9}
+                  size={dimensions[4]}
+                  strokeColor={colors.greenShades.gShadesGreen_9}
+                  strokeWidth={1}
+                />
+              </View>
               <StyledText
                 style={{ color: colors.greenShades.gShadesGreen_9 }}
                 variant="b2-m"
@@ -222,36 +207,6 @@ const ReportMenuOption = ({
                   : 'their'}{' '}
                 message?
               </StyledText>
-              <LinearGradient
-                colors={['#0D3B5C', '#0E5E91']}
-                end={{ x: 0.5, y: 0 }}
-                start={{ x: 0.5, y: 1 }} // 0deg → bottom to top
-                style={{
-                  position: 'absolute',
-                  bottom: dimensions[1],
-                  right: dimensions[1],
-                  padding: 2,
-                  borderRadius: borderRadii.full,
-                  overflow: 'hidden',
-                }}
-              >
-                <LinearGradient
-                  colors={_colors}
-                  locations={locations}
-                  start={start}
-                  style={{
-                    padding: dimensions[1],
-                    borderRadius: borderRadii.full,
-                  }}
-                >
-                  <MagicWand
-                    fillColor={colors.greenShades.gShadesGreen_9}
-                    size={0}
-                    strokeColor={colors.greenShades.gShadesGreen_9}
-                    strokeWidth={1}
-                  />
-                </LinearGradient>
-              </LinearGradient>
             </LinearGradient>
           </LinearGradient>
         </View>

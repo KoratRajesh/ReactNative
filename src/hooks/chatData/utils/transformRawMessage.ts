@@ -588,6 +588,11 @@ export const transformGenieMessage = (
             rawMessage.content.tabs
           ) as GenieMessageModel['content']['tabs'])
         : [],
+      heading: rawMessage.content.heading ? {
+        firstName: rawMessage.content.heading.first_name,
+        age: rawMessage.content.heading.age,
+        isVerified: rawMessage.content.heading.is_verified,
+      } : undefined,
     },
     sender: rawMessage.sender,
     appsideTimestamp: rawMessage.appside_timestamp,

@@ -94,6 +94,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useGenieActionMutation,
+  useGenieEventParams,
   useHideReadReceiptContainerMutation,
   useIgnoreCatfishMutation,
   useInitDataMutation,
@@ -117,7 +118,6 @@ import type { Props } from './types';
 import { ReadReceiptOption } from './components/Message/types';
 import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
 import { StackActions } from '@react-navigation/native';
-import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 import Toast from 'react-native-toast-message';
 import firestore from '@react-native-firebase/firestore';
 import remoteConfig from '@react-native-firebase/remote-config';
@@ -133,6 +133,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import LottieView from 'lottie-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import CatfishNew from './components/SuspiciousActivityPrompt/CatfishNew';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -141,9 +142,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const [actionType, setActionType] = useState<AIHelperCallbackEnum>();
   const [messageId, setMessageId] = useState<string>();
   const [prefilledInput, setPrefilledInput] = useState('');
+  const [shownewGeneiView, setShownewGeneiView] = useState(false);
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
+    paddingBottom: shownewGeneiView ? 0 : Math.max(MIN_BOTTOM_PADDING, bottom),
   };
   const wrapperTopStyle = {
     paddingTop: Math.max(dimensions[12], top),
@@ -1121,6 +1123,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const [geneiSource, setGeneiSource] = useState<
     'dating_coach_button' | 'dating_coach_lottie' | undefined
   >(undefined);
+  const { getCommonProperties } = useGenieEventParams({
+    chatRoomId,
+    selfId: selfUserId,
+    otherUserId: otherUserData?.userId,
+    source: geneiSource,
+    interactionFlow: undefined,
+    viewType: undefined,
+  });
   const onPressChatAssistant = useCallback(() => {
     setShownewGeneiView(true);
     setGeneiSource('dating_coach_button');
@@ -1130,9 +1140,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       properties: {
         chatroomId: chatRoomId,
         variant: coachButtonVariant,
+        ...getCommonProperties(),
       },
     });
-  }, [chatRoomId, coachButtonVariant]);
+  }, [chatRoomId, coachButtonVariant, getCommonProperties]);
 
   const onPaymentSuccess = useCallback(
     (
@@ -1617,12 +1628,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.DATING_COACH_V2,
       eventName: 'Settings',
+      properties: {
+        chatRoomId: chatRoomId,
+        ...getCommonProperties(),
+      },
     });
     navigation.navigate('GenieSettings', {
       chatRoomId: chatRoomId,
       getMessages: newGenieViewRef.current?.getMessages,
     });
-  }, [chatRoomId, navigation]);
+  }, [chatRoomId, getCommonProperties, navigation]);
 
   const onCopyMessage = useCallback(
     (
@@ -1649,6 +1664,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.DATING_COACH_V2,
         eventName: 'Long Press - Option Selected',
         properties: {
+          ...getCommonProperties(),
           flow: type,
         },
       });
@@ -1659,7 +1675,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         setShownewGeneiView(true);
       }, 1000);
     },
-    []
+    [getCommonProperties]
   );
   const clearAiHelperCallback = useCallback(() => {
     setActionType(undefined);
@@ -1756,7 +1772,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     (data, meta) => onReportCallback(data, 'message', meta),
     [onReportCallback]
   );
-  const [shownewGeneiView, setShownewGeneiView] = useState(false);
   const isSchmoozeStoriesChatRoom = useMemo(() => {
     return otherUserData?.userId === 18868;
   }, [otherUserData?.userId]);
@@ -1865,6 +1880,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   usermatchType={route.params.usermatchType}
                   onReportProfile={onReportProfile}
                 />
+
                 {!!_isEmptyChat && (
                   <TouchableOpacity
                     style={{
@@ -1947,7 +1963,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 >
                   <Show
                     fallback={
-                      <SuspiciousActivityPrompt
+                      <CatfishNew
                         onClickIgnore={onClickIgnore}
                         onClickReport={onReportCatfish}
                       />
@@ -2009,6 +2025,42 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </Show>
                 </Show>
               </KeyboardAdjustableFrame>
+              <Animated.View
+                style={[
+                  {
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                  },
+                  genieAnimatedStyle,
+                ]}
+              >
+                <GeneiV2
+                  ref={newGenieViewRef}
+                  actionType={actionType}
+                  chatRoomId={chatRoomId}
+                  clearAiHelperCallback={clearAiHelperCallback}
+                  lastMessage={lastMessage}
+                  messageId={messageId}
+                  navHeaderHeight={navHeaderHeight}
+                  otherUserData={otherUserData ?? undefined}
+                  selfId={selfUserId}
+                  source={geneiSource}
+                  avatarUrl={
+                    isDeleted
+                      ? icon ?? ''
+                      : avatarUrl.includes('cloudinary')
+                      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                          avatarUrl
+                        )}`
+                      : avatarUrl
+                  }
+                  onClose={() => setShownewGeneiView(false)}
+                  onCopyMessage={onCopyMessage}
+                />
+              </Animated.View>
             </View>
           </View>
         </ReplyOnSectionContext.Provider>
@@ -2234,42 +2286,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       {!!chatRoomId && !isSchmoozeStoriesChatRoom && (
         <LongPressCopilotView chatRoomId={chatRoomId} />
       )}
-      <Animated.View
-        style={[
-          {
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0,
-          },
-          genieAnimatedStyle,
-        ]}
-      >
-        <GeneiV2
-          ref={newGenieViewRef}
-          actionType={actionType}
-          chatRoomId={chatRoomId}
-          clearAiHelperCallback={clearAiHelperCallback}
-          lastMessage={lastMessage}
-          messageId={messageId}
-          navHeaderHeight={navHeaderHeight}
-          otherUserData={otherUserData ?? undefined}
-          selfId={selfUserId}
-          source={geneiSource}
-          avatarUrl={
-            isDeleted
-              ? icon ?? ''
-              : avatarUrl.includes('cloudinary')
-              ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
-                  avatarUrl
-                )}`
-              : avatarUrl
-          }
-          onClose={() => setShownewGeneiView(false)}
-          onCopyMessage={onCopyMessage}
-        />
-      </Animated.View>
     </BottomSheetProvider>
   );
 };
