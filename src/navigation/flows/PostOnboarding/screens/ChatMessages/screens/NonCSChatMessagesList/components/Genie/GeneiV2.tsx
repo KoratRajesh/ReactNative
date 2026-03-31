@@ -1253,7 +1253,7 @@ const MessagesView = React.memo(
       isConversationStarterTabLoading,
       setIsConversationStarterTabLoading,
     ] = useState(false);
-    const hasTabLoadingMountedRef = useRef(false);
+    const prevSelectedTabIndexRef = useRef(selectedTabIndex);
 
     useEffect(() => {
       shimmerOpacity.value = withTiming(isWaitingForBot ? 1 : 0, {
@@ -1275,10 +1275,8 @@ const MessagesView = React.memo(
     );
 
     useEffect(() => {
-      if (!hasTabLoadingMountedRef.current) {
-        hasTabLoadingMountedRef.current = true;
-        return;
-      }
+      if (prevSelectedTabIndexRef.current === selectedTabIndex) return;
+      prevSelectedTabIndexRef.current = selectedTabIndex;
       setIsConversationStarterTabLoading(true);
       const timeout = setTimeout(() => {
         setIsConversationStarterTabLoading(false);
