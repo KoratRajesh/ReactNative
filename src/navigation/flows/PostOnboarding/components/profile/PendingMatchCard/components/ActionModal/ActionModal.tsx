@@ -67,12 +67,15 @@ const ActionModal = ({
     };
   }, []);
 
-  const onPressButton = useCallback((fn: () => void) => {
-    // onClose();
-    setTimeout(() => {
-      fn();
-    }, 0);
-  }, []);
+  const onPressButton = useCallback(
+    (fn: () => void) => {
+      onClose();
+      setTimeout(() => {
+        fn();
+      }, 0);
+    },
+    [onClose]
+  );
 
   const callEvent = (section: string, properties: Record<string, unknown>) => {
     AnalyticsManager.logEvent({

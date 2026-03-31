@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
   },
   buttonTitle: { color: colors.greenShades.gShadesGreen_8 },
   buttonWrap: {
+    alignItems: 'center',
     backgroundColor: bg_color,
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
