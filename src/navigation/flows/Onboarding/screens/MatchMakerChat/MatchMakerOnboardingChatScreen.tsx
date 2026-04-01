@@ -44,6 +44,7 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           microphone_access_status: value,
+          flow: 'chat',
           ...(properties ?? {}),
         },
       });

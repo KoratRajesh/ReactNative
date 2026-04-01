@@ -65,6 +65,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           onboarding_mode: userData?.flowName,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          flow: 'call',
           ...(properties ?? {}),
         },
       });
