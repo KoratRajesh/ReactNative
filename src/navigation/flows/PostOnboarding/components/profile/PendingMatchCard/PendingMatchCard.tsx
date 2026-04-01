@@ -491,6 +491,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           profileID,
           userProfile: forShortcut ? data : undefined,
           onClose: onCloseComplimentScreen,
+          aiSearchProfile: isFromAiSearch ? data : undefined,
           fromAICompliment: fromAi,
           sourceName: profileNudgePrompted
             ? forShortcut
