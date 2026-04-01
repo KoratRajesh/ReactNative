@@ -193,15 +193,17 @@ const MatchMakerChatWrapper = ({
   };
 
   const confirmationModalRef = useRef<CenterModalRef>(null);
+  const closeActionRef = useRef('');
 
   const onPressEndCall = useCallback(
     (isFromSwipeBack?: boolean) => {
+      closeActionRef.current = isFromSwipeBack ? 'swipe_back' : 'close_button';
       const chat_count = messages.length;
       const user_chat_count = messages.filter((m) => m.type === 'USER').length;
       const properties = {
         chat_count,
         user_chat_count,
-        chat_ended_by: isFromSwipeBack ? 'swipe_back' : 'close_button',
+        chat_close_action: closeActionRef.current,
       };
       onEndPress?.(properties);
       confirmationModalRef.current?.present();
@@ -215,13 +217,14 @@ const MatchMakerChatWrapper = ({
     const properties = {
       chat_count,
       user_chat_count,
+      chat_close_action: closeActionRef.current,
     };
     onStopContinueChat?.(properties);
     confirmationModalRef.current?.dismiss();
   };
 
   const onSave = useCallback(
-    async (call_ended_by: string) => {
+    async (chat_ended_by: string) => {
       const chat_count = messages.length;
       const user_chat_count = messages.filter((m) => m.type === 'USER').length;
       setShowAnalyse(true);
@@ -231,7 +234,7 @@ const MatchMakerChatWrapper = ({
           setTimeout(() => {
             onSuccess?.({
               session_id: sessionId,
-              call_ended_by,
+              chat_ended_by,
               chat_count,
               user_chat_count,
             });
@@ -245,7 +248,7 @@ const MatchMakerChatWrapper = ({
             setShowSuccess(false);
             onSuccess?.({
               session_id: sessionId,
-              call_ended_by,
+              chat_ended_by,
               chat_count,
               user_chat_count,
             });
@@ -277,7 +280,11 @@ const MatchMakerChatWrapper = ({
     confirmationModalRef.current?.dismiss();
     const chat_count = messages.length;
     const user_chat_count = messages.filter((m) => m.type === 'USER').length;
-    const properties = { chat_count, user_chat_count };
+    const properties = {
+      chat_count,
+      user_chat_count,
+      chat_close_action: closeActionRef.current,
+    };
     allowGoBackRef.current = true;
     onPressStopChat?.(properties);
     if (sessionId) {
