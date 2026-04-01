@@ -628,7 +628,6 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           return;
         }
         if (!createdChatRoomId || !type) return;
-        isSendingActionRef.current = true;
         if (showSelectLanguageSheetRef.current) {
           askAiLanguageBottomSheetRef.current?.present();
           disableLanguageSelectionForNextTime();
@@ -636,6 +635,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
             handleSendAction(type, parentMessageId);
           return;
         }
+        isSendingActionRef.current = true;
         const _parentMessageId =
           parentMessageId || lastOtherMessage?.message_id || '';
         let text = '';
