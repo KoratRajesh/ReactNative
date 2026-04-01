@@ -1,47 +1,67 @@
 import { StyleSheet } from 'react-native';
+import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
-
-const chipBg = '#DAF5F9';
-const chipText = '#0C6267';
 const styles = StyleSheet.create({
-  balance: { color: chipText, top: -1 },
+  balance: { color: colors.primary.yaleBlue },
+  bgOverlay: StyleSheet.absoluteFillObject,
   button: { borderRadius: borderRadii.full },
   buttonIcon: {
-    aspectRatio: 1 / 1,
-    height: dimensions[6],
+    aspectRatio: 1,
+    width: 88,
   },
   buttonsRow: {
     alignItems: 'flex-end',
     flexDirection: 'row',
     flex: 1,
-    gap: dimensions[4],
+    gap: dimensions[6],
     justifyContent: 'center',
   },
   buttonsWrapper: {
     flex: 1,
-    gap: dimensions[7],
+    gap: dimensions[5],
     width: '100%',
   },
+  likeThisProfileText: {
+    color: colors.primary.yaleBlue,
+    fontFamily: GTMaruFont.Regular,
+    fontSize: 10,
+    letterSpacing: 1,
+    lineHeight: 16,
+  },
+  matchRecButtonsRow: {
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    flex: 1,
+    gap: dimensions[5],
+    justifyContent: 'center',
+  },
+  reportProfileButton: {
+    alignSelf: 'center',
+    marginTop: 12,
+    paddingHorizontal: 12,
+  },
+  reportProfileText: { color: colors.typography.onyx },
   supervibeBalance: {
     alignSelf: 'center',
-    backgroundColor: chipBg,
+    backgroundColor: colors.primary.blueShadesBlue_8,
     borderColor: colors.common.white,
     borderRadius: borderRadii.full,
     borderWidth: 2,
-    bottom: -9,
+    height: 22,
     paddingHorizontal: 8,
-    paddingVertical: 2,
     position: 'absolute',
+    top: -6,
+  },
+  syButton: { aspectRatio: 140 / 80, height: 80 },
+  syButtonIcon: {
+    height: '100%',
+    width: '100%',
   },
   wrapper: {
     alignItems: 'center',
-    borderRadius: dimensions[4],
-    borderWidth: 2,
     flex: 1,
-    marginBottom: dimensions[6],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingVertical: dimensions[6],
+    paddingBottom: dimensions[8],
+    paddingTop: dimensions[10],
   },
 });
 
