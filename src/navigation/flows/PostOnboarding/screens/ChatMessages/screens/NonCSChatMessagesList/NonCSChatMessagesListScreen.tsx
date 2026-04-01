@@ -2021,31 +2021,33 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </Show>
                 </Show>
               </KeyboardAdjustableFrame>
-              <Animated.View style={genieAnimatedStyle}>
-                <GeneiV2
-                  ref={newGenieViewRef}
-                  actionType={actionType}
-                  chatRoomId={chatRoomId}
-                  clearAiHelperCallback={clearAiHelperCallback}
-                  lastMessage={lastMessage}
-                  messageId={messageId}
-                  navHeaderHeight={navHeaderHeight}
-                  otherUserData={otherUserData ?? undefined}
-                  selfId={selfUserId}
-                  source={geneiSource}
-                  avatarUrl={
-                    isDeleted
-                      ? icon ?? ''
-                      : avatarUrl.includes('cloudinary')
-                      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
-                          avatarUrl
-                        )}`
-                      : avatarUrl
-                  }
-                  onClose={() => setShownewGeneiView(false)}
-                  onCopyMessage={onCopyMessage}
-                />
-              </Animated.View>
+              {!isDeleted && !isSchmoozeStoriesChatRoom && (
+                <Animated.View style={genieAnimatedStyle}>
+                  <GeneiV2
+                    ref={newGenieViewRef}
+                    actionType={actionType}
+                    chatRoomId={chatRoomId}
+                    clearAiHelperCallback={clearAiHelperCallback}
+                    lastMessage={lastMessage}
+                    messageId={messageId}
+                    navHeaderHeight={navHeaderHeight}
+                    otherUserData={otherUserData ?? undefined}
+                    selfId={selfUserId}
+                    source={geneiSource}
+                    avatarUrl={
+                      isDeleted
+                        ? icon ?? ''
+                        : avatarUrl.includes('cloudinary')
+                        ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                            avatarUrl
+                          )}`
+                        : avatarUrl
+                    }
+                    onClose={() => setShownewGeneiView(false)}
+                    onCopyMessage={onCopyMessage}
+                  />
+                </Animated.View>
+              )}
             </View>
           </View>
         </ReplyOnSectionContext.Provider>
