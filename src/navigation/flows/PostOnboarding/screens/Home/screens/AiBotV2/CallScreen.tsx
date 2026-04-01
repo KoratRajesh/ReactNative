@@ -63,7 +63,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import NetInfo from '@react-native-community/netinfo';
 import { PipecatClient } from '@pipecat-ai/client-js';
-import { PostOnboardingFlowStackParamList } from '../../../../../types';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { QueryKeyGenerator } from '@utils';
 import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import { fetchRefreshToken } from '@api/utils/ApiClient';
@@ -124,8 +124,6 @@ const createRequestSignature = (
   return hmac.toString(CryptoJS.enc.Hex);
 };
 
-let sessionStarted = false;
-
 type CallStatus = 'disconnected' | 'connecting' | 'connected' | 'disconnecting';
 
 const CallTimer = React.memo(({ callStatus }: { callStatus: CallStatus }) => {
@@ -171,6 +169,8 @@ CallTimer.displayName = 'CallTimer';
 
 const CallScreenContent = () => {
   const purchasedProductRef = useRef<boolean>(false);
+  const sessionStartedRefCurrent = useRef(false);
+  const isStartingSessionRef = useRef(false);
   const [isInternetReachable, setIsInternetReachable] = useState(true);
   const [appState, setAppState] = useState<AppStateStatus>('active');
   const prevAppStateRef = useRef<AppStateStatus>('active');
@@ -446,6 +446,10 @@ const CallScreenContent = () => {
         playRef.current(disconnectedSound);
       }
 
+      // Always reset session flags when disconnected to allow future attempts
+      sessionStartedRefCurrent.current = false;
+      isStartingSessionRef.current = false;
+
       if (hasCalledEndCallMutationRef.current) {
         return;
       }
@@ -455,7 +459,6 @@ const CallScreenContent = () => {
         clearTimeout(connectionTimeoutRef.current);
         connectionTimeoutRef.current = null;
       }
-      sessionStarted = false;
       setIsMicMuted(false);
     };
 
@@ -623,12 +626,11 @@ const CallScreenContent = () => {
 
   // Initial context and language are passed via requestData to the bot server.
   // No need to send them again via sendText after connection.
-  const isConnecting = useRef(false);
   const startSession = useCallback(async () => {
-    if (!pcClientRef.current || isConnecting.current) return;
+    if (!pcClientRef.current || isStartingSessionRef.current) return;
     try {
+      isStartingSessionRef.current = true;
       pendingDisconnectRef.current = false;
-      isConnecting.current = true;
       // Start ringing and show connecting immediately, before async ops
       setCallStatus('connecting');
       play(ringingSound);
@@ -688,7 +690,7 @@ const CallScreenContent = () => {
 
       sessionIdRef.current = data.session_id;
       await pcClientRef.current.connect(data);
-      isConnecting.current = false;
+
       if (pendingDisconnectRef.current) {
         pcClientRef.current.disconnect();
         return;
@@ -696,7 +698,10 @@ const CallScreenContent = () => {
     } catch (error) {
       console.error('Error starting session:', error);
       setCallStatus('disconnected');
-      sessionStarted = false;
+      sessionStartedRefCurrent.current = false;
+      isStartingSessionRef.current = false;
+    } finally {
+      isStartingSessionRef.current = false;
     }
   }, [
     selectedAgent?.personaId,
@@ -740,12 +745,16 @@ const CallScreenContent = () => {
   const sessionStartedRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (sessionStarted) {
+    if (sessionStartedRefCurrent.current) {
       return;
     }
 
     const requestMicrophonePermission = async () => {
       try {
+        if (sessionStartedRefCurrent.current) {
+          return;
+        }
+        sessionStartedRefCurrent.current = true;
         const { status: existingStatus, canAskAgain } =
           await Audio.getPermissionsAsync();
         let finalStatus = existingStatus;
@@ -755,9 +764,9 @@ const CallScreenContent = () => {
         }
         if (finalStatus === 'granted') {
           if (isCallLimitExausted) {
+            sessionStartedRefCurrent.current = false;
             return;
           }
-          sessionStarted = true;
           AnalyticsManager.logEvent({
             eventType: EventEnum.AIBotV2,
             eventName: 'Microphone permission granted',
@@ -775,6 +784,7 @@ const CallScreenContent = () => {
           });
           await startSession();
         } else {
+          sessionStartedRefCurrent.current = false;
           if (!hasShownAlert.current) {
             hasShownAlert.current = true;
             showPermissionDeniedAlert();
@@ -782,7 +792,7 @@ const CallScreenContent = () => {
         }
       } catch (error) {
         console.error('Error requesting microphone permission:', error);
-        sessionStarted = false;
+        sessionStartedRefCurrent.current = false;
         showPermissionDeniedAlert();
       }
     };
@@ -820,10 +830,10 @@ const CallScreenContent = () => {
       clearTimeout(sessionStartedRef.current);
     }
     sessionStartedRef.current = setTimeout(() => {
-      if (isInternetReachable) {
+      if (isInternetReachable && !sessionStartedRefCurrent.current) {
         requestMicrophonePermission();
-      } else {
-        sessionStarted = false;
+      } else if (!isInternetReachable) {
+        sessionStartedRefCurrent.current = false;
         console.log('>>Disconnecting call in requestMicrophonePermission');
         pcClientRef.current?.disconnect();
       }
@@ -853,8 +863,8 @@ const CallScreenContent = () => {
         backgroundTimeoutRef.current = null;
       }
       pcClientRef.current?.enableMic(true);
-      if (!sessionStarted && !isCallLimitExausted) {
-        sessionStarted = true;
+      if (!sessionStartedRefCurrent.current && !isCallLimitExausted) {
+        sessionStartedRefCurrent.current = true;
         startSession();
       }
     } else if (appState !== 'active') {
@@ -863,7 +873,7 @@ const CallScreenContent = () => {
         console.log('>>Disconnecting call in timeout');
         pcClientRef.current?.disconnect();
         backgroundTimeoutRef.current = null;
-        sessionStarted = false;
+        sessionStartedRefCurrent.current = false;
       }, 30000);
     }
 
@@ -1050,7 +1060,7 @@ const CallScreenContent = () => {
           setIsMicMuted(false);
           pcClientRef.current?.enableMic(true);
           isConnectedSoundPlayedRef.current = false;
-          sessionStarted = true;
+          sessionStartedRefCurrent.current = true;
           purchasedProductRef.current = false;
           await startSession();
         }, 1000);
