@@ -720,6 +720,36 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     shortcutProfileIndex,
   ]);
 
+  const onSuccessCallback = useCallback(
+    (props?: Record<string, unknown>) => {
+      if (props?.['call_ended_by'] !== 'back_button') {
+        navigation.navigate('Home', {
+          screen: 'Meet',
+          params: { source: 'match_maker_widget' },
+        });
+      }
+    },
+    [navigation]
+  );
+
+  const onPressMatchMakerInfo = useCallback(
+    (type: 'about_me' | 'ideal_match' | 'profile') => {
+      if (type === 'profile') {
+        navigation.navigate('Home', {
+          screen: 'Meet',
+          params: { source: 'match_maker_widget' },
+        });
+      } else {
+        navigation.navigate('ProfileVoiceInput', {
+          type,
+          source: 'Match Maker Widget',
+          onSuccess: onSuccessCallback,
+        });
+      }
+    },
+    [navigation, onSuccessCallback]
+  );
+
   useEffect(() => {
     if (isFromShortcut) {
       findShortcutProfileIndex();
@@ -902,6 +932,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             variant="blue"
             onAction={onActionPress}
             onClosePress={onPressClose}
+            onPressMatchMakerInfo={onPressMatchMakerInfo}
             onReportPress={onReportPress}
           />
         </View>

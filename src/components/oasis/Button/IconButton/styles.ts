@@ -36,6 +36,13 @@ const styles = StyleSheet.create({
     height: dimensions[11],
     justifyContent: 'center',
   },
+  xsWrapper: {
+    alignItems: 'center',
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii['full'],
+    height: dimensions[5],
+    justifyContent: 'center',
+  },
 });
 
 export default styles;

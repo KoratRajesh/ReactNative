@@ -55,6 +55,7 @@ import {
   SchmoozerScreen,
   WatchlistPreferencesScreen,
   VoiceInputScreen,
+  MatchMakerOnboardingChatScreen,
 } from './screens';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 
@@ -557,6 +558,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={VoiceInputScreen}
               name="VoiceInput"
+            />
+            <OnboardingFlowStack.Screen
+              component={MatchMakerOnboardingChatScreen}
+              name="MatchMakerOnboardingChat"
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>

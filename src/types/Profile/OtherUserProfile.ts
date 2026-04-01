@@ -129,5 +129,6 @@ export interface OtherProfileRaw {
   other_user_profile: OtherUserProfileRaw;
   match_details: MatchDetailsRaw;
   match_compatibility: MatchCompatibilityRaw;
+  is_oracle_match?: boolean;
 }
 export type OtherProfile = CamelCasedPropertiesDeep<OtherProfileRaw>;

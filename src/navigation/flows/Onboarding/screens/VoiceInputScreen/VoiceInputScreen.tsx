@@ -15,9 +15,9 @@ import {
 const VoiceInputScreen = ({ navigation, route }: Props) => {
   const { type } = route.params;
   const { data: userData } = useUserDetailsQuery();
-
   const { mutate: initData } = useInitDataMutation();
   const { data: config } = useFetchInitData();
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
   useEffect(() => {
     const onboardingAboutMeOpened =
       config?.userAppConfig?.onboardingAboutMeOpened ?? false;
@@ -60,14 +60,23 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         eventType,
         eventName,
         properties: {
-          ...(properties ?? {}),
           cta: type === 'about_me' ? 'talk_to_riya' : 'tap_to_speak',
           source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
           onboarding_mode: userData?.flowName,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          flow: 'call',
+          ...(properties ?? {}),
         },
       });
     },
-    [eventType, type, userData?.flowName, welcomeData?.onboardingFlowInit]
+    [
+      matchmakerTextVariant,
+      eventType,
+      type,
+      userData?.flowName,
+      welcomeData?.onboardingFlowInit,
+    ]
   );
 
   const screenOpenEventRef = useRef(false);
@@ -93,9 +102,23 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     [logEvent]
   );
 
-  const onContinue = useCallback(
+  const onPressStopCall = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('Stop - Save Responses', props);
+    },
+    [logEvent]
+  );
+
+  const onEndPress = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Stop button', props);
+    },
+    [logEvent]
+  );
+
+  const onStopContinueCall = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('Stop - Continue Call', props);
     },
     [logEvent]
   );
@@ -116,6 +139,23 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     [logEvent]
   );
 
+  const onTalkToRiyaPress = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('CTA Clicked', props);
+    },
+    [logEvent]
+  );
+
+  const onPressChat = useCallback(
+    (props?: Record<string, unknown>) => {
+      logEvent('CTA Clicked', props);
+      navigation.navigate('MatchMakerOnboardingChat', {
+        type,
+      });
+    },
+    [logEvent, navigation, type]
+  );
+
   const onSuccess = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Completed', props);
@@ -132,12 +172,17 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         flow={'onboarding'}
         isResume={false}
         type={type}
+        variant={matchmakerTextVariant}
         onClose={onSkipPress}
-        onContinue={onContinue}
+        onEndPress={onEndPress}
         onError={onError}
         onMicrophoneAccess={onMicrophoneAccess}
+        onPressChat={onPressChat}
+        onPressStopCall={onPressStopCall}
         onSelectLanguage={onSelectLanguage}
+        onStopContinueCall={onStopContinueCall}
         onSuccess={onSuccess}
+        onTalkToRiyaPress={onTalkToRiyaPress}
         onTapToSpeak={onTapToSpeak}
       />
     </View>

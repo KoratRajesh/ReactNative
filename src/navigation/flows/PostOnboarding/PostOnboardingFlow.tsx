@@ -57,6 +57,7 @@ import {
   RevealOraclePendingMatchesScreen,
   ProfileVoiceInputIntro,
   ProfileCompletionScreen,
+  MatchMakerProfileChatScreen,
 } from './screens';
 
 import {
@@ -553,6 +554,10 @@ const screenConfig = [
   {
     name: 'ProfileCompletion',
     component: ProfileCompletionScreen,
+  },
+  {
+    name: 'MatchMakerProfileChat',
+    component: MatchMakerProfileChatScreen,
   },
 ] as const;
 
@@ -3532,6 +3537,7 @@ const PostOnboardingFlow = () => {
           case 'curated_screen':
             navigation.navigate('Home', {
               screen: 'Meet',
+              params: { source: 'notification' },
             });
             break;
           case 'purchase-dropoff-trigger': {
@@ -3647,6 +3653,7 @@ const PostOnboardingFlow = () => {
             refetchOracleCuratedForYou();
             navigation.navigate('Home', {
               screen: 'Meet',
+              params: { source: 'notification' },
             });
             break;
           case 'purchased-items-refetch':

@@ -257,6 +257,8 @@ interface Init_Raw {
     allow_beyond_max_distance: boolean;
   };
   interest_categories: UserInterestCategoryRaw[];
+  is_match_maker_monetization_enabled: boolean;
+  matchmaker_text_variant: string;
 }
 
 interface UserInterestCategoryRaw {
@@ -399,6 +401,7 @@ interface UserAppConfig {
   };
   syAdvancedFilterFTUEShown: boolean;
   undoTipsShown: boolean;
+  shownQuickThingsInMMChat: boolean;
 }
 
 interface Chat {

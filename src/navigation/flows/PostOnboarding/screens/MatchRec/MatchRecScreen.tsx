@@ -3118,6 +3118,7 @@ const Header = React.memo(
             <Pressable style={styles.undoButton} onPress={onTapUndo}>
               <UndoIcon
                 size={20}
+                strokeWidth={1.3}
                 color={
                   undoAvailable
                     ? colors.primary.yaleBlue

@@ -1,4 +1,5 @@
 import {
+  ArrowIcon,
   BottomSheet,
   BottomSheetRef,
   FilterIcon,
@@ -14,9 +15,11 @@ import {
   AdvancedFilterFTUE,
   EmptyFilterData,
   EmptyHometown,
+  EmptyMatchmaker,
   FilterList,
   MatchItem,
   MatchLoadingFallback,
+  MatchMakerInfoSheet,
   MoreMatchesSheet,
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
@@ -59,6 +62,7 @@ import {
   useFetchSyBucketData,
   useInitDataMutation,
   useMatchFeedbackNudge,
+  useOracleCuratedForYouQuery,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useSchmoozedYouRefetch,
@@ -447,6 +451,29 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     );
   }, [availableItems]);
 
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const hideMatchMaker = useMemo(() => {
+    if (!curatedForYou) return true;
+    const hasProfiles =
+      curatedForYou.categories?.some((cat) => cat.profiles.length > 0) ?? false;
+    return (
+      !hasProfiles &&
+      !curatedForYou.captureAboutMe &&
+      !curatedForYou.captureIdealMatch
+    );
+  }, [curatedForYou]);
+
+  useEffect(() => {
+    if (
+      selectedChip === 'only_matchmaker_profiles' &&
+      hideMatchMaker &&
+      totalSyProfiles === 0
+    ) {
+      setSelectedChip('all');
+      toggleFilter('all');
+    }
+  }, [hideMatchMaker, selectedChip, toggleFilter, totalSyProfiles]);
+
   const visible_filters = useMemo(() => {
     return (
       data?.filterConfig?.filters
@@ -455,12 +482,19 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           if (filter.key === 'only_with_hometown') {
             return fieldFillStatus?.isHometownUpdated ?? false;
           }
+          if (filter.key === 'only_matchmaker_profiles') {
+            return !hideMatchMaker;
+          }
           return false;
         })
         ?.map((f) => f.key)
         .join(', ') ?? ''
     );
-  }, [data?.filterConfig?.filters, fieldFillStatus?.isHometownUpdated]);
+  }, [
+    data?.filterConfig?.filters,
+    fieldFillStatus?.isHometownUpdated,
+    hideMatchMaker,
+  ]);
 
   const commonMixpanelProperties = useMemo(
     () => ({
@@ -829,6 +863,43 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     []
   );
 
+  const matchMakerInfoSheetRef = useRef<BottomSheetRef>(null);
+  const onPressWhatsThis = useCallback(() => {
+    logEvent(EventEnum.SchmoozedYou, `What's This`);
+    matchMakerInfoSheetRef.current?.present();
+  }, [logEvent]);
+
+  const onOracleSuccess = useCallback(
+    (props?: Record<string, unknown>) => {
+      if (props?.['call_ended_by'] !== 'back_button') {
+        navigation.navigate('Home', {
+          screen: 'Meet',
+          params: { source: 'match_maker_widget' },
+        });
+      }
+    },
+    [navigation]
+  );
+  const onMatchMakerInfoPress = (
+    type: 'about_me' | 'ideal_match' | 'profile'
+  ) => {
+    matchMakerInfoSheetRef.current?.dismiss();
+    setTimeout(() => {
+      if (type === 'profile') {
+        navigation.navigate('Home', {
+          screen: 'Meet',
+          params: { source: 'match_maker_widget' },
+        });
+      } else {
+        navigation.navigate('ProfileVoiceInput', {
+          type,
+          source: 'Schmoozed You',
+          onSuccess: onOracleSuccess,
+        });
+      }
+    }, 500);
+  };
+
   const renderListItem = useCallback(
     ({ item }: { item: SyFlatListItem }) => {
       if (item.type === 'HEADER') {
@@ -860,6 +931,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <MatchItem
               flattenedIndex={item.flattenedIndex!}
               isLocked={!!item.isLocked}
+              isOracleMatch={item.match.isOracleMatch}
               isRecentMatch={checkIfIsRecentMatch(item.match!)}
               item={item.match}
               rowIndex={Math.floor(item.flattenedIndex! / NUM_COLS)}
@@ -1285,7 +1357,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               <Pressable style={styles.undoIcon} onPress={onPressUndoSnooze}>
                 <UndoIcon
                   size={20}
-                  strokeWidth={1.6}
+                  strokeWidth={1.3}
                   color={
                     undoProfile
                       ? colors.primary.yaleBlue
@@ -1310,7 +1382,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 onPress={() => goToFilterScreen('top_nav')}
               />
             </View>
-            <Show when={showProfileListingView}>
+            <Show
+              when={
+                showProfileListingView ||
+                selectedChip === 'only_matchmaker_profiles'
+              }
+            >
               <FilterList
                 activeFilterCount={activeFilterCount}
                 filterConfig={data?.filterConfig}
@@ -1322,7 +1399,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           </View>
           <Show
             fallback={<NoSchmoozedYouMatchesLayer />}
-            when={showProfileListingView || isFetching || isRefetching}
+            when={
+              showProfileListingView ||
+              isFetching ||
+              isRefetching ||
+              selectedChip === 'only_matchmaker_profiles'
+            }
           >
             <Show
               fallback={renderEmptyField}
@@ -1335,14 +1417,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 <Show
                   when={syGrid.length > 0}
                   fallback={
-                    <EmptyFilterData
-                      // isForReacted
-                      onTapEditFilter={() => goToFilterScreen('edit_filter')}
-                      // highlightWord={highlightWord}
-                      // subtitle={emptyStateSubtitle}
-                      // title={emptyStateTitle}
-                      // onTapExploreNow={onTapExploreNow}
-                    />
+                    selectedChip === 'only_matchmaker_profiles' ? (
+                      <EmptyMatchmaker />
+                    ) : (
+                      <EmptyFilterData
+                        // isForReacted
+                        onTapEditFilter={() => goToFilterScreen('edit_filter')}
+                        // highlightWord={highlightWord}
+                        // subtitle={emptyStateSubtitle}
+                        // title={emptyStateTitle}
+                        // onTapExploreNow={onTapExploreNow}
+                      />
+                    )
                   }
                 >
                   <FlashList<SyFlatListItem>
@@ -1364,17 +1450,38 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                       />
                     }
                     ListHeaderComponent={
-                      <SYListHeader
-                        hasMatches={hasMatches}
-                        navigateToMatchScreen={navigateToMatchScreen}
-                        seeAllComplimentedYou={seeAllComplimentedYou}
-                        seeAllPokedYou={seeAllPokedYou}
-                        setIncognitoOffModal={setIncognitoOffModal}
-                        syGrid={syGrid}
-                        totalSyProfiles={totalSyProfiles}
-                        u2_pokes_count={u2_pokes_count}
-                        onPokeHeaderPress={onPokeHeaderPress}
-                      />
+                      <>
+                        {selectedChip === 'only_matchmaker_profiles' ? (
+                          <View style={styles.sectionHeader}>
+                            <Pressable
+                              style={styles.whatsThisWrapper}
+                              onPress={onPressWhatsThis}
+                            >
+                              <StyledText
+                                style={styles.whatsThis}
+                                variant="b1-mi"
+                              >
+                                {'See how this works'}
+                              </StyledText>
+                              <ArrowIcon
+                                color={colors.primary.yaleBlue}
+                                size={14}
+                              />
+                            </Pressable>
+                          </View>
+                        ) : null}
+                        <SYListHeader
+                          hasMatches={hasMatches}
+                          navigateToMatchScreen={navigateToMatchScreen}
+                          seeAllComplimentedYou={seeAllComplimentedYou}
+                          seeAllPokedYou={seeAllPokedYou}
+                          setIncognitoOffModal={setIncognitoOffModal}
+                          syGrid={syGrid}
+                          totalSyProfiles={totalSyProfiles}
+                          u2_pokes_count={u2_pokes_count}
+                          onPokeHeaderPress={onPokeHeaderPress}
+                        />
+                      </>
                     }
                     onScroll={handleScroll}
                   />
@@ -1447,6 +1554,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           photoUrl={matchFeedbackNudgeData?.profile?.photoUrl ?? ''}
           userName={matchFeedbackNudgeData?.profile?.name ?? ''}
           onPressHelpUsKnowType={onPressHelpUsKnowType}
+        />
+      </BottomSheet>
+      <BottomSheet ref={matchMakerInfoSheetRef}>
+        <MatchMakerInfoSheet
+          from="SY - Matchmaker - Tag"
+          onPress={onMatchMakerInfoPress}
         />
       </BottomSheet>
       <BottomSheet ref={bottomSheetRef} name="hometown" snapPoints={['90%']}>

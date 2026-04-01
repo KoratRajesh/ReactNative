@@ -18,3 +18,4 @@ export * from './attribution';
 export * from './tags';
 export * from './meme-insights';
 export * from './match-assistant';
+export * from './ai-voice';
