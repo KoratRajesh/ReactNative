@@ -36,6 +36,12 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import {
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
 import useDeeplinkDataQuery, {
   DeeplinkQueryData,
@@ -45,16 +51,11 @@ import {
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import {
-  RouteProp,
-  useFocusEffect,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
 
 import { AIBotV2StackParamList } from './types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BlurView } from 'expo-blur';
+import CrossCircle from '@components/oasis/Icon/CrossCircle';
 import FastImage from '@d11/react-native-fast-image';
 import LanguageSelectionModal from './components/LanguageSelectionModal';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -65,7 +66,6 @@ import { primitiveStorage } from '@storage';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import CrossCircle from '@components/oasis/Icon/CrossCircle';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {

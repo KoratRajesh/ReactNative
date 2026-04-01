@@ -7,6 +7,7 @@ import {
   ArrowIcon,
   BottomSheet,
   BottomSheetRef,
+  LoadingModal,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -26,12 +27,13 @@ import {
   OracleCuratedForYouCategorie,
   Profile,
 } from '@api/v3/matches/types';
-import { Pressable, View, ViewToken } from 'react-native';
+import { Modal, Pressable, View, ViewToken } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAuth,
   useFetchAvailableItems,
+  useFetchInitData,
   useOracleCuratedForYouQuery,
   useOracleFeedbackMutation,
   useOracleNotifyMeMutation,
@@ -60,7 +62,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
-const MeetScreen = ({ navigation }: Props) => {
+const MeetScreen = ({ navigation, route }: Props) => {
+  const source = route.params?.source || 'nav_bar';
   const { top } = useSafeAreaInsets();
 
   const scrollHandler = useTabBarScrollHandler();
@@ -107,16 +110,19 @@ const MeetScreen = ({ navigation }: Props) => {
       };
     }, [])
   );
-  // TODO: Verify capture logic. Currently:
-  // false (or missing) -> Show capture option ??
-  // true -> Hide capture option ??
+
   const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
+  const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
+  const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
   const state = curatedForYou?.state ?? 'ALL_REACTED';
   //TODO: set condition for set true
   const showReactedtoallprofiles = state === 'ALL_REACTED';
+  const { data: isMatchMakerMonetizationEnabled } = useFetchInitData({
+    select: (data) => data.isMatchMakerMonetizationEnabled,
+  });
   const { data: availableItems } = useFetchAvailableItems({});
-  const { mutateAsync: revealMatchMutation } =
+  const { mutateAsync: revealMatchMutation, isLoading: revealMatchLoading } =
     useOracleRevealPendingMatchMutation({});
   const { data: revealPendingMatches } = useOracleRevealPendingMatchesPaginated(
     {}
@@ -132,9 +138,11 @@ const MeetScreen = ({ navigation }: Props) => {
 
   const skipOpenedEventRef = useRef(false);
   const isFocusedLoggedRef = useRef(false);
+  const isRevealingRef = useRef(false);
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
       isFocusedLoggedRef.current = false;
+      navigation.setParams({ source: undefined });
     });
     return unsubscribe;
   }, [navigation]);
@@ -207,6 +215,36 @@ const MeetScreen = ({ navigation }: Props) => {
     return (captureIdealMatch ? 1 : 0) + (captureAboutMe ? 1 : 0);
   }, [captureIdealMatch, captureAboutMe]);
 
+  const hasCuratedProfiles = useMemo(() => {
+    return (curatedForYou?.categories ?? []).length > 0;
+  }, [curatedForYou?.categories]);
+
+  const voiceAnalytics = useMemo(() => {
+    if (!(captureAboutMe || captureIdealMatch)) return {};
+    const isResume =
+      (anyAboutMeData && captureAboutMe) ||
+      (anyIdealMatchData && captureIdealMatch);
+    return {
+      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+      cta: isResume ? 'Resume talking' : 'Talk to Riya',
+    };
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
+  const matchMakerState = useMemo(() => {
+    if (anyAboutMeData && captureAboutMe) {
+      return 'about_me_started_not_finished';
+    }
+    if (anyIdealMatchData && captureIdealMatch) {
+      return 'ideal_match_started_not_finished';
+    }
+    if (!captureAboutMe && !captureIdealMatch) {
+      return 'both_done';
+    }
+    return 'both_not_started';
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
+  const { data: config } = useFetchInitData();
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
   const logMeetScreenEvent = useCallback(
     async (
       eventType: EventEnum,
@@ -229,11 +267,21 @@ const MeetScreen = ({ navigation }: Props) => {
           curation_id: curatedForYou?.curationId,
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
+          match_maker_state: matchMakerState,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          source, //Match Maker Call
+          ...voiceAnalytics,
           ...(properties ?? {}),
+          // cta: <cta copy visible to the user>
         },
       });
     },
     [
+      matchmakerTextVariant,
+      source,
+      voiceAnalytics,
+      matchMakerState,
       curatedForYou?.curationId,
       matchMakerBuckets,
       bucketWiseCount,
@@ -301,88 +349,109 @@ const MeetScreen = ({ navigation }: Props) => {
       );
       const analyticsProps = cat
         ? {
+            tag: 'Matchmaker',
             selected_bucket: cat?.categoryName,
             custom_header: cat?.categoryHeader,
             profiles_in_selected_bucket:
               cat?.count || cat?.profiles?.length || 0,
             curation_id: curatedForYou?.curationId,
+            // filter: <Matchmaker></Matchmaker>
+            flow: 'match_maker',
+            matchmaker_onboarding_variant:
+              matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+            ...voiceAnalytics,
           }
         : {};
-      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
-        other_user_id: profile.userId,
-        ...analyticsProps,
-      });
-      if (profile.revealed) {
-        skipOpenedEventRef.current = true;
-        navigation.navigate('MatchSuggestion', {
-          type: 'pending',
-          parent: 'meme-swipe',
-          animation: 'slide_from_bottom',
-          globalSearchSelectedProfile: revealedProfiles.find(
-            (p) => p.otherUserProfile.userId === profile.userId
-          ),
-          screenType: 'U1_ORACLE_CURATED_PENDING',
-          props: analyticsProps,
-          curationId: curatedForYou?.curationId,
+      if (isRevealingRef.current) return;
+      isRevealingRef.current = true;
+      try {
+        logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
+          other_user_id: profile.userId,
+          ...analyticsProps,
         });
-        return;
-      }
+        if (profile.revealed) {
+          skipOpenedEventRef.current = true;
+          navigation.navigate('MatchSuggestion', {
+            type: 'pending',
+            parent: 'meme-swipe',
+            animation: 'slide_from_bottom',
+            globalSearchSelectedProfile: revealedProfiles.find(
+              (p) => p.otherUserProfile.userId === profile.userId
+            ),
+            screenType: 'U1_ORACLE_CURATED_PENDING',
+            props: analyticsProps,
+            curationId: curatedForYou?.curationId,
+          });
+          return;
+        }
 
-      if (
-        !availableItems?.itemsAvailable?.u1AiSearchReveal ||
-        availableItems?.itemsAvailable.u1AiSearchReveal <= 0
-      ) {
-        skipOpenedEventRef.current = true;
-        logMeetScreenEvent(
-          EventEnum.MatchMakerResult,
-          'Profile Mini-Reveal - Appeared',
-          {
-            other_user_id: profile.userId,
-            ...analyticsProps,
-          }
-        );
-        navigation.navigate('NewAiProfileRevealView', {
-          profile: profile,
-          flow: 'match_maker',
-          props: analyticsProps,
-          onBackPress: async () => {
-            const data = await revealMatchMutation({
-              userId: profile.userId,
-              curationId: curatedForYou?.curationId,
-            });
-            setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
-            navigation.navigate('MatchSuggestion', {
-              type: 'pending',
-              parent: 'meme-swipe',
-              animation: 'slide_from_bottom',
-              globalSearchSelectedProfile: data.pendingMatch,
-              screenType: 'U1_ORACLE_CURATED_REVEAL',
-              undoFrom: 'global-ai-search',
-              props: analyticsProps,
-              curationId: curatedForYou?.curationId,
-            });
-          },
-        });
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        const data = await revealMatchMutation({
-          userId: profile.userId,
-          curationId: curatedForYou?.curationId,
-        });
-        setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
-        skipOpenedEventRef.current = true;
-        navigation.navigate('MatchSuggestion', {
-          type: 'pending',
-          parent: 'meme-swipe',
-          animation: 'slide_from_bottom',
-          globalSearchSelectedProfile: data.pendingMatch,
-          screenType: 'U1_ORACLE_CURATED_REVEAL',
-          props: analyticsProps,
-          curationId: curatedForYou?.curationId,
-        });
+        if (
+          isMatchMakerMonetizationEnabled &&
+          (!availableItems?.itemsAvailable?.u1AiSearchReveal ||
+            availableItems?.itemsAvailable.u1AiSearchReveal <= 0)
+        ) {
+          skipOpenedEventRef.current = true;
+          logMeetScreenEvent(
+            EventEnum.MatchMakerResult,
+            'Profile Mini-Reveal - Appeared',
+            {
+              other_user_id: profile.userId,
+              ...analyticsProps,
+            }
+          );
+          navigation.navigate('NewAiProfileRevealView', {
+            profile: profile,
+            flow: 'match_maker',
+            props: analyticsProps,
+            onBackPress: async () => {
+              if (isRevealingRef.current) return;
+              isRevealingRef.current = true;
+              try {
+                const data = await revealMatchMutation({
+                  userId: profile.userId,
+                  curationId: curatedForYou?.curationId,
+                });
+                setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
+                navigation.navigate('MatchSuggestion', {
+                  type: 'pending',
+                  parent: 'meme-swipe',
+                  animation: 'slide_from_bottom',
+                  globalSearchSelectedProfile: data.pendingMatch,
+                  screenType: 'U1_ORACLE_CURATED_REVEAL',
+                  undoFrom: 'global-ai-search',
+                  props: analyticsProps,
+                  curationId: curatedForYou?.curationId,
+                });
+              } finally {
+                isRevealingRef.current = false;
+              }
+            },
+          });
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          const data = await revealMatchMutation({
+            userId: profile.userId,
+            curationId: curatedForYou?.curationId,
+          });
+          setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
+          skipOpenedEventRef.current = true;
+          navigation.navigate('MatchSuggestion', {
+            type: 'pending',
+            parent: 'meme-swipe',
+            animation: 'slide_from_bottom',
+            globalSearchSelectedProfile: data.pendingMatch,
+            screenType: 'U1_ORACLE_CURATED_REVEAL',
+            props: analyticsProps,
+            curationId: curatedForYou?.curationId,
+          });
+        }
+      } finally {
+        isRevealingRef.current = false;
       }
     },
     [
+      matchmakerTextVariant,
+      voiceAnalytics,
       logMeetScreenEvent,
       availableItems?.itemsAvailable.u1AiSearchReveal,
       navigation,
@@ -390,6 +459,7 @@ const MeetScreen = ({ navigation }: Props) => {
       revealedProfiles,
       curatedForYou?.categories,
       curatedForYou?.curationId,
+      isMatchMakerMonetizationEnabled,
     ]
   );
 
@@ -419,31 +489,13 @@ const MeetScreen = ({ navigation }: Props) => {
     () => (
       <View style={styles.headerContainer}>
         <Show when={revealedProfilesCount > 0}>
-          <Pressable
-            style={styles.revealedProfilesButton}
+          <RevealedProfilesButton
+            count={revealedProfilesCount}
+            pendingMatches={
+              revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+            }
             onPress={onPressRevealedProfiles}
-          >
-            <View style={styles.revealedProfilesLeftContent}>
-              {revealPendingMatches?.pages?.[0]?.pendingMatches
-                ?.slice(0, 2)
-                .map((match, index) => (
-                  <FastImage
-                    key={match.otherUserProfile.userId}
-                    source={{
-                      uri: match.otherUserProfile.userMedia[0]?.photoUrl,
-                    }}
-                    style={[
-                      styles.revealedProfileAvatar,
-                      index === 1 && styles.revealedProfileAvatarOverlap,
-                    ]}
-                  />
-                ))}
-              <StyledText style={styles.revealedProfilesText} variant="b-ultra">
-                {`Revealed profiles (${revealedProfilesCount})`}
-              </StyledText>
-            </View>
-            <ArrowIcon color={colors.primary.yaleBlue} />
-          </Pressable>
+          />
         </Show>
         <Show when={!showReactedtoallprofiles}>
           <View style={styles.curatedTitleWrapper}>
@@ -492,36 +544,74 @@ const MeetScreen = ({ navigation }: Props) => {
     [logMeetScreenEvent]
   );
 
-  const onPressFooter = useCallback(
+  const onPressFooterChat = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      // logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
+      //   interview_type:
+      //     type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      // });
+      skipOpenedEventRef.current = true;
+      setTimeout(() => {
+        navigation.navigate('MatchMakerProfileChat', {
+          type,
+          source: 'Match Maker',
+        });
+      }, 100);
+    },
+    [navigation]
+  );
+
+  const onPressFooterCall = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', {
-        type,
-        source: 'Match Maker Result',
-      });
+      setTimeout(() => {
+        navigation.navigate('ProfileVoiceInput', {
+          type,
+          source: 'Match Maker Result',
+        });
+      }, 100);
     },
     [logMeetScreenEvent, navigation]
   );
 
-  const onPressHeader = useCallback(
+  const onPressHeaderChat = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'CTA Clicked', {
+        cta: 'Chat',
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      });
+      skipOpenedEventRef.current = true;
+      setTimeout(() => {
+        navigation.navigate('MatchMakerProfileChat', {
+          type,
+          source: 'Match Maker',
+        });
+      }, 100);
+    },
+    [logMeetScreenEvent, navigation]
+  );
+
+  const onPressHeaderCall = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Tap to Speak', {
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
       skipOpenedEventRef.current = true;
-      navigation.navigate('ProfileVoiceInput', { type, source: 'Match Maker' });
+      setTimeout(() => {
+        navigation.navigate('ProfileVoiceInput', {
+          type,
+          source: 'Match Maker',
+        });
+      }, 100);
     },
     [logMeetScreenEvent, navigation]
   );
-
-  const hasCuratedProfiles = useMemo(() => {
-    return (curatedForYou?.categories ?? []).length > 0;
-  }, [curatedForYou?.categories]);
 
   const onPressHaveFeedback = useCallback(() => {
     logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA');
@@ -572,9 +662,12 @@ const MeetScreen = ({ navigation }: Props) => {
           </View>
         </Show>
         <MeetFooterVoiceCard
-          captureAboutMe={captureAboutMe}
-          captureIdealMatch={captureIdealMatch}
-          onPressFooter={onPressFooter}
+          isAnyAboutMeData={anyAboutMeData}
+          isAnyIdealMatchData={anyIdealMatchData}
+          isCaptureAboutMe={captureAboutMe}
+          isCaptureIdealMatch={captureIdealMatch}
+          onPressCall={onPressFooterCall}
+          onPressChat={onPressFooterChat}
           onSelectChip={onSelectFooterQuestion}
         />
         {feedbackComponent}
@@ -584,8 +677,11 @@ const MeetScreen = ({ navigation }: Props) => {
       onSelectFooterQuestion,
       captureAboutMe,
       captureIdealMatch,
+      anyAboutMeData,
+      anyIdealMatchData,
       feedbackComponent,
-      onPressFooter,
+      onPressFooterCall,
+      onPressFooterChat,
       showReactedtoallprofiles,
     ]
   );
@@ -674,6 +770,13 @@ const MeetScreen = ({ navigation }: Props) => {
     }
   }, [authToken, handleGrant, logMeetScreenEvent]);
 
+  const showBetaVersionTag =
+    !isLoading &&
+    !hasCuratedProfiles &&
+    state !== 'NO_MATCHES' &&
+    !showCuratingProfiles &&
+    state === 'NO_DATA';
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -691,11 +794,18 @@ const MeetScreen = ({ navigation }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
+              {!showBetaVersionTag ? (
+                <StyledText style={styles.betaTag} variant="c1-m">
+                  BETA
+                </StyledText>
+              ) : null}
             </View>
           </View>
-          <StyledText style={styles.betaTag} variant="c1-m">
-            BETA Version
-          </StyledText>
+          {showBetaVersionTag ? (
+            <StyledText style={styles.betaTag} variant="c1-m">
+              BETA Version
+            </StyledText>
+          ) : null}
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (
@@ -706,36 +816,13 @@ const MeetScreen = ({ navigation }: Props) => {
               fallback={
                 <View style={styles.emptyStateWrapper}>
                   <Show when={revealedProfilesCount > 0}>
-                    <Pressable
-                      style={styles.revealedProfilesButton}
+                    <RevealedProfilesButton
+                      count={revealedProfilesCount}
+                      pendingMatches={
+                        revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+                      }
                       onPress={onPressRevealedProfiles}
-                    >
-                      <View style={styles.revealedProfilesLeftContent}>
-                        {revealPendingMatches?.pages?.[0]?.pendingMatches
-                          ?.slice(0, 2)
-                          .map((match, index) => (
-                            <FastImage
-                              key={match.otherUserProfile.userId}
-                              source={{
-                                uri: match.otherUserProfile.userMedia[0]
-                                  ?.photoUrl,
-                              }}
-                              style={[
-                                styles.revealedProfileAvatar,
-                                index === 1 &&
-                                  styles.revealedProfileAvatarOverlap,
-                              ]}
-                            />
-                          ))}
-                        <StyledText
-                          style={styles.revealedProfilesText}
-                          variant="b-ultra"
-                        >
-                          {`Revealed profiles (${revealedProfilesCount})`}
-                        </StyledText>
-                      </View>
-                      <ArrowIcon color={colors.primary.yaleBlue} />
-                    </Pressable>
+                    />
                   </Show>
                   <Show
                     when={state != 'NO_MATCHES'}
@@ -754,9 +841,12 @@ const MeetScreen = ({ navigation }: Props) => {
                           onPressNotifyMe={onPressNotifyMe}
                         />
                         <MeetFooterVoiceCard
-                          captureAboutMe={captureAboutMe}
-                          captureIdealMatch={captureIdealMatch}
-                          onPressFooter={onPressFooter}
+                          isAnyAboutMeData={anyAboutMeData}
+                          isAnyIdealMatchData={anyIdealMatchData}
+                          isCaptureAboutMe={captureAboutMe}
+                          isCaptureIdealMatch={captureIdealMatch}
+                          onPressCall={onPressFooterCall}
+                          onPressChat={onPressFooterChat}
                           onSelectChip={onSelectFooterQuestion}
                         />
                       </ScrollView>
@@ -769,9 +859,12 @@ const MeetScreen = ({ navigation }: Props) => {
                           when={state !== 'NO_DATA'}
                           fallback={
                             <MeetEmptyState
+                              isAnyAboutMeData={anyAboutMeData}
+                              isAnyIdealMatchData={anyIdealMatchData}
                               isShowAboutMe={captureAboutMe}
                               isShowIdealMatch={captureIdealMatch}
-                              onPressHeader={onPressHeader}
+                              onPressCall={onPressHeaderCall}
+                              onPressChat={onPressHeaderChat}
                               onSelectChip={onSelectQuestion}
                             />
                           }
@@ -829,7 +922,48 @@ const MeetScreen = ({ navigation }: Props) => {
           onSubmit={onSubmitFeedback}
         />
       </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={!!revealMatchLoading}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
+  );
+};
+
+const RevealedProfilesButton = ({
+  onPress,
+  count,
+  pendingMatches,
+}: {
+  onPress: () => void;
+  count: number;
+  pendingMatches: MatchProfile[];
+}) => {
+  return (
+    <Pressable style={styles.revealedProfilesButton} onPress={onPress}>
+      <View style={styles.revealedProfilesLeftContent}>
+        {pendingMatches?.slice(0, 2).map((match, index) => (
+          <FastImage
+            key={match.otherUserProfile.userId}
+            source={{
+              uri: match.otherUserProfile.userMedia[0]?.photoUrl,
+            }}
+            style={[
+              styles.revealedProfileAvatar,
+              index === 1 && styles.revealedProfileAvatarOverlap,
+            ]}
+          />
+        ))}
+        <StyledText style={styles.revealedProfilesText} variant="b2-m">
+          {`Revealed profiles (${count})`}
+        </StyledText>
+      </View>
+      <ArrowIcon color={colors.background.blueDisabled} size={14} />
+    </Pressable>
   );
 };
 

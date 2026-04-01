@@ -54,3 +54,4 @@ export { default as NotificationPermissionScreen } from './NotificationPermissio
 export { default as PromptsScreen } from './Prompts';
 export { default as SchmoozeIntroScreen } from './SchmoozeIntro';
 export { default as VoiceInputScreen } from './VoiceInputScreen';
+export { default as MatchMakerOnboardingChatScreen } from './MatchMakerChat';

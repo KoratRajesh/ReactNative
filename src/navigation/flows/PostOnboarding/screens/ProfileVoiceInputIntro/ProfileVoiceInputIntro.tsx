@@ -7,12 +7,17 @@ import {
   StyledText,
 } from '@components';
 import { borderRadii, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
-import { useFetchAvailableItems, useInterventionQueue } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useInterventionQueue,
+  useOracleCuratedForYouQuery,
+} from '@hooks';
 import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
@@ -49,8 +54,31 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
   }, [navigation, processNextIntervention]);
 
   const lottieRef = useRef<AnimatedLottieView>(null);
+  const { data: config } = useFetchInitData();
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
 
   const { data: availableItems } = useFetchAvailableItems();
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const matchMakerState = useMemo(() => {
+    if (!curatedForYou) return 'both_not_started';
+    const {
+      anyAboutMeData,
+      anyIdealMatchData,
+      captureAboutMe,
+      captureIdealMatch,
+    } = curatedForYou;
+    if (anyAboutMeData && captureAboutMe) {
+      return 'about_me_started_not_finished';
+    }
+    if (anyIdealMatchData && captureIdealMatch) {
+      return 'ideal_match_started_not_finished';
+    }
+    if (!captureAboutMe && !captureIdealMatch) {
+      return 'both_done';
+    }
+    return 'both_not_started';
+  }, [curatedForYou]);
+
   const logEvent = useCallback(
     (eventName: string) => {
       AnalyticsManager.logEvent({
@@ -62,10 +90,19 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
             (availableItems?.itemsAvailable?.u1AiSearchReveal || 0) > 0,
           ai_search_balance:
             availableItems?.itemsAvailable?.u1AiSearchReveal || 0,
+          cta: 'Try now',
+          match_maker_state: matchMakerState,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
         },
       });
     },
-    [availableItems?.itemsAvailable?.u1AiSearchReveal, interviewType]
+    [
+      matchmakerTextVariant,
+      availableItems?.itemsAvailable?.u1AiSearchReveal,
+      interviewType,
+      matchMakerState,
+    ]
   );
 
   const firstTimeRef = useRef(true);

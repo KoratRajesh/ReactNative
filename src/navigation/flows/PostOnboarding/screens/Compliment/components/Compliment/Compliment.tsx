@@ -1,10 +1,8 @@
 import {
-  ActiveComplimentIcon,
   BotIcon,
   ForwardIcon,
-  InActiveComplimentIcon,
-  PrimaryButton,
   ReloadIcon,
+  SendIcon,
   Show,
   StyledText,
 } from '@components';
@@ -26,7 +24,7 @@ import { FlatList, Keyboard, Pressable, TextInput, View } from 'react-native';
 import { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, debounce, normalizedWordSimilarity } from '@utils';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -91,9 +89,10 @@ const Compliment = ({
   });
 
   const handleContentSizeChange = (index: number, height: number) => {
+    const cappedHeight = Math.min(height, 152); // Cap at 8 lines (19 * 8)
     setInputHeights((prev) => {
-      if (prev[index] === height) return prev;
-      return { ...prev, [index]: height };
+      if (prev[index] === cappedHeight) return prev;
+      return { ...prev, [index]: cappedHeight };
     });
   };
 
@@ -494,21 +493,21 @@ const Compliment = ({
   }, [complimentList]);
 
   useEffect(() => {
-    if (complimentList.length > 0 && showAICompliment) {
+    if (complimentList.length > 0) {
       requestAnimationFrame(() => {
         inputRefs.current[currentIndex]?.focus();
       });
     }
-  }, [complimentList, currentIndex, showAICompliment]);
+  }, [complimentList, currentIndex]);
 
   useEffect(() => {
-    if (!showAICompliment || complimentList.length === 0) return;
+    if (complimentList.length === 0) return;
     const inputToFocus = inputRefs.current[currentIndex];
     if (inputToFocus) {
       const id = setTimeout(() => inputToFocus.focus(), 150);
       return () => clearTimeout(id);
     }
-  }, [currentIndex, complimentList.length, showAICompliment]);
+  }, [currentIndex, complimentList.length]);
 
   const handleEditMessage = (index: number, newMessage: string) => {
     const previousText = complimentList[index]?.text ?? '';
@@ -567,7 +566,7 @@ const Compliment = ({
             styles.input,
             {
               paddingRight: showLimitText ? 34 : 0,
-              minHeight: isFetching ? 46 : dynamicHeight,
+              height: isFetching ? 46 : dynamicHeight,
               opacity: isFetching ? 0 : 1,
             },
           ]}
@@ -750,24 +749,11 @@ const Compliment = ({
           <Show
             when={showAiData}
             fallback={
-              <Show
-                when={forPoke}
-                fallback={
-                  <PrimaryButton
-                    borderWidth={0}
-                    icon={<BotIcon size={18} />}
-                    label={useAiButtonTitle}
-                    size="m2"
-                    onPress={onTapMakeItBetter}
-                  />
-                }
-              >
-                <OutlineButton
-                  icon={<BotIcon color={colors.primary.yaleBlue} size={16} />}
-                  title={useAiButtonTitle}
-                  onPress={onTapMakeItBetter}
-                />
-              </Show>
+              <OutlineButton
+                icon={<BotIcon color={colors.primary.yaleBlue} size={16} />}
+                title={useAiButtonTitle}
+                onPress={onTapMakeItBetter}
+              />
             }
           >
             <View style={styles.pageInfoWrap}>
@@ -776,106 +762,70 @@ const Compliment = ({
                 when={complimentList.length > 1 && showAICompliment}
               >
                 <View style={styles.pageInfoInside}>
-                  <Pressable
-                    style={styles.leftArrow}
-                    onPress={onPressLeftArrow}
-                  >
+                  <View style={styles.leftArrow}>
                     <ForwardIcon
-                      size={14}
+                      size={12}
                       color={
                         currentIndex > 0
-                          ? colors.primary.yaleBlue
-                          : colors.divider.dividerBlueDiv
+                          ? colors.primary.blueShadesBlue_4
+                          : colors.divider.dividerWhiteDiv
                       }
                     />
-                  </Pressable>
-                  <StyledText variant="b2-m">{`${currentIndex + 1}/${
-                    complimentList.length
-                  }`}</StyledText>
+                  </View>
+                  <StyledText
+                    style={{ color: colors.typography.onyx }}
+                    variant="b2-m"
+                  >{`${currentIndex + 1}/${complimentList.length}`}</StyledText>
+                  <ForwardIcon
+                    size={12}
+                    color={
+                      currentIndex < complimentList.length - 1
+                        ? colors.primary.blueShadesBlue_4
+                        : colors.divider.dividerWhiteDiv
+                    }
+                  />
                   <Pressable
-                    style={styles.rightArrow}
+                    style={styles.leftArrowButton}
+                    onPress={onPressLeftArrow}
+                  />
+                  <Pressable
+                    style={styles.rightArrowButton}
                     onPress={onPressRightArrow}
-                  >
-                    <ForwardIcon
-                      size={14}
-                      color={
-                        currentIndex < complimentList.length - 1
-                          ? colors.primary.yaleBlue
-                          : colors.divider.dividerBlueDiv
-                      }
-                    />
-                  </Pressable>
+                  />
                 </View>
               </Show>
               <Show when={retryCount < 2 && !isFetching}>
-                <Show
-                  when={forPoke}
-                  fallback={
-                    <PrimaryButton
-                      borderWidth={0}
-                      icon={<ReloadIcon size={12} />}
-                      label="Retry"
-                      size="m2"
-                      onPress={onRetry}
-                    />
+                <OutlineButton
+                  icon={
+                    <ReloadIcon color={colors.primary.yaleBlue} size={12} />
                   }
-                >
-                  <OutlineButton
-                    title={'Retry'}
-                    icon={
-                      <ReloadIcon color={colors.primary.yaleBlue} size={12} />
-                    }
-                    onPress={onRetry}
-                  />
-                </Show>
+                  onPress={onRetry}
+                />
               </Show>
             </View>
           </Show>
-          <Show when={retryCount < 2 && !isFetching}>
+          <Show when={retryCount < 2 && isEnabled}>
             <View style={styles.divider} />
           </Show>
         </Show>
-        <Pressable
-          disabled={!isEnabled}
-          style={styles.iconView}
-          onPress={callSendMessage}
-        >
-          {forPoke ? (
-            <PrimaryButton
-              borderWidth={0}
-              iconPosition="right"
-              isDisabled={!isEnabled}
-              label="Poke"
-              size="m2"
-              icon={
-                <FastImage
-                  style={{ height: 16, aspectRatio: 1 }}
-                  source={
-                    isEnabled
-                      ? require('@images/poke/poke.webp')
-                      : require('@images/poke/disbled-poke.webp')
-                  }
-                />
-              }
-              onPress={callSendMessage}
-            />
-          ) : (
-            <Show
-              when={messageLength > 0}
-              fallback={
-                <InActiveComplimentIcon
-                  color={colors.primary.blueShadesBlue_8}
-                  size={dimensions[6]}
-                />
-              }
-            >
-              <ActiveComplimentIcon
-                color={colors.primary.yaleBlue}
-                size={dimensions[6]}
+        <Show when={isEnabled}>
+          <Pressable style={styles.sendButton} onPress={callSendMessage}>
+            <StyledText style={{ color: colors.common.white }} variant="b2-m">
+              {forPoke ? 'Poke' : 'Send'}
+            </StyledText>
+            {forPoke ? (
+              <FastImage
+                source={require('@images/poke/poke.webp')}
+                style={{ height: 16, aspectRatio: 1 }}
               />
-            </Show>
-          )}
-        </Pressable>
+            ) : (
+              <SendIcon
+                color={colors.common.white}
+                fillColor={colors.primary.yaleBlue}
+              />
+            )}
+          </Pressable>
+        </Show>
       </View>
     </View>
   );
@@ -886,16 +836,21 @@ const OutlineButton = ({
   icon,
   onPress,
 }: {
-  title: string;
+  title?: string;
   icon: JSX.Element;
   onPress: () => void;
 }) => {
   return (
-    <Pressable style={styles.pokeButton} onPress={onPress}>
+    <Pressable
+      style={title ? styles.outlineButton : styles.outlineButtonCircular}
+      onPress={onPress}
+    >
       {icon}
-      <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
-        {title}
-      </StyledText>
+      {title ? (
+        <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
+          {title}
+        </StyledText>
+      ) : null}
     </Pressable>
   );
 };

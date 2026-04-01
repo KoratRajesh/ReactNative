@@ -197,10 +197,9 @@ export const useWidgetRotation = ({
 
   // Combined timer
   useEffect(() => {
-    if (!isFocused) return;
-
     const staticWidget = eligibleWidgets.find((w) => w.isStatic);
     const timer = setInterval(() => {
+      // 1. Interrupt timer should NOT stop even if not in isFocused
       if (interruptTimerRef.current > 0) {
         interruptTimerRef.current -= 1;
         if (interruptTimerRef.current === 0) {
@@ -208,7 +207,8 @@ export const useWidgetRotation = ({
         }
       }
 
-      if (interruptTimerRef.current === 0 && !staticWidget) {
+      // 2. Regular rotation timer ONLY runs if focused
+      if (isFocused && interruptTimerRef.current === 0 && !staticWidget) {
         setRemainingTime((prev) => {
           const nextValue = prev - 1;
           if (nextValue <= 0) {
@@ -228,6 +228,17 @@ export const useWidgetRotation = ({
       moveToNextWidget();
     }
   }, [remainingTime, moveToNextWidget, isFocused]);
+
+  // Handle list size changes
+  useEffect(() => {
+    if (
+      eligibleWidgets.length > 0 &&
+      currentIndexRef.current >= eligibleWidgets.length
+    ) {
+      setCurrentWidgetIndex(0);
+      setRemainingTime(getWidgetDuration(userGender));
+    }
+  }, [eligibleWidgets.length, userGender]);
 
   // Persistent saving
   useEffect(() => {

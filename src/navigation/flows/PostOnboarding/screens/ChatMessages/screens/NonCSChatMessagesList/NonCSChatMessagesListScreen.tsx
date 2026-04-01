@@ -133,15 +133,14 @@ import Animated, {
 import LottieView from 'lottie-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import CatfishNew from './components/SuspiciousActivityPrompt/CatfishNew';
-
 const MIN_BOTTOM_PADDING = dimensions[5];
-
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const [actionType, setActionType] = useState<AIHelperCallbackEnum>();
   const [messageId, setMessageId] = useState<string>();
   const [prefilledInput, setPrefilledInput] = useState('');
   const [shownewGeneiView, setShownewGeneiView] = useState(false);
+
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: shownewGeneiView ? 0 : Math.max(MIN_BOTTOM_PADDING, bottom),
@@ -1828,7 +1827,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             </View>
 
             <View style={{ flex: 1 }}>
-              <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+              <KeyboardAdjustableFrame
+                keyboardGap={4}
+                style={styles.keyboardFrame}
+              >
                 <FastImage
                   source={require('@images/common/doodle-black.webp')}
                   style={styles.doodle}

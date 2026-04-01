@@ -1,6 +1,6 @@
 import {
   BackWithShaftIcon,
-  BaseButton,
+  PrimaryButton,
   ReportIcon,
   Show,
   StyledText,
@@ -59,7 +59,7 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
         onChangeText={setReason}
         onFocus={focusHandler}
       />
-      <BaseButton
+      <PrimaryButton
         isDisabled={!reason || isDeleting}
         isLoading={isDeleting}
         label="Report Profile"

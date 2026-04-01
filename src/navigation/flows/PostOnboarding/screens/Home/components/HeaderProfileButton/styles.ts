@@ -10,8 +10,7 @@ const styles = StyleSheet.create({
   percentWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.semantics.cosmicYellowYellow_1,
-    borderColor: colors.common.white,
+    borderColor: colors.background.arcticBlue,
     borderRadius: borderRadii.full,
     borderWidth: 1.2,
     bottom: 1,

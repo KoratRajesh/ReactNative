@@ -141,18 +141,37 @@ const usePurchaseHandler = (
   const { data: userUuid } = useUserDetailsQuery({
     select: (data) => data.userUuid,
   });
+  const selectedPlanRef = useRef(selectedPlan);
+  useEffect(() => {
+    selectedPlanRef.current = selectedPlan;
+  }, [selectedPlan]);
 
   const verifyPurchase = useCallback(
     async (purchase: Purchase) => {
+      const currentPlan = selectedPlanRef.current;
       console.log(
         'reached verify purchase',
         purchase.productId,
-        JSON.stringify(selectedPlan)
+        JSON.stringify(currentPlan)
       );
+      if (!currentPlan.skuId) {
+        console.warn('Skipping verification: No skuId in current plan', {
+          purchaseId: purchase.productId,
+        });
+        return;
+      }
+      if (purchase.productId !== currentPlan.skuId) {
+        console.warn('Skipping verification: Product ID mismatch', {
+          received: purchase.productId,
+          expected: currentPlan.skuId,
+        });
+        return;
+      }
+
       const productDetails = {
-        base_plan_identifier: selectedPlan.baseplanId,
-        product_sku_id: selectedPlan.skuId,
-        product_type: selectedPlan.skuType,
+        base_plan_identifier: currentPlan.baseplanId,
+        product_sku_id: currentPlan.skuId,
+        product_type: currentPlan.skuType,
       };
       const transactionDetails = {
         product_id: purchase.productId,
@@ -209,7 +228,7 @@ const usePurchaseHandler = (
         try {
           await finishTransaction({
             purchase,
-            isConsumable: selectedPlan.skuType === 'CONSUMABLE',
+            isConsumable: currentPlan.skuType === 'CONSUMABLE',
           });
           if (onSuccess) {
             onSuccess();
@@ -234,7 +253,6 @@ const usePurchaseHandler = (
       onError,
       onSuccess,
       playStoreMutation,
-      selectedPlan,
       source,
     ]
   );

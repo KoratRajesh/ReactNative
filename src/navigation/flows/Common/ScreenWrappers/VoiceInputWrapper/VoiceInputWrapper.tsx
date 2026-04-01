@@ -8,6 +8,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -23,10 +24,15 @@ import Animated, {
 } from 'react-native-reanimated';
 import { AxiosHeaders, AxiosRequestConfig } from 'axios';
 import {
+  CenterModal,
+  CenterModalRef,
+  ChatIcon,
+  Divider,
   LanguageIcon,
   LockIcon,
   MicOffIcon,
   MicOnIcon,
+  PhoneIcon,
   PrimaryButton,
   ReloadIcon,
   ScreenFrame,
@@ -54,6 +60,7 @@ import getCommonHeaders from '@api/utils/getCommonHeaders';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CallIcon } from '@components/oasis/Icon/utils';
 
 const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;
@@ -86,12 +93,16 @@ const VoiceInputWrapper = ({
   onClose,
   onTapToSpeak,
   onMicrophoneAccess,
-  onContinue,
+  onEndPress,
+  onPressStopCall,
+  onStopContinueCall,
   onError,
   isResume = false,
   startAutomatically = false,
   onIntroFinished,
-  onContinueButtonPress,
+  onTalkToRiyaPress,
+  variant,
+  onPressChat,
 }: VoiceInputWrapperProps) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -99,9 +110,11 @@ const VoiceInputWrapper = ({
   };
   const introAnim = useSharedValue(0);
   const [isIntroFinished, setIsIntroFinished] = useState(false);
+  const button1Title = 'Chat';
+  const button2Title = isResume ? 'Talk directly' : 'Talk directly'; //showResume
 
-  const onPressContinue = () => {
-    onContinueButtonPress?.();
+  const onPressTalkToRiya = () => {
+    onTalkToRiyaPress?.({ selected_cta: button2Title });
     introAnim.value = withTiming(1, { duration: ANIMATION_DURATION });
     setTimeout(() => {
       setIsIntroFinished(true);
@@ -112,18 +125,14 @@ const VoiceInputWrapper = ({
 
   const isForOnboardingIdealMatch =
     flow === 'onboarding' && type === 'ideal_match';
+  const skipIntroForIdealMatch = isForOnboardingIdealMatch && variant === 'A';
   useEffect(() => {
-    if (isForOnboardingIdealMatch || flow === 'profile') {
+    if (skipIntroForIdealMatch || flow === 'profile') {
       setIsIntroFinished(true);
       introAnim.value = withTiming(1, { duration: 200 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow, type]);
-
-  // const animatedHeaderStyle = useAnimatedStyle(() => ({
-  //   opacity: introAnim.value,
-  //   transform: [{ translateY: (1 - introAnim.value) * -100 }],
-  // }));
 
   const animatedBottomStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -161,7 +170,7 @@ const VoiceInputWrapper = ({
 
   const animatedTopSpacerStyle = useAnimatedStyle(() => ({
     flex: 1 - introAnim.value,
-    height: introAnim.value * 92,
+    height: introAnim.value * 120,
   }));
 
   const [sessionStatus, setSessionStatus] = useState<
@@ -277,11 +286,13 @@ const VoiceInputWrapper = ({
         const duration = callStartTimeRef.current
           ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
           : 0;
-        onSuccess?.({
-          call_duration: duration,
-          session_id: sessionId.current,
-          call_ended_by: 'back_button',
-        });
+        if (duration > 0) {
+          onSuccess?.({
+            call_duration: duration,
+            session_id: sessionId.current,
+            call_ended_by: 'back_button',
+          });
+        }
         hasNavigatedRef.current = true;
         pcClient.disconnect();
         return false;
@@ -768,17 +779,17 @@ const VoiceInputWrapper = ({
     pipecatClientRef.current?.enableMic(!newMuted);
   };
 
-  const onStop = () => {
+  const onStop = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     const duration = callStartTimeRef.current
       ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
       : 0;
-    onContinue?.({
+    onPressStopCall?.({
       call_duration: duration,
       session_id: sessionId.current,
     });
     onSave('stop_button');
-  };
+  }, [onPressStopCall, onSave]);
 
   const onAnimationFinish = useCallback(() => {
     if (hasNavigatedRef.current) return;
@@ -858,6 +869,37 @@ const VoiceInputWrapper = ({
     );
   };
 
+  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const onPressEndCall = () => {
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onEndPress?.({
+      call_duration: duration,
+      session_id: sessionId.current,
+    });
+    confirmationModalRef.current?.present();
+  };
+
+  const onPressKeepTalking = () => {
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onStopContinueCall?.({
+      call_duration: duration,
+      session_id: sessionId.current,
+    });
+    confirmationModalRef.current?.dismiss();
+  };
+  const onPressSaveMyResponses = useCallback(async () => {
+    confirmationModalRef.current?.dismiss();
+    onStop();
+  }, [onStop]);
+
+  const onTapChat = useCallback(async () => {
+    onPressChat?.({ selected_cta: button1Title });
+  }, [onPressChat, button1Title]);
+
   return (
     <ScreenFrame screenName="VoiceInput">
       <View style={styles.wrapper}>
@@ -882,7 +924,17 @@ const VoiceInputWrapper = ({
         </Animated.View>
         <Animated.View style={[styles.container, animatedContainerStyle]}>
           <Animated.View style={animatedTopSpacerStyle} />
-          <Animated.View layout={LinearTransition} style={styles.contentInside}>
+          <Animated.View
+            layout={LinearTransition}
+            style={[
+              styles.contentInside,
+              !isIntroFinished &&
+                variant === 'B' && {
+                  borderBottomLeftRadius: 20,
+                  borderBottomRightRadius: 20,
+                },
+            ]}
+          >
             <LinearGradient
               colors={['#000000', '#000000', '#04111B']}
               style={styles.bgGradient}
@@ -897,7 +949,10 @@ const VoiceInputWrapper = ({
                 ]}
               >
                 <View style={styles.contentInsideWrap}>
-                  <StyledText style={styles.betaTag} variant="c1-m">
+                  <StyledText
+                    style={[styles.betaTag, { marginBottom: 8 }]}
+                    variant="c1-m"
+                  >
                     BETA Version
                   </StyledText>
                   <View style={styles.avatarContainer}>
@@ -995,16 +1050,29 @@ const VoiceInputWrapper = ({
                       <View style={styles.activeControls}>
                         <View style={styles.pausedState}>
                           <Pressable
-                            style={styles.muteUnmuteIcon}
+                            style={styles.iconTextWrap}
                             onPress={onToggleMute}
                           >
-                            {isMuted ? <MicOffIcon /> : <MicOnIcon />}
+                            <View style={styles.muteUnmuteIcon}>
+                              {isMuted ? <MicOffIcon /> : <MicOnIcon />}
+                            </View>
+                            <StyledText style={styles.infoText} variant="b2-m">
+                              {isMuted ? 'Unmute' : 'Mute'}
+                            </StyledText>
                           </Pressable>
                           <Pressable
-                            style={styles.saveIconInner}
-                            onPress={onStop}
+                            style={styles.iconTextWrap}
+                            onPress={onPressEndCall}
                           >
-                            <View style={styles.stopIcon} />
+                            <View style={styles.saveIconInner}>
+                              <CallIcon
+                                color={colors.semantics.cinnamonRed}
+                                size={28}
+                              />
+                            </View>
+                            <StyledText style={styles.endText} variant="b2-m">
+                              End
+                            </StyledText>
                           </Pressable>
                         </View>
                       </View>
@@ -1017,52 +1085,137 @@ const VoiceInputWrapper = ({
                   pointerEvents="box-none"
                   style={[animatedIntroStyle, styles.intro]}
                 >
-                  <View style={styles.contentIntroInsideWrap}>
-                    <View style={styles.introInfo}>
-                      <StyledText style={styles.introTileText} variant="h2">
-                        Meet Riya
+                  {variant === 'A' ? (
+                    <View
+                      style={[
+                        styles.contentIntroInsideWrap,
+                        { paddingHorizontal: 20 },
+                      ]}
+                    >
+                      <View style={styles.introInfo}>
+                        <StyledText style={styles.introTileText} variant="h2">
+                          Meet Riya
+                        </StyledText>
+                        <StyledGradientText
+                          colors={['#E1F5A2', '#8DCFA3']}
+                          style={styles.introSubtitleText}
+                          variant="h2"
+                        >
+                          Our AI Matchmaker
+                        </StyledGradientText>
+                        <StyledText
+                          style={[styles.betaTag, { marginTop: 16 }]}
+                          variant="c1-m"
+                        >
+                          BETA Version
+                        </StyledText>
+                      </View>
+                      <FastImage
+                        resizeMode="contain"
+                        source={require('@images/common/bot-riya.webp')}
+                        style={styles.botRiya}
+                      />
+                      <StyledText style={styles.descText} variant="b1">
+                        The more she knows about you, the better she can help
+                        you find your perfect match.
                       </StyledText>
-                      <StyledGradientText
-                        colors={['#E1F5A2', '#8DCFA3']}
-                        style={styles.introSubtitleText}
-                        variant="h2"
-                      >
-                        Our AI Matchmaker
-                      </StyledGradientText>
-                      <StyledText
-                        style={[styles.betaTag, { marginTop: 16 }]}
-                        variant="c1-m"
-                      >
-                        BETA Version
-                      </StyledText>
+                      <PrimaryButton
+                        label="Talk to riya"
+                        onPress={onPressTalkToRiya}
+                      />
+                      <View style={styles.privateRecordingWrap}>
+                        <LockIcon color={colors.typography.onyx} size={12} />
+                        <StyledText
+                          style={styles.privateRecordingText}
+                          variant="b2"
+                        >
+                          Recordings stay private
+                        </StyledText>
+                      </View>
                     </View>
-                    <FastImage
-                      resizeMode="contain"
-                      source={require('@images/common/bot-riya.webp')}
-                      style={styles.botRiya}
-                    />
-                    <StyledText style={styles.descText} variant="b2-m">
-                      The more she knows about you, the better she can help you
-                      find your perfect match.
-                    </StyledText>
-                    <PrimaryButton
-                      label="Talk to riya"
-                      onPress={onPressContinue}
-                    />
-                    <View style={styles.privateRecordingWrap}>
-                      <LockIcon color={colors.typography.onyx} size={12} />
+                  ) : (
+                    <View style={styles.contentIntroInsideWrap}>
+                      <View style={styles.introInfo}>
+                        <StyledText style={styles.introTileText} variant="h2">
+                          Meet Riya
+                        </StyledText>
+                        <StyledGradientText
+                          colors={['#E1F5A2', '#8DCFA3']}
+                          style={styles.introSubtitleText}
+                          variant="h2"
+                        >
+                          Personal Matchmaker
+                        </StyledGradientText>
+                        <StyledText
+                          style={[styles.betaTag, { marginTop: 16 }]}
+                          variant="c1-m"
+                        >
+                          BETA Version
+                        </StyledText>
+                      </View>
+                      <FastImage
+                        resizeMode="contain"
+                        source={require('@images/common/bot-riya.webp')}
+                        style={styles.botRiya}
+                      />
                       <StyledText
-                        style={styles.privateRecordingText}
-                        variant="b2"
+                        variant="b1"
+                        style={[
+                          styles.descText,
+                          { paddingHorizontal: dimensions[4] },
+                        ]}
                       >
-                        Recordings stay private
+                        {isForOnboardingIdealMatch
+                          ? `Talk to Riya. She'll help you find your best match.`
+                          : `Tell Riya what you’re looking for so she can find the right match.`}
                       </StyledText>
+                      <View style={styles.buttonContainer}>
+                        <LinearGradient
+                          colors={['#093B5D', '#03253A']}
+                          style={styles.chatCallWrap}
+                        />
+                        <View style={styles.buttonRow}>
+                          <View style={styles.buttonItem}>
+                            <PrimaryButton
+                              borderWidth={0}
+                              label={button1Title}
+                              size="md"
+                              variant="white"
+                              icon={
+                                <ChatIcon
+                                  color={colors.primary.yaleBlue}
+                                  size={16}
+                                />
+                              }
+                              onPress={onTapChat}
+                            />
+                          </View>
+                          <View style={styles.buttonItem}>
+                            <PrimaryButton
+                              borderWidth={0}
+                              icon={<PhoneIcon />}
+                              label={button2Title}
+                              size="md"
+                              variant="aquaGreen"
+                              onPress={onPressTalkToRiya}
+                            />
+                          </View>
+                        </View>
+                      </View>
                     </View>
-                  </View>
+                  )}
                 </Animated.View>
               )}
             </View>
           </Animated.View>
+          {!isIntroFinished && variant === 'B' && (
+            <View style={styles.privateRecording}>
+              <LockIcon color={colors.typography.tDisabled} size={12} />
+              <StyledText style={styles.privateRecordingTxt} variant="b2">
+                Recordings stay private
+              </StyledText>
+            </View>
+          )}
           <View style={styles.flex1} />
         </Animated.View>
         <Animated.View style={[styles.footer, animatedBottomStyle]}>
@@ -1137,6 +1290,33 @@ const VoiceInputWrapper = ({
           )}
         </View>
       </Modal>
+      <CenterModal
+        ref={confirmationModalRef}
+        wrapperStyle={styles.confirmationModal}
+      >
+        <StyledText style={styles.confirmationTitle} variant="h3">
+          End this call?
+        </StyledText>
+        <View style={styles.confirmationOptions}>
+          <TouchableOpacity
+            style={styles.confirmationOption}
+            onPress={onPressSaveMyResponses}
+          >
+            <StyledText style={styles.confirmationOptionText}>
+              Yes, save my responses
+            </StyledText>
+          </TouchableOpacity>
+          <Divider color={colors.divider.dividerWhiteDiv} />
+          <TouchableOpacity
+            style={styles.confirmationOption}
+            onPress={onPressKeepTalking}
+          >
+            <StyledText style={styles.confirmationOptionText}>
+              Keep talking
+            </StyledText>
+          </TouchableOpacity>
+        </View>
+      </CenterModal>
       {/* <Modal
         statusBarTranslucent
         transparent

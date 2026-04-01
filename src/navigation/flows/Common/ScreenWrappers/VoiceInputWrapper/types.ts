@@ -5,11 +5,15 @@ export interface VoiceInputWrapperProps {
   onClose?: () => void;
   onTapToSpeak?: (properties?: Record<string, unknown>) => void;
   onMicrophoneAccess?: (granted: boolean) => void;
-  onContinue?: (properties?: Record<string, unknown>) => void;
+  onEndPress?: (properties?: Record<string, unknown>) => void;
+  onStopContinueCall?: (properties?: Record<string, unknown>) => void;
+  onPressStopCall?: (properties?: Record<string, unknown>) => void;
   onSelectLanguage?: () => void;
   onError?: (error: string) => void;
   isResume?: boolean;
   startAutomatically?: boolean;
   onIntroFinished?: () => void;
-  onContinueButtonPress?: () => void;
+  onTalkToRiyaPress?: (properties?: Record<string, unknown>) => void;
+  variant: string;
+  onPressChat?: (properties?: Record<string, unknown>) => void;
 }

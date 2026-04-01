@@ -5,11 +5,16 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   chip: {
     alignItems: 'center',
-    flex: 1,
     justifyContent: 'center',
     paddingBottom: dimensions[3],
   },
-  onyxText: { color: colors.typography.onyx },
+  onyxText: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.lg,
+    color: colors.typography.vampireBlack,
+    paddingHorizontal: dimensions[2.5],
+    paddingVertical: dimensions[1.5],
+  },
   selectedChipBar: {
     backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['2xl'],
@@ -18,7 +23,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: dimensions[25],
   },
-  selectedChipText: { color: colors.primary.yaleBlue },
+  selectedChipText: {
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.greenShades.greenDull1,
+    borderRadius: borderRadii.lg,
+    borderWidth: 1,
+    color: colors.greenShades.gShadesGreen_3,
+    paddingHorizontal: dimensions[2.5],
+    paddingVertical: dimensions[1.5],
+  },
   singleTabWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -28,6 +41,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.semantics.cinnamonRed,
     borderRadius: borderRadii['full'],
     height: dimensions[2],
+    position: 'absolute',
     top: 1,
     width: dimensions[2],
   },

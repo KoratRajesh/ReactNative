@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useMemo, useState } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import { ComplimentSection, ReplyButtonView } from '../..';
-import { ProfileSectionReplyMeta } from '@types/Chat/Message/UserSentMessage';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from './styles';
 
@@ -18,14 +18,14 @@ const BioWidget = ({
   variant,
   matchType,
   isPokeProfile,
-  showReplyButton = false,
+  isShowReplyButton = false,
   source,
 }: {
   bioPromptResponses: BioWidgetPrompts[];
   variant: 'green' | 'blue';
   matchType: 'pending' | 'schmooze';
   isPokeProfile: boolean;
-  showReplyButton?: boolean;
+  isShowReplyButton?: boolean;
   source?: 'self' | 'other';
 }) => {
   const showComplimentSection =
@@ -191,10 +191,10 @@ const BioWidget = ({
           </View>
         </View>
         {variant != 'blue' && source != 'self' && (
-          <View style={styles.dividerWrapper}>
-            <View style={styles.divider} />
-            <View style={styles.complimentRow}>
-              <Show when={showComplimentSection}>
+          <Show when={showComplimentSection}>
+            <View style={styles.dividerWrapper}>
+              <View style={styles.divider} />
+              <View style={styles.complimentRow}>
                 <ComplimentSection
                   bgColor={'transparent'}
                   borderRadius={16}
@@ -202,11 +202,11 @@ const BioWidget = ({
                   section="BIO"
                   variant={variant}
                 />
-              </Show>
+              </View>
             </View>
-          </View>
+          </Show>
         )}
-        <Show when={showReplyButton}>
+        <Show when={isShowReplyButton}>
           <ReplyButtonView
             bgColor={'transparent'}
             borderRadius={16}

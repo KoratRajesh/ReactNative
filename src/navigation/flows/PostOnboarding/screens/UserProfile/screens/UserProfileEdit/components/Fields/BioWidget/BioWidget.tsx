@@ -193,6 +193,19 @@ const BioWidget = ({
         return;
       }
       setTimeout(() => {
+        if (isOnboarding) {
+          (navigation as unknown as OnboardingNavigationProp).navigate(
+            'AddPrompts',
+            {
+              promt: 'Bio',
+              index: bioIndex,
+              response: (allPrompts ?? [])[bioIndex]?.response ?? '',
+              bioOnly: true,
+              isOnboarding: true,
+            }
+          );
+          return;
+        }
         navigation.navigate('UserProfile', {
           screen: 'AddPrompts',
           params: {
@@ -319,6 +332,7 @@ const BioWidget = ({
                 <View style={styles.noBioWrapper}>
                   <View style={styles.noBioHeader}>
                     <IconButton
+                      size={isOnboarding ? 'xs' : 'md'}
                       icon={
                         <PlusIcon
                           color={colors.common.white}

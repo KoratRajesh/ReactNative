@@ -153,7 +153,6 @@ const AISearchScreen = ({ navigation, route }) => {
     );
   });
 
-  const { bottom } = useSafeAreaInsets();
   const renderItem = ({
     item,
     index,
@@ -866,7 +865,6 @@ const AISearchScreen = ({ navigation, route }) => {
           }}
         >
           <Pressable
-            disabled={item.revealed}
             style={styles.globalSearchItemPressable}
             onPress={async () => {
               logEvent(EventEnum.AISearchResult, 'Profile Clicked', {
@@ -881,6 +879,20 @@ const AISearchScreen = ({ navigation, route }) => {
                   ? 'quick_action_button'
                   : 'manual_input',
               });
+              if (item.revealed) {
+                navigation.navigate('MatchSuggestion', {
+                  type: 'pending',
+                  parent: 'meme-swipe',
+                  animation: 'slide_from_bottom',
+                  globalSearchSelectedProfile:
+                    revealPendingMatchesData?.pages?.[0]?.pendingMatches.find(
+                      (p) => p.otherUserProfile.userId === item.userId
+                    ),
+                  screenType: 'U1_AI_SEARCH_REVEAL',
+                  undoFrom: 'global-ai-search',
+                });
+                return;
+              }
               logEvent(
                 EventEnum.AISearchResult,
                 'Profile Mini-Reveal - Appeared',
@@ -1014,6 +1026,7 @@ const AISearchScreen = ({ navigation, route }) => {
       navigation,
       profileCompletion,
       revealPendingMatchMutation,
+      revealPendingMatchesData?.pages,
       searchTerm,
       source,
       sourceForEvent,
@@ -1225,7 +1238,7 @@ const AISearchScreen = ({ navigation, route }) => {
       </View>
     );
   }, []);
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   useEffect(() => {
     if (initialSearchView) {
       isQuickActionButtonClicked.current = false;
@@ -1235,7 +1248,7 @@ const AISearchScreen = ({ navigation, route }) => {
     <ScreenFrame>
       <ImageBackground
         resizeMode="contain"
-        style={styles.imageBackgroundContainer}
+        style={[styles.imageBackgroundContainer, { marginBottom: bottom }]}
         source={
           isSearchFetching || !initialSearchView || source === 'GLOBAL'
             ? undefined
@@ -1245,7 +1258,7 @@ const AISearchScreen = ({ navigation, route }) => {
         <KeyboardAdjustableFrame
           key={initialSearchView ? 'initial' : 'search_results'}
           extraPadding={!initialSearchView ? 0 : undefined}
-          style={styles.keyboardAdjustableFrame}
+          keyboardGap={source === 'GLOBAL' ? 0 : 4}
         >
           <View style={styles.mainContentContainer}>
             <View
@@ -1304,7 +1317,7 @@ const AISearchScreen = ({ navigation, route }) => {
                     >
                       <UndoIcon
                         size={20}
-                        strokeWidth={1.6}
+                        strokeWidth={1.3}
                         color={
                           undoProfile
                             ? colors.primary.yaleBlue
@@ -1758,9 +1771,6 @@ const styles = StyleSheet.create({
   itemRelativeContainer: {
     position: 'relative',
   },
-  keyboardAdjustableFrame: {
-    marginBottom: 24,
-  },
   lottieAnimation: {
     height: 171,
     width: '100%',
@@ -2053,6 +2063,7 @@ const SearchBar = React.memo<{
         />
         <View style={styles.buttonWrapper}>
           <PrimaryButton
+            borderWidth={searchTerm.length < 2 ? 1.2 : 0}
             isDisabled={searchTerm.length < 2}
             label="Search"
             size="md"

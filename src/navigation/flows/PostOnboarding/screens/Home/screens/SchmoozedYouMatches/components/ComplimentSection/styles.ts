@@ -90,6 +90,15 @@ export const styles = StyleSheet.create({
   imageSpacer: {
     flex: 1,
   },
+  matchMakerTag: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    position: 'absolute',
+    right: 8,
+    top: 8,
+  },
   nameText: {
     color: colors.common.white,
   },

@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
     left: 20,
     padding: 6,
     position: 'absolute',
+    zIndex: 10,
   },
   headerWrapper: {
     alignItems: 'center',
@@ -35,6 +36,7 @@ const styles = StyleSheet.create({
     padding: 6,
     position: 'absolute',
     right: 20,
+    zIndex: 10,
   },
   wrapper: {
     flex: 1,

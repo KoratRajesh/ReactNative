@@ -2,8 +2,7 @@ import { View, ViewStyle } from 'react-native';
 import { useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { useEffect } from 'react';
-import { primitiveStorage } from '@storage';
-import { MetaInfoStorageKeys } from '@storage';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -18,12 +17,13 @@ const TooltipUndoTips = ({
 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const isFocused = useIsFocused();
+  const { data: initData } = useFetchInitData();
+  const { mutate: initMutate } = useInitDataMutation();
 
   useEffect(() => {
     let showTimeout: ReturnType<typeof setTimeout>;
     let hideTimeout: ReturnType<typeof setTimeout>;
-    const undoTipsShown =
-      primitiveStorage.getBoolean(MetaInfoStorageKeys.UndoTipsShown) ?? false;
+    const undoTipsShown = initData?.userAppConfig?.undoTipsShown ?? false;
 
     if (!isAvailable) {
       setIsVisible(false);
@@ -34,7 +34,7 @@ const TooltipUndoTips = ({
       showTimeout = setTimeout(() => {
         setIsVisible(true);
         hideTimeout = setTimeout(() => {
-          primitiveStorage.set(MetaInfoStorageKeys.UndoTipsShown, true);
+          initMutate({ undoTipsShown: true });
           setIsVisible(false);
         }, 3000);
       }, 1000);
@@ -44,7 +44,12 @@ const TooltipUndoTips = ({
       clearTimeout(showTimeout);
       clearTimeout(hideTimeout);
     };
-  }, [isAvailable, isFocused]);
+  }, [
+    isAvailable,
+    isFocused,
+    initData?.userAppConfig?.undoTipsShown,
+    initMutate,
+  ]);
 
   if (!isVisible) return null;
 
