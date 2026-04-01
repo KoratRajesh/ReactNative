@@ -65,7 +65,6 @@ const GenieSettingsScreen = () => {
       setGenieLanguageMutation({
         languages: selectedLanguages,
       });
-      console.log('>>here', selectedLanguages);
       AnalyticsManager.logEvent({
         eventType: EventEnum.DATING_COACH_V2,
         eventName: 'Save Language',

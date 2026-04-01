@@ -1143,22 +1143,10 @@ const EmptyState = React.memo(
         )}
 
         <View style={styles.emptyStateInfoBox}>
-          <StyledText
-            variant="b1-m"
-            style={{
-              textAlign: 'center',
-              color: colors.typography.typoWhite,
-            }}
-          >
+          <StyledText style={styles.emptyStateInfoTitle} variant="b1-m">
             You can ask
           </StyledText>
-          <StyledText
-            variant="b2"
-            style={{
-              textAlign: 'center',
-              color: colors.typography.blueDisabled_2,
-            }}
-          >
+          <StyledText style={styles.emptyStateInfoSubtitle} variant="b2">
             {'💬 When should I text again?'}
           </StyledText>
         </View>

@@ -105,7 +105,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   }, [dismissScreen]);
   const appearedEventSentRef = useRef<boolean>(false);
   useEffect(() => {
-    if (!appearedEventSentRef.current) {
+    if (!appearedEventSentRef.current && chatRoomId) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Chatroom,
         eventName: 'Long Press - Modal Appeared',

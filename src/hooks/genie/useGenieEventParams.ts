@@ -68,15 +68,6 @@ export default function useGenieEventParams({
   }, [chatRoomId, selfId, otherUserId, chatMessagesData]);
 
   const getCommonProperties = useCallback(() => {
-    console.log('>>getCommonProperties', {
-      language_preference: languages.join(',') || 'unknown',
-      source: source || 'unknown',
-      chatroom_id: chatRoomId || 'unknown',
-      other_user_id: otherUserId ?? 'unknown',
-      flow: interactionFlow?.current || 'unknown',
-      view_type: viewType?.current || 'unknown',
-      ...(chatroomState ? { chatroom_state: chatroomState } : {}),
-    });
     return {
       language_preference: languages.join(',') || 'unknown',
       source: source || 'unknown',

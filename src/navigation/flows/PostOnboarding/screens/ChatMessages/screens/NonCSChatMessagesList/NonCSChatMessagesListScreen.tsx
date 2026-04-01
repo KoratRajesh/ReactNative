@@ -168,6 +168,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const genieTranslateY = useSharedValue(screenHeight);
   const genieAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: genieTranslateY.value }],
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
   }));
 
   const copiedTextRef = useRef<string>('');
@@ -1986,14 +1991,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                           navigateToCsChatroom={navigateToCsChatroom}
                         />
                       </Show>
-                      {/* <Show when={showGineeAi}>
-                        <DatingCoachChatNudge
-                          onPressAskMe={() => {
-                            setGeneiSource('dating_coach_button');
-                            setShownewGeneiView(true);
-                          }}
-                        />
-                      </Show> */}
+
                       <InputBox
                         chatRoomId={chatRoomId}
                         coachButtonVariant={coachButtonVariant}
@@ -2012,18 +2010,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </Show>
                 </Show>
               </KeyboardAdjustableFrame>
-              <Animated.View
-                style={[
-                  {
-                    position: 'absolute',
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    bottom: 0,
-                  },
-                  genieAnimatedStyle,
-                ]}
-              >
+              <Animated.View style={genieAnimatedStyle}>
                 <GeneiV2
                   ref={newGenieViewRef}
                   actionType={actionType}

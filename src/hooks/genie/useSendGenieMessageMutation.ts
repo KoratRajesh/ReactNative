@@ -64,7 +64,7 @@ export default function useSendGenieMessageMutation({
 }: Options = {}) {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const uploadedImageUrlRef = useRef<string | undefined>();
+  const uploadedImageUrlRef = useRef<string | undefined>(undefined);
 
   const chatMessageMutation = useMutation({
     mutationFn: async ({ message, isRetry, retryForGroupdId, requestId }) => {

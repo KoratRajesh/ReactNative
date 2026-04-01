@@ -34,6 +34,7 @@ export const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   // AI message styles
+  // eslint-disable-next-line react-native/sort-styles
   aiMessageGradient: {
     alignSelf: 'flex-start',
     backgroundColor: undefined, // Platform specific
@@ -766,6 +767,16 @@ export const styles = StyleSheet.create({
     marginHorizontal: dims[4],
     marginTop: dims[7],
     paddingVertical: dims[3],
+  },
+
+  emptyStateInfoTitle: {
+    color: colors.typography.typoWhite,
+    textAlign: 'center' as const,
+  },
+
+  emptyStateInfoSubtitle: {
+    color: colors.typography.blueDisabled_2,
+    textAlign: 'center' as const,
   },
 
   // Messages view styles

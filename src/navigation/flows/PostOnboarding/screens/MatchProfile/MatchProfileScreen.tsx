@@ -20,6 +20,7 @@ import {
   useHideRematchMutation,
   useOtherUserReplyOnProfileQuery,
   useRematchMutation,
+  useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 
@@ -195,9 +196,10 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     }
     navigateBack();
   };
+  const { data: userData } = useUserDetailsQuery();
   const { getCommonProperties } = useGenieEventParams({
     chatRoomId: matchChatRoomId,
-    selfId: -1, // Pass selfId if available, else Genie will determine it based on messages
+    selfId: userData.userId,
     otherUserId: matchId,
   });
   const onChatIdeaPress = useCallback(() => {
