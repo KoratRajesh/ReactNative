@@ -26,6 +26,7 @@ export interface Props {
   onMessageSend?: () => void;
   onClearProfileSctionReply: () => void;
   hideAIAssistant?: boolean;
+  isEmptyChat?: boolean;
   onChangeText?: (text: string) => void;
   coachButtonVariant?: string;
 }
