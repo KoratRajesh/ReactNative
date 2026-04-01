@@ -397,6 +397,7 @@ type PostOnboardingFlowStackParamList = {
       options?: { openAddImage?: boolean }
     ) => void;
     selectedIndex?: number;
+    showEmpty?: boolean;
   };
   PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
   ProfileCompletion: {
