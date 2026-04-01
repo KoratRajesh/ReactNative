@@ -1,6 +1,8 @@
 import {
   ArrowDivider,
+  ChatIcon,
   HeartIcon,
+  PhoneIcon,
   PrimaryButton,
   StyledText,
   UserIcon,
@@ -11,16 +13,19 @@ import { useCallback, useEffect, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import ToDoList from './ToDoList';
 import { convertBase100ToHex } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const MeetFooterVoiceCard = ({
-  onPressFooter,
+  onPressCall,
+  onPressChat,
   isCaptureIdealMatch,
   isCaptureAboutMe,
   onSelectChip,
   isAnyAboutMeData,
   isAnyIdealMatchData,
 }: {
-  onPressFooter: (type: 'ideal_match' | 'about_me') => void;
+  onPressCall: (type: 'ideal_match' | 'about_me') => void;
+  onPressChat: (type: 'ideal_match' | 'about_me') => void;
   isCaptureIdealMatch: boolean;
   isCaptureAboutMe: boolean;
   isAnyAboutMeData: boolean;
@@ -55,7 +60,9 @@ const MeetFooterVoiceCard = ({
   const showResumeAboutMe = isAnyAboutMeData && isCaptureAboutMe;
   const showResumeIdealMatch = isAnyIdealMatchData && isCaptureIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
-  const buttonTitle = showResume ? 'Resume talking' : 'Talk to Riya';
+  // const buttonTitle = showResume ? 'Resume talking' : 'Talk to Riya';
+  const button1Title = 'Chat';
+  const button2Title = showResume ? 'Talk directly' : 'Talk directly';
 
   const title = showResumeAboutMe
     ? 'Looks like you didn’t finish. Complete chat to get BEST Match'
@@ -68,6 +75,14 @@ const MeetFooterVoiceCard = ({
     { title: 'Complete the call', isCompleted: false },
     { title: 'Get new profiles daily', isCompleted: false },
   ];
+
+  const onChatPress = () => {
+    onPressChat(selectedChip);
+  };
+
+  const onCallPress = () => {
+    onPressCall(selectedChip);
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -131,10 +146,7 @@ const MeetFooterVoiceCard = ({
           </View>
         )}
       </View>
-      <Pressable
-        style={styles.contentWrap}
-        onPress={() => onPressFooter(selectedChip)}
-      >
+      <View style={styles.contentWrap}>
         <View style={styles.coachContainer}>
           <FastImage
             resizeMode="contain"
@@ -154,12 +166,37 @@ const MeetFooterVoiceCard = ({
           </StyledText>
         </View>
         {showResume ? <ToDoList list={infoList} /> : null}
-        <PrimaryButton
-          label={buttonTitle}
-          size="lg"
-          onPress={() => onPressFooter(selectedChip)}
-        />
-      </Pressable>
+        <View style={styles.buttonContainer}>
+          <LinearGradient
+            colors={['#093B5D', '#03253A']}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <View style={styles.buttonRow}>
+            <View style={styles.buttonItem}>
+              <PrimaryButton
+                borderWidth={0}
+                icon={<ChatIcon color={colors.primary.yaleBlue} size={16} />}
+                label={button1Title}
+                size="md"
+                style={{ gap: 6 }}
+                variant="white"
+                onPress={onChatPress}
+              />
+            </View>
+            <View style={styles.buttonItem}>
+              <PrimaryButton
+                borderWidth={0}
+                icon={<PhoneIcon />}
+                label={button2Title}
+                size="md"
+                style={{ gap: 6 }}
+                variant="aquaGreen"
+                onPress={onCallPress}
+              />
+            </View>
+          </View>
+        </View>
+      </View>
     </View>
   );
 };
@@ -173,6 +210,21 @@ const styles = StyleSheet.create({
   arrowDivider: {
     alignItems: 'center',
     opacity: 0.5,
+  },
+  buttonContainer: {
+    bottom: 0,
+    gap: dimensions[5],
+    height: 68,
+    justifyContent: 'center',
+    left: 0,
+    paddingHorizontal: dimensions[3],
+    position: 'absolute',
+    right: 0,
+  },
+  buttonItem: { flex: 1 },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: dimensions[2],
   },
   chip: {
     alignItems: 'center',
@@ -205,11 +257,14 @@ const styles = StyleSheet.create({
   contentWrap: {
     backgroundColor: colors.common.black + convertBase100ToHex(50),
     borderColor: borderColor,
-    borderRadius: 40,
+    borderRadius: 20,
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
     borderWidth: 1,
     gap: dimensions[5],
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
+    paddingBottom: 84,
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
     padding: dimensions[4],

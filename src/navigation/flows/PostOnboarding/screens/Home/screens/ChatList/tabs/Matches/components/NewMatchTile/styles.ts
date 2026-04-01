@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     backgroundColor: colors.background.arcticBlue,
     borderRadius: dimensions[5],
-    bottom: -2,
+    bottom: 0,
     height: dimensions[6],
     justifyContent: 'center',
     position: 'absolute',
@@ -60,6 +60,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     height: dimensions[19.5],
+    overflow: 'visible',
     padding: dimensions[1.5],
     width: dimensions[18],
   },

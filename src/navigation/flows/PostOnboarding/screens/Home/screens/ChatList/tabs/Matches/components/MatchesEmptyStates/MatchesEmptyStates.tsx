@@ -23,7 +23,7 @@ import {
   ChVerifyProfileNudgeProps,
   Props,
 } from './types';
-import { Dimensions, Pressable, View } from 'react-native';
+import { Dimensions, Pressable, TouchableOpacity, View } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -308,7 +308,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   };
 
   const prevIndexRef = useRef(-1);
-  const onProgressChange = (_, absoluteProgress: number) => {
+  const onProgressChange = (_: number, absoluteProgress: number) => {
     const rawIndex = carouselRef.current?.getCurrentIndex?.();
     if (rawIndex === undefined || nudgeCards.length === 0) return;
     const currentIndex = rawIndex % nudgeCards.length;
@@ -386,6 +386,47 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
           )}
         </View>
       </Show>
+      <TouchableOpacity
+        style={{
+          marginBottom: dimensions[4],
+          overflow: 'hidden',
+          borderRadius: borderRadii['3xl'],
+        }}
+        onPress={() =>
+          navigation.navigate('PersonaSelectionScreen', {
+            screen: 'PersonaSelectionScreen',
+            params: { isRoot: false },
+          })
+        }
+      >
+        <LinearGradient
+          colors={['#0F679E', '#094971', '#04314E']}
+          end={{ x: 1, y: 0 }}
+          start={{ x: 0, y: 0 }}
+          style={{
+            borderRadius: borderRadii['3xl'],
+            flexDirection: 'row',
+            gap: dimensions[2],
+            alignItems: 'center',
+          }}
+        >
+          <FastImage
+            resizeMode={'contain'}
+            source={require('@images/ai-bot-screen/ai-companion-men.webp')}
+            style={{ width: 113, height: 60, marginLeft: dimensions[2] }}
+          />
+          <StyledText
+            variant="h4"
+            style={{
+              color: colors.typography.typoWhite,
+              padding: dimensions[2],
+              flexShrink: 1,
+            }}
+          >
+            Talk with AI Companion
+          </StyledText>
+        </LinearGradient>
+      </TouchableOpacity>
     </View>
   );
 };

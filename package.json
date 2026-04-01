@@ -73,7 +73,7 @@
     "@realm/react": "^0.6.2",
     "@shopify/flash-list": "2.2.0",
     "@tanstack/react-query": "^4.16.1",
-    "axios": "^1.7.7",
+    "axios": "1.14.0",
     "crypto-js": "^4.2.0",
     "expo": "53.0.13",
     "expo-apple-authentication": "~7.2.4",

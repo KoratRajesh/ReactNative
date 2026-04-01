@@ -56,7 +56,7 @@ const InviteFriendsCard = () => {
   return (
     <View style={styles.wrapper}>
       <FastImage
-        source={require('@images/chat-list-screen/invite-friends.webp')}
+        source={require('@images/chat-list-screen/invite-friends-new.webp')}
         style={styles.image}
       />
 

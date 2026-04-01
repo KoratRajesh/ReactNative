@@ -142,3 +142,4 @@ export { default as ArrowDivider } from './ArrowDivider';
 export { default as MicOffIcon } from './MicOff';
 export { default as MicOnIcon } from './MicOn';
 export { default as MatchMakerIcon } from './MatchMaker';
+export { default as PhoneIcon } from './Phone';

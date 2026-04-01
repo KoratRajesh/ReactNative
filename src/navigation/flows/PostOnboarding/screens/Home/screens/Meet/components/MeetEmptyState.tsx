@@ -1,6 +1,8 @@
 import {
+  ChatIcon,
   HeartIcon,
   LockIcon,
+  PhoneIcon,
   PrimaryButton,
   StyledGradientText,
   StyledText,
@@ -22,7 +24,8 @@ import { MeetEmptyStateProps } from '../types';
 import ToDoList from './ToDoList';
 
 const MeetEmptyState = ({
-  onPressHeader,
+  onPressCall,
+  onPressChat,
   isShowIdealMatch,
   isShowAboutMe,
   isAnyAboutMeData,
@@ -37,7 +40,7 @@ const MeetEmptyState = ({
   const showResumeIdealMatch = isAnyIdealMatchData && isShowIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
   const info = showResumeAboutMe
-    ? 'Looks like you didn’t finish. Complete chat to get BEST Match'
+    ? 'Looks like you didn’t finish. Complete your conversation to get BEST Match'
     : showResumeIdealMatch
     ? 'Just a few more answers to unlock your matches'
     : '';
@@ -64,13 +67,21 @@ const MeetEmptyState = ({
 
   const showToggle = isShowIdealMatch && isShowAboutMe;
 
-  const buttonTitle = showResume ? 'Resume talking' : 'Talk to riya';
-  const onPressContinue = () => {
-    onPressHeader(selectedChip);
+  // const buttonTitle = showResume ? 'Resume talking' : 'Talk to riya';
+  const button1Title = 'Chat';
+  const button2Title = showResume ? 'Talk directly' : 'Talk directly';
+
+  const onChatPress = () => {
+    onPressChat(selectedChip);
   };
+
+  const onCallPress = () => {
+    onPressCall(selectedChip);
+  };
+
   const infoList = [
     { title: 'Start talking', isCompleted: true },
-    { title: 'Complete the call', isCompleted: false },
+    { title: 'Complete the conversation', isCompleted: false },
     { title: 'Get new profiles daily', isCompleted: false },
   ];
 
@@ -175,17 +186,42 @@ const MeetEmptyState = ({
                   </View>
                 </View>
               )}
-              <View style={{ gap: dimensions[5] }}>
-                <PrimaryButton
-                  label={buttonTitle}
-                  size="lg"
-                  onPress={onPressContinue}
-                />
-                {!showResume && (
-                  <StyledText style={styles.take2Min} variant="c1-i">
-                    Will take ~2 min
-                  </StyledText>
-                )}
+              {!showResume && (
+                <StyledText style={styles.take2Min} variant="c1-i">
+                  Will take ~2 min
+                </StyledText>
+              )}
+            </View>
+            <View style={styles.buttonContainer}>
+              <LinearGradient
+                colors={['#093B5D', '#03253A']}
+                style={StyleSheet.absoluteFillObject}
+              />
+              <View style={styles.buttonRow}>
+                <View style={styles.buttonItem}>
+                  <PrimaryButton
+                    borderWidth={0}
+                    label={button1Title}
+                    size="md"
+                    style={{ gap: 6 }}
+                    variant="white"
+                    icon={
+                      <ChatIcon color={colors.primary.yaleBlue} size={16} />
+                    }
+                    onPress={onChatPress}
+                  />
+                </View>
+                <View style={styles.buttonItem}>
+                  <PrimaryButton
+                    borderWidth={0}
+                    icon={<PhoneIcon />}
+                    label={button2Title}
+                    size="md"
+                    style={{ gap: 6 }}
+                    variant="aquaGreen"
+                    onPress={onCallPress}
+                  />
+                </View>
               </View>
             </View>
           </View>
@@ -215,6 +251,21 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: 144,
   },
+  buttonContainer: {
+    bottom: 0,
+    gap: dimensions[5],
+    height: 68,
+    justifyContent: 'center',
+    left: 0,
+    paddingHorizontal: dimensions[3],
+    position: 'absolute',
+    right: 0,
+  },
+  buttonItem: { flex: 1 },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
   chip: {
     alignItems: 'center',
     backgroundColor: chipBg,
@@ -240,13 +291,16 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   contentIntroInsideWrap: {
-    gap: dimensions[6],
-    paddingBottom: dimensions[5],
+    gap: dimensions[5],
+    paddingBottom: dimensions[24],
     paddingTop: dimensions[3],
   },
   contentWrap: {
+    borderBottomLeftRadius: dimensions[5],
+    borderBottomRightRadius: dimensions[5],
     borderColor: colors.primary.blueShadesBlue_1,
-    borderRadius: dimensions[10],
+    borderTopLeftRadius: dimensions[10],
+    borderTopRightRadius: dimensions[10],
     borderWidth: borderWidths.normal,
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
