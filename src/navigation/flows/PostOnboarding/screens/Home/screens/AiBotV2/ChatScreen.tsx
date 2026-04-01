@@ -1025,7 +1025,11 @@ const ChatScreen = () => {
           }}
         />
       </BottomSheet>
-      <Modal transparent visible={callFeedbackModalVisible}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        visible={callFeedbackModalVisible}
+      >
         <CallFeedbackModal
           agentProfilePhoto={selectedAgent?.personaImage ?? ''}
           isCallFree={initData?.aiCallStatus === 'FREE'}
