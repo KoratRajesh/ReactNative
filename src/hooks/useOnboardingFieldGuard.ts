@@ -37,7 +37,7 @@ export const useOnboardingFieldGuard = ({
   matchPreferencesScreen = 'MatchPreferences',
 }: Options) => {
   const { data: welcomeData } = useWelcomeApiQuery();
-  const { data: userDetails, refetch } = useUserDetailsQuery({
+  const { refetch } = useUserDetailsQuery({
     select: (data) => ({
       firstName: data.firstName,
       gender: data.gender,
@@ -50,14 +50,12 @@ export const useOnboardingFieldGuard = ({
   const isNewFlow = welcomeData?.onboardingFlowInit === 'NEW';
 
   const checkAndRedirect = async (): Promise<boolean> => {
-    await refetch();
-
-    const hasName = !!userDetails?.firstName?.trim();
-    const hasGender = !!userDetails?.gender;
-    const hasDob = !!userDetails?.dobTs;
-    const hasMatchPreferences =
-      (userDetails?.matchWithGenders?.length ?? 0) > 0;
-    const hasDatingIntentions = !!userDetails?.datingIntentions;
+    const { data: freshData } = await refetch();
+    const hasName = !!freshData?.firstName?.trim();
+    const hasGender = !!freshData?.gender;
+    const hasDob = !!freshData?.dobTs;
+    const hasMatchPreferences = (freshData?.matchWithGenders?.length ?? 0) > 0;
+    const hasDatingIntentions = !!freshData?.datingIntentions;
 
     if (!hasName) {
       console.log('Redirecting to name form');
