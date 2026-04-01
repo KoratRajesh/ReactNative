@@ -86,7 +86,6 @@ export default function useGenieEventParams({
     viewType,
     chatroomState,
   ]);
-
   const logGenieEvent = useCallback(
     (
       eventName: string,

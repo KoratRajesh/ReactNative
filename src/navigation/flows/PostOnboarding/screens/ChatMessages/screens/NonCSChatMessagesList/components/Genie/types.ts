@@ -51,7 +51,12 @@ export type NewGenieViewProps = {
   clearAiHelperCallback?: () => void;
   onClose?: () => void;
   navHeaderHeight?: number;
-  source?: 'dating_coach_button' | 'dating_coach_lottie';
+  source?:
+    | 'dating_coach_button'
+    | 'dating_coach_lottie'
+    | 'dating_coach_button_chats_screen'
+    | 'long_press_message'
+    | 'u2_profile';
 };
 
 export type AiListHeaderProps = {

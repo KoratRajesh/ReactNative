@@ -266,7 +266,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     if (!fromRouteSelectedTab.current && selectedTab === 1) {
       fromRouteSelectedTab.current = true;
       Keyboard.dismiss();
-      setGeneiSource('dating_coach_lottie');
+      setGeneiSource('dating_coach_button_chats_screen');
       setShownewGeneiView(true);
     }
   }, [selectedTab]);
@@ -948,7 +948,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   ]);
   const onChatIdeaPress = useCallback(() => {
     setActionType(AIHelperCallbackEnum.PERSONALIZE_TEXT);
-    setGeneiSource('dating_coach_button');
+    setGeneiSource('u2_profile');
     setTimeout(() => {
       setShownewGeneiView(true);
     }, 1000);
@@ -1124,7 +1124,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const coachButtonVariant =
     remoteConfig().getString('dating_coach_button_variant') || 'A';
   const [geneiSource, setGeneiSource] = useState<
-    'dating_coach_button' | 'dating_coach_lottie' | undefined
+    | 'dating_coach_button'
+    | 'dating_coach_lottie'
+    | 'dating_coach_button_chats_screen'
+    | 'long_press_message'
+    | 'u2_profile'
+    | undefined
   >(undefined);
   const { getCommonProperties } = useGenieEventParams({
     chatRoomId,
@@ -1650,7 +1655,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       });
       setActionType(type);
       setMessageId(messageId);
-      setGeneiSource('dating_coach_button');
+      setGeneiSource(
+        type === AIHelperCallbackEnum.EXPLAIN_TEXT ||
+          type === AIHelperCallbackEnum.REPLY_TO_MESSAGE
+          ? 'long_press_message'
+          : 'dating_coach_button'
+      );
       setTimeout(() => {
         setShownewGeneiView(true);
       }, 1000);
@@ -1872,6 +1882,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     }}
                     onPress={() => {
                       setShownewGeneiView(true);
+                      setGeneiSource('dating_coach_lottie');
                       AnalyticsManager.logEvent({
                         eventType: EventEnum.Chatroom,
                         eventName: 'Dating Coach V3 Button',
