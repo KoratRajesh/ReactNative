@@ -2,7 +2,12 @@ import { MatchUgcMemes, MatchUgcMemesRaw } from '@api/v3/matches/types';
 import { OtherProfile, OtherProfileRaw } from '@types';
 
 const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
-  const { match_compatibility, match_details, other_user_profile } = rawProfile;
+  const {
+    match_compatibility,
+    match_details,
+    other_user_profile,
+    is_oracle_match = false,
+  } = rawProfile;
   return {
     matchCompatibility: {
       pov: match_compatibility.pov.map((raw) => ({
@@ -148,6 +153,7 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
           categoryId: interest.id,
         })) ?? [],
     },
+    isOracleMatch: is_oracle_match,
   };
 };
 

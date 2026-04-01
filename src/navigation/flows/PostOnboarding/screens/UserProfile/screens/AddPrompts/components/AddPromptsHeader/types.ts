@@ -5,4 +5,5 @@ export type Props = {
   onPressHeader: () => void;
   bioOnly?: boolean;
   onTipsIconLayout?: (rect: IconRect) => void;
+  isOnboarding?: boolean;
 };

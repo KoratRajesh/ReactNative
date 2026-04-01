@@ -20,7 +20,7 @@ import Constants from 'expo-constants';
 import SavePromtFooter from '../SavePromtFooter';
 import TextArea from '../TextArea';
 import WritingBioTipsSheet from '../WritingBioTipsSheet';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 
@@ -296,16 +296,29 @@ const AddBio = ({
                 onPressUseThis={onPressUseThis}
               />
             )}
-            {!uiState.isButtonVisible && !uiState.isAiPromptVisible && (
+            {isOnboarding ? (
               <StyledText
                 variant="c1-i"
                 style={{
                   color: colors.typography.onyx,
-                  // marginHorizontal: dimensions[4],
+                  marginTop: dimensions[1] * -1,
                 }}
               >
                 ✦ Profiles with a good Bio are 60% more likely to get matches.
               </StyledText>
+            ) : (
+              !uiState.isButtonVisible &&
+              !uiState.isAiPromptVisible && (
+                <StyledText
+                  variant="c1-i"
+                  style={{
+                    color: colors.typography.onyx,
+                    // marginHorizontal: dimensions[4],
+                  }}
+                >
+                  ✦ Profiles with a good Bio are 60% more likely to get matches.
+                </StyledText>
+              )
             )}
           </View>
         </View>

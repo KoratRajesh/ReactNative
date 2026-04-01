@@ -15,3 +15,13 @@ export type NavigationProp = Props['navigation'];
 export const ClickedCuratedNotifyMe = {
   clicked: true,
 };
+
+export type MeetEmptyStateProps = {
+  onPressCall: (type: 'ideal_match' | 'about_me') => void;
+  onPressChat: (type: 'ideal_match' | 'about_me') => void;
+  isShowIdealMatch: boolean;
+  isShowAboutMe: boolean;
+  isAnyAboutMeData: boolean;
+  isAnyIdealMatchData: boolean;
+  onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
+};

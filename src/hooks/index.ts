@@ -1,5 +1,6 @@
 // Domains
 export * from './ai-bot';
+export * from './ai-voice';
 export * from './auth';
 export * from './chatData';
 export * from './communities';

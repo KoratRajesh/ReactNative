@@ -20,7 +20,11 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     height: dimensions[4.5],
   },
-  headerText: { flex: 1 },
+  headerText: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
   redDot: {
     backgroundColor: colors.semantics.cinnamonRed,
     borderRadius: borderRadii.full,

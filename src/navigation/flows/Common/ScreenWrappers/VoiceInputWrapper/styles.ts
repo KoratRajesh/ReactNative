@@ -47,6 +47,39 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: 160,
   },
+  buttonContainer: {
+    height: 68,
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[3],
+  },
+  buttonItem: { flex: 1 },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  chatCallWrap: {
+    ...StyleSheet.absoluteFillObject,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  confirmationModal: {
+    gap: dimensions[6],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[6],
+  },
+  confirmationOption: {
+    paddingVertical: dimensions[2],
+  },
+  confirmationOptionText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  confirmationOptions: {
+    gap: dimensions[1],
+  },
+  confirmationTitle: {
+    textAlign: 'center',
+  },
   container: {
     flex: 1,
     width: '100%',
@@ -57,10 +90,10 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.normal,
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
-    paddingHorizontal: dimensions[4],
   },
   contentInsideWrap: {
     gap: dimensions[3],
+    paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
   contentIntroInsideWrap: {
@@ -82,6 +115,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.typography.onyx,
     height: 1.2,
     opacity: 0.16,
+  },
+  endText: {
+    color: colors.semantics.cinnamonRedRed_1,
   },
   flex1: {
     flex: 1,
@@ -126,6 +162,10 @@ const styles = StyleSheet.create({
     height: dimensions[8],
     justifyContent: 'center',
   },
+  iconTextWrap: {
+    alignItems: 'center',
+    gap: dimensions[3],
+  },
   infoText: {
     color: colors.typography.typoSecondary,
   },
@@ -138,6 +178,7 @@ const styles = StyleSheet.create({
   introInfo: {
     alignItems: 'center',
     gap: dimensions[1],
+    paddingHorizontal: dimensions[4],
   },
   introSubtitleText: {
     fontFamily: GTMaruFont.Medium,
@@ -179,8 +220,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[15],
   },
+  privateRecording: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: colors.common.white_11,
+    borderRadius: borderRadii.full,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    height: dimensions[8],
+    justifyContent: 'center',
+    marginTop: dimensions[6],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+  },
   privateRecordingText: {
     color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  privateRecordingTxt: {
+    color: colors.typography.tDisabled,
     textAlign: 'center',
   },
   privateRecordingWrap: {
