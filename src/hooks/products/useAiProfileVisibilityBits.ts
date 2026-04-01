@@ -47,10 +47,7 @@ const useAiProfileVisibilityBits = () => {
   const usePromptAi =
     primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedMakeItBetterPrompt) ??
     false;
-  const useAiPhotoPicker =
-    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
-  const showAIPhotoPicker =
-    aiProfileAssistantAvailable && userMedia.length < 6 && !useAiPhotoPicker;
+  const showAIPhotoPicker = aiProfileAssistantAvailable && userMedia.length < 6;
   const isAiForProfileVisible = !usePromptAi || showAIPhotoPicker;
   const isAiTagOnPromptVisible =
     prompts.length < 2 || isAnyPromptEligibleForAiTag;
