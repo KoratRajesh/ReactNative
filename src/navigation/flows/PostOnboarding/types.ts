@@ -402,6 +402,7 @@ type PostOnboardingFlowStackParamList = {
   ProfileCompletion: {
     field: ProfileCompletionFieldType;
     pendingAction?: PhotoPendingAction;
+    visitedFields?: ProfileCompletionFieldType[];
   };
   ProfileVoiceInput: {
     type: 'about_me' | 'ideal_match';
