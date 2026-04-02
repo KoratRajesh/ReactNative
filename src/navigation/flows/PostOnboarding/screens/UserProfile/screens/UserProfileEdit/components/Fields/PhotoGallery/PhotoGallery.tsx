@@ -31,6 +31,11 @@ import {
   PhotoMenuSheet,
   UserMediaGrid,
 } from './components';
+import {
+  CompositeNavigationProp,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
 import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
@@ -58,6 +63,10 @@ import {
   primitiveStorage,
 } from '@storage';
 import {
+  PhotoPendingAction,
+  UserProfileScreenStackParamList,
+} from '../../../../../types';
+import {
   ReactNode,
   forwardRef,
   useCallback,
@@ -68,25 +77,16 @@ import {
   useState,
 } from 'react';
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
-import {
-  CompositeNavigationProp,
-  useFocusEffect,
-  useNavigation,
-} from '@react-navigation/native';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+
 import FastImage from '@d11/react-native-fast-image';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { Positions } from '@components/shared/SortableList/config';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import {
-  PhotoPendingAction,
-  UserProfileScreenStackParamList,
-} from '../../../../../types';
 import type { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-
 import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
-
 import { colors } from '@foundation';
 import { navigate } from '@navigation/NavigationService';
 import { styles } from './styles';
@@ -1434,8 +1434,19 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         const { photos, isUpdate, flow } = pendingPhotosRef.current;
         pendingPhotosRef.current = null;
 
-        setTimeout(() => {
-          navigateToPhotoCaption(photos, isUpdate, flow);
+        setTimeout(async () => {
+          const convertedPhotos = await Promise.all(
+            photos.map(async (photo) => {
+              if (photo.includes('assets-library://')) {
+                const result = await manipulateAsync(photo, [], {
+                  format: SaveFormat.JPEG,
+                });
+                return result.uri;
+              }
+              return photo;
+            })
+          );
+          navigateToPhotoCaption(convertedPhotos, isUpdate, flow);
         }, 300);
       }
     }, [navigateToPhotoCaption])

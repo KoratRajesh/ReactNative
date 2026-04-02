@@ -204,7 +204,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
             requestId,
             responseGroupId,
             groupClass,
-            tabName,
+            category: tabName,
           },
           EventEnum.DATING_COACH_V2
         );
@@ -357,6 +357,11 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           };
         });
         setIsFakeLoading(true);
+        logGenieEvent(
+          'Generate More Button',
+          { dating_coach_source: source, category: tabName },
+          EventEnum.DATING_COACH_V2
+        );
         setTimeout(() => {
           const ts2 = Date.now();
           const fakeBotMsg: GenieMessageModel = {
@@ -390,7 +395,14 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           setIsFakeLoading(false);
         }, 5000);
       },
-      [createdChatRoomId, queryClient, selfId, otherUserData?.userId]
+      [
+        createdChatRoomId,
+        selfId,
+        otherUserData?.userId,
+        queryClient,
+        logGenieEvent,
+        source,
+      ]
     );
 
     const handleGiveMoreReply = useCallback(
@@ -628,7 +640,6 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           return;
         }
         if (!createdChatRoomId || !type) return;
-        isSendingActionRef.current = true;
         if (showSelectLanguageSheetRef.current) {
           askAiLanguageBottomSheetRef.current?.present();
           disableLanguageSelectionForNextTime();
@@ -636,6 +647,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
             handleSendAction(type, parentMessageId);
           return;
         }
+        isSendingActionRef.current = true;
         const _parentMessageId =
           parentMessageId || lastOtherMessage?.message_id || '';
         let text = '';
@@ -798,17 +810,22 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     );
     const handleEditButtonPress = useCallback(
       (
-        parentMessage: GenieMessageModel,
-        nestedMessage: GenieMessageModel['content']['messages'][number],
-        optionIndex: number
+        text: string,
+        suggestionId?: string,
+        requestId?: string,
+        responseGroupId?: string,
+        groupClass?: string,
+        tabName?: string
       ) => {
-        console.log('>>parent', parentMessage, nestedMessage, optionIndex);
         logGenieEvent(
           'Edit Button',
           {
-            user_input_text: nestedMessage.text,
-            category: parentMessage.groupClass,
-            option_index: optionIndex,
+            user_input_text: text,
+            suggestion_id: suggestionId,
+            request_id: requestId,
+            response_group_id: responseGroupId,
+            category: groupClass,
+            category: tabName,
             dating_coach_source: source,
             response_type: 'edit',
           },
@@ -923,7 +940,16 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                   onHowToTweakFocus={() =>
                     logGenieEvent(
                       'Edit - How to tweak',
-                      undefined,
+                      {
+                        user_input_text: selectedNestedMessage?.text,
+                        suggestion_id: selectedNestedMessage?.suggestionId,
+                        request_id: replyMessage?.requestId,
+                        response_group_id: replyMessage?.responseGroupId,
+                        category:
+                          replyMessage?.content?.tabs?.[selectedTabIndex]
+                            .tabName || '',
+                        dating_coach_source: source,
+                      },
                       EventEnum.DATING_COACH_V2
                     )
                   }
@@ -1196,9 +1222,12 @@ const MessagesView = React.memo(
       tabName?: string
     ) => void;
     onEditButtonPress?: (
-      parentMessage: GenieMessageModel,
-      nestedMessage: GenieMessageModel['content']['messages'][number],
-      optionIndex: number
+      text: string,
+      suggestionId?: string,
+      requestId?: string,
+      responseGroupId?: string,
+      groupClass?: string,
+      tabName?: string
     ) => void;
     onReplyToMessage?: (
       parentMessage: GenieMessageModel,
@@ -1465,9 +1494,12 @@ const MessageBubble = React.memo(
       messageType: BotType
     ) => void;
     onEditButtonPress?: (
-      parentMessage: GenieMessageModel,
-      nestedMessage: GenieMessageModel['content']['messages'][number],
-      optionIndex: number
+      text: string,
+      suggestionId?: string,
+      requestId?: string,
+      responseGroupId?: string,
+      groupClass?: string,
+      tabName?: string
     ) => void;
     onReplyToMessage?: (
       parentMessage: GenieMessageModel,
@@ -1555,7 +1587,13 @@ const MessageBubble = React.memo(
                       hitSlop={8}
                       onPress={() => {
                         onReplyToMessage?.(message, c);
-                        onEditButtonPress?.(message, c, index + 1);
+                        onEditButtonPress?.(
+                          c.text,
+                          c.suggestionId,
+                          message.requestId,
+                          message.responseGroupId,
+                          message.groupClass
+                        );
                       }}
                     >
                       <FastImage
@@ -1795,7 +1833,14 @@ const MessageBubble = React.memo(
                           hitSlop={8}
                           onPress={() => {
                             onReplyToMessage?.(message, m);
-                            onEditButtonPress?.(message, m, index + 1);
+                            onEditButtonPress?.(
+                              m.text,
+                              m.suggestionId,
+                              message.requestId,
+                              message.responseGroupId,
+                              message.groupClass,
+                              selectedTabName
+                            );
                           }}
                         >
                           <FastImage
@@ -2401,7 +2446,13 @@ const MessageBubble = React.memo(
                     <TouchableOpacity
                       onPress={() => {
                         onReplyToMessage?.(message, m);
-                        onEditButtonPress?.(message, m, index + 1);
+                        onEditButtonPress?.(
+                          m.text,
+                          m.suggestionId,
+                          message.requestId,
+                          message.responseGroupId,
+                          message.groupClass
+                        );
                       }}
                     >
                       <FastImage
