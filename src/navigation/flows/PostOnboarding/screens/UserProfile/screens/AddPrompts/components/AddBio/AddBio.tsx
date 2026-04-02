@@ -2,6 +2,7 @@ import {
   AIPromptCacheData,
   useAIPromptFeedback,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
@@ -104,6 +105,9 @@ const AddBio = ({
             is_profile_verified:
               userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
             is_ai_for_profile_used: usedAI.current ? 'yes' : 'no',
+            is_ai_for_profile_visible: isAiForProfileVisible,
+            is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+            is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
           },
         });
         setUiState((prev) => ({ ...prev, isAiPromptVisible: true }));
@@ -196,7 +200,11 @@ const AddBio = ({
       flowName: data.flowName,
     }),
   });
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
     const source = welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic';
@@ -214,6 +222,9 @@ const AddBio = ({
         is_profile_verified:
           userData?.verificationState === 'VERIFIED' ? 'yes' : 'no',
         is_ai_for_profile_used: usedAI.current ? 'yes' : 'no',
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
@@ -228,15 +239,18 @@ const AddBio = ({
       if (openAiPurchase) openAiPurchase();
     }
   }, [
-    aiProfileAssistantAvailable,
     bioText,
-    getUserPromptFeedback,
-    isAiProfileLifetime,
+    welcomeData?.onboardingFlowInit,
     isOnboarding,
-    openAiPurchase,
-    userData?.verificationState,
     userData?.flowName,
-    welcomeData,
+    userData?.verificationState,
+    isAiProfileLifetime,
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+    aiProfileAssistantAvailable,
+    getUserPromptFeedback,
+    openAiPurchase,
   ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;

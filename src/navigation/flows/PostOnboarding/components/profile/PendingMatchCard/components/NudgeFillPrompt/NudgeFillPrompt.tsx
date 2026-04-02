@@ -11,7 +11,11 @@ import type { Props } from './types';
 import styles from './styles';
 import AddPromptSheetContent from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
 import { useMemo, useRef } from 'react';
-import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
+  useUserDetailsQuery,
+} from '@hooks';
 import { BioPromtType } from '@navigation/flows/Onboarding/screens/AddPrompts/types';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { useNavigation } from '@react-navigation/native';
@@ -36,7 +40,11 @@ const NudgeFillPrompt = ({
     const promptsMap = prompts?.map((prompt) => prompt.prompt) ?? [];
     return promptsMap.includes('Bio');
   }, [prompts]);
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const onPressNudge = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileInterventionPrompt,
@@ -45,6 +53,9 @@ const NudgeFillPrompt = ({
         action: 'plus_button',
         type: 'u1_match_rec_prompt',
         is_ai_tag_visible: true,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     addPromptSheetRef.current?.present();
@@ -71,7 +82,6 @@ const NudgeFillPrompt = ({
     }),
   });
   const { isAiProfileLifetime } = useAiProfileFeatureStatus();
-
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     addPromptSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
@@ -82,6 +92,9 @@ const NudgeFillPrompt = ({
         from: 'u1_match_rec',
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
         //"option : Write with AI
       },
     });

@@ -57,6 +57,7 @@ import React, {
 import { colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useBoostProfileMutation,
   useFetchAvailableItems,
   useFetchInitData,
@@ -711,6 +712,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   ]);
 
   const callScreenOpenedEvent = useRef(false);
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   useEffect(() => {
     if (
       !callScreenOpenedEvent.current &&
@@ -731,8 +737,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           is_discount_visible: isOfferActive,
           is_ai_for_profile_purchased: isAiProfileLifetime,
           ai_for_profile_nudge,
-          is_ai_for_profile_visible:
-            !isAiProfileLifetime && aiProfileAssistantAvailable,
+          is_ai_for_profile_visible: isAiForProfileVisible,
+          is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+          is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           balance_unit: 'seconds',
           invited_count:
@@ -757,7 +764,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     offerType,
     aiProfileAssistantAvailable,
     availableItems?.itemsAvailable.aiCallSecond,
-    availableItems?.itemsAvailable.u1AiSearchReveal,
+    availableItems?.itemsAvailable?.u1AiSearchReveal,
     referralCardData?.userVariant,
     referralCardData,
     onboardingMode?.flowName,
@@ -765,6 +772,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.premiumDetails.groupType,
     source,
     userMedia,
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
   ]);
 
   const showDiscountOfferCard =

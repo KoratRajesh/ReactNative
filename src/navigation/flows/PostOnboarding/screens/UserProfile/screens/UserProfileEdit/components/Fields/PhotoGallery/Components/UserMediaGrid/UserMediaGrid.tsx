@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   EditButtonProps,
   PlusButtonProps,
@@ -242,27 +241,15 @@ const RenderCard = ({
   photoData,
   onPressPlusBotton,
   editPhoto,
-  // isLoading,
-  // index,
-  // isMainTagVisible,
-  // showAiMode,
-  // onPressAddQuickly,
-  is_profile_verified,
-  is_ai_for_profile_purchased,
-}: RenderCardProps) => {
-  const { data: userData } = useUserDetailsQuery();
+}: // isLoading,
+// index,
+// isMainTagVisible,
+// showAiMode,
+// onPressAddQuickly,
+RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
   const onPressPlus = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'Add Photo',
-      properties: {
-        is_profile_verified,
-        is_ai_for_profile_purchased,
-        onboarding_mode: userData?.flowName,
-      },
-    });
     onPressPlusBotton();
   };
   const onClick = status === 'success' ? editImage : onPressPlus;

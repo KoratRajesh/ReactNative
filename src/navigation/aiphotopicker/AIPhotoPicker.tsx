@@ -27,6 +27,7 @@ import {
 import {
   GalleryMediaItem,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useUserDetailsQuery,
   useUserMediaMutation,
   useWelcomeApiQuery,
@@ -343,6 +344,9 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     const getPhotosLoading = useRef(false);
     const [isProcessFinished, setIsProcessFinished] = useState(false);
     const [totalProcessed, setTotalProcessed] = useState(0);
+    const [totalImages, setTotalImages] = useState(0);
+    const [processingTimeMs, setProcessingTimeMs] = useState(0);
+    const startTimeRef = useRef(0);
     const previouslySavedImages = useRef<PhotoData[]>([]);
 
     useEffect(() => {
@@ -366,7 +370,21 @@ const AIPhotoPicker = ({ navigation }: Props) => {
           const progressSub = moduleWithEvents.addListener(
             'FaceComparisonProgress',
             (data: EventResponse) => {
-              setTotalProcessed(data.totalProcessed ?? 0);
+              const latestTotalProcessed = data.totalProcessed ?? 0;
+              const latestTotalImages = data.totalImages ?? 0;
+              setTotalProcessed(latestTotalProcessed);
+              setTotalImages(latestTotalImages);
+              try {
+                primitiveStorage.set(
+                  MetaInfoStorageKeys.AiPickerProgressStats,
+                  JSON.stringify({
+                    photos_processed: latestTotalProcessed,
+                    photos_fetched: latestTotalImages,
+                  })
+                );
+              } catch {
+                // ignore storage errors
+              }
 
               const results = data?.data?.results;
               if (!Array.isArray(results) || results.length === 0) return;
@@ -423,9 +441,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         }
         setShowLoadingFooter(true);
         getPhotosLoading.current = true;
+        startTimeRef.current = Date.now();
         try {
-          // const startTime = Date.now();
-
           const res = await AiPhotoPickerModule.getPhotos(referenceImage);
           console.log('res:', res);
           if (res.data && res.data.length === 0) {
@@ -455,6 +472,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         } catch (error) {
           console.error(error);
         } finally {
+          setProcessingTimeMs(Date.now() - startTimeRef.current);
           setIsProcessFinished(true);
           getPhotosLoading.current = false;
           if (!firstEventReceived) {
@@ -469,10 +487,12 @@ const AIPhotoPicker = ({ navigation }: Props) => {
 
     return {
       totalProcessed,
+      totalImages,
       isProcessFinished,
       processedPhotos,
       firstEventReceived,
       showLoadingFooter,
+      processingTimeMs,
     };
   };
 
@@ -527,6 +547,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     showLoadingFooter,
     isProcessFinished,
     totalProcessed,
+    processingTimeMs,
   } = usePhotoProcessing(referenceImage);
   const { progressValue, viewType } = useProgressAnimation(
     firstEventReceived,
@@ -549,12 +570,17 @@ const AIPhotoPicker = ({ navigation }: Props) => {
             is_processing_finished: isFinished,
             photos_processed: totalProcessed,
             photos_fetched: processedPhotos.length,
-            processing_time_in_ms: 0,
+            processing_time_in_ms: processingTimeMs,
           },
         });
       }
     },
-    [processedPhotos.length, totalProcessed, userInfo?.verificationState]
+    [
+      processedPhotos.length,
+      processingTimeMs,
+      totalProcessed,
+      userInfo?.verificationState,
+    ]
   );
   useEffect(() => {
     if (isProcessFinished) {
@@ -675,7 +701,11 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     usePhotoQuery({
       initialData: userData?.userMedia ?? [],
     });
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const handleSavePress = useCallback(async () => {
     allowToBack.current = true;
     loaderRef.current?.play();
@@ -702,8 +732,17 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         return url;
       })
     );
-
     if (onSave) {
+      primitiveStorage.set(
+        MetaInfoStorageKeys.AiPickerSessionStats,
+        JSON.stringify({
+          sample_photo_method: userPhotoType,
+          photos_processed: totalProcessed,
+          photos_fetched: processedPhotos.length,
+          processing_time_in_ms: processingTimeMs,
+          is_processing_finished: isProcessFinished,
+        })
+      );
       onSave(convertedUrls);
       setLoading(false);
       if (isVerifiedUser) {
@@ -728,6 +767,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         : EventEnum.EditProfilePictures,
       eventName: 'Save Button',
       properties: {
+        add_photo_method: 'ai_photo_picker',
         pics_selected: urls.length,
         is_profile_verified: userInfo?.verificationState === 'VERIFIED',
         is_ai_for_profile_used: true,
@@ -735,6 +775,9 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         photos_fetched: processedPhotos.length,
         source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         onboarding_mode: userData?.flowName,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
 
@@ -823,19 +866,26 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     // }
   }, [
     selectedItems,
+    onSave,
     isOnboarding,
     userInfo?.verificationState,
     isAiProfileLifetime,
     processedPhotos.length,
     welcomeData?.onboardingFlowInit,
     userData?.flowName,
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
     isVerifiedUser,
+    userPhotoType,
+    totalProcessed,
+    processingTimeMs,
+    isProcessFinished,
+    navigation,
     updatePhoto,
     getSelectedPhotosArray,
     mutateAsync,
     addMultiplePhotos,
-    navigation,
-    onSave,
   ]);
 
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -874,7 +924,52 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       });
     }
   }, [userInfo?.verificationState, userPhotoType]);
-
+  const screenOpenTimeRef = useRef(Date.now());
+  console.log('>>here');
+  useEffect(() => {
+    const openTime = screenOpenTimeRef.current;
+    return () => {
+      const aiPickerProgressStats: Record<string, unknown> | null = (() => {
+        try {
+          const raw = primitiveStorage.getString(
+            MetaInfoStorageKeys.AiPickerProgressStats
+          );
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      })();
+      const aiPickerSessionStats: Record<string, unknown> | null = (() => {
+        try {
+          const raw = primitiveStorage.getString(
+            MetaInfoStorageKeys.AiPickerSessionStats
+          );
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      })();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PickingYourPhotos,
+        eventName: 'Drop-off',
+        properties: {
+          flow: 'ai_photo_picker',
+          is_profile_verified:
+            userInfo?.verificationState === 'VERIFIED' ? 'yes' : 'no',
+          photos_processed: aiPickerProgressStats?.photos_processed ?? null,
+          photos_fetched: aiPickerProgressStats?.photos_fetched ?? null,
+          processing_time_in_ms: Date.now() - openTime,
+          is_processing_finished:
+            aiPickerSessionStats?.is_processing_finished != null
+              ? aiPickerSessionStats.is_processing_finished
+                ? 'yes'
+                : 'no'
+              : null,
+        },
+      });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const mappedPhotos = useMemo(
     () =>
       processedPhotos.map((item) => ({

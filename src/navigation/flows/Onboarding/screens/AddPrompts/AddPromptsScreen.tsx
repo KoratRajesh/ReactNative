@@ -4,7 +4,11 @@ import { gradients } from '@foundation';
 import { BioPromtType, Props } from './types';
 import styles from './styles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileVisibilityBits,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { Prompt } from '@types';
 import {
   AddBio,
@@ -200,7 +204,11 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     const promptsMap = allPrompts?.map((prompt) => prompt.prompt) ?? [];
     return promptsMap.includes('Bio');
   }, [allPrompts]);
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const selectPromptAndCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PromptBottomSheet,
@@ -209,6 +217,9 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         option: type,
         is_ai_for_profile_purchased: false,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     addPromptSheetRef.current?.dismiss();
