@@ -6,7 +6,7 @@ import { styles } from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
 
-const BG_COLORS = ['#093B5D', '#03253A'];
+const BG_COLORS = ['#093B5D', '#03253A'] as const;
 const FAB = ({ floatingButtonOpacity, onModalPress, variant }: Props) => {
   const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
 
@@ -36,7 +36,7 @@ const FAB = ({ floatingButtonOpacity, onModalPress, variant }: Props) => {
           source={
             variant === 'green'
               ? require('@images/common/menu-pr.webp')
-              : require('@images/common/schmooze.webp')
+              : require('@images/common/green-tick.webp')
           }
           style={[
             styles.floatingButtonIcon,

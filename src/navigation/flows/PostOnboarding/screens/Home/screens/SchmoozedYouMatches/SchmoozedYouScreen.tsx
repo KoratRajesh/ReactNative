@@ -884,18 +884,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     type: 'about_me' | 'ideal_match' | 'profile'
   ) => {
     matchMakerInfoSheetRef.current?.dismiss();
-    if (type === 'profile') {
-      navigation.navigate('Home', {
-        screen: 'Meet',
-        params: { source: 'match_maker_widget' },
-      });
-    } else {
-      navigation.navigate('ProfileVoiceInput', {
-        type,
-        source: 'Schmoozed You',
-        onSuccess: onOracleSuccess,
-      });
-    }
+    setTimeout(() => {
+      if (type === 'profile') {
+        navigation.navigate('Home', {
+          screen: 'Meet',
+          params: { source: 'match_maker_widget' },
+        });
+      } else {
+        navigation.navigate('ProfileVoiceInput', {
+          type,
+          source: 'Schmoozed You',
+          onSuccess: onOracleSuccess,
+        });
+      }
+    }, 500);
   };
 
   const renderListItem = useCallback(

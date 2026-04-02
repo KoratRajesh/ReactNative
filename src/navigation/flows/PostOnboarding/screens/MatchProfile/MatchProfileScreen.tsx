@@ -16,9 +16,11 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
+  useGenieEventParams,
   useHideRematchMutation,
   useOtherUserReplyOnProfileQuery,
   useRematchMutation,
+  useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 
@@ -194,6 +196,12 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     }
     navigateBack();
   };
+  const { data: userData } = useUserDetailsQuery();
+  const { getCommonProperties } = useGenieEventParams({
+    chatRoomId: matchChatRoomId,
+    selfId: userData.userId,
+    otherUserId: matchId,
+  });
   const onChatIdeaPress = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -203,10 +211,11 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.DATING_COACH_TOOLTIP,
       eventName: 'Clicked',
       properties: {
+        ...getCommonProperties(),
         source: 'u2_profile',
       },
     });
-  }, [chatIdeaCallback, navigation]);
+  }, [chatIdeaCallback, getCommonProperties, navigation]);
 
   useEffect(() => {
     if (typeof chatIdeaCallback === 'function') {
@@ -214,11 +223,12 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.DATING_COACH_TOOLTIP,
         eventName: 'Appeared',
         properties: {
+          ...getCommonProperties(),
           source: 'u2_profile',
         },
       });
     }
-  }, [chatIdeaCallback]);
+  }, [chatIdeaCallback, getCommonProperties]);
 
   const handleReplyPress = useCallback(
     (meta: ProfileSectionReplyMeta) => {

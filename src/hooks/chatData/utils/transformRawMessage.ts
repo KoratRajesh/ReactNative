@@ -1,4 +1,4 @@
-import { getScaledImage } from '@utils';
+import { convertKeysToCamel, getScaledImage } from '@utils';
 
 import type {
   AskAQuestionMessage,
@@ -561,6 +561,9 @@ export const transformGenieMessage = (
     createdAt: rawMessage.created_at,
     updatedAt: rawMessage.updated_at,
     content: {
+      casual: rawMessage.content.casual,
+      adventure: rawMessage.content.adventure,
+      vibe: rawMessage.content.vibe,
       header: rawMessage.content.header,
       sectionType: rawMessage.content.section_type,
       messages: (rawMessage.content.messages || []).map((message) => ({
@@ -576,6 +579,20 @@ export const transformGenieMessage = (
             };
           })
         : [],
+      about: rawMessage.content.about,
+      into: rawMessage.content.into,
+      impress: rawMessage.content.impress,
+      commonGround: rawMessage.content.common_ground,
+      tabs: rawMessage.content.tabs
+        ? (convertKeysToCamel(
+            rawMessage.content.tabs
+          ) as GenieMessageModel['content']['tabs'])
+        : [],
+      heading: rawMessage.content.heading ? {
+        firstName: rawMessage.content.heading.first_name,
+        age: rawMessage.content.heading.age,
+        isVerified: rawMessage.content.heading.is_verified,
+      } : undefined,
     },
     sender: rawMessage.sender,
     appsideTimestamp: rawMessage.appside_timestamp,

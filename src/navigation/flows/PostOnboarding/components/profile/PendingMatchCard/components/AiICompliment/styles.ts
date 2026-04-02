@@ -1,4 +1,4 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -9,17 +9,20 @@ const styles = StyleSheet.create({
   },
   container: {
     aspectRatio: 2.5,
-    width: Dimensions.get('window').width - dimensions[6],
+    width: Dimensions.get('window').width - dimensions[9],
   },
   title: {
     color: colors.background.tidalGreen,
   },
+  titleText: {
+    color: colors.greenShades.gShadesGreen_8,
+  },
   tryNowWrap: {
     alignItems: 'center',
-    backgroundColor: colors.common.black,
+    backgroundColor: colors.primary.blueShadesBlue_0,
     borderColor: colors.background.tidalGreen,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.normal,
+    borderWidth: 1,
     flexDirection: 'row',
     gap: dimensions[2],
     height: dimensions[9],
@@ -37,8 +40,13 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
+    borderRadius: borderRadii.xl,
     gap: dimensions[3],
-    padding: dimensions[5],
+    marginHorizontal: dimensions[5],
+    overflow: 'hidden',
+    paddingBottom: dimensions[6],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[5],
   },
 });
 

@@ -1,9 +1,4 @@
-import {
-  ChatRoomUser,
-  DBMessage,
-  DateStampMessage,
-  OtherProfile,
-} from '@types';
+import { ChatRoomUser, DateStampMessage, Message, OtherProfile } from '@types';
 
 import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
 import { BottomModalRef } from '@components';
@@ -27,11 +22,18 @@ export enum ActionType {
   REPLY_TO_MESSAGE = 'REPLY_MESSAGE',
   TEXT_MESSAGE = 'TEXT_MESSAGE',
   IMAGE_MESSAGE = 'IMAGE_MESSAGE',
+  CONVERSATION_STARTER_V2 = 'CONVERSATION_STARTER_V2',
+  TEXT = 'TEXT',
+  TEXT_REPLY = 'TEXT_REPLY',
+  PROFILE_SUMMARY = 'PROFILE_SUMMARY',
+  FREE_TEXT_REPLY = 'FREE_TEXT_REPLY',
+  FREE_TEXT = 'FREE_TEXT',
+  DATE_IDEAS = 'DATE_IDEAS',
 }
 
 export type NewGenieViewProps = {
   chatRoomId: string;
-  lastMessage?: Exclude<DBMessage, DateStampMessage>;
+  lastMessage?: Exclude<Message, DateStampMessage> | null;
   selfId: number;
   selectedTab?: number;
   otherUserData?: ChatRoomUser;
@@ -47,6 +49,14 @@ export type NewGenieViewProps = {
   messageId?: string;
   actionType?: AIHelperCallbackEnum;
   clearAiHelperCallback?: () => void;
+  onClose?: () => void;
+  navHeaderHeight?: number;
+  source?:
+    | 'dating_coach_button'
+    | 'dating_coach_lottie'
+    | 'dating_coach_button_chats_screen'
+    | 'long_press_message'
+    | 'u2_profile';
 };
 
 export type AiListHeaderProps = {
