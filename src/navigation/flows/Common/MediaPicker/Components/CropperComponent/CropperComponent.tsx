@@ -134,13 +134,18 @@ const InstagramLikeImageCropper = (props: Props) => {
     offsetY = (-offsetY / height) * y2 * clampedScale; // px
     if (image.uri === '') return;
     try {
+      const clampedOriginX = Math.max(0, offsetX);
+      const clampedOriginY = Math.max(0, offsetY);
+      const clampedWidth = Math.min(x2, image.width - clampedOriginX);
+      const clampedHeight = Math.min(y2, image.height - clampedOriginY);
+      if (clampedWidth <= 0 || clampedHeight <= 0) return;
       const result = await manipulateAsync(image.uri, [
         {
           crop: {
-            height: y2,
-            width: x2,
-            originX: offsetX,
-            originY: offsetY,
+            height: clampedHeight,
+            width: clampedWidth,
+            originX: clampedOriginX,
+            originY: clampedOriginY,
           },
         },
       ]);
