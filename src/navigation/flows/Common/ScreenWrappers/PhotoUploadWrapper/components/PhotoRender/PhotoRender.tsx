@@ -396,7 +396,7 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
             withBackground
             colorScheme="blue"
             icon={<PlusIcon color={colors.common.white} />}
-            size="l"
+            size="sm"
             onPress={onPressPlusBotton}
           />
         }

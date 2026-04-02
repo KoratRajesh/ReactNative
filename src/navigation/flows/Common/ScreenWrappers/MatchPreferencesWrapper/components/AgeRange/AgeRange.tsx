@@ -69,11 +69,11 @@ const AgeRange = ({
         Age Range
       </StyledText>
       <View style={styles.sliderView}>
-        <StyledText style={styles.recommendText} variant="b1-m">
+        <StyledText style={styles.recommendText} variant="b2-m">
           Between{' '}
           <StyledText
             style={[styles.recommendText, { color: colors.primary.yaleBlue }]}
-            variant="b1-m"
+            variant="b2-m"
           >
             {`${low} & ${high}`}
           </StyledText>
