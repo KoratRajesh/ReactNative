@@ -270,6 +270,7 @@ const PhotoRender = ({
     <>
       <View style={{ marginLeft: 0 }}>
         <SortableList
+          gap={0}
           horizontalPadding={10}
           isEditingEnabled={!isLoading}
           positions={positions}
