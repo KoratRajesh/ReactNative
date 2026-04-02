@@ -1,6 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-import { NormalPurchasableGroupTypes } from '../Product';
 import { MsUploadSources } from '../Profile';
+import { NormalPurchasableGroupTypes } from '../Product';
 interface Init_Raw {
   ugc_creator_faq_data: {
     guidelines: string;

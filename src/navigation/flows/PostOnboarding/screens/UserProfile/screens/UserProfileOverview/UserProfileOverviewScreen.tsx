@@ -5,25 +5,6 @@ import {
 } from '../../../ProfileBoost';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  MemeOfficerCard,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { InitData, PurchasableGroupTypes } from '@types';
-import React, {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
   Animated,
   Dimensions,
   Modal,
@@ -53,8 +34,26 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
+import { InitData, PurchasableGroupTypes } from '@types';
+import {
+  MemeOfficerCard,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { Props, SessionLevelInfo } from './types';
-
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import React, {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -141,7 +140,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             params: {
               groupType: 'BOOST_PROFILE',
               isSwipeable: true,
-              source: route.params.source || 'Profile Landing Page',
+              source: route?.params?.source || 'Profile Landing Page',
             },
           });
         }
@@ -153,7 +152,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     openBoostProfile,
     profileBoostData,
     total1DayBoost,
-    route.params.source,
+    route?.params?.source,
   ]);
 
   const handleSheetRef = useRef<BottomSheetRef>(null);

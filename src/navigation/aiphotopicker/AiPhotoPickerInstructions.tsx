@@ -1,7 +1,6 @@
-import AnimatedLottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import * as MediaLibrary from 'expo-media-library';
-import { LinearGradient } from 'expo-linear-gradient';
+
 import {
   Alert,
   Image,
@@ -12,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   BotIcon,
@@ -35,26 +35,27 @@ import {
   useCameraDevice,
   useCameraPermission,
 } from 'react-native-vision-camera';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
+import AnimatedLottieView from 'lottie-react-native';
 import BackToPreviousModal from './BackToPreviousModal';
 import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { copyFileToDocuments } from '@utils/media/copyFileToDocuments';
 import { navigate } from '@navigation/NavigationService';
 import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
-import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { useUserDetailsQuery } from '@hooks';
 
 export let POP_PAGES = 1;
@@ -138,7 +139,8 @@ const AiPhotoPickerInstructions: React.FC = () => {
           status === 'granted' && accessPrivileges === 'all';
         if (permissionGranted) {
           POP_PAGES = 3;
-          // AiPhotoPickerModule.clearObjectBoxDatabase();
+          faceNotFoundModalRef.current?.dismiss();
+          photoAssistantModalRef.current?.dismiss();
           navigate('ScanPhotos', {
             referenceImage: photoPath,
             maxLimit: maxLimit,
@@ -148,6 +150,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             userPhotoType: from,
             onSave,
           });
+          // AiPhotoPickerModule.clearObjectBoxDatabase();
         } else {
           POP_PAGES = 4;
           navigate('FullGalleryAccess', {
@@ -269,6 +272,11 @@ const AiPhotoPickerInstructions: React.FC = () => {
         photoPath = await copyFileToDocuments(photoPath);
         setImagePath(photoPath);
         setIsTakeSelfiModalVisible(false);
+        // Wait for the selfie modal slide-out animation (~300ms) to fully
+        // complete on iOS before showing the loader and navigating.
+        // Without this, the screen push fires while the modal is still
+        // animating, pinning the iOS render thread and causing a freeze.
+        await new Promise<void>((resolve) => setTimeout(resolve, 400));
         setCheckFaceAvailablity(true);
         const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(
           photoPath
@@ -540,7 +548,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
       </BottomModal>
       <Modal
         statusBarTranslucent
-        animationType="slide"
+        // animationType="slide"
         visible={isTakeSelfiModalVisible}
         onRequestClose={() => setIsTakeSelfiModalVisible(false)}
       >
@@ -680,6 +688,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         transparent
         animationType="fade"
         visible={checkFaceAvailablity}
+        onDismiss={() => loaderLottieRef.current?.reset()}
         onShow={() => loaderLottieRef.current?.play()}
       >
         <LoaderModal ref={loaderLottieRef} />
@@ -859,6 +868,7 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
   const { top } = useSafeAreaInsets();
   const device = useCameraDevice('front');
   const camera = useRef<Camera>(null);
+  const [isCameraActive, setIsCameraActive] = useState(true);
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
@@ -874,6 +884,9 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
       const photo = await camera.current.takePhoto({
         flash: 'off',
       });
+      // Deactivate the camera session before navigating so AVCaptureSession
+      // fully releases on iOS before ScanPhotos mounts.
+      setIsCameraActive(false);
       onCapture(photo.path);
     } catch (error) {
       console.error('Failed to take photo:', error);
@@ -906,9 +919,9 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
             {device ? (
               <Camera
                 ref={camera}
-                isActive
                 photo
                 device={device}
+                isActive={isCameraActive}
                 style={styles.camera}
               />
             ) : null}
