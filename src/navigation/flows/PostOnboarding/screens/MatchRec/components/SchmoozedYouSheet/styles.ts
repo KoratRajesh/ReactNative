@@ -7,7 +7,7 @@ const TEXT = '#0C6267';
 const styles = StyleSheet.create({
   badge: {
     borderRadius: borderRadii.full,
-    bottom: -57,
+    bottom: -48,
     height: 100,
     position: 'absolute',
     width: 100,
@@ -49,11 +49,11 @@ const styles = StyleSheet.create({
     top: dimensions[2],
   },
   image: {
-    aspectRatio: 107 / 114,
+    aspectRatio: 1,
     borderColor: colors.background.tidalGreen,
     borderRadius: dimensions[7],
     borderWidth: dimensions[1],
-    height: 228,
+    height: 200,
   },
   infoText: {
     color: colors.common.black,

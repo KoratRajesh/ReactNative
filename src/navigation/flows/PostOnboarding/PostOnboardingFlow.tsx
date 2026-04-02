@@ -57,6 +57,7 @@ import {
   RevealOraclePendingMatchesScreen,
   ProfileVoiceInputIntro,
   ProfileCompletionScreen,
+  MatchMakerProfileChatScreen,
 } from './screens';
 
 import {
@@ -553,6 +554,10 @@ const screenConfig = [
   {
     name: 'ProfileCompletion',
     component: ProfileCompletionScreen,
+  },
+  {
+    name: 'MatchMakerProfileChat',
+    component: MatchMakerProfileChatScreen,
   },
 ] as const;
 
@@ -2531,7 +2536,6 @@ const PostOnboardingFlow = () => {
   ]);
 
   // Helper functions to improve readability
-
   useEffect(() => {
     if (!user || !config) return;
 

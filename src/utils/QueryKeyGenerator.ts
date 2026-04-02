@@ -290,6 +290,18 @@ const QueryKeyGenerator = {
     photoIdOrPath,
   ],
   OracleRevealPendingMatches: () => ['oracle', 'reveal', 'pending', 'matches'],
+  MatchMakerChatStart: (interviewType: string) => [
+    'matchMaker',
+    'chat',
+    'start',
+    interviewType,
+  ],
+  MatchMakerChatMessages: (interviewType: string) => [
+    'matchMaker',
+    'chat',
+    'messages',
+    interviewType,
+  ],
 } as const;
 
 export default QueryKeyGenerator;

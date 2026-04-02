@@ -41,6 +41,7 @@ const PromptsScreen = ({ navigation }: Props) => {
       promt: item.prompt,
       index: index,
       response: item.response,
+      isOnboarding: true,
     });
   };
 
@@ -67,6 +68,7 @@ const PromptsScreen = ({ navigation }: Props) => {
         promt: '',
         index: totalPrompts > 0 ? index : 0,
         response: '',
+        isOnboarding: true,
       });
     },
     [navigation, totalPrompts]
@@ -124,10 +126,10 @@ const PromptsScreen = ({ navigation }: Props) => {
           stepName={'Prompts'}
         />
         <View style={styles.metaText}>
-          <StyledText variant="h3">👀 Add prompts, get noticed!</StyledText>
+          <StyledText variant="h3">👀 Add bio, get noticed!</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             What’s it like to date you? Give your potential matches a reason to
-            like you
+            like you.
           </StyledText>
         </View>
         {/* {renderPrompts} */}

@@ -46,6 +46,7 @@ export const OnboardingFlowRoutes = [
   'AiPhotoPickerInstructions',
   'FullGalleryAccess',
   'VoiceInput',
+  'MatchMakerOnboardingChat',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -118,4 +119,7 @@ export type OnboardingFlowStackParamList = {
   CameraCapture: { callback: (uri: string) => void };
   AiPhotoPickerInstructions: undefined;
   VoiceInput: { type: 'about_me' | 'ideal_match'; onSuccess?: () => void };
+  MatchMakerOnboardingChat: {
+    type: 'about_me' | 'ideal_match';
+  };
 };

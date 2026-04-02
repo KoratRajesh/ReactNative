@@ -7,6 +7,7 @@ import {
   ArrowIcon,
   BottomSheet,
   BottomSheetRef,
+  LoadingModal,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -26,7 +27,7 @@ import {
   OracleCuratedForYouCategorie,
   Profile,
 } from '@api/v3/matches/types';
-import { Pressable, View, ViewToken } from 'react-native';
+import { Modal, Pressable, View, ViewToken } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -121,7 +122,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     select: (data) => data.isMatchMakerMonetizationEnabled,
   });
   const { data: availableItems } = useFetchAvailableItems({});
-  const { mutateAsync: revealMatchMutation } =
+  const { mutateAsync: revealMatchMutation, isLoading: revealMatchLoading } =
     useOracleRevealPendingMatchMutation({});
   const { data: revealPendingMatches } = useOracleRevealPendingMatchesPaginated(
     {}
@@ -137,6 +138,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const skipOpenedEventRef = useRef(false);
   const isFocusedLoggedRef = useRef(false);
+  const isRevealingRef = useRef(false);
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
       isFocusedLoggedRef.current = false;
@@ -241,6 +243,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
     return 'both_not_started';
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
 
+  const { data: config } = useFetchInitData();
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
   const logMeetScreenEvent = useCallback(
     async (
       eventType: EventEnum,
@@ -264,6 +268,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
           unreacted_revealed_profiles:
             revealPendingMatches?.pages?.[0]?.pendingMatchesCountTotal,
           match_maker_state: matchMakerState,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           source, //Match Maker Call
           ...voiceAnalytics,
           ...(properties ?? {}),
@@ -272,6 +278,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       });
     },
     [
+      matchmakerTextVariant,
       source,
       voiceAnalytics,
       matchMakerState,
@@ -350,85 +357,100 @@ const MeetScreen = ({ navigation, route }: Props) => {
             curation_id: curatedForYou?.curationId,
             // filter: <Matchmaker></Matchmaker>
             flow: 'match_maker',
+            matchmaker_onboarding_variant:
+              matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
             ...voiceAnalytics,
           }
         : {};
-      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
-        other_user_id: profile.userId,
-        ...analyticsProps,
-      });
-      if (profile.revealed) {
-        skipOpenedEventRef.current = true;
-        navigation.navigate('MatchSuggestion', {
-          type: 'pending',
-          parent: 'meme-swipe',
-          animation: 'slide_from_bottom',
-          globalSearchSelectedProfile: revealedProfiles.find(
-            (p) => p.otherUserProfile.userId === profile.userId
-          ),
-          screenType: 'U1_ORACLE_CURATED_PENDING',
-          props: analyticsProps,
-          curationId: curatedForYou?.curationId,
+      if (isRevealingRef.current) return;
+      isRevealingRef.current = true;
+      try {
+        logMeetScreenEvent(EventEnum.MatchMakerResult, 'Profile Clicked', {
+          other_user_id: profile.userId,
+          ...analyticsProps,
         });
-        return;
-      }
+        if (profile.revealed) {
+          skipOpenedEventRef.current = true;
+          navigation.navigate('MatchSuggestion', {
+            type: 'pending',
+            parent: 'meme-swipe',
+            animation: 'slide_from_bottom',
+            globalSearchSelectedProfile: revealedProfiles.find(
+              (p) => p.otherUserProfile.userId === profile.userId
+            ),
+            screenType: 'U1_ORACLE_CURATED_PENDING',
+            props: analyticsProps,
+            curationId: curatedForYou?.curationId,
+          });
+          return;
+        }
 
-      if (
-        isMatchMakerMonetizationEnabled &&
-        (!availableItems?.itemsAvailable?.u1AiSearchReveal ||
-          availableItems?.itemsAvailable.u1AiSearchReveal <= 0)
-      ) {
-        skipOpenedEventRef.current = true;
-        logMeetScreenEvent(
-          EventEnum.MatchMakerResult,
-          'Profile Mini-Reveal - Appeared',
-          {
-            other_user_id: profile.userId,
-            ...analyticsProps,
-          }
-        );
-        navigation.navigate('NewAiProfileRevealView', {
-          profile: profile,
-          flow: 'match_maker',
-          props: analyticsProps,
-          onBackPress: async () => {
-            const data = await revealMatchMutation({
-              userId: profile.userId,
-              curationId: curatedForYou?.curationId,
-            });
-            setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
-            navigation.navigate('MatchSuggestion', {
-              type: 'pending',
-              parent: 'meme-swipe',
-              animation: 'slide_from_bottom',
-              globalSearchSelectedProfile: data.pendingMatch,
-              screenType: 'U1_ORACLE_CURATED_REVEAL',
-              undoFrom: 'global-ai-search',
-              props: analyticsProps,
-              curationId: curatedForYou?.curationId,
-            });
-          },
-        });
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        const data = await revealMatchMutation({
-          userId: profile.userId,
-          curationId: curatedForYou?.curationId,
-        });
-        setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
-        skipOpenedEventRef.current = true;
-        navigation.navigate('MatchSuggestion', {
-          type: 'pending',
-          parent: 'meme-swipe',
-          animation: 'slide_from_bottom',
-          globalSearchSelectedProfile: data.pendingMatch,
-          screenType: 'U1_ORACLE_CURATED_REVEAL',
-          props: analyticsProps,
-          curationId: curatedForYou?.curationId,
-        });
+        if (
+          isMatchMakerMonetizationEnabled &&
+          (!availableItems?.itemsAvailable?.u1AiSearchReveal ||
+            availableItems?.itemsAvailable.u1AiSearchReveal <= 0)
+        ) {
+          skipOpenedEventRef.current = true;
+          logMeetScreenEvent(
+            EventEnum.MatchMakerResult,
+            'Profile Mini-Reveal - Appeared',
+            {
+              other_user_id: profile.userId,
+              ...analyticsProps,
+            }
+          );
+          navigation.navigate('NewAiProfileRevealView', {
+            profile: profile,
+            flow: 'match_maker',
+            props: analyticsProps,
+            onBackPress: async () => {
+              if (isRevealingRef.current) return;
+              isRevealingRef.current = true;
+              try {
+                const data = await revealMatchMutation({
+                  userId: profile.userId,
+                  curationId: curatedForYou?.curationId,
+                });
+                setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
+                navigation.navigate('MatchSuggestion', {
+                  type: 'pending',
+                  parent: 'meme-swipe',
+                  animation: 'slide_from_bottom',
+                  globalSearchSelectedProfile: data.pendingMatch,
+                  screenType: 'U1_ORACLE_CURATED_REVEAL',
+                  undoFrom: 'global-ai-search',
+                  props: analyticsProps,
+                  curationId: curatedForYou?.curationId,
+                });
+              } finally {
+                isRevealingRef.current = false;
+              }
+            },
+          });
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          const data = await revealMatchMutation({
+            userId: profile.userId,
+            curationId: curatedForYou?.curationId,
+          });
+          setRevealedProfiles([...revealedProfiles, data.pendingMatch]);
+          skipOpenedEventRef.current = true;
+          navigation.navigate('MatchSuggestion', {
+            type: 'pending',
+            parent: 'meme-swipe',
+            animation: 'slide_from_bottom',
+            globalSearchSelectedProfile: data.pendingMatch,
+            screenType: 'U1_ORACLE_CURATED_REVEAL',
+            props: analyticsProps,
+            curationId: curatedForYou?.curationId,
+          });
+        }
+      } finally {
+        isRevealingRef.current = false;
       }
     },
     [
+      matchmakerTextVariant,
       voiceAnalytics,
       logMeetScreenEvent,
       availableItems?.itemsAvailable.u1AiSearchReveal,
@@ -522,7 +544,24 @@ const MeetScreen = ({ navigation, route }: Props) => {
     [logMeetScreenEvent]
   );
 
-  const onPressFooter = useCallback(
+  const onPressFooterChat = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      // logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
+      //   interview_type:
+      //     type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      // });
+      skipOpenedEventRef.current = true;
+      setTimeout(() => {
+        navigation.navigate('MatchMakerProfileChat', {
+          type,
+          source: 'Match Maker',
+        });
+      }, 100);
+    },
+    [navigation]
+  );
+
+  const onPressFooterCall = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
         interview_type:
@@ -539,7 +578,25 @@ const MeetScreen = ({ navigation, route }: Props) => {
     [logMeetScreenEvent, navigation]
   );
 
-  const onPressHeader = useCallback(
+  const onPressHeaderChat = useCallback(
+    (type: 'ideal_match' | 'about_me') => {
+      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'CTA Clicked', {
+        cta: 'Chat',
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      });
+      skipOpenedEventRef.current = true;
+      setTimeout(() => {
+        navigation.navigate('MatchMakerProfileChat', {
+          type,
+          source: 'Match Maker',
+        });
+      }, 100);
+    },
+    [logMeetScreenEvent, navigation]
+  );
+
+  const onPressHeaderCall = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Tap to Speak', {
         interview_type:
@@ -609,7 +666,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
           isAnyIdealMatchData={anyIdealMatchData}
           isCaptureAboutMe={captureAboutMe}
           isCaptureIdealMatch={captureIdealMatch}
-          onPressFooter={onPressFooter}
+          onPressCall={onPressFooterCall}
+          onPressChat={onPressFooterChat}
           onSelectChip={onSelectFooterQuestion}
         />
         {feedbackComponent}
@@ -622,7 +680,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
       anyAboutMeData,
       anyIdealMatchData,
       feedbackComponent,
-      onPressFooter,
+      onPressFooterCall,
+      onPressFooterChat,
       showReactedtoallprofiles,
     ]
   );
@@ -711,6 +770,13 @@ const MeetScreen = ({ navigation, route }: Props) => {
     }
   }, [authToken, handleGrant, logMeetScreenEvent]);
 
+  const showBetaVersionTag =
+    !isLoading &&
+    !hasCuratedProfiles &&
+    state !== 'NO_MATCHES' &&
+    !showCuratingProfiles &&
+    state === 'NO_DATA';
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -728,11 +794,18 @@ const MeetScreen = ({ navigation, route }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.headingWrapper}>
               <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
-              <StyledText style={styles.betaTag} variant="c1-m">
-                BETA
-              </StyledText>
+              {!showBetaVersionTag ? (
+                <StyledText style={styles.betaTag} variant="c1-m">
+                  BETA
+                </StyledText>
+              ) : null}
             </View>
           </View>
+          {showBetaVersionTag ? (
+            <StyledText style={styles.betaTag} variant="c1-m">
+              BETA Version
+            </StyledText>
+          ) : null}
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (
@@ -772,7 +845,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
                           isAnyIdealMatchData={anyIdealMatchData}
                           isCaptureAboutMe={captureAboutMe}
                           isCaptureIdealMatch={captureIdealMatch}
-                          onPressFooter={onPressFooter}
+                          onPressCall={onPressFooterCall}
+                          onPressChat={onPressFooterChat}
                           onSelectChip={onSelectFooterQuestion}
                         />
                       </ScrollView>
@@ -789,7 +863,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
                               isAnyIdealMatchData={anyIdealMatchData}
                               isShowAboutMe={captureAboutMe}
                               isShowIdealMatch={captureIdealMatch}
-                              onPressHeader={onPressHeader}
+                              onPressCall={onPressHeaderCall}
+                              onPressChat={onPressHeaderChat}
                               onSelectChip={onSelectQuestion}
                             />
                           }
@@ -847,6 +922,14 @@ const MeetScreen = ({ navigation, route }: Props) => {
           onSubmit={onSubmitFeedback}
         />
       </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={!!revealMatchLoading}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };

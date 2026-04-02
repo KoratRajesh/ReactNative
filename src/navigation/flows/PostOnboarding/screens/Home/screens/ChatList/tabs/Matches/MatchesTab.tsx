@@ -28,6 +28,7 @@ import {
   sortChatRoomList,
   useAppAssets,
   useChatListQuery,
+  useGenieEventParams,
   useReferralNudgeTrigger,
   useUserDetailsQuery,
 } from '@hooks';
@@ -130,6 +131,7 @@ const MatchesTab = ({
       setRefreshing(false);
     }, 2000);
   }, [refetchNewMatches, refreshConversations]);
+  const { getCommonProperties } = useGenieEventParams();
   const openChatRoomsSheet = useCallback(async () => {
     chatRoomSheetRef.current?.present();
     setShowLinearGradient?.(true);
@@ -139,9 +141,11 @@ const MatchesTab = ({
       eventName: 'Ask AI CTA click',
       properties: {
         first_time_user: !value ? 'yes' : 'no',
+        cta: 'dating_coach',
+        ...getCommonProperties(),
       },
     });
-  }, [setShowLinearGradient]);
+  }, [getCommonProperties, setShowLinearGradient]);
   const _setShowAskAiFloatingButton = useCallback(
     (value: boolean) => {
       if (value !== showAskAiFloatingButton) {
@@ -277,6 +281,7 @@ const ChatRoomSheet = React.memo(
           : profilePicUrl,
       []
     );
+    const { getCommonProperties } = useGenieEventParams();
     const navigateToChatRoom = useCallback(
       async (data) => {
         ref.current?.dismiss();
@@ -291,11 +296,13 @@ const ChatRoomSheet = React.memo(
           eventType: EventEnum.CHATROOM_SELECTION_BS,
           eventName: 'Select Chatroom',
           properties: {
+            ...getCommonProperties(),
             first_time_user: !value ? 'yes' : 'no',
+            chatroom_id: data.chatRoomId,
           },
         });
       },
-      [ref]
+      [getCommonProperties, ref]
     );
     const renderItem = ({ item: chatRoomDetails }) => {
       const chatroom = chatRoomDetails;

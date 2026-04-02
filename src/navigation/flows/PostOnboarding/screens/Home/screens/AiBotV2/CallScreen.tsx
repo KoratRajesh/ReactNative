@@ -276,6 +276,11 @@ const CallScreenContent = () => {
 
   const startSubtitleStreamRef = useRef(() => {
     if (subtitleStreamIntervalRef.current) return;
+    // Cancel any pending clear timeout — new text is still incoming.
+    if (subtitleTimeoutRef.current) {
+      clearTimeout(subtitleTimeoutRef.current);
+      subtitleTimeoutRef.current = undefined;
+    }
     subtitleStreamIntervalRef.current = setInterval(() => {
       const buf = subtitleBufferRef.current;
       const idx = subtitleCharIndexRef.current;
@@ -297,7 +302,7 @@ const CallScreenContent = () => {
           setSubtitle('');
         }, 1500);
       }
-    }, 50);
+    }, 25);
   });
 
   const clearSubtitleStreamRef = useRef(() => {
@@ -468,7 +473,8 @@ const CallScreenContent = () => {
 
     const onBotTtsText = (data: { text?: string }) => {
       if (data.text) {
-        subtitleBufferRef.current += data.text;
+        subtitleBufferRef.current +=
+          (subtitleBufferRef.current ? ' ' : '') + data.text;
         startSubtitleStreamRef.current();
       }
     };

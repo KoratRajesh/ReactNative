@@ -438,6 +438,8 @@ const transformInitData = (rawData: Init_Raw) => {
       syAdvancedFilterFTUEShown:
         rawData.user_app_config.syAdvancedFilterFTUEShown ?? false,
       undoTipsShown: rawData.user_app_config.undoTipsShown ?? false,
+      shownQuickThingsInMMChat:
+        rawData.user_app_config.shownQuickThingsInMMChat ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -525,6 +527,8 @@ const transformInitData = (rawData: Init_Raw) => {
       : [],
     isMatchMakerMonetizationEnabled:
       rawData.is_match_maker_monetization_enabled ?? true,
+    matchreactionFabVariant: rawData.matchreaction_fab_variant ?? 'A',
+    matchmakerTextVariant: rawData.matchmaker_text_variant ?? 'A',
   };
   return transformedData;
 };

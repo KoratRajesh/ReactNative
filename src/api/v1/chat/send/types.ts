@@ -221,7 +221,15 @@ type BotType =
   | 'PERSONALISED_MESSAGE'
   | 'REPLY_MESSAGE'
   | 'IMAGE_MESSAGE'
-  | 'TEXT_MESSAGE';
+  | 'TEXT_MESSAGE'
+  | 'CONVERSATION_STARTER_V2'
+  | 'TEXT'
+  | 'TEXT_REPLY'
+  | 'PROFILE_SUMMARY'
+  | 'FREE_TEXT'
+  | 'FREE_TEXT_REPLY'
+  | 'DATE_IDEAS';
+
 type GenieMessageModel = {
   messageId: string;
   messageType: BotType;
@@ -235,6 +243,22 @@ type GenieMessageModel = {
       imageUrl: string;
       imageCaption: string;
     }[];
+    about?: string[];
+    into?: string[];
+    impress?: string[];
+    commonGround?: string[];
+    tabs?: {
+      tabName: string;
+      messages: { text: string; subHeader: string; suggestionId?: string }[];
+    }[];
+    casual: string[];
+    adventure: string[];
+    vibe: string[];
+    heading?: {
+      firstName?: string;
+      age?: number;
+      isVerified?: boolean;
+    };
   };
   sender: number;
   appsideTimestamp?: number;
@@ -300,6 +324,22 @@ type GenieMessageModelRaw = {
         suggestion_id?: string;
       }
     ];
+    casual: string[];
+    adventure: string[];
+    vibe: string[];
+    about?: string[];
+    into?: string[];
+    impress?: string[];
+    common_ground?: string[];
+    tabs?: {
+      tab_name: string;
+      messages: { text: string; sub_header: string; suggestion_id?: string }[];
+    }[];
+    heading?: {
+      first_name?: string;
+      age?: number;
+      is_verified?: boolean;
+    };
   };
   sender: number;
   parent_message_id: string;

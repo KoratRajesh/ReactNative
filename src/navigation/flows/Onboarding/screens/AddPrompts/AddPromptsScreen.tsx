@@ -20,7 +20,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import AddPromptSheetContent from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
-  const { promt, response, bioOnly = false } = route.params;
+  const { promt, response, bioOnly = false, isOnboarding } = route.params;
 
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
@@ -234,6 +234,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           {renderComponent}
           <AddPromptsHeader
             bioOnly={bioOnly}
+            isOnboarding={isOnboarding}
             onPressBack={onPressBack}
             onPressHeader={onPressHeader}
             onTipsIconLayout={() => {}}
