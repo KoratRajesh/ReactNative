@@ -677,15 +677,13 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     });
 
   const handleSavePress = useCallback(async () => {
+    if (selectedItems.length === 0) return;
     allowToBack.current = true;
     loaderRef.current?.play();
+    setLoading(true);
     const updateImageData = primitiveStorage.getString(
       MetaInfoStorageKeys.UpdateImageData
     );
-    setTimeout(() => {
-      setLoading(true);
-    }, 100);
-    if (selectedItems.length === 0) return;
 
     const urls = selectedItems
       .map((item) => item.croppedURI || item.uri)
@@ -706,6 +704,17 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       setLoading(false);
       return;
     }
+    if (onSave) {
+      onSave(convertedUrls);
+      setLoading(false);
+      if (isVerifiedUser) {
+        navigation.goBack();
+      } else {
+        navigation.dispatch(StackActions.pop(2));
+      }
+      return;
+    }
+    setLoading(false);
     navigation.navigate('PhotoCaption', {
       flow: 'ai_photo_picker',
       showEmpty: false,
@@ -724,18 +733,6 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       ) => {
         setLoading(true);
         const finalPhotos = captionedPhotos.map((p) => p.uri);
-
-        if (onSave) {
-          onSave(finalPhotos);
-          setLoading(false);
-          if (isVerifiedUser) {
-            navigation.goBack();
-          } else {
-            navigation.dispatch(StackActions.pop(2));
-          }
-          return;
-        }
-
         if (updateImageData) {
           updatePhoto({
             local: finalPhotos[0],
@@ -842,8 +839,6 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         }
       },
     });
-
-    setLoading(false);
   }, [
     selectedItems,
     onSave,
