@@ -27,7 +27,7 @@ const AiIComplimentView = ({ onPressTryNow, name, gender }: Props) => {
         source={require('@images/match-recommendation-screen/ai-compliment-bg.webp')}
         style={styles.bgImage}
       />
-      <StyledText style={styles.title} variant="h4">
+      <StyledText style={styles.titleText} variant="h4">
         {title}
       </StyledText>
       <AnimatedLottieView
@@ -38,7 +38,7 @@ const AiIComplimentView = ({ onPressTryNow, name, gender }: Props) => {
         source={require('@assets/lottie/match-recommendation/ai-compliment.json')}
         style={styles.container}
       />
-      <StyledText style={styles.whiteText} variant="b2-i">
+      <StyledText style={styles.whiteText} variant="b2-m">
         {impressText}
       </StyledText>
       <Pressable style={styles.tryNowWrap} onPress={onPressTryNow}>

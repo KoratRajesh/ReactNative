@@ -1,12 +1,9 @@
 import { Pressable, View } from 'react-native';
 import { useFetchAvailableItems } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
-
-import { CrossIcon, Show, StyledText, TrapezoidButton } from '@components';
-
+import { Show, StyledText } from '@components';
 import styles from './styles';
-import { colors } from '@foundation';
-
+import { LinearGradient } from 'expo-linear-gradient';
 import type { Props } from './types';
 
 const ActionSection = ({
@@ -23,53 +20,31 @@ const ActionSection = ({
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const totalSupervibes = availableItems?.itemsAvailable?.superlike ?? 0;
-
   const isAMatchRec = variant == 'green' && matchType === 'pending';
-  const borderColor =
-    variant == 'green'
-      ? colors.greenShades.matchRecCard
-      : colors.divider.dividerBlueDiv;
-  const modalStyles = {
-    backgroundColor: fromGuideModal
-      ? colors.common.transparent
-      : colors.common.white,
-    borderWidth: fromGuideModal ? 0 : 2,
-    borderColor: fromGuideModal ? colors.common.transparent : borderColor,
-  };
+
   return (
-    <View style={[styles.wrapper, styles.buttonsWrapper, modalStyles]}>
-      <View style={styles.buttonsRow}>
-        <Show
-          when={isAMatchRec}
-          fallback={
-            <TrapezoidButton
-              colorScheme={showClose ? 'light-red' : 'red'}
-              label={showClose ? 'CLOSE' : 'SNOOZE'}
-              style={{ flex: 1 }}
-              icon={
-                showClose ? (
-                  <CrossIcon
-                    color={colors.semantics.cinnamonRed}
-                    size={24}
-                    strokeWidth={1.4}
-                  />
-                ) : (
-                  <FastImage
-                    source={require('@images/common/snooze.webp')}
-                    style={{ width: 28, aspectRatio: 1 }}
-                  />
-                )
-              }
-              onPress={showClose ? onClosePress : onSnooze}
-            />
-          }
-        >
+    <View style={[styles.wrapper, styles.buttonsWrapper]}>
+      <LinearGradient
+        locations={[0, 0.15, 0.35, 0.5, 1]}
+        style={styles.bgOverlay}
+        colors={
+          isAMatchRec
+            ? ['#EBFFAF', '#FBFFF0', '#FFFFFF', '#FFFFFF', '#FFFFFF']
+            : ['#DEEDF7', '#F7FBFD', '#FFFFFF', '#FFFFFF', '#FFFFFF']
+        }
+      />
+      <StyledText style={styles.likeThisProfileText}>
+        LIKE THIS PROFILE?
+      </StyledText>
+      {isAMatchRec ? (
+        <View style={styles.matchRecButtonsRow}>
           <Pressable
             style={styles.button}
             onPress={showClose ? onClosePress : onSnooze}
           >
             <FastImage
-              style={{ width: 80, aspectRatio: 1 }}
+              resizeMode="contain"
+              style={styles.buttonIcon}
               source={
                 showClose
                   ? require('@images/match-recommendation-screen/close-circle.webp')
@@ -77,13 +52,11 @@ const ActionSection = ({
               }
             />
           </Pressable>
-        </Show>
-
-        <Show when={isAMatchRec}>
           <Pressable style={styles.button} onPress={onSuperVibe}>
             <FastImage
+              resizeMode="contain"
               source={require('@images/match-recommendation-screen/super.webp')}
-              style={{ width: 92, aspectRatio: 1 }}
+              style={[styles.buttonIcon, { width: 98 }]}
             />
             <Show when={totalSupervibes > 0}>
               <View style={styles.supervibeBalance}>
@@ -93,40 +66,42 @@ const ActionSection = ({
               </View>
             </Show>
           </Pressable>
-        </Show>
-        <Show
-          when={isAMatchRec}
-          fallback={
-            <TrapezoidButton
-              colorScheme="green"
-              label="SCHMOOZE"
-              style={{ flex: 1 }}
-              icon={
-                <FastImage
-                  source={require('@images/common/SchmoozeNew.webp')}
-                  style={{ width: 28, aspectRatio: 1 }}
-                />
-              }
-              onPress={onSchmooze}
-            />
-          }
-        >
           <Pressable style={styles.button} onPress={onSchmooze}>
             <FastImage
+              resizeMode="contain"
               source={require('@images/match-recommendation-screen/schmooze.webp')}
-              style={{ width: 80, aspectRatio: 1 }}
+              style={styles.buttonIcon}
             />
           </Pressable>
-        </Show>
-      </View>
+        </View>
+      ) : (
+        <View style={styles.buttonsRow}>
+          <Pressable
+            style={styles.syButton}
+            onPress={showClose ? onClosePress : onSnooze}
+          >
+            <FastImage
+              resizeMode="contain"
+              style={styles.syButtonIcon}
+              source={
+                showClose
+                  ? require('@images/match-recommendation-screen/close-circle-button.webp')
+                  : require('@images/match-recommendation-screen/snooze-button.webp')
+              }
+            />
+          </Pressable>
+          <Pressable style={styles.syButton} onPress={onSchmooze}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/match-recommendation-screen/schmooze-button.webp')}
+              style={styles.syButtonIcon}
+            />
+          </Pressable>
+        </View>
+      )}
       <Show when={!fromGuideModal && !show2xBlocker}>
-        <Pressable
-          style={{ alignSelf: 'center', paddingHorizontal: 12 }}
-          onPress={() => {
-            if (onReportPress) onReportPress();
-          }}
-        >
-          <StyledText style={{ color: colors.typography.onyx }}>
+        <Pressable style={styles.reportProfileButton} onPress={onReportPress}>
+          <StyledText style={styles.reportProfileText}>
             Report Profile
           </StyledText>
         </Pressable>

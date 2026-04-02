@@ -55,7 +55,9 @@ export const getMessageModel = (
     content: {
       header: '',
       media: media ? media : undefined,
-      messages: [{ text: message, sub_header: '' }],
+      messages: [
+        { text: message, sub_header: '', suggestion_id: sectionType || '' },
+      ],
       section_type: sectionType,
     },
     sender: sender,

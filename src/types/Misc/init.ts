@@ -1,6 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-import { NormalPurchasableGroupTypes } from '../Product';
 import { MsUploadSources } from '../Profile';
+import { NormalPurchasableGroupTypes } from '../Product';
 interface Init_Raw {
   ugc_creator_faq_data: {
     guidelines: string;
@@ -258,6 +258,7 @@ interface Init_Raw {
   };
   interest_categories: UserInterestCategoryRaw[];
   is_match_maker_monetization_enabled: boolean;
+  matchreaction_fab_variant: string;
   matchmaker_text_variant: string;
 }
 

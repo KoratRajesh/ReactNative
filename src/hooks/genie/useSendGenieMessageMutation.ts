@@ -16,6 +16,7 @@ import { QueryKeyGenerator } from '@utils';
 import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import { updateMessageInPages } from '@hooks/chatData/utils';
 import { useAuth } from '@hooks';
+import { useRef } from 'react';
 
 type MutationArgs = {
   chatRoomId: string;
@@ -35,7 +36,13 @@ type BotType =
   | 'PERSONALISED_MESSAGE'
   | 'REPLY_MESSAGE'
   | 'IMAGE_MESSAGE'
-  | 'TEXT_MESSAGE';
+  | 'TEXT_MESSAGE'
+  | 'CONVERSATION_STARTER_V2'
+  | 'TEXT'
+  | 'TEXT_REPLY'
+  | 'PROFILE_SUMMARY'
+  | 'FREE_TEXT'
+  | 'FREE_TEXT_REPLY';
 
 type SendMessageApi = typeof sendGenieMessage;
 type MutationContext = {
@@ -57,6 +64,7 @@ export default function useSendGenieMessageMutation({
 }: Options = {}) {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
+  const uploadedImageUrlRef = useRef<string | undefined>(undefined);
 
   const chatMessageMutation = useMutation({
     mutationFn: async ({ message, isRetry, retryForGroupdId, requestId }) => {
@@ -85,6 +93,7 @@ export default function useSendGenieMessageMutation({
         if (isLocalPath) {
           const data = await uploadImage(imageUrl);
           finalImageUrl = data?.url ?? '';
+          uploadedImageUrlRef.current = finalImageUrl;
         }
         return await sendGenieMessage({
           ...message,
@@ -115,7 +124,7 @@ export default function useSendGenieMessageMutation({
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
-    onMutate: ({
+    onMutate: async ({
       chatRoomId,
       message,
       isRetry,
@@ -123,10 +132,12 @@ export default function useSendGenieMessageMutation({
       parentMessageId,
       messageId,
       otherUserId,
-    }): MutationContext => {
+    }): Promise<MutationContext> => {
       const messageObj = transformGenieMessage(message);
 
       const query = QueryKeyGenerator.GenieChatMessages(chatRoomId);
+
+      await queryClient.cancelQueries({ queryKey: query });
 
       const previousData =
         queryClient.getQueryData<InfiniteData<Message[]>>(query);
@@ -170,9 +181,29 @@ export default function useSendGenieMessageMutation({
               return currentData;
             }
 
+            const s3Url = uploadedImageUrlRef.current;
+            uploadedImageUrlRef.current = undefined;
             const updatedMessage = {
               ...messageObj,
               sendStatus: 'sent' as const,
+              ...(s3Url &&
+                messageObj.type !== 'dateStamp' &&
+                'content' in messageObj &&
+                typeof messageObj.content === 'object' &&
+                messageObj.content !== null &&
+                'media' in messageObj.content &&
+                (messageObj.content as { media?: unknown[] }).media?.length && {
+                  content: {
+                    ...messageObj.content,
+                    media: [
+                      {
+                        ...(messageObj.content as { media: unknown[] })
+                          .media[0],
+                        imageUrl: s3Url,
+                      },
+                    ],
+                  },
+                }),
             };
 
             const updatedPages = updateMessageInPages(

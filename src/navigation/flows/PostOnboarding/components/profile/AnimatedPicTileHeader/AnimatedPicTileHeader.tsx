@@ -244,9 +244,9 @@ Props & { onToggleExpand: () => void; isExpanded: boolean }) => {
       };
     } else {
       return {
-        icon: require('@assets/lottie/match-recommendation/sy-nudge.json'),
+        icon: require('@images/common/green-tick.webp'), //require('@assets/lottie/match-recommendation/sy-nudge.json'),
         text: `${name} schmoozed you!`,
-        isLottie: true,
+        isLottie: false, //true
       };
     }
   }, [compliment, isSuperliked, name, pokeNote, sectionName]);
