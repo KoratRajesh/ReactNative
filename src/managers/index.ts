@@ -4,6 +4,7 @@ export * from './MemeSwipeCountManager';
 export * from './NotificationManager';
 
 export { default as AnalyticsManager } from './AnalyticsManager';
+export { default as PerformanceManager } from './PerformanceManager';
 export { default as ContactsManager } from './ContactsManager';
 export { default as LocationManager } from './LocationManager';
 export { default as MemeSwipeCountManager } from './MemeSwipeCountManager';

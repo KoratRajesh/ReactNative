@@ -16,6 +16,7 @@ import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
 // import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
+import PerformanceManager from './PerformanceManager';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
@@ -63,6 +64,7 @@ class AnalyticsManager {
     this.mixpanel.identify(user_id.toString());
     RNUxcam.default.setUserIdentity(user_id.toString());
     crashlytics().setUserId(user_id.toString());
+    PerformanceManager.setUserId(user_id.toString());
     const installedApps = await checkInstalledApps();
     this.mixpanel.getPeople().set({
       installedApps: installedApps,

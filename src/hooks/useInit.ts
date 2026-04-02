@@ -14,7 +14,7 @@ import { useAuth } from './auth';
 
 import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum, PerformanceManager } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 
 import { useQueryClient } from '@providers';
@@ -58,6 +58,7 @@ const useInit = () => {
 
   useEffect(() => {
     AnalyticsManager.initialize();
+    PerformanceManager.initialize();
     primitiveStorage.delete(MetaInfoStorageKeys.PokeMiniViewIds);
   }, []);
 

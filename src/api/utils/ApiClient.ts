@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum, PerformanceManager } from '@managers';
 import { NetworkError, NetworkErrorHandler } from '@utils';
 /* eslint-disable no-control-regex */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -464,12 +464,34 @@ const ApiClient = async <TResponse>(
           throw error instanceof Error ? error : new Error(String(error));
         }
       }
-      const response = await axiosClient.request<TResponse>({
-        url: apiPath,
-        data: processedData,
-        method: signatureConfig.method,
-        headers: headers as any,
-      });
+      const httpMethod = (signatureConfig.method?.toUpperCase() ||
+        'GET') as any;
+      const httpMetric = await PerformanceManager.startHttpMetric(
+        apiPath,
+        httpMethod
+      );
+      let response;
+      try {
+        response = await axiosClient.request<TResponse>({
+          url: apiPath,
+          data: processedData,
+          method: signatureConfig.method,
+          headers: headers as any,
+        });
+        if (httpMetric) {
+          httpMetric.setHttpResponseCode(response.status);
+          await httpMetric.stop();
+        }
+      } catch (axiosError) {
+        if (httpMetric) {
+          const statusCode = (axiosError as any)?.response?.status;
+          if (statusCode) {
+            httpMetric.setHttpResponseCode(statusCode);
+          }
+          await httpMetric.stop();
+        }
+        throw axiosError;
+      }
       return response.data;
     } catch (error) {
       throw error;
