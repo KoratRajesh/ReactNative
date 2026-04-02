@@ -1,6 +1,6 @@
 import * as Linking from 'expo-linking';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum, PerformanceManager } from '@managers';
 import { AppState, AppStateStatus } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
@@ -147,6 +147,10 @@ const DeepLinking = ({ children }: Props) => {
       MetaInfoStorageKeys.LastRouteName,
       currentRouteName || ''
     );
+
+    if (previousRouteName !== currentRouteName && currentRouteName) {
+      PerformanceManager.startScreenTrace(currentRouteName);
+    }
 
     if (previousRouteName !== currentRouteName) {
       const timeOnLastScreen =

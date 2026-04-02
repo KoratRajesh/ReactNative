@@ -466,10 +466,21 @@ const ApiClient = async <TResponse>(
       }
       const httpMethod = (signatureConfig.method?.toUpperCase() ||
         'GET') as any;
+      // HTTP metric — captures latency/response code at network level
       const httpMetric = await PerformanceManager.startHttpMetric(
         apiPath,
         httpMethod
       );
+      // Custom trace — userId attribute is filterable in Firebase console
+      // under Performance → Custom traces → filter by attribute
+      const apiTrace = await PerformanceManager.startTrace('api_request');
+      const endpointPath = (path as string)
+        .split('?')[0]
+        .replace(/\/\d+/g, '/{id}'); // strip query + normalise numeric ids
+      if (apiTrace) {
+        apiTrace.putAttribute('method', httpMethod);
+        apiTrace.putAttribute('endpoint', endpointPath.slice(0, 100));
+      }
       let response;
       try {
         response = await axiosClient.request<TResponse>({
@@ -482,13 +493,22 @@ const ApiClient = async <TResponse>(
           httpMetric.setHttpResponseCode(response.status);
           await httpMetric.stop();
         }
+        if (apiTrace) {
+          apiTrace.putAttribute('status_code', String(response.status));
+          apiTrace.putAttribute('result', 'success');
+          await apiTrace.stop();
+        }
       } catch (axiosError) {
+        const statusCode = (axiosError as any)?.response?.status;
         if (httpMetric) {
-          const statusCode = (axiosError as any)?.response?.status;
-          if (statusCode) {
-            httpMetric.setHttpResponseCode(statusCode);
-          }
+          if (statusCode) httpMetric.setHttpResponseCode(statusCode);
           await httpMetric.stop();
+        }
+        if (apiTrace) {
+          if (statusCode)
+            apiTrace.putAttribute('status_code', String(statusCode));
+          apiTrace.putAttribute('result', 'error');
+          await apiTrace.stop();
         }
         throw axiosError;
       }

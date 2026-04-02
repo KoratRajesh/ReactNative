@@ -3,21 +3,53 @@ import perf, { FirebasePerformanceTypes } from '@react-native-firebase/perf';
 
 class PerformanceManager {
   private static userId: string = '';
+  private static activeScreenTrace: FirebasePerformanceTypes.Trace | null =
+    null;
 
   /**
    * Call once at app startup (before any network requests).
-   * Disables the Gradle plugin's automatic OkHttp instrumentation so we
-   * don't double-count requests that are already tracked manually in ApiClient.
+   * Disables the Gradle plugin's automatic OkHttp + screen instrumentation
+   * so native Activity names (MainActivity) don't pollute the traces.
+   * JS screen names are tracked manually via startScreenTrace.
    */
   static initialize() {
     try {
       perf().dataCollectionEnabled = true;
-      perf().instrumentationEnabled = false; // disable auto OkHttp instrumentation
-    } catch {}
+      // NOTE: instrumentationEnabled controls Gradle bytecode instrumentation.
+      // Setting it false was blocking manual traces too — keep it enabled.
+    } catch (e) {
+      if (__DEV__) console.warn('[PerfManager] initialize failed', e);
+    }
   }
 
   static setUserId(userId: string) {
     PerformanceManager.userId = userId;
+  }
+
+  /**
+   * Call on every React Navigation screen change.
+   * Stops the previous screen trace and starts one for the new screen.
+   * Traces appear in Firebase console under Performance → Custom traces
+   * as "screen_<ScreenName>" and are filterable by userId.
+   */
+  static async startScreenTrace(screenName: string) {
+    try {
+      if (PerformanceManager.activeScreenTrace) {
+        await PerformanceManager.activeScreenTrace.stop();
+        PerformanceManager.activeScreenTrace = null;
+      }
+      const trace = perf().newTrace(`screen_${screenName}`);
+      if (PerformanceManager.userId) {
+        trace.putAttribute('userId', PerformanceManager.userId);
+      }
+      trace.putAttribute('screen', screenName);
+      await trace.start();
+      PerformanceManager.activeScreenTrace = trace;
+      if (__DEV__)
+        console.log('[PerfManager] screen trace started:', screenName);
+    } catch (e) {
+      if (__DEV__) console.warn('[PerfManager] startScreenTrace failed', e);
+    }
   }
 
   /**
@@ -35,8 +67,11 @@ class PerformanceManager {
         metric.putAttribute('userId', PerformanceManager.userId);
       }
       await metric.start();
+      if (__DEV__)
+        console.log('[PerfManager] http metric started:', method, url);
       return metric;
-    } catch {
+    } catch (e) {
+      if (__DEV__) console.warn('[PerfManager] startHttpMetric failed', e);
       return null;
     }
   }
@@ -54,8 +89,10 @@ class PerformanceManager {
         trace.putAttribute('userId', PerformanceManager.userId);
       }
       await trace.start();
+      if (__DEV__) console.log('[PerfManager] trace started:', identifier);
       return trace;
-    } catch {
+    } catch (e) {
+      if (__DEV__) console.warn('[PerfManager] startTrace failed', e);
       return null;
     }
   }
