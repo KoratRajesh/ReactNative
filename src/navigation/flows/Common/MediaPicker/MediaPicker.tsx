@@ -74,7 +74,7 @@ const MediaPicker = () => {
   const onSelectImages = route.params!['onSelectPhotos'];
   const isOnboarding = route.params!['isOnboarding'];
   const selectedPhotos = route.params?.['selectedPhotos'] || null;
-  const flow = route.params?.['flow'] || 'normal';
+  const flow = route.params?.['flow'] || 'gallery';
   const freestyleCrop = route.params?.['freestyleCrop'] ?? false;
 
   // State
