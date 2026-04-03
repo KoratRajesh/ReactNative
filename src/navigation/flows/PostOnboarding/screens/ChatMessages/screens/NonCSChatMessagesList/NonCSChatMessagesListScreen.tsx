@@ -402,9 +402,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { selfData, userList } = useBothUserDetails(chatRoomId);
   const otherChatroomUser = useMemo(
     () =>
-      userList?.filter(
-        (user) => user.userId !== selfData?.userId
-      ) as ChatRoomUser[],
+      selfData
+        ? (userList?.filter(
+            (user) => user.userId !== selfData.userId
+          ) as ChatRoomUser[])
+        : [],
     [userList, selfData]
   );
   const otherUserData = useMemo(
