@@ -80,6 +80,9 @@ const styles = StyleSheet.create({
   confirmationTitle: {
     textAlign: 'center',
   },
+  connectingText: {
+    color: colors.typography.blueDisabled_2,
+  },
   container: {
     flex: 1,
     width: '100%',
@@ -115,6 +118,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.typography.onyx,
     height: 1.2,
     opacity: 0.16,
+  },
+  endBlackText: {
+    color: colors.typography.typoSecondary,
   },
   endText: {
     color: colors.semantics.cinnamonRedRed_1,
@@ -168,6 +174,10 @@ const styles = StyleSheet.create({
   },
   infoText: {
     color: colors.typography.typoSecondary,
+  },
+  infoText2: {
+    color: colors.background.arcticBlue,
+    textAlign: 'center',
   },
   insideWrap: {
     justifyContent: 'center',
@@ -264,9 +274,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_0,
     borderRadius: borderRadii.md,
-    gap: dimensions[3],
-    height: dimensions[15],
+    gap: dimensions[2],
     justifyContent: 'center',
+    padding: dimensions[3],
     width: '100%',
   },
   skipButton: {

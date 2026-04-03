@@ -17,9 +17,7 @@ import Animated, {
   LinearTransition,
   interpolate,
   useAnimatedStyle,
-  useDerivedValue,
   useSharedValue,
-  withRepeat,
   withTiming,
 } from 'react-native-reanimated';
 import { AxiosHeaders, AxiosRequestConfig } from 'axios';
@@ -170,27 +168,86 @@ const VoiceInputWrapper = ({
 
   const animatedTopSpacerStyle = useAnimatedStyle(() => ({
     flex: 1 - introAnim.value,
-    height: introAnim.value * 120,
+    height: introAnim.value * 100,
   }));
 
   const [sessionStatus, setSessionStatus] = useState<
-    'idle' | 'speaking' | 'listening' | 'connecting'
+    'idle' | 'speaking' | 'listening' | 'connecting' | 'thinking'
   >('idle');
 
-  const pulseAnim = useSharedValue(1);
+  // ── Riya Thinking Layer ──────────────────────────────────────────────────
+  const turnCountRef = useRef(0);
+  const shownThinkingMsgsRef = useRef<Set<string>>(new Set());
+  const [thinkingMessage, setThinkingMessage] = useState('');
 
-  useEffect(() => {
-    pulseAnim.value = withRepeat(withTiming(0.4, { duration: 800 }), -1, true);
-  }, [pulseAnim]);
+  const THINKING_MESSAGES = {
+    acknowledgment: [
+      'Riya heard you...',
+      'Ooh, interesting...',
+      'Riya is taking notes...',
+    ],
+    curious: [
+      'Riya is curious about something...',
+      'Riya has a follow-up...',
+      'Riya wants to dig deeper...',
+      "One more thing on Riya's mind...",
+      'Riya is connecting the dots...',
+      'Riya is onto something...',
+      "Something caught Riya's attention...",
+      'Riya noticed a pattern...',
+    ],
+    working: [
+      'Riya is mapping your type...',
+      'Piecing your type together...',
+      'Your match is getting clearer...',
+      'Riya is narrowing it down...',
+      'Getting a better picture...',
+      'Riya is putting it together...',
+      'Your type is taking shape...',
+      'Riya is refining the picture...',
+      'Almost got it...',
+      'Riya is reading between the lines...',
+      'Riya is picking up on something...',
+      'The picture is forming...',
+      'Riya is figuring you out...',
+      'Riya is zeroing in...',
+    ],
+    warm: [
+      'Riya is really listening...',
+      'Riya gets it...',
+      'Riya loves this so far...',
+      'Riya is finding the right question...',
+    ],
+  } as const;
 
-  const isPulsing = useDerivedValue(
-    () => sessionStatus === 'connecting' || sessionStatus === 'idle',
-    [sessionStatus]
-  );
+  const pickThinkingMessage = useCallback((turn: number): string => {
+    // Build candidate pool based on turn
+    let pool: string[];
+    if (turn <= 1) {
+      pool = [
+        ...THINKING_MESSAGES.acknowledgment,
+        ...THINKING_MESSAGES.curious,
+      ];
+    } else if (turn <= 3) {
+      pool = [...THINKING_MESSAGES.curious, ...THINKING_MESSAGES.working];
+    } else if (turn <= 4) {
+      pool = [...THINKING_MESSAGES.working, ...THINKING_MESSAGES.warm];
+    } else {
+      pool = [...THINKING_MESSAGES.working];
+    }
 
-  const animatedPulseStyle = useAnimatedStyle(() => ({
-    opacity: isPulsing.value ? pulseAnim.value : 1,
-  }));
+    // filter out already-shown messages
+    const unseen = pool.filter((m) => !shownThinkingMsgsRef.current.has(m));
+    // if all seen, reset and use full pool
+    const candidates = unseen.length > 0 ? unseen : pool;
+    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+    shownThinkingMsgsRef.current.add(picked);
+    return picked;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const pickThinkingMessageRef = useRef(pickThinkingMessage);
+  // ─────────────────────────────────────────────────────────────────────────
 
   const [botMessage, setBotMessage] = useState('Waiting to hear from you !');
   const [isMuted, setIsMuted] = useState(false);
@@ -392,6 +449,11 @@ const VoiceInputWrapper = ({
     }
   }, [type, isResume, flow, onError]);
 
+  const endCall = useCallback(async () => {
+    if (!pipecatClientRef.current) return;
+    await pipecatClientRef.current.disconnect();
+  }, []);
+
   const reconnecting = useRef(false);
 
   const onSave = useCallback(
@@ -421,10 +483,11 @@ const VoiceInputWrapper = ({
         }, 5000);
       }
     },
-    [flow, onSuccess]
+    [endCall, flow, onSuccess]
   );
   useEffect(() => {
     pcClient.on('botStartedSpeaking', () => {
+      turnCountRef.current += 1;
       setSessionStatus('speaking');
     });
 
@@ -469,7 +532,9 @@ const VoiceInputWrapper = ({
     });
 
     pcClient.on('userStoppedSpeaking', () => {
-      // Keep previous message context
+      const msg = pickThinkingMessageRef.current(turnCountRef.current);
+      setThinkingMessage(msg);
+      setSessionStatus('thinking');
     });
 
     pcClient.on('botDisconnected', async () => {
@@ -690,11 +755,6 @@ const VoiceInputWrapper = ({
     }
   }, [type, isResume, flow, onError]);
 
-  const endCall = async () => {
-    if (!pipecatClientRef.current) return;
-    await pipecatClientRef.current.disconnect();
-  };
-
   const showPermissionDeniedAlert = useCallback(() => {
     Alert.alert(
       'Microphone access required',
@@ -846,7 +906,22 @@ const VoiceInputWrapper = ({
       return <ActivityIndicator color={colors.common.white} />;
     }
 
-    if (sessionStatus === 'speaking' || sessionStatus === 'listening') {
+    if (sessionStatus === 'listening') {
+      return (
+        <StyledText numberOfLines={2} style={styles.statusText} variant="b2-m">
+          {`Riya's listening...`}
+        </StyledText>
+      );
+    }
+
+    if (sessionStatus === 'thinking') {
+      <StyledText numberOfLines={2} style={styles.statusText} variant="b2-m">
+        {thinkingMessage}
+      </StyledText>;
+      // return <ThinkingText speedMs={40} text={thinkingMessage} />;
+    }
+
+    if (sessionStatus === 'speaking') {
       return (
         <TwoLineStreamingText
           containerStyle={styles.streamingTextContainer}
@@ -967,6 +1042,7 @@ const VoiceInputWrapper = ({
                       ref={lottieRef}
                       loop
                       cacheComposition={false}
+                      speed={sessionStatus === 'listening' ? 0.5 : 1}
                       style={styles.avatar}
                       autoPlay={
                         sessionStatus === 'speaking' ||
@@ -1007,28 +1083,36 @@ const VoiceInputWrapper = ({
                             />
                           </View>
                           <View style={styles.shimmerContainer}>
-                            <Animated.View
-                              style={[styles.textLine1View, animatedPulseStyle]}
-                            />
-                            <Animated.View
-                              style={[styles.textLine2View, animatedPulseStyle]}
-                            />
+                            <StyledText
+                              style={styles.connectingText}
+                              variant="b2-m"
+                            >
+                              Connecting with riya..
+                            </StyledText>
+                            <StyledText style={styles.infoText2} variant="b2-m">
+                              🎧 Wear headphones for the best experience
+                            </StyledText>
                           </View>
                         </View>
                         <View style={styles.activeControls}>
                           <View style={styles.pausedState}>
-                            <Animated.View
-                              style={[
-                                styles.muteUnmuteIcon,
-                                animatedPulseStyle,
-                              ]}
-                            />
-                            <Animated.View
-                              style={[
-                                styles.muteUnmuteIcon,
-                                animatedPulseStyle,
-                              ]}
-                            />
+                            <Pressable
+                              style={styles.iconTextWrap}
+                              onPress={onPressEndCall}
+                            >
+                              <View style={styles.saveIconInner}>
+                                <CallIcon
+                                  color={colors.semantics.cinnamonRed}
+                                  size={28}
+                                />
+                              </View>
+                              <StyledText
+                                style={styles.endBlackText}
+                                variant="b2-m"
+                              >
+                                End
+                              </StyledText>
+                            </Pressable>
                           </View>
                         </View>
                       </View>
