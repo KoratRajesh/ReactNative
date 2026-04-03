@@ -1778,6 +1778,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     canBuyReadReceipt &&
     !showReadReceiptContainer &&
     !showSecondReadReceiptNudge;
+  if (!otherUserData) {
+    return null;
+  }
 
   return (
     <BottomSheetProvider>
@@ -2021,7 +2024,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </Show>
                 </Show>
               </KeyboardAdjustableFrame>
-              {!isDeleted && !isSchmoozeStoriesChatRoom && (
+              {isDeleted === false && isSchmoozeStoriesChatRoom === false && (
                 <Animated.View style={genieAnimatedStyle}>
                   <GeneiV2
                     ref={newGenieViewRef}
