@@ -1,5 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useUserDetailsQuery, useWelcomeApiQuery } from '@hooks';
+import { FlowName } from '@api/v1/auth/types';
 
 /** All screens the guard may redirect to when a required field is missing. */
 export type OnboardingRedirectScreen =
@@ -10,7 +11,8 @@ export type OnboardingRedirectScreen =
   | 'GenderForm'
   | 'MatchPreferences'
   | 'MatchPreferencesInit'
-  | 'DatingIntention';
+  | 'DatingIntention'
+  | 'PhotoUpload';
 
 interface Options {
   /** Screen name reported in analytics events. */
@@ -44,6 +46,8 @@ export const useOnboardingFieldGuard = ({
       dobTs: data.dobTs,
       matchWithGenders: data.matchWithGenders,
       datingIntentions: data.datingIntentions,
+      userMedia: data.userMedia,
+      flowName: data.flowName,
     }),
   });
 
@@ -56,6 +60,7 @@ export const useOnboardingFieldGuard = ({
     const hasDob = !!freshData?.dobTs;
     const hasMatchPreferences = (freshData?.matchWithGenders?.length ?? 0) > 0;
     const hasDatingIntentions = !!freshData?.datingIntentions;
+    const hasValidPhoto = (freshData?.userMedia?.length ?? 0) > 0;
 
     if (!hasName) {
       console.log('Redirecting to name form');
@@ -105,6 +110,16 @@ export const useOnboardingFieldGuard = ({
         properties: { missing_field: 'dating_intentions', screen },
       });
       navigateTo('DatingIntention');
+      return true;
+    }
+    if (freshData?.flowName !== FlowName.EXPLORE_MODE && !hasValidPhoto) {
+      console.log('Redirecting to photo upload');
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Onboarding,
+        eventName: 'Missing field redirect',
+        properties: { missing_field: 'photo', screen },
+      });
+      navigateTo('PhotoUpload');
       return true;
     }
 
