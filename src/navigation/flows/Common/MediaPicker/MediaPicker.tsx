@@ -13,6 +13,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 import {
   GalleryMediaItem,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useAlbumMediaQuery,
   useUserDetailsQuery,
   useWelcomeApiQuery,
@@ -73,7 +74,7 @@ const MediaPicker = () => {
   const onSelectImages = route.params!['onSelectPhotos'];
   const isOnboarding = route.params!['isOnboarding'];
   const selectedPhotos = route.params?.['selectedPhotos'] || null;
-  const flow = route.params?.['flow'] || 'normal';
+  const flow = route.params?.['flow'] || 'gallery';
   const freestyleCrop = route.params?.['freestyleCrop'] ?? false;
 
   // State
@@ -387,7 +388,11 @@ const MediaPicker = () => {
       verificationState: data.verificationState,
     }),
   });
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const handleSavePress = useCallback(async () => {
     if (selectedItems.length === 0) return;
 
@@ -406,7 +411,6 @@ const MediaPicker = () => {
         return url;
       })
     );
-
     AnalyticsManager.logEvent({
       eventType: isOnboarding
         ? EventEnum.OnboardingPictures
@@ -420,10 +424,15 @@ const MediaPicker = () => {
         photos_fetched: 0,
         source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         onboarding_mode: userData?.flowName,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+        add_photo_method: flow || 'gallery',
       },
     });
+
     onSelectImages([...convertedUrls]);
-    if (flow === 'aiphotopicker') {
+    if (flow === 'ai_photo_picker') {
       navigation.dispatch(StackActions.pop(POP_PAGES));
     } else {
       navigation.goBack();
@@ -435,6 +444,9 @@ const MediaPicker = () => {
     isAiProfileLifetime,
     welcomeData?.onboardingFlowInit,
     userData?.flowName,
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
     onSelectImages,
     flow,
     navigation,

@@ -44,6 +44,7 @@ import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useAuth,
   useChatListQuery,
   useDeeplinkDataQuery,
@@ -610,7 +611,11 @@ const HomeScreen = ({ navigation }: Props) => {
       });
     }
   }, [client, mutateAsync]);
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const logProfileInterventionEvent = (type: string, action: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileInterventionPrompt,
@@ -619,6 +624,9 @@ const HomeScreen = ({ navigation }: Props) => {
         type,
         action,
         is_ai_tag_visible: true,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
   };

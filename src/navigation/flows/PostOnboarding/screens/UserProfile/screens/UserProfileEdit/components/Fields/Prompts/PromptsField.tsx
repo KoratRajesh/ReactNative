@@ -18,6 +18,7 @@ import {
 } from 'react';
 import {
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -65,7 +66,11 @@ const PromptsField = (props, ref) => {
       });
     },
   });
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPhotosVisible,
+    isAiTagOnPromptVisible,
+  } = useAiProfileVisibilityBits();
   const onPressPickPrompt = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
@@ -75,6 +80,8 @@ const PromptsField = (props, ref) => {
         is_profile_verified: userData?.verificationState === 'VERIFIED',
         is_ai_tag_visible: showAiMode,
         onboarding_mode: userData?.onboardingMode,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     setLocalPrompt({ prompt: '', response: '' });
@@ -150,6 +157,9 @@ const PromptsField = (props, ref) => {
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
         onboarding_mode: userData?.onboardingMode,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
         //"option : Write with AI
       },
     });

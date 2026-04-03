@@ -40,6 +40,7 @@ import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useFetchInitData,
   useInitDataMutation,
   useInstagramTokenQuery,
@@ -466,7 +467,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       onSubmit,
     ]
   );
-
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const handleOnSaveAdd = useCallback(
     async (
       updatedPhotos: {
@@ -601,6 +606,44 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             addPhoto(data, isVerificationFlow);
           }
           await onSubmit({ isUpdate: false });
+          const aiPickerStats = (() => {
+            try {
+              const raw = primitiveStorage.getString(
+                MetaInfoStorageKeys.AiPickerSessionStats
+              );
+              return raw ? JSON.parse(raw) : null;
+            } catch {
+              return null;
+            }
+          })();
+          if (!flow) {
+            flow = __flow.current;
+          }
+          console.log('>>flow', flow);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.EditProfilePictures,
+            eventName: 'Photo Saved',
+            properties: {
+              is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+              is_ai_for_profile_visible: isAiForProfileVisible,
+              is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+              is_ai_for_profile_purchased: isAiProfileLifetime,
+              is_profile_verified: userData?.verificationState === 'VERIFIED',
+              add_photo_method: flow,
+              is_ai_photo_picker_used: flow === 'ai_photo_picker',
+              sample_photo_method: aiPickerStats?.sample_photo_method ?? null,
+              photos_processed: aiPickerStats?.photos_processed ?? null,
+              photos_fetched: aiPickerStats?.photos_fetched ?? null,
+              processing_time_in_ms:
+                aiPickerStats?.processing_time_in_ms ?? null,
+              is_processing_finished:
+                aiPickerStats?.is_processing_finished != null
+                  ? aiPickerStats.is_processing_finished
+                    ? 'yes'
+                    : 'no'
+                  : null,
+            },
+          });
         } else if (hasCaptionChanges || hasOrderChanged) {
           await onSubmit({ isUpdate: false });
         }
@@ -617,6 +660,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       userMedia,
       getSelectedPhotosArray,
       isAiProfileLifetime,
+      isAiForProfileVisible,
+      isAiTagOnPhotosVisible,
+      isAiTagOnPromptVisible,
+
       userData?.verificationState,
       userData?.onboardingMode,
       captionState,
@@ -709,7 +756,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             })), // New photos at the end
           ],
           selectedIndex: existingPhotos.length,
-          onSave: handleOnSaveAdd,
+          onSave: (updatedPhotos, options) =>
+            handleOnSaveAdd(updatedPhotos, options, flow),
         });
       }
     },
@@ -848,6 +896,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           is_ai_for_profile_purchased: isAiProfileLifetime,
           is_profile_verified: userData?.verificationState === 'VERIFIED',
           onboarding_mode: userData?.onboardingMode,
+          is_ai_for_profile_visible: isAiForProfileVisible,
+          is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+          is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
         },
       });
       if (operation === 'UPDATE' && selectedPhoto?.uuid) {
@@ -877,16 +928,20 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       isAiProfileLifetime,
       userData?.verificationState,
       userData?.onboardingMode,
+      isAiForProfileVisible,
+      isAiTagOnPromptVisible,
+      isAiTagOnPhotosVisible,
       operation,
       selectedPhoto?.uuid,
       navigateToAiFlow,
+      onSelectAiPhotos,
       navigation,
       onSuccessAIPlans,
-      onSelectAiPhotos,
     ]
   );
 
   const galleryPress = useCallback(async () => {
+    __flow.current = 'gallery';
     if (isLoading) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
@@ -895,6 +950,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
         onboarding_mode: userData?.onboardingMode,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     if (configData?.isCustomMediaPickerEnabled) {
@@ -920,6 +978,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     isAiProfileLifetime,
     userData?.verificationState,
     userData?.onboardingMode,
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
     operation,
@@ -927,6 +988,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   ]);
 
   const cameraPress: () => void = async () => {
+    __flow.current = 'camera';
     if (isLoading) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
@@ -935,6 +997,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
         onboarding_mode: userData?.onboardingMode,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
     if (hasPermission) {
@@ -1025,11 +1090,28 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   // const route = useRoute();
   const onPressPlusButton = useCallback(
-    (flow: 'normal' | 'verification') => {
+    (flow: 'normal' | 'verification', ctaType = 'normal') => {
       // if (route.name !== 'ProfileCompletion') {
       //   navigation.navigate('ProfileCompletion', { field: 'photos' });
       //   return;
       // }
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfilePictures,
+        eventName: 'Add Photo',
+        properties: {
+          is_profile_verified: userData?.verificationState === 'VERIFIED',
+          is_ai_for_profile_purchased: isAiProfileLifetime,
+          onboarding_mode: userData?.onboardingMode,
+          is_ai_for_profile_visible: isAiForProfileVisible,
+          is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+          is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+          photos: userMedia.filter(
+            (m) => m.humanFaceReviewState !== 'PLACEHOLDER'
+          ).length,
+          cta_type: ctaType,
+        },
+      });
       optionsBottomSheetRef.current?.present();
       if (flow === 'verification') {
         setIsVerificationFlow(true);
@@ -1049,7 +1131,17 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         onCardPress(lastIndex);
       }
     },
-    [getSelectedPhotosArray, onCardPress]
+    [
+      getSelectedPhotosArray,
+      isAiForProfileVisible,
+      isAiProfileLifetime,
+      isAiTagOnPhotosVisible,
+      isAiTagOnPromptVisible,
+      onCardPress,
+      userData?.onboardingMode,
+      userData?.verificationState,
+      userMedia,
+    ]
   );
 
   useEffect(() => {
@@ -1459,7 +1551,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     !isFromForceVerification &&
     aiProfileAssistantAvailable &&
     userMedia.length > 0;
-
+  const __flow = useRef<'gallery' | 'camera' | 'ai_photo_picker' | ''>('');
   return (
     <View>
       <View style={styles.contentWrapper}>
@@ -1481,10 +1573,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           onShuffleImages={debouncedShuffle}
           onPressPlusBotton={() => {
             if (Platform.OS == 'android') {
-              onPressPlusButton('normal');
+              onPressPlusButton('normal', 'mini');
               optionsBottomSheetRef.current?.present();
             } else {
-              onPressPlusButton('normal');
+              onPressPlusButton('normal', 'mini');
             }
           }}
         />
@@ -1508,9 +1600,12 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       <BottomSheet ref={optionsBottomSheetRef}>
         <UploadingOptionsModal
           showAiPhotoOption={showAIOption}
-          onAiPhotoPress={() => onAiPhotoPress('bs')}
           onCameraPress={cameraPress}
           onGalleryPress={galleryPress}
+          onAiPhotoPress={() => {
+            __flow.current = 'ai_photo_picker';
+            onAiPhotoPress('bs');
+          }}
         />
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>

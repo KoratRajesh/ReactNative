@@ -7,7 +7,11 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
-import { useMemeSwipeEditProfileHandler, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileVisibilityBits,
+  useMemeSwipeEditProfileHandler,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
@@ -18,21 +22,33 @@ const AddPhotosQuicklyModal = ({ onPressAddPhotosQuickly, onClose }) => {
   const { data } = useUserDetailsQuery();
   const { modalIsOpen } = useMemeSwipeEditProfileHandler();
 
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
+  const nudgePayload = {
+    type: 'less_photo_nudge',
+    is_ai_tag_visible: true,
+    is_ai_for_profile_visible: isAiForProfileVisible,
+    is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+    is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+  };
   useEffect(() => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.LessPhotosNudge,
-      eventName: 'Appeared',
+      eventType: EventEnum.EditProfileInterventionPrompt,
+      eventName: 'Update Profile Nudge Appeared',
+      properties: nudgePayload,
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
   const onAddPhotosQuickly = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileInterventionPrompt,
       eventName: 'Update Profile Nudge Clicked',
       properties: {
         action: 'add quickly',
-        type: 'less_photo_nudge',
-        is_ai_tag_visible: true,
+        ...nudgePayload,
       },
     });
     onPressAddPhotosQuickly();

@@ -40,6 +40,7 @@ import {
 } from 'react';
 import {
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useFetchInitData,
   useToggleDatingIntentions,
   useUserDetailsQuery,
@@ -162,7 +163,11 @@ const Card = forwardRef<EditCardRef, Props>(
       const isCreatedBeforeDec5 = createdTimestamp < Date.UTC(2025, 11, 5);
       return isCreatedBeforeDec5 ? 'old' : 'new';
     }, [profileCreatedAt]);
-
+    const {
+      isAiForProfileVisible,
+      isAiTagOnPromptVisible,
+      isAiTagOnPhotosVisible,
+    } = useAiProfileVisibilityBits();
     const onPressFreeCompliments = useCallback(() => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,
@@ -179,12 +184,24 @@ const Card = forwardRef<EditCardRef, Props>(
           is_ai_tag_visible: isShowUploadPhotos || isAddPrompt,
           ai_photo_picker_cta_visible: isShowUploadPhotos,
           ai_prompt_cta_visible: isAddPrompt,
+
           user_type,
           prev_belief,
+          is_ai_for_profile_visible: isAiForProfileVisible,
+          is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+          is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
         },
       });
       setShowProfileCompleteModal(true);
-    }, [isAddPrompt, isShowUploadPhotos, prev_belief, user_type]);
+    }, [
+      isAddPrompt,
+      isAiForProfileVisible,
+      isAiTagOnPhotosVisible,
+      isAiTagOnPromptVisible,
+      isShowUploadPhotos,
+      prev_belief,
+      user_type,
+    ]);
 
     useEffect(() => {
       if (openProfileCompleteModal) {
@@ -373,7 +390,6 @@ const Card = forwardRef<EditCardRef, Props>(
         routeToProfileVerification();
       }
     };
-
     const onPressProfileCompleteField = (field: string) => {
       setShowProfileCompleteModal(false);
       AnalyticsManager.logEvent({
@@ -386,6 +402,9 @@ const Card = forwardRef<EditCardRef, Props>(
           ai_prompt_cta_visible: isAddPrompt,
           user_type,
           prev_belief,
+          is_ai_for_profile_visible: isAiForProfileVisible,
+          is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+          is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
         },
       });
       switch (field) {

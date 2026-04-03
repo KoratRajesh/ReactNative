@@ -7,6 +7,7 @@ import {
 } from '@components';
 import {
   useAiProfileFeatureStatus,
+  useAiProfileVisibilityBits,
   useKeyboardInsets,
   useUserDetailsMutation,
   useUserDetailsQuery,
@@ -127,12 +128,20 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     }),
   });
   const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const {
+    isAiForProfileVisible,
+    isAiTagOnPromptVisible,
+    isAiTagOnPhotosVisible,
+  } = useAiProfileVisibilityBits();
   const selectPromptAndCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PromptBottomSheet,
       eventName: 'Option selected',
       properties: {
         option: type,
+        is_ai_for_profile_visible: isAiForProfileVisible,
+        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
         //"option : Write with AI
