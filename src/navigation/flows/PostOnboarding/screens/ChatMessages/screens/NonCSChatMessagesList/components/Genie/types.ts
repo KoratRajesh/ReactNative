@@ -57,6 +57,7 @@ export type NewGenieViewProps = {
     | 'dating_coach_button_chats_screen'
     | 'long_press_message'
     | 'u2_profile';
+  logGeneiDebuggingEvent: () => void; //for debugging only we have to remove it later
 };
 
 export type AiListHeaderProps = {
