@@ -402,9 +402,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { selfData, userList } = useBothUserDetails(chatRoomId);
   const otherChatroomUser = useMemo(
     () =>
-      userList?.filter(
-        (user) => user.userId !== selfData?.userId
-      ) as ChatRoomUser[],
+      selfData
+        ? (userList?.filter(
+            (user) => user.userId !== selfData.userId
+          ) as ChatRoomUser[])
+        : [],
     [userList, selfData]
   );
   const otherUserData = useMemo(
@@ -1778,6 +1780,32 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     canBuyReadReceipt &&
     !showReadReceiptContainer &&
     !showSecondReadReceiptNudge;
+
+  const logGeneiDebuggingEvent = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DEBUGGING_GENEI,
+      eventName: 'create chatroom api about to call',
+      properties: {
+        data: data,
+        otherUserData,
+        otherChatroomUser: otherChatroomUser?.[0],
+        selfData,
+        userList,
+        chatRoomId,
+        isDeleted,
+        isSchmoozeStoriesChatRoom,
+      },
+    });
+  }, [
+    chatRoomId,
+    data,
+    isDeleted,
+    isSchmoozeStoriesChatRoom,
+    otherChatroomUser,
+    otherUserData,
+    selfData,
+    userList,
+  ]);
   if (!otherUserData) {
     return null;
   }
@@ -2032,6 +2060,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     chatRoomId={chatRoomId}
                     clearAiHelperCallback={clearAiHelperCallback}
                     lastMessage={lastMessage}
+                    logGeneiDebuggingEvent={logGeneiDebuggingEvent}
                     messageId={messageId}
                     navHeaderHeight={navHeaderHeight}
                     otherUserData={otherUserData ?? undefined}
