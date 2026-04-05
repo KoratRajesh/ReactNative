@@ -43,6 +43,7 @@ class AnalyticsManager {
     AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
     AnalyticsManager.webEngage = new WebEngage();
     AnalyticsManager.mixpanel.init();
+    await analytics().setAnalyticsCollectionEnabled(true);
     AnalyticsManager.sessionId = Crypto.randomUUID();
     Platform.OS === 'ios' &&
       AnalyticsManager.mixpanel.setFlushOnBackground(true);
@@ -64,6 +65,7 @@ class AnalyticsManager {
     this.mixpanel.identify(user_id.toString());
     RNUxcam.default.setUserIdentity(user_id.toString());
     crashlytics().setUserId(user_id.toString());
+    analytics().setUserId(user_id.toString());
     PerformanceManager.setUserId(user_id.toString());
     const installedApps = await checkInstalledApps();
     this.mixpanel.getPeople().set({
@@ -75,6 +77,7 @@ class AnalyticsManager {
       });
       this.webEngage.user.setFirstName(name);
       RNUxcam.default.setUserProperty('name', name);
+      analytics().setUserProperties({ name });
       crashlytics().setAttributes({
         name,
         sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
@@ -128,6 +131,10 @@ class AnalyticsManager {
 
   static registerScreen = (screenName: string) => {
     RNUxcam.default.tagScreenName(screenName);
+    analytics().logScreenView({
+      screen_name: screenName,
+      screen_class: screenName,
+    });
   };
 
   static checkSessionState = () => {
