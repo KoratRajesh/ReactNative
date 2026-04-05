@@ -33,10 +33,9 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
         window = UIWindow(frame: UIScreen.main.bounds)
         self.launchOptions = launchOptions // Store launch options
 
-        // Configure Firebase and other services
-        DispatchQueue.global(qos: .background).async {
-            FirebaseApp.configure()
-        }
+        // Configure Firebase on the main thread before any network activity.
+        // Performance monitoring requires synchronous configuration at launch.
+        FirebaseApp.configure()
 
         if #available(iOS 10.0, *) {
           
