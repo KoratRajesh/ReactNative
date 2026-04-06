@@ -122,6 +122,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       messageId,
       clearAiHelperCallback,
       source,
+      logGeneiDebuggingEvent,
     },
     ref
   ) => {
@@ -262,6 +263,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
     useEffect(() => {
       const init = async () => {
         try {
+          logGeneiDebuggingEvent?.();
           const result = await createChatRoomMutation.mutateAsync({
             matchChatRoomId: chatRoomId,
           });

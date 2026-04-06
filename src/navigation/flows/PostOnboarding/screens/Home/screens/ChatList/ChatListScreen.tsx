@@ -177,14 +177,14 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     <View key="Friends" style={styles.card}>
       <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
     </View>,
-    showCommunityTab ? (
+  ];
+  if (showCommunityTab) {
+    pagerChild.push(
       <View key="Community" style={styles.card}>
         <CommunityTab />
       </View>
-    ) : (
-      <View />
-    ),
-  ];
+    );
+  }
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
