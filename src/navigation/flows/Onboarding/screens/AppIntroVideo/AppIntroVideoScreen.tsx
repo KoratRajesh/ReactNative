@@ -27,6 +27,7 @@ import { borderRadii, colors, dimensions, gradients } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchInitData,
+  useOnboardingFieldGuard,
   useSendFacebookEventMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
@@ -73,7 +74,15 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
     select: (data) => ({
       matchWithGenders: data.matchWithGenders,
       gender: data.gender,
+      firstName: data.firstName,
+      dobTs: data.dobTs,
+      datingIntentions: data.datingIntentions,
     }),
+  });
+
+  const { checkAndRedirect } = useOnboardingFieldGuard({
+    screen: 'AppIntroVideo',
+    navigateTo: (screen) => navigation.navigate(screen),
   });
 
   const { mutate: facebookAdMutate } = useSendFacebookEventMutation({});
@@ -88,7 +97,10 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
     return onbIntroVideo?.male;
   }, [userDetails?.matchWithGenders, onbIntroVideo]);
 
-  const onSubmit = useCallback(() => {
+  const onSubmit = useCallback(async () => {
+    const redirected = await checkAndRedirect();
+    if (redirected) return;
+
     if (userDetails?.gender != 'Non-Binary') {
       AnalyticsManager.registerAdsEvent(
         `${userDetails?.gender?.toLowerCase()}_user_signed_up`
@@ -110,7 +122,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
     AnalyticsManager.sendAppEventToAdjust(
       AdjustEventTokenEnum.OnboardingCompleted
     );
-  }, [userMutation, facebookAdMutate, userDetails?.gender]);
+  }, [checkAndRedirect, userDetails?.gender, userMutation, facebookAdMutate]);
 
   const completeOnboarding = async () => {
     const isNotificationEnabled =
@@ -139,6 +151,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   };
 
   const [duration, setDuration] = useState(0);
+
   const onVideoEnd = () => {
     onSubmit();
   };

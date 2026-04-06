@@ -76,6 +76,7 @@ const OnboardingFlowStack =
 const OnboardingFlow = ({ onComplete }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [isReady, setIsReady] = useState(false);
+  const isRestoringRef = useRef(false);
   const { data, isLoading: welcomeLoading } = useWelcomeApiQuery();
   const sentDropOffEvent = useRef(false);
   const [isStepModalVisible, setIsStepModalVisible] = useState(false);
@@ -93,6 +94,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       flowName: data.flowName,
       dobTs: data.dobTs,
       dob: data.dob,
+      name: data.firstName,
+      gender: data.gender,
+      matchPreferences: data.matchWithGenders,
+      photos: data.userMedia,
     }),
   });
 
@@ -158,6 +163,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
 
   useEffect(() => {
     const restoreState = async () => {
+      // Placeholder data has userId 0 — skip until real data arrives
+      if (!userData?.userId) {
+        return;
+      }
+      if (isRestoringRef.current) {
+        return;
+      }
+      isRestoringRef.current = true;
       try {
         const initialUrl = await Linking.getInitialURL();
 
@@ -174,6 +187,9 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           if (state !== undefined) {
             const lastRouteName =
               state.state.routes[state.state.routes.length - 1].name;
+            console.log(
+              `===> [OnboardingGuard] Saved nav state found, last route: ${lastRouteName}`
+            );
             increaseProgress(progressMap[lastRouteName] ?? 0);
             setTimeout(() => {
               if (
@@ -190,19 +206,31 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               'AlbumPicker',
             ];
             if (routesToNavigateToPhotoUpload.includes(lastRouteName)) {
+              console.log(
+                `===> [OnboardingGuard] Redirecting to PhotoUpload from saved state`
+              );
               navigation.navigate('PhotoUpload', {
                 incognitoStatus: userData?.incognitoStatus ?? false,
                 showPicker: false,
               });
             } else {
+              console.log(
+                `===> [OnboardingGuard] Restoring nav state to: ${lastRouteName}`
+              );
               setTimeout(() => {
                 navigation.dispatch(CommonActions.reset(state.state));
               }, 2000);
             }
           } else {
             await new Promise((resolve) => setTimeout(resolve, 1000));
-            if (userData?.dobTs) {
+            console.log('===> [OnboardingGuard]', userData);
+            if (!userData?.dobTs) {
+              console.log(
+                '===> [OnboardingGuard] dobTs missing, skipping guard'
+              );
+            } else if (userData?.dobTs) {
               const age = getAge(userData.dob);
+              console.log(`===> [OnboardingGuard] dobTs present, age: ${age}`);
               if (age && age < 18) {
                 const isUnderageFlowActive =
                   config?.isUnderageFlowActive ?? false;
@@ -215,14 +243,70 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                   parent: 'age',
                 });
               } else {
-                navigation.navigate('NotificationPermission', {
-                  showProgress: true,
-                });
+                // Check for required onboarding completion
+                const hasName =
+                  userData?.name && userData.name.trim().length > 0;
+                const hasGender = userData?.gender;
+                const hasMatchPreferences =
+                  (userData?.matchPreferences?.length ?? 0) > 0;
+                const isNewFlow = data?.onboardingFlowInit === 'NEW';
+                console.log(
+                  `===> [OnboardingGuard] Field check — hasName: ${!!hasName}, hasGender: ${!!hasGender}, hasMatchPreferences: ${hasMatchPreferences}, isNewFlow: ${isNewFlow}`
+                );
+
+                if (!hasName) {
+                  console.log(
+                    '===> [OnboardingGuard] Missing first_name, redirecting'
+                  );
+                  navigation.navigate(
+                    !isNewFlow ? 'NameGenderFormNonAd' : 'NameGenderForm'
+                  );
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Onboarding,
+                    eventName: 'Missing field redirect',
+                    properties: { missing_field: 'first_name' },
+                  });
+                } else if (!hasGender) {
+                  console.log(
+                    '===> [OnboardingGuard] Missing gender, redirecting'
+                  );
+                  navigation.navigate(
+                    isNewFlow ? 'NameGenderForm' : 'GenderForm'
+                  );
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Onboarding,
+                    eventName: 'Missing field redirect',
+                    properties: { missing_field: 'gender' },
+                  });
+                } else if (!hasMatchPreferences) {
+                  console.log(
+                    '===> [OnboardingGuard] Missing match preferences, redirecting'
+                  );
+                  navigation.navigate('MatchPreferences');
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Onboarding,
+                    eventName: 'Missing field redirect',
+                    properties: { missing_field: 'match preferences' },
+                  });
+                } else {
+                  console.log(
+                    '===> [OnboardingGuard] All fields complete, navigating to NotificationPermission'
+                  );
+                  navigation.navigate('NotificationPermission', {
+                    showProgress: true,
+                  });
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.Onboarding,
+                    eventName: 'Notification permission',
+                    properties: { missing_field: null },
+                  });
+                }
               }
             }
           }
         }
       } finally {
+        isRestoringRef.current = false;
         setIsReady(true);
       }
     };
@@ -235,6 +319,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     // };
   }, [
     config?.isUnderageFlowActive,
+    data?.onboardingFlowInit,
     facebookMutate,
     increaseProgress,
     isReady,
