@@ -598,6 +598,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         // filters: <selected filters>
         // results: <count>"
       });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.TopNavBar,
+        eventName: 'Pressed on tab',
+        properties: {
+          screen: 'Schmoozed You',
+          tab: 'Filter',
+        },
+      });
       skipOpenedEventRef.current = true;
       navigation.navigate('AdvancedFilters', { source: type });
     },
@@ -1259,6 +1267,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       undo_balance: totalUndosLeft,
       undo_ab_exp_variant: undoVariant,
       undo_button_state: undoProfile ? 'enabled' : 'disabled',
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.TopNavBar,
+      eventName: 'Pressed on tab',
+      properties: {
+        screen: 'Schmoozed You',
+        tab: 'Undo',
+      },
     });
     if (undoProfile) {
       // if (undoVariant === 'B' && totalUndosLeft < 1) {

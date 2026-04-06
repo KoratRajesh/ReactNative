@@ -77,12 +77,22 @@ const ChatListScreen = ({ navigation, route }: Props) => {
 
   const [isUnread, setIsUnread] = useState(false);
 
-  const seenMutationtimeout = useRef<number | null>(null);
+  const seenMutationtimeout = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const navigateToCSChatRoom = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
       eventName: 'Chatroom opened - Schmooze boo',
       properties: { chatroomId: chatroomid },
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.TopNavBar,
+      eventName: 'Pressed on tab',
+      properties: {
+        screen: 'Chats',
+        tab: 'Talk to us',
+      },
     });
     if (chatroomid) {
       if (seenMutationtimeout.current) {
