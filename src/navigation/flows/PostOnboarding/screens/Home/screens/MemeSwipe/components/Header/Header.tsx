@@ -71,18 +71,18 @@ const Header = () => {
     });
   };
 
-  // const navigateToInsightsScreen = () => {
-  //   AnalyticsManager.logEvent({
-  //     eventType: EventEnum.MemeScreen,
-  //     eventName: 'Schmooze Insights CTA',
-  //   });
-  //   navigation.navigate('MemePersonalityInsights', {
-  //     screen: 'PersonalityInsightsHome',
-  //     params: {
-  //       section: 'All',
-  //     },
-  //   });
-  // };
+  const navigateToInsightsScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeScreen,
+      eventName: 'Schmooze Insights CTA',
+    });
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {
+        section: 'All',
+      },
+    });
+  };
 
   // const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   const travelPassIntroShown =
@@ -98,33 +98,37 @@ const Header = () => {
   // const { data: aiBotData } = useAIBotFeatureQuery({});
   // const realm = useRealm();
 
-  // const navigateToAIBot = () => {
-  //   refetchAvailableItems();
-  //   const type = aiBotData?.chatroomDetails.chatroomType ?? '';
-  //   if (type === 'cupid') {
-  //     if (aiBotData?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
-  //       // @ts-expect-error - AIBot nested screen params from parent navigator
-  //       navigation.navigate('AIBot', {
-  //         screen: 'AIChatScreen',
-  //         params: {
-  //           chatroomId:
-  //             aiBotData?.chatroomDetails.chatroomMeta[type].chatroomId,
-  //         },
-  //       });
-  //     } else {
-  //       navigation.navigate('AIBot');
-  //     }
-  //   } else if (
-  //     aiBotData?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
-  //   ) {
-  //     // @ts-expect-error - AIBot nested screen from parent navigator
-  //     navigation.navigate('AIBot', {
-  //       screen: 'PersonaSelectionScreen',
-  //     });
-  //   } else {
-  //     navigation.navigate('AIBot');
-  //   }
-  // };
+  const navigateToAIBot = () => {
+    navigation.navigate('PersonaSelectionScreen', {
+      screen: 'PersonaSelectionScreen',
+      params: { isRoot: false },
+    });
+    //   refetchAvailableItems();
+    //   const type = aiBotData?.chatroomDetails.chatroomType ?? '';
+    //   if (type === 'cupid') {
+    //     if (aiBotData?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+    //       // @ts-expect-error - AIBot nested screen params from parent navigator
+    //       navigation.navigate('AIBot', {
+    //         screen: 'AIChatScreen',
+    //         params: {
+    //           chatroomId:
+    //             aiBotData?.chatroomDetails.chatroomMeta[type].chatroomId,
+    //         },
+    //       });
+    //     } else {
+    //       navigation.navigate('AIBot');
+    //     }
+    //   } else if (
+    //     aiBotData?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
+    //   ) {
+    //     // @ts-expect-error - AIBot nested screen from parent navigator
+    //     navigation.navigate('AIBot', {
+    //       screen: 'PersonaSelectionScreen',
+    //     });
+    //   } else {
+    //     navigation.navigate('AIBot');
+    //   }
+  };
 
   // const [hasNotifications, setHasNotifications] = useState(false);
 
@@ -349,7 +353,7 @@ const Header = () => {
           fallback={
             <Pressable
               style={styles.iconContainer}
-              onPress={navigateToMemePreferencesScreen}
+              onPress={navigateToInsightsScreen}
             >
               <InsightIcon
                 color={colors.primary.yaleBlue}
@@ -358,10 +362,7 @@ const Header = () => {
             </Pressable>
           }
         >
-          <Pressable
-            style={styles.iconContainer}
-            onPress={navigateToMemePreferencesScreen}
-          >
+          <Pressable style={styles.iconContainer} onPress={navigateToAIBot}>
             <BotIcon color={colors.primary.yaleBlue} size={dimensions[4.5]} />
           </Pressable>
         </Show>

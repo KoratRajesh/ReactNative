@@ -1009,8 +1009,8 @@ const HomeScreen = ({ navigation }: Props) => {
                   name="MemeSwipe"
                 />
                 <HomeScreenTabs.Screen
-                  component={ShortcutScreen}
-                  name="Shortcut"
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYou"
                 />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
                 <HomeScreenTabs.Screen
@@ -1019,8 +1019,8 @@ const HomeScreen = ({ navigation }: Props) => {
                   name="AiSearch"
                 />
                 <HomeScreenTabs.Screen
-                  component={SchmoozedYouMatchesScreen}
-                  name="SchmoozedYou"
+                  component={ShortcutScreen}
+                  name="Shortcut"
                 />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
@@ -1070,6 +1070,7 @@ const HomeScreen = ({ navigation }: Props) => {
         </BottomSheet>
 
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={showChatIntervention ? isFocused : false}
@@ -1165,7 +1166,11 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
           />
         </Modal>
-        <Modal transparent visible={isReferralModalVisible.showModal}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          visible={isReferralModalVisible.showModal}
+        >
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
@@ -1257,7 +1262,12 @@ const HomeScreen = ({ navigation }: Props) => {
 
         {/* Email security bottom sheets end */}
       </BottomSheetProvider>
-      <Modal transparent animationType="fade" visible={showPauseModal}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPauseModal}
+      >
         <PauseModeModal
           onDismiss={() => {
             processNextIntervention();

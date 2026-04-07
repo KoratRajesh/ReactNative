@@ -12,9 +12,9 @@ import {
   useShortcutCurrentStatus,
   useUserDetailsQuery,
 } from '@hooks';
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useCallback, useMemo, useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
-import AISearchTooltipModal from '../AISearchTooltipModal';
+// import AISearchTooltipModal from '../AISearchTooltipModal';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
@@ -41,7 +41,7 @@ const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   Meet: SelectionIcon,
 };
 
-const BUTTON_HEIGHT = dimensions[8];
+// const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
   const { translateY } = useTabBarVisibility();
@@ -49,8 +49,8 @@ const TabBar = ({ navigation, state }: Props) => {
     transform: [{ translateY: translateY.value }],
   }));
 
-  const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] =
-    useState(false);
+  // const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] =
+  //   useState(false);
 
   const {
     isMenuOpen,
@@ -93,16 +93,16 @@ const TabBar = ({ navigation, state }: Props) => {
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
   );
-  useEffect(() => {
-    if (
-      configData &&
-      !shownSearchIconTooltip &&
-      userData &&
-      userData?.gender !== 'Male'
-    ) {
-      setIsSearchIconCopilotVisible(true);
-    }
-  }, [configData, shownSearchIconTooltip, userData]);
+  // useEffect(() => {
+  //   if (
+  //     configData &&
+  //     !shownSearchIconTooltip &&
+  //     userData &&
+  //     userData?.gender !== 'Male'
+  //   ) {
+  //     setIsSearchIconCopilotVisible(true);
+  //   }
+  // }, [configData, shownSearchIconTooltip, userData]);
 
   const { data: revealedHistoryData } = useRevealPendingMatchesPaginated({});
   const totalPendingReveledHistoryCount =
@@ -144,16 +144,17 @@ const TabBar = ({ navigation, state }: Props) => {
   const { mutate: initMutate } = useInitDataMutation();
   const { data: profileBoostData } = useProfileBoostQuery({});
 
-  const onPressAiTip = () => {
-    setIsSearchIconCopilotVisible(false);
-    if (configData && !shownSearchIconTooltip) {
-      initMutate({ shownSearchIconTooltip: true });
-    }
-  };
+  // const onPressAiTip = () => {
+  //   setIsSearchIconCopilotVisible(false);
+  //   if (configData && !shownSearchIconTooltip) {
+  //     initMutate({ shownSearchIconTooltip: true });
+  //   }
+  // };
 
   const hideNewTag = useMemo(() => {
     return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
   }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
+
   const hideAIBotNewTag = useMemo(() => {
     return true;
     return configData?.userAppConfig?.hideAIBotNewTag ?? false;
@@ -196,7 +197,7 @@ const TabBar = ({ navigation, state }: Props) => {
           target: route.key,
           canPreventDefault: true,
         });
-        onPressAiTip();
+        // onPressAiTip();
         const isShortcutTab = route.name === 'Shortcut';
         AnalyticsManager.logEvent({
           eventType: EventEnum.TabBar,
@@ -237,10 +238,10 @@ const TabBar = ({ navigation, state }: Props) => {
               StorageKeys.LastSeenPendingProfilesCount,
               totalPendingReveledHistoryCount
             );
-            if (isSearchIconCopilotVisible) {
-              initMutate({ shownSearchIconTooltip: true });
-              setIsSearchIconCopilotVisible(false);
-            }
+            // if (isSearchIconCopilotVisible) {
+            //   initMutate({ shownSearchIconTooltip: true });
+            //   setIsSearchIconCopilotVisible(false);
+            // }
             return;
           }
           refetchAvailableItems();
@@ -285,10 +286,10 @@ const TabBar = ({ navigation, state }: Props) => {
               source: 'GLOBAL',
               sourceForEvent: 'Nav Bar',
             });
-            if (isSearchIconCopilotVisible) {
-              initMutate({ shownSearchIconTooltip: true });
-              setIsSearchIconCopilotVisible(false);
-            }
+            // if (isSearchIconCopilotVisible) {
+            //   initMutate({ shownSearchIconTooltip: true });
+            //   setIsSearchIconCopilotVisible(false);
+            // }
             // Save the current pending count so we know they've seen it
             primitiveStorage.set(
               StorageKeys.LastSeenPendingProfilesCount,
@@ -405,7 +406,7 @@ const TabBar = ({ navigation, state }: Props) => {
         style={[styles.wrapper, footerStyle, absoluteStyle, animatedStyle]}
       >
         <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
-        {isSearchIconCopilotVisible ? (
+        {/* {isSearchIconCopilotVisible ? (
           <AISearchTooltipModal
             buttonHeight={BUTTON_HEIGHT}
             footerStyle={footerStyle}
@@ -413,7 +414,7 @@ const TabBar = ({ navigation, state }: Props) => {
             searchTabIndex={2}
             onPress={onPressAiTip}
           />
-        ) : null}
+        ) : null} */}
       </Animated.View>
     </>
   );
