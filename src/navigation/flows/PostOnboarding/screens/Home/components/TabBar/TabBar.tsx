@@ -56,6 +56,7 @@ const TabBar = ({ navigation, state }: Props) => {
 
   const shownSearchIconTooltip =
     configData?.userAppConfig?.shownSearchIconTooltip ?? false;
+  const matchmakerTextVariant = configData?.matchmakerTextVariant ?? 'A';
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
     {}
@@ -182,6 +183,8 @@ const TabBar = ({ navigation, state }: Props) => {
             userData?.gender !== 'Male' && {
               type_of_chat: data?.chatroomDetails.chatroomType ?? '',
             }),
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
         },
       });
       if (isShortcutTab && !hideNewTag) {

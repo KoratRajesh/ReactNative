@@ -88,6 +88,9 @@ const EmptyMatchmaker = () => {
     if (anyIdealMatchData && captureIdealMatch) {
       return 'ideal_match_started_not_finished';
     }
+    if (!anyIdealMatchData && captureIdealMatch) {
+      return 'about_me_finished_ideal_match_not_started';
+    }
     if (!captureAboutMe && !captureIdealMatch) {
       return 'both_done';
     }
@@ -142,10 +145,7 @@ const EmptyMatchmaker = () => {
 
   const onPress = () => {
     logMeetScreenEvent('Clicked');
-    navigation.navigate('Home', {
-      screen: 'Meet',
-      params: { source: 'match_maker_widget' },
-    });
+    navigation.navigate('Meet', { source: 'match_maker_widget' });
   };
 
   const appearedEventRef = useRef(false);

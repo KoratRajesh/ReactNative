@@ -237,6 +237,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
     if (anyIdealMatchData && captureIdealMatch) {
       return 'ideal_match_started_not_finished';
     }
+    if (!anyIdealMatchData && captureIdealMatch) {
+      return 'about_me_finished_ideal_match_not_started';
+    }
     if (!captureAboutMe && !captureIdealMatch) {
       return 'both_done';
     }
@@ -273,7 +276,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
           source, //Match Maker Call
           ...voiceAnalytics,
           ...(properties ?? {}),
-          // cta: <cta copy visible to the user>
+          // cta: <cta copy visible to the user>, <call, resume_call, text>
         },
       });
     },

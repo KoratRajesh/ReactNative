@@ -59,6 +59,14 @@ import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CallIcon } from '@components/oasis/Icon/utils';
+import { useSound } from '@hooks/useSound';
+import NetInfo from '@react-native-community/netinfo';
+
+const sounds = {
+  ringingSound: require('@assets/sounds/Ringing.mp3'),
+  connectedSound: require('@assets/sounds/call_connected.mp3'),
+  disconnectedSound: require('@assets/sounds/call_disconnected.mp3'),
+};
 
 const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;
@@ -175,6 +183,29 @@ const VoiceInputWrapper = ({
     'idle' | 'speaking' | 'listening' | 'connecting' | 'thinking'
   >('idle');
 
+  const [isInternetReachable, setIsInternetReachable] = useState(true);
+  const { play, stop } = useSound({
+    enabled: isInternetReachable,
+  });
+
+  const playRef = useRef(play);
+  const stopRef = useRef(stop);
+  useEffect(() => {
+    playRef.current = play;
+    stopRef.current = stop;
+  }, [play, stop]);
+
+  useEffect(() => {
+    const internetListener = NetInfo.addEventListener((state) => {
+      if (state.isInternetReachable === false) {
+        setIsInternetReachable(false);
+      } else {
+        setIsInternetReachable(true);
+      }
+    });
+    return internetListener;
+  }, []);
+
   // ── Riya Thinking Layer ──────────────────────────────────────────────────
   const turnCountRef = useRef(0);
   const shownThinkingMsgsRef = useRef<Set<string>>(new Set());
@@ -221,6 +252,11 @@ const VoiceInputWrapper = ({
   } as const;
 
   const pickThinkingMessage = useCallback((turn: number): string => {
+    // Collect all unique messages for session-wide tracking
+    const ALL_MESSAGES = Array.from(
+      new Set(Object.values(THINKING_MESSAGES).flat())
+    );
+
     // Build candidate pool based on turn
     let pool: string[];
     if (turn <= 1) {
@@ -236,11 +272,30 @@ const VoiceInputWrapper = ({
       pool = [...THINKING_MESSAGES.working];
     }
 
-    // filter out already-shown messages
-    const unseen = pool.filter((m) => !shownThinkingMsgsRef.current.has(m));
-    // if all seen, reset and use full pool
-    const candidates = unseen.length > 0 ? unseen : pool;
-    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+    // filter out already-shown messages from the current turn-based pool
+    const unseenInPool = pool.filter(
+      (m) => !shownThinkingMsgsRef.current.has(m)
+    );
+
+    let picked: string;
+    if (unseenInPool.length > 0) {
+      // Pick randomly from the preferred pool's unseen messages
+      picked = unseenInPool[Math.floor(Math.random() * unseenInPool.length)];
+    } else {
+      // If preferred pool is dry, look at EVERYTHING unseen across all categories
+      const globalUnseen = ALL_MESSAGES.filter(
+        (m) => !shownThinkingMsgsRef.current.has(m)
+      );
+
+      if (globalUnseen.length > 0) {
+        picked = globalUnseen[Math.floor(Math.random() * globalUnseen.length)];
+      } else {
+        // Entire library exhausted! Reset and pick from turn pool
+        shownThinkingMsgsRef.current.clear();
+        picked = pool[Math.floor(Math.random() * pool.length)];
+      }
+    }
+
     shownThinkingMsgsRef.current.add(picked);
     return picked;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -381,6 +436,7 @@ const VoiceInputWrapper = ({
       messageQueueRef.current = [];
       isAnimatingRef.current = false;
       setSessionStatus('connecting');
+      playRef.current(sounds.ringingSound);
 
       const authToken = await ensureFreshAuthToken();
       const apiPath = BOT_SERVER_URL + 'reconnect';
@@ -558,12 +614,22 @@ const VoiceInputWrapper = ({
     pcClient.on('connected', () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       setConnected(true);
+      if (sessionId.current) {
+        stopRef.current().then(() => {
+          playRef.current(sounds.connectedSound);
+        });
+      }
       if (!callStartTimeRef.current) {
         callStartTimeRef.current = Date.now();
       }
     });
 
     pcClient.on('disconnected', () => {
+      if (sessionId.current) {
+        stopRef.current().then(() => {
+          playRef.current(sounds.disconnectedSound);
+        });
+      }
       setConnected(false);
     });
 
@@ -688,6 +754,7 @@ const VoiceInputWrapper = ({
       messageQueueRef.current = [];
       isAnimatingRef.current = false;
       setSessionStatus('connecting');
+      playRef.current(sounds.ringingSound);
 
       const authToken = await ensureFreshAuthToken();
       const apiPath = BOT_SERVER_URL + 'start_bot';
@@ -906,19 +973,14 @@ const VoiceInputWrapper = ({
       return <ActivityIndicator color={colors.common.white} />;
     }
 
-    if (sessionStatus === 'listening') {
+    if (sessionStatus === 'listening' || sessionStatus === 'thinking') {
       return (
         <StyledText numberOfLines={2} style={styles.statusText} variant="b2-m">
-          {`Riya's listening...`}
+          {sessionStatus === 'thinking'
+            ? thinkingMessage
+            : `Riya's listening...`}
         </StyledText>
       );
-    }
-
-    if (sessionStatus === 'thinking') {
-      <StyledText numberOfLines={2} style={styles.statusText} variant="b2-m">
-        {thinkingMessage}
-      </StyledText>;
-      // return <ThinkingText speedMs={40} text={thinkingMessage} />;
     }
 
     if (sessionStatus === 'speaking') {
@@ -1042,16 +1104,22 @@ const VoiceInputWrapper = ({
                       ref={lottieRef}
                       loop
                       cacheComposition={false}
-                      speed={sessionStatus === 'listening' ? 0.5 : 1}
                       style={styles.avatar}
                       autoPlay={
                         sessionStatus === 'speaking' ||
-                        sessionStatus === 'listening'
+                        sessionStatus === 'listening' ||
+                        sessionStatus === 'thinking'
                       }
                       source={
                         sessionStatus === 'speaking'
                           ? require('@lottie/voice-input/riya-is-talking.json')
                           : require('@lottie/voice-input/riya-listening.json')
+                      }
+                      speed={
+                        sessionStatus === 'listening' ||
+                        sessionStatus === 'thinking'
+                          ? 0.5
+                          : 1
                       }
                     />
                   </View>

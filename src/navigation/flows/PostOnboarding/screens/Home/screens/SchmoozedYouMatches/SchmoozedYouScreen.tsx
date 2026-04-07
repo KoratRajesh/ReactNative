@@ -872,10 +872,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const onOracleSuccess = useCallback(
     (props?: Record<string, unknown>) => {
       if (props?.['call_ended_by'] !== 'back_button') {
-        navigation.navigate('Home', {
-          screen: 'Meet',
-          params: { source: 'match_maker_widget' },
-        });
+        navigation.navigate('Meet', { source: 'match_maker_widget' });
       }
     },
     [navigation]
@@ -886,10 +883,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     matchMakerInfoSheetRef.current?.dismiss();
     setTimeout(() => {
       if (type === 'profile') {
-        navigation.navigate('Home', {
-          screen: 'Meet',
-          params: { source: 'match_maker_widget' },
-        });
+        navigation.navigate('Meet', { source: 'match_maker_widget' });
       } else {
         navigation.navigate('ProfileVoiceInput', {
           type,
