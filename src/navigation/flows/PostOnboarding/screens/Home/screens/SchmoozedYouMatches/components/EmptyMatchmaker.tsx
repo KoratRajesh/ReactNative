@@ -145,7 +145,10 @@ const EmptyMatchmaker = () => {
 
   const onPress = () => {
     logMeetScreenEvent('Clicked');
-    navigation.navigate('Meet', { source: 'match_maker_widget' });
+    navigation.navigate('Home', {
+      screen: 'Meet',
+      params: { source: 'match_maker_widget' },
+    });
   };
 
   const appearedEventRef = useRef(false);

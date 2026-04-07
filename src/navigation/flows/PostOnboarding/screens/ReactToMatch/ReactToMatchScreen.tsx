@@ -723,7 +723,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
       if (props?.['call_ended_by'] !== 'back_button') {
-        navigation.navigate('Meet', { source: 'match_maker_widget' });
+        navigation.navigate('Home', {
+          screen: 'Meet',
+          params: { source: 'match_maker_widget' },
+        });
       }
     },
     [navigation]
@@ -732,7 +735,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const onPressMatchMakerInfo = useCallback(
     (type: 'about_me' | 'ideal_match' | 'profile') => {
       if (type === 'profile') {
-        navigation.navigate('Meet', { source: 'match_maker_widget' });
+        navigation.navigate('Home', {
+          screen: 'Meet',
+          params: { source: 'match_maker_widget' },
+        });
       } else {
         navigation.navigate('ProfileVoiceInput', {
           type,
