@@ -18,7 +18,7 @@ const SuggestionSearchView = ({
   return (
     <View style={styles.container}>
       <View style={styles.contentWrapper}>
-        <StyledText style={styles.subtitle} variant="b2-i">
+        <StyledText style={styles.subtitle} variant="b2-mi">
           Examples:
         </StyledText>
         {!!placeholders.length && (
@@ -58,8 +58,8 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     alignSelf: 'flex-start',
-    gap: dimensions[4],
-    marginLeft: dimensions[4],
+    gap: dimensions[2],
+    marginLeft: dimensions[1],
   },
   placeholderItem: {
     alignItems: 'center',
@@ -77,13 +77,13 @@ const styles = StyleSheet.create({
   },
   placeholdersContainer: {
     alignItems: 'flex-start',
-    gap: dimensions[4],
+    gap: dimensions[2],
   },
   spacer: {
     width: dimensions[1],
   },
   subtitle: {
-    color: colors.typography.onyx,
+    color: colors.typography.typoSecondary,
   },
 });
 

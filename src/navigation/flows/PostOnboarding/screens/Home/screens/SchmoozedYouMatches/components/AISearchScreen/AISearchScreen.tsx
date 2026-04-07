@@ -1306,26 +1306,6 @@ const AISearchScreen = ({ navigation, route }) => {
     ],
     []
   );
-  const renderInspirations = useCallback(() => {
-    return (
-      <View style={styles.inspirationContainer}>
-        <StyledText variant="b1-m">Here are some search inspiration</StyledText>
-        {sections.map((section) => (
-          <View key={section.title}>
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="b1-m"
-            >
-              {section.title}
-            </StyledText>
-            <StyledText style={styles.inspirationSubtitle} variant="b1-m">
-              {section.subtitle}
-            </StyledText>
-          </View>
-        ))}
-      </View>
-    );
-  }, [sections]);
   const renderInspirationsV2 = useCallback(() => {
     return (
       <View style={styles.inspirationContainerV2}>
@@ -1348,9 +1328,9 @@ const AISearchScreen = ({ navigation, route }) => {
           </StyledText>
         </View>
         {sections.map((section) => (
-          <View key={section.title}>
+          <View key={section.title} style={{ gap: 2 }}>
             <StyledText
-              style={{ color: colors.typography.onyx }}
+              style={{ color: colors.typography.vampireBlack }}
               variant="b1-m"
             >
               {section.title}
@@ -1478,6 +1458,7 @@ const AISearchScreen = ({ navigation, route }) => {
     },
     [logEvent, navigation]
   );
+  const SHADOW_COLOR = '#82a6bf';
   return (
     <ScreenFrame>
       <ImageBackground
@@ -1511,11 +1492,19 @@ const AISearchScreen = ({ navigation, route }) => {
               style={[
                 {
                   paddingTop: Math.max(top, dimensions[12]),
-                  marginHorizontal: dimensions[4],
+                  paddingHorizontal: dimensions[4],
                   zIndex: 1,
                   backgroundColor: colors.background.arcticBlue,
                   paddingBottom: dimensions[4],
                   gap: dimensions[6],
+                  elevation: 4,
+                  shadowColor: SHADOW_COLOR,
+                  shadowOffset: {
+                    width: 0,
+                    height: 0,
+                  },
+                  shadowOpacity: 0.32,
+                  shadowRadius: 8,
                 },
                 source != 'GLOBAL'
                   ? {
@@ -1644,41 +1633,41 @@ const AISearchScreen = ({ navigation, route }) => {
                   )}
                 </View>
               </View>
-            </View>
-            {isSearchBarOffScreen && source === 'GLOBAL' ? (
-              <Animated.View
-                entering={FadeIn.duration(200)}
-                exiting={FadeOut.duration(150)}
-                layout={LinearTransition}
-                style={styles.stickySearchBar}
-              >
-                <TextInput
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  placeholder={stickyPlaceholder.current}
-                  placeholderTextColor={colors.typography.tDisabled}
-                  returnKeyType="search"
-                  style={styles.stickySearchInput}
-                  value={searchTerm}
-                  onChangeText={handleSearch}
-                  onSubmitEditing={handleSubmit}
-                />
-                <Pressable
-                  disabled={searchTerm.length < 2}
-                  hitSlop={16}
-                  onPress={handleSubmit}
+              {isSearchBarOffScreen && source === 'GLOBAL' ? (
+                <Animated.View
+                  entering={FadeIn.duration(200)}
+                  exiting={FadeOut.duration(150)}
+                  layout={LinearTransition}
+                  style={styles.stickySearchBar}
                 >
-                  <SearchIcon
-                    size={dimensions[4]}
-                    color={
-                      searchTerm.length < 2
-                        ? colors.typography.blueDisabled
-                        : colors.primary.yaleBlue
-                    }
+                  <TextInput
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    placeholder={stickyPlaceholder.current}
+                    placeholderTextColor={colors.typography.tDisabled}
+                    returnKeyType="search"
+                    style={styles.stickySearchInput}
+                    value={searchTerm}
+                    onChangeText={handleSearch}
+                    onSubmitEditing={handleSubmit}
                   />
-                </Pressable>
-              </Animated.View>
-            ) : null}
+                  <Pressable
+                    disabled={searchTerm.length < 2}
+                    hitSlop={16}
+                    onPress={handleSubmit}
+                  >
+                    <SearchIcon
+                      size={dimensions[4]}
+                      color={
+                        searchTerm.length < 2
+                          ? colors.typography.blueDisabled
+                          : colors.primary.yaleBlue
+                      }
+                    />
+                  </Pressable>
+                </Animated.View>
+              ) : null}
+            </View>
             {matchExplored ? (
               <MatchesExplored searchAgain={searchAgain} />
             ) : null}
@@ -1708,36 +1697,44 @@ const AISearchScreen = ({ navigation, route }) => {
                               <View style={styles.suggestionSectionContainer}>
                                 <View
                                   style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
+                                    gap: dimensions[4],
                                   }}
                                 >
-                                  <SearchWithBlueSparkle
-                                    color={colors.primary.yaleBlue}
-                                    size={dimensions[4]}
-                                  />
-                                  <StyledText
-                                    variant="b2-m"
+                                  <View
                                     style={{
-                                      marginLeft: dimensions[1],
-                                      color: colors.typography.onyx,
+                                      flexDirection: 'row',
+                                      alignItems: 'center',
+                                      marginTop: dimensions[4],
                                     }}
                                   >
-                                    Search your type of people directly here
-                                  </StyledText>
-                                </View>
-                                <View
-                                  onLayout={(e) => {
-                                    const { y, height } = e.nativeEvent.layout;
-                                    searchBarBottomY.current = y + height;
-                                  }}
-                                >
-                                  <SearchBar
-                                    searchTerm={searchTerm}
-                                    source={source}
-                                    onChangeText={handleSearch}
-                                    onSubmit={handleSubmit}
-                                  />
+                                    <SearchWithBlueSparkle
+                                      color={colors.primary.yaleBlue}
+                                      size={dimensions[4]}
+                                    />
+                                    <StyledText
+                                      variant="b2-m"
+                                      style={{
+                                        marginLeft: dimensions[1],
+                                        color: colors.typography.onyx,
+                                      }}
+                                    >
+                                      Search your type of people directly here
+                                    </StyledText>
+                                  </View>
+                                  <View
+                                    onLayout={(e) => {
+                                      const { y, height } =
+                                        e.nativeEvent.layout;
+                                      searchBarBottomY.current = y + height;
+                                    }}
+                                  >
+                                    <SearchBar
+                                      searchTerm={searchTerm}
+                                      source={source}
+                                      onChangeText={handleSearch}
+                                      onSubmit={handleSubmit}
+                                    />
+                                  </View>
                                 </View>
                                 <Animated.View style={suggestionAnimatedStyle}>
                                   <View style={styles.suggestionArrowDivider}>
@@ -1777,9 +1774,7 @@ const AISearchScreen = ({ navigation, route }) => {
                                   />
                                 </Animated.View>
                               </View>
-                              {!isKeyboardOpen &&
-                                !revealedProfilesCount &&
-                                renderInspirations()}
+
                               {!!revealedProfilesCount && (
                                 <View
                                   style={{
@@ -1844,9 +1839,11 @@ const AISearchScreen = ({ navigation, route }) => {
                               )}
                             </>
                           }
-                          contentContainerStyle={{
-                            backgroundColor: colors.common.white,
-                          }}
+                          contentContainerStyle={
+                            {
+                              // flex: 1,
+                            }
+                          }
                           keyExtractor={(item) =>
                             item.otherUserProfile.userId.toString()
                           }
@@ -1964,6 +1961,26 @@ const AISearchScreen = ({ navigation, route }) => {
                 />
               </Show>
             )}
+            {source === 'GLOBAL' &&
+            initialSearchView &&
+            !isKeyboardOpen &&
+            revealedProfilesCount === 0 &&
+            !isSearchFetching &&
+            !matchExplored ? (
+              <View
+                style={{
+                  position: 'absolute',
+                  bottom: dimensions[4],
+                  left: dimensions[4],
+                  right: dimensions[4],
+                  overflow: 'hidden',
+                  backgroundColor: colors.primary.blueShadesBlue_10,
+                  borderRadius: borderRadii.md,
+                }}
+              >
+                {renderInspirationsV2()}
+              </View>
+            ) : null}
           </View>
           {!matchExplored && source == 'SCHMOOZED_YOU' && (
             <Show when={initialSearchView}>
@@ -2138,15 +2155,9 @@ const styles = StyleSheet.create({
     maxHeight: 8 * textVariants.b1.lineHeight,
     textAlignVertical: 'top',
   },
-  inspirationContainer: {
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: borderRadii.md,
-    gap: dimensions[3],
-    padding: dimensions[4],
-  },
   inspirationContainerV2: {
     borderRadius: borderRadii.md,
-    gap: dimensions[3],
+    gap: dimensions[4],
     padding: dimensions[4],
   },
   inspirationSubtitle: {
@@ -2286,7 +2297,7 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.thick,
     gap: dimensions[2],
     marginBottom: dimensions[2],
-    marginHorizontal: dimensions[2],
+    // marginHorizontal: dimensions[2],
     paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[2],
     paddingTop: dimensions[2],
@@ -2309,8 +2320,8 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.thick,
     flexDirection: 'row',
     gap: dimensions[2],
-    marginBottom: dimensions[2],
-    marginHorizontal: dimensions[4],
+    // marginBottom: dimensions[2],
+    // marginHorizontal: dimensions[4],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],
   },
@@ -2320,10 +2331,10 @@ const styles = StyleSheet.create({
   },
   suggestionArrowDivider: {
     alignSelf: 'center',
+    marginBottom: dimensions[2],
   },
   suggestionSectionContainer: {
     backgroundColor: colors.background.arcticBlue,
-    flex: 1,
     gap: dimensions[3],
     paddingBottom: dimensions[10],
     paddingHorizontal: dimensions[4],
@@ -2404,7 +2415,7 @@ const SearchBar = React.memo<{
       <View style={styles.searchBarWrapper}>
         <TextInput
           ref={inputRef}
-          autoFocus
+          // autoFocus
           multiline
           autoCapitalize="none"
           autoCorrect={false}
