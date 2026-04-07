@@ -1,19 +1,17 @@
 import { Circle, Path } from 'react-native-svg';
 import Svg from 'react-native-svg';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { Props } from '../types';
-import { usePaginatedMemeInsightsQuery } from '@hooks';
 import { View } from 'react-native';
-import Show from '@components/oasis/Show';
 import React from 'react';
 
 const InsightIcon = ({ color = colors.primary.yaleBlue, size = 20 }: Props) => {
-  const { data } = usePaginatedMemeInsightsQuery({
-    insights_type: 'ALL',
-    enabled: true,
-  });
-  const allInsights = data?.pages?.flatMap((page) => page.insights.all) ?? [];
-  const isUnreadInsight = allInsights.some((a) => !a.status);
+  // const { data } = usePaginatedMemeInsightsQuery({
+  //   insights_type: 'ALL',
+  //   enabled: true,
+  // });
+  // const allInsights = data?.pages?.flatMap((page) => page.insights.all) ?? [];
+  // const isUnreadInsight = allInsights.some((a) => !a.status);
 
   return (
     <View style={{ aspectRatio: 1, width: size }}>
@@ -42,7 +40,7 @@ const InsightIcon = ({ color = colors.primary.yaleBlue, size = 20 }: Props) => {
           strokeWidth={1.2}
         />
       </Svg>
-      {
+      {/* {
         <Show when={isUnreadInsight}>
           <Show when={isUnreadInsight}>
             <View
@@ -68,7 +66,7 @@ const InsightIcon = ({ color = colors.primary.yaleBlue, size = 20 }: Props) => {
             </View>
           </Show>
         </Show>
-      }
+      } */}
     </View>
   );
 };

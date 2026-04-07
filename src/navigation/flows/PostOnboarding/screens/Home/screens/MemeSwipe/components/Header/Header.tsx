@@ -351,7 +351,10 @@ const Header = () => {
               style={styles.iconContainer}
               onPress={navigateToMemePreferencesScreen}
             >
-              <BotIcon color={colors.primary.yaleBlue} size={dimensions[4.5]} />
+              <InsightIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[4.5]}
+              />
             </Pressable>
           }
         >
@@ -359,10 +362,7 @@ const Header = () => {
             style={styles.iconContainer}
             onPress={navigateToMemePreferencesScreen}
           >
-            <InsightIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[4.5]}
-            />
+            <BotIcon color={colors.primary.yaleBlue} size={dimensions[4.5]} />
           </Pressable>
         </Show>
         <Pressable

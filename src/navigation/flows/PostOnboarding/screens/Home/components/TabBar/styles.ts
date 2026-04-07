@@ -1,13 +1,13 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const BUTTON_HEIGHT = dimensions[12];
+const BUTTON_WIDTH = (Dimensions.get('screen').width - 16) / 5.5;
 
 const styles = StyleSheet.create({
   floatingButton: {
     alignItems: 'center',
     borderRadius: borderRadii.full,
-    height: 52,
     justifyContent: 'center',
     overflow: 'hidden',
     top: -10,
@@ -16,8 +16,8 @@ const styles = StyleSheet.create({
   iconButton: {
     alignItems: 'center',
     aspectRatio: 1,
-    flex: 1,
     paddingTop: 10,
+    width: BUTTON_WIDTH,
   },
   iconsWrapper: {
     flexDirection: 'row',

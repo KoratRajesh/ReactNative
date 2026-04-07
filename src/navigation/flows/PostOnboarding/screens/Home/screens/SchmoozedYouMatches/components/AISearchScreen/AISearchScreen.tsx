@@ -4,7 +4,7 @@ import {
   ArrowIcon,
   BottomSheet,
   BottomSheetRef,
-  // CrossIcon,
+  CrossIcon,
   LoadingModal,
   OutlinedText,
   PrimaryButton,
@@ -1276,29 +1276,31 @@ const AISearchScreen = ({ navigation, route }) => {
               }}
             >
               <View style={styles.headerContainer}>
-                {/* <Pressable
-                  onPress={() => {
-                    if (initialSearchView) {
-                      navigation.goBack();
-                      return;
-                    }
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.AISearchScreen,
-                      eventName: 'close',
-                      properties: {
-                        ...getCommonProperties(),
-                        source: sourceForEvent,
-                        ai_search_type: source,
-                      },
-                    });
-                    setSearchTerm('');
-                    setInitialSearchView(true);
-                    setMatchExplored(false);
-                    EventRegister.emit('open_keyboard');
-                  }}
-                >
-                  <CrossIcon color={colors.primary.yaleBlue} size={20} />
-                </Pressable> */}
+                {sourceForEvent !== 'Nav Bar Menu' && (
+                  <Pressable
+                    onPress={() => {
+                      if (initialSearchView) {
+                        navigation.goBack();
+                        return;
+                      }
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.AISearchScreen,
+                        eventName: 'close',
+                        properties: {
+                          ...getCommonProperties(),
+                          source: sourceForEvent,
+                          ai_search_type: source,
+                        },
+                      });
+                      setSearchTerm('');
+                      setInitialSearchView(true);
+                      setMatchExplored(false);
+                      EventRegister.emit('open_keyboard');
+                    }}
+                  >
+                    <CrossIcon color={colors.primary.yaleBlue} size={20} />
+                  </Pressable>
+                )}
 
                 <View style={styles.headingWrapper}>
                   <OutlinedText shadowVariant="sm" variant="h2-pro">

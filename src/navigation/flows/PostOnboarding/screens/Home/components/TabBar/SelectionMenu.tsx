@@ -5,15 +5,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
-import {
-  SearchIcon as GlobalSearchIcon,
-  PhoneIcon as GlobalPhoneIcon,
-} from '@components/oasis/Icon';
+import { PhoneIcon } from '@components/oasis/Icon';
 import { MessageIcon } from '@components/oasis/Icon/OtherIcons';
 import { Dimensions } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { useOracleCuratedForYouQuery } from '@hooks';
+import AiSearch from '@components/oasis/Icon/AiSearch';
 
 const screenWidth = Dimensions.get('window').width;
 const callBg = '#59FFAF3D';
@@ -37,13 +35,15 @@ const PeopleFinderCard = React.memo(
   ({ onPressPeopleFinder }: { onPressPeopleFinder: () => void }) => {
     return (
       <Pressable style={styles.card} onPress={onPressPeopleFinder}>
-        <StyledText style={styles.cardTitle}>{'PEOPLE FINDER'}</StyledText>
-        <View style={styles.borderView}>
-          <LinearGradient
-            colors={['#093B5D', '#03253A']}
-            style={styles.bgGradient}
-          />
-          <View style={styles.insideCard}>
+        <StyledText style={styles.cardTitle} variant="b2">
+          {'PEOPLE FINDER'}
+        </StyledText>
+        <View style={[styles.borderView, { alignSelf: 'stretch' }]}>
+          <View style={[styles.insideCard, { alignSelf: 'stretch' }]}>
+            <LinearGradient
+              colors={['#093B5D', '#03253A']}
+              style={styles.bgGradient}
+            />
             <FastImage
               resizeMode="contain"
               source={require('@images/common/ai-search-ill.webp')}
@@ -57,7 +57,7 @@ const PeopleFinderCard = React.memo(
               <StyledText style={styles.searchText} variant="b2-m">
                 Search
               </StyledText>
-              <GlobalSearchIcon color="rgba(255,255,255,0.5)" size={16} />
+              <AiSearch color="rgba(255,255,255,0.5)" size={16} />
             </View>
           </View>
         </View>
@@ -117,17 +117,21 @@ const MatchMakerCard = React.memo(
 
     return (
       <Pressable style={styles.card} onPress={onPressCard}>
-        <StyledText style={styles.cardTitle}>{'MATCHMAKER'}</StyledText>
-        {!showCuratedProfiles ? (
+        <StyledText style={styles.cardTitle} variant="b2">
+          {'MATCHMAKER'}
+        </StyledText>
+        {showCuratedProfiles ? (
           <View style={[styles.insideCard, { alignSelf: 'stretch' }]}>
-            <View
-              style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}
-            >
+            <LinearGradient
+              colors={['#061521', '#05252C']}
+              style={styles.bgGradient}
+            />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
               {allProfiles.slice(0, 4).map((profile) => (
                 <FastImage
                   key={profile.userId}
                   source={{ uri: profile.profilePhotoUrl }}
-                  style={{ height: 72, aspectRatio: 0.63, borderRadius: 10 }}
+                  style={{ height: 68, aspectRatio: 0.63, borderRadius: 10 }}
                 />
               ))}
             </View>
@@ -152,6 +156,10 @@ const MatchMakerCard = React.memo(
           </View>
         ) : (
           <View style={[styles.insideCard, { alignSelf: 'stretch' }]}>
+            <LinearGradient
+              colors={['#061521', '#05252C']}
+              style={styles.bgGradient}
+            />
             <FastImage
               source={require('@images/common/voice-input-bg.webp')}
               style={styles.bgImage}
@@ -165,10 +173,10 @@ const MatchMakerCard = React.memo(
             </StyledText>
             <View style={styles.matchmakerIcons}>
               <Pressable style={styles.messageIcon} onPress={onPressChat}>
-                <MessageIcon />
+                <MessageIcon fillColor={colors.common.transparent} />
               </Pressable>
               <Pressable style={styles.callIcon} onPress={onPressCall}>
-                <GlobalPhoneIcon color="white" size={18} />
+                <PhoneIcon color="white" size={18} />
               </Pressable>
             </View>
           </View>
@@ -197,6 +205,12 @@ const SelectionMenu: React.FC<SelectionMenuProps> = ({
       style={[styles.menuOverlay, animatedOverlayStyle]}
     >
       <Pressable style={StyleSheet.absoluteFill} onPress={toggleMenu}>
+        <BlurView
+          experimentalBlurMethod="dimezisBlurView"
+          intensity={25}
+          style={styles.bgGradient}
+          tint="light"
+        />
         <LinearGradient
           style={styles.bgGradient}
           colors={[
@@ -207,23 +221,39 @@ const SelectionMenu: React.FC<SelectionMenuProps> = ({
             '#DEEDF7',
           ]}
         />
-        <BlurView
-          experimentalBlurMethod="dimezisBlurView"
-          intensity={25}
-          style={styles.bgGradient}
-          tint="light"
-        />
       </Pressable>
-      <Animated.View
-        style={[styles.cardsContainer, animatedCardsContainerStyle]}
-      >
-        <Animated.View style={leftCardAnimatedStyle}>
-          <PeopleFinderCard onPressPeopleFinder={onPressPeopleFinder} />
+      <View style={{ gap: 32 }}>
+        <Pressable style={styles.headerTitleRow} onPress={toggleMenu}>
+          {/* <LinearGradient
+            end={{ x: 1, y: 0 }}
+            start={{ x: 0, y: 0 }}
+            style={[styles.bgGradient, { opacity: 0.5 }]}
+            colors={[
+              '#E6F1F900',
+              '#E6F2F9B2',
+              '#F5FAFF',
+              '#E6F2F9B2',
+              '#E9F3FA00',
+            ]}
+          /> */}
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/phone-number-screen/doge.webp')}
+            style={styles.dogeImage}
+          />
+          <StyledText variant="b-ultra">Pick a way to find a match</StyledText>
+        </Pressable>
+        <Animated.View
+          style={[styles.cardsContainer, animatedCardsContainerStyle]}
+        >
+          <Animated.View style={leftCardAnimatedStyle}>
+            <PeopleFinderCard onPressPeopleFinder={onPressPeopleFinder} />
+          </Animated.View>
+          <Animated.View style={rightCardAnimatedStyle}>
+            <MatchMakerCard onPressMatchMaker={onPressMatchMaker} />
+          </Animated.View>
         </Animated.View>
-        <Animated.View style={rightCardAnimatedStyle}>
-          <MatchMakerCard onPressMatchMaker={onPressMatchMaker} />
-        </Animated.View>
-      </Animated.View>
+      </View>
     </Animated.View>
   );
 };
@@ -253,7 +283,7 @@ const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
     backgroundColor: colors.common.black,
-    borderRadius: borderRadii.lg,
+    borderRadius: borderRadii.xl,
     height: 224,
     overflow: 'hidden',
     width: (screenWidth - 60) / 2,
@@ -275,10 +305,18 @@ const styles = StyleSheet.create({
     gap: 17,
     justifyContent: 'center',
   },
+  dogeImage: {
+    aspectRatio: 1,
+    height: 32,
+  },
+  headerTitleRow: {
+    alignItems: 'center',
+    gap: 20,
+    padding: 12,
+  },
   insideCard: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_0,
-    borderRadius: borderRadii.lg,
+    borderRadius: borderRadii.xl,
     flex: 1,
     gap: 16,
     overflow: 'hidden',
@@ -294,7 +332,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     gap: dimensions[4],
     justifyContent: 'flex-end',
-    paddingBottom: dimensions[20],
+    paddingBottom: dimensions[22],
   },
   messageIcon: {
     alignItems: 'center',
@@ -327,7 +365,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
     height: 36,
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
   },
   searchText: {
     color: colors.common.white_50,
