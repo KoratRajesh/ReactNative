@@ -72,6 +72,52 @@ const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;
 const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
 
+// ── Riya Thinking Layer Constants ──────────────────────────────────────────
+const THINKING_MESSAGES = {
+  acknowledgment: [
+    'Riya heard you...',
+    'Ooh, interesting...',
+    'Riya is taking notes...',
+  ],
+  curious: [
+    'Riya is curious about something...',
+    'Riya has a follow-up...',
+    'Riya wants to dig deeper...',
+    "One more thing on Riya's mind...",
+    'Riya is connecting the dots...',
+    'Riya is onto something...',
+    "Something caught Riya's attention...",
+    'Riya noticed a pattern...',
+  ],
+  working: [
+    'Riya is mapping your type...',
+    'Piecing your type together...',
+    'Your match is getting clearer...',
+    'Riya is narrowing it down...',
+    'Getting a better picture...',
+    'Riya is putting it together...',
+    'Your type is taking shape...',
+    'Riya is refining the picture...',
+    'Almost got it...',
+    'Riya is reading between the lines...',
+    'Riya is picking up on something...',
+    'The picture is forming...',
+    'Riya is figuring you out...',
+    'Riya is zeroing in...',
+  ],
+  warm: [
+    'Riya is really listening...',
+    'Riya gets it...',
+    'Riya loves this so far...',
+    'Riya is finding the right question...',
+  ],
+} as const;
+
+const ALL_MESSAGES = Array.from(
+  new Set(Object.values(THINKING_MESSAGES).flat())
+);
+// ───────────────────────────────────────────────────────────────────────────
+
 const ensureFreshAuthToken = async (): Promise<string> => {
   const authToken = primitiveStorage.getString(StorageKeys.AuthToken) || '';
   const authTokenExpiryTime = primitiveStorage.getNumber(
@@ -211,54 +257,9 @@ const VoiceInputWrapper = ({
   const shownThinkingMsgsRef = useRef<Set<string>>(new Set());
   const [thinkingMessage, setThinkingMessage] = useState('');
 
-  const THINKING_MESSAGES = {
-    acknowledgment: [
-      'Riya heard you...',
-      'Ooh, interesting...',
-      'Riya is taking notes...',
-    ],
-    curious: [
-      'Riya is curious about something...',
-      'Riya has a follow-up...',
-      'Riya wants to dig deeper...',
-      "One more thing on Riya's mind...",
-      'Riya is connecting the dots...',
-      'Riya is onto something...',
-      "Something caught Riya's attention...",
-      'Riya noticed a pattern...',
-    ],
-    working: [
-      'Riya is mapping your type...',
-      'Piecing your type together...',
-      'Your match is getting clearer...',
-      'Riya is narrowing it down...',
-      'Getting a better picture...',
-      'Riya is putting it together...',
-      'Your type is taking shape...',
-      'Riya is refining the picture...',
-      'Almost got it...',
-      'Riya is reading between the lines...',
-      'Riya is picking up on something...',
-      'The picture is forming...',
-      'Riya is figuring you out...',
-      'Riya is zeroing in...',
-    ],
-    warm: [
-      'Riya is really listening...',
-      'Riya gets it...',
-      'Riya loves this so far...',
-      'Riya is finding the right question...',
-    ],
-  } as const;
-
   const pickThinkingMessage = useCallback((turn: number): string => {
-    // Collect all unique messages for session-wide tracking
-    const ALL_MESSAGES = Array.from(
-      new Set(Object.values(THINKING_MESSAGES).flat())
-    );
-
     // Build candidate pool based on turn
-    let pool: string[];
+    let pool: readonly string[];
     if (turn <= 1) {
       pool = [
         ...THINKING_MESSAGES.acknowledgment,
@@ -269,7 +270,12 @@ const VoiceInputWrapper = ({
     } else if (turn <= 4) {
       pool = [...THINKING_MESSAGES.working, ...THINKING_MESSAGES.warm];
     } else {
-      pool = [...THINKING_MESSAGES.working];
+      pool = THINKING_MESSAGES.working;
+    }
+
+    // Default fallback in the extremely unlikely event pool is empty
+    if (pool.length === 0) {
+      pool = ALL_MESSAGES;
     }
 
     // filter out already-shown messages from the current turn-based pool
@@ -298,7 +304,6 @@ const VoiceInputWrapper = ({
 
     shownThinkingMsgsRef.current.add(picked);
     return picked;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const pickThinkingMessageRef = useRef(pickThinkingMessage);
