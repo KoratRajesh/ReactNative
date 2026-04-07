@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Pressable, View, ViewStyle } from 'react-native';
 import { StorageKeys, primitiveStorage } from '@storage';
@@ -13,32 +12,33 @@ import {
   useShortcutCurrentStatus,
   useUserDetailsQuery,
 } from '@hooks';
-import { FC, useEffect, useMemo, useRef, useState } from 'react';
-import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
-import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { HomeScreenRoute } from '../../types';
-import BotIcon from '../BotIcon';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import AISearchTooltipModal from '../AISearchTooltipModal';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
-import InsightsIcon from '../InsightsIcon';
-import MeetIcon from '../MeetIcon';
-import type { Props } from './types';
+import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
 import ShortcutIcon from '../ShortcutIcon';
+import type { HomeScreenRoute } from '../../types';
+import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
 import styles from './styles';
+import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
-import AISearchTooltipModal from '../AISearchTooltipModal';
+import SelectionIcon from '../SelectionIcon/SelectionIcon';
+import SelectionMenu from './SelectionMenu';
+import { useSelectionAnimation } from './hooks/useSelectionAnimation';
 
 const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
   MemeSwipe: FaceIcon,
   SchmoozedYou: HeartIcon,
-  AIBot: BotIcon,
-  Insights: InsightsIcon,
+  AIBot: SelectionIcon,
+  AiSearch: SelectionIcon,
   Shortcut: ShortcutIcon,
-  Meet: MeetIcon,
+  Meet: SelectionIcon,
 };
 
 const BUTTON_HEIGHT = dimensions[8];
@@ -51,6 +51,39 @@ const TabBar = ({ navigation, state }: Props) => {
 
   const [isSearchIconCopilotVisible, setIsSearchIconCopilotVisible] =
     useState(false);
+
+  const {
+    isMenuOpen,
+    isMenuRendered,
+    toggleMenu,
+    menuAnimationValue,
+    tiltAnimationValue,
+    animatedOverlayStyle,
+    animatedCardsContainerStyle,
+    leftCardAnimatedStyle,
+    rightCardAnimatedStyle,
+  } = useSelectionAnimation();
+  const onPressPeopleFinder = useCallback(() => {
+    toggleMenu();
+    navigation.navigate('AiSearch', {
+      source: 'GLOBAL',
+      sourceForEvent: 'Nav Bar Menu',
+    });
+  }, [navigation, toggleMenu]);
+
+  const onPressMatchMaker = useCallback(
+    (
+      interview_type: 'about_me' | 'ideal_match',
+      action: 'chat' | 'call' | 'profile'
+    ) => {
+      console.log(interview_type, action);
+      toggleMenu();
+      navigation.navigate('Meet', {
+        source: 'nav_bar',
+      });
+    },
+    [navigation, toggleMenu]
+  );
 
   const { data: configData } = useFetchInitData({});
 
@@ -84,20 +117,11 @@ const TabBar = ({ navigation, state }: Props) => {
       ? '#EA3822'
       : '#6A8F00';
 
-  const searchTabIndex = useMemo(() => {
-    return state.routes.findIndex((route) => {
-      if (userData?.gender !== 'Male') {
-        return route.name === 'Insights';
-      }
-      return route.name === 'AIBot';
-    });
-  }, [state.routes, userData?.gender]);
-
   const currentPathIconMap = useMemo(() => {
     const map = { ...BASE_PATH_ICON_MAP };
     if (!userDataLoading && userData?.gender) {
       if (userData.gender !== 'Male') {
-        map['Insights'] = () => (
+        map['AiSearch'] = () => (
           <SearchBottomTab sparkleColor={searchTabSparkleColor} />
         );
       } else {
@@ -151,156 +175,170 @@ const TabBar = ({ navigation, state }: Props) => {
       }
     : {};
 
-  const renderedTabIcons = state.routes.map((route, index) => {
-    const isActive = state.index === index;
+  const renderedTabIcons = state.routes
+    .filter((route) => route.name !== 'AiSearch')
+    .map((route, index) => {
+      const isSelectionRoute = route.name === 'Meet';
+      const isAiSearchActive = state.routes[state.index].name === 'AiSearch';
+      const isMeetActive = state.routes[state.index].name === 'Meet';
+      // Selection tab is always at index 2 visually
+      const visualIndex = index;
+      // We consider it active if the current tab is Meet OR we are on AiSearch (since AiSearch is merged into this icon)
+      const isActive = isSelectionRoute
+        ? isMeetActive || isAiSearchActive
+        : state.index === state.routes.findIndex((r) => r.key === route.key);
+      const isCenter = visualIndex === 2;
 
-    const openTab = () => {
-      const event = navigation.emit({
-        type: 'tabPress',
-        target: route.key,
-        canPreventDefault: true,
-      });
-      onPressAiTip();
-      const isShortcutTab = route.name === 'Shortcut';
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.TabBar,
-        eventName: 'Pressed on tab',
-        properties: {
-          ...getCommonProperties(),
-          tab:
-            route.name === 'Insights' && userData?.gender != 'Male'
-              ? 'AI Search'
-              : route.name === 'AIBot' && userData?.gender === 'Male'
-              ? 'AI Search'
-              : route.name,
-          ...(isShortcutTab && {
-            cta: shortcutCurrentStatus,
-            is_boost_active:
-              (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
-          }),
-          ...(route.name === 'AIBot' &&
-            userData?.gender !== 'Male' && {
-              type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+      const openTab = () => {
+        if (isMenuOpen) toggleMenu();
+        const event = navigation.emit({
+          type: 'tabPress',
+          target: route.key,
+          canPreventDefault: true,
+        });
+        onPressAiTip();
+        const isShortcutTab = route.name === 'Shortcut';
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.TabBar,
+          eventName: 'Pressed on tab',
+          properties: {
+            ...getCommonProperties(),
+            tab:
+              route.name === 'AiSearch' && userData?.gender != 'Male'
+                ? 'AI Search'
+                : route.name === 'AIBot' && userData?.gender === 'Male'
+                ? 'AI Search'
+                : route.name,
+            ...(isShortcutTab && {
+              cta: shortcutCurrentStatus,
+              is_boost_active:
+                (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
             }),
-        },
-      });
-      if (isShortcutTab && !hideNewTag) {
-        initMutate({ hideShortcutTabNewTag: true });
-      }
-      if (route.name === 'AIBot' && !hideAIBotNewTag) {
-        initMutate({ hideAIBotNewTag: true });
-      }
-      if (route.name === 'AIBot') {
-        if (userData?.gender === 'Male') {
-          // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
-          navigation.navigate('AISchmoozedYouSearch', {
-            source: 'GLOBAL',
-            sourceForEvent: 'Nav Bar',
-          });
-          primitiveStorage.set(
-            StorageKeys.LastSeenPendingProfilesCount,
-            totalPendingReveledHistoryCount
-          );
-          if (isSearchIconCopilotVisible) {
-            initMutate({ shownSearchIconTooltip: true });
-            setIsSearchIconCopilotVisible(false);
-          }
-          return;
+            ...(route.name === 'AIBot' &&
+              userData?.gender !== 'Male' && {
+                type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+              }),
+          },
+        });
+        if (isShortcutTab && !hideNewTag) {
+          initMutate({ hideShortcutTabNewTag: true });
         }
-        refetchAvailableItems();
-        const type = data?.chatroomDetails.chatroomType ?? '';
-        if (type === 'cupid') {
-          if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+        if (route.name === 'AIBot' && !hideAIBotNewTag) {
+          initMutate({ hideAIBotNewTag: true });
+        }
+        if (route.name === 'AIBot') {
+          if (userData?.gender === 'Male') {
+            // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
+            navigation.navigate('AISchmoozedYouSearch', {
+              source: 'GLOBAL',
+              sourceForEvent: 'Nav Bar',
+            });
+            primitiveStorage.set(
+              StorageKeys.LastSeenPendingProfilesCount,
+              totalPendingReveledHistoryCount
+            );
+            if (isSearchIconCopilotVisible) {
+              initMutate({ shownSearchIconTooltip: true });
+              setIsSearchIconCopilotVisible(false);
+            }
+            return;
+          }
+          refetchAvailableItems();
+          const type = data?.chatroomDetails.chatroomType ?? '';
+          if (type === 'cupid') {
+            if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+              navigation.navigate('AIBot', {
+                screen: 'AIChatScreen',
+                params: {
+                  chatroomId:
+                    data?.chatroomDetails.chatroomMeta[type].chatroomId,
+                },
+              });
+            } else {
+              navigation.navigate('AIBot');
+            }
+          } else if (
+            data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
+          ) {
             navigation.navigate('AIBot', {
-              screen: 'AIChatScreen',
+              screen: 'PersonaSelectionScreen',
               params: {
-                chatroomId: data?.chatroomDetails.chatroomMeta[type].chatroomId,
+                isRoot: true,
               },
             });
           } else {
-            navigation.navigate('AIBot');
+            navigation.navigate('AIBot', {
+              screen: 'PersonaSelectionScreen',
+              params: {
+                isRoot: true,
+              },
+            });
           }
-        } else if (
-          data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
-        ) {
-          // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
-          navigation.navigate('AIBot', {
-            screen: 'PersonaSelectionScreen',
-            params: {
-              isRoot: true,
-            },
-          });
-        } else {
-          // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
-          navigation.navigate('AIBot', {
-            screen: 'PersonaSelectionScreen',
-            params: {
-              isRoot: true,
-            },
-          });
-        }
-        return;
-        // if (data?.chatroomDetails.chatroomType[type].chatroomId) {
-
-        // } else navigation.navigate('AIBot');
-      } else if (route.name === 'Insights') {
-        if (userData?.gender != 'Male') {
-          // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
-          navigation.navigate('AISchmoozedYouSearch', {
-            source: 'GLOBAL',
-            sourceForEvent: 'Nav Bar',
-          });
-          if (isSearchIconCopilotVisible) {
-            initMutate({ shownSearchIconTooltip: true });
-            setIsSearchIconCopilotVisible(false);
-          }
-          // Save the current pending count so we know they've seen it
-          primitiveStorage.set(
-            StorageKeys.LastSeenPendingProfilesCount,
-            totalPendingReveledHistoryCount
-          );
           return;
+          // if (data?.chatroomDetails.chatroomType[type].chatroomId) {
+
+          // } else navigation.navigate('AIBot');
+        } else if (route.name === 'AiSearch') {
+          if (userData?.gender != 'Male') {
+            // @ts-expect-error - AISchmoozedYouSearch is in parent PostOnboardingFlow navigator
+            navigation.navigate('AISchmoozedYouSearch', {
+              source: 'GLOBAL',
+              sourceForEvent: 'Nav Bar',
+            });
+            if (isSearchIconCopilotVisible) {
+              initMutate({ shownSearchIconTooltip: true });
+              setIsSearchIconCopilotVisible(false);
+            }
+            // Save the current pending count so we know they've seen it
+            primitiveStorage.set(
+              StorageKeys.LastSeenPendingProfilesCount,
+              totalPendingReveledHistoryCount
+            );
+            return;
+          }
+          // @ts-expect-error - MemePersonalityInsights is in parent PostOnboardingFlow navigator
+          navigation.navigate('MemePersonalityInsights', {
+            screen: 'PersonalityInsightsHome',
+            params: {},
+          });
+          return;
+        } else if (!isActive && !event.defaultPrevented) {
+          /**
+           * The `merge: true` option makes sure that the params inside the tab screen are
+           * preserved.
+           */
+          // @ts-expect-error - Options object format not fully compatible with NavigationHelpers type
+          navigation.navigate({
+            name: route.name,
+            merge: isShortcutTab ? false : true,
+            params: undefined,
+          });
         }
-        // @ts-expect-error - MemePersonalityInsights is in parent PostOnboardingFlow navigator
-        navigation.navigate('MemePersonalityInsights', {
-          screen: 'PersonalityInsightsHome',
-          params: {},
+      };
+
+      const longPressHandler = () => {
+        navigation.emit({
+          type: 'tabLongPress',
+          target: route.key,
         });
-        return;
-      } else if (!isActive && !event.defaultPrevented) {
-        /**
-         * The `merge: true` option makes sure that the params inside the tab screen are
-         * preserved.
-         */
-        // @ts-expect-error - Options object format not fully compatible with NavigationHelpers type
-        navigation.navigate({
-          name: route.name,
-          merge: isShortcutTab ? false : true,
-          params: undefined,
-        });
-      }
-    };
+      };
 
-    const longPressHandler = () => {
-      navigation.emit({
-        type: 'tabLongPress',
-        target: route.key,
-      });
-    };
-
-    const IconComponent = currentPathIconMap[route.name];
-
-    return (
-      <Pressable
-        key={route.name}
-        style={styles.iconButton}
-        onLongPress={longPressHandler}
-        onPress={openTab}
-      >
-        <IconComponent isActive={isActive} />
-      </Pressable>
-    );
-  });
+      const IconComponent = currentPathIconMap[route.name];
+      return (
+        <Pressable
+          key={route.name}
+          style={isCenter ? styles.floatingButton : styles.iconButton}
+          onLongPress={isCenter ? undefined : longPressHandler}
+          onPress={isCenter ? toggleMenu : openTab}
+        >
+          <IconComponent
+            isActive={isActive}
+            menuAnimationValue={menuAnimationValue}
+            tiltAnimationValue={tiltAnimationValue}
+          />
+        </Pressable>
+      );
+    });
   // const getCurrentAIBotScreen = (tabIndex: number) => {
   //   const routes = navigation.getState().routes;
   //   if (!routes) return false;
@@ -317,6 +355,20 @@ const TabBar = ({ navigation, state }: Props) => {
   //   return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
   // };
   // const shortcutTabVisible = useShortcutTabVisible();
+
+  const renderMenuView = (
+    <SelectionMenu
+      animatedCardsContainerStyle={animatedCardsContainerStyle}
+      animatedOverlayStyle={animatedOverlayStyle}
+      isMenuOpen={isMenuOpen}
+      isMenuRendered={isMenuRendered}
+      leftCardAnimatedStyle={leftCardAnimatedStyle}
+      rightCardAnimatedStyle={rightCardAnimatedStyle}
+      toggleMenu={toggleMenu}
+      onPressMatchMaker={onPressMatchMaker}
+      onPressPeopleFinder={onPressPeopleFinder}
+    />
+  );
 
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
@@ -347,20 +399,23 @@ const TabBar = ({ navigation, state }: Props) => {
   //   if (isOnAIBot(2) || currentIndex === 3) return null;
   // }
   return (
-    <Animated.View
-      style={[styles.wrapper, footerStyle, absoluteStyle, animatedStyle]}
-    >
-      <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
-      {isSearchIconCopilotVisible ? (
-        <AISearchTooltipModal
-          buttonHeight={BUTTON_HEIGHT}
-          footerStyle={footerStyle}
-          routesLength={state.routes.length}
-          searchTabIndex={searchTabIndex}
-          onPress={onPressAiTip}
-        />
-      ) : null}
-    </Animated.View>
+    <>
+      {renderMenuView}
+      <Animated.View
+        style={[styles.wrapper, footerStyle, absoluteStyle, animatedStyle]}
+      >
+        <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
+        {isSearchIconCopilotVisible ? (
+          <AISearchTooltipModal
+            buttonHeight={BUTTON_HEIGHT}
+            footerStyle={footerStyle}
+            routesLength={5}
+            searchTabIndex={2}
+            onPress={onPressAiTip}
+          />
+        ) : null}
+      </Animated.View>
+    </>
   );
 };
 

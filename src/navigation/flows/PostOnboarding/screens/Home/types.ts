@@ -9,7 +9,7 @@ const HomeScreenRoutes = [
   'MemeSwipe',
   'SchmoozedYou',
   'AIBot',
-  'Insights',
+  'AiSearch',
   'Shortcut',
   'Meet',
 ] as const;
@@ -19,8 +19,8 @@ type HomeScreenTabParamList = {
   ChatList: { tab?: 'Matches' | 'Friends' };
   MemeSwipe: undefined;
   SchmoozedYou: undefined;
-  AIBot: undefined;
-  Insights: undefined;
+  AIBot: { screen?: string; params?: object } | undefined;
+  AiSearch: { source?: string; sourceForEvent?: string };
   Shortcut: { paymentSuccessGroupType?: PurchasableGroupTypes };
   Meet: {
     source?:

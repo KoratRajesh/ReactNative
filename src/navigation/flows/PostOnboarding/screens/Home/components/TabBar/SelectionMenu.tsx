@@ -1,0 +1,351 @@
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
+import React, { useCallback, useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import FastImage from '@d11/react-native-fast-image';
+import { StyledText } from '@components';
+import {
+  SearchIcon as GlobalSearchIcon,
+  PhoneIcon as GlobalPhoneIcon,
+} from '@components/oasis/Icon';
+import { MessageIcon } from '@components/oasis/Icon/OtherIcons';
+import { Dimensions } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
+import { useOracleCuratedForYouQuery } from '@hooks';
+
+const screenWidth = Dimensions.get('window').width;
+const callBg = '#59FFAF3D';
+
+interface SelectionMenuProps {
+  isMenuOpen: boolean;
+  isMenuRendered: boolean;
+  toggleMenu: () => void;
+  onPressPeopleFinder: () => void;
+  onPressMatchMaker: (
+    interview_type: 'about_me' | 'ideal_match',
+    action: 'chat' | 'call' | 'profile'
+  ) => void;
+  animatedOverlayStyle: object;
+  animatedCardsContainerStyle: object;
+  leftCardAnimatedStyle: object;
+  rightCardAnimatedStyle: object;
+}
+
+const PeopleFinderCard = React.memo(
+  ({ onPressPeopleFinder }: { onPressPeopleFinder: () => void }) => {
+    return (
+      <Pressable style={styles.card} onPress={onPressPeopleFinder}>
+        <StyledText style={styles.cardTitle}>{'PEOPLE FINDER'}</StyledText>
+        <View style={styles.borderView}>
+          <LinearGradient
+            colors={['#093B5D', '#03253A']}
+            style={styles.bgGradient}
+          />
+          <View style={styles.insideCard}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/common/ai-search-ill.webp')}
+              style={{ height: 60, width: 80 }}
+            />
+            <StyledText style={styles.cardDescription} variant="b2-m">
+              {`Describe looks & vibes you’re into`}
+            </StyledText>
+            <View style={styles.searchBarWrapper}>
+              <View style={styles.searchBar} />
+              <StyledText style={styles.searchText} variant="b2-m">
+                Search
+              </StyledText>
+              <GlobalSearchIcon color="rgba(255,255,255,0.5)" size={16} />
+            </View>
+          </View>
+        </View>
+      </Pressable>
+    );
+  }
+);
+
+const MatchMakerCard = React.memo(
+  ({
+    onPressMatchMaker,
+  }: {
+    onPressMatchMaker: (
+      interview_type: 'about_me' | 'ideal_match',
+      action: 'chat' | 'call' | 'profile'
+    ) => void;
+  }) => {
+    const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+    const { allProfiles, totalProfiles } = useMemo(() => {
+      let count = 0;
+      const profiles: { userId: number; profilePhotoUrl: string }[] = [];
+      curatedForYou?.categories?.forEach((category) => {
+        count += category.profiles?.length ?? 0;
+        if (profiles.length < 4) {
+          const remaining = 4 - profiles.length;
+          profiles.push(...(category.profiles?.slice(0, remaining) ?? []));
+        }
+      });
+
+      return { allProfiles: profiles, totalProfiles: count };
+    }, [curatedForYou]);
+
+    const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
+    const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
+    const showCuratedProfiles =
+      !captureAboutMe && !captureIdealMatch && totalProfiles > 0;
+    const interviewType = captureAboutMe ? 'about_me' : 'ideal_match';
+
+    const onPressCard = useCallback(() => {
+      onPressMatchMaker(
+        interviewType,
+        showCuratedProfiles ? 'profile' : 'call'
+      );
+    }, [interviewType, onPressMatchMaker, showCuratedProfiles]);
+
+    const onPressCall = useCallback(() => {
+      onPressMatchMaker(interviewType, 'call');
+    }, [interviewType, onPressMatchMaker]);
+
+    const onPressChat = useCallback(() => {
+      onPressMatchMaker(interviewType, 'chat');
+    }, [interviewType, onPressMatchMaker]);
+
+    const onPressProfile = useCallback(() => {
+      onPressMatchMaker(interviewType, 'profile');
+    }, [interviewType, onPressMatchMaker]);
+
+    return (
+      <Pressable style={styles.card} onPress={onPressCard}>
+        <StyledText style={styles.cardTitle}>{'MATCHMAKER'}</StyledText>
+        {!showCuratedProfiles ? (
+          <View style={[styles.insideCard, { alignSelf: 'stretch' }]}>
+            <View
+              style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}
+            >
+              {allProfiles.slice(0, 4).map((profile) => (
+                <FastImage
+                  key={profile.userId}
+                  source={{ uri: profile.profilePhotoUrl }}
+                  style={{ height: 72, aspectRatio: 0.63, borderRadius: 10 }}
+                />
+              ))}
+            </View>
+            <StyledText style={styles.cardDescription} variant="b2-m">
+              {`Checkout todays curated profiles`}
+            </StyledText>
+            <View style={styles.matchmakerIcons}>
+              <Pressable
+                style={styles.seeProfilesButton}
+                onPress={onPressProfile}
+              >
+                <StyledText style={styles.seeProfilesText} variant="b2-m">
+                  See profiles
+                </StyledText>
+                <View style={styles.profileCountBadge}>
+                  <StyledText style={styles.profileCountText} variant="c2-m">
+                    {totalProfiles}
+                  </StyledText>
+                </View>
+              </Pressable>
+            </View>
+          </View>
+        ) : (
+          <View style={[styles.insideCard, { alignSelf: 'stretch' }]}>
+            <FastImage
+              source={require('@images/common/voice-input-bg.webp')}
+              style={styles.bgImage}
+            />
+            <FastImage
+              source={require('@images/chat-screen/dating-coach.webp')}
+              style={{ width: 50, aspectRatio: 1 }}
+            />
+            <StyledText style={styles.cardDescription} variant="b2-m">
+              {`Talk to Riya and get curated matches daily`}
+            </StyledText>
+            <View style={styles.matchmakerIcons}>
+              <Pressable style={styles.messageIcon} onPress={onPressChat}>
+                <MessageIcon />
+              </Pressable>
+              <Pressable style={styles.callIcon} onPress={onPressCall}>
+                <GlobalPhoneIcon color="white" size={18} />
+              </Pressable>
+            </View>
+          </View>
+        )}
+      </Pressable>
+    );
+  }
+);
+
+const SelectionMenu: React.FC<SelectionMenuProps> = ({
+  isMenuOpen,
+  isMenuRendered,
+  toggleMenu,
+  onPressPeopleFinder,
+  onPressMatchMaker,
+  animatedOverlayStyle,
+  animatedCardsContainerStyle,
+  leftCardAnimatedStyle,
+  rightCardAnimatedStyle,
+}) => {
+  if (!isMenuRendered) return null;
+
+  return (
+    <Animated.View
+      pointerEvents={isMenuOpen ? 'auto' : 'none'}
+      style={[styles.menuOverlay, animatedOverlayStyle]}
+    >
+      <Pressable style={StyleSheet.absoluteFill} onPress={toggleMenu}>
+        <LinearGradient
+          style={styles.bgGradient}
+          colors={[
+            '#DEEDF733',
+            '#DEEDF766',
+            '#DEEDF799',
+            '#DEEDF7CC',
+            '#DEEDF7',
+          ]}
+        />
+        <BlurView
+          experimentalBlurMethod="dimezisBlurView"
+          intensity={25}
+          style={styles.bgGradient}
+          tint="light"
+        />
+      </Pressable>
+      <Animated.View
+        style={[styles.cardsContainer, animatedCardsContainerStyle]}
+      >
+        <Animated.View style={leftCardAnimatedStyle}>
+          <PeopleFinderCard onPressPeopleFinder={onPressPeopleFinder} />
+        </Animated.View>
+        <Animated.View style={rightCardAnimatedStyle}>
+          <MatchMakerCard onPressMatchMaker={onPressMatchMaker} />
+        </Animated.View>
+      </Animated.View>
+    </Animated.View>
+  );
+};
+
+const styles = StyleSheet.create({
+  bgGradient: StyleSheet.absoluteFillObject,
+  bgImage: {
+    bottom: 0,
+    left: 0,
+    opacity: 0.5,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  borderView: {
+    flex: 1,
+    padding: 1,
+  },
+  callIcon: {
+    alignItems: 'center',
+    backgroundColor: callBg,
+    borderRadius: borderRadii.full,
+    flex: 1,
+    height: 36,
+    justifyContent: 'center',
+  },
+  card: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.lg,
+    height: 224,
+    overflow: 'hidden',
+    width: (screenWidth - 60) / 2,
+  },
+  cardDescription: {
+    color: colors.common.white,
+    flex: 1,
+    textAlign: 'center',
+  },
+  cardTitle: {
+    color: colors.background.tidalGreen,
+    fontSize: 10,
+    letterSpacing: 2,
+    lineHeight: 14,
+    paddingVertical: 4,
+  },
+  cardsContainer: {
+    flexDirection: 'row',
+    gap: 17,
+    justifyContent: 'center',
+  },
+  insideCard: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_0,
+    borderRadius: borderRadii.lg,
+    flex: 1,
+    gap: 16,
+    overflow: 'hidden',
+    padding: 10,
+  },
+  matchmakerIcons: {
+    flexDirection: 'row',
+    gap: 10,
+    height: 36,
+    width: '100%',
+  },
+  menuOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    gap: dimensions[4],
+    justifyContent: 'flex-end',
+    paddingBottom: dimensions[20],
+  },
+  messageIcon: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white + convertBase100ToHex(12),
+    borderRadius: borderRadii.full,
+    flex: 1,
+    height: 36,
+    justifyContent: 'center',
+  },
+  profileCountBadge: {
+    alignItems: 'center',
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderRadius: borderRadii.full,
+    height: 14,
+    justifyContent: 'center',
+    minWidth: 14,
+    paddingHorizontal: 3,
+  },
+  profileCountText: {
+    color: colors.common.white,
+  },
+  searchBar: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.full,
+    opacity: 0.2,
+  },
+  searchBarWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+    height: 36,
+    paddingHorizontal: 6,
+  },
+  searchText: {
+    color: colors.common.white_50,
+    flex: 1,
+  },
+  seeProfilesButton: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white + convertBase100ToHex(12),
+    borderRadius: borderRadii.full,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    height: 36,
+    justifyContent: 'center',
+    width: '100%',
+  },
+  seeProfilesText: {
+    color: colors.background.arcticBlue,
+  },
+});
+
+export default SelectionMenu;

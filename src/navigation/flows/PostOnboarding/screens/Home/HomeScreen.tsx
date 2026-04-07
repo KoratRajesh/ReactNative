@@ -11,6 +11,7 @@ import {
   MemeSwipeScreen,
   SchmoozedYouMatchesScreen,
   ShortcutScreen,
+  AISearchScreen,
 } from './screens';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import {
@@ -1011,11 +1012,16 @@ const HomeScreen = ({ navigation }: Props) => {
                   component={ShortcutScreen}
                   name="Shortcut"
                 />
+                <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
+                <HomeScreenTabs.Screen
+                  component={AISearchScreen}
+                  initialParams={{ source: 'GLOBAL' }}
+                  name="AiSearch"
+                />
                 <HomeScreenTabs.Screen
                   component={SchmoozedYouMatchesScreen}
                   name="SchmoozedYou"
                 />
-                <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
                   name="ChatList"
@@ -1039,7 +1045,12 @@ const HomeScreen = ({ navigation }: Props) => {
                   name="SchmoozedYou"
                 />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
-                <HomeScreenTabs.Screen component={AIBotFlow} name="Insights" />
+                <HomeScreenTabs.Screen
+                  component={AISearchScreen}
+                  initialParams={{ source: 'GLOBAL' }}
+                  name="AiSearch"
+                />
+                <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
                   name="ChatList"

@@ -4,7 +4,7 @@ import {
   ArrowIcon,
   BottomSheet,
   BottomSheetRef,
-  CrossIcon,
+  // CrossIcon,
   LoadingModal,
   OutlinedText,
   PrimaryButton,
@@ -1276,7 +1276,7 @@ const AISearchScreen = ({ navigation, route }) => {
               }}
             >
               <View style={styles.headerContainer}>
-                <Pressable
+                {/* <Pressable
                   onPress={() => {
                     if (initialSearchView) {
                       navigation.goBack();
@@ -1298,7 +1298,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   }}
                 >
                   <CrossIcon color={colors.primary.yaleBlue} size={20} />
-                </Pressable>
+                </Pressable> */}
 
                 <View style={styles.headingWrapper}>
                   <OutlinedText shadowVariant="sm" variant="h2-pro">
