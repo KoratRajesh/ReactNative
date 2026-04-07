@@ -80,6 +80,14 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       eventName: 'Chatroom opened - Schmooze boo',
       properties: { chatroomId: chatroomid },
     });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.TopNavBar,
+      eventName: 'Pressed on tab',
+      properties: {
+        screen: 'Chats',
+        tab: 'Talk to us',
+      },
+    });
     if (chatroomid) {
       if (seenMutationtimeout.current) {
         clearTimeout(seenMutationtimeout.current);
