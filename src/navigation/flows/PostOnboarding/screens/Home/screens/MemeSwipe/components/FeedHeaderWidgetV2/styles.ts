@@ -30,7 +30,6 @@ const styles = StyleSheet.create({
     paddingRight: dimensions[2],
   },
   infoText: {
-    flex: 1,
     paddingLeft: 8,
   },
   insightIcon: {
