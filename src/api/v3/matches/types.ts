@@ -134,6 +134,7 @@ export interface MatchRaw {
     should_nudge: boolean;
   };
   is_oracle_match?: boolean;
+  query_text?: string;
 }
 
 export interface OtherUserMiniProfileRaw {

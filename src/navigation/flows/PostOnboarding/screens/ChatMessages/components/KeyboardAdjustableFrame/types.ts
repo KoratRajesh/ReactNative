@@ -6,4 +6,5 @@ export interface Props {
   style?: ViewStyle;
   extraPadding?: number;
   keyboardGap?: number;
+  disabled?: boolean;
 }

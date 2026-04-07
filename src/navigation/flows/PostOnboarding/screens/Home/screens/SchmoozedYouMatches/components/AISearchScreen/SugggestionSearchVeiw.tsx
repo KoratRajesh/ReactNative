@@ -1,11 +1,7 @@
 import { StyledText } from '@components';
 import { SearchWithBlueSparkle } from '@components/oasis/Icon/Search/SearchIcon';
-import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
-import {
-  usePendingMatchSearchSuggestionsQuery,
-  useUserDetailsQuery,
-} from '@hooks';
+import { usePendingMatchSearchSuggestionsQuery } from '@hooks';
 import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 
 const SuggestionSearchView = ({
@@ -13,7 +9,6 @@ const SuggestionSearchView = ({
 }: {
   onSuggestionPress: (term: string) => void;
 }) => {
-  const { data: userData } = useUserDetailsQuery();
   const { data: pendingMatchSearchSuggestions, isLoading } =
     usePendingMatchSearchSuggestionsQuery();
   if (isLoading) {
@@ -22,14 +17,9 @@ const SuggestionSearchView = ({
   const placeholders = pendingMatchSearchSuggestions?.searchSuggestions || [];
   return (
     <View style={styles.container}>
-      <FastImage
-        source={require('@images/schmoozed-you-matches-screen/suggestion-search-view-bg.webp')}
-        style={styles.backgroundImage}
-      />
       <View style={styles.contentWrapper}>
-        <StyledText variant="h2">Hi, {userData?.firstName}</StyledText>
-        <StyledText style={styles.subtitle} variant="b1-m">
-          Vibe search & find your one
+        <StyledText style={styles.subtitle} variant="b2-i">
+          Examples:
         </StyledText>
         {!!placeholders.length && (
           <View style={styles.placeholdersContainer}>
@@ -61,10 +51,6 @@ const SuggestionSearchView = ({
 };
 
 const styles = StyleSheet.create({
-  backgroundImage: {
-    height: 120,
-    width: '100%',
-  },
   container: {
     alignItems: 'center',
     gap: dimensions[3],
