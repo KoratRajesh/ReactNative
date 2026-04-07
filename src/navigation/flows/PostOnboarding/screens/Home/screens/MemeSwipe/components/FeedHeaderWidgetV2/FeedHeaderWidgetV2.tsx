@@ -879,7 +879,7 @@ const ProductNugdeWidget = memo(
             <View style={styles.titleViewWrap}>
               <View style={styles.titleWrap}>
                 <LinearGradient
-                  colors={['#CEEBFF', '#F5FAFF']}
+                  colors={['#BDE3FC', '#EDF6FF']}
                   end={{ x: 1, y: 0 }}
                   start={{ x: 0, y: 0 }}
                   style={[styles.bgGradient, styles.gradientWidth]}

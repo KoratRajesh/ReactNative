@@ -130,6 +130,7 @@ const MatchMakerCard = React.memo(
               {allProfiles.slice(0, 4).map((profile) => (
                 <FastImage
                   key={profile.userId}
+                  resizeMode="cover"
                   source={{ uri: profile.profilePhotoUrl }}
                   style={{ height: 68, aspectRatio: 0.63, borderRadius: 10 }}
                 />

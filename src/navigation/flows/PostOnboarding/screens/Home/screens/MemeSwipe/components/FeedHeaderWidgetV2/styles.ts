@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_11,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderBottomLeftRadius: borderRadii.md,
     borderBottomRightRadius: borderRadii.md,
     borderColor: colors.divider.dividerBlueDiv,
