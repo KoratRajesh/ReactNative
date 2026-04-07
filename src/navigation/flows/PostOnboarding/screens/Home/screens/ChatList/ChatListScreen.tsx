@@ -1,10 +1,4 @@
-import {
-  AICompanionTab,
-  CommunityTab,
-  FriendsTab,
-  MatchesTab,
-  getChatTabs,
-} from './tabs';
+import { AICompanionTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
 import { ScreenFrame, Show, StyledText } from '@components';
@@ -77,7 +71,9 @@ const ChatListScreen = ({ navigation, route }: Props) => {
 
   const [isUnread, setIsUnread] = useState(false);
 
-  const seenMutationtimeout = useRef<number | null>(null);
+  const seenMutationtimeout = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const navigateToCSChatRoom = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
@@ -178,13 +174,6 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
     </View>,
   ];
-  if (showCommunityTab) {
-    pagerChild.push(
-      <View key="Community" style={styles.card}>
-        <CommunityTab />
-      </View>
-    );
-  }
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
