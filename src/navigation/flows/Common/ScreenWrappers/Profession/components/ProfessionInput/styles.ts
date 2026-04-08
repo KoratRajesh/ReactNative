@@ -3,7 +3,7 @@ import { dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   inputWrapper: {
-    gap: dimensions[2],
+    gap: dimensions[3],
   },
 });
 

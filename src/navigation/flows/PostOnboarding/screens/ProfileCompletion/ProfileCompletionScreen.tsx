@@ -70,7 +70,7 @@ const ANALYTICS_FIELD_MAP: Partial<Record<ProfileCompletionFieldType, Field>> =
   };
 
 const ProfileCompletionScreen = ({ navigation, route }: Props) => {
-  const { field, pendingAction } = route.params ?? {};
+  const { field, pendingAction, visitedFields } = route.params ?? {};
   const { data: userData } = useUserDetailsQuery();
   const queryClient = useQueryClient();
   const { mutate: updateUser, isLoading } = useUserDetailsMutation();
@@ -96,6 +96,7 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
   }, [navigation]);
 
   const goToNextField = useCallback(() => {
+    const updatedVisitedFields = [...(visitedFields ?? []), field];
     const nextFields = PROFILE_COMPLETION_FIELDS.slice(currentFieldIndex + 1);
     let nextEmptyField = nextFields.find((f) => !isFieldFilled(userData, f));
 
@@ -108,13 +109,22 @@ const ProfileCompletionScreen = ({ navigation, route }: Props) => {
     }
 
     if (nextEmptyField) {
-      navigation.replace('ProfileCompletion', { field: nextEmptyField });
+      if (updatedVisitedFields.includes(nextEmptyField)) {
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      } else {
+        navigation.replace('ProfileCompletion', {
+          field: nextEmptyField,
+          visitedFields: updatedVisitedFields,
+        });
+      }
     } else {
       if (navigation.canGoBack()) {
         navigation.goBack();
       }
     }
-  }, [currentFieldIndex, navigation, userData]);
+  }, [currentFieldIndex, field, navigation, userData, visitedFields]);
 
   const onValueChange = useCallback(
     (

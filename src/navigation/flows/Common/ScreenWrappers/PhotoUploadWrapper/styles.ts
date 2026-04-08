@@ -60,19 +60,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
-  checkOutTipsNonAdUser: {
-    alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: borderRadii.sm,
-    bottom: dimensions[29],
-    flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'space-between',
-    left: dimensions[5],
-    padding: dimensions[3],
-    position: 'absolute',
-    right: dimensions[5],
-  },
   checkOutTipsWrap: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -81,7 +68,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'space-between',
     marginHorizontal: dimensions[4],
-    padding: dimensions[5],
+    padding: dimensions[3],
   },
   contentWrapper: {
     flex: 1,

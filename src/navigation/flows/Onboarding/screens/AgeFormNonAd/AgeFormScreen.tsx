@@ -193,9 +193,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
             stepName="AgeForm"
           />
           <View style={styles.metaText}>
-            <StyledText variant="h3">🎂 When is your birthday?</StyledText>
+            <StyledText variant="h2">When is your birthday?</StyledText>
             <StyledText
-              style={{ color: colors.typography.onyx }}
+              style={{ color: colors.typography.typoSecondary }}
               variant="b2-m"
             >
               We use this to calculate the age on your profile. You won’t be

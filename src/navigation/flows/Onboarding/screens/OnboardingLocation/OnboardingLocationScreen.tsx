@@ -252,9 +252,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             <StyledText style={styles.title} variant="h2">
               Allow Schmooze to use your location to find you matches
             </StyledText>
-            <StyledText
-              style={isAdUser ? styles.subTitle : styles.subTitleDefault}
-            >
+            <StyledText style={styles.subTitle}>
               You won’t be able to match with people otherwise
             </StyledText>
           </View>

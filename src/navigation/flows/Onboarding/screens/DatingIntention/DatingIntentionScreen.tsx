@@ -106,11 +106,9 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
     );
   };
   const getTitle = useCallback(() => {
-    if (isAdUser) {
-      return <StyledText variant="h2">What are your dating goals?</StyledText>;
-    }
-    return <StyledText variant="h3">💌 What are your dating goals?</StyledText>;
-  }, [isAdUser]);
+    return <StyledText variant="h2">What are your dating goals?</StyledText>;
+  }, []);
+
   const getSubTitle = useCallback(() => {
     if (isAdUser) {
       return (
@@ -123,7 +121,10 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       );
     }
     return (
-      <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+      <StyledText
+        style={{ color: colors.typography.typoSecondary }}
+        variant="b2-m"
+      >
         Let us know what you’re into to find your kind of people
       </StyledText>
     );

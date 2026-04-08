@@ -157,7 +157,10 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
               setIsCheckboxSelected(!isCheckboxSelected);
             }}
           />
-          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+          <StyledText
+            style={{ color: colors.typography.typoSecondary }}
+            variant="b2-m"
+          >
             Show only the first letter on profile {'\n'}
             <StyledText variant="b2-mi">(💡: Ria shown as R)</StyledText>
           </StyledText>

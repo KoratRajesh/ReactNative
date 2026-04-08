@@ -8,7 +8,7 @@ import {
 } from '@components';
 import colorSchemes from '@components/oasis/Button/TextButton/colorSchemes';
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, dimensions } from '@foundation';
 import {
   useAuth,
   useUserDetailsMutation,
@@ -168,7 +168,8 @@ const NotificationPermissionForAdUser = React.memo(
   }
 );
 
-const NotificationPermission = React.memo(({ navigation }: Props) => {
+const NotificationPermission = React.memo(({ navigation, route }: Props) => {
+  const { showProgress = true } = route.params || {};
   const authToken = useAuth((auth) => auth.token);
   const { data } = useUserDetailsQuery({
     select: (data) => data.dob,
@@ -179,7 +180,7 @@ const NotificationPermission = React.memo(({ navigation }: Props) => {
   const { data: userData } = useUserDetailsQuery();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
-    paddingTop: Math.max(top, dimensions[14]) + 60,
+    paddingTop: Math.max(top, dimensions[14]),
     flex: 1,
     paddingHorizontal: 20,
     gap: 12,
@@ -203,11 +204,11 @@ const NotificationPermission = React.memo(({ navigation }: Props) => {
       navigation.navigate('Profession');
     }
   };
-  const { data: dob = '' } = useUserDetailsQuery({
-    select: (data) => data.dob,
-  });
-  const age = getAge(new Date(dob));
-  const isUnderage = age ? age < 18 : false;
+  // const { data: dob = '' } = useUserDetailsQuery({
+  //   select: (data) => data.dob,
+  // });
+  // const age = getAge(new Date(dob));
+  // const isUnderage = age ? age < 18 : false;
 
   const onPressAllow = async () => {
     AnalyticsManager.logEvent({
@@ -246,41 +247,46 @@ const NotificationPermission = React.memo(({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>
-        <View style={{ flex: 1 }} />
-        <StyledText
-          variant="h1"
-          style={{
-            textAlign: 'center',
-            backgroundColor: colors.primary.blueShadesBlue_10,
-            borderRadius: borderRadii.md,
-            padding: dimensions[2],
-          }}
-        >
-          {`Don’t miss out on your ${isUnderage ? 'BFFs' : 'matches'} & chats`}
-        </StyledText>
-        <View style={{ height: dimensions[10] }} />
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/interventions/notification.webp')}
-          style={{
-            height: 307,
-          }}
-        />
-        <View style={{ height: 66 }} />
-        <View style={styles.buttoWrapperDefaultUser}>
-          <PrimaryButton label="Allow notifications" onPress={onPressAllow} />
-          <View
+        {!!showProgress && (
+          <ProfileProgressBar
+            flowName={userData?.flowName}
+            stepName="NotificationPermission"
+          />
+        )}
+        <View style={{ flex: 1, justifyContent: 'center', gap: dimensions[8] }}>
+          <View style={{ height: dimensions[10] }} />
+          <StyledText
+            variant="h2"
             style={{
-              alignSelf: 'center',
+              textAlign: 'center',
+              borderRadius: borderRadii.md,
+              padding: dimensions[2],
             }}
           >
-            <TextButton
-              label="Skip & Continue"
-              icon={
-                <ArrowIcon color={colorSchemes['blue'].defaultContentColor} />
-              }
-              onPress={onPressSkip}
-            />
+            {`Don’t miss out on your new matches & chats!`}
+          </StyledText>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/interventions/Notification-2.webp')}
+            style={{
+              height: 307,
+            }}
+          />
+          <View style={styles.buttonWrapper}>
+            <PrimaryButton label="Allow notifications" onPress={onPressAllow} />
+            <View
+              style={{
+                alignSelf: 'center',
+              }}
+            >
+              <TextButton
+                label="Skip & Continue"
+                icon={
+                  <ArrowIcon color={colorSchemes['blue'].defaultContentColor} />
+                }
+                onPress={onPressSkip}
+              />
+            </View>
           </View>
         </View>
       </View>

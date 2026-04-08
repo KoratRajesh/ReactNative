@@ -270,6 +270,7 @@ const PhotoRender = ({
     <>
       <View style={{ marginLeft: 0 }}>
         <SortableList
+          gap={0}
           horizontalPadding={10}
           isEditingEnabled={!isLoading}
           positions={positions}
@@ -395,7 +396,7 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
             withBackground
             colorScheme="blue"
             icon={<PlusIcon color={colors.common.white} />}
-            size="l"
+            size="sm"
             onPress={onPressPlusBotton}
           />
         }

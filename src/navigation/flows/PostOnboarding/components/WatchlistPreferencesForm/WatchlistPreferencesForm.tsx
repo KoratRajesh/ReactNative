@@ -257,10 +257,10 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         <View style={{ gap: 24, marginTop: 8 }}>
           <Show when={!hideHeader}>
             <View style={styles.headerText}>
-              <StyledText style={styles.titleText} variant="h3">
+              <StyledText style={styles.titleText} variant="h2">
                 {flow === 'onboarding'
-                  ? `🎬 Add your favourite Movies & T.V. Shows`
-                  : `🎬 Flaunt your binge list`}
+                  ? `Add your favourite Movies & T.V. Shows`
+                  : `Flaunt your binge list`}
               </StyledText>
               <StyledText style={styles.extraMetaText}>
                 {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile

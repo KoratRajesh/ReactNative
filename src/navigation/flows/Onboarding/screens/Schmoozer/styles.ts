@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.common.white,
-    borderRadius: dimensions[3],
+    borderRadius: dimensions[5],
     overflow: 'hidden',
   },
   contentWrapper: {
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   extraMetaText: {
-    color: colors.typography.onyx,
+    color: colors.typography.typoSecondary,
   },
   image: {
     aspectRatio: 3 / 4,
@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
     left: 12,
     position: 'absolute',
   },
+  outlinedText: { alignSelf: 'center', fontSize: 28 },
   stamp: {
     bottom: 0,
     height: 100,
@@ -68,12 +69,7 @@ const styles = StyleSheet.create({
   textView: {
     alignSelf: 'center',
     position: 'absolute',
-    top: dimensions[6],
-  },
-  title: {
-    fontSize: 35,
-    lineHeight: 26,
-    padding: 10,
+    top: dimensions[5],
   },
   upperGradient: {
     height: 400,
