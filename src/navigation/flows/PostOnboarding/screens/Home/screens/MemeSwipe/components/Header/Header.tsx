@@ -73,8 +73,12 @@ const Header = () => {
 
   const navigateToInsightsScreen = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.MemeScreen,
-      eventName: 'Schmooze Insights CTA',
+      eventType: EventEnum.TopNavBar,
+      eventName: 'Pressed on tab',
+      properties: {
+        screen: 'Meme Screen',
+        tab: 'Insights',
+      },
     });
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
@@ -99,6 +103,14 @@ const Header = () => {
   // const realm = useRealm();
 
   const navigateToAIBot = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.TopNavBar,
+      eventName: 'Pressed on tab',
+      properties: {
+        screen: 'Meme Screen',
+        tab: 'AIBot',
+      },
+    });
     navigation.navigate('PersonaSelectionScreen', {
       screen: 'PersonaSelectionScreen',
       params: { isRoot: false },

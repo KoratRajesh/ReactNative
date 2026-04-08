@@ -20,10 +20,10 @@ interface SelectionMenuProps {
   isMenuOpen: boolean;
   isMenuRendered: boolean;
   toggleMenu: () => void;
-  onPressPeopleFinder: () => void;
+  onPressPeopleFinder: (action: 'search' | 'card') => void;
   onPressMatchMaker: (
     interview_type: 'about_me' | 'ideal_match',
-    action: 'chat' | 'call' | 'profile'
+    action: 'chat' | 'call' | 'profile' | 'card'
   ) => void;
   animatedOverlayStyle: object;
   animatedCardsContainerStyle: object;
@@ -32,9 +32,16 @@ interface SelectionMenuProps {
 }
 
 const PeopleFinderCard = React.memo(
-  ({ onPressPeopleFinder }: { onPressPeopleFinder: () => void }) => {
+  ({
+    onPressPeopleFinder,
+  }: {
+    onPressPeopleFinder: (action: 'search' | 'card') => void;
+  }) => {
     return (
-      <Pressable style={styles.card} onPress={onPressPeopleFinder}>
+      <Pressable
+        style={styles.card}
+        onPress={() => onPressPeopleFinder('card')}
+      >
         <StyledText style={styles.cardTitle} variant="b2">
           {'PEOPLE FINDER'}
         </StyledText>
@@ -52,13 +59,16 @@ const PeopleFinderCard = React.memo(
             <StyledText style={styles.cardDescription} variant="b2-m">
               {`Describe looks & vibes you’re into`}
             </StyledText>
-            <View style={styles.searchBarWrapper}>
+            <Pressable
+              style={styles.searchBarWrapper}
+              onPress={() => onPressPeopleFinder('search')}
+            >
               <View style={styles.searchBar} />
               <StyledText style={styles.searchText} variant="b2-m">
                 Search
               </StyledText>
               <AiSearch color="rgba(255,255,255,0.5)" size={16} />
-            </View>
+            </Pressable>
           </View>
         </View>
       </Pressable>
