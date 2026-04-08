@@ -86,6 +86,8 @@ import { useCalculateSyGrid } from '../../hooks';
 import { useFocusEffect } from '@react-navigation/native';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { withTiming } from 'react-native-reanimated';
+import { useTabBarVisibility } from '../../../../providers/TabBarVisibilityProvider';
 
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-loading.json';
@@ -431,6 +433,16 @@ const AISearchScreen = ({ navigation, route }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const { translateY } = useTabBarVisibility();
+  useEffect(() => {
+    if (!initialSearchView) {
+      translateY.value = withTiming(150, { duration: 200 });
+    } else {
+      translateY.value = withTiming(1, { duration: 200 });
+    }
+  }, [initialSearchView, translateY]);
+
   const handleSubmit = (
     {
       isQuickAction = false,
@@ -1248,7 +1260,7 @@ const AISearchScreen = ({ navigation, route }) => {
     <ScreenFrame>
       <ImageBackground
         resizeMode="contain"
-        style={[styles.imageBackgroundContainer, { marginBottom: bottom }]}
+        style={styles.imageBackgroundContainer}
         source={
           isSearchFetching || !initialSearchView || source === 'GLOBAL'
             ? undefined
@@ -1720,12 +1732,12 @@ const styles = StyleSheet.create({
   },
   feedbackText: {
     color: colors.primary.yaleBlue,
-    marginBottom: dimensions[10],
+    marginBottom: 0,
     marginTop: dimensions[5],
     textAlign: 'center',
   },
   footerSpacer: {
-    height: dimensions[10],
+    height: 0,
   },
   globalSearchItemPressable: {
     padding: 8,
@@ -1792,7 +1804,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 12,
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[4],
+    paddingTop: dimensions[4],
   },
   matchesExploredButton: {
     borderColor: colors.primary.yaleBlue,
