@@ -238,12 +238,20 @@ const Header = () => {
             borderRadius: borderRadii.sm,
             flexDirection: 'row',
           }}
-          onPress={() =>
+          onPress={() => {
             navigation.navigate('PersonaSelectionScreen', {
               screen: 'PersonaSelectionScreen',
               params: { isRoot: false },
-            })
-          }
+            });
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.TopNavBar,
+              eventName: 'Pressed on tab',
+              properties: {
+                screen: 'Meme Screen',
+                tab: 'AIBot',
+              },
+            });
+          }}
         >
           <BotIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
           <StyledText
@@ -264,12 +272,20 @@ const Header = () => {
             borderRadius: borderRadii.sm,
             flexDirection: 'row',
           }}
-          onPress={() =>
+          onPress={() => {
             navigation.navigate('AISchmoozedYouSearch', {
               source: 'GLOBAL',
               sourceForEvent: 'Nav Bar',
-            })
-          }
+            });
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.TopNavBar,
+              eventName: 'Pressed on tab',
+              properties: {
+                screen: 'Meme Screen',
+                tab: 'AI Search',
+              },
+            });
+          }}
         >
           <AiSearchIcon size={dimensions[4]} />
 

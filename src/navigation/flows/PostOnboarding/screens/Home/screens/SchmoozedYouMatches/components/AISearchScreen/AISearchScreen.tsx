@@ -1344,6 +1344,14 @@ const AISearchScreen = ({ navigation, route }) => {
                             source: sourceForEvent,
                           },
                         });
+                        AnalyticsManager.logEvent({
+                          eventType: EventEnum.TopNavBar,
+                          eventName: 'Pressed on tab',
+                          properties: {
+                            screen: 'AI Search',
+                            tab: 'History',
+                          },
+                        });
                         navigation.navigate('AISchmoozedYouSearchHistory', {
                           source,
                           onSearchWithHistory: (history: string) => {
