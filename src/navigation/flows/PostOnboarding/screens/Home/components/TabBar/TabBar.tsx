@@ -31,6 +31,7 @@ const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   MemeSwipe: FaceIcon,
   SchmoozedYou: HeartIcon,
   Meet: SelectionIcon,
+  AiSearch: SelectionIcon,
   AIBot: BotIcon,
   Shortcut: ShortcutIcon,
   ChatList: ChatIcon,
@@ -160,125 +161,128 @@ const TabBar = ({ navigation, state }: Props) => {
       }
     : {};
 
-  const renderedTabIcons = state.routes.map((route, index) => {
-    const isSelectionRoute = route.name === 'Meet';
-    const isAiSearchActive = state.routes[state.index].name === 'AiSearch';
-    const isMeetActive = state.routes[state.index].name === 'Meet';
-    // selection tab is always at index 2 visually
-    const visualIndex = index;
-    // We consider it active if the current tab is Meet OR we are on AiSearch (since AiSearch is merged into this icon)
-    const isActive = isSelectionRoute
-      ? isMeetActive || isAiSearchActive
-      : state.index === state.routes.findIndex((r) => r.key === route.key);
-    const isCenter = visualIndex === 2;
+  const renderedTabIcons = state.routes
+    .filter((route) => route.name !== 'AiSearch')
+    .map((route, index) => {
+      const isSelectionRoute = route.name === 'Meet';
+      const isAiSearchActive = state.routes[state.index].name === 'AiSearch';
+      const isMeetActive = state.routes[state.index].name === 'Meet';
+      // selection tab is always at index 2 visually
+      const visualIndex = index;
+      // We consider it active if the current tab is Meet OR we are on AiSearch (since AiSearch is merged into this icon)
+      const isActive = isSelectionRoute
+        ? isMeetActive || isAiSearchActive
+        : state.index === state.routes.findIndex((r) => r.key === route.key);
+      const isCenter = visualIndex === 2;
 
-    const openTab = () => {
-      const event = navigation.emit({
-        type: 'tabPress',
-        target: route.key,
-        canPreventDefault: true,
-      });
-      // onPressAiTip();
-      const isShortcutTab = route.name === 'Shortcut';
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.TabBar,
-        eventName: 'Pressed on tab',
-        properties: {
-          ...getCommonProperties(),
-          tab: route.name === 'Meet' ? 'AI Search Options' : route.name,
-          ...(route.name === 'Meet'
-            ? { action: isMenuOpen ? 'close' : 'open' }
-            : {}),
-          ...(isShortcutTab && {
-            cta: shortcutCurrentStatus,
-            is_boost_active:
-              (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
-          }),
-          ...(route.name === 'AIBot' &&
-            userData?.gender !== 'Male' && {
-              type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+      const openTab = () => {
+        const event = navigation.emit({
+          type: 'tabPress',
+          target: route.key,
+          canPreventDefault: true,
+        });
+        // onPressAiTip();
+        const isShortcutTab = route.name === 'Shortcut';
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.TabBar,
+          eventName: 'Pressed on tab',
+          properties: {
+            ...getCommonProperties(),
+            tab: route.name === 'Meet' ? 'AI Search Options' : route.name,
+            ...(route.name === 'Meet'
+              ? { action: isMenuOpen ? 'close' : 'open' }
+              : {}),
+            ...(isShortcutTab && {
+              cta: shortcutCurrentStatus,
+              is_boost_active:
+                (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
             }),
-        },
-      });
-      if (route.name === 'Meet') {
-        toggleMenu();
-        return;
-      }
-      if (isMenuOpen) toggleMenu();
-      if (isShortcutTab && !hideNewTag) {
-        initMutate({ hideShortcutTabNewTag: true });
-      }
-      if (route.name === 'AIBot' && !hideAIBotNewTag) {
-        initMutate({ hideAIBotNewTag: true });
-      }
-      if (route.name === 'AIBot') {
-        const type = data?.chatroomDetails.chatroomType ?? '';
-        if (type === 'cupid') {
-          if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+            ...(route.name === 'AIBot' &&
+              userData?.gender !== 'Male' && {
+                type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+              }),
+          },
+        });
+        if (route.name === 'Meet') {
+          toggleMenu();
+          return;
+        }
+        if (isMenuOpen) toggleMenu();
+        if (isShortcutTab && !hideNewTag) {
+          initMutate({ hideShortcutTabNewTag: true });
+        }
+        if (route.name === 'AIBot' && !hideAIBotNewTag) {
+          initMutate({ hideAIBotNewTag: true });
+        }
+        if (route.name === 'AIBot') {
+          const type = data?.chatroomDetails.chatroomType ?? '';
+          if (type === 'cupid') {
+            if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+              navigation.navigate('AIBot', {
+                screen: 'AIChatScreen',
+                params: {
+                  chatroomId:
+                    data?.chatroomDetails.chatroomMeta[type].chatroomId,
+                },
+              });
+            } else {
+              navigation.navigate('AIBot');
+            }
+          } else if (
+            data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
+          ) {
             navigation.navigate('AIBot', {
-              screen: 'AIChatScreen',
+              screen: 'PersonaSelectionScreen',
               params: {
-                chatroomId: data?.chatroomDetails.chatroomMeta[type].chatroomId,
+                isRoot: true,
               },
             });
           } else {
-            navigation.navigate('AIBot');
+            navigation.navigate('AIBot', {
+              screen: 'PersonaSelectionScreen',
+              params: {
+                isRoot: true,
+              },
+            });
           }
-        } else if (
-          data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
-        ) {
-          navigation.navigate('AIBot', {
-            screen: 'PersonaSelectionScreen',
-            params: {
-              isRoot: true,
-            },
-          });
-        } else {
-          navigation.navigate('AIBot', {
-            screen: 'PersonaSelectionScreen',
-            params: {
-              isRoot: true,
-            },
+          return;
+        } else if (!isActive && !event.defaultPrevented) {
+          /**
+           * The `merge: true` option makes sure that the params inside the tab screen are
+           * preserved.
+           */
+          // @ts-expect-error - Options object format not fully compatible with NavigationHelpers type
+          navigation.navigate({
+            name: route.name,
+            merge: isShortcutTab ? false : true,
+            params: undefined,
           });
         }
-        return;
-      } else if (!isActive && !event.defaultPrevented) {
-        /**
-         * The `merge: true` option makes sure that the params inside the tab screen are
-         * preserved.
-         */
-        // @ts-expect-error - Options object format not fully compatible with NavigationHelpers type
-        navigation.navigate({
-          name: route.name,
-          merge: isShortcutTab ? false : true,
-          params: undefined,
+      };
+
+      const longPressHandler = () => {
+        navigation.emit({
+          type: 'tabLongPress',
+          target: route.key,
         });
-      }
-    };
+      };
 
-    const longPressHandler = () => {
-      navigation.emit({
-        type: 'tabLongPress',
-        target: route.key,
-      });
-    };
-
-    const IconComponent = currentPathIconMap[route.name];
-    return (
-      <Pressable
-        key={route.name}
-        style={isCenter ? styles.floatingButton : styles.iconButton}
-        onLongPress={isCenter ? undefined : longPressHandler}
-        onPress={openTab}
-      >
-        <IconComponent
-          isActive={isActive}
-          menuAnimationValue={menuAnimationValue}
-          tiltAnimationValue={tiltAnimationValue}
-        />
-      </Pressable>
-    );
-  });
+      const IconComponent = currentPathIconMap[route.name];
+      return (
+        <Pressable
+          key={route.name}
+          style={isCenter ? styles.floatingButton : styles.iconButton}
+          onLongPress={isCenter ? undefined : longPressHandler}
+          onPress={openTab}
+        >
+          <IconComponent
+            isActive={isActive}
+            menuAnimationValue={menuAnimationValue}
+            tiltAnimationValue={tiltAnimationValue}
+          />
+        </Pressable>
+      );
+    });
 
   const renderMenuView = (
     <SelectionMenu

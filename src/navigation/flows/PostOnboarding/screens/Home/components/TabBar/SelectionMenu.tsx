@@ -82,7 +82,7 @@ const MatchMakerCard = React.memo(
   }: {
     onPressMatchMaker: (
       interview_type: 'about_me' | 'ideal_match',
-      action: 'chat' | 'call' | 'profile'
+      action: 'chat' | 'call' | 'profile' | 'card'
     ) => void;
   }) => {
     const { data: curatedForYou } = useOracleCuratedForYouQuery({});
@@ -107,11 +107,8 @@ const MatchMakerCard = React.memo(
     const interviewType = captureAboutMe ? 'about_me' : 'ideal_match';
 
     const onPressCard = useCallback(() => {
-      onPressMatchMaker(
-        interviewType,
-        showCuratedProfiles ? 'profile' : 'call'
-      );
-    }, [interviewType, onPressMatchMaker, showCuratedProfiles]);
+      onPressMatchMaker(interviewType, 'card');
+    }, [interviewType, onPressMatchMaker]);
 
     const onPressCall = useCallback(() => {
       onPressMatchMaker(interviewType, 'call');

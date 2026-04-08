@@ -5,12 +5,13 @@ import type { PostOnboardingFlowStackParamList } from '../../types';
 import { PurchasableGroupTypes } from '@types';
 
 const HomeScreenRoutes = [
-  'ChatList',
   'MemeSwipe',
   'SchmoozedYou',
+  'Meet',
+  'AiSearch',
   'AIBot',
   'Shortcut',
-  'Meet',
+  'ChatList',
 ] as const;
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
 

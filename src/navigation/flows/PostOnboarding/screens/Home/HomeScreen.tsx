@@ -6,6 +6,7 @@ import * as MediaLibrary from 'expo-media-library';
 
 import {
   AIBotFlow,
+  AISearchScreen,
   ChatListScreen,
   MeetScreen,
   MemeSwipeScreen,
@@ -1013,6 +1014,11 @@ const HomeScreen = ({ navigation }: Props) => {
                 />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
                 <HomeScreenTabs.Screen
+                  component={AISearchScreen}
+                  initialParams={{ source: 'GLOBAL' }}
+                  name="AiSearch"
+                />
+                <HomeScreenTabs.Screen
                   component={ShortcutScreen}
                   name="Shortcut"
                 />
@@ -1039,6 +1045,11 @@ const HomeScreen = ({ navigation }: Props) => {
                   name="SchmoozedYou"
                 />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
+                <HomeScreenTabs.Screen
+                  component={AISearchScreen}
+                  initialParams={{ source: 'GLOBAL' }}
+                  name="AiSearch"
+                />
                 <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
