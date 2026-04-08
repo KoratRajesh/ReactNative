@@ -29,7 +29,8 @@ type HomeScreenTabParamList = {
       | 'meme_card'
       | 'match_maker_widget'
       | 'notification'
-      | 'match_maker_call';
+      | 'match_maker_call'
+      | 'widget_card';
   };
 };
 

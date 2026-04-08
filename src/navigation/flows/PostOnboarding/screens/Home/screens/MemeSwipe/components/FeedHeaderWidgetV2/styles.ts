@@ -7,6 +7,10 @@ const styles = StyleSheet.create({
     height: 40,
     width: 40,
   },
+  botRiya: {
+    height: 40,
+    width: 40,
+  },
   fixProfileImage: {
     borderRadius: 20,
     height: 40,
