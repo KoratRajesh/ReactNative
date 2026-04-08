@@ -1276,7 +1276,7 @@ const AISearchScreen = ({ navigation, route }) => {
               }}
             >
               <View style={styles.headerContainer}>
-                {sourceForEvent !== 'Nav Bar Menu' && (
+                {(sourceForEvent !== 'Nav Bar Menu' || !initialSearchView) && (
                   <Pressable
                     onPress={() => {
                       if (initialSearchView) {

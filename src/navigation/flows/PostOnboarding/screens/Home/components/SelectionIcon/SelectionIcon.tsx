@@ -56,7 +56,7 @@ const SelectionIcon = ({ menuAnimationValue }: TabBarIconProps) => {
           cacheComposition
           loop
           source={require('@lottie/common/tab-flying-doge.json')}
-          style={{ height: '100%', aspectRatio: 1 }}
+          style={{ height: 50, aspectRatio: 1 }}
         />
       </Animated.View>
       <Animated.View

@@ -76,11 +76,25 @@ const TabBar = ({ navigation, state }: Props) => {
       interview_type: 'about_me' | 'ideal_match',
       action: 'chat' | 'call' | 'profile'
     ) => {
-      console.log(interview_type, action);
       toggleMenu();
       navigation.navigate('Meet', {
         source: 'nav_bar',
       });
+      setTimeout(() => {
+        if (action === 'call') {
+          // @ts-expect-error - ProfileVoiceInput is in parent PostOnboardingFlow navigator
+          navigation.navigate('ProfileVoiceInput', {
+            type: interview_type,
+            source: 'Match Maker',
+          });
+        } else if (action === 'chat') {
+          // @ts-expect-error - MatchMakerProfileChat is in parent PostOnboardingFlow navigator
+          navigation.navigate('MatchMakerProfileChat', {
+            type: interview_type,
+            source: 'Match Maker',
+          });
+        }
+      }, 100);
     },
     [navigation, toggleMenu]
   );
