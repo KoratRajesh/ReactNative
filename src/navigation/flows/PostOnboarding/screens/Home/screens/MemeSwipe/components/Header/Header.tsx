@@ -320,7 +320,7 @@ const Header = () => {
     <View style={styles.header}>
       <HeaderProfileButton onPress={navigateToProfileScreen} />
       <View style={styles.headingWrapper}>
-        <OutlinedText variant="h2-pro">Schmooze</OutlinedText>
+        <OutlinedText variant="h2-pro">SCHMOOZE</OutlinedText>
       </View>
       <View style={styles.headerButtons}>
         {/* <Show

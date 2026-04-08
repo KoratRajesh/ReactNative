@@ -13,7 +13,13 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { QueryKeyGenerator } from '@utils';
 import Animated, {
   FadeIn,
@@ -686,7 +692,7 @@ const TypingMessage = ({
       const interval = setInterval(() => {
         setDisplayText(message.substring(0, index + 1));
         index++;
-        if (index % 5 === 0) {
+        if (Platform.OS === 'ios' ? index % 5 === 0 : index === 1) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         }
         if (index >= message.length) {
