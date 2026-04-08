@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     zIndex: -12,
   },
   extraMetaText: {
-    color: colors.typography.onyx,
+    color: colors.typography.typoSecondary,
   },
   headerText: {
     flexDirection: 'column',

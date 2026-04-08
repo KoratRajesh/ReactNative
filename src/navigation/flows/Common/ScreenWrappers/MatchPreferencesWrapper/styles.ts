@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     flex: 1,
-    gap: dimensions[4],
+    gap: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     width: '100%',
   },

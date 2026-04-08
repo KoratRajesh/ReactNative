@@ -203,8 +203,11 @@ const GenderFormScreen = ({ navigation }: Props) => {
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <ProfileProgressBar flowName={FlowName.DEFAULT} stepName="GenderForm" />
         <View style={styles.metaText}>
-          <StyledText variant="h3">⚧️ Select your gender</StyledText>
-          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+          <StyledText variant="h2">Select your gender</StyledText>
+          <StyledText
+            style={{ color: colors.typography.typoSecondary }}
+            variant="b2-m"
+          >
             Pick which best describes you, you won’t be able to change this
             later
           </StyledText>
@@ -219,45 +222,25 @@ const GenderFormScreen = ({ navigation }: Props) => {
             />
           </View>
         </View>
-
-        <View
-          style={{
-            flexDirection: 'row',
-            alignSelf: 'center',
-            gap: 8,
-            position: 'absolute',
-            bottom: 120,
-            backgroundColor: colors.primary.blueShadesBlue_10,
-            borderRadius: 12,
-            padding: 12,
-            flexWrap: 'wrap',
-          }}
-        >
-          <FastImage
-            source={require('@images/Onboarding/hide-icon.webp')}
-            style={{
-              height: 16,
-              width: 16,
-            }}
-          />
-          <StyledText
-            variant="b2-m"
-            style={{
-              color: colors.typography.onyx,
-              flex: 1,
-            }}
-          >
-            Not visible on your profile. We will use your gender only to show
-            you potential matches
-          </StyledText>
-        </View>
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <PrimaryButton
-            isDisabled={isLoading || isDisabled}
-            isLoading={!isPaused && isLoading}
-            label="Continue"
-            onPress={onProceed}
-          />
+        <View style={styles.bottomWrapper}>
+          <View style={styles.genderInfo}>
+            <FastImage
+              source={require('@images/Onboarding/hide-icon.webp')}
+              style={styles.genderIcon}
+            />
+            <StyledText style={styles.genderInfoText} variant="b2-m">
+              Not visible on your profile. We will use your gender only to show
+              you potential matches
+            </StyledText>
+          </View>
+          <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+            <PrimaryButton
+              isDisabled={isLoading || isDisabled}
+              isLoading={!isPaused && isLoading}
+              label="Continue"
+              onPress={onProceed}
+            />
+          </View>
         </View>
       </View>
       <CenterModal ref={confirmationModalRef}>

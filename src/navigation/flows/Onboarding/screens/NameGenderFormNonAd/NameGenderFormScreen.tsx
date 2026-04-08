@@ -123,7 +123,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
             stepName="NameGenderFormNonAd"
           />
           <View style={styles.metaText}>
-            <StyledText variant="h3">👋🏽 {`What's your first name?`}</StyledText>
+            <StyledText variant="h2">{`What's your first name?`}</StyledText>
           </View>
           <View style={styles.form}>
             <View style={styles.name}>

@@ -59,6 +59,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     onSave,
     selectedIndex: initialSelectedIndex,
     isUpdate,
+    showEmpty = true,
   } = route.params;
   const allowBackActionRef = useRef<boolean>(false);
 
@@ -792,7 +793,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
 
   const finalSetOfImages = useMemo(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    while (selectedPhotosArray.length < MAX_PHOTOS) {
+    while (selectedPhotosArray.length < MAX_PHOTOS && showEmpty) {
       selectedPhotosArray.push({
         uuid: `placeholder-${selectedPhotosArray.length}`,
         uri: '',
@@ -800,7 +801,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
       });
     }
     return selectedPhotosArray;
-  }, [selectedPhotos]);
+  }, [selectedPhotos, showEmpty]);
 
   const initialPositionsValue = useMemo(
     () =>

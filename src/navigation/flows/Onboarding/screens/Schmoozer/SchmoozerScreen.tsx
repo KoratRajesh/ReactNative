@@ -41,15 +41,15 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <View style={styles.metaText}>
-          <StyledText variant="h1">Welcome Schmoozer!</StyledText>
-          <StyledText style={styles.extraMetaText} variant="b1-m">
+          <StyledText variant="h2">Welcome Schmoozer!</StyledText>
+          <StyledText style={styles.extraMetaText} variant="b2-m">
             You’ve joined 2 Million+ users finding their vibe match. Ready to
             shine?
           </StyledText>
         </View>
         <View style={styles.card}>
           <FastImage
-            resizeMode="contain"
+            resizeMode="cover"
             source={{ uri: route.params.profilePic }}
             style={styles.image}
           />
@@ -64,7 +64,9 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
             ]}
           />
           <View style={styles.textView}>
-            <OutlinedText style={styles.title}>Schmoozer</OutlinedText>
+            <OutlinedText style={styles.outlinedText} variant="h1-pro">
+              Schmoozer
+            </OutlinedText>
           </View>
           <AnimatedLottieView
             autoPlay

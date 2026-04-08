@@ -68,7 +68,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
 
   const videoRef = useRef<VideoRef>(null);
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState(0.05);
+  const [progress, setProgress] = useState(0.01);
 
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
@@ -204,7 +204,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
         </View>
         <View style={[styles.bottomWrap, wrapperStyle]}>
           <StyledText style={styles.customizingText}>
-            Customizing Your Meme experience
+            Customizing your meme experience
           </StyledText>
           <ProgressBar
             backgroundColor={colors.others.paleBlue}

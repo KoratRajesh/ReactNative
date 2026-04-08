@@ -980,8 +980,8 @@ const PhotoUploadScreen = ({
         : `Keep it real. Add your photos!`;
     }
     return selectedPhotos.size > 0
-      ? `📷 Nice! Click ‘continue’ or keep adding more photos`
-      : `📷 Keep it real. Add your photos!`;
+      ? `Nice! Click ‘continue’ or keep adding more photos`
+      : `Keep it real. Add your photos!`;
   }, [isAdUser, selectedPhotos.size]);
   const getSubttile = useCallback(() => {
     if (isAdUser) {
@@ -997,7 +997,10 @@ const PhotoUploadScreen = ({
       );
     }
     return (
-      <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+      <StyledText
+        style={{ color: colors.typography.typoSecondary }}
+        variant="b2-m"
+      >
         {selectedPhotos.size > 0
           ? `Hold & drag to rearrange the photos`
           : `Join 3M+ users who trusted us with their photos`}
@@ -1065,24 +1068,21 @@ const PhotoUploadScreen = ({
             ]}
           >
             <View style={styles.metaText}>
-              <StyledText variant="h3">{getTitle()}</StyledText>
+              <StyledText variant="h2">{getTitle()}</StyledText>
               {getSubttile()}
             </View>
-            {photoRenderer()}
+            <View style={{ gap: 20 }}>
+              {photoRenderer()}
+              <Show when={selectedPhotos.size > 0}>
+                <CheckOutTips onPress={onPressTips} />
+              </Show>
+            </View>
             {/* <Show when={selectedPhotos.size === 0}>
               <UseAIInfoView aiPhotoPress={aiPhotoPress} />
             </Show> */}
-            {!!isAdUser && (
-              <Show when={selectedPhotos.size > 0}>
-                <CheckOutTips isAdUser={isAdUser} onPress={onPressTips} />
-              </Show>
-            )}
+            {/* {!!isAdUser && ( */}
+            {/* )} */}
           </ScrollView>
-          {!isAdUser && (
-            <Show when={selectedPhotos.size > 0}>
-              <CheckOutTips isAdUser={isAdUser} onPress={onPressTips} />
-            </Show>
-          )}
           {getButton()}
         </View>
         <BottomSheet ref={optionsBottomSheetRef}>
@@ -1126,6 +1126,7 @@ const PhotoUploadScreen = ({
           />
         </Modal> */}
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={isFocused ? isApprovalModalVisible : false}
@@ -1143,18 +1144,9 @@ const PhotoUploadScreen = ({
   );
 };
 
-const CheckOutTips = ({
-  onPress,
-  isAdUser,
-}: {
-  onPress: () => void;
-  isAdUser?: boolean;
-}) => {
+const CheckOutTips = ({ onPress }: { onPress: () => void }) => {
   return (
-    <Pressable
-      style={isAdUser ? styles.checkOutTipsWrap : styles.checkOutTipsNonAdUser}
-      onPress={onPress}
-    >
+    <Pressable style={styles.checkOutTipsWrap} onPress={onPress}>
       <View style={styles.bulbIcon}>
         <FastImage
           resizeMode="contain"

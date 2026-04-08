@@ -94,13 +94,15 @@ const BottomSheetSearch = ({
   };
 
   return (
-    <>
+    <View style={{ gap: 16 }}>
       <Show when={!hasListReachedLimit}>
-        <SearchBar
-          ref={searchBarRef}
-          placeholder="Search & add movies/shows"
-          onChangeText={debouncedSetter}
-        />
+        <View style={{ minHeight: 40 }}>
+          <SearchBar
+            ref={searchBarRef}
+            placeholder="Search & add movies/shows"
+            onChangeText={debouncedSetter}
+          />
+        </View>
       </Show>
       <ItemRow
         items={selectedItems}
@@ -120,7 +122,7 @@ const BottomSheetSearch = ({
           </View>
         </View>
       </Show>
-    </>
+    </View>
   );
 };
 

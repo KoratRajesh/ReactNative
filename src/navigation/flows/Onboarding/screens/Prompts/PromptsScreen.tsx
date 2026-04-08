@@ -6,18 +6,18 @@ import {
   useWelcomeApiQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Prompt } from '@types';
-import { useCallback, useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+// import { Prompt } from '@types';
+// import { useCallback, useMemo } from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProfileProgressBar } from '../../components';
 import { useProfileProgress } from '../../hooks';
-import { PickPrompt, SinglePrompt } from './components';
+// import { PickPrompt, SinglePrompt } from './components';
 import styles from './styles';
 import { type Props } from './types';
 import BioWidget from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/BioWidget';
 
-const MAX_PROMPTS = 2;
+// const MAX_PROMPTS = 2;
 
 const PromptsScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -36,7 +36,7 @@ const PromptsScreen = ({ navigation }: Props) => {
   const { mutateAsync } = useUserDetailsMutation();
   const totalPrompts = userDetails?.prompts.length ?? 0;
   const buttonLabel = userDetails?.bio ? 'Continue' : 'Skip';
-  const onPressEdit = (item: Prompt, index: number) => {
+  /*const onPressEdit = (item: Prompt, index: number) => {
     navigation.navigate('AddPrompts', {
       promt: item.prompt,
       index: index,
@@ -90,7 +90,7 @@ const PromptsScreen = ({ navigation }: Props) => {
         )}
       </>
     );
-  }, [onPressPickPrompt, totalPrompts]);
+  }, [onPressPickPrompt, totalPrompts]);*/
 
   const { data: welcomeData } = useWelcomeApiQuery();
   const { data: userData } = useUserDetailsQuery({
@@ -126,8 +126,11 @@ const PromptsScreen = ({ navigation }: Props) => {
           stepName={'Prompts'}
         />
         <View style={styles.metaText}>
-          <StyledText variant="h3">👀 Add bio, get noticed!</StyledText>
-          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+          <StyledText variant="h2">Add bio, get noticed!</StyledText>
+          <StyledText
+            style={{ color: colors.typography.typoSecondary }}
+            variant="b2-m"
+          >
             What’s it like to date you? Give your potential matches a reason to
             like you.
           </StyledText>
