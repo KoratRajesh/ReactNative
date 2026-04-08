@@ -124,6 +124,9 @@ const MatchMakerChatWrapper = ({
       setTypedIds(new Set());
       firstMessageSent.current = false;
       queryClient.setQueryData(messagesKey, []);
+      queryClient.removeQueries({
+        queryKey: QueryKeyGenerator.MatchMakerChatStart(type),
+      });
     },
   });
 
@@ -293,6 +296,9 @@ const MatchMakerChatWrapper = ({
     };
     allowGoBackRef.current = true;
     onPressStopChat?.(properties);
+    queryClient.removeQueries({
+      queryKey: QueryKeyGenerator.MatchMakerChatStart(type),
+    });
     if (sessionId) {
       endChat({ session_id: sessionId });
     } else {
@@ -309,6 +315,7 @@ const MatchMakerChatWrapper = ({
     onPressStopChat,
     onSave,
     queryClient,
+    type,
     sessionId,
   ]);
 
