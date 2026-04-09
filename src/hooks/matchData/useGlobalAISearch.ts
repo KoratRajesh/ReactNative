@@ -144,9 +144,34 @@ const useGlobalAISearch = <T = QueryData>({
     [queryClient]
   );
 
+  const removeReactedProfileFromCache = useCallback(
+    (userId: number) => {
+      const query = QueryKeyGenerator.AIGlobalSearchResults('');
+      query.pop();
+      queryClient.setQueriesData<AIGlobalSearchResultsQueryData>(
+        {
+          queryKey: query,
+          exact: false,
+        },
+        (oldData) => {
+          if (!oldData || !oldData.profiles) return oldData;
+
+          return {
+            ...oldData,
+            profiles: oldData.profiles.filter(
+              (profile) => profile.userId !== userId
+            ),
+          };
+        }
+      );
+    },
+    [queryClient]
+  );
+
   return {
     ...fetchSessionQuery,
     removeProfileFromCache,
+    removeReactedProfileFromCache,
     allProfilesReacted,
   };
 };

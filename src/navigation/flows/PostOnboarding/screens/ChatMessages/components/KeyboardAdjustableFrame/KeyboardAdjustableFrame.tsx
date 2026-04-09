@@ -20,7 +20,11 @@ const KeyboardAdjustableFrame = ({
   style,
   extraPadding,
   keyboardGap,
+  disabled,
 }: Props) => {
+  if (disabled) {
+    return children;
+  }
   return Platform.OS === 'ios' ? (
     <KeyboardAdjustableFrameIos
       extraPadding={extraPadding}

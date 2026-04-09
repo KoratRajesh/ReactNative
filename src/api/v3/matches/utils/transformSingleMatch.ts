@@ -8,8 +8,10 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
     match_user_actions,
     other_user_profile,
     boost_nudge_meta,
+    query_text,
   } = match;
   const transformedMatch: MatchProfile = {
+    queryText: query_text,
     boostNudgeMeta: {
       shouldNudge: boost_nudge_meta?.should_nudge ?? false,
     },

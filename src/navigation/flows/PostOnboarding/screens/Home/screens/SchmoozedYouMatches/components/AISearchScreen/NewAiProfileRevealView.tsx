@@ -70,6 +70,7 @@ import { Profile } from '@api/v3/matches/types';
 import { SelectedPlan } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/types';
 import { fetchProducts } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SearchBottomTab } from '@components/oasis/Icon/Search/SearchIcon';
 
 const NewAiProfileRevealView = ({
   route,
@@ -80,11 +81,13 @@ const NewAiProfileRevealView = ({
       onBackPress: () => void;
       flow?: string;
       props?: Record<string, unknown>;
+      query?: string;
     };
   }>;
 }) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
-  const { profile, onBackPress, flow, props } = route.params;
+  const { profile, onBackPress, flow, props, query } = route.params;
+  console.log('>>profile', profile);
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
@@ -579,6 +582,40 @@ const NewAiProfileRevealView = ({
         }}
       >
         <Header />
+        {!!query && (
+          <View
+            style={{
+              backgroundColor: colors.primary.blueShadesBlue_1,
+              padding: dimensions[4],
+            }}
+          >
+            <View style={{ flexDirection: 'row' }}>
+              <SearchBottomTab
+                color={colors.background.tidalGreen}
+                size={dimensions[4]}
+                sparkleColor={colors.background.tidalGreen}
+              />
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color: colors.background.tidalGreen,
+                  marginLeft: dimensions[1],
+                }}
+              >
+                YOU SEARCHED
+              </StyledText>
+            </View>
+            <StyledText
+              variant="b1-m"
+              style={{
+                color: colors.typography.typoWhite,
+                marginTop: dimensions[1],
+              }}
+            >
+              {query}
+            </StyledText>
+          </View>
+        )}
         <ScrollView>
           <View
             style={{

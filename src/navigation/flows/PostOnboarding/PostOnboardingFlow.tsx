@@ -490,6 +490,7 @@ const screenConfig = [
       animation: 'slide_from_bottom',
       animationDuration: 300,
       gestureEnabled: false,
+      navigationBarHidden: true,
     },
   },
   {
