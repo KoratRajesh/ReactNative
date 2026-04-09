@@ -1056,12 +1056,6 @@ const VoiceInputWrapper = ({
             <Pressable style={styles.headerIcon} onPress={handleClose}>
               <BackWithShaft color={colors.common.white} size={18} />
             </Pressable>
-          ) : !connected &&
-            ((!isIntroFinished && type === 'about_me') ||
-              type === 'ideal_match') ? (
-            <Pressable style={styles.skipButton} onPress={handleClose}>
-              <StyledText style={styles.skipText}>Skip</StyledText>
-            </Pressable>
           ) : null}
         </Animated.View>
         <Animated.View style={[styles.container, animatedContainerStyle]}>
@@ -1291,8 +1285,13 @@ const VoiceInputWrapper = ({
                       </View>
                     </View>
                   ) : (
-                    <View style={styles.contentIntroInsideWrap}>
-                      <View style={styles.introInfo}>
+                    <View style={[styles.contentIntroInsideWrap, { gap: 12 }]}>
+                      <View
+                        style={[
+                          styles.introInfo,
+                          { paddingBottom: dimensions[2] },
+                        ]}
+                      >
                         <StyledText style={styles.introTileText} variant="h2">
                           Meet Riya
                         </StyledText>
@@ -1319,13 +1318,28 @@ const VoiceInputWrapper = ({
                         variant="b1"
                         style={[
                           styles.descText,
-                          { paddingHorizontal: dimensions[4] },
+                          {
+                            paddingHorizontal: dimensions[4],
+                            paddingTop: dimensions[2],
+                          },
                         ]}
                       >
                         {isForOnboardingIdealMatch
                           ? `Talk to Riya. She'll help you find your best match.`
                           : `Tell Riya what you’re looking for so she can find the right match.`}
                       </StyledText>
+                      <View style={styles.privateRecording}>
+                        <LockIcon
+                          color={colors.typography.tDisabled}
+                          size={12}
+                        />
+                        <StyledText
+                          style={styles.privateRecordingTxt}
+                          variant="c1"
+                        >
+                          Recordings stay private
+                        </StyledText>
+                      </View>
                       <View style={styles.buttonContainer}>
                         <LinearGradient
                           colors={['#093B5D', '#03253A']}
@@ -1365,14 +1379,6 @@ const VoiceInputWrapper = ({
               )}
             </View>
           </Animated.View>
-          {!isIntroFinished && variant === 'B' && (
-            <View style={styles.privateRecording}>
-              <LockIcon color={colors.typography.tDisabled} size={12} />
-              <StyledText style={styles.privateRecordingTxt} variant="b2">
-                Recordings stay private
-              </StyledText>
-            </View>
-          )}
           <View style={styles.flex1} />
         </Animated.View>
         <Animated.View style={[styles.footer, animatedBottomStyle]}>
@@ -1403,6 +1409,15 @@ const VoiceInputWrapper = ({
             </StyledText>
           </View>
         </Animated.View>
+        {!connected &&
+        !isIntroFinished &&
+        (type === 'about_me' || type === 'ideal_match') ? (
+          <Animated.View style={animatedIntroStyle}>
+            <Pressable style={styles.skipButton} onPress={handleClose}>
+              <StyledText style={styles.skipText}>Remind me later</StyledText>
+            </Pressable>
+          </Animated.View>
+        ) : null}
       </View>
       <Modal
         statusBarTranslucent
