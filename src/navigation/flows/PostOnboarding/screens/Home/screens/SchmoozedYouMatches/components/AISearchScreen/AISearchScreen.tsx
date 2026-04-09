@@ -94,6 +94,7 @@ import Toast from 'react-native-toast-message';
 import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { getAge } from '@utils';
 import { useCalculateSyGrid } from '../../hooks';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -1363,7 +1364,8 @@ const AISearchScreen = ({ navigation, route }) => {
       </View>
     );
   }, [sections]);
-  const { top, bottom } = useSafeAreaInsets();
+  const { top, bottom: _bottom } = useSafeAreaInsets();
+  const bottom = useBottomTabBarHeight();
   useEffect(() => {
     if (initialSearchView) {
       isQuickActionButtonClicked.current = false;
@@ -1685,7 +1687,10 @@ const AISearchScreen = ({ navigation, route }) => {
                     !!initialSearchView && (
                       <Pressable
                         hitSlop={8}
-                        onPress={inspirationsSheetRef.current?.present}
+                        onPress={() => {
+                          Keyboard.dismiss();
+                          inspirationsSheetRef.current?.present();
+                        }}
                       >
                         <TipsIcon />
                       </Pressable>
@@ -1869,7 +1874,7 @@ const AISearchScreen = ({ navigation, route }) => {
                                 </View>
                               </View>
 
-                              {!!revealedProfilesCount && (
+                              {revealedProfilesCount ? (
                                 <View
                                   style={{
                                     backgroundColor: colors.background.white,
@@ -1937,7 +1942,25 @@ const AISearchScreen = ({ navigation, route }) => {
                                     Recently revealed profiles
                                   </StyledText>
                                 </View>
-                              )}
+                              ) : source === 'GLOBAL' &&
+                                initialSearchView &&
+                                !isKeyboardOpen &&
+                                revealedProfilesCount === 0 &&
+                                !isSearchFetching &&
+                                !matchExplored ? (
+                                <View
+                                  style={{
+                                    marginHorizontal: dimensions[4],
+                                    marginBottom: bottom,
+                                    overflow: 'hidden',
+                                    backgroundColor:
+                                      colors.primary.blueShadesBlue_10,
+                                    borderRadius: borderRadii.md,
+                                  }}
+                                >
+                                  {renderInspirationsV2()}
+                                </View>
+                              ) : null}
                             </>
                           }
                           keyExtractor={(item) =>
@@ -2013,7 +2036,7 @@ const AISearchScreen = ({ navigation, route }) => {
                             </StyledText>
                           }
                           contentContainerStyle={{
-                            paddingBottom: bottom,
+                            paddingBottom: _bottom,
                             paddingTop: top,
                           }}
                           keyExtractor={(item) =>
@@ -2068,26 +2091,6 @@ const AISearchScreen = ({ navigation, route }) => {
                 />
               </Show>
             )}
-            {source === 'GLOBAL' &&
-            initialSearchView &&
-            !isKeyboardOpen &&
-            revealedProfilesCount === 0 &&
-            !isSearchFetching &&
-            !matchExplored ? (
-              <View
-                style={{
-                  position: 'absolute',
-                  bottom: dimensions[4],
-                  left: dimensions[4],
-                  right: dimensions[4],
-                  overflow: 'hidden',
-                  backgroundColor: colors.primary.blueShadesBlue_10,
-                  borderRadius: borderRadii.md,
-                }}
-              >
-                {renderInspirationsV2()}
-              </View>
-            ) : null}
           </View>
           {!matchExplored && source == 'SCHMOOZED_YOU' && (
             <Show when={initialSearchView}>
