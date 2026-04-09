@@ -112,6 +112,7 @@ import { useGlobalAISearch } from '@hooks';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import MeetIconStatic from '../Home/components/MeetIcon/MeetIconStatic';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -2738,32 +2739,49 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 padding: dimensions[4],
               }}
             >
-              <View style={{ flexDirection: 'row' }}>
-                <SearchBottomTab
-                  color={colors.background.tidalGreen}
-                  size={dimensions[4]}
-                  sparkleColor={colors.background.tidalGreen}
-                />
-                <StyledText
-                  variant="c1-m"
-                  style={{
-                    color: colors.background.tidalGreen,
-                    marginLeft: dimensions[1],
-                    letterSpacing: 1,
-                  }}
-                >
-                  YOU SEARCHED
-                </StyledText>
-              </View>
-              <StyledText
-                variant="b1-m"
-                style={{
-                  color: colors.typography.typoWhite,
-                  marginTop: dimensions[1],
-                }}
-              >
-                {route.params.searchQuery}
-              </StyledText>
+              {route.params.screenType === 'U1_ORACLE_CURATED_PENDING' ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <MeetIconStatic color={colors.background.tidalGreen} />
+                  <StyledText
+                    variant="b1-m"
+                    style={{
+                      color: colors.typography.typoWhite,
+                      marginLeft: dimensions[2],
+                    }}
+                  >
+                    {route.params.searchQuery}
+                  </StyledText>
+                </View>
+              ) : (
+                <>
+                  <View style={{ flexDirection: 'row' }}>
+                    <SearchBottomTab
+                      color={colors.background.tidalGreen}
+                      size={dimensions[4]}
+                      sparkleColor={colors.background.tidalGreen}
+                    />
+                    <StyledText
+                      variant="c1-m"
+                      style={{
+                        color: colors.background.tidalGreen,
+                        marginLeft: dimensions[1],
+                        letterSpacing: 1,
+                      }}
+                    >
+                      YOU SEARCHED
+                    </StyledText>
+                  </View>
+                  <StyledText
+                    variant="b1-m"
+                    style={{
+                      color: colors.typography.typoWhite,
+                      marginTop: dimensions[1],
+                    }}
+                  >
+                    {route.params.searchQuery}
+                  </StyledText>
+                </>
+              )}
             </View>
           )}
           {localMatchData ? (
