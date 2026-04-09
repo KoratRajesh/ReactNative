@@ -83,13 +83,13 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
                   flex: 1,
                   paddingLeft: dimensions[4],
                   paddingRight: dimensions[2],
-                  marginTop: dimensions[4],
+                  marginTop: dimensions[8],
                 }
               : {
                   flex: 1,
                   paddingRight: dimensions[4],
                   paddingLeft: dimensions[2],
-                  marginTop: dimensions[4],
+                  marginTop: dimensions[8],
                 }
           }
           onPress={() => {
@@ -99,7 +99,7 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
               animation: 'slide_from_bottom',
               globalSearchSelectedProfile: item,
               screenType: 'U1_ORACLE_CURATED_PENDING',
-              queryText: item.queryText,
+              searchQuery: item.queryText,
             });
             logEvent(EventEnum.MatchMakerUnreactedRevealedProfiles, 'Clicked', {
               flow: 'match_maker',
@@ -115,6 +115,7 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
                 borderRadius: borderRadii.lg,
                 padding: 0.8,
                 position: 'absolute',
+                top: -dimensions[4],
                 zIndex: 1,
                 left: index % 2 == 0 ? dimensions[4] : dimensions[2],
                 right: index % 2 == 1 ? dimensions[4] : dimensions[2],
@@ -164,7 +165,7 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              marginTop: dimensions[1],
+              marginTop: dimensions[2],
             }}
           >
             <StyledText

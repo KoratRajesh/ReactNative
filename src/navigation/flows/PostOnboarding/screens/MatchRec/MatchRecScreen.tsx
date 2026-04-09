@@ -2730,6 +2730,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             onTapTimer={onTapTimer}
             onTapUndo={onTapUndo}
           />
+          {/* todo amir change title in case of match maker after getting from design team */}
           {!!route.params.searchQuery && (
             <View
               style={{
