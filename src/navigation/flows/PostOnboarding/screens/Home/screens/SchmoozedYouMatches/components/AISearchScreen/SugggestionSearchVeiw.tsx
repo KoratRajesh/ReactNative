@@ -55,6 +55,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: dimensions[3],
     justifyContent: 'center',
+    marginBottom: dimensions[6],
   },
   contentWrapper: {
     alignSelf: 'flex-start',
