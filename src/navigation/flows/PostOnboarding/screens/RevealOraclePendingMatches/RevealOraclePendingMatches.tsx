@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   flatListContent: {
-    paddingTop: dimensions[3],
+    paddingBottom: dimensions[10],
   },
   header: {
     alignItems: 'center',
