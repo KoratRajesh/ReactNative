@@ -37,6 +37,7 @@ import {
 import {
   CompositeNavigationProp,
   RouteProp,
+  useFocusEffect,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
@@ -72,6 +73,8 @@ import getCommonHeaders from '@api/utils/getCommonHeaders';
 import { queryClient } from '@providers';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useOptionalTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
+import { withTiming } from 'react-native-reanimated';
 import { useSound } from '@hooks/useSound';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -168,6 +171,20 @@ const CallTimer = React.memo(({ callStatus }: { callStatus: CallStatus }) => {
 CallTimer.displayName = 'CallTimer';
 
 const CallScreenContent = () => {
+  const visibilityContext = useOptionalTabBarVisibility();
+  useFocusEffect(
+    useCallback(() => {
+      if (visibilityContext) {
+        visibilityContext.translateY.value = withTiming(150);
+      }
+      return () => {
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(0);
+        }
+      };
+    }, [visibilityContext])
+  );
+
   const purchasedProductRef = useRef<boolean>(false);
   const sessionStartedRefCurrent = useRef(false);
   const isStartingSessionRef = useRef(false);

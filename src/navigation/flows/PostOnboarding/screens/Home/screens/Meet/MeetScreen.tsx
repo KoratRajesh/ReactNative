@@ -42,8 +42,8 @@ import {
   useViewProfileMutation,
 } from '@hooks';
 import {
+  useOptionalTabBarVisibility,
   useTabBarScrollHandler,
-  useTabBarVisibility,
 } from '../../providers/TabBarVisibilityProvider';
 import { Audio } from 'expo-av';
 import FastImage from '@d11/react-native-fast-image';
@@ -68,13 +68,15 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const scrollHandler = useTabBarScrollHandler();
 
-  const { translateY } = useTabBarVisibility();
+  const visibilityContext = useOptionalTabBarVisibility();
   useFocusEffect(
     useCallback(() => {
       return () => {
-        translateY.value = withTiming(1, { duration: 300 });
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(1, { duration: 300 });
+        }
       };
-    }, [translateY])
+    }, [visibilityContext])
   );
 
   const wrapperStyle = useMemo(

@@ -95,6 +95,7 @@ const TabBar = ({ navigation, state }: Props) => {
 
   const isMeetScreen = state.routes[state.index].name === 'Meet';
   const isAiSearchScreen = state.routes[state.index].name === 'AiSearch';
+  const isAIBotScreen = state.routes[state.index].name === 'AIBot';
   const onPressPeopleFinder = useCallback(
     (action: 'search' | 'card') => {
       AnalyticsManager.logEvent({
@@ -154,7 +155,7 @@ const TabBar = ({ navigation, state }: Props) => {
   );
 
   const absoluteStyle: ViewStyle =
-    isMeetScreen || isAiSearchScreen
+    isMeetScreen || isAiSearchScreen || isAIBotScreen
       ? {
           position: 'absolute',
           bottom: 0,

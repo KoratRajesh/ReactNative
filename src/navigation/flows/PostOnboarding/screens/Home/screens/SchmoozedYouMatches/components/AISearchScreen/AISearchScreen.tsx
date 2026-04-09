@@ -87,7 +87,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { withTiming } from 'react-native-reanimated';
-import { useTabBarVisibility } from '../../../../providers/TabBarVisibilityProvider';
+import { useOptionalTabBarVisibility } from '../../../../providers/TabBarVisibilityProvider';
 
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-loading.json';
@@ -434,14 +434,16 @@ const AISearchScreen = ({ navigation, route }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { translateY } = useTabBarVisibility();
+  const visibilityContext = useOptionalTabBarVisibility();
   useEffect(() => {
-    if (!initialSearchView) {
-      translateY.value = withTiming(150, { duration: 200 });
-    } else {
-      translateY.value = withTiming(1, { duration: 200 });
+    if (visibilityContext) {
+      if (!initialSearchView) {
+        visibilityContext.translateY.value = withTiming(150, { duration: 200 });
+      } else {
+        visibilityContext.translateY.value = withTiming(1, { duration: 200 });
+      }
     }
-  }, [initialSearchView, translateY]);
+  }, [initialSearchView, visibilityContext]);
 
   const handleSubmit = (
     {

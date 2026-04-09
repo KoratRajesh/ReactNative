@@ -1,17 +1,24 @@
+import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
-import { PhoneIcon } from '@components/oasis/Icon';
+import { BellIcon, PhoneIcon, TickIcon } from '@components/oasis/Icon';
 import { MessageIcon } from '@components/oasis/Icon/OtherIcons';
 import { Dimensions } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
-import { useOracleCuratedForYouQuery } from '@hooks';
+import { convertBase100ToHex, openNotificationSettings } from '@utils';
+import {
+  useAuth,
+  useOracleCuratedForYouQuery,
+  useOracleNotifyMeMutation,
+} from '@hooks';
 import AiSearch from '@components/oasis/Icon/AiSearch';
+import { ClickedCuratedNotifyMe } from '../../screens/Meet/types';
+import { NotificationManager } from '@managers';
 
 const screenWidth = Dimensions.get('window').width;
 const callBg = '#59FFAF3D';
@@ -86,6 +93,19 @@ const MatchMakerCard = React.memo(
     ) => void;
   }) => {
     const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+    const { mutateAsync: requestOracleNotifyMe } = useOracleNotifyMeMutation();
+    const [isNotifyClicked, setIsNotifyClicked] = useState(
+      ClickedCuratedNotifyMe.clicked
+    );
+    const authToken = useAuth((auth) => auth.token);
+
+    useEffect(() => {
+      if (curatedForYou?.shouldEnableNotify === true) {
+        setIsNotifyClicked(false);
+        ClickedCuratedNotifyMe.clicked = false;
+      }
+    }, [curatedForYou?.shouldEnableNotify]);
+
     const { allProfiles, totalProfiles } = useMemo(() => {
       let count = 0;
       const profiles: { userId: number; profilePhotoUrl: string }[] = [];
@@ -102,8 +122,7 @@ const MatchMakerCard = React.memo(
 
     const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
     const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
-    const showCuratedProfiles =
-      !captureAboutMe && !captureIdealMatch && totalProfiles > 0;
+    const isInputDone = !captureAboutMe && !captureIdealMatch;
     const interviewType = captureAboutMe ? 'about_me' : 'ideal_match';
 
     const onPressCard = useCallback(() => {
@@ -122,44 +141,116 @@ const MatchMakerCard = React.memo(
       onPressMatchMaker(interviewType, 'profile');
     }, [interviewType, onPressMatchMaker]);
 
+    const handleGrant = useCallback(async () => {
+      try {
+        await requestOracleNotifyMe();
+        ClickedCuratedNotifyMe.clicked = true;
+        setIsNotifyClicked(true);
+      } catch (error) {
+        // Logger.error({ error: error as Error });
+      }
+    }, [requestOracleNotifyMe]);
+
+    const onPressNotifyMe = useCallback(async () => {
+      if (isNotifyClicked) {
+        onPressMatchMaker(interviewType, 'card');
+        return;
+      }
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      // logMeetScreenEvent(EventEnum.AISearchScreen, 'Notify CTA clicked');
+
+      try {
+        const currentStatus = await NotificationManager.getPermissionStatus();
+        if (currentStatus === 'GRANTED') {
+          return handleGrant();
+        }
+        if (authToken && currentStatus === 'NOT_PROMPTED') {
+          const status = await NotificationManager.requestPermission();
+          await NotificationManager.updatePreferencesOnServer({
+            isNotificationEnabled: status === 'GRANTED',
+            authToken,
+          });
+          if (status === 'GRANTED') {
+            return handleGrant();
+          }
+          return;
+        }
+        openNotificationSettings();
+      } catch (error) {
+        // Logger.error({ error: error as Error });
+      }
+    }, [
+      authToken,
+      handleGrant,
+      interviewType,
+      isNotifyClicked,
+      onPressMatchMaker,
+    ]);
+
     return (
       <Pressable style={styles.card} onPress={onPressCard}>
         <StyledText style={styles.cardTitle} variant="b2">
           {'MATCHMAKER'}
         </StyledText>
-        {showCuratedProfiles ? (
+        {!isInputDone ? (
           <View style={[styles.insideCard, { alignSelf: 'stretch' }]}>
             <LinearGradient
               colors={['#061521', '#05252C']}
               style={styles.bgGradient}
             />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {allProfiles.slice(0, 4).map((profile) => (
-                <FastImage
-                  key={profile.userId}
-                  resizeMode="cover"
-                  source={{ uri: profile.profilePhotoUrl }}
-                  style={{ height: 68, aspectRatio: 0.63, borderRadius: 10 }}
-                />
-              ))}
-            </View>
+            {totalProfiles > 100 ? (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {allProfiles.slice(0, 4).map((profile) => (
+                  <FastImage
+                    key={profile.userId}
+                    resizeMode="cover"
+                    source={{ uri: profile.profilePhotoUrl }}
+                    style={{ height: 68, aspectRatio: 0.63, borderRadius: 10 }}
+                  />
+                ))}
+              </View>
+            ) : (
+              <FastImage
+                resizeMode="cover"
+                source={require('@images/common/blur-profiles.webp')}
+                style={{ height: 72, width: '100%' }}
+              />
+            )}
             <StyledText style={styles.cardDescription} variant="b2-m">
-              {`Checkout todays curated profiles`}
+              {totalProfiles > 100
+                ? `Checkout todays curated profiles`
+                : `Profiles will be shown here`}
             </StyledText>
             <View style={styles.matchmakerIcons}>
-              <Pressable
-                style={styles.seeProfilesButton}
-                onPress={onPressProfile}
-              >
-                <StyledText style={styles.seeProfilesText} variant="b2-m">
-                  See profiles
-                </StyledText>
-                <View style={styles.profileCountBadge}>
-                  <StyledText style={styles.profileCountText} variant="c2-m">
-                    {totalProfiles}
+              {totalProfiles > 100 ? (
+                <Pressable
+                  style={styles.seeProfilesButton}
+                  onPress={onPressProfile}
+                >
+                  <StyledText style={styles.seeProfilesText} variant="b2-m">
+                    See profiles
                   </StyledText>
-                </View>
-              </Pressable>
+                  <View style={styles.profileCountBadge}>
+                    <StyledText style={styles.profileCountText} variant="c2-m">
+                      {totalProfiles}
+                    </StyledText>
+                  </View>
+                </Pressable>
+              ) : (
+                <Pressable
+                  style={styles.seeProfilesButton}
+                  onPress={onPressNotifyMe}
+                >
+                  {isNotifyClicked ? (
+                    <TickIcon color={colors.common.white} size={12} />
+                  ) : (
+                    <BellIcon color={colors.common.white} size={12} />
+                  )}
+                  <StyledText style={styles.seeProfilesText} variant="b2-m">
+                    {isNotifyClicked ? 'Notified' : 'Notify me'}
+                  </StyledText>
+                </Pressable>
+              )}
             </View>
           </View>
         ) : (
@@ -297,7 +388,7 @@ const styles = StyleSheet.create({
     width: (screenWidth - 60) / 2,
   },
   cardDescription: {
-    color: colors.common.white,
+    color: colors.background.arcticBlue,
     flex: 1,
     textAlign: 'center',
   },

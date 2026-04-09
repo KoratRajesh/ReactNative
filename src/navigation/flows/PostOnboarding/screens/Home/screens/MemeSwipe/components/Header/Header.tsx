@@ -18,7 +18,7 @@ import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
   // useAvailableNotificationCentreTopics,
-  useFetchInitData,
+  // useFetchInitData,
   useNotificationCenterQuery,
   useShortcutTabVisible,
   // useUserDetailsQuery,
@@ -35,7 +35,7 @@ import { useNavigation } from '@react-navigation/native';
 // import { useRealm } from '@realm/react';
 
 const Header = () => {
-  const { data: initData } = useFetchInitData();
+  // const { data: initData } = useFetchInitData();
   const shortcutTabVisible = useShortcutTabVisible();
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
@@ -89,8 +89,8 @@ const Header = () => {
   };
 
   // const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
-  const travelPassIntroShown =
-    initData?.userAppConfig?.travelPassIntroCardShown ?? true;
+  // const travelPassIntroShown =
+  //   initData?.userAppConfig?.travelPassIntroCardShown ?? true;
 
   // const { data: userId } = useUserDetailsQuery({
   //   select: (data) => data.userId,
@@ -402,11 +402,11 @@ const Header = () => {
             color={colors.primary.yaleBlue}
             size={dimensions[4]}
           />
-          <Show when={!travelPassIntroShown}>
+          {/* <Show when={!travelPassIntroShown}>
             <View style={{ position: 'absolute', right: -5, top: 0 }}>
               <RedDot />
             </View>
-          </Show>
+          </Show> */}
         </Pressable>
         {/* <TopNavIconButton
           hitSlop={{
@@ -435,12 +435,12 @@ const Header = () => {
   );
 };
 
-const RedDot = () => {
-  return (
-    <View style={styles.redDotWrap}>
-      <View style={styles.redDot} />
-    </View>
-  );
-};
+// const RedDot = () => {
+//   return (
+//     <View style={styles.redDotWrap}>
+//       <View style={styles.redDot} />
+//     </View>
+//   );
+// };
 
 export default Header;
