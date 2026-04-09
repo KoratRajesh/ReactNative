@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     backgroundColor: colors.greenShades.gShadesGreen_9,
     borderRadius: borderRadii.full,
-    bottom: -12,
+    bottom: -8,
     height: 46,
     justifyContent: 'center',
   },

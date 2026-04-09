@@ -14,9 +14,12 @@ const styles = StyleSheet.create({
     minWidth: '33%',
   },
   crossButton: {
+    borderColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.6,
     position: 'absolute',
-    right: -4,
-    top: -4,
+    right: -6,
+    top: -6,
   },
   image: {
     borderColor: colors.divider.dividerBlueDiv,

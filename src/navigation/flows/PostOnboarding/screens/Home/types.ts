@@ -5,13 +5,13 @@ import type { PostOnboardingFlowStackParamList } from '../../types';
 import { PurchasableGroupTypes } from '@types';
 
 const HomeScreenRoutes = [
-  'ChatList',
   'MemeSwipe',
   'SchmoozedYou',
-  'AIBot',
-  'Insights',
-  'Shortcut',
   'Meet',
+  'AiSearch',
+  'AIBot',
+  'Shortcut',
+  'ChatList',
 ] as const;
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
 
@@ -19,8 +19,8 @@ type HomeScreenTabParamList = {
   ChatList: { tab?: 'Matches' | 'Friends' };
   MemeSwipe: undefined;
   SchmoozedYou: undefined;
-  AIBot: undefined;
-  Insights: undefined;
+  AIBot: { screen?: string; params?: object } | undefined;
+  AiSearch: { source?: string; sourceForEvent?: string };
   Shortcut: { paymentSuccessGroupType?: PurchasableGroupTypes };
   Meet: {
     source?:
@@ -29,7 +29,8 @@ type HomeScreenTabParamList = {
       | 'meme_card'
       | 'match_maker_widget'
       | 'notification'
-      | 'match_maker_call';
+      | 'match_maker_call'
+      | 'widget_card';
   };
 };
 

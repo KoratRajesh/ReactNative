@@ -59,14 +59,7 @@ const ProfessionWrapper = ({
     userData?.flowName === FlowName.EXPLORE_MODE ||
     userData?.flowName === FlowName.LOW_EFFORT;
   const getTitle = () => {
-    if (isAdUser) {
-      return (
-        <StyledText variant="h3">What are you doing currently?</StyledText>
-      );
-    }
-    return (
-      <StyledText variant="h3">📖 What are you doing currently?</StyledText>
-    );
+    return <StyledText variant="h2">What are you doing currently?</StyledText>;
   };
   return (
     <ScreenFrame screenName="Onboarding">

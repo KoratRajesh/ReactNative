@@ -103,6 +103,8 @@ import {
 } from '@components/oasis/Icon/Search/SearchIcon';
 import ArrowNotchIcon from '@components/oasis/Icon/OtherIcons/ArrowNotchIcon';
 import TipsIcon from '@components/oasis/Icon/Tips/Tips';
+import { withTiming } from 'react-native-reanimated';
+import { useOptionalTabBarVisibility } from '../../../../providers/TabBarVisibilityProvider';
 
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-loading.json';
@@ -486,6 +488,18 @@ const AISearchScreen = ({ navigation, route }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const visibilityContext = useOptionalTabBarVisibility();
+  useEffect(() => {
+    if (visibilityContext) {
+      if (!initialSearchView) {
+        visibilityContext.translateY.value = withTiming(150, { duration: 200 });
+      } else {
+        visibilityContext.translateY.value = withTiming(1, { duration: 200 });
+      }
+    }
+  }, [initialSearchView, visibilityContext]);
+
   const handleSubmit = (
     {
       isQuickAction = false,
@@ -1487,7 +1501,7 @@ const AISearchScreen = ({ navigation, route }) => {
     <ScreenFrame>
       <ImageBackground
         resizeMode="contain"
-        style={[styles.imageBackgroundContainer, { marginBottom: bottom }]}
+        style={styles.imageBackgroundContainer}
         source={
           isSearchFetching || !initialSearchView || source === 'GLOBAL'
             ? undefined
@@ -1546,29 +1560,31 @@ const AISearchScreen = ({ navigation, route }) => {
               }}
             >
               <View style={styles.headerContainer}>
-                <Pressable
-                  onPress={() => {
-                    if (initialSearchView) {
-                      navigation.goBack();
-                      return;
-                    }
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.AISearchScreen,
-                      eventName: 'close',
-                      properties: {
-                        ...getCommonProperties(),
-                        source: sourceForEvent,
-                        ai_search_type: source,
-                      },
-                    });
-                    setSearchTerm('');
-                    setInitialSearchView(true);
-                    setMatchExplored(false);
-                    EventRegister.emit('open_keyboard');
-                  }}
-                >
-                  <CrossIcon color={colors.primary.yaleBlue} size={20} />
-                </Pressable>
+                {(sourceForEvent !== 'Nav Bar Menu' || !initialSearchView) && (
+                  <Pressable
+                    onPress={() => {
+                      if (initialSearchView) {
+                        navigation.goBack();
+                        return;
+                      }
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.AISearchScreen,
+                        eventName: 'close',
+                        properties: {
+                          ...getCommonProperties(),
+                          source: sourceForEvent,
+                          ai_search_type: source,
+                        },
+                      });
+                      setSearchTerm('');
+                      setInitialSearchView(true);
+                      setMatchExplored(false);
+                      EventRegister.emit('open_keyboard');
+                    }}
+                  >
+                    <CrossIcon color={colors.primary.yaleBlue} size={20} />
+                  </Pressable>
+                )}
 
                 <View style={styles.headingWrapper}>
                   <View
@@ -1618,6 +1634,14 @@ const AISearchScreen = ({ navigation, route }) => {
                             ...getCommonProperties(),
                             ai_search_type: source,
                             source: sourceForEvent,
+                          },
+                        });
+                        AnalyticsManager.logEvent({
+                          eventType: EventEnum.TopNavBar,
+                          eventName: 'Pressed on tab',
+                          properties: {
+                            screen: 'AI Search',
+                            tab: 'History',
                           },
                         });
                         navigation.navigate('AISchmoozedYouSearchHistory', {
@@ -2205,12 +2229,12 @@ const styles = StyleSheet.create({
   },
   feedbackText: {
     color: colors.primary.yaleBlue,
-    marginBottom: dimensions[10],
+    marginBottom: 0,
     marginTop: dimensions[5],
     textAlign: 'center',
   },
   footerSpacer: {
-    height: dimensions[10],
+    height: 0,
   },
   globalSearchItemPressable: {
     padding: 8,

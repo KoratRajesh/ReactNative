@@ -398,11 +398,13 @@ type PostOnboardingFlowStackParamList = {
       options?: { openAddImage?: boolean }
     ) => void;
     selectedIndex?: number;
+    showEmpty?: boolean;
   };
   PersonaSelectionScreen: NavigatorScreenParams<AIBotV2StackParamList>;
   ProfileCompletion: {
     field: ProfileCompletionFieldType;
     pendingAction?: PhotoPendingAction;
+    visitedFields?: ProfileCompletionFieldType[];
   };
   ProfileVoiceInput: {
     type: 'about_me' | 'ideal_match';

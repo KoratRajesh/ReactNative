@@ -1,42 +1,42 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  AiSearchIcon,
-  BellIcon,
   BotIcon,
+  InsightIcon,
+  OutlinedText,
   PreferenceIcon,
   Show,
-  StyledText,
-  TopNavIconButton,
+  // TopNavIconButton,
 } from '@components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
-import { TouchableOpacity, View } from 'react-native';
-import AnimatedLottieView from 'lottie-react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+// import Animated, {
+//   useSharedValue,
+//   useAnimatedStyle,
+//   withTiming,
+// } from 'react-native-reanimated';
+import { Pressable, View } from 'react-native';
+// import AnimatedLottieView from 'lottie-react-native';
+import { colors, dimensions } from '@foundation';
 import {
-  useAvailableNotificationCentreTopics,
-  useFetchInitData,
+  // useAvailableNotificationCentreTopics,
+  // useFetchInitData,
   useNotificationCenterQuery,
-  useUserDetailsQuery,
+  useShortcutTabVisible,
+  // useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useMemo, useRef, useState } from 'react';
+// import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { DBNotificationItem } from '@types';
+// import { DBNotificationItem } from '@types';
 import { HeaderProfileButton } from '../../../../components';
 import { NavigationProp } from '../../types';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
-import firestore from '@react-native-firebase/firestore';
+// import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 
 const Header = () => {
-  const { data: initData } = useFetchInitData();
-  // const shortcutTabVisible = useShortcutTabVisible();
+  // const { data: initData } = useFetchInitData();
+  const shortcutTabVisible = useShortcutTabVisible();
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
 
@@ -71,172 +71,178 @@ const Header = () => {
     });
   };
 
-  // const navigateToInsightsScreen = () => {
-  //   AnalyticsManager.logEvent({
-  //     eventType: EventEnum.MemeScreen,
-  //     eventName: 'Schmooze Insights CTA',
-  //   });
-  //   navigation.navigate('MemePersonalityInsights', {
-  //     screen: 'PersonalityInsightsHome',
-  //     params: {
-  //       section: 'All',
-  //     },
-  //   });
-  // };
+  const navigateToInsightsScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.TopNavBar,
+      eventName: 'Pressed on tab',
+      properties: {
+        screen: 'Meme Screen',
+        tab: 'Insights',
+      },
+    });
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {
+        section: 'All',
+      },
+    });
+  };
 
-  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
-  const travelPassIntroShown =
-    initData?.userAppConfig?.travelPassIntroCardShown ?? true;
+  // const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
+  // const travelPassIntroShown =
+  //   initData?.userAppConfig?.travelPassIntroCardShown ?? true;
 
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
-  });
+  // const { data: userId } = useUserDetailsQuery({
+  //   select: (data) => data.userId,
+  // });
   // const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
   //   {}
   // );
   // const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   // const { data: aiBotData } = useAIBotFeatureQuery({});
-  const realm = useRealm();
+  // const realm = useRealm();
 
-  // const navigateToAIBot = () => {
-  //   refetchAvailableItems();
-  //   const type = aiBotData?.chatroomDetails.chatroomType ?? '';
-  //   if (type === 'cupid') {
-  //     if (aiBotData?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
-  //       // @ts-expect-error - AIBot nested screen params from parent navigator
-  //       navigation.navigate('AIBot', {
-  //         screen: 'AIChatScreen',
-  //         params: {
-  //           chatroomId:
-  //             aiBotData?.chatroomDetails.chatroomMeta[type].chatroomId,
-  //         },
-  //       });
-  //     } else {
-  //       navigation.navigate('AIBot');
-  //     }
-  //   } else if (
-  //     aiBotData?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
-  //   ) {
-  //     // @ts-expect-error - AIBot nested screen from parent navigator
-  //     navigation.navigate('AIBot', {
-  //       screen: 'PersonaSelectionScreen',
-  //     });
-  //   } else {
-  //     navigation.navigate('AIBot');
+  const navigateToAIBot = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.TopNavBar,
+      eventName: 'Pressed on tab',
+      properties: {
+        screen: 'Meme Screen',
+        tab: 'AIBot',
+      },
+    });
+    navigation.navigate('PersonaSelectionScreen', {
+      screen: 'PersonaSelectionScreen',
+      params: { isRoot: false },
+    });
+    //   refetchAvailableItems();
+    //   const type = aiBotData?.chatroomDetails.chatroomType ?? '';
+    //   if (type === 'cupid') {
+    //     if (aiBotData?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+    //       // @ts-expect-error - AIBot nested screen params from parent navigator
+    //       navigation.navigate('AIBot', {
+    //         screen: 'AIChatScreen',
+    //         params: {
+    //           chatroomId:
+    //             aiBotData?.chatroomDetails.chatroomMeta[type].chatroomId,
+    //         },
+    //       });
+    //     } else {
+    //       navigation.navigate('AIBot');
+    //     }
+    //   } else if (
+    //     aiBotData?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
+    //   ) {
+    //     // @ts-expect-error - AIBot nested screen from parent navigator
+    //     navigation.navigate('AIBot', {
+    //       screen: 'PersonaSelectionScreen',
+    //     });
+    //   } else {
+    //     navigation.navigate('AIBot');
+    //   }
+  };
+
+  // const [hasNotifications, setHasNotifications] = useState(false);
+
+  // const [latestNotification, setLatestNotification] =
+  //   useState<DBNotificationItem | null>(null);
+  // const { data: topics } = useAvailableNotificationCentreTopics();
+  // const enabledTopics = useMemo(() => {
+  //   return Object.entries(topics ?? {})
+  //     .filter(([, topic]) => topic.is_enabled)
+  //     .map(([topic]) => topic);
+  // }, [topics]);
+  // useEffect(() => {
+  //   const notificationObject = realm.objects('NotificationItem');
+  //   const filteredObjects = notificationObject
+  //     .filtered(
+  //       'isDeleted == false AND (expireAt == -1 OR expireAt > $0)',
+  //       Date.now()
+  //     )
+  //     .sorted('updatedAt', true);
+
+  //   const filteredEnabledTopics = filteredObjects.filter((notification) => {
+  //     const parsed = JSON.parse(notification.notification as string) as {
+  //       topic: string;
+  //     };
+  //     return enabledTopics.includes(parsed.topic);
+  //   });
+
+  //   setHasNotifications(filteredEnabledTopics.length > 0);
+  //   if (filteredEnabledTopics.length > 0) {
+  //     setLatestNotification(
+  //       filteredEnabledTopics[0] as unknown as DBNotificationItem
+  //     );
   //   }
+  //   filteredObjects.addListener((collection) => {
+  //     const filteredEnabledTopics = collection.filter((notification) => {
+  //       const parsed = JSON.parse(notification.notification as string) as {
+  //         topic: string;
+  //       };
+  //       return enabledTopics.includes(parsed.topic);
+  //     });
+  //     setHasNotifications(filteredEnabledTopics.length > 0);
+  //     if (filteredEnabledTopics.length > 0) {
+  //       setLatestNotification(
+  //         filteredEnabledTopics[0] as unknown as DBNotificationItem
+  //       );
+  //     }
+  //   });
+  //   return () => filteredObjects.removeAllListeners();
+  // }, [enabledTopics, realm]);
+  // useEffect(() => {
+  //   const unsubscribe = firestore()
+  //     .collection('notification_centre_v2')
+  //     .doc(`${userId ?? 0}`)
+  //     .onSnapshot((doc) => {
+  //       const data = doc.data();
+
+  //       if (!data) return;
+  //       if (latestNotification) {
+  //         if (latestNotification?.updatedAt > (data.last_read_time ?? 0)) {
+  //           setHasUnreadNotifications(true);
+  //         } else {
+  //           setHasUnreadNotifications(false);
+  //         }
+  //       }
+  //     });
+  //   return () => unsubscribe();
+  // }, [latestNotification, userId]);
+
+  // const navigateToNotificationCenter = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.FeedScreen,
+  //     eventName: 'Notification Center clicked',
+  //   });
+  //   navigation.navigate('NotificationCenter');
   // };
 
-  const [hasNotifications, setHasNotifications] = useState(false);
+  // const lottieRef = useRef<AnimatedLottieView>(null);
 
-  const [latestNotification, setLatestNotification] =
-    useState<DBNotificationItem | null>(null);
-  const { data: topics } = useAvailableNotificationCentreTopics();
-  const enabledTopics = useMemo(() => {
-    return Object.entries(topics ?? {})
-      .filter(([, topic]) => topic.is_enabled)
-      .map(([topic]) => topic);
-  }, [topics]);
-  useEffect(() => {
-    const notificationObject = realm.objects('NotificationItem');
-    const filteredObjects = notificationObject
-      .filtered(
-        'isDeleted == false AND (expireAt == -1 OR expireAt > $0)',
-        Date.now()
-      )
-      .sorted('updatedAt', true);
+  // const lottieOpacity = useSharedValue(1);
+  // const tabsOpacity = useSharedValue(0);
+  // const tabsScale = useSharedValue(0.8);
 
-    const filteredEnabledTopics = filteredObjects.filter((notification) => {
-      const parsed = JSON.parse(notification.notification as string) as {
-        topic: string;
-      };
-      return enabledTopics.includes(parsed.topic);
-    });
+  // const lottieAnimatedStyle = useAnimatedStyle(() => ({
+  //   opacity: lottieOpacity.value,
+  // }));
 
-    setHasNotifications(filteredEnabledTopics.length > 0);
-    if (filteredEnabledTopics.length > 0) {
-      setLatestNotification(
-        filteredEnabledTopics[0] as unknown as DBNotificationItem
-      );
-    }
-    filteredObjects.addListener((collection) => {
-      const filteredEnabledTopics = collection.filter((notification) => {
-        const parsed = JSON.parse(notification.notification as string) as {
-          topic: string;
-        };
-        return enabledTopics.includes(parsed.topic);
-      });
-      setHasNotifications(filteredEnabledTopics.length > 0);
-      if (filteredEnabledTopics.length > 0) {
-        setLatestNotification(
-          filteredEnabledTopics[0] as unknown as DBNotificationItem
-        );
-      }
-    });
-    return () => filteredObjects.removeAllListeners();
-  }, [enabledTopics, realm]);
-  useEffect(() => {
-    const unsubscribe = firestore()
-      .collection('notification_centre_v2')
-      .doc(`${userId ?? 0}`)
-      .onSnapshot((doc) => {
-        const data = doc.data();
+  // const tabsAnimatedStyle = useAnimatedStyle(() => ({
+  //   opacity: tabsOpacity.value,
+  //   transform: [{ scale: tabsScale.value }],
+  // }));
 
-        if (!data) return;
-        if (latestNotification) {
-          if (latestNotification?.updatedAt > (data.last_read_time ?? 0)) {
-            setHasUnreadNotifications(true);
-          } else {
-            setHasUnreadNotifications(false);
-          }
-        }
-      });
-    return () => unsubscribe();
-  }, [latestNotification, userId]);
+  // const handleLottieFinish = () => {
+  //   lottieOpacity.value = 0;
+  //   tabsOpacity.value = withTiming(1, { duration: 300 });
+  //   tabsScale.value = withTiming(1, { duration: 300 });
+  // };
 
-  const navigateToNotificationCenter = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Notification Center clicked',
-    });
-    navigation.navigate('NotificationCenter');
-  };
-
-  const lottieRef = useRef<AnimatedLottieView>(null);
-
-  const lottieOpacity = useSharedValue(1);
-  const tabsOpacity = useSharedValue(0);
-  const tabsScale = useSharedValue(0.8);
-
-  const lottieAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: lottieOpacity.value,
-  }));
-
-  const tabsAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: tabsOpacity.value,
-    transform: [{ scale: tabsScale.value }],
-  }));
-
-  const handleLottieFinish = () => {
-    lottieOpacity.value = 0;
-    tabsOpacity.value = withTiming(1, { duration: 300 });
-    tabsScale.value = withTiming(1, { duration: 300 });
-  };
-
-  const renderMoreTabs = () => {
-    return (
-      <Animated.View
-        style={[
-          {
-            flexDirection: 'row',
-            alignItems: 'center',
-            flex: 1,
-            gap: dimensions[1],
-            justifyContent: 'space-evenly',
-          },
-          tabsAnimatedStyle,
-        ]}
-      >
-        <TouchableOpacity
+  // const renderMoreTabs = () => {
+  //   return (
+  //     <Animated.View style={[{ flex: 1 }, tabsAnimatedStyle]}>
+  {
+    /*<TouchableOpacity
           style={{
             paddingHorizontal: dimensions[1.5],
             paddingVertical: dimensions[1.5],
@@ -244,12 +250,20 @@ const Header = () => {
             borderRadius: borderRadii.sm,
             flexDirection: 'row',
           }}
-          onPress={() =>
+          onPress={() => {
             navigation.navigate('PersonaSelectionScreen', {
               screen: 'PersonaSelectionScreen',
               params: { isRoot: false },
-            })
-          }
+            });
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.TopNavBar,
+              eventName: 'Pressed on tab',
+              properties: {
+                screen: 'Meme Screen',
+                tab: 'AIBot',
+              },
+            });
+          }}
         >
           <BotIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
           <StyledText
@@ -270,12 +284,20 @@ const Header = () => {
             borderRadius: borderRadii.sm,
             flexDirection: 'row',
           }}
-          onPress={() =>
+          onPress={() => {
             navigation.navigate('AISchmoozedYouSearch', {
               source: 'GLOBAL',
               sourceForEvent: 'Nav Bar',
-            })
-          }
+            });
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.TopNavBar,
+              eventName: 'Pressed on tab',
+              properties: {
+                screen: 'Meme Screen',
+                tab: 'AI Search',
+              },
+            });
+          }}
         >
           <AiSearchIcon size={dimensions[4]} />
 
@@ -288,38 +310,20 @@ const Header = () => {
           >
             People finder
           </StyledText>
-        </TouchableOpacity>
-      </Animated.View>
-    );
-  };
+        </TouchableOpacity>*/
+  }
+  //     </Animated.View>
+  //   );
+  // };
+
   return (
     <View style={styles.header}>
       <HeaderProfileButton onPress={navigateToProfileScreen} />
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          {
-            alignSelf: 'center',
-            height: 32,
-            left: 0,
-            position: 'absolute',
-            right: 0,
-          },
-          lottieAnimatedStyle,
-        ]}
-      >
-        <AnimatedLottieView
-          ref={lottieRef}
-          autoPlay
-          loop={false}
-          source={require('@lottie/common/schmooze-top-nav.json')}
-          style={{ flex: 1 }}
-          onAnimationFinish={handleLottieFinish}
-        />
-      </Animated.View>
-      {renderMoreTabs()}
+      <View style={styles.headingWrapper}>
+        <OutlinedText variant="h2-pro">SCHMOOZE</OutlinedText>
+      </View>
       <View style={styles.headerButtons}>
-        <Show
+        {/* <Show
           when
           fallback={
             <Show
@@ -346,8 +350,8 @@ const Header = () => {
               />
             </Show>
           }
-        >
-          {/* {userData?.gender === 'Male' && !userDataLoading ? (
+        > */}
+        {/* {userData?.gender === 'Male' && !userDataLoading ? (
             <Pressable
               onPress={() => {
                 navigation.navigate('AISchmoozedYouSearch', {
@@ -371,9 +375,40 @@ const Header = () => {
               </Pressable>
             )
           )} */}
+        {/* </Show> */}
+        <Show
+          when={shortcutTabVisible}
+          fallback={
+            <Pressable
+              style={styles.iconContainer}
+              onPress={navigateToInsightsScreen}
+            >
+              <InsightIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[4.5]}
+              />
+            </Pressable>
+          }
+        >
+          <Pressable style={styles.iconContainer} onPress={navigateToAIBot}>
+            <BotIcon color={colors.primary.yaleBlue} size={dimensions[4.5]} />
+          </Pressable>
         </Show>
-
-        <TopNavIconButton
+        <Pressable
+          style={styles.iconContainer}
+          onPress={navigateToMemePreferencesScreen}
+        >
+          <PreferenceIcon
+            color={colors.primary.yaleBlue}
+            size={dimensions[4]}
+          />
+          {/* <Show when={!travelPassIntroShown}>
+            <View style={{ position: 'absolute', right: -5, top: 0 }}>
+              <RedDot />
+            </View>
+          </Show> */}
+        </Pressable>
+        {/* <TopNavIconButton
           hitSlop={{
             top: dimensions[2],
             bottom: dimensions[2],
@@ -394,18 +429,18 @@ const Header = () => {
             </View>
           }
           onPress={navigateToMemePreferencesScreen}
-        />
+        /> */}
       </View>
     </View>
   );
 };
 
-const RedDot = () => {
-  return (
-    <View style={styles.redDotWrap}>
-      <View style={styles.redDot} />
-    </View>
-  );
-};
+// const RedDot = () => {
+//   return (
+//     <View style={styles.redDotWrap}>
+//       <View style={styles.redDot} />
+//     </View>
+//   );
+// };
 
 export default Header;

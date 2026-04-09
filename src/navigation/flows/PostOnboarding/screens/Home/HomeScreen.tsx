@@ -6,6 +6,7 @@ import * as MediaLibrary from 'expo-media-library';
 
 import {
   AIBotFlow,
+  AISearchScreen,
   ChatListScreen,
   MeetScreen,
   MemeSwipeScreen,
@@ -1008,14 +1009,19 @@ const HomeScreen = ({ navigation }: Props) => {
                   name="MemeSwipe"
                 />
                 <HomeScreenTabs.Screen
-                  component={ShortcutScreen}
-                  name="Shortcut"
-                />
-                <HomeScreenTabs.Screen
                   component={SchmoozedYouMatchesScreen}
                   name="SchmoozedYou"
                 />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
+                <HomeScreenTabs.Screen
+                  component={AISearchScreen}
+                  initialParams={{ source: 'GLOBAL' }}
+                  name="AiSearch"
+                />
+                <HomeScreenTabs.Screen
+                  component={ShortcutScreen}
+                  name="Shortcut"
+                />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
                   name="ChatList"
@@ -1039,7 +1045,12 @@ const HomeScreen = ({ navigation }: Props) => {
                   name="SchmoozedYou"
                 />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
-                <HomeScreenTabs.Screen component={AIBotFlow} name="Insights" />
+                <HomeScreenTabs.Screen
+                  component={AISearchScreen}
+                  initialParams={{ source: 'GLOBAL' }}
+                  name="AiSearch"
+                />
+                <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
                   name="ChatList"
@@ -1059,6 +1070,7 @@ const HomeScreen = ({ navigation }: Props) => {
         </BottomSheet>
 
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={showChatIntervention ? isFocused : false}
@@ -1154,7 +1166,11 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
           />
         </Modal>
-        <Modal transparent visible={isReferralModalVisible.showModal}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          visible={isReferralModalVisible.showModal}
+        >
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
@@ -1246,7 +1262,12 @@ const HomeScreen = ({ navigation }: Props) => {
 
         {/* Email security bottom sheets end */}
       </BottomSheetProvider>
-      <Modal transparent animationType="fade" visible={showPauseModal}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPauseModal}
+      >
         <PauseModeModal
           onDismiss={() => {
             processNextIntervention();

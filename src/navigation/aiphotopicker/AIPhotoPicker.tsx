@@ -707,15 +707,13 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     isAiTagOnPhotosVisible,
   } = useAiProfileVisibilityBits();
   const handleSavePress = useCallback(async () => {
+    if (selectedItems.length === 0) return;
     allowToBack.current = true;
     loaderRef.current?.play();
+    setLoading(true);
     const updateImageData = primitiveStorage.getString(
       MetaInfoStorageKeys.UpdateImageData
     );
-    setTimeout(() => {
-      setLoading(true);
-    }, 100);
-    if (selectedItems.length === 0) return;
 
     const urls = selectedItems
       .map((item) => item.croppedURI || item.uri)
@@ -732,6 +730,10 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         return url;
       })
     );
+    if (convertedUrls.length === 0) {
+      setLoading(false);
+      return;
+    }
     if (onSave) {
       primitiveStorage.set(
         MetaInfoStorageKeys.AiPickerSessionStats,
@@ -752,136 +754,153 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       }
       return;
     }
+    setLoading(false);
+    navigation.navigate('PhotoCaption', {
+      flow: 'ai_photo_picker',
+      showEmpty: false,
+      isUpdate: !!updateImageData,
+      photos: convertedUrls.map((uri) => ({
+        uri,
+        caption: '',
+        uuid: Crypto.randomUUID(),
+      })),
+      onSave: async (
+        captionedPhotos: {
+          uri: string;
+          caption: string;
+          uuid: string;
+        }[]
+      ) => {
+        setLoading(true);
+        const finalPhotos = captionedPhotos.map((p) => p.uri);
+        if (updateImageData) {
+          updatePhoto({
+            local: finalPhotos[0],
+            status: 'loading',
+            cloudinary: finalPhotos[0],
+            uuid: updateImageData,
+          });
+        }
+        AnalyticsManager.logEvent({
+          eventType: isOnboarding
+            ? EventEnum.OnboardingPictures
+            : EventEnum.EditProfilePictures,
+          eventName: 'Save Button',
+          properties: {
+            add_photo_method: 'ai_photo_picker',
+            pics_selected: captionedPhotos.length,
+            is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+            is_ai_for_profile_used: true,
+            is_ai_for_profile_purchased: isAiProfileLifetime,
+            photos_fetched: processedPhotos.length,
+            source:
+              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+            onboarding_mode: userData?.flowName,
+            is_ai_for_profile_visible: isAiForProfileVisible,
+            is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+            is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+          },
+        });
 
-    if (updateImageData) {
-      updatePhoto({
-        local: convertedUrls[0],
-        status: 'loading',
-        cloudinary: convertedUrls[0],
-        uuid: updateImageData,
-      });
-    }
-    AnalyticsManager.logEvent({
-      eventType: isOnboarding
-        ? EventEnum.OnboardingPictures
-        : EventEnum.EditProfilePictures,
-      eventName: 'Save Button',
-      properties: {
-        add_photo_method: 'ai_photo_picker',
-        pics_selected: urls.length,
-        is_profile_verified: userInfo?.verificationState === 'VERIFIED',
-        is_ai_for_profile_used: true,
-        is_ai_for_profile_purchased: isAiProfileLifetime,
-        photos_fetched: processedPhotos.length,
-        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
-        onboarding_mode: userData?.flowName,
-        is_ai_for_profile_visible: isAiForProfileVisible,
-        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
-        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+        const requests = captionedPhotos.map((item) =>
+          uploadImageToS3({
+            filePath: item.uri,
+            type: 'USER_PIC',
+          })
+        );
+
+        if (updateImageData) {
+          const results = await Promise.all(requests);
+          updatePhoto({
+            local: results[0]?.url ?? finalPhotos[0],
+            status: 'success',
+            cloudinary: results[0]?.url,
+            uuid: updateImageData,
+            caption: captionedPhotos[0].caption,
+          });
+          const imagesArray = getSelectedPhotosArray();
+          const updateImageMap = imagesArray.map((item) => {
+            const id =
+              item.id === null
+                ? 0
+                : item.id?.toString() === updateImageData
+                ? 0
+                : item.id ?? 0;
+
+            return {
+              mediaType: 'gallery',
+              photoUrl: item.cloudinary,
+              userMediaId: id,
+              publicId: item.publicId,
+              externalId: item.externalId,
+              caption: item.caption,
+              externalSource: item.externalSource,
+            };
+          }) as UserMedia[];
+          await mutateAsync({
+            userMedia: updateImageMap,
+            isOnboarding: false,
+          });
+        } else {
+          const results = await Promise.all(requests);
+          const data = results.map(
+            (item, index) =>
+              ({
+                local: item?.url,
+                status: 'success',
+                cloudinary: item?.url,
+                uuid: captionedPhotos[index].uuid,
+                caption: captionedPhotos[index].caption,
+              } as TransformedData)
+          );
+          addMultiplePhotos(data);
+          const imagesArray = getSelectedPhotosArray();
+
+          if (imagesArray.length > 0) {
+            const imageMap = imagesArray.map((image) => {
+              return {
+                mediaType: 'gallery',
+                photoUrl: image.cloudinary,
+                userMediaId: image.id ?? 0,
+                publicId: image.publicId ?? '',
+                externalId: image.externalId,
+                externalSource: image.externalSource,
+                caption: image.caption,
+              };
+            }) as UserMedia[];
+            await mutateAsync({
+              userMedia: imageMap,
+              isOnboarding: false,
+            });
+          }
+        }
+
+        setLoading(false);
+        if (isVerifiedUser) {
+          navigation.goBack();
+        } else {
+          navigation.dispatch(StackActions.pop(2));
+        }
       },
     });
-
-    const requests = convertedUrls.map((item) =>
-      uploadImageToS3({
-        filePath: item,
-        type: 'USER_PIC',
-      })
-    );
-
-    if (updateImageData) {
-      const results = await Promise.all(requests);
-      updatePhoto({
-        local: results[0]?.url ?? '',
-        status: 'success',
-        cloudinary: results[0]?.url,
-        uuid: updateImageData,
-      });
-      const imagesArray = getSelectedPhotosArray();
-      const updateImageMap = imagesArray.map((item) => {
-        const id =
-          item.id === null
-            ? 0
-            : item.id?.toString() === updateImageData
-            ? 0
-            : item.id ?? 0;
-
-        return {
-          mediaType: 'gallery',
-          photoUrl: item.cloudinary,
-          userMediaId: id,
-          publicId: item.publicId,
-          externalId: item.externalId,
-          caption: item.caption,
-          externalSource: item.externalSource,
-        };
-      }) as UserMedia[];
-      mutateAsync({
-        userMedia: updateImageMap,
-        isOnboarding: false,
-      });
-    } else {
-      const results = await Promise.all(requests);
-      const data = results.map(
-        (item) =>
-          ({
-            local: item?.url,
-            status: 'success',
-            cloudinary: item?.url,
-            uuid: Crypto.randomUUID(),
-          } as TransformedData)
-      );
-      console.log('>>data:', data);
-      addMultiplePhotos(data);
-      const imagesArray = getSelectedPhotosArray();
-
-      if (imagesArray.length <= 0) {
-        return;
-      }
-      const imageMap = imagesArray.map((image) => {
-        return {
-          mediaType: 'gallery',
-          photoUrl: image.cloudinary,
-          userMediaId: image.id ?? 0,
-          publicId: image.publicId ?? '',
-          externalId: image.externalId,
-          externalSource: image.externalSource,
-          caption: image.caption,
-        };
-      }) as UserMedia[];
-      mutateAsync({
-        userMedia: imageMap,
-        isOnboarding: false,
-      });
-    }
-
-    setLoading(false);
-    // if (flow === 'aiphotopicker') {
-    if (isVerifiedUser) {
-      navigation.goBack();
-    } else {
-      navigation.dispatch(StackActions.pop(2));
-    }
-    // } else {
-    // navigation.goBack();
-    // }
   }, [
     selectedItems,
     onSave,
+    navigation,
+    userPhotoType,
+    totalProcessed,
+    processedPhotos.length,
+    processingTimeMs,
+    isProcessFinished,
+    isVerifiedUser,
     isOnboarding,
     userInfo?.verificationState,
     isAiProfileLifetime,
-    processedPhotos.length,
     welcomeData?.onboardingFlowInit,
     userData?.flowName,
     isAiForProfileVisible,
     isAiTagOnPromptVisible,
     isAiTagOnPhotosVisible,
-    isVerifiedUser,
-    userPhotoType,
-    totalProcessed,
-    processingTimeMs,
-    isProcessFinished,
-    navigation,
     updatePhoto,
     getSelectedPhotosArray,
     mutateAsync,

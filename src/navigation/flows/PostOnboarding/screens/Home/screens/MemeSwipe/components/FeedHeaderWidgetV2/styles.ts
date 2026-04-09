@@ -7,6 +7,10 @@ const styles = StyleSheet.create({
     height: 40,
     width: 40,
   },
+  botRiya: {
+    height: 40,
+    width: 40,
+  },
   fixProfileImage: {
     borderRadius: 20,
     height: 40,
@@ -117,7 +121,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_11,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderBottomLeftRadius: borderRadii.md,
     borderBottomRightRadius: borderRadii.md,
     borderColor: colors.divider.dividerBlueDiv,

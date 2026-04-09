@@ -507,6 +507,18 @@ const AdvancedFiltersScreen = ({ navigation, route }: Props) => {
     isAdvancedFilterActive,
   ]);
 
+  const onPressAISearch = useCallback(() => {
+    logEvent(EventEnum.AdvancedFiltersScreen, 'AI Search CTA Clicked');
+    if (!isAdvancedFilterActive) {
+      showPaywall();
+      return;
+    }
+    navigation.navigate('AISchmoozedYouSearch', {
+      source: 'SCHMOOZED_YOU',
+      sourceForEvent: 'Schmoozed You',
+    });
+  }, [isAdvancedFilterActive, logEvent, navigation, showPaywall]);
+
   return (
     <>
       <ScreenFrame>
@@ -539,18 +551,7 @@ const AdvancedFiltersScreen = ({ navigation, route }: Props) => {
           style={styles.scrollView}
         >
           <View style={styles.filtersWrap}>
-            <AISearchField
-              onPressSearch={() => {
-                logEvent(
-                  EventEnum.AdvancedFiltersScreen,
-                  'AI Search CTA Clicked'
-                );
-                navigation.navigate('AISchmoozedYouSearch', {
-                  source: 'SCHMOOZED_YOU',
-                  sourceForEvent: 'Schmoozed You',
-                });
-              }}
-            />
+            <AISearchField onPressSearch={onPressAISearch} />
             <Divider color={colors.divider.dividerWhiteDiv} />
             <RangeSliderField
               showCustomLabels

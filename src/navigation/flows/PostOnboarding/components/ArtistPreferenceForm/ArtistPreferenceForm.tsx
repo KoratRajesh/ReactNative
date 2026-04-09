@@ -314,10 +314,10 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         <View style={{ flex: 1, gap: 24, marginTop: 8 }}>
           <Show when={!hideHeader}>
             <View style={styles.headerText}>
-              <StyledText style={styles.titleText} variant="h3">
+              <StyledText style={styles.titleText} variant="h2">
                 {flow === 'onboarding'
-                  ? `🎵 Add your favourite music artists`
-                  : `🎵 Tell ‘em who’s in your playlist`}
+                  ? `Add your favourite music artists`
+                  : `Tell ‘em who’s in your playlist`}
               </StyledText>
               <StyledText style={styles.extraMetaText}>
                 {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
