@@ -22,6 +22,7 @@ import {
   SyMiniViewProfile,
 } from '@api/v3/matches/types';
 import {
+  BackHandler,
   Dimensions,
   FlatList,
   ImageBackground,
@@ -435,15 +436,50 @@ const AISearchScreen = ({ navigation, route }) => {
   }, []);
 
   const visibilityContext = useOptionalTabBarVisibility();
-  useEffect(() => {
-    if (visibilityContext) {
-      if (!initialSearchView) {
-        visibilityContext.translateY.value = withTiming(150, { duration: 200 });
-      } else {
-        visibilityContext.translateY.value = withTiming(1, { duration: 200 });
-      }
+  const handleBack = useCallback(() => {
+    if (!initialSearchView || isSearchFetching) {
+      setInitialSearchView(true);
+      setSearchTerm('');
+      return true;
     }
-  }, [initialSearchView, visibilityContext]);
+    return false;
+  }, [initialSearchView, isSearchFetching]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (visibilityContext) {
+        visibilityContext.translateY.value = withTiming(
+          !initialSearchView ? 150 : 0,
+          { duration: 200 }
+        );
+      }
+      return () => {
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(0, { duration: 200 });
+        }
+      };
+    }, [initialSearchView, visibilityContext])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        handleBack
+      );
+      return () => {
+        subscription.remove();
+      };
+    }, [handleBack])
+  );
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (e) => {
+      if (handleBack()) {
+        e.preventDefault();
+      }
+    });
+  }, [navigation, handleBack]);
 
   const handleSubmit = (
     {
@@ -1274,7 +1310,9 @@ const AISearchScreen = ({ navigation, route }) => {
           extraPadding={!initialSearchView ? 0 : undefined}
           keyboardGap={source === 'GLOBAL' ? 0 : 4}
         >
-          <View style={styles.mainContentContainer}>
+          <View
+            style={[styles.mainContentContainer, { paddingBottom: bottom }]}
+          >
             <View
               style={{
                 position: 'absolute',
@@ -1806,7 +1844,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 12,
     paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[4],
+    paddingVertical: dimensions[4],
   },
   matchesExploredButton: {
     borderColor: colors.primary.yaleBlue,
