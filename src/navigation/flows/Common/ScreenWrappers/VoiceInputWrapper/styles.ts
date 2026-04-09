@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white_8,
     borderRadius: borderRadii.full,
     justifyContent: 'center',
-    marginBottom: dimensions[7],
+    marginBottom: dimensions[8],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],
   },
