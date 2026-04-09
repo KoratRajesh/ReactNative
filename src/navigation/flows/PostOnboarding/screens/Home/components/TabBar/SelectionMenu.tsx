@@ -198,7 +198,7 @@ const MatchMakerCard = React.memo(
               colors={['#061521', '#05252C']}
               style={styles.bgGradient}
             />
-            {totalProfiles > 100 ? (
+            {totalProfiles > 0 ? (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {allProfiles.slice(0, 4).map((profile) => (
                   <FastImage
@@ -217,12 +217,12 @@ const MatchMakerCard = React.memo(
               />
             )}
             <StyledText style={styles.cardDescription} variant="b2-m">
-              {totalProfiles > 100
+              {totalProfiles > 0
                 ? `Checkout todays curated profiles`
                 : `Profiles will be shown here`}
             </StyledText>
             <View style={styles.matchmakerIcons}>
-              {totalProfiles > 100 ? (
+              {totalProfiles > 0 ? (
                 <Pressable
                   style={styles.seeProfilesButton}
                   onPress={onPressProfile}
