@@ -413,7 +413,8 @@ type PostOnboardingFlowStackParamList = {
       | 'Match Maker'
       | 'Match Maker Result'
       | 'Schmoozed You'
-      | 'Match Maker Widget';
+      | 'Match Maker Widget'
+      | 'SY - Matchmaker - Empty State';
   };
   ProfileVoiceInputIntro: { interviewType: 'about_me' | 'ideal_match' };
   MatchMakerProfileChat: {
@@ -423,7 +424,8 @@ type PostOnboardingFlowStackParamList = {
       | 'Match Maker'
       | 'Match Maker Result'
       | 'Schmoozed You'
-      | 'Match Maker Widget';
+      | 'Match Maker Widget'
+      | 'SY - Matchmaker - Empty State';
     onClose?: () => void;
     onSuccess?: () => void;
   };

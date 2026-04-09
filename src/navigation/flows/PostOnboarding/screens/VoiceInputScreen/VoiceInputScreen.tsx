@@ -5,6 +5,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useOracleCuratedForYouQuery,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import type { Props } from './types';
@@ -45,6 +46,8 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     return 'both_not_started';
   }, [oracleMatches]);
 
+  const { data: userData } = useUserDetailsQuery();
+
   const logEvent = useCallback(
     (eventName: string, properties?: Record<string, unknown>) => {
       AnalyticsManager.logEvent({
@@ -56,6 +59,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
           match_maker_state: matchMakerState,
+          onboarding_mode: userData?.flowName,
           // cta: <cta copy visible to the user>
           interview_type:
             type === 'about_me' ? 'Tell me about you' : 'Describe Match',
@@ -63,7 +67,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [source, totalReveals, type, matchMakerState]
+    [source, totalReveals, matchMakerState, userData?.flowName, type]
   );
 
   const onNavigateNext = useCallback(() => {

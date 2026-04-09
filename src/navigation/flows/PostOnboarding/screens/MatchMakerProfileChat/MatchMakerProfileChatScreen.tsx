@@ -7,6 +7,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useOracleCuratedForYouQuery,
+  useUserDetailsQuery,
 } from '@hooks';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
@@ -43,6 +44,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
     return 'both_not_started';
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
 
+  const { data: userData } = useUserDetailsQuery();
   const logEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
       AnalyticsManager.logEvent({
@@ -59,11 +61,19 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
           interview_type:
             type === 'about_me' ? 'Tell me about you' : 'Describe Match',
           match_maker_state: matchMakerState,
+          onboarding_mode: userData?.flowName,
           ...(properties ?? {}),
         },
       });
     },
-    [matchMakerState, matchmakerTextVariant, source, totalReveals, type]
+    [
+      matchMakerState,
+      matchmakerTextVariant,
+      source,
+      totalReveals,
+      type,
+      userData?.flowName,
+    ]
   );
 
   const screenOpenEventRef = useRef(false);
