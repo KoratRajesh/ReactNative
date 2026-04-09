@@ -103,7 +103,6 @@ import {
 } from '@components/oasis/Icon/Search/SearchIcon';
 import ArrowNotchIcon from '@components/oasis/Icon/OtherIcons/ArrowNotchIcon';
 import TipsIcon from '@components/oasis/Icon/Tips/Tips';
-import { withTiming } from 'react-native-reanimated';
 import { useOptionalTabBarVisibility } from '../../../../providers/TabBarVisibilityProvider';
 
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
@@ -1781,7 +1780,7 @@ const AISearchScreen = ({ navigation, route }) => {
                             ) : revealedProfilesCount > 0 ? (
                               <View
                                 style={{
-                                  height: dimensions[10],
+                                  height: dimensions[20],
                                   width: '100%',
                                   backgroundColor: colors.background.white,
                                 }}
