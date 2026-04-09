@@ -192,7 +192,7 @@ const MatchMakerCard = React.memo(
         <StyledText style={styles.cardTitle} variant="b2">
           {'MATCHMAKER'}
         </StyledText>
-        {!isInputDone ? (
+        {isInputDone ? (
           <View style={[styles.insideCard, { alignSelf: 'stretch' }]}>
             <LinearGradient
               colors={['#061521', '#05252C']}
