@@ -35,7 +35,7 @@ const PromptsScreen = ({ navigation }: Props) => {
   );
   const { mutateAsync } = useUserDetailsMutation();
   const totalPrompts = userDetails?.prompts.length ?? 0;
-  const buttonLabel = userDetails?.bio ? 'Continue' : 'Remind me later';
+  const buttonLabel = userDetails?.bio ? 'Continue' : 'I’ll add later';
   /*const onPressEdit = (item: Prompt, index: number) => {
     navigation.navigate('AddPrompts', {
       promt: item.prompt,

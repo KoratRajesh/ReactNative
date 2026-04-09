@@ -28,7 +28,11 @@ const ProfessionWrapper = ({
   const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const isNameEmpty = !name.school && !name.work;
-  const buttonLabel = isNameEmpty ? 'Skip' : 'Continue';
+  const buttonLabel = isNameEmpty
+    ? selectedProfession == 'Studying'
+      ? 'Add college later'
+      : 'Add work later'
+    : 'Continue';
   const { data: welcomeData } = useWelcomeApiQuery();
   const { data: userData } = useUserDetailsQuery();
   const renderedProfessions = renderProfessions.map((profession) => {

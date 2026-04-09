@@ -177,9 +177,8 @@ const VoiceInputWrapper = ({
 
   const isForOnboardingIdealMatch =
     flow === 'onboarding' && type === 'ideal_match';
-  const skipIntroForIdealMatch = isForOnboardingIdealMatch && variant === 'A';
   useEffect(() => {
-    if (skipIntroForIdealMatch || flow === 'profile') {
+    if (flow === 'profile') {
       setIsIntroFinished(true);
       introAnim.value = withTiming(1, { duration: 200 });
     }
@@ -1252,7 +1251,7 @@ const VoiceInputWrapper = ({
                           style={styles.introSubtitleText}
                           variant="h2"
                         >
-                          Our AI Matchmaker
+                          Personal Matchmaker
                         </StyledGradientText>
                         <StyledText
                           style={[styles.betaTag, { marginTop: 16 }]}
@@ -1267,8 +1266,9 @@ const VoiceInputWrapper = ({
                         style={styles.botRiya}
                       />
                       <StyledText style={styles.descText} variant="b1">
-                        The more she knows about you, the better she can help
-                        you find your perfect match.
+                        {type === 'ideal_match'
+                          ? `Talk to Riya. She'll help you find your best match.`
+                          : `The more she knows about you, the better she can help you find your perfect match.`}
                       </StyledText>
                       <PrimaryButton
                         label="Talk to riya"

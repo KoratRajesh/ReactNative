@@ -161,7 +161,7 @@ const TwoLineStreamingText: React.FC<TwoLineStreamingTextProps> = ({
         <StyledText
           ref={index === 0 ? textRef : undefined}
           style={textStyle}
-          variant="b1-m"
+          variant="b2-m"
           onLayout={index === 0 ? handleTextLayout : undefined}
         >
           {line.words.join(' ')}
