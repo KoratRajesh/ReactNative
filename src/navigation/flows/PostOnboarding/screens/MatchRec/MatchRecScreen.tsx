@@ -594,11 +594,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
     onSuccess: (data) => {
       const undoLeft = data?.itemsAvailable?.undoSnooze ?? 0;
-      if (isFromGlobalSearch && globalAisearchProfile) {
-        removeReactedProfileFromCache(
-          globalAisearchProfile.otherUserProfile.userId
-        );
-      }
       if (canShowMemeSwipeEditProfile()) {
         queryClient.setQueryData(
           QueryKeyGenerator.Intervention(),

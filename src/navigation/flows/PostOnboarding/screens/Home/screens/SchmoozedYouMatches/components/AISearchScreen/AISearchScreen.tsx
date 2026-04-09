@@ -95,7 +95,6 @@ import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/Ma
 import { getAge } from '@utils';
 import { useCalculateSyGrid } from '../../hooks';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useFocusEffect } from '@react-navigation/native';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -149,7 +148,6 @@ const AISearchScreen = ({ navigation, route }) => {
   const source = route.params?.source;
   const {
     data: revealPendingMatchesData,
-    refetch: refetchRevealPendingMatchesData,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -605,14 +603,16 @@ const AISearchScreen = ({ navigation, route }) => {
     return unsubscribe;
   }, [navigation, source]);
 
-  // Refetch search history whenever screen comes into focus
-  useFocusEffect(
-    useCallback(() => {
-      if (source === 'GLOBAL') {
-        refetchRevealPendingMatchesData();
-      }
-    }, [refetchRevealPendingMatchesData, source])
-  );
+  // // Refetch search history whenever screen comes into focus
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     if (source === 'GLOBAL') {
+  //       setTimeout(() => {
+  //         refetchRevealPendingMatchesData();
+  //       }, 3000);
+  //     }
+  //   }, [refetchRevealPendingMatchesData, source])
+  // );
   const { data: userData } = useUserDetailsQuery();
   const interestsCount = userData?.interests?.length ?? 0;
   const profileCompletion = userData?.profileCompletionPercentage ?? 0;
@@ -2506,7 +2506,9 @@ const SearchBar = React.memo<{
     transform: [{ translateX: inputShakeX.value }],
   }));
   const handleChangeText = (text: string) => {
-    if (text.length >= 180) {
+    const emojiRegex = /\p{Emoji}/u;
+    const hasEmoji = emojiRegex.test(text);
+    if (text.length >= 180 || hasEmoji) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
       inputShakeX.value = withSequence(
         withTiming(-2, { duration: 50 }),
@@ -2516,7 +2518,9 @@ const SearchBar = React.memo<{
         withTiming(0, { duration: 50 })
       );
     }
-    onChangeText(text);
+    if (!hasEmoji) {
+      onChangeText(text);
+    }
   };
   useEffect(() => {
     EventRegister.addEventListener('open_keyboard', () => {
