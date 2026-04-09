@@ -191,7 +191,6 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
     },
     [navigation, logEvent]
   );
-
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
