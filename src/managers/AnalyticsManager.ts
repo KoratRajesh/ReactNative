@@ -8,7 +8,7 @@ import {
   MixpanelProperties,
 } from './types';
 import { AppState, Platform } from 'react-native';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { StorageKeys, UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { checkInstalledApps, getDeviceKey } from '@utils';
 
 import { Mixpanel } from 'mixpanel-react-native';
@@ -39,7 +39,8 @@ class AnalyticsManager {
     [AppsFlyerCampaignEnum.BffInvite]: 'adj_label',
   };
   static initialize = async () => {
-    AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
+    const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+    AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, !!authToken);
     AnalyticsManager.webEngage = new WebEngage();
     AnalyticsManager.mixpanel.init();
     AnalyticsManager.sessionId = Crypto.randomUUID();
@@ -87,14 +88,8 @@ class AnalyticsManager {
     eventName,
     properties,
   }: MixpanelProperties) => {
-    console.log(
-      '==-==-==-==-==-==-->>',
-      eventType,
-      ' : ',
-      eventName,
-      ' : ',
-      JSON.stringify(properties)
-    );
+    const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+    if (!authToken) return;
     const { deviceKey } = await getDeviceKey();
     let uxCamUrl;
     try {

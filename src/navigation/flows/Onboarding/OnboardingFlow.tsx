@@ -1,24 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { CenterModal, CenterModalRef } from '@components';
-import {
-  useAppAssets,
-  useFetchInitData,
-  useSendFacebookEventMutation,
-  useUserDetailsQuery,
-  useWelcomeApiQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  CommonActions,
-  EventArg,
-  useNavigation,
-} from '@react-navigation/native';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Modal } from 'react-native';
-import { AlbumPickerScreen, MediaPicker } from '../Common';
-import { NoInternetModal, StepOnboardModal } from './components';
 import {
   AddPromptsScreen,
   AgeBlockerScreen,
@@ -33,6 +14,7 @@ import {
   IncognitoScreen,
   IntroVibeCheckScreen,
   LocationBlockerScreen,
+  MatchMakerOnboardingChatScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
   MemeLanguageScreen,
@@ -53,22 +35,40 @@ import {
   RejectedPhotoUploadScreen,
   SchmoozeIntroScreen,
   SchmoozerScreen,
-  WatchlistPreferencesScreen,
   VoiceInputScreen,
-  MatchMakerOnboardingChatScreen,
+  WatchlistPreferencesScreen,
 } from './screens';
+import { AlbumPickerScreen, MediaPicker } from '../Common';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { AppState, Linking, Modal } from 'react-native';
+import { CenterModal, CenterModalRef } from '@components';
+import {
+  CommonActions,
+  EventArg,
+  useNavigation,
+} from '@react-navigation/native';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
+import { NoInternetModal, StepOnboardModal } from './components';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  useAppAssets,
+  useFetchInitData,
+  useSendFacebookEventMutation,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
+import { FinishOnboardingProvider } from './providers';
 import { FlowName } from '@api/v1/auth/types';
 import NetInfo from '@react-native-community/netinfo';
+import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { getAge } from '@utils';
-import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
-import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import navigatorOptions from '../navigatorOptions';
-import { useProfileProgress } from './hooks';
 import { progressMap } from './hooks/progressMap';
-import { FinishOnboardingProvider } from './providers';
+import { useProfileProgress } from './hooks';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -77,7 +77,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [isReady, setIsReady] = useState(false);
   const isRestoringRef = useRef(false);
-  const { data, isLoading: welcomeLoading } = useWelcomeApiQuery();
+  const { data } = useWelcomeApiQuery();
   const sentDropOffEvent = useRef(false);
   const [isStepModalVisible, setIsStepModalVisible] = useState(false);
   const noInternetModalRef = useRef<CenterModalRef>(null);
@@ -370,9 +370,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       unsubscribe.remove();
     };
   }, [data?.onboardingFlowInit, navigation, userData?.flowName]);
-  if (welcomeLoading) {
-    return null;
-  }
+
   // While adding new screens, arrange according to the UX flow
   return (
     <>
