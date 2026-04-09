@@ -37,6 +37,7 @@ import {
 import {
   useAiProfileFeatureStatus,
   useFetchAvailableItems,
+  useFetchInitData,
   useIsMemeExhausted,
   useOracleCuratedForYouQuery,
   useShortcutConfigInfo,
@@ -57,6 +58,7 @@ import IncognitoModeOffNudgeCard from './IncognitoModeOffNudgeCard';
 import remoteConfig from '@react-native-firebase/remote-config';
 import SYEmptyAiProfileCard from '../SYEmptyAiProfileCard';
 import TryPersonalMatchMaker from '../TryPersonalMatchMaker';
+import { Audio } from 'expo-av';
 
 const IncognitoOffModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/components').then((module) => ({
@@ -419,6 +421,103 @@ const NoSchmoozedYouMatchesLayer = () => {
     }
   };
 
+  const matchMakerShownRef = useRef(false);
+  const { data: config } = useFetchInitData();
+  const totalReveals = useMemo(() => {
+    return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
+  }, [availableItems]);
+
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
+  const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
+  const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
+  const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+
+  const matchMakerState = useMemo(() => {
+    if (anyAboutMeData && captureAboutMe) {
+      return 'about_me_started_not_finished';
+    }
+    if (anyIdealMatchData && captureIdealMatch) {
+      return 'ideal_match_started_not_finished';
+    }
+    if (!anyIdealMatchData && captureIdealMatch) {
+      return 'about_me_finished_ideal_match_not_started';
+    }
+    if (!captureAboutMe && !captureIdealMatch) {
+      return 'both_done';
+    }
+    return 'both_not_started';
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
+  const logMeetScreenEvent = useCallback(
+    async (eventName: string, properties?: Record<string, unknown>) => {
+      const { status: value } = await Audio.getPermissionsAsync();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchMakerWidget,
+        eventName,
+        properties: {
+          source: 'SY - Matchmaker - Empty State',
+          flow: 'match_maker',
+          is_ai_search_bought: totalReveals > 0,
+          ai_search_balance: totalReveals,
+          microphone_access_status: value,
+          curation_id: curatedForYou?.curationId,
+          match_maker_state: matchMakerState,
+          interview_type: captureAboutMe
+            ? 'Tell me about you'
+            : 'Describe Match',
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [
+      totalReveals,
+      curatedForYou?.curationId,
+      matchMakerState,
+      captureAboutMe,
+      matchmakerTextVariant,
+    ]
+  );
+
+  const onMatchMakerChatPress = useCallback(() => {
+    logMeetScreenEvent('CTA Clicked', { selected_cta: 'Chat' });
+    setTimeout(() => {
+      navigation.navigate('MatchMakerProfileChat', {
+        type: captureAboutMe ? 'about_me' : 'ideal_match',
+        source: 'SY - Matchmaker - Empty State',
+        onSuccess: () => {
+          setTimeout(() => {
+            navigation.navigate('Meet', {
+              source: 'sy_empty_state',
+            });
+          }, 300);
+        },
+      });
+    }, 100);
+  }, [captureAboutMe, logMeetScreenEvent, navigation]);
+
+  const onMatchMakerCallPress = useCallback(() => {
+    logMeetScreenEvent('CTA Clicked', {
+      selected_cta: 'Talk directly',
+    });
+    setTimeout(() => {
+      navigation.navigate('ProfileVoiceInput', {
+        type: captureAboutMe ? 'about_me' : 'ideal_match',
+        source: 'SY - Matchmaker - Empty State',
+        onSuccess: () => {
+          setTimeout(() => {
+            navigation.navigate('Meet', {
+              source: 'sy_empty_state',
+            });
+          }, 300);
+        },
+      });
+    }, 100);
+  }, [captureAboutMe, logMeetScreenEvent, navigation]);
+
   const renderEmptyCardItem = ({ item }: { item: SyEmptyCard }) => {
     return item === 'boost' ? (
       <SYEmptyBoostCard onPressBoost={onPressBoost} />
@@ -430,6 +529,8 @@ const NoSchmoozedYouMatchesLayer = () => {
         isAnyIdealMatchData={anyIdealMatchData}
         isShowAboutMe={captureAboutMe}
         isShowIdealMatch={captureIdealMatch}
+        onCallPress={onMatchMakerCallPress}
+        onChatPress={onMatchMakerChatPress}
       />
     ) : (
       <View />
@@ -443,25 +544,33 @@ const NoSchmoozedYouMatchesLayer = () => {
   const [emptyNudgeIndex, setEmptyNudgeIndex] = useState(0);
   const [emptyNudgeCards, setEmptyNudgeCards] = useState<SyEmptyCard[]>([]);
 
-  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
-  const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
-  const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
-  const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
-  const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+  const callEmptyMMApper = useCallback(() => {
+    if (!matchMakerShownRef.current) {
+      matchMakerShownRef.current = true;
+      logMeetScreenEvent('Appeared');
+    }
+  }, [logMeetScreenEvent]);
 
   useEffect(() => {
     if (!isAiProfileLifetime) {
       if (captureAboutMe || captureIdealMatch) {
         setEmptyNudgeCards(['match-maker', 'ai-profile']);
+        callEmptyMMApper();
       } else {
         setEmptyNudgeCards(['ai-profile']);
       }
     } else if (captureAboutMe || captureIdealMatch) {
       setEmptyNudgeCards(['match-maker']);
+      callEmptyMMApper();
     } else {
       setEmptyNudgeCards(['boost']);
     }
-  }, [captureAboutMe, captureIdealMatch, isAiProfileLifetime]);
+  }, [
+    callEmptyMMApper,
+    captureAboutMe,
+    captureIdealMatch,
+    isAiProfileLifetime,
+  ]);
 
   useEffect(() => {
     if (emptyNudgeCards.length > 0 && isFocused) {
@@ -475,7 +584,7 @@ const NoSchmoozedYouMatchesLayer = () => {
               ? emptyNudgeCards[ind] === 'boost'
                 ? cta_shown
                 : emptyNudgeCards[ind] === 'match-maker'
-                ? 'chat, talk directly' //TODO:
+                ? 'chat, talk directly'
                 : 'Try Now'
               : cta_shown,
           exp_variant: coachButtonVariant,
