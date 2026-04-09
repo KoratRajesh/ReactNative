@@ -74,7 +74,6 @@ const RevealOraclePendingMatches = ({ navigation }: Props) => {
     ({ item, index }: { item: MatchProfile | null; index: number }) => {
       if (!item) return <View style={{ flex: 1 }} />;
       const photoUrl = item.otherUserProfile?.userMedia?.[0]?.photoUrl;
-      item.queryText = 'something somethign'; //todo amir remove this add proper bit support
       return (
         <Pressable
           style={
