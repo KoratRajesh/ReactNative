@@ -260,7 +260,7 @@ const AICompanionTab = () => {
             See all companions
           </StyledText>
           <View style={{ marginTop: dimensions[0.5] }}>
-            <ArrowIcon color={colors.primary.yaleBlue} />
+            <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
           </View>
         </TouchableOpacity>
       }

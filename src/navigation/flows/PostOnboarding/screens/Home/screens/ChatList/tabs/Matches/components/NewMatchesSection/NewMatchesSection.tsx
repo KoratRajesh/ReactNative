@@ -19,6 +19,11 @@ import {
   useState,
 } from 'react';
 import { Modal, Pressable, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from '@d11/react-native-fast-image';
@@ -34,9 +39,9 @@ import MatchTimerModal from '../MatchTimerModal';
 import NewMatchTile from '../NewMatchTile';
 import RematchUserDeleteModal from '../RematchUserDeleteModal';
 import styles from './styles';
-import { AskAiTooltipProps } from './types';
+import { AskAiTooltipProps, NewMatchesSectionProps } from './types';
 
-const NewMatchesSection = () => {
+const NewMatchesSection = ({ visible }: NewMatchesSectionProps) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useInitDataMutation();
   const { data: initData } = useFetchInitData();
@@ -350,9 +355,23 @@ const NewMatchesSection = () => {
       shownAskAiTooltipInNewMatch: true,
     });
   };
+
+  const hasContent = (chatrooms?.length ?? 0) > 0;
+  const animatedMaxHeight = useSharedValue(0);
+  const animatedStyle = useAnimatedStyle(() => ({
+    maxHeight: animatedMaxHeight.value,
+    overflow: 'hidden',
+  }));
+
+  useEffect(() => {
+    animatedMaxHeight.value = withTiming(hasContent && visible ? 500 : 0, {
+      duration: 300,
+    });
+  }, [hasContent, visible, animatedMaxHeight]);
+
   return (
     <>
-      <Show when={(chatrooms?.length ?? 0) > 0}>
+      <Animated.View style={animatedStyle}>
         <View style={styles.wrapper}>
           <View style={styles.titleWrapper}>
             <FastImage
@@ -387,7 +406,7 @@ const NewMatchesSection = () => {
             />
           </Show>
         </View>
-      </Show>
+      </Animated.View>
       <Modal transparent visible={isModalVisible ? isFocused : false}>
         <MatchTimerModal pageY={listCoordinateY} onClose={onClose}>
           <View style={styles.listWrapper}>
