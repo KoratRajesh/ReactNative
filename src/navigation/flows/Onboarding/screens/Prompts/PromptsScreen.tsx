@@ -34,7 +34,7 @@ const PromptsScreen = ({ navigation }: Props) => {
     (progress) => progress.increaseProgress
   );
   const { mutateAsync } = useUserDetailsMutation();
-  const totalPrompts = userDetails?.prompts.length ?? 0;
+  // const totalPrompts = userDetails?.prompts.length ?? 0;
   const buttonLabel = userDetails?.bio ? 'Continue' : 'I’ll add later';
   /*const onPressEdit = (item: Prompt, index: number) => {
     navigation.navigate('AddPrompts', {
@@ -144,7 +144,7 @@ const PromptsScreen = ({ navigation }: Props) => {
             { paddingBottom: bottom + dimensions[4] },
           ]}
         >
-          <Show when={totalPrompts > 0}>
+          <Show when={!!userDetails?.bio}>
             <StyledText style={styles.bottomText} variant="b2-m">
               You can always update these later!
             </StyledText>
