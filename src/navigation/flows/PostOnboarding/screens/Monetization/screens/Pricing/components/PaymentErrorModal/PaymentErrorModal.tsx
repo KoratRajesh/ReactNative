@@ -9,7 +9,12 @@ import { colors } from '@foundation';
 const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
   ({ isModalVisible, onClose, onShow, errorMessage, label }, lottieRef) => {
     return (
-      <Modal transparent visible={isModalVisible} onShow={onShow}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        visible={isModalVisible}
+        onShow={onShow}
+      >
         <View style={styles.wrapper}>
           <Pressable style={styles.backgroundWrapper} onPress={onClose} />
           <View style={styles.actionView}>

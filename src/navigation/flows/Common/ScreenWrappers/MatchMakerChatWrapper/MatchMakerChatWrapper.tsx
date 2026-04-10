@@ -13,7 +13,13 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { QueryKeyGenerator } from '@utils';
 import Animated, {
   FadeIn,
@@ -99,6 +105,10 @@ const MatchMakerChatWrapper = ({
     }
   }, [shownQuickThingsInMMChat]);
 
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: false });
+  }, [navigation]);
+
   const queryClient = useQueryClient();
   const messagesKey = QueryKeyGenerator.MatchMakerChatMessages(type);
 
@@ -118,6 +128,9 @@ const MatchMakerChatWrapper = ({
       setTypedIds(new Set());
       firstMessageSent.current = false;
       queryClient.setQueryData(messagesKey, []);
+      queryClient.removeQueries({
+        queryKey: QueryKeyGenerator.MatchMakerChatStart(type),
+      });
     },
   });
 
@@ -287,6 +300,9 @@ const MatchMakerChatWrapper = ({
     };
     allowGoBackRef.current = true;
     onPressStopChat?.(properties);
+    queryClient.removeQueries({
+      queryKey: QueryKeyGenerator.MatchMakerChatStart(type),
+    });
     if (sessionId) {
       endChat({ session_id: sessionId });
     } else {
@@ -303,6 +319,7 @@ const MatchMakerChatWrapper = ({
     onPressStopChat,
     onSave,
     queryClient,
+    type,
     sessionId,
   ]);
 
@@ -686,7 +703,7 @@ const TypingMessage = ({
       const interval = setInterval(() => {
         setDisplayText(message.substring(0, index + 1));
         index++;
-        if (index % 5 === 0) {
+        if (Platform.OS === 'ios' ? index % 5 === 0 : index === 1) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         }
         if (index >= message.length) {
@@ -694,7 +711,7 @@ const TypingMessage = ({
           setIsTyping(false);
           onFinished?.();
         }
-      }, 40);
+      }, 15);
       return () => clearInterval(interval);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

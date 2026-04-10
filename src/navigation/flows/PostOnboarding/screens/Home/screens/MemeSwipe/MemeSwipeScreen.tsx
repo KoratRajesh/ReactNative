@@ -7,11 +7,10 @@ import {
   NotificationManager,
 } from '@managers';
 import { AppState, Modal, View } from 'react-native';
-import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
   ContentContainer,
   Header,
-  InsightTooltip,
   MemeCreatorInfoBottomSheet,
   MemeReasonBottomSheet,
   MemeShareSheet,
@@ -19,10 +18,6 @@ import {
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
-import {
-  InsightIntroTooltip,
-  // InsightIntroduction,
-} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import {
   InterventionQueryData,
   LocalIntervention,
@@ -594,30 +589,30 @@ const MemeSwipeScreen = () => {
 
   //Insight Tab Introduction
   const { mutate: initData } = useInitDataMutation();
-  const insightIntroKey = QueryKeyGenerator.FirstInsightGenerated();
-  const [showInsightIntroduction, setShowInsightIntroduction] = useState(false);
-  const triggered = useRef(false);
-  useEffect(() => {
-    const showInsightTabIntro = config?.shownInsightTabIntro ?? true;
-    const showFirstInsightIntro =
-      queryClient.getQueryData<boolean>(insightIntroKey) ?? false;
-    if (!triggered.current && !showInsightTabIntro && showFirstInsightIntro) {
-      triggered.current = true;
-      setShowInsightIntroduction(true);
-      initData({ shownInsightTabIntro: true });
-    }
-  }, [config?.shownInsightTabIntro, initData, insightIntroKey, queryClient]);
+  // const insightIntroKey = QueryKeyGenerator.FirstInsightGenerated();
+  // const [showInsightIntroduction, setShowInsightIntroduction] = useState(false);
+  // const triggered = useRef(false);
+  // useEffect(() => {
+  //   const showInsightTabIntro = config?.shownInsightTabIntro ?? true;
+  //   const showFirstInsightIntro =
+  //     queryClient.getQueryData<boolean>(insightIntroKey) ?? false;
+  //   if (!triggered.current && !showInsightTabIntro && showFirstInsightIntro) {
+  //     triggered.current = true;
+  //     setShowInsightIntroduction(true);
+  //     initData({ shownInsightTabIntro: true });
+  //   }
+  // }, [config?.shownInsightTabIntro, initData, insightIntroKey, queryClient]);
 
-  const onPressInsightIcon = useCallback(() => {
-    setShowInsightIntroduction(false);
-    Toast.hide();
-    navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHome',
-      params: {
-        section: 'All',
-      },
-    });
-  }, [navigation]);
+  // const onPressInsightIcon = useCallback(() => {
+  //   setShowInsightIntroduction(false);
+  //   Toast.hide();
+  //   navigation.navigate('MemePersonalityInsights', {
+  //     screen: 'PersonalityInsightsHome',
+  //     params: {
+  //       section: 'All',
+  //     },
+  //   });
+  // }, [navigation]);
 
   // const navigateToInsight = useCallback(() => {
   //   navigation.navigate('Home', {
@@ -796,11 +791,11 @@ const MemeSwipeScreen = () => {
     memeOptionsSheetRef.current?.dismiss();
   }, []);
 
-  const { data: userInfo } = useUserDetailsQuery();
-  const showInsightIntroToolTip =
-    shortcutTabVisible &&
-    showInsightIntroduction &&
-    userInfo?.gender !== 'Male';
+  // const { data: userInfo } = useUserDetailsQuery();
+  // const showInsightIntroToolTip =
+  //   shortcutTabVisible &&
+  //   showInsightIntroduction &&
+  //   userInfo?.gender !== 'Male';
   // const showInsightIntroView = !shortcutTabVisible && showInsightIntroduction;
   const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
 
@@ -919,10 +914,10 @@ const MemeSwipeScreen = () => {
     },
     [currentMeme, mutate]
   );
-  const closeInsightIntroduction = useCallback(
-    () => setShowInsightIntroduction(false),
-    []
-  );
+  // const closeInsightIntroduction = useCallback(
+  //   () => setShowInsightIntroduction(false),
+  //   []
+  // );
   const closeShortcutIntroduction = useCallback(
     () => setShowShortcutIntroduction(false),
     []
@@ -1020,13 +1015,13 @@ const MemeSwipeScreen = () => {
           onPressHelpUsKnowType={onPressHelpUsKnowType}
         />
       </BottomSheet>
-      <InsightTooltip />
-      <Show when={showInsightIntroToolTip}>
+      {/* <InsightTooltip /> */}
+      {/* <Show when={showInsightIntroToolTip}>
         <InsightIntroTooltip
           onClose={closeInsightIntroduction}
           onPressInsightTab={onPressInsightIcon}
         />
-      </Show>
+      </Show> */}
       {/* <Modal
         statusBarTranslucent
         transparent

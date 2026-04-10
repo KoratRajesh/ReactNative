@@ -33,7 +33,7 @@ export default StyleSheet.create({
     paddingRight: dimensions[3],
   },
   contentWrapper: {
-    bottom: dimensions[19],
+    bottom: dimensions[21],
     position: 'absolute',
     right: 0,
   },
@@ -46,7 +46,7 @@ export default StyleSheet.create({
   },
   iconWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_1,
+    backgroundColor: colors.primary.blueShadesBlue_3,
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[1],

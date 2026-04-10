@@ -56,6 +56,7 @@ import { fetchRefreshToken } from '@api/utils/ApiClient';
 import getClientSignature from '@api/utils/getClientSignature';
 import getCommonHeaders from '@api/utils/getCommonHeaders';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CallIcon } from '@components/oasis/Icon/utils';
@@ -156,6 +157,7 @@ const VoiceInputWrapper = ({
   variant,
   onPressChat,
 }: VoiceInputWrapperProps) => {
+  const navigation = useNavigation();
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -184,6 +186,10 @@ const VoiceInputWrapper = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow, type]);
+
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: false });
+  }, [navigation]);
 
   const animatedBottomStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -934,6 +940,10 @@ const VoiceInputWrapper = ({
 
   const handleClose = useCallback(() => {
     if (hasNavigatedRef.current) return;
+    if (sessionId.current) {
+      onPressEndCall();
+      return;
+    }
     hasNavigatedRef.current = true;
     pcClient.disconnect();
     const duration = callStartTimeRef.current
@@ -947,7 +957,7 @@ const VoiceInputWrapper = ({
         call_ended_by: 'back_button',
       });
     }
-  }, [onClose, onSuccess, pcClient, flow]);
+  }, [onClose, onSuccess, pcClient, flow, onPressEndCall]);
 
   useEffect(() => {
     if (showSuccess && flow === 'profile') {
@@ -1011,7 +1021,7 @@ const VoiceInputWrapper = ({
   };
 
   const confirmationModalRef = useRef<CenterModalRef>(null);
-  const onPressEndCall = () => {
+  const onPressEndCall = useCallback(() => {
     const duration = callStartTimeRef.current
       ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
       : 0;
@@ -1020,7 +1030,7 @@ const VoiceInputWrapper = ({
       session_id: sessionId.current,
     });
     confirmationModalRef.current?.present();
-  };
+  }, [onEndPress]);
 
   const onPressKeepTalking = () => {
     const duration = callStartTimeRef.current
