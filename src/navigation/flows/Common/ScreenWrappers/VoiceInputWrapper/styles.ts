@@ -5,6 +5,7 @@ import {
   colors,
   dimensions,
 } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 import { StyleSheet } from 'react-native';
 
@@ -80,6 +81,9 @@ const styles = StyleSheet.create({
   confirmationTitle: {
     textAlign: 'center',
   },
+  connectingText: {
+    color: colors.typography.blueDisabled_2,
+  },
   container: {
     flex: 1,
     width: '100%',
@@ -115,6 +119,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.typography.onyx,
     height: 1.2,
     opacity: 0.16,
+  },
+  endBlackText: {
+    color: colors.typography.typoSecondary,
   },
   endText: {
     color: colors.semantics.cinnamonRedRed_1,
@@ -168,6 +175,10 @@ const styles = StyleSheet.create({
   },
   infoText: {
     color: colors.typography.typoSecondary,
+  },
+  infoText2: {
+    color: colors.background.arcticBlue,
+    textAlign: 'center',
   },
   insideWrap: {
     justifyContent: 'center',
@@ -223,13 +234,12 @@ const styles = StyleSheet.create({
   privateRecording: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors.common.white_11,
+    backgroundColor: colors.common.black + convertBase100ToHex(57),
     borderRadius: borderRadii.full,
     flexDirection: 'row',
-    gap: dimensions[2],
-    height: dimensions[8],
+    gap: dimensions[1],
     justifyContent: 'center',
-    marginTop: dimensions[6],
+    marginTop: dimensions[2],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
@@ -264,22 +274,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_0,
     borderRadius: borderRadii.md,
-    gap: dimensions[3],
-    height: dimensions[15],
+    gap: dimensions[2],
     justifyContent: 'center',
+    padding: dimensions[3],
     width: '100%',
   },
   skipButton: {
     alignItems: 'center',
-    backgroundColor: colors.common.black_20,
+    backgroundColor: colors.common.white_8,
     borderRadius: borderRadii.full,
     justifyContent: 'center',
-    marginLeft: 'auto',
+    marginBottom: dimensions[8],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],
   },
   skipText: {
-    color: colors.background.tidalGreen,
+    color: colors.primary.blueShadesBlue_8,
     textAlign: 'center',
   },
   statusContainer: {

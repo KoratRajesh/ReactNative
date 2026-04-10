@@ -5,13 +5,14 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useOracleCuratedForYouQuery,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import type { Props } from './types';
 import { VoiceInputWrapper } from '../../../Common';
 
 const VoiceInputScreen = ({ navigation, route }: Props) => {
-  const { type, onSuccess, source } = route.params;
+  const { type, onSuccess, source, matchMakerSource } = route.params;
 
   const { data: oracleMatches } = useOracleCuratedForYouQuery({});
   const { data: availableItems } = useFetchAvailableItems({});
@@ -36,11 +37,16 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     if (anyIdealMatchData && captureIdealMatch) {
       return 'ideal_match_started_not_finished';
     }
+    if (!anyIdealMatchData && captureIdealMatch) {
+      return 'about_me_finished_ideal_match_not_started';
+    }
     if (!captureAboutMe && !captureIdealMatch) {
       return 'both_done';
     }
     return 'both_not_started';
   }, [oracleMatches]);
+
+  const { data: userData } = useUserDetailsQuery();
 
   const logEvent = useCallback(
     (eventName: string, properties?: Record<string, unknown>) => {
@@ -53,6 +59,8 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
           match_maker_state: matchMakerState,
+          onboarding_mode: userData?.flowName,
+          match_maker_source: matchMakerSource,
           // cta: <cta copy visible to the user>
           interview_type:
             type === 'about_me' ? 'Tell me about you' : 'Describe Match',
@@ -60,7 +68,14 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [source, totalReveals, type, matchMakerState]
+    [
+      matchMakerSource,
+      source,
+      totalReveals,
+      matchMakerState,
+      userData?.flowName,
+      type,
+    ]
   );
 
   const onNavigateNext = useCallback(() => {
@@ -154,6 +169,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         navigation.navigate('MatchMakerProfileChat', {
           type,
           source,
+          matchMakerSource: 'match_maker_widget',
         });
       }}
     />

@@ -39,6 +39,7 @@ import {
   useOracleNotifyMeMutation,
   useOracleRevealPendingMatchMutation,
   useOracleRevealPendingMatchesPaginated,
+  useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 import {
@@ -227,7 +228,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       (anyAboutMeData && captureAboutMe) ||
       (anyIdealMatchData && captureIdealMatch);
     return {
-      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+      interview_type: captureAboutMe ? 'Tell me about you' : 'Describe Match',
       cta: isResume ? 'Resume talking' : 'Talk to Riya',
     };
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
@@ -239,6 +240,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
     if (anyIdealMatchData && captureIdealMatch) {
       return 'ideal_match_started_not_finished';
     }
+    if (!anyIdealMatchData && captureIdealMatch) {
+      return 'about_me_finished_ideal_match_not_started';
+    }
     if (!captureAboutMe && !captureIdealMatch) {
       return 'both_done';
     }
@@ -246,6 +250,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
 
   const { data: config } = useFetchInitData();
+  const { data: userData } = useUserDetailsQuery();
+
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
   const logMeetScreenEvent = useCallback(
     async (
@@ -272,14 +278,16 @@ const MeetScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
-          source, //Match Maker Call
+          match_maker_source: source,
+          onboarding_mode: userData?.flowName,
           ...voiceAnalytics,
           ...(properties ?? {}),
-          // cta: <cta copy visible to the user>
+          // cta: <cta copy visible to the user>, <call, resume_call, text>
         },
       });
     },
     [
+      userData?.flowName,
       matchmakerTextVariant,
       source,
       voiceAnalytics,
@@ -548,24 +556,27 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const onPressFooterChat = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      // logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
-      //   interview_type:
-      //     type === 'about_me' ? 'Tell me about you' : 'Describe Match',
-      // });
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'CTA Clicked', {
+        selected_cta: 'Chat',
+        interview_type:
+          type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+      });
       skipOpenedEventRef.current = true;
       setTimeout(() => {
         navigation.navigate('MatchMakerProfileChat', {
           type,
           source: 'Match Maker',
+          matchMakerSource: source,
         });
       }, 100);
     },
-    [navigation]
+    [logMeetScreenEvent, navigation, source]
   );
 
   const onPressFooterCall = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.MatchMakerResult, 'Tap to Speak', {
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'CTA Clicked', {
+        selected_cta: 'Talk directly',
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
@@ -574,16 +585,17 @@ const MeetScreen = ({ navigation, route }: Props) => {
         navigation.navigate('ProfileVoiceInput', {
           type,
           source: 'Match Maker Result',
+          matchMakerSource: source,
         });
       }, 100);
     },
-    [logMeetScreenEvent, navigation]
+    [logMeetScreenEvent, navigation, source]
   );
 
   const onPressHeaderChat = useCallback(
     (type: 'ideal_match' | 'about_me') => {
       logMeetScreenEvent(EventEnum.MatchMakerScreen, 'CTA Clicked', {
-        cta: 'Chat',
+        selected_cta: 'Chat',
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
@@ -592,15 +604,17 @@ const MeetScreen = ({ navigation, route }: Props) => {
         navigation.navigate('MatchMakerProfileChat', {
           type,
           source: 'Match Maker',
+          matchMakerSource: source,
         });
       }, 100);
     },
-    [logMeetScreenEvent, navigation]
+    [logMeetScreenEvent, navigation, source]
   );
 
   const onPressHeaderCall = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Tap to Speak', {
+      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'CTA Clicked', {
+        selected_cta: 'Talk directly',
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
@@ -609,10 +623,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
         navigation.navigate('ProfileVoiceInput', {
           type,
           source: 'Match Maker',
+          matchMakerSource: source,
         });
       }, 100);
     },
-    [logMeetScreenEvent, navigation]
+    [logMeetScreenEvent, navigation, source]
   );
 
   const onPressHaveFeedback = useCallback(() => {

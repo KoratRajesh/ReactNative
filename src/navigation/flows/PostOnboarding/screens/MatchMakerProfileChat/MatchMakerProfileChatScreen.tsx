@@ -1,17 +1,50 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { Props } from './types';
 import MatchMakerChatWrapper from '@navigation/flows/Common/ScreenWrappers/MatchMakerChatWrapper/MatchMakerChatWrapper';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useFetchInitData } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useOracleCuratedForYouQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
-  const { type, source, onSuccess } = route.params;
+  const { type, source, onSuccess, matchMakerSource } = route.params;
 
   const { data: config } = useFetchInitData();
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
 
+  const { data: availableItems } = useFetchAvailableItems({});
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
+  const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
+  const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
+  const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+
+  const totalReveals = useMemo(() => {
+    return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
+  }, [availableItems]);
+
+  const matchMakerState = useMemo(() => {
+    if (anyAboutMeData && captureAboutMe) {
+      return 'about_me_started_not_finished';
+    }
+    if (anyIdealMatchData && captureIdealMatch) {
+      return 'ideal_match_started_not_finished';
+    }
+    if (!anyIdealMatchData && captureIdealMatch) {
+      return 'about_me_finished_ideal_match_not_started';
+    }
+    if (!captureAboutMe && !captureIdealMatch) {
+      return 'both_done';
+    }
+    return 'both_not_started';
+  }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
+
+  const { data: userData } = useUserDetailsQuery();
   const logEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
       AnalyticsManager.logEvent({
@@ -23,16 +56,38 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           flow: 'chat',
+          is_ai_search_bought: totalReveals > 0,
+          ai_search_balance: totalReveals,
+          interview_type:
+            type === 'about_me' ? 'Tell me about you' : 'Describe Match',
+          match_maker_state: matchMakerState,
+          onboarding_mode: userData?.flowName,
+          match_maker_source: matchMakerSource,
           ...(properties ?? {}),
         },
       });
     },
-    [matchmakerTextVariant, source, type]
+    [
+      matchMakerSource,
+      matchMakerState,
+      matchmakerTextVariant,
+      source,
+      totalReveals,
+      type,
+      userData?.flowName,
+    ]
   );
+
+  const screenOpenEventRef = useRef(false);
+  useEffect(() => {
+    if (screenOpenEventRef.current) return;
+    logEvent('Chatroom Opened');
+    screenOpenEventRef.current = true;
+  }, [logEvent]);
 
   const onEndPress = useCallback(
     (properties?: Record<string, unknown>) => {
-      logEvent('Chat : Close Button', properties);
+      logEvent('Close Button', properties);
     },
     [logEvent]
   );
@@ -46,14 +101,14 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
 
   const onPressStopChat = useCallback(
     (props?: Record<string, unknown>) => {
-      logEvent('Chat : Close - Save Responses', props);
+      logEvent('Close - Save Responses', props);
     },
     [logEvent]
   );
 
   const onStopContinueChat = useCallback(
     (props?: Record<string, unknown>) => {
-      logEvent('Chat : Close - Continue Chat', props);
+      logEvent('Close - Continue Chat', props);
     },
     [logEvent]
   );
@@ -65,7 +120,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
       primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
-      logEvent('Completed', props);
+      logEvent('Chat Completed', props);
       // if (props?.call_ended_by !== 'swipe_back') {
       if (navigation.canGoBack()) {
         navigation.goBack();

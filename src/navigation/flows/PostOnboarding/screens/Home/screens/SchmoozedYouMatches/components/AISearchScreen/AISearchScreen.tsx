@@ -24,6 +24,7 @@ import {
 } from '@api/v3/matches/types';
 import {
   ActivityIndicator,
+  BackHandler,
   Dimensions,
   FlatList,
   ImageBackground,
@@ -104,6 +105,7 @@ import {
 import ArrowNotchIcon from '@components/oasis/Icon/OtherIcons/ArrowNotchIcon';
 import TipsIcon from '@components/oasis/Icon/Tips/Tips';
 import { useOptionalTabBarVisibility } from '../../../../providers/TabBarVisibilityProvider';
+import { useFocusEffect } from '@react-navigation/native';
 
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-loading.json';
@@ -488,15 +490,50 @@ const AISearchScreen = ({ navigation, route }) => {
   }, []);
 
   const visibilityContext = useOptionalTabBarVisibility();
-  useEffect(() => {
-    if (visibilityContext) {
-      if (!initialSearchView) {
-        visibilityContext.translateY.value = withTiming(150, { duration: 200 });
-      } else {
-        visibilityContext.translateY.value = withTiming(1, { duration: 200 });
-      }
+  const handleBack = useCallback(() => {
+    if (!initialSearchView || isSearchFetching) {
+      setInitialSearchView(true);
+      setSearchTerm('');
+      return true;
     }
-  }, [initialSearchView, visibilityContext]);
+    return false;
+  }, [initialSearchView, isSearchFetching]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (visibilityContext) {
+        visibilityContext.translateY.value = withTiming(
+          !initialSearchView ? 150 : 0,
+          { duration: 200 }
+        );
+      }
+      return () => {
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(0, { duration: 200 });
+        }
+      };
+    }, [initialSearchView, visibilityContext])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        handleBack
+      );
+      return () => {
+        subscription.remove();
+      };
+    }, [handleBack])
+  );
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (e) => {
+      if (handleBack()) {
+        e.preventDefault();
+      }
+    });
+  }, [navigation, handleBack]);
 
   const handleSubmit = (
     {

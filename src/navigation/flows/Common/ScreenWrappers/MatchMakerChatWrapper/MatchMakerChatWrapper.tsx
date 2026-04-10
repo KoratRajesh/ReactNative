@@ -105,6 +105,10 @@ const MatchMakerChatWrapper = ({
     }
   }, [shownQuickThingsInMMChat]);
 
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: false });
+  }, [navigation]);
+
   const queryClient = useQueryClient();
   const messagesKey = QueryKeyGenerator.MatchMakerChatMessages(type);
 
