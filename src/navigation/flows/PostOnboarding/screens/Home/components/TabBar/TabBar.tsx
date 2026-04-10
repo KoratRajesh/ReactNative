@@ -62,6 +62,7 @@ const TabBar = ({ navigation, state }: Props) => {
 
   const { logEvent, getCommonProperties } = useGlobalAiSearchEvents();
   const aiSearchTabIconAppearedEventSend = useRef(false);
+  const matchmakerTextVariant = configData?.matchmakerTextVariant ?? 'A';
 
   const currentPathIconMap = useMemo(() => {
     const map = { ...BASE_PATH_ICON_MAP };
@@ -103,6 +104,8 @@ const TabBar = ({ navigation, state }: Props) => {
         eventName: action === 'card' ? 'Card Click' : 'CTA Click',
         properties: {
           ...getCommonProperties(),
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           card: 'People Finder',
           cta: action,
         },
@@ -113,7 +116,7 @@ const TabBar = ({ navigation, state }: Props) => {
         sourceForEvent: 'Nav Bar Menu',
       });
     },
-    [getCommonProperties, navigation, toggleMenu]
+    [matchmakerTextVariant, getCommonProperties, navigation, toggleMenu]
   );
 
   const onPressMatchMaker = useCallback(
