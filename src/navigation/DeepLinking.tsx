@@ -1,6 +1,7 @@
 import * as Linking from 'expo-linking';
 
-import { AnalyticsManager, EventEnum, PerformanceManager } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
+import perf, { FirebasePerformanceTypes } from '@react-native-firebase/perf';
 import { AppState, AppStateStatus } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
@@ -58,6 +59,9 @@ const DeepLinking = ({ children }: Props) => {
   const navigationRef = useRef(navigationRefVal);
   const queryClient = useQueryClient();
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
+  const screenTraceRef = useRef<FirebasePerformanceTypes.ScreenTrace | null>(
+    null
+  );
 
   // Set the navigation reference for global navigation
   useEffect(() => {
@@ -149,7 +153,12 @@ const DeepLinking = ({ children }: Props) => {
     );
 
     if (previousRouteName !== currentRouteName && currentRouteName) {
-      PerformanceManager.startScreenTrace(currentRouteName);
+      screenTraceRef.current?.stop();
+      perf().startScreenTrace(`screen_${currentRouteName}`);
+      const trace = perf().newScreenTrace(`screen_${currentRouteName}`);
+      trace.start().then(() => {
+        screenTraceRef.current = trace;
+      });
     }
 
     if (previousRouteName !== currentRouteName) {

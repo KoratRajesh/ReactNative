@@ -3,14 +3,11 @@ import perf, { FirebasePerformanceTypes } from '@react-native-firebase/perf';
 
 class PerformanceManager {
   private static userId: string = '';
-  private static activeScreenTrace: FirebasePerformanceTypes.Trace | null =
-    null;
-
   /**
    * Call once at app startup (before any network requests).
    * Disables the Gradle plugin's automatic OkHttp + screen instrumentation
    * so native Activity names (MainActivity) don't pollute the traces.
-   * JS screen names are tracked manually via startScreenTrace.
+   * JS screen names are tracked manually via newScreenTrace in DeepLinking.tsx.
    */
   static initialize() {
     try {
@@ -24,32 +21,6 @@ class PerformanceManager {
 
   static setUserId(userId: string) {
     PerformanceManager.userId = userId;
-  }
-
-  /**
-   * Call on every React Navigation screen change.
-   * Stops the previous screen trace and starts one for the new screen.
-   * Traces appear in Firebase console under Performance → Custom traces
-   * as "screen_<ScreenName>" and are filterable by userId.
-   */
-  static async startScreenTrace(screenName: string) {
-    try {
-      if (PerformanceManager.activeScreenTrace) {
-        await PerformanceManager.activeScreenTrace.stop();
-        PerformanceManager.activeScreenTrace = null;
-      }
-      const trace = perf().newTrace(`screen_${screenName}`);
-      if (PerformanceManager.userId) {
-        trace.putAttribute('userId', PerformanceManager.userId);
-      }
-      trace.putAttribute('screen', screenName);
-      await trace.start();
-      PerformanceManager.activeScreenTrace = trace;
-      if (__DEV__)
-        console.log('[PerfManager] screen trace started:', screenName);
-    } catch (e) {
-      if (__DEV__) console.warn('[PerfManager] startScreenTrace failed', e);
-    }
   }
 
   /**
