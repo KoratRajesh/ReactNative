@@ -12,7 +12,7 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
-  const { type, source, onSuccess } = route.params;
+  const { type, source, onSuccess, matchMakerSource } = route.params;
 
   const { data: config } = useFetchInitData();
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
@@ -62,11 +62,13 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
             type === 'about_me' ? 'Tell me about you' : 'Describe Match',
           match_maker_state: matchMakerState,
           onboarding_mode: userData?.flowName,
+          match_maker_source: matchMakerSource,
           ...(properties ?? {}),
         },
       });
     },
     [
+      matchMakerSource,
       matchMakerState,
       matchmakerTextVariant,
       source,
@@ -85,7 +87,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
 
   const onEndPress = useCallback(
     (properties?: Record<string, unknown>) => {
-      logEvent('Chat : Close Button', properties);
+      logEvent('Close Button', properties);
     },
     [logEvent]
   );
@@ -99,14 +101,14 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
 
   const onPressStopChat = useCallback(
     (props?: Record<string, unknown>) => {
-      logEvent('Chat : Close - Save Responses', props);
+      logEvent('Close - Save Responses', props);
     },
     [logEvent]
   );
 
   const onStopContinueChat = useCallback(
     (props?: Record<string, unknown>) => {
-      logEvent('Chat : Close - Continue Chat', props);
+      logEvent('Close - Continue Chat', props);
     },
     [logEvent]
   );
@@ -118,7 +120,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
       primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
-      logEvent('Completed', props);
+      logEvent('Chat Completed', props);
       // if (props?.call_ended_by !== 'swipe_back') {
       if (navigation.canGoBack()) {
         navigation.goBack();

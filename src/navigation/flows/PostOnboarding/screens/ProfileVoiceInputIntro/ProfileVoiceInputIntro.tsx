@@ -122,6 +122,7 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
     navigation.replace('ProfileVoiceInput', {
       type: interviewType ?? 'about_me',
       source: 'Match Maker Intro',
+      matchMakerSource: 'match_maker_intro',
     });
   };
 

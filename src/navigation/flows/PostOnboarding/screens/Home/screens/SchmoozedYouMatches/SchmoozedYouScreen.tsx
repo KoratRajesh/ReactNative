@@ -369,8 +369,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [syGrid]);
 
   const showProfileListingView = useMemo(() => {
-    return totalSyProfiles > 0 || activeFilterCount > 0;
-  }, [activeFilterCount, totalSyProfiles]);
+    return totalSyProfiles > 0 || activeFilterCount > 0 || hasMatches;
+  }, [activeFilterCount, hasMatches, totalSyProfiles]);
 
   useEffect(() => {
     if (hasMatches && fieldFillStatus?.isHometownChange) {
@@ -903,6 +903,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           type,
           source: 'Schmoozed You',
           onSuccess: onOracleSuccess,
+          matchMakerSource: 'match_maker_widget',
         });
       }
     }, 500);

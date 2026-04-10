@@ -144,12 +144,14 @@ const TabBar = ({ navigation, state }: Props) => {
           navigation.navigate('ProfileVoiceInput', {
             type: interview_type,
             source: 'Match Maker',
+            matchMakerSource: 'nav_bar',
           });
         } else if (action === 'chat') {
           // @ts-expect-error - MatchMakerProfileChat is in parent PostOnboardingFlow navigator
           navigation.navigate('MatchMakerProfileChat', {
             type: interview_type,
             source: 'Match Maker',
+            matchMakerSource: 'nav_bar',
           });
         }
       }, 100);

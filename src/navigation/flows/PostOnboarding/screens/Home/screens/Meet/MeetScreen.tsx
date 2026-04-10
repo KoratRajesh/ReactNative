@@ -228,7 +228,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       (anyAboutMeData && captureAboutMe) ||
       (anyIdealMatchData && captureIdealMatch);
     return {
-      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+      interview_type: captureAboutMe ? 'Tell me about you' : 'Describe Match',
       cta: isResume ? 'Resume talking' : 'Talk to Riya',
     };
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
@@ -556,7 +556,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const onPressFooterChat = useCallback(
     (type: 'ideal_match' | 'about_me') => {
-      logMeetScreenEvent(EventEnum.MatchMakerScreen, 'CTA Clicked', {
+      logMeetScreenEvent(EventEnum.MatchMakerResult, 'CTA Clicked', {
         selected_cta: 'Chat',
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
@@ -566,10 +566,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
         navigation.navigate('MatchMakerProfileChat', {
           type,
           source: 'Match Maker',
+          matchMakerSource: source,
         });
       }, 100);
     },
-    [logMeetScreenEvent, navigation]
+    [logMeetScreenEvent, navigation, source]
   );
 
   const onPressFooterCall = useCallback(
@@ -584,10 +585,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
         navigation.navigate('ProfileVoiceInput', {
           type,
           source: 'Match Maker Result',
+          matchMakerSource: source,
         });
       }, 100);
     },
-    [logMeetScreenEvent, navigation]
+    [logMeetScreenEvent, navigation, source]
   );
 
   const onPressHeaderChat = useCallback(
@@ -602,10 +604,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
         navigation.navigate('MatchMakerProfileChat', {
           type,
           source: 'Match Maker',
+          matchMakerSource: source,
         });
       }, 100);
     },
-    [logMeetScreenEvent, navigation]
+    [logMeetScreenEvent, navigation, source]
   );
 
   const onPressHeaderCall = useCallback(
@@ -620,10 +623,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
         navigation.navigate('ProfileVoiceInput', {
           type,
           source: 'Match Maker',
+          matchMakerSource: source,
         });
       }, 100);
     },
-    [logMeetScreenEvent, navigation]
+    [logMeetScreenEvent, navigation, source]
   );
 
   const onPressHaveFeedback = useCallback(() => {

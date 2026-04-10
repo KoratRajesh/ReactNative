@@ -483,11 +483,12 @@ const NoSchmoozedYouMatchesLayer = () => {
   );
 
   const onMatchMakerChatPress = useCallback(() => {
-    logMeetScreenEvent('CTA Clicked', { selected_cta: 'Chat' });
+    logMeetScreenEvent('Clicked', { selected_cta: 'Chat' });
     setTimeout(() => {
       navigation.navigate('MatchMakerProfileChat', {
         type: captureAboutMe ? 'about_me' : 'ideal_match',
         source: 'SY - Matchmaker - Empty State',
+        matchMakerSource: 'sy_empty_state',
         onSuccess: () => {
           setTimeout(() => {
             navigation.navigate('Meet', {
@@ -500,13 +501,14 @@ const NoSchmoozedYouMatchesLayer = () => {
   }, [captureAboutMe, logMeetScreenEvent, navigation]);
 
   const onMatchMakerCallPress = useCallback(() => {
-    logMeetScreenEvent('CTA Clicked', {
+    logMeetScreenEvent('Clicked', {
       selected_cta: 'Talk directly',
     });
     setTimeout(() => {
       navigation.navigate('ProfileVoiceInput', {
         type: captureAboutMe ? 'about_me' : 'ideal_match',
         source: 'SY - Matchmaker - Empty State',
+        matchMakerSource: 'sy_empty_state',
         onSuccess: () => {
           setTimeout(() => {
             navigation.navigate('Meet', {
