@@ -345,10 +345,10 @@ const SelectionMenu: React.FC<SelectionMenuProps> = ({
         <Animated.View
           style={[styles.cardsContainer, animatedCardsContainerStyle]}
         >
-          <Animated.View style={leftCardAnimatedStyle}>
+          <Animated.View shouldRasterizeIOS style={leftCardAnimatedStyle}>
             <PeopleFinderCard onPressPeopleFinder={onPressPeopleFinder} />
           </Animated.View>
-          <Animated.View style={rightCardAnimatedStyle}>
+          <Animated.View shouldRasterizeIOS style={rightCardAnimatedStyle}>
             <MatchMakerCard onPressMatchMaker={onPressMatchMaker} />
           </Animated.View>
         </Animated.View>
