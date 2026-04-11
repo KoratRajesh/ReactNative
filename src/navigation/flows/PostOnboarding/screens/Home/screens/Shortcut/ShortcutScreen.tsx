@@ -1314,10 +1314,7 @@ const ShortcutProfilesScreen = ({
             });
           }}
         >
-          <LinearGradient
-            colors={['#0D3B5C', '#0E5E91']}
-            end={{ x: 0, y: 0 }}
-            start={{ x: 0, y: 1 }}
+          <View
             style={[styles.floatingAiSearchGradient, { overflow: 'hidden' }]}
           >
             <AnimatedLottieView
@@ -1363,7 +1360,7 @@ const ShortcutProfilesScreen = ({
                 </StyledText>
               </View>
             </Animated.View>
-          </LinearGradient>
+          </View>
         </Pressable>
       </Show>
       <View style={styles.wrapper}>

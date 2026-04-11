@@ -744,6 +744,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           type,
           source: 'Match Maker Widget',
           onSuccess: onSuccessCallback,
+          matchMakerSource: 'match_maker_widget',
         });
       }
     },

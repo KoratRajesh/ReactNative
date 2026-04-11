@@ -25,6 +25,20 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  headingWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  iconContainer: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.background.white,
+    borderColor: colors.divider.blueBorder,
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 32,
+    justifyContent: 'center',
+  },
   redDot: {
     backgroundColor: colors.semantics.cinnamonRed,
     borderRadius: borderRadii.full,

@@ -17,9 +17,7 @@ import Animated, {
   LinearTransition,
   interpolate,
   useAnimatedStyle,
-  useDerivedValue,
   useSharedValue,
-  withRepeat,
   withTiming,
 } from 'react-native-reanimated';
 import { AxiosHeaders, AxiosRequestConfig } from 'axios';
@@ -58,13 +56,68 @@ import { fetchRefreshToken } from '@api/utils/ApiClient';
 import getClientSignature from '@api/utils/getClientSignature';
 import getCommonHeaders from '@api/utils/getCommonHeaders';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CallIcon } from '@components/oasis/Icon/utils';
+import { useSound } from '@hooks/useSound';
+import NetInfo from '@react-native-community/netinfo';
+
+const sounds = {
+  ringingSound: require('@assets/sounds/Ringing.mp3'),
+  connectedSound: require('@assets/sounds/call_connected.mp3'),
+  disconnectedSound: require('@assets/sounds/call_disconnected.mp3'),
+};
 
 const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;
 const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
+
+// ── Riya Thinking Layer Constants ──────────────────────────────────────────
+const THINKING_MESSAGES = {
+  acknowledgment: [
+    'Riya heard you...',
+    'Ooh, interesting...',
+    'Riya is taking notes...',
+  ],
+  curious: [
+    'Riya is curious about something...',
+    'Riya has a follow-up...',
+    'Riya wants to dig deeper...',
+    "One more thing on Riya's mind...",
+    'Riya is connecting the dots...',
+    'Riya is onto something...',
+    "Something caught Riya's attention...",
+    'Riya noticed a pattern...',
+  ],
+  working: [
+    'Riya is mapping your type...',
+    'Piecing your type together...',
+    'Your match is getting clearer...',
+    'Riya is narrowing it down...',
+    'Getting a better picture...',
+    'Riya is putting it together...',
+    'Your type is taking shape...',
+    'Riya is refining the picture...',
+    'Almost got it...',
+    'Riya is reading between the lines...',
+    'Riya is picking up on something...',
+    'The picture is forming...',
+    'Riya is figuring you out...',
+    'Riya is zeroing in...',
+  ],
+  warm: [
+    'Riya is really listening...',
+    'Riya gets it...',
+    'Riya loves this so far...',
+    'Riya is finding the right question...',
+  ],
+} as const;
+
+const ALL_MESSAGES = Array.from(
+  new Set(Object.values(THINKING_MESSAGES).flat())
+);
+// ───────────────────────────────────────────────────────────────────────────
 
 const ensureFreshAuthToken = async (): Promise<string> => {
   const authToken = primitiveStorage.getString(StorageKeys.AuthToken) || '';
@@ -104,6 +157,7 @@ const VoiceInputWrapper = ({
   variant,
   onPressChat,
 }: VoiceInputWrapperProps) => {
+  const navigation = useNavigation();
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -125,14 +179,17 @@ const VoiceInputWrapper = ({
 
   const isForOnboardingIdealMatch =
     flow === 'onboarding' && type === 'ideal_match';
-  const skipIntroForIdealMatch = isForOnboardingIdealMatch && variant === 'A';
   useEffect(() => {
-    if (skipIntroForIdealMatch || flow === 'profile') {
+    if (flow === 'profile') {
       setIsIntroFinished(true);
       introAnim.value = withTiming(1, { duration: 200 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow, type]);
+
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: false });
+  }, [navigation]);
 
   const animatedBottomStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -170,27 +227,92 @@ const VoiceInputWrapper = ({
 
   const animatedTopSpacerStyle = useAnimatedStyle(() => ({
     flex: 1 - introAnim.value,
-    height: introAnim.value * 120,
+    height: introAnim.value * 100,
   }));
 
   const [sessionStatus, setSessionStatus] = useState<
-    'idle' | 'speaking' | 'listening' | 'connecting'
+    'idle' | 'speaking' | 'listening' | 'connecting' | 'thinking'
   >('idle');
 
-  const pulseAnim = useSharedValue(1);
+  const [isInternetReachable, setIsInternetReachable] = useState(true);
+  const { play, stop } = useSound({
+    enabled: isInternetReachable,
+  });
+
+  const playRef = useRef(play);
+  const stopRef = useRef(stop);
+  useEffect(() => {
+    playRef.current = play;
+    stopRef.current = stop;
+  }, [play, stop]);
 
   useEffect(() => {
-    pulseAnim.value = withRepeat(withTiming(0.4, { duration: 800 }), -1, true);
-  }, [pulseAnim]);
+    const internetListener = NetInfo.addEventListener((state) => {
+      if (state.isInternetReachable === false) {
+        setIsInternetReachable(false);
+      } else {
+        setIsInternetReachable(true);
+      }
+    });
+    return internetListener;
+  }, []);
 
-  const isPulsing = useDerivedValue(
-    () => sessionStatus === 'connecting' || sessionStatus === 'idle',
-    [sessionStatus]
-  );
+  // ── Riya Thinking Layer ──────────────────────────────────────────────────
+  const turnCountRef = useRef(0);
+  const shownThinkingMsgsRef = useRef<Set<string>>(new Set());
+  const [thinkingMessage, setThinkingMessage] = useState('');
 
-  const animatedPulseStyle = useAnimatedStyle(() => ({
-    opacity: isPulsing.value ? pulseAnim.value : 1,
-  }));
+  const pickThinkingMessage = useCallback((turn: number): string => {
+    // Build candidate pool based on turn
+    let pool: readonly string[];
+    if (turn <= 1) {
+      pool = [
+        ...THINKING_MESSAGES.acknowledgment,
+        ...THINKING_MESSAGES.curious,
+      ];
+    } else if (turn <= 3) {
+      pool = [...THINKING_MESSAGES.curious, ...THINKING_MESSAGES.working];
+    } else if (turn <= 4) {
+      pool = [...THINKING_MESSAGES.working, ...THINKING_MESSAGES.warm];
+    } else {
+      pool = THINKING_MESSAGES.working;
+    }
+
+    // Default fallback in the extremely unlikely event pool is empty
+    if (pool.length === 0) {
+      pool = ALL_MESSAGES;
+    }
+
+    // filter out already-shown messages from the current turn-based pool
+    const unseenInPool = pool.filter(
+      (m) => !shownThinkingMsgsRef.current.has(m)
+    );
+
+    let picked: string;
+    if (unseenInPool.length > 0) {
+      // Pick randomly from the preferred pool's unseen messages
+      picked = unseenInPool[Math.floor(Math.random() * unseenInPool.length)];
+    } else {
+      // If preferred pool is dry, look at EVERYTHING unseen across all categories
+      const globalUnseen = ALL_MESSAGES.filter(
+        (m) => !shownThinkingMsgsRef.current.has(m)
+      );
+
+      if (globalUnseen.length > 0) {
+        picked = globalUnseen[Math.floor(Math.random() * globalUnseen.length)];
+      } else {
+        // Entire library exhausted! Reset and pick from turn pool
+        shownThinkingMsgsRef.current.clear();
+        picked = pool[Math.floor(Math.random() * pool.length)];
+      }
+    }
+
+    shownThinkingMsgsRef.current.add(picked);
+    return picked;
+  }, []);
+
+  const pickThinkingMessageRef = useRef(pickThinkingMessage);
+  // ─────────────────────────────────────────────────────────────────────────
 
   const [botMessage, setBotMessage] = useState('Waiting to hear from you !');
   const [isMuted, setIsMuted] = useState(false);
@@ -324,6 +446,7 @@ const VoiceInputWrapper = ({
       messageQueueRef.current = [];
       isAnimatingRef.current = false;
       setSessionStatus('connecting');
+      playRef.current(sounds.ringingSound);
 
       const authToken = await ensureFreshAuthToken();
       const apiPath = BOT_SERVER_URL + 'reconnect';
@@ -392,6 +515,11 @@ const VoiceInputWrapper = ({
     }
   }, [type, isResume, flow, onError]);
 
+  const endCall = useCallback(async () => {
+    if (!pipecatClientRef.current) return;
+    await pipecatClientRef.current.disconnect();
+  }, []);
+
   const reconnecting = useRef(false);
 
   const onSave = useCallback(
@@ -421,10 +549,11 @@ const VoiceInputWrapper = ({
         }, 5000);
       }
     },
-    [flow, onSuccess]
+    [endCall, flow, onSuccess]
   );
   useEffect(() => {
     pcClient.on('botStartedSpeaking', () => {
+      turnCountRef.current += 1;
       setSessionStatus('speaking');
     });
 
@@ -469,7 +598,9 @@ const VoiceInputWrapper = ({
     });
 
     pcClient.on('userStoppedSpeaking', () => {
-      // Keep previous message context
+      const msg = pickThinkingMessageRef.current(turnCountRef.current);
+      setThinkingMessage(msg);
+      setSessionStatus('thinking');
     });
 
     pcClient.on('botDisconnected', async () => {
@@ -493,12 +624,22 @@ const VoiceInputWrapper = ({
     pcClient.on('connected', () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       setConnected(true);
+      if (sessionId.current) {
+        stopRef.current().then(() => {
+          playRef.current(sounds.connectedSound);
+        });
+      }
       if (!callStartTimeRef.current) {
         callStartTimeRef.current = Date.now();
       }
     });
 
     pcClient.on('disconnected', () => {
+      if (sessionId.current) {
+        stopRef.current().then(() => {
+          playRef.current(sounds.disconnectedSound);
+        });
+      }
       setConnected(false);
     });
 
@@ -623,6 +764,7 @@ const VoiceInputWrapper = ({
       messageQueueRef.current = [];
       isAnimatingRef.current = false;
       setSessionStatus('connecting');
+      playRef.current(sounds.ringingSound);
 
       const authToken = await ensureFreshAuthToken();
       const apiPath = BOT_SERVER_URL + 'start_bot';
@@ -689,11 +831,6 @@ const VoiceInputWrapper = ({
       }
     }
   }, [type, isResume, flow, onError]);
-
-  const endCall = async () => {
-    if (!pipecatClientRef.current) return;
-    await pipecatClientRef.current.disconnect();
-  };
 
   const showPermissionDeniedAlert = useCallback(() => {
     Alert.alert(
@@ -803,6 +940,10 @@ const VoiceInputWrapper = ({
 
   const handleClose = useCallback(() => {
     if (hasNavigatedRef.current) return;
+    if (sessionId.current) {
+      onPressEndCall();
+      return;
+    }
     hasNavigatedRef.current = true;
     pcClient.disconnect();
     const duration = callStartTimeRef.current
@@ -816,7 +957,7 @@ const VoiceInputWrapper = ({
         call_ended_by: 'back_button',
       });
     }
-  }, [onClose, onSuccess, pcClient, flow]);
+  }, [onClose, onSuccess, pcClient, flow, onPressEndCall]);
 
   useEffect(() => {
     if (showSuccess && flow === 'profile') {
@@ -846,7 +987,17 @@ const VoiceInputWrapper = ({
       return <ActivityIndicator color={colors.common.white} />;
     }
 
-    if (sessionStatus === 'speaking' || sessionStatus === 'listening') {
+    if (sessionStatus === 'listening' || sessionStatus === 'thinking') {
+      return (
+        <StyledText numberOfLines={2} style={styles.statusText} variant="b2-m">
+          {sessionStatus === 'thinking'
+            ? thinkingMessage
+            : `Riya's listening...`}
+        </StyledText>
+      );
+    }
+
+    if (sessionStatus === 'speaking') {
       return (
         <TwoLineStreamingText
           containerStyle={styles.streamingTextContainer}
@@ -870,7 +1021,7 @@ const VoiceInputWrapper = ({
   };
 
   const confirmationModalRef = useRef<CenterModalRef>(null);
-  const onPressEndCall = () => {
+  const onPressEndCall = useCallback(() => {
     const duration = callStartTimeRef.current
       ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
       : 0;
@@ -879,7 +1030,7 @@ const VoiceInputWrapper = ({
       session_id: sessionId.current,
     });
     confirmationModalRef.current?.present();
-  };
+  }, [onEndPress]);
 
   const onPressKeepTalking = () => {
     const duration = callStartTimeRef.current
@@ -913,12 +1064,6 @@ const VoiceInputWrapper = ({
           {flow === 'profile' ? (
             <Pressable style={styles.headerIcon} onPress={handleClose}>
               <BackWithShaft color={colors.common.white} size={18} />
-            </Pressable>
-          ) : !connected &&
-            ((!isIntroFinished && type === 'about_me') ||
-              type === 'ideal_match') ? (
-            <Pressable style={styles.skipButton} onPress={handleClose}>
-              <StyledText style={styles.skipText}>Skip</StyledText>
             </Pressable>
           ) : null}
         </Animated.View>
@@ -970,12 +1115,19 @@ const VoiceInputWrapper = ({
                       style={styles.avatar}
                       autoPlay={
                         sessionStatus === 'speaking' ||
-                        sessionStatus === 'listening'
+                        sessionStatus === 'listening' ||
+                        sessionStatus === 'thinking'
                       }
                       source={
                         sessionStatus === 'speaking'
                           ? require('@lottie/voice-input/riya-is-talking.json')
                           : require('@lottie/voice-input/riya-listening.json')
+                      }
+                      speed={
+                        sessionStatus === 'listening' ||
+                        sessionStatus === 'thinking'
+                          ? 0.5
+                          : 1
                       }
                     />
                   </View>
@@ -1007,28 +1159,36 @@ const VoiceInputWrapper = ({
                             />
                           </View>
                           <View style={styles.shimmerContainer}>
-                            <Animated.View
-                              style={[styles.textLine1View, animatedPulseStyle]}
-                            />
-                            <Animated.View
-                              style={[styles.textLine2View, animatedPulseStyle]}
-                            />
+                            <StyledText
+                              style={styles.connectingText}
+                              variant="b2-m"
+                            >
+                              Connecting with riya..
+                            </StyledText>
+                            <StyledText style={styles.infoText2} variant="b2-m">
+                              🎧 Wear headphones for the best experience
+                            </StyledText>
                           </View>
                         </View>
                         <View style={styles.activeControls}>
                           <View style={styles.pausedState}>
-                            <Animated.View
-                              style={[
-                                styles.muteUnmuteIcon,
-                                animatedPulseStyle,
-                              ]}
-                            />
-                            <Animated.View
-                              style={[
-                                styles.muteUnmuteIcon,
-                                animatedPulseStyle,
-                              ]}
-                            />
+                            <Pressable
+                              style={styles.iconTextWrap}
+                              onPress={onPressEndCall}
+                            >
+                              <View style={styles.saveIconInner}>
+                                <CallIcon
+                                  color={colors.semantics.cinnamonRed}
+                                  size={28}
+                                />
+                              </View>
+                              <StyledText
+                                style={styles.endBlackText}
+                                variant="b2-m"
+                              >
+                                End
+                              </StyledText>
+                            </Pressable>
                           </View>
                         </View>
                       </View>
@@ -1101,7 +1261,7 @@ const VoiceInputWrapper = ({
                           style={styles.introSubtitleText}
                           variant="h2"
                         >
-                          Our AI Matchmaker
+                          Personal Matchmaker
                         </StyledGradientText>
                         <StyledText
                           style={[styles.betaTag, { marginTop: 16 }]}
@@ -1116,8 +1276,9 @@ const VoiceInputWrapper = ({
                         style={styles.botRiya}
                       />
                       <StyledText style={styles.descText} variant="b1">
-                        The more she knows about you, the better she can help
-                        you find your perfect match.
+                        {type === 'ideal_match'
+                          ? `Talk to Riya. She'll help you find your best match.`
+                          : `The more she knows about you, the better she can help you find your perfect match.`}
                       </StyledText>
                       <PrimaryButton
                         label="Talk to riya"
@@ -1134,8 +1295,13 @@ const VoiceInputWrapper = ({
                       </View>
                     </View>
                   ) : (
-                    <View style={styles.contentIntroInsideWrap}>
-                      <View style={styles.introInfo}>
+                    <View style={[styles.contentIntroInsideWrap, { gap: 12 }]}>
+                      <View
+                        style={[
+                          styles.introInfo,
+                          { paddingBottom: dimensions[2] },
+                        ]}
+                      >
                         <StyledText style={styles.introTileText} variant="h2">
                           Meet Riya
                         </StyledText>
@@ -1162,13 +1328,28 @@ const VoiceInputWrapper = ({
                         variant="b1"
                         style={[
                           styles.descText,
-                          { paddingHorizontal: dimensions[4] },
+                          {
+                            paddingHorizontal: dimensions[4],
+                            paddingTop: dimensions[2],
+                          },
                         ]}
                       >
                         {isForOnboardingIdealMatch
                           ? `Talk to Riya. She'll help you find your best match.`
                           : `Tell Riya what you’re looking for so she can find the right match.`}
                       </StyledText>
+                      <View style={styles.privateRecording}>
+                        <LockIcon
+                          color={colors.typography.tDisabled}
+                          size={12}
+                        />
+                        <StyledText
+                          style={styles.privateRecordingTxt}
+                          variant="c1"
+                        >
+                          Recordings stay private
+                        </StyledText>
+                      </View>
                       <View style={styles.buttonContainer}>
                         <LinearGradient
                           colors={['#093B5D', '#03253A']}
@@ -1208,14 +1389,6 @@ const VoiceInputWrapper = ({
               )}
             </View>
           </Animated.View>
-          {!isIntroFinished && variant === 'B' && (
-            <View style={styles.privateRecording}>
-              <LockIcon color={colors.typography.tDisabled} size={12} />
-              <StyledText style={styles.privateRecordingTxt} variant="b2">
-                Recordings stay private
-              </StyledText>
-            </View>
-          )}
           <View style={styles.flex1} />
         </Animated.View>
         <Animated.View style={[styles.footer, animatedBottomStyle]}>
@@ -1246,6 +1419,15 @@ const VoiceInputWrapper = ({
             </StyledText>
           </View>
         </Animated.View>
+        {!connected &&
+        !isIntroFinished &&
+        (type === 'about_me' || type === 'ideal_match') ? (
+          <Animated.View style={animatedIntroStyle}>
+            <Pressable style={styles.skipButton} onPress={handleClose}>
+              <StyledText style={styles.skipText}>Remind me later</StyledText>
+            </Pressable>
+          </Animated.View>
+        ) : null}
       </View>
       <Modal
         statusBarTranslucent

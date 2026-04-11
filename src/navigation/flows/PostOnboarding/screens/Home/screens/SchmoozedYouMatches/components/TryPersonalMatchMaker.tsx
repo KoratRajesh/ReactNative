@@ -9,61 +9,31 @@ import { GTMaruFont, colors, dimensions } from '@foundation';
 import { StyleSheet, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SchmoozedYouMatchesScreenNavigationProp } from '../types';
-import { useNavigation } from '@react-navigation/native';
 
 const TryPersonalMatchMaker = ({
   isShowIdealMatch,
   isShowAboutMe,
   isAnyAboutMeData,
   isAnyIdealMatchData,
+  onCallPress,
+  onChatPress,
 }: {
   isShowIdealMatch: boolean;
   isShowAboutMe: boolean;
   isAnyAboutMeData: boolean;
   isAnyIdealMatchData: boolean;
+  onCallPress: () => void;
+  onChatPress: () => void;
 }) => {
-  const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const showResumeAboutMe = isAnyAboutMeData && isShowAboutMe;
   const showResumeIdealMatch = isAnyIdealMatchData && isShowIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
   if (!isShowAboutMe && !isShowIdealMatch) {
     return null;
   }
+
   const button1Title = 'Chat';
   const button2Title = showResume ? 'Talk directly' : 'Talk directly';
-
-  const onChatPress = () => {
-    setTimeout(() => {
-      navigation.navigate('MatchMakerProfileChat', {
-        type: isShowAboutMe ? 'about_me' : 'ideal_match',
-        source: 'SY Empty State',
-        onSuccess: () => {
-          setTimeout(() => {
-            navigation.navigate('Meet', {
-              source: 'sy_empty_state',
-            });
-          }, 300);
-        },
-      });
-    }, 100);
-  };
-
-  const onCallPress = () => {
-    setTimeout(() => {
-      navigation.navigate('ProfileVoiceInput', {
-        type: isShowAboutMe ? 'about_me' : 'ideal_match',
-        source: 'Match Maker',
-        onSuccess: () => {
-          setTimeout(() => {
-            navigation.navigate('Meet', {
-              source: 'sy_empty_state',
-            });
-          }, 300);
-        },
-      });
-    }, 100);
-  };
 
   return (
     <View style={styles.wrapper}>

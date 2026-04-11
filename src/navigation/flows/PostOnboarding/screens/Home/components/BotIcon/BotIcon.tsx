@@ -2,14 +2,13 @@ import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
-import { Show, StyledText } from '@components';
 import Svg, { Ellipse, Path } from 'react-native-svg';
-import { borderRadii, colors } from '@foundation';
-import { useMemo, useRef } from 'react';
+import { colors } from '@foundation';
+import { useRef } from 'react';
 
 import { TabBarIconProps } from '../types';
 import { View } from 'react-native';
-import { useFetchInitData } from '@hooks';
+// import { useFetchInitData } from '@hooks';
 import { useTabBarIconAnimation } from '../../hooks';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -24,10 +23,10 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
   const earsPathRef = useRef(null); // Ref for ears Path
 
   const activeAnimation = useTabBarIconAnimation({ isActive });
-  const { data: configData } = useFetchInitData({});
-  const hideAIBotNewTag = useMemo(() => {
-    return configData?.userAppConfig?.hideAIBotNewTag ?? false;
-  }, [configData?.userAppConfig?.hideAIBotNewTag]);
+  // const { data: configData } = useFetchInitData({});
+  // const hideAIBotNewTag = useMemo(() => {
+  //   return configData?.userAppConfig?.hideAIBotNewTag ?? false;
+  // }, [configData?.userAppConfig?.hideAIBotNewTag]);
   const shapeProps = useAnimatedProps(() => {
     return {
       fill: interpolateColor(
@@ -96,7 +95,7 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
           d="M20.5 18.998l.043-8 1.694 2.18a3 3 0 01-.041 3.734L20.5 18.998zM3.5 18.998l-.043-8-1.694 2.18a3 3 0 00.041 3.734L3.5 18.998z"
         />
       </Svg>
-      <Show when={!hideAIBotNewTag}>
+      {/* <Show when={!hideAIBotNewTag}>
         <View
           style={{
             alignItems: 'center',
@@ -123,7 +122,7 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
             </StyledText>
           </View>
         </View>
-      </Show>
+      </Show> */}
     </View>
   );
 };

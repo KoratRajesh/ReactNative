@@ -4439,6 +4439,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={externalChatroomData.modalMeta.showModal}
@@ -4495,6 +4496,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={inviteCrushData.showModal}
@@ -4519,7 +4521,12 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-        <Modal transparent animationType="fade" visible={showResetModal}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showResetModal}
+        >
           <ResetCompleteIntervention
             onPressSelectVibe={() => {
               onPressSelectVibe();

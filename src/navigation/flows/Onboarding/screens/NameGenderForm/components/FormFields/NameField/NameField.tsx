@@ -11,7 +11,7 @@ import { Platform, View } from 'react-native';
 import { Show, StyledText, TextField, TickIcon } from '@components';
 
 import { colors, dimensions } from '@foundation';
-import { useUserDetailsQuery, useWelcomeApiQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 import auth from '@react-native-firebase/auth';
 import * as Haptics from 'expo-haptics';
 import type { FormFieldRef, UserDetailsFormFieldType } from '../../../types';
@@ -121,8 +121,6 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         setIsInvalid(false);
       }
     };
-    const { data: welcomeData } = useWelcomeApiQuery();
-    const isAdUser = welcomeData?.onboardingFlowInit === 'NEW';
     return (
       <View style={styles.wrapper}>
         <TextField
@@ -159,15 +157,11 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
             }}
           />
           <StyledText
+            style={{ color: colors.typography.typoSecondary }}
             variant="b2-m"
-            style={{
-              color: isAdUser
-                ? colors.typography.typoSecondary
-                : colors.typography.onyx,
-            }}
           >
             Show only the first letter on profile {'\n'}
-            (💡: Ria shown as R)
+            <StyledText variant="b2-mi">(💡: Ria shown as R)</StyledText>
           </StyledText>
         </View>
       </View>

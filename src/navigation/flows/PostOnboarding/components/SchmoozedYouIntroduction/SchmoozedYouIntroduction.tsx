@@ -1,6 +1,6 @@
 import { Dimensions, Pressable, View } from 'react-native';
 import React, { useMemo } from 'react';
-import { useSchmoozedYouMatchesV2, useShortcutTabVisible } from '@hooks';
+import { useSchmoozedYouMatchesV2 } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { HeartIcon } from '../../screens/Home/components';
@@ -10,12 +10,12 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
-const SIZE = (width - 64) / 5;
-const paddingLeft = SIZE + 12;
+const SIZE = (width - 16) / 5;
+const paddingLeft = SIZE;
 
 const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
   const { data } = useSchmoozedYouMatchesV2();
-  const shortcutTabVisible = useShortcutTabVisible();
+  // const shortcutTabVisible = useShortcutTabVisible();
 
   const { bottom } = useSafeAreaInsets();
 
@@ -70,16 +70,10 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
             Check out their profile and Schmooze them back if you like them too!
           </StyledText>
         </Pressable>
-        <View
-          style={
-            shortcutTabVisible
-              ? { alignItems: 'center' }
-              : { left: paddingLeft }
-          }
-        >
+        <View style={{ left: paddingLeft + 2 }}>
           <FastImage
             source={require('@images/interventions/tooltip.webp')}
-            style={[styles.tooltip, shortcutTabVisible && { left: 0 }]}
+            style={styles.tooltip}
           />
           <Pressable style={styles.heartIcon} onPress={onPressSchmoozeTab}>
             <HeartIcon isActive={false} />

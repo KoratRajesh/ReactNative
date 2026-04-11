@@ -433,4 +433,5 @@ export enum EventEnum {
   SchmoozedYou = 'Schmoozed You',
   MatchMakerChat = 'Match Maker - Chat',
   DEBUGGING_GENEI = 'Debugging genei',
+  AISearchOptions = 'AI Search Options',
 }

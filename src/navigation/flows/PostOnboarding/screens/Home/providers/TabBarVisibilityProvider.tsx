@@ -39,17 +39,24 @@ export const useTabBarVisibility = () => {
   return context;
 };
 
+export const useOptionalTabBarVisibility = () => {
+  return useContext(TabBarVisibilityContext);
+};
+
 export const useTabBarScrollHandler = () => {
-  const { translateY } = useTabBarVisibility();
+  const context = useOptionalTabBarVisibility();
   const lastScrollY = useSharedValue(0);
 
   return useAnimatedScrollHandler({
     onBeginDrag: (event) => {
+      if (!context) return;
       // Sync lastScrollY when a new drag begins so diff is accurate
       // even after switching between FlatList and ScrollView
       lastScrollY.value = Math.max(0, event.contentOffset.y);
     },
     onScroll: (event) => {
+      if (!context) return;
+      const { translateY } = context;
       const currentScrollY = Math.max(0, event.contentOffset.y);
       const diff = currentScrollY - lastScrollY.value;
       const { height: layoutHeight } = event.layoutMeasurement;

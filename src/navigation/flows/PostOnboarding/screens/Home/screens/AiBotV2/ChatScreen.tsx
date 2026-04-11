@@ -73,7 +73,12 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import {
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import {
   useAIBotV2Personas,
@@ -100,6 +105,8 @@ import firestore from '@react-native-firebase/firestore';
 import { getIsOnSameDay } from '@utils';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { withTiming } from 'react-native-reanimated';
+import { useOptionalTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
 
 if (
   Platform.OS === 'android' &&
@@ -109,6 +116,20 @@ if (
 }
 
 const ChatScreen = () => {
+  const visibilityContext = useOptionalTabBarVisibility();
+  useFocusEffect(
+    useCallback(() => {
+      if (visibilityContext) {
+        visibilityContext.translateY.value = withTiming(150);
+      }
+      return () => {
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(0);
+        }
+      };
+    }, [visibilityContext])
+  );
+
   const selectedStars = useRef(0);
   const { data: userData } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();

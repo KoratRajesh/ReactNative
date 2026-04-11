@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.arcticBlue,
     borderBottomLeftRadius: 12,
     borderTopLeftRadius: 12,
-    bottom: dimensions[4],
+    bottom: dimensions[5],
     justifyContent: 'center',
     padding: dimensions[1.5],
     position: 'absolute',
@@ -118,6 +118,7 @@ const styles = StyleSheet.create({
   },
   floatingAiSearchGradient: {
     alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_3,
     borderRadius: 12,
     flexDirection: 'row',
     height: 52,

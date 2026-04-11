@@ -22,6 +22,7 @@ import {
   SyMiniViewProfile,
 } from '@api/v3/matches/types';
 import {
+  BackHandler,
   Dimensions,
   FlatList,
   ImageBackground,
@@ -86,6 +87,8 @@ import { useCalculateSyGrid } from '../../hooks';
 import { useFocusEffect } from '@react-navigation/native';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { withTiming } from 'react-native-reanimated';
+import { useOptionalTabBarVisibility } from '../../../../providers/TabBarVisibilityProvider';
 
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-loading.json';
@@ -431,6 +434,53 @@ const AISearchScreen = ({ navigation, route }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const visibilityContext = useOptionalTabBarVisibility();
+  const handleBack = useCallback(() => {
+    if (!initialSearchView || isSearchFetching) {
+      setInitialSearchView(true);
+      setSearchTerm('');
+      return true;
+    }
+    return false;
+  }, [initialSearchView, isSearchFetching]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (visibilityContext) {
+        visibilityContext.translateY.value = withTiming(
+          !initialSearchView ? 150 : 0,
+          { duration: 200 }
+        );
+      }
+      return () => {
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(0, { duration: 200 });
+        }
+      };
+    }, [initialSearchView, visibilityContext])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        handleBack
+      );
+      return () => {
+        subscription.remove();
+      };
+    }, [handleBack])
+  );
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (e) => {
+      if (handleBack()) {
+        e.preventDefault();
+      }
+    });
+  }, [navigation, handleBack]);
+
   const handleSubmit = (
     {
       isQuickAction = false,
@@ -1248,7 +1298,7 @@ const AISearchScreen = ({ navigation, route }) => {
     <ScreenFrame>
       <ImageBackground
         resizeMode="contain"
-        style={[styles.imageBackgroundContainer, { marginBottom: bottom }]}
+        style={styles.imageBackgroundContainer}
         source={
           isSearchFetching || !initialSearchView || source === 'GLOBAL'
             ? undefined
@@ -1260,7 +1310,9 @@ const AISearchScreen = ({ navigation, route }) => {
           extraPadding={!initialSearchView ? 0 : undefined}
           keyboardGap={source === 'GLOBAL' ? 0 : 4}
         >
-          <View style={styles.mainContentContainer}>
+          <View
+            style={[styles.mainContentContainer, { paddingBottom: bottom }]}
+          >
             <View
               style={{
                 position: 'absolute',
@@ -1276,29 +1328,31 @@ const AISearchScreen = ({ navigation, route }) => {
               }}
             >
               <View style={styles.headerContainer}>
-                <Pressable
-                  onPress={() => {
-                    if (initialSearchView) {
-                      navigation.goBack();
-                      return;
-                    }
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.AISearchScreen,
-                      eventName: 'close',
-                      properties: {
-                        ...getCommonProperties(),
-                        source: sourceForEvent,
-                        ai_search_type: source,
-                      },
-                    });
-                    setSearchTerm('');
-                    setInitialSearchView(true);
-                    setMatchExplored(false);
-                    EventRegister.emit('open_keyboard');
-                  }}
-                >
-                  <CrossIcon color={colors.primary.yaleBlue} size={20} />
-                </Pressable>
+                {(sourceForEvent !== 'Nav Bar Menu' || !initialSearchView) && (
+                  <Pressable
+                    onPress={() => {
+                      if (initialSearchView) {
+                        navigation.goBack();
+                        return;
+                      }
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.AISearchScreen,
+                        eventName: 'close',
+                        properties: {
+                          ...getCommonProperties(),
+                          source: sourceForEvent,
+                          ai_search_type: source,
+                        },
+                      });
+                      setSearchTerm('');
+                      setInitialSearchView(true);
+                      setMatchExplored(false);
+                      EventRegister.emit('open_keyboard');
+                    }}
+                  >
+                    <CrossIcon color={colors.primary.yaleBlue} size={20} />
+                  </Pressable>
+                )}
 
                 <View style={styles.headingWrapper}>
                   <OutlinedText shadowVariant="sm" variant="h2-pro">
@@ -1718,12 +1772,12 @@ const styles = StyleSheet.create({
   },
   feedbackText: {
     color: colors.primary.yaleBlue,
-    marginBottom: dimensions[10],
+    marginBottom: 0,
     marginTop: dimensions[5],
     textAlign: 'center',
   },
   footerSpacer: {
-    height: dimensions[10],
+    height: 0,
   },
   globalSearchItemPressable: {
     padding: 8,
