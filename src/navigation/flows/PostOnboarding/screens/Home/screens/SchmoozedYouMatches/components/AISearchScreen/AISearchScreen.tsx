@@ -48,6 +48,7 @@ import * as Haptics from 'expo-haptics';
 import React, {
   Suspense,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -95,7 +96,7 @@ import Toast from 'react-native-toast-message';
 import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { getAge } from '@utils';
 import { useCalculateSyGrid } from '../../hooks';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -153,6 +154,7 @@ const AISearchScreen = ({ navigation, route }) => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    refetch: refetchRevealedProfiles,
   } = useRevealPendingMatchesPaginated({
     enabled: source === 'GLOBAL',
   });
@@ -641,15 +643,15 @@ const AISearchScreen = ({ navigation, route }) => {
   }, [navigation, source]);
 
   // // Refetch search history whenever screen comes into focus
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     if (source === 'GLOBAL') {
-  //       setTimeout(() => {
-  //         refetchRevealPendingMatchesData();
-  //       }, 3000);
-  //     }
-  //   }, [refetchRevealPendingMatchesData, source])
-  // );
+  useFocusEffect(
+    useCallback(() => {
+      if (source === 'GLOBAL') {
+        setTimeout(() => {
+          refetchRevealedProfiles();
+        }, 3000);
+      }
+    }, [refetchRevealedProfiles, source])
+  );
   const { data: userData } = useUserDetailsQuery();
   const interestsCount = userData?.interests?.length ?? 0;
   const profileCompletion = userData?.profileCompletionPercentage ?? 0;
@@ -1402,7 +1404,8 @@ const AISearchScreen = ({ navigation, route }) => {
     );
   }, [sections]);
   const { top, bottom: _bottom } = useSafeAreaInsets();
-  const bottom = useBottomTabBarHeight();
+  const bottomTabBarHeight = useContext(BottomTabBarHeightContext);
+  const bottom = bottomTabBarHeight ?? _bottom;
   useEffect(() => {
     if (initialSearchView) {
       isQuickActionButtonClicked.current = false;
@@ -1988,7 +1991,7 @@ const AISearchScreen = ({ navigation, route }) => {
                                 <View
                                   style={{
                                     marginHorizontal: dimensions[4],
-                                    marginBottom: bottom,
+                                    marginBottom: bottom + dimensions[8],
                                     overflow: 'hidden',
                                     backgroundColor:
                                       colors.primary.blueShadesBlue_10,
@@ -2131,12 +2134,18 @@ const AISearchScreen = ({ navigation, route }) => {
           </View>
           {!matchExplored && source == 'SCHMOOZED_YOU' && (
             <Show when={initialSearchView}>
-              <SearchBar
-                searchTerm={searchTerm}
-                source={source}
-                onChangeText={handleSearch}
-                onSubmit={handleSubmit}
-              />
+              <View
+                style={
+                  bottomTabBarHeight == null ? { paddingBottom: _bottom } : {}
+                }
+              >
+                <SearchBar
+                  searchTerm={searchTerm}
+                  source={source}
+                  onChangeText={handleSearch}
+                  onSubmit={handleSubmit}
+                />
+              </View>
             </Show>
           )}
         </KeyboardAdjustableFrame>
