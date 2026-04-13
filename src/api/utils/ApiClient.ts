@@ -496,6 +496,25 @@ const ApiClient = async <TResponse>(
         if (apiTrace) {
           apiTrace.putAttribute('status_code', String(response.status));
           apiTrace.putAttribute('result', 'success');
+          const responseSize = response.data
+            ? JSON.stringify(response.data).length
+            : 0;
+          const requestSize = processedData
+            ? typeof processedData === 'string'
+              ? processedData.length
+              : 0
+            : 0;
+          PerformanceManager.putMetric(
+            apiTrace,
+            'response_size_bytes',
+            responseSize
+          );
+          PerformanceManager.putMetric(
+            apiTrace,
+            'request_size_bytes',
+            requestSize
+          );
+          PerformanceManager.putMetric(apiTrace, 'retry_count', retryCount);
           await apiTrace.stop();
         }
       } catch (axiosError) {
@@ -508,6 +527,7 @@ const ApiClient = async <TResponse>(
           if (statusCode)
             apiTrace.putAttribute('status_code', String(statusCode));
           apiTrace.putAttribute('result', 'error');
+          PerformanceManager.putMetric(apiTrace, 'retry_count', retryCount);
           await apiTrace.stop();
         }
         throw axiosError;

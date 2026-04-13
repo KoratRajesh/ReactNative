@@ -58,7 +58,8 @@ class PerformanceManager {
    * Automatically attaches the current userId as a custom attribute.
    */
   static async startTrace(
-    identifier: string
+    identifier: string,
+    metrics?: Record<string, number>
   ): Promise<FirebasePerformanceTypes.Trace | null> {
     try {
       const trace = perf().newTrace(identifier);
@@ -66,11 +67,61 @@ class PerformanceManager {
         trace.putAttribute('userId', PerformanceManager.userId);
       }
       await trace.start();
+      // Apply initial metrics so every trace produces a TRACE_METRIC event in BQ.
+      if (metrics) {
+        Object.entries(metrics).forEach(([name, value]) => {
+          trace.putMetric(name, value);
+        });
+      }
       if (__DEV__) console.log('[PerfManager] trace started:', identifier);
       return trace;
     } catch (e) {
       if (__DEV__) console.warn('[PerfManager] startTrace failed', e);
       return null;
+    }
+  }
+
+  /**
+   * Adds a TRACE_METRIC to an active trace.
+   * In BigQuery: event_type=TRACE_METRIC, event_name=metricName,
+   * parent_trace_name=the trace's identifier.
+   *
+   * @param trace  The active trace returned by startTrace()
+   * @param metricName  The metric name (event_name in BQ)
+   * @param value  The metric value (integer)
+   */
+  static putMetric(
+    trace: FirebasePerformanceTypes.Trace,
+    metricName: string,
+    value: number
+  ): void {
+    try {
+      trace.putMetric(metricName, value);
+      if (__DEV__)
+        console.log(`[PerfManager] metric set: ${metricName}=${value}`);
+    } catch (e) {
+      if (__DEV__) console.warn('[PerfManager] putMetric failed', e);
+    }
+  }
+
+  /**
+   * Increments a TRACE_METRIC on an active trace by a given amount (default 1).
+   * In BigQuery: event_type=TRACE_METRIC, event_name=metricName,
+   * parent_trace_name=the trace's identifier.
+   */
+  static incrementMetric(
+    trace: FirebasePerformanceTypes.Trace,
+    metricName: string,
+    incrementBy: number = 1
+  ): void {
+    try {
+      trace.incrementMetric(metricName, incrementBy);
+      if (__DEV__)
+        console.log(
+          `[PerfManager] metric incremented: ${metricName} +${incrementBy}`
+        );
+    } catch (e) {
+      if (__DEV__) console.warn('[PerfManager] incrementMetric failed', e);
     }
   }
 }
