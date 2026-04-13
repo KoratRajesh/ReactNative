@@ -512,6 +512,9 @@ const screenConfig = [
   {
     name: 'RevealOraclePendingMatches',
     component: RevealOraclePendingMatchesScreen,
+    options: {
+      navigationBarHidden: true,
+    },
   },
   {
     name: 'AdvancedFilters',
