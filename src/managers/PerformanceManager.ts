@@ -37,6 +37,12 @@ class PerformanceManager {
       if (PerformanceManager.userId) {
         metric.putAttribute('userId', PerformanceManager.userId);
       }
+      // Firebase masks event_name in BQ (e.g. host/**). Store the full URL
+      // as a custom attribute so it's queryable via custom_attributes in BQ.
+      try {
+        const parsed = new URL(url);
+        metric.putAttribute('path', parsed.pathname.slice(0, 100));
+      } catch {}
       await metric.start();
       if (__DEV__)
         console.log('[PerfManager] http metric started:', method, url);
