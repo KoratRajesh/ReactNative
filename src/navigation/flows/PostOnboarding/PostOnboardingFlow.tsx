@@ -4074,13 +4074,17 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
+    AnalyticsManager.initializeMixpanel();
+    if (user?.userId) {
+      AnalyticsManager.registerUserProperties({ user_id: user.userId });
+    }
     if (checkedForUXCam.current) return;
     if (!navigationState) return;
     checkedForUXCam.current = true;
     Promise.resolve(() => setTimeout(() => {}, 2000)).then(() => {
       startUxCamRecordingIfEligible();
     });
-  }, [navigationState, startUxCamRecordingIfEligible]);
+  }, [navigationState, startUxCamRecordingIfEligible, user?.userId]);
 
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
@@ -4439,6 +4443,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={externalChatroomData.modalMeta.showModal}
@@ -4495,6 +4500,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={inviteCrushData.showModal}
@@ -4519,7 +4525,12 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-        <Modal transparent animationType="fade" visible={showResetModal}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showResetModal}
+        >
           <ResetCompleteIntervention
             onPressSelectVibe={() => {
               onPressSelectVibe();

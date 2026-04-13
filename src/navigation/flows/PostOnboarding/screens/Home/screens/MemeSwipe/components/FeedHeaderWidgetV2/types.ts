@@ -7,7 +7,8 @@ export type FeedWidgetType =
   | 'INTEREST'
   | 'RELIGIOUS_BELIEFS'
   | 'INSIGHT'
-  | 'FIRST_PROFILE_REC';
+  | 'FIRST_PROFILE_REC'
+  | 'MATCHMAKER';
 
 import { SharedValue } from 'react-native-reanimated';
 

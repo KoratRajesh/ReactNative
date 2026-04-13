@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   },
   filterIcon: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_1,
+    backgroundColor: colors.primary.blueShadesBlue_3,
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[1],
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.arcticBlue,
     borderBottomLeftRadius: borderRadii.md,
     borderTopLeftRadius: borderRadii.md,
-    bottom: dimensions[4],
+    bottom: dimensions[5],
     justifyContent: 'center',
     padding: dimensions[1.5],
     paddingRight: dimensions[3],

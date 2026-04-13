@@ -33,7 +33,7 @@ import { styles } from './styles';
 import { formatNumber } from './utils';
 
 const AgeFormScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
@@ -183,10 +183,11 @@ const AgeFormScreen = ({ navigation }: Props) => {
     }, 300);
     return () => clearTimeout(timeout);
   }, []);
+  const buttonWrapperStyle = { paddingBottom: bottom };
 
   return (
-    <KeyboardAdjustableFrame>
-      <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
+    <KeyboardAdjustableFrame keyboardGap={12}>
+      <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar
             flowName={userData?.flowName}
@@ -209,14 +210,14 @@ const AgeFormScreen = ({ navigation }: Props) => {
             minAge={config?.minAgeAllowedOnApp ?? 13}
             setAgeData={setAgeData}
           />
-          <View style={{ marginTop: 16 }}>
+          {/* <View style={{ marginTop: 16 }}>
             <PrimaryButton
               isDisabled={isDisabled}
               isLoading={isLoading}
               label="Continue"
               onPress={onSubmit}
             />
-          </View>
+          </View> */}
           {/* <View
             style={{
               flexDirection: 'row',
@@ -261,6 +262,16 @@ const AgeFormScreen = ({ navigation }: Props) => {
               onPress={onSubmit}
             />
           </View> */}
+          <View style={styles.bottomWrapper}>
+            <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+              <PrimaryButton
+                isDisabled={isDisabled}
+                isLoading={isLoading}
+                label="Continue"
+                onPress={onSubmit}
+              />
+            </View>
+          </View>
         </View>
         <CenterModal ref={confirmationModalRef}>
           <ConfirmationModal

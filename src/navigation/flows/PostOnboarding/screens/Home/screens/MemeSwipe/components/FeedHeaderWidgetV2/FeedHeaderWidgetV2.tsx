@@ -33,6 +33,7 @@ import {
   useShortcutConfigInfo,
   useProfileBoostQuery,
   usePaginatedShortcutMatchQuery,
+  useOracleCuratedForYouQuery,
 } from '@hooks';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -51,6 +52,12 @@ const FeedHeaderWidgetV2 = () => {
   const { data: userDetails } = useUserDetailsQuery({});
   const { sections: syGrid } = useCalculateSyGrid();
   const { data: pokeProfilesData } = useToPokeProfiles();
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
+  const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
+  const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
+  const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+
   const { data: availableItems } = useFetchAvailableItems();
   const { eligiblePlans } = useShortcutConfigInfo();
   const { data: widgetDetails } = usePendingMatches({
@@ -167,6 +174,17 @@ const FeedHeaderWidgetV2 = () => {
       });
     }
 
+    // P1: Matchmaker
+    if (captureAboutMe || captureIdealMatch) {
+      widgets.push({
+        type: 'MATCHMAKER' as const,
+        descriptionOverride:
+          anyAboutMeData || anyIdealMatchData
+            ? 'Finish your chat with Riya to find your best match!'
+            : 'Chat with Riya to find your best match instantly!',
+      });
+    }
+
     // P2: Poke
     const hasPokeContext =
       (u2PokesCount > 0 && firstSyPokeProfile) ||
@@ -263,6 +281,10 @@ const FeedHeaderWidgetV2 = () => {
     souldBeMaleAndMatchWithFemaleOnly,
     matchEquationData?.equation,
     firstSyPokeProfile,
+    captureAboutMe,
+    captureIdealMatch,
+    anyAboutMeData,
+    anyIdealMatchData,
   ]);
 
   // Separate Undo from INSIGHT trigger to prevent unnecessary re-memoization on swipe
@@ -624,6 +646,8 @@ const ProductNugdeWidget = memo(
           return `SCHMOOZE PERSONALITY`;
         case 'FIRST_PROFILE_REC':
           return `🩵 SEE YOUR FIRST PROFILE`;
+        case 'MATCHMAKER':
+          return `💁🏻‍♀️ PERSONAL MATCHMAKER`;
         default:
           return ``;
       }
@@ -688,6 +712,10 @@ const ProductNugdeWidget = memo(
     const onPressInsightWidget = useCallback(() => {
       lockedInsightsBottomSheetRef.current?.present();
     }, []);
+
+    const onPressMatchMakerWidget = useCallback(() => {
+      navigation.navigate('Meet', { source: 'widget_card' });
+    }, [navigation]);
 
     const onPressShortcutWidget = useCallback(() => {
       const variant = remoteConfig().getString('shortcut_widget_variant');
@@ -829,6 +857,9 @@ const ProductNugdeWidget = memo(
         case 'INSIGHT':
           onPressInsightWidget();
           break;
+        case 'MATCHMAKER':
+          onPressMatchMakerWidget();
+          break;
         default:
           break;
       }
@@ -879,7 +910,7 @@ const ProductNugdeWidget = memo(
             <View style={styles.titleViewWrap}>
               <View style={styles.titleWrap}>
                 <LinearGradient
-                  colors={['#CEEBFF', '#F5FAFF']}
+                  colors={['#BDE3FC', '#EDF6FF']}
                   end={{ x: 1, y: 0 }}
                   start={{ x: 0, y: 0 }}
                   style={[styles.bgGradient, styles.gradientWidth]}
@@ -1002,6 +1033,16 @@ const WidgetIcon = ({
             resizeMode="contain"
             source={require('@images/meme-personality-insights/insights-body.webp')}
             style={styles.insightIcon}
+          />
+        </View>
+      );
+    case 'MATCHMAKER':
+      return (
+        <View style={styles.imageWrap}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/chat-screen/dating-coach.webp')}
+            style={styles.botRiya}
           />
         </View>
       );

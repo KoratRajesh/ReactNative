@@ -73,9 +73,9 @@ const InsightTooltip = () => {
     <Animated.View
       entering={FadeIn.duration(500)}
       exiting={FadeOut.duration(150)}
-      style={[styles.tooltipWrapper, { top: top + 52 }]}
+      style={[styles.tooltipWrapper, { top: top + 62 }]}
     >
-      <View style={[styles.tipWrapper, { top: -12, right: 42 }]}>
+      <View style={[styles.tipWrapper, { top: -12, right: 50 }]}>
         <Tip color={colors.common.black} size={8} tipPosition={'up'} />
       </View>
       <View style={styles.toolTipTextWrapper}>

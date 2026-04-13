@@ -26,6 +26,7 @@ import { fetchAvailableItems, reactToMatch } from '@api';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AnalyticsManager } from '@managers';
+import useGlobalAISearch from './useGlobalAISearch';
 import { OracleCuratedForYouQueryData } from './useOracleCuratedForYouQuery';
 import { OracleRevealPendingMatchesPaginatedQueryData } from './useOracleRevealPendingMatchesPaginated';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
@@ -171,6 +172,13 @@ const useReactToMatchMutation = ({
     queryClient.invalidateQueries({
       queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
     });
+  };
+  const { removeReactedProfileFromCache } = useGlobalAISearch({
+    query: '',
+    enabled: false,
+  });
+  const updateGlobalAISearchData = (matchId: number) => {
+    removeReactedProfileFromCache(matchId);
   };
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -495,6 +503,7 @@ const useReactToMatchMutation = ({
       ) {
         checkIfOracleEmptyThenRefetch();
       }
+      updateGlobalAISearchData(payload.matchId); //no need to add check if action is taken then no furter action can be taken
       // this is very bad practice todo amir migrate it
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),

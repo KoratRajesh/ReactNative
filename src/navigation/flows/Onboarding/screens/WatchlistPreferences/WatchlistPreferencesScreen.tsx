@@ -93,7 +93,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
           <StyledText>{watchlistLength} of 4 selected</StyledText>
           <View style={{ width: '100%', marginTop: dimensions[3] }}>
             <PrimaryButton
-              label="Continue"
+              label={watchlistLength === 0 ? `I’ll add later` : 'Continue'}
               size="xl"
               onPress={onPressContinue}
             />

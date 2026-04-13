@@ -7,6 +7,7 @@ export interface Props {
     | 'Match Maker Result'
     | 'Schmoozed You'
     | 'Match Maker Widget'
+    | 'SY - Matchmaker - Empty State'
     | 'Onboarding';
   onSuccess?: (properties?: Record<string, unknown>) => void;
   onFirstMessage?: () => void;

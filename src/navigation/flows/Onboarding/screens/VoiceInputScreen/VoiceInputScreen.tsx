@@ -97,9 +97,11 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
 
   const onTapToSpeak = useCallback(
     (props?: Record<string, unknown>) => {
-      logEvent('Tap to Speak', props);
+      if (matchmakerTextVariant === 'A') {
+        logEvent('Tap to Speak', props);
+      }
     },
-    [logEvent]
+    [logEvent, matchmakerTextVariant]
   );
 
   const onPressStopCall = useCallback(

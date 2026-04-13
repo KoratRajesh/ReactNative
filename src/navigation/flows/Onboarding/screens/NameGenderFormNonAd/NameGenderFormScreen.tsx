@@ -115,7 +115,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
 
   const isDisabled = (isLoading && !isPaused) || disabled;
   return (
-    <KeyboardAdjustableFrame>
+    <KeyboardAdjustableFrame keyboardGap={12}>
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar
@@ -149,13 +149,12 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
               left: 0,
               right: 0,
               backgroundColor: colors.common.white,
-              borderRadius: 12,
               padding: 12,
               paddingBottom: 0,
               flexWrap: 'wrap',
             }}
           >
-            <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
+            <View style={{ flex: 1, paddingBottom: bottom }}>
               <PrimaryButton
                 isDisabled={isDisabled}
                 isLoading={!isPaused && isLoading}

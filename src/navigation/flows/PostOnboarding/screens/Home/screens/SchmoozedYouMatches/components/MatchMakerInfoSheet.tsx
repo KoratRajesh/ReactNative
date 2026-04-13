@@ -1,7 +1,7 @@
 import { ArrowIcon, HighlightedText, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -95,6 +95,9 @@ const MatchMakerInfoSheet = ({
     if (anyIdealMatchData && captureIdealMatch) {
       return 'ideal_match_started_not_finished';
     }
+    if (!anyIdealMatchData && captureIdealMatch) {
+      return 'about_me_finished_ideal_match_not_started';
+    }
     if (!captureAboutMe && !captureIdealMatch) {
       return 'both_done';
     }
@@ -104,7 +107,7 @@ const MatchMakerInfoSheet = ({
   const voiceAnalytics = useMemo(() => {
     if (!(captureAboutMe || captureIdealMatch)) return {};
     return {
-      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+      interview_type: captureAboutMe ? 'Tell me about you' : 'Describe Match',
     };
   }, [captureAboutMe, captureIdealMatch]);
 
@@ -145,7 +148,7 @@ const MatchMakerInfoSheet = ({
   );
 
   const appearedEventRef = useRef(false);
-  useCallback(() => {
+  useEffect(() => {
     if (appearedEventRef.current) return;
     logMeetScreenEvent('Appeared');
     appearedEventRef.current = true;

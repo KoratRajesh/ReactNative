@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { StyledText } from '@components';
 import styles from './styles';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -38,7 +38,10 @@ const ShortcutIntroduction = ({
       <Animated.View
         entering={FadeIn.duration(500)}
         exiting={FadeOut.duration(200)}
-        style={[styles.toolTipWrapper, { bottom: bottom }]}
+        style={[
+          styles.toolTipWrapper,
+          { bottom: Platform.OS === 'ios' ? 28 : bottom + 20 },
+        ]}
       >
         <Pressable
           style={styles.toolTipTextWrapper}

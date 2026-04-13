@@ -949,7 +949,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
                         response_group_id: replyMessage?.responseGroupId,
                         category:
                           replyMessage?.content?.tabs?.[selectedTabIndex]
-                            .tabName || '',
+                            ?.tabName || '',
                         dating_coach_source: source,
                       },
                       EventEnum.DATING_COACH_V2
