@@ -2105,7 +2105,7 @@ const AISearchScreen = ({ navigation, route }) => {
                             </StyledText>
                           }
                           contentContainerStyle={{
-                            paddingBottom: bottom + dimensions[8],
+                            paddingBottom: bottom + dimensions[12],
                             paddingHorizontal: dimensions[4],
                             paddingTop: dimensions[4],
                           }}
