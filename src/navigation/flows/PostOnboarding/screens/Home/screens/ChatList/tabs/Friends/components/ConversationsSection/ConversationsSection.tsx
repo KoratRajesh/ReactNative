@@ -226,7 +226,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
               flex: 1,
             }}
           >
-            <BotIcon color={colors.primary.yaleBlue} />
+            <BotIcon color={colors.primary.yaleBlue} strokeWidth={1} />
             <StyledText
               variant="b1-m"
               style={{

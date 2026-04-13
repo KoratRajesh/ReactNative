@@ -10,7 +10,7 @@ import {
 } from '../../../../../../../../components';
 
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
@@ -186,23 +186,23 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       >
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
           <Show fallback={<ActivityIndicator />} when={isDataAvailable}>
-            <>
-              <Show when={!!chatrooms}>
-                <FlatList
-                  bounces={false}
-                  data={chatrooms.slice(0, maxChatrooms)}
-                  keyExtractor={(item) => item.chatRoomId}
-                  renderItem={renderItem}
-                  style={{
-                    flex: 1,
-                  }}
-                />
-              </Show>
-
-              <Show when={hasMoreThan10Rooms}>
-                <SeeMoreButton />
-              </Show>
-            </>
+            <Show when={!!chatrooms}>
+              <FlatList
+                bounces={false}
+                contentContainerStyle={{ paddingBottom: dimensions[10] }}
+                data={chatrooms.slice(0, maxChatrooms)}
+                keyExtractor={(item) => item.chatRoomId}
+                renderItem={renderItem}
+                ListFooterComponent={
+                  <Show when={hasMoreThan10Rooms}>
+                    <SeeMoreButton />
+                  </Show>
+                }
+                style={{
+                  flex: 1,
+                }}
+              />
+            </Show>
           </Show>
         </Show>
       </Show>
