@@ -3,6 +3,7 @@ import {
   AccessibilityProps,
   ColorValue,
   StyleProp,
+  TextStyle,
   ViewStyle,
 } from 'react-native';
 import type colorSchemes from './colorSchemes';
@@ -28,6 +29,7 @@ interface Props extends AccessibilityProps {
   style?: ViewStyle;
   wrapperStyle?: StyleProp<ViewStyle>;
   borderRadius?: number;
+  _labelStyle?: StyleProp<TextStyle>;
 }
 
 export type { ButtonSize, Props };

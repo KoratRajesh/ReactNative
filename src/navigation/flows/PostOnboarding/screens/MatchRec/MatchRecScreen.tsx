@@ -90,7 +90,10 @@ import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types
 import PokeTimerInfo from '../Home/screens/SchmoozedYouMatches/components/PokeSection/PokeTimerInfo/PokeTimerInfo';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { QueryKeyGenerator } from '@utils';
-import { SearchWithSparkleIcon } from '@components/oasis/Icon/Search/SearchIcon';
+import {
+  SearchBottomTab,
+  SearchWithSparkleIcon,
+} from '@components/oasis/Icon/Search/SearchIcon';
 import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 import { ShortcutNudgeModal } from './components';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
@@ -105,6 +108,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { ulid } from 'ulid';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
+import { useGlobalAISearch } from '@hooks';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -400,6 +404,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const latestUndoProfile = undoInfo?.shortcut;
   const undoVariant = undoInfo?.userVariant;
   const { getCommonProperties } = useGlobalAiSearchEvents();
+  const { removeReactedProfileFromCache } = useGlobalAISearch({
+    query: '',
+    enabled: false,
+  });
   const onTapClose = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
@@ -956,6 +964,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
+      if (isFromGlobalSearch && globalAisearchProfile) {
+        removeReactedProfileFromCache(
+          globalAisearchProfile.otherUserProfile.userId
+        );
+      }
       onSetUndoProfile();
       Keyboard.dismiss();
       reportProfileRef.current?.dismissAll();
@@ -2712,6 +2725,41 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             onTapTimer={onTapTimer}
             onTapUndo={onTapUndo}
           />
+          {!!route.params.searchQuery && (
+            <View
+              style={{
+                backgroundColor: colors.primary.blueShadesBlue_1,
+                padding: dimensions[4],
+              }}
+            >
+              <View style={{ flexDirection: 'row' }}>
+                <SearchBottomTab
+                  color={colors.background.tidalGreen}
+                  size={dimensions[4]}
+                  sparkleColor={colors.background.tidalGreen}
+                />
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    color: colors.background.tidalGreen,
+                    marginLeft: dimensions[1],
+                    letterSpacing: 1,
+                  }}
+                >
+                  YOU SEARCHED
+                </StyledText>
+              </View>
+              <StyledText
+                variant="b1-m"
+                style={{
+                  color: colors.typography.typoWhite,
+                  marginTop: dimensions[1],
+                }}
+              >
+                {route.params.searchQuery}
+              </StyledText>
+            </View>
+          )}
           {localMatchData ? (
             <PendingMatchCard
               ref={pengingMatchRef}

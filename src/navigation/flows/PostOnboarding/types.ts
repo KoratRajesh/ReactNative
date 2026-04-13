@@ -197,6 +197,7 @@ type PostOnboardingFlowStackParamList = {
       | 'U1_ORACLE_CURATED_PENDING';
     props?: Record<string, unknown>;
     curationId?: string;
+    searchQuery?: string;
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';

@@ -55,6 +55,15 @@ const colorSchemes = {
     loaderColor: colors.primary.yaleBlue,
     disabledLoaderColor: colors.typography.blueDisabled,
   },
+  lightBlue: {
+    backgroundColor: '#EDF6FF',
+    contentColor: colors.primary.yaleBlue,
+    disabledBackgroundColor: '#EDF6FF',
+    pressedBackgroundColor: '#EDF6FF',
+    disabledContentColor: colors.typography.blueDisabled,
+    loaderColor: colors.primary.yaleBlue,
+    disabledLoaderColor: colors.typography.blueDisabled,
+  },
 } as const;
 
 export default colorSchemes;

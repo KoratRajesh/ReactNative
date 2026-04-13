@@ -27,6 +27,7 @@ const PrimaryButton = ({
   style = {},
   wrapperStyle,
   borderRadius,
+  _labelStyle,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -66,6 +67,7 @@ const PrimaryButton = ({
       ? 'b1-m'
       : 'h4';
   const labelStyle = {
+    ...(_labelStyle || {}),
     color: textColor
       ? textColor
       : isDisabled

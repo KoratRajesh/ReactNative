@@ -1,4 +1,5 @@
 import {
+  InfiniteData,
   UseQueryOptions,
   useQuery,
   useQueryClient,
@@ -13,6 +14,7 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { getAIGlobalSearchResults } from '@api';
 import { useCallback, useMemo } from 'react';
+import { RevealPendingMatchesPaginatedQueryData } from './useRevealPendingMatchesPaginated';
 
 type APIResponse = Awaited<ReturnType<typeof getAIGlobalSearchResults>>;
 type QueryData = APIResponse;
@@ -144,9 +146,50 @@ const useGlobalAISearch = <T = QueryData>({
     [queryClient]
   );
 
+  const removeReactedProfileFromCache = useCallback(
+    (userId: number) => {
+      const query = QueryKeyGenerator.AIGlobalSearchResults('');
+      query.pop();
+      queryClient.setQueriesData<AIGlobalSearchResultsQueryData>(
+        {
+          queryKey: query,
+          exact: false,
+        },
+        (oldData) => {
+          if (!oldData || !oldData.profiles) return oldData;
+
+          return {
+            ...oldData,
+            profiles: oldData.profiles.filter(
+              (profile) => profile.userId !== userId
+            ),
+          };
+        }
+      );
+      console.log('>>here', userId);
+      queryClient.setQueryData<
+        InfiniteData<RevealPendingMatchesPaginatedQueryData>
+      >(QueryKeyGenerator.AIGlobalRevealPendingMatches(), (oldData) => {
+        if (!oldData) return oldData;
+
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page) => ({
+            ...page,
+            pendingMatches: page.pendingMatches.filter(
+              (match) => match.otherUserProfile.userId !== userId
+            ),
+          })),
+        };
+      });
+    },
+    [queryClient]
+  );
+
   return {
     ...fetchSessionQuery,
     removeProfileFromCache,
+    removeReactedProfileFromCache,
     allProfilesReacted,
   };
 };

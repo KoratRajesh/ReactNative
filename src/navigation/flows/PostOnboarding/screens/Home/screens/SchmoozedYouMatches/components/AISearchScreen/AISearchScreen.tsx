@@ -20,8 +20,10 @@ import {
   BottomSheetMetaType,
   Profile,
   SyMiniViewProfile,
+  MatchProfile,
 } from '@api/v3/matches/types';
 import {
+  ActivityIndicator,
   BackHandler,
   Dimensions,
   FlatList,
@@ -32,11 +34,21 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
+  Animated as RnAnimated,
 } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+
+import * as Haptics from 'expo-haptics';
 import React, {
   Suspense,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -84,26 +96,50 @@ import Toast from 'react-native-toast-message';
 import { UndoYourSnoozeModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { getAge } from '@utils';
 import { useCalculateSyGrid } from '../../hooks';
-import { useFocusEffect } from '@react-navigation/native';
+import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { withTiming } from 'react-native-reanimated';
+import {
+  SearchBottomTab,
+  SearchWithBlueSparkle,
+} from '@components/oasis/Icon/Search/SearchIcon';
+import ArrowNotchIcon from '@components/oasis/Icon/OtherIcons/ArrowNotchIcon';
+import TipsIcon from '@components/oasis/Icon/Tips/Tips';
 import { useOptionalTabBarVisibility } from '../../../../providers/TabBarVisibilityProvider';
+import { useFocusEffect } from '@react-navigation/native';
 
 const GLOBAL_SEARCH_SEARCH_LOTTIE =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/global-search-loading.json';
 
-// Calculate responsive dimensions for 3-column grid
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const ITEM_PADDING = 8;
-const CONTAINER_HORIZONTAL_PADDING = dimensions[4] * 2; // dimensions[4] on each side
-const NUM_COLUMNS = 3;
-const TOTAL_ITEM_PADDING = ITEM_PADDING * 2 * NUM_COLUMNS;
-const AVAILABLE_WIDTH =
-  SCREEN_WIDTH - CONTAINER_HORIZONTAL_PADDING - TOTAL_ITEM_PADDING;
-const ITEM_WIDTH = AVAILABLE_WIDTH / NUM_COLUMNS;
+const CONTAINER_HORIZONTAL_PADDING = dimensions[4] * 2;
+
+// Revealed profiles grid (2 columns)
+const NUM_COLUMNS = 2;
+const REVEALED_AVAILABLE_WIDTH =
+  SCREEN_WIDTH - CONTAINER_HORIZONTAL_PADDING - ITEM_PADDING * 2 * NUM_COLUMNS;
+const ITEM_WIDTH = REVEALED_AVAILABLE_WIDTH / NUM_COLUMNS;
 const ITEM_HEIGHT = ITEM_WIDTH * 1.23;
+
+// Global search grid (3 columns)
+const GLOBAL_NUM_COLUMNS = 3;
+const GLOBAL_AVAILABLE_WIDTH =
+  SCREEN_WIDTH -
+  CONTAINER_HORIZONTAL_PADDING -
+  ITEM_PADDING * 2 * GLOBAL_NUM_COLUMNS;
+const GLOBAL_ITEM_WIDTH = GLOBAL_AVAILABLE_WIDTH / GLOBAL_NUM_COLUMNS;
+const GLOBAL_ITEM_HEIGHT = GLOBAL_ITEM_WIDTH * 1.23;
 const AISearchScreen = ({ navigation, route }) => {
+  const { data: config } = useFetchInitData();
+  const stickyPlaceholder = useRef(
+    (() => {
+      const placeholders = config?.u1AiSearchPlaceholderSuggestions;
+      return (
+        placeholders?.[Math.floor(Math.random() * placeholders.length)] ?? ''
+      );
+    })()
+  );
   const { data: availableItems } = useFetchAvailableItems();
   const {
     mutateAsync: revealPendingMatchMutation,
@@ -115,18 +151,43 @@ const AISearchScreen = ({ navigation, route }) => {
   const source = route.params?.source;
   const {
     data: revealPendingMatchesData,
-    refetch: refetchRevealPendingMatchesData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch: refetchRevealedProfiles,
   } = useRevealPendingMatchesPaginated({
     enabled: source === 'GLOBAL',
   });
+  const profiles = useMemo(() => {
+    const list =
+      revealPendingMatchesData?.pages.flatMap((page) => page.pendingMatches) ||
+      [];
+    return list.length % NUM_COLUMNS !== 0
+      ? [...list, { ...list[list.length - 1], _empty: true }]
+      : list;
+  }, [revealPendingMatchesData?.pages]);
   const revealedProfilesCount = useMemo(
     () => revealPendingMatchesData?.pages?.[0]?.pendingMatchesCountTotal ?? 0,
     [revealPendingMatchesData?.pages]
   );
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const inspirationsSheetRef = useRef<BottomSheetRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const isSuggestedQuery = useRef(false);
   const [initialSearchView, setInitialSearchView] = useState(true);
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () =>
+      setIsKeyboardOpen(true)
+    );
+    const hide = Keyboard.addListener('keyboardDidHide', () =>
+      setIsKeyboardOpen(false)
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
   const { getCommonProperties, logEvent } = useGlobalAiSearchEvents(source);
   const sourceForEvent = route.params?.sourceForEvent;
   const { sections: syGrid } = useCalculateSyGrid();
@@ -191,11 +252,6 @@ const AISearchScreen = ({ navigation, route }) => {
                 : item.matchUserActions.pokeNote
                 ? 'poked'
                 : undefined,
-              // prompt_count: item.otherUserProfile.bioPromptResponses.length,
-              // photo_count: item.otherUserProfile.userMedia.length,
-              // profile_completition:
-              //   item.otherUserProfile.profileCompletionPercentage,
-
               is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
               action_on_match: action,
               history_cta_visible: isSearchHistoryAvailable,
@@ -518,6 +574,9 @@ const AISearchScreen = ({ navigation, route }) => {
     Keyboard.dismiss();
     primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, activeSearchTerm);
     setInitialSearchView(false);
+    setIsSearchBarOffScreen(false);
+    isSearchBarOffScreenRef.current = false;
+    searchBarBottomY.current = 0;
     setSearchCount((prev) => prev + 1);
     if (source === 'SCHMOOZED_YOU') {
       saveSearchHistory(activeSearchTerm);
@@ -583,13 +642,15 @@ const AISearchScreen = ({ navigation, route }) => {
     return unsubscribe;
   }, [navigation, source]);
 
-  // Refetch search history whenever screen comes into focus
+  // // Refetch search history whenever screen comes into focus
   useFocusEffect(
     useCallback(() => {
       if (source === 'GLOBAL') {
-        refetchRevealPendingMatchesData();
+        setTimeout(() => {
+          refetchRevealedProfiles();
+        }, 3000);
       }
-    }, [refetchRevealPendingMatchesData, source])
+    }, [refetchRevealedProfiles, source])
   );
   const { data: userData } = useUserDetailsQuery();
   const interestsCount = userData?.interests?.length ?? 0;
@@ -856,6 +917,25 @@ const AISearchScreen = ({ navigation, route }) => {
     ]
   );
   const [matchExplored, setMatchExplored] = useState(false);
+  const [isSearchBarOffScreen, setIsSearchBarOffScreen] = useState(false);
+  const searchBarBottomY = useRef(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const navSearchBarAnimationRef = useRef(new RnAnimated.Value(-48));
+  const isSearchBarOffScreenRef = useRef(false);
+  const revealedSectionBottomY = useRef(0);
+  const isRevealedSectionOffScreenRef = useRef(false);
+  const mainFlatListRef = useRef<FlatList>(null);
+  const suggestionOpacity = useSharedValue(1);
+  const suggestionMaxHeight = useSharedValue(1000);
+  useEffect(() => {
+    if (isSearchBarOffScreen) {
+      suggestionOpacity.value = withTiming(0, { duration: 250 });
+      suggestionMaxHeight.value = withTiming(0, { duration: 300 });
+    } else {
+      suggestionMaxHeight.value = withTiming(1000, { duration: 300 });
+      suggestionOpacity.value = withTiming(1, { duration: 250 });
+    }
+  }, [isSearchBarOffScreen, suggestionMaxHeight, suggestionOpacity]);
   useEffect(() => {
     const unsubscribe = EventRegister.addEventListener('match_explored', () => {
       setMatchExplored(true);
@@ -891,6 +971,9 @@ const AISearchScreen = ({ navigation, route }) => {
     setSearchTerm('');
     setInitialSearchView(true);
     setMatchExplored(false);
+    setIsSearchBarOffScreen(false);
+    isSearchBarOffScreenRef.current = false;
+    searchBarBottomY.current = 0;
   }, []);
   const pagePlaceholder = useMemo(() => {
     if (source === 'SCHMOOZED_YOU') {
@@ -940,6 +1023,7 @@ const AISearchScreen = ({ navigation, route }) => {
                     ),
                   screenType: 'U1_AI_SEARCH_REVEAL',
                   undoFrom: 'global-ai-search',
+                  // searchQuery: searchTerm,
                 });
                 return;
               }
@@ -970,6 +1054,7 @@ const AISearchScreen = ({ navigation, route }) => {
               ) {
                 navigation.navigate('NewAiProfileRevealView', {
                   profile: item,
+                  // query: searchTerm,
                   onBackPress: async () => {
                     const data = await revealPendingMatchMutation({
                       userId: item.userId,
@@ -982,6 +1067,7 @@ const AISearchScreen = ({ navigation, route }) => {
                       globalSearchSelectedProfile: data.pendingMatch,
                       screenType: 'U1_AI_SEARCH_REVEAL',
                       undoFrom: 'global-ai-search',
+                      // searchQuery: searchTerm,
                     });
                   },
                 });
@@ -998,6 +1084,7 @@ const AISearchScreen = ({ navigation, route }) => {
                   globalSearchSelectedProfile: data.pendingMatch,
                   screenType: 'U1_AI_SEARCH_REVEAL',
                   undoFrom: 'global-ai-search',
+                  // searchQuery: searchTerm,
                 });
               }
               if (miniViewsSent.current.has(item.userId)) return;
@@ -1015,7 +1102,10 @@ const AISearchScreen = ({ navigation, route }) => {
               <FastImage
                 resizeMode="cover"
                 source={{ uri: item.profilePhotoUrlMiniView }}
-                style={styles.itemImage}
+                style={[
+                  styles.itemImage,
+                  { height: GLOBAL_ITEM_HEIGHT, width: GLOBAL_ITEM_WIDTH },
+                ]}
               />
               {item.revealed ? (
                 <View style={styles.revealedOverlayContainer}>
@@ -1030,10 +1120,10 @@ const AISearchScreen = ({ navigation, route }) => {
                       'rgba(0, 0, 0, 0)',
                     ]}
                   />
-                  <LinearGradient
+                  {/* <LinearGradient
                     colors={['rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0.6)']}
                     style={styles.revealedGradient2}
-                  />
+                  /> */}
                   <View style={styles.revealedBadge}>
                     <TickIcon
                       color={colors.primary.yaleBlue}
@@ -1048,7 +1138,12 @@ const AISearchScreen = ({ navigation, route }) => {
                 </View>
               ) : null}
             </View>
-            <View style={styles.itemNameContainer}>
+            <View
+              style={[
+                styles.itemNameContainer,
+                { maxWidth: GLOBAL_ITEM_WIDTH },
+              ]}
+            >
               <StyledText
                 numberOfLines={1}
                 style={styles.itemNameText}
@@ -1241,8 +1336,9 @@ const AISearchScreen = ({ navigation, route }) => {
     syGrid,
     u2_pokes_count,
   ]);
-  const renderInspirations = useCallback(() => {
-    const sections = [
+
+  const sections = useMemo(
+    () => [
       {
         title: '⚽ Interests & hobbies',
         subtitle: '(music, movies, memes, travel)',
@@ -1267,15 +1363,34 @@ const AISearchScreen = ({ navigation, route }) => {
         title: '🎨 Shared likes',
         subtitle: '(places, artists, fav shows)',
       },
-    ];
-
+    ],
+    []
+  );
+  const renderInspirationsV2 = useCallback(() => {
     return (
-      <View style={styles.inspirationContainer}>
-        <StyledText variant="b1-m">Here are some search inspiration</StyledText>
+      <View style={styles.inspirationContainerV2}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginBottom: dimensions[3],
+          }}
+        >
+          <TipsIcon size={dimensions[5]} />
+          <StyledText
+            variant="b-ultra"
+            style={{
+              color: colors.primary.blueShadesBlue_3,
+              marginLeft: dimensions[1],
+            }}
+          >
+            Here are some search ideas:
+          </StyledText>
+        </View>
         {sections.map((section) => (
-          <View key={section.title}>
+          <View key={section.title} style={{ gap: 2 }}>
             <StyledText
-              style={{ color: colors.typography.onyx }}
+              style={{ color: colors.typography.vampireBlack }}
               variant="b1-m"
             >
               {section.title}
@@ -1287,13 +1402,142 @@ const AISearchScreen = ({ navigation, route }) => {
         ))}
       </View>
     );
-  }, []);
-  const { top, bottom } = useSafeAreaInsets();
+  }, [sections]);
+  const { top, bottom: _bottom } = useSafeAreaInsets();
+  const bottomTabBarHeight = useContext(BottomTabBarHeightContext);
+  const bottom = bottomTabBarHeight ?? _bottom;
   useEffect(() => {
     if (initialSearchView) {
       isQuickActionButtonClicked.current = false;
     }
   }, [initialSearchView]);
+  const renderReveledProfiles = useCallback(
+    ({ item, index }: { item: MatchProfile; index: number }) => {
+      if ((item as unknown as { _empty: boolean })._empty) {
+        return (
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: colors.background.white,
+              paddingLeft: dimensions[4],
+            }}
+          />
+        );
+      }
+      const photoUrl = item.otherUserProfile?.userMedia?.[0]?.photoUrl;
+      return (
+        <Pressable
+          style={
+            index % NUM_COLUMNS === 0
+              ? {
+                  flex: 1,
+                  paddingLeft: dimensions[4],
+                  paddingRight: dimensions[2],
+                  backgroundColor: colors.background.white,
+                }
+              : {
+                  flex: 1,
+                  paddingRight: dimensions[4],
+                  paddingLeft: dimensions[2],
+                  backgroundColor: colors.background.white,
+                }
+          }
+          onPress={() => {
+            navigation.navigate('MatchSuggestion', {
+              type: 'pending',
+              parent: 'meme-swipe',
+              animation: 'slide_from_bottom',
+              globalSearchSelectedProfile: item,
+              screenType: 'U1_AI_SEARCH_PENDING',
+              searchQuery: item.queryText,
+            });
+            logEvent(EventEnum.UnreactedRevealedProfiles, 'Clicked', {});
+          }}
+        >
+          {!!item.queryText && (
+            <View
+              style={{
+                zIndex: 1,
+                transform: [{ translateY: dimensions[3.5] }],
+                paddingBottom: 0.8,
+                backgroundColor: colors.primary.blueShadesBlue_11,
+                borderRadius: borderRadii.lg,
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: colors.primary.yaleBlue,
+                  borderRadius: borderRadii.lg,
+                  flexDirection: 'row',
+                  paddingHorizontal: dimensions[1.5],
+                  paddingVertical: dimensions[1],
+                  alignItems: 'center',
+                }}
+              >
+                <SearchBottomTab
+                  color={colors.background.tidalGreen}
+                  size={dimensions[4]}
+                  sparkleColor={colors.background.tidalGreen}
+                />
+                <StyledText
+                  numberOfLines={1}
+                  variant="b2-m"
+                  style={{
+                    color: colors.typography.typoWhite,
+                    borderRadius: borderRadii.lg,
+                    marginLeft: dimensions[1],
+                    flexShrink: 1,
+                  }}
+                >
+                  {item.queryText}
+                </StyledText>
+              </View>
+            </View>
+          )}
+          <FastImage
+            // resizeMode="contain"
+            source={{ uri: photoUrl }}
+            style={{
+              backgroundColor: colors.background.arcticBlue,
+
+              flex: 1,
+              height: 180,
+              ...(item.queryText
+                ? {
+                    borderBottomLeftRadius: borderRadii.lg,
+                    borderBottomRightRadius: borderRadii.lg,
+                  }
+                : { borderRadius: borderRadii.lg, marginTop: dimensions[4] }),
+            }}
+          />
+          <View style={styles.itemNameContainer}>
+            <StyledText
+              numberOfLines={1}
+              style={styles.itemNameText}
+              variant="c1-m"
+            >
+              {item.otherUserProfile?.firstName},{' '}
+              {getAge(new Date(item.otherUserProfile?.dob))}
+            </StyledText>
+            {!!item.otherUserProfile?.isProfileVerified && (
+              <FastImage
+                source={require('@images/profile-verification-screen/verified-icon.webp')}
+                style={styles.verifiedIcon}
+              />
+            )}
+          </View>
+        </Pressable>
+      );
+    },
+    [logEvent, navigation]
+  );
+  useEffect(() => {
+    RnAnimated.timing(navSearchBarAnimationRef.current, {
+      toValue: isSearchBarOffScreen ? 0 : -48,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+  }, [isSearchBarOffScreen]);
   return (
     <ScreenFrame>
       <ImageBackground
@@ -1307,24 +1551,53 @@ const AISearchScreen = ({ navigation, route }) => {
       >
         <KeyboardAdjustableFrame
           key={initialSearchView ? 'initial' : 'search_results'}
+          disabled={source === 'GLOBAL'}
           extraPadding={!initialSearchView ? 0 : undefined}
           keyboardGap={source === 'GLOBAL' ? 0 : 4}
         >
           <View
-            style={[styles.mainContentContainer, { paddingBottom: bottom }]}
+            style={
+              source === 'GLOBAL'
+                ? { flex: 1 }
+                : {
+                    flex: 1,
+                    gap: 12,
+                    paddingHorizontal: dimensions[4],
+                    paddingVertical: dimensions[4],
+                  }
+            }
           >
             <View
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 0,
-                paddingTop: Math.max(top, dimensions[12]),
-                marginHorizontal: dimensions[4],
-                zIndex: 1,
-                backgroundColor: colors.background.arcticBlue,
-                paddingBottom: dimensions[4],
-                gap: dimensions[6],
+              style={[
+                {
+                  paddingTop: Math.max(top, dimensions[12]),
+                  paddingHorizontal: dimensions[4],
+                  zIndex: 2,
+                  backgroundColor: colors.background.arcticBlue,
+                  paddingBottom: dimensions[4],
+                  gap: dimensions[6],
+                  // elevation: 5,
+                  // shadowColor: SHADOW_COLOR,
+                  // shadowOffset: {
+                  //   width: 0,
+                  //   height: 0,
+                  // },
+                  // shadowOpacity: 0.32,
+                  // shadowRadius: 8,
+                },
+                source != 'GLOBAL'
+                  ? {
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                    }
+                  : {},
+              ]}
+              onLayout={(e) => {
+                if (source === 'GLOBAL') {
+                  setHeaderHeight(e.nativeEvent.layout.height);
+                }
               }}
             >
               <View style={styles.headerContainer}>
@@ -1355,13 +1628,21 @@ const AISearchScreen = ({ navigation, route }) => {
                 )}
 
                 <View style={styles.headingWrapper}>
-                  <OutlinedText shadowVariant="sm" variant="h2-pro">
-                    {initialSearchView
-                      ? source === 'SCHMOOZED_YOU'
-                        ? 'AI Search'
-                        : 'People finder'
-                      : 'Results'}
-                  </OutlinedText>
+                  <View
+                    style={{
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    {initialSearchView ? (
+                      <OutlinedText variant="h2-pro">
+                        {source === 'SCHMOOZED_YOU'
+                          ? 'AI Search'
+                          : 'People finder'}
+                      </OutlinedText>
+                    ) : (
+                      <StyledText variant="h3">Results</StyledText>
+                    )}
+                  </View>
                 </View>
                 <View style={styles.headerActionsContainer}>
                   {!!undoProfile && source == 'GLOBAL' && (
@@ -1441,49 +1722,83 @@ const AISearchScreen = ({ navigation, route }) => {
                     >
                       <SearchHistoryIcon />
                     </Pressable>
-                  ) : null}
+                  ) : (
+                    !isSearchFetching &&
+                    !!initialSearchView && (
+                      <Pressable
+                        hitSlop={8}
+                        onPress={() => {
+                          Keyboard.dismiss();
+                          inspirationsSheetRef.current?.present();
+                        }}
+                      >
+                        <TipsIcon />
+                      </Pressable>
+                    )
+                  )}
                 </View>
               </View>
-              {!!revealedProfilesCount &&
-                source === 'GLOBAL' &&
-                !matchExplored &&
-                !isSearchFetching &&
-                !!initialSearchView && (
-                  <TouchableOpacity
-                    style={styles.revealedProfilesButton}
+            </View>
+            {source === 'GLOBAL' && (
+              <RnAnimated.View
+                style={[
+                  {
+                    position: 'absolute',
+                    top: headerHeight,
+                    left: 0,
+                    right: 0,
+                    paddingHorizontal: dimensions[4],
+                    paddingBottom: dimensions[4],
+                    backgroundColor: colors.background.arcticBlue,
+                    zIndex: 1,
+
+                    transform: [
+                      { translateY: navSearchBarAnimationRef.current },
+                    ],
+                  },
+                  revealedProfilesCount ? { marginBottom: dimensions[4] } : {},
+                ]}
+              >
+                <View style={styles.stickySearchBar}>
+                  <Pressable
+                    style={styles.stickySearchInput}
                     onPress={() => {
-                      navigation.navigate('RevealPendingMatches');
-                      logEvent(
-                        EventEnum.AISearchScreen,
-                        'Unreacted Revealed Profiles CTA'
-                      );
+                      mainFlatListRef.current?.scrollToOffset({
+                        offset: 0,
+                        animated: true,
+                      });
+                      EventRegister.emit('open_keyboard');
                     }}
                   >
-                    <View style={styles.revealedProfilesLeftContent}>
-                      {revealPendingMatchesData?.pages?.[0]?.pendingMatches
-                        ?.slice(0, 2)
-                        .map((match, index) => (
-                          <FastImage
-                            key={match.otherUserProfile.userId}
-                            source={{
-                              uri: match.otherUserProfile.userMedia[0]
-                                ?.photoUrl,
-                            }}
-                            style={[
-                              styles.revealedProfileAvatar,
-                              index === 1 &&
-                                styles.revealedProfileAvatarOverlap,
-                            ]}
-                          />
-                        ))}
-                      <StyledText>
-                        {`Revealed profiles (${revealedProfilesCount})`}
-                      </StyledText>
-                    </View>
-                    <ArrowIcon color={colors.primary.yaleBlue} />
-                  </TouchableOpacity>
-                )}
-            </View>
+                    <StyledText
+                      numberOfLines={1}
+                      variant="b1"
+                      style={{
+                        color: searchTerm
+                          ? colors.typography.onyx
+                          : colors.typography.tDisabled,
+                      }}
+                    >
+                      {searchTerm || stickyPlaceholder.current}
+                    </StyledText>
+                  </Pressable>
+                  <Pressable
+                    disabled={searchTerm.length < 2}
+                    hitSlop={16}
+                    onPress={() => handleSubmit()}
+                  >
+                    <SearchIcon
+                      size={dimensions[4]}
+                      color={
+                        searchTerm.length < 2
+                          ? colors.typography.blueDisabled
+                          : colors.primary.yaleBlue
+                      }
+                    />
+                  </Pressable>
+                </View>
+              </RnAnimated.View>
+            )}
             {matchExplored ? (
               <MatchesExplored searchAgain={searchAgain} />
             ) : null}
@@ -1494,47 +1809,228 @@ const AISearchScreen = ({ navigation, route }) => {
                   <Show
                     fallback={
                       source === 'GLOBAL' ? (
-                        <View style={styles.suggestionSectionContainer}>
-                          <SuggestionSearchView
-                            onSuggestionPress={async (term: string) => {
-                              isSuggestedQuery.current = true;
-                              setSearchTerm(term);
-                              await new Promise((resolve) =>
-                                setTimeout(resolve, 500)
-                              );
-                              handleSubmit({
-                                isQuickAction: true,
-                                query: term,
-                              });
-                              logEvent(
-                                EventEnum.AISearchScreen,
-                                'Quick Action Button',
-                                {
-                                  history_cta_visible: isSearchHistoryAvailable,
-                                  syProfiles: syGrid.reduce(
-                                    (acc, curr) =>
-                                      acc + (curr?.data?.length || 0),
-                                    0
-                                  ),
-                                  pokeProfiles: pokeProfiles?.length,
-                                  search_query: term,
-                                  no_of_results: aiSearchResults?.length ?? 0,
-                                  ai_search_type: source,
-                                  source: sourceForEvent,
-                                }
-                              );
-                            }}
-                          />
-                          <View style={styles.suggestionArrowDivider}>
-                            <ArrowDivider width={150} />
-                          </View>
-                          <SearchBar
-                            searchTerm={searchTerm}
-                            source={source}
-                            onChangeText={handleSearch}
-                            onSubmit={handleSubmit}
-                          />
-                        </View>
+                        <FlatList
+                          ref={mainFlatListRef}
+                          data={profiles}
+                          numColumns={NUM_COLUMNS}
+                          renderItem={renderReveledProfiles}
+                          scrollEventThrottle={100}
+                          showsVerticalScrollIndicator={false}
+                          ListFooterComponent={
+                            isFetchingNextPage ? (
+                              <ActivityIndicator
+                                color={colors.primary.yaleBlue}
+                                style={{ paddingVertical: dimensions[4] }}
+                              />
+                            ) : revealedProfilesCount > 0 ? (
+                              <View
+                                style={{
+                                  height: dimensions[20],
+                                  width: '100%',
+                                  backgroundColor: colors.background.white,
+                                }}
+                              />
+                            ) : null
+                          }
+                          ListHeaderComponent={
+                            <>
+                              <View style={styles.suggestionSectionContainer}>
+                                <View
+                                  style={{
+                                    gap: dimensions[4],
+                                  }}
+                                >
+                                  <View
+                                    style={{
+                                      flexDirection: 'row',
+                                      alignItems: 'center',
+                                      marginTop: dimensions[4],
+                                    }}
+                                  >
+                                    <SearchWithBlueSparkle
+                                      color={colors.primary.yaleBlue}
+                                      size={dimensions[4]}
+                                    />
+                                    <StyledText
+                                      variant="b2-m"
+                                      style={{
+                                        marginLeft: dimensions[1],
+                                        color: colors.typography.onyx,
+                                      }}
+                                    >
+                                      Search your type of people directly here
+                                    </StyledText>
+                                  </View>
+                                  <View>
+                                    <SearchBar
+                                      searchTerm={searchTerm}
+                                      source={source}
+                                      onChangeText={handleSearch}
+                                      onSubmit={handleSubmit}
+                                    />
+                                  </View>
+                                </View>
+                                <View style={styles.suggestionArrowDivider}>
+                                  <ArrowDivider width={150} />
+                                </View>
+                                <View
+                                  onLayout={(e) => {
+                                    const { y, height } = e.nativeEvent.layout;
+                                    searchBarBottomY.current = y + height;
+                                  }}
+                                >
+                                  <SuggestionSearchView
+                                    onSuggestionPress={async (term: string) => {
+                                      isSuggestedQuery.current = true;
+                                      setSearchTerm(term);
+                                      await new Promise((resolve) =>
+                                        setTimeout(resolve, 500)
+                                      );
+                                      handleSubmit({
+                                        isQuickAction: true,
+                                        query: term,
+                                      });
+                                      logEvent(
+                                        EventEnum.AISearchScreen,
+                                        'Quick Action Button',
+                                        {
+                                          history_cta_visible:
+                                            isSearchHistoryAvailable,
+                                          syProfiles: syGrid.reduce(
+                                            (acc, curr) =>
+                                              acc + (curr?.data?.length || 0),
+                                            0
+                                          ),
+                                          pokeProfiles: pokeProfiles?.length,
+                                          search_query: term,
+                                          no_of_results:
+                                            aiSearchResults?.length ?? 0,
+                                          ai_search_type: source,
+                                          source: sourceForEvent,
+                                        }
+                                      );
+                                    }}
+                                  />
+                                </View>
+                              </View>
+
+                              {revealedProfilesCount ? (
+                                <View
+                                  style={{
+                                    backgroundColor: colors.background.white,
+                                    overflow: 'visible',
+                                    paddingHorizontal: dimensions[4],
+                                  }}
+                                  onLayout={(e) => {
+                                    const { y, height } = e.nativeEvent.layout;
+                                    revealedSectionBottomY.current = y + height;
+                                  }}
+                                >
+                                  <View
+                                    style={{
+                                      alignItems: 'center',
+                                      flex: 1,
+                                      flexDirection: 'row',
+                                      justifyContent: 'center',
+                                      overflow: 'visible',
+                                      zIndex: 1,
+                                      transform: [{ translateY: -18 }],
+                                    }}
+                                  >
+                                    <ArrowNotchIcon
+                                      style={{
+                                        transform: [
+                                          { translateY: 5 },
+                                          { translateX: 5 },
+                                        ],
+                                      }}
+                                    />
+                                    <LinearGradient
+                                      colors={['#BDD5E5', '#DEEDF7', '#BDD5E5']}
+                                      end={{ x: 1, y: 0.5 }}
+                                      locations={[0, 0.5018, 1]}
+                                      start={{ x: 0, y: 0.5 }}
+                                      style={{
+                                        borderRadius: dimensions[1],
+                                        paddingHorizontal: dimensions[5],
+                                        paddingVertical: dimensions[1],
+                                      }}
+                                    >
+                                      <StyledText
+                                        variant="c1-m"
+                                        style={{
+                                          color:
+                                            colors.primary.blueShadesBlue_2,
+                                          letterSpacing: 1,
+                                        }}
+                                      >
+                                        {'Revealed profiles'.toUpperCase()} (
+                                        {revealedProfilesCount})
+                                      </StyledText>
+                                    </LinearGradient>
+                                    <ArrowNotchIcon
+                                      style={{
+                                        transform: [
+                                          { rotate: '180deg' },
+                                          { translateY: -5 },
+                                          { translateX: 5 },
+                                        ],
+                                      }}
+                                    />
+                                  </View>
+                                  <StyledText variant="b2-b">
+                                    Recently revealed profiles
+                                  </StyledText>
+                                </View>
+                              ) : source === 'GLOBAL' &&
+                                initialSearchView &&
+                                !isKeyboardOpen &&
+                                revealedProfilesCount === 0 &&
+                                !isSearchFetching &&
+                                !matchExplored ? (
+                                <View
+                                  style={{
+                                    marginHorizontal: dimensions[4],
+                                    marginBottom: bottom + dimensions[8],
+                                    overflow: 'hidden',
+                                    backgroundColor:
+                                      colors.primary.blueShadesBlue_10,
+                                    borderRadius: borderRadii.md,
+                                  }}
+                                >
+                                  {renderInspirationsV2()}
+                                </View>
+                              ) : null}
+                            </>
+                          }
+                          keyExtractor={(item) =>
+                            item.otherUserProfile.userId.toString()
+                          }
+                          onEndReachedThreshold={0.5}
+                          onEndReached={() => {
+                            if (hasNextPage && !isFetchingNextPage) {
+                              fetchNextPage();
+                            }
+                          }}
+                          onScroll={(e) => {
+                            const scrollY = e.nativeEvent.contentOffset.y;
+                            const isOff = scrollY > searchBarBottomY.current;
+                            if (isOff !== isSearchBarOffScreenRef.current) {
+                              isSearchBarOffScreenRef.current = isOff;
+                              setIsSearchBarOffScreen(isOff);
+                            }
+                            const isRevealedOff =
+                              revealedSectionBottomY.current > 0 &&
+                              scrollY > revealedSectionBottomY.current;
+                            if (
+                              isRevealedOff !==
+                              isRevealedSectionOffScreenRef.current
+                            ) {
+                              isRevealedSectionOffScreenRef.current =
+                                isRevealedOff;
+                            }
+                          }}
+                        />
                       ) : (
                         <View style={styles.searchResultsContainer}>
                           <StyledText
@@ -1580,9 +2076,8 @@ const AISearchScreen = ({ navigation, route }) => {
                             </StyledText>
                           }
                           contentContainerStyle={{
-                            paddingTop:
-                              Math.max(top, dimensions[12]) + dimensions[6],
-                            paddingBottom: bottom,
+                            paddingBottom: _bottom,
+                            paddingTop: top,
                           }}
                           keyExtractor={(item) =>
                             item.otherUserProfile.userId.toString()
@@ -1610,9 +2105,9 @@ const AISearchScreen = ({ navigation, route }) => {
                             </StyledText>
                           }
                           contentContainerStyle={{
-                            paddingTop:
-                              Math.max(top, dimensions[12]) + dimensions[6],
-                            paddingBottom: bottom,
+                            paddingBottom: bottom + dimensions[12],
+                            paddingHorizontal: dimensions[4],
+                            paddingTop: dimensions[4],
                           }}
                         />
                       )}
@@ -1620,7 +2115,6 @@ const AISearchScreen = ({ navigation, route }) => {
                   </Show>
                 }
               >
-                <View style={styles.lottieFlex} />
                 <LottieView
                   autoPlay
                   loop
@@ -1631,19 +2125,27 @@ const AISearchScreen = ({ navigation, route }) => {
                       : { uri: GLOBAL_SEARCH_SEARCH_LOTTIE }
                   }
                 />
-                <View style={styles.lottieFlex} />
-                {renderInspirations()}
+                <FastImage
+                  source={require('@images/people-finder/searching-people-finder.webp')}
+                  style={{ flex: 1, width: '100%' }}
+                />
               </Show>
             )}
           </View>
           {!matchExplored && source == 'SCHMOOZED_YOU' && (
             <Show when={initialSearchView}>
-              <SearchBar
-                searchTerm={searchTerm}
-                source={source}
-                onChangeText={handleSearch}
-                onSubmit={handleSubmit}
-              />
+              <View
+                style={
+                  bottomTabBarHeight == null ? { paddingBottom: _bottom } : {}
+                }
+              >
+                <SearchBar
+                  searchTerm={searchTerm}
+                  source={source}
+                  onChangeText={handleSearch}
+                  onSubmit={handleSubmit}
+                />
+              </View>
             </Show>
           )}
         </KeyboardAdjustableFrame>
@@ -1685,6 +2187,9 @@ const AISearchScreen = ({ navigation, route }) => {
           <NoSearchResultsBottomSheet searchTerm={searchTerm} />
         </BottomSheet>
       )}
+      <BottomSheet ref={inspirationsSheetRef}>
+        {renderInspirationsV2()}
+      </BottomSheet>
       <BottomSheet ref={piAccuracyFeedbackSheetRef}>
         <PIAccuracyFeedbackSheet
           baseButtonLabel="Send feedback"
@@ -1803,13 +2308,12 @@ const styles = StyleSheet.create({
   },
   input: {
     ...textVariants.b1,
-    maxHeight: 150,
+    maxHeight: 8 * textVariants.b1.lineHeight,
     textAlignVertical: 'top',
   },
-  inspirationContainer: {
-    backgroundColor: colors.primary.blueShadesBlue_10,
+  inspirationContainerV2: {
     borderRadius: borderRadii.md,
-    gap: dimensions[3],
+    gap: dimensions[4],
     padding: dimensions[4],
   },
   inspirationSubtitle: {
@@ -1837,15 +2341,7 @@ const styles = StyleSheet.create({
     height: 171,
     width: '100%',
   },
-  lottieFlex: {
-    flex: 1,
-  },
-  mainContentContainer: {
-    flex: 1,
-    gap: 12,
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[4],
-  },
+
   matchesExploredButton: {
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.md,
@@ -1933,13 +2429,7 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  revealedGradient2: {
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
+
   revealedOverlayContainer: {
     alignItems: 'center',
     borderRadius: 12,
@@ -1951,49 +2441,25 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  revealedProfileAvatar: {
-    borderColor: colors.greenShades.gShadesGreen_10,
-    borderRadius: 14,
-    borderWidth: 1.2,
-    height: 28,
-    width: 28,
-  },
-  revealedProfileAvatarOverlap: {
-    marginLeft: -dimensions[4],
-  },
-  revealedProfilesButton: {
-    alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_11,
-    borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: borderRadii.sm,
-    borderWidth: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[3],
-  },
-  revealedProfilesLeftContent: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[2],
-  },
+
   searchBarLottie: {
     aspectRatio: 25 / 8,
     width: Dimensions.get('window').width,
   },
   searchBarWrapper: {
-    backgroundColor: colors.primary.blueShadesBlue_10,
+    backgroundColor: colors.background.white,
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.sm,
     borderWidth: borderWidths.thick,
     gap: dimensions[2],
     marginBottom: dimensions[2],
-    marginHorizontal: dimensions[2],
+    // marginHorizontal: dimensions[2],
     paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[2],
-    paddingTop: dimensions[2],
+    paddingTop: dimensions[1.5],
   },
   searchResultHeader: {
+    flexShrink: 1,
     marginBottom: dimensions[2],
     marginLeft: dimensions[3],
   },
@@ -2003,13 +2469,33 @@ const styles = StyleSheet.create({
   searchTermHighlight: {
     color: colors.primary.yaleBlue,
   },
+  stickySearchBar: {
+    alignItems: 'center',
+    backgroundColor: colors.background.white,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.lg,
+    borderWidth: borderWidths.thick,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    // marginBottom: dimensions[2],
+    // marginHorizontal: dimensions[4],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
+  stickySearchInput: {
+    ...textVariants.b1,
+    flex: 1,
+  },
   suggestionArrowDivider: {
     alignSelf: 'center',
-    marginVertical: dimensions[4],
+    marginBottom: dimensions[2],
   },
   suggestionSectionContainer: {
-    flex: 1,
-    justifyContent: 'center',
+    backgroundColor: colors.background.arcticBlue,
+    gap: dimensions[3],
+    paddingBottom: dimensions[10],
+    paddingHorizontal: dimensions[4],
+    // justifyContent: 'center',
   },
   undoIcon: {
     bottom: 2,
@@ -2018,7 +2504,7 @@ const styles = StyleSheet.create({
   verifiedIcon: {
     aspectRatio: 1,
     marginLeft: dimensions[1],
-    marginTop: dimensions[0.5],
+    marginTop: dimensions[1] + 1,
     width: dimensions[2.5],
   },
 });
@@ -2061,7 +2547,27 @@ const SearchBar = React.memo<{
   );
   const placeholder = placeHolderRef.current;
   const inputRef = useRef<TextInput>(null);
-  const [inputHeight, setInputHeight] = useState(56);
+  const inputShakeX = useSharedValue(0);
+  const inputShakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: inputShakeX.value }],
+  }));
+  const handleChangeText = (text: string) => {
+    const emojiRegex = /\p{Emoji}/u;
+    const hasEmoji = emojiRegex.test(text);
+    if (text.length >= 180 || hasEmoji) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
+      inputShakeX.value = withSequence(
+        withTiming(-2, { duration: 50 }),
+        withTiming(2, { duration: 50 }),
+        withTiming(-1, { duration: 50 }),
+        withTiming(1, { duration: 50 }),
+        withTiming(0, { duration: 50 })
+      );
+    }
+    if (!hasEmoji) {
+      onChangeText(text);
+    }
+  };
   useEffect(() => {
     EventRegister.addEventListener('open_keyboard', () => {
       setTimeout(() => {
@@ -2072,15 +2578,6 @@ const SearchBar = React.memo<{
       EventRegister.removeEventListener('open_keyboard');
     };
   }, []);
-  const handleContentSizeChange = useCallback(
-    (event: { nativeEvent: { contentSize: { height: number } } }) => {
-      const height = event.nativeEvent.contentSize.height;
-      if (height !== inputHeight) {
-        setInputHeight(Math.max(56, Math.min(height, 150)));
-      }
-    },
-    [inputHeight]
-  );
   return (
     <View>
       {source === 'SCHMOOZED_YOU' && (
@@ -2092,60 +2589,73 @@ const SearchBar = React.memo<{
           style={styles.searchBarLottie}
         />
       )}
-
-      <View style={styles.searchBarWrapper}>
-        <TextInput
-          ref={inputRef}
-          autoFocus
-          multiline
-          autoCapitalize="none"
-          autoCorrect={false}
-          numberOfLines={8}
-          placeholderTextColor={colors.typography.tDisabled}
-          returnKeyType="search"
-          textAlignVertical="top"
-          value={searchTerm}
-          placeholder={
-            source === 'SCHMOOZED_YOU'
-              ? 'Find a guy with specs'
-              : placeholder || ''
-          }
+      <Pressable
+        onPress={() => {
+          inputRef.current?.focus();
+        }}
+      >
+        <Animated.View
           style={[
-            styles.input,
-            {
-              minHeight: inputHeight,
-            },
+            styles.searchBarWrapper,
+            inputShakeStyle,
+            source === 'SCHMOOZED_YOU'
+              ? { marginHorizontal: dimensions[4] }
+              : {},
           ]}
-          onChangeText={onChangeText}
-          onContentSizeChange={handleContentSizeChange}
-          onSubmitEditing={() => {
-            inputRef.current?.blur();
-            onSubmit();
-          }}
-        />
-        <View style={styles.buttonWrapper}>
-          <PrimaryButton
-            borderWidth={searchTerm.length < 2 ? 1.2 : 0}
-            isDisabled={searchTerm.length < 2}
-            label="Search"
-            size="md"
-            icon={
-              <SearchIcon
-                size={dimensions[3]}
-                color={
-                  searchTerm.length < 2
-                    ? colors.typography.blueDisabled
-                    : colors.background.white
-                }
-              />
+        >
+          <TextInput
+            ref={inputRef}
+            multiline
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={180}
+            placeholderTextColor={colors.typography.tDisabled}
+            returnKeyType="search"
+            scrollEnabled={false}
+            style={styles.input}
+            textAlignVertical="top"
+            value={searchTerm}
+            placeholder={
+              source === 'SCHMOOZED_YOU'
+                ? 'Find a guy with specs'
+                : placeholder || ''
             }
-            onPress={() => {
+            onChangeText={handleChangeText}
+            onSubmitEditing={() => {
               inputRef.current?.blur();
               onSubmit();
             }}
           />
-        </View>
-      </View>
+          <View style={styles.buttonWrapper}>
+            <PrimaryButton
+              borderWidth={0}
+              isDisabled={searchTerm.length < 2}
+              label="Search"
+              size={'sm'}
+              style={{ paddingHorizontal: 8 }}
+              variant={searchTerm.length < 2 ? 'lightBlue' : 'blue'}
+              wrapperStyle={{ width: 79 }}
+              _labelStyle={{
+                marginBottom: dimensions[0.5],
+              }}
+              icon={
+                <SearchIcon
+                  size={dimensions[3]}
+                  color={
+                    searchTerm.length < 2
+                      ? colors.typography.blueDisabled
+                      : colors.background.white
+                  }
+                />
+              }
+              onPress={() => {
+                inputRef.current?.blur();
+                onSubmit();
+              }}
+            />
+          </View>
+        </Animated.View>
+      </Pressable>
     </View>
   );
 });
