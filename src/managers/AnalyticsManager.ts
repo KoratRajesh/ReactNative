@@ -28,6 +28,7 @@ class AnalyticsManager {
   static sessionId: string;
   static dateTime = new Date();
   static eventCount = 0;
+  static mixPanelInitialised = false;
   static startedRecording = false;
   static deviceKey = '';
   static adjustInviteUrl = 'https://schmooze.go.link?adj_t=1kqbdl6e';
@@ -38,14 +39,32 @@ class AnalyticsManager {
     [AppsFlyerCampaignEnum.CrushInvite]: 'adj_label',
     [AppsFlyerCampaignEnum.BffInvite]: 'adj_label',
   };
+
+  static initializeMixpanel = async () => {
+    if (!this.mixPanelInitialised) {
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
+      AnalyticsManager.mixpanel.init();
+      this.mixPanelInitialised = true;
+    }
+  };
   static initialize = async () => {
+    const isOnboardingCompleted = primitiveStorage.getBoolean(
+      StorageKeys.IsOnboardingComplete
+    );
+
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
-    AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, !!authToken);
+    if (isOnboardingCompleted) {
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, !!authToken);
+      AnalyticsManager.mixpanel.init();
+      this.mixPanelInitialised = true;
+    }
     AnalyticsManager.webEngage = new WebEngage();
-    AnalyticsManager.mixpanel.init();
+
     AnalyticsManager.sessionId = Crypto.randomUUID();
-    Platform.OS === 'ios' &&
-      AnalyticsManager.mixpanel.setFlushOnBackground(true);
+    if (AnalyticsManager.mixpanel) {
+      Platform.OS === 'ios' &&
+        AnalyticsManager.mixpanel.setFlushOnBackground(true);
+    }
     AppState.addEventListener('change', (status) => {
       if (status === 'active') {
         AnalyticsManager.checkSessionState();
@@ -61,17 +80,23 @@ class AnalyticsManager {
     name,
     user_id,
   }: AnalyticsUserProperties) => {
-    this.mixpanel.identify(user_id.toString());
+    if (this.mixpanel) {
+      this.mixpanel.identify(user_id.toString());
+    }
     RNUxcam.default.setUserIdentity(user_id.toString());
     crashlytics().setUserId(user_id.toString());
     const installedApps = await checkInstalledApps();
-    this.mixpanel.getPeople().set({
-      installedApps: installedApps,
-    });
-    if (name) {
-      this.mixpanel.registerSuperProperties({
-        firstName: name,
+    if (this.mixpanel) {
+      this.mixpanel.getPeople().set({
+        installedApps: installedApps,
       });
+    }
+    if (name) {
+      if (this.mixpanel) {
+        this.mixpanel.registerSuperProperties({
+          firstName: name,
+        });
+      }
       this.webEngage.user.setFirstName(name);
       RNUxcam.default.setUserProperty('name', name);
       crashlytics().setAttributes({
@@ -90,6 +115,10 @@ class AnalyticsManager {
   }: MixpanelProperties) => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (!authToken) return;
+    const isOnboardingCompleted = primitiveStorage.getBoolean(
+      StorageKeys.IsOnboardingComplete
+    );
+    if (!isOnboardingCompleted) return;
     const { deviceKey } = await getDeviceKey();
     let uxCamUrl;
     try {
@@ -114,7 +143,9 @@ class AnalyticsManager {
   };
 
   static resetProperties = () => {
-    this.mixpanel.reset();
+    if (this.mixpanel) {
+      this.mixpanel.reset();
+    }
   };
 
   static registerWebEngageNotificationOnClickCallback = ({

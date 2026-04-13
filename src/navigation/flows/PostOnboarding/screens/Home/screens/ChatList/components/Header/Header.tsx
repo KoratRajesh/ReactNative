@@ -1,5 +1,5 @@
 import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
-import { useAvailableCommunitiesQuery, useChatUnreadQuery } from '@hooks';
+import { useChatUnreadQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../types';
 import { Props } from './types';
@@ -22,8 +22,7 @@ const Header = ({
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { data: unreadData } = useChatUnreadQuery();
-  const { data: communityData } = useAvailableCommunitiesQuery({});
-  const showCommunityTab = (communityData?.data.length ?? 0) > 0;
+  const showCommunityTab = false;
   const TABS = getChatTabs(showCommunityTab);
 
   const navigateToArchiveScreen = () => {
@@ -39,7 +38,6 @@ const Header = ({
         borderBottomRightRadius: borderRadii.xl,
         borderBottomLeftRadius: borderRadii.xl,
         gap: dimensions[3],
-        paddingBottom: dimensions[4],
       }}
     >
       <View style={styles.header}>
@@ -82,7 +80,7 @@ const Header = ({
           />
         </Pressable>
       </ScrollView>
-      {selectedTab === 'Matches' && <NewMatchesSection />}
+      <NewMatchesSection visible={selectedTab === 'Matches'} />
     </LinearGradient>
   );
 };

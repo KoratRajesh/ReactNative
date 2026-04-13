@@ -543,6 +543,7 @@ const useAuth = create<Auth>((set, get) => ({
     const { deviceKey } = await getDeviceKey();
     try {
       await signOut({ authToken: token, deviceKey });
+      AnalyticsManager.resetProperties();
       primitiveStorage.clearAll();
       primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       AsyncStorage.clear();
@@ -554,6 +555,7 @@ const useAuth = create<Auth>((set, get) => ({
       });
       queryClient.clear();
     } catch (e) {
+      AnalyticsManager.resetProperties();
       primitiveStorage.clearAll();
       primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       AsyncStorage.clear();
@@ -594,6 +596,7 @@ const useAuth = create<Auth>((set, get) => ({
       }
       await GoogleSignin.signOut();
       await auth().signOut();
+      AnalyticsManager.resetProperties();
       primitiveStorage.clearAll();
       primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       AsyncStorage.clear();
