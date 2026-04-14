@@ -51,6 +51,7 @@ import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
+import { MatchMakerIntroCard } from '../MatchMakerIntroCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -422,6 +423,11 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <CuratedProfilesCard isFirstCard={isFirstCard} />;
+          break;
+        case 'match_maker_intro':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <MatchMakerIntroCard isFirstCard={isFirstCard} />;
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';
