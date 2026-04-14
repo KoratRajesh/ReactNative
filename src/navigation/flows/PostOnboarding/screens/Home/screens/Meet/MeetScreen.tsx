@@ -3,7 +3,6 @@ import * as Haptics from 'expo-haptics';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { withTiming } from 'react-native-reanimated';
 import {
-  ArrowDivider,
   ArrowIcon,
   BottomSheet,
   BottomSheetRef,
@@ -11,7 +10,6 @@ import {
   OutlinedText,
   ScreenFrame,
   Show,
-  StyledGradientText,
   StyledText,
 } from '@components';
 import { ClickedCuratedNotifyMe, Props } from './types';
@@ -21,6 +19,7 @@ import {
   MeetFooterVoiceCard,
   MeetShimmerList,
   ProfileSection,
+  VoiceInsightView,
 } from './components';
 import {
   MatchProfile,
@@ -495,6 +494,15 @@ const MeetScreen = ({ navigation, route }: Props) => {
     navigation.navigate('RevealOraclePendingMatches');
   }, [logMeetScreenEvent, navigation]);
 
+  const onPressVoiceInsight = useCallback(() => {
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {
+        section: 'All',
+      },
+    });
+  }, [navigation]);
+
   const headerComponent = useMemo(
     () => (
       <View style={styles.headerContainer}>
@@ -507,32 +515,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
             onPress={onPressRevealedProfiles}
           />
         </Show>
+        <VoiceInsightView onPress={onPressVoiceInsight} />
         <Show when={!showReactedtoallprofiles}>
-          <View style={styles.curatedTitleWrapper}>
-            <View style={{ opacity: 0.5 }}>
-              <ArrowDivider width={50} />
-            </View>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/common/green-leaf.webp')}
-              style={styles.leftLeaf}
-            />
-            <StyledGradientText
-              colors={['#E1F5A2', '#8DCFA3']}
-              style={styles.curatedTitleText}
-              variant="h2"
-            >
-              Curated profiles
-            </StyledGradientText>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/common/green-leaf.webp')}
-              style={styles.rightLeaf}
-            />
-            <View style={{ opacity: 0.5 }}>
-              <ArrowDivider width={50} />
-            </View>
-          </View>
+          <StyledText style={styles.curatedTitleText} variant="h2">
+            Curated profiles
+          </StyledText>
         </Show>
       </View>
     ),
@@ -541,6 +528,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       onPressRevealedProfiles,
       revealPendingMatches?.pages,
       revealedProfilesCount,
+      onPressVoiceInsight,
     ]
   );
 

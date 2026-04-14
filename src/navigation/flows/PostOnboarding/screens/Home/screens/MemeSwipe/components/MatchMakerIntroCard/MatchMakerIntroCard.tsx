@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   buttonItem: { flex: 1 },
   buttonRow: {
     flexDirection: 'row',
-    gap: dimensions[5],
+    gap: dimensions[3],
   },
   cardFrame: { borderWidth: 0 },
   progressBar: {

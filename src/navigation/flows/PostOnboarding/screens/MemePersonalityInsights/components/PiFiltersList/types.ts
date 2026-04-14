@@ -7,6 +7,7 @@ export interface Props {
   onPressInfo: () => void;
   onTapAddMoreInsight: () => void;
   onPressSeePreview: () => void;
+  selectedFilter?: InsightFilter;
 }
 
 export type InsightFilter =

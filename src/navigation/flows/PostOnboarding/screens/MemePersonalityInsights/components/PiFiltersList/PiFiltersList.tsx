@@ -11,13 +11,16 @@ import {
   Dimensions,
   FlatList,
   Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   Platform,
+  Pressable,
   View,
 } from 'react-native';
 
 import { MemeInsight } from '@api/v2/meme-insights/types';
-import { Show } from '@components';
-import { dimensions } from '@foundation';
+import { QuestionIcon, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
 import { addScreenshotListener } from 'react-native-detector';
 import Toast from 'react-native-toast-message';
 import AddInsightInProfileModal from '../AddInsightInProfileModal';
@@ -33,12 +36,12 @@ const { height } = Dimensions.get('window');
 
 const PiFiltersList = ({
   onTapShareWithFriends,
-  // onTapShareFeedback,
   tabTitle,
   onPressInfo,
   onTapAddPi,
   onTapAddMoreInsight,
   onPressSeePreview,
+  selectedFilter,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -58,7 +61,9 @@ const PiFiltersList = ({
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
-  const isEmpty = myInsights.length === 0 && tabTitle === 'Visible on profile';
+  const isEmpty =
+    (selectedFilter || tabTitle) === 'Visible on profile' &&
+    myInsights.length === 0;
   const getInsightsType = (
     tab: InsightFilter
   ): 'ALL' | 'RELATABLE' | 'NOT_REACTED' | undefined => {
@@ -73,7 +78,9 @@ const PiFiltersList = ({
         return undefined;
     }
   };
-  const insightsType = getInsightsType(tabTitle) ?? 'ALL';
+
+  const effectiveTab = selectedFilter || tabTitle;
+  const insightsType = getInsightsType(effectiveTab) ?? 'ALL';
 
   const {
     data: insightData,
@@ -82,7 +89,7 @@ const PiFiltersList = ({
     isFetchingNextPage,
   } = usePaginatedMemeInsightsQuery({
     insights_type: insightsType,
-    enabled: tabTitle !== 'Visible on profile',
+    enabled: effectiveTab !== 'Visible on profile',
   });
 
   const type =
@@ -92,10 +99,11 @@ const PiFiltersList = ({
       ? 'relatable'
       : 'notReacted';
   const filteredData = useMemo(() => {
-    if (tabTitle === 'Visible on profile') return myInsights;
+    const current = selectedFilter || tabTitle;
+    if (current === 'Visible on profile') return myInsights;
     if (!insightData?.pages) return [];
     return insightData.pages.flatMap((page) => page.insights?.[type] ?? []);
-  }, [insightData?.pages, myInsights, tabTitle, type]);
+  }, [selectedFilter, tabTitle, insightData?.pages, type, myInsights]);
 
   //Load More Insights... (triggered on scroll) ===>
   const loadMore = () => {
@@ -266,21 +274,53 @@ const PiFiltersList = ({
   }, [cardHeights]);
 
   useEffect(() => {
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+    setActiveIndex(0);
+  }, [selectedFilter]);
+
+  const autoScrollPerformed = useRef(false);
+
+  useEffect(() => {
+    if (autoScrollPerformed.current || !autoScrollRef.current) return;
+
     const timeout = setTimeout(() => {
-      const heights = cardHeights;
-      if (activeIndex === 0 && autoScrollRef.current) {
+      if (
+        activeIndex === 0 &&
+        autoScrollRef.current &&
+        !autoScrollPerformed.current
+      ) {
+        const heights = cardHeights;
         setActiveIndex(1);
         flatListRef.current?.scrollToOffset({
           offset: heights[0] || 200,
           animated: true,
         });
+        autoScrollPerformed.current = true;
+        autoScrollRef.current = false;
       }
-      autoScrollRef.current = false;
     }, 2000);
     return () => {
       clearTimeout(timeout);
     };
-  }, [activeIndex, cardHeights, offsets]);
+  }, [activeIndex, cardHeights]);
+
+  const updateActiveIndex = (offsetY: number) => {
+    let closestIndex = 0;
+    let minDistance = Number.MAX_VALUE;
+
+    offsets.forEach((offset, index) => {
+      const distance = Math.abs(offset - offsetY);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    if (closestIndex !== activeIndexRef.current) {
+      setActiveIndex(closestIndex);
+    }
+    return closestIndex;
+  };
 
   const renderItem = useCallback(
     ({ index }) => {
@@ -333,13 +373,18 @@ const PiFiltersList = ({
             <View style={styles.cardsWrap}>
               <PiListHeaderCard
                 isInFocus={activeIndex === index}
-                tabTitle={tabTitle}
+                tabTitle={selectedFilter ?? tabTitle}
                 onPressInfo={onPressInfo}
                 onPressSeePreview={onPressSeePreview}
               />
             </View>
           ) : index !== filteredData.length + 1 ? (
-            <View style={styles.cardsWrap}>
+            <View
+              style={[
+                styles.cardsWrap,
+                index > 0 && { paddingTop: dimensions[10] },
+              ]}
+            >
               <PersonalityInsightsMainCard
                 insight={filteredData[index - 1]}
                 onTapAddMore={onTapAddMoreInsight}
@@ -369,8 +414,17 @@ const PiFiltersList = ({
       onTapAddMoreInsight,
       onTapShareWithFriends,
       onTapRemove,
+      selectedFilter,
     ]
   );
+  const titleInfoText =
+    effectiveTab === 'That’s me'
+      ? 'To review insights'
+      : effectiveTab === 'To review'
+      ? 'Pending insights'
+      : effectiveTab === 'Visible on profile'
+      ? 'Profile insights'
+      : 'All insights';
 
   return (
     <>
@@ -379,6 +433,34 @@ const PiFiltersList = ({
         when={!isEmpty}
       >
         <View style={styles.wrapper}>
+          <Animated.View
+            style={[
+              styles.headerContainer,
+              {
+                opacity: scrollY.interpolate({
+                  inputRange: [
+                    (cardHeights[0] || 400) * 0.5,
+                    (cardHeights[0] || 400) * 0.9,
+                  ],
+                  outputRange: [0, 1],
+                  extrapolate: 'clamp',
+                }),
+              },
+            ]}
+          >
+            <View
+              style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}
+            >
+              <StyledText style={{ color: colors.common.white }} variant="h4">
+                {titleInfoText}
+              </StyledText>
+              {tabTitle === 'All' ? (
+                <Pressable onPress={onPressInfo}>
+                  <QuestionIcon size={dimensions[4]} />
+                </Pressable>
+              ) : null}
+            </View>
+          </Animated.View>
           <Animated.FlatList
             ref={flatListRef}
             disableIntervalMomentum
@@ -388,10 +470,10 @@ const PiFiltersList = ({
             renderItem={renderItem}
             scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
-            snapToAlignment="center"
+            snapToAlignment="start"
             contentContainerStyle={{
-              paddingTop: height * 0.225,
-              paddingBottom: 0,
+              paddingTop: 0,
+              paddingBottom: height,
             }}
             data={[
               '',
@@ -410,40 +492,33 @@ const PiFiltersList = ({
               return `fallback-${index}`;
             }}
             snapToOffsets={
-              offsets.length === filteredData.length + 2 ? offsets : undefined
+              offsets.length ===
+              filteredData.length +
+                (tabTitle === 'Visible on profile' || !hasNextPage ? 2 : 1)
+                ? offsets
+                : undefined
             }
             onMomentumScrollEnd={(event) => {
               const offsetY = event.nativeEvent.contentOffset.y;
+              const closestIndex = updateActiveIndex(offsetY);
 
-              // Find the closest snap point to the current scroll position
-              let closestIndex = 0;
-              let minDistance = Number.MAX_VALUE;
-
-              offsets.forEach((offset, index) => {
-                const distance = Math.abs(offset - offsetY);
-                if (distance < minDistance) {
-                  minDistance = distance;
-                  closestIndex = index;
-                }
-              });
-
-              // Ensure we snap properly
-              if (flatListRef.current && offsets[closestIndex] !== undefined) {
-                // flatListRef.current.scrollToOffset({
-                //   offset: offsets[closestIndex],
-                //   animated: true,
-                // });
-              }
-
-              setActiveIndex(closestIndex);
               if (closestIndex >= filteredData.length - 3 && hasNextPage) {
                 loadMore();
               }
             }}
             onScroll={Animated.event(
               [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-              { useNativeDriver: true }
+              {
+                useNativeDriver: true,
+                listener: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+                  const offsetY = event.nativeEvent.contentOffset.y;
+                  updateActiveIndex(offsetY);
+                },
+              }
             )}
+            onScrollBeginDrag={() => {
+              autoScrollRef.current = false;
+            }}
           />
           {showShareButton ? (
             <Animated.View

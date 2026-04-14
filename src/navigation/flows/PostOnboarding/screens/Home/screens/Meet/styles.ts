@@ -24,15 +24,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   curatedTitleText: {
-    paddingRight: 2,
-    textAlign: 'center',
-  },
-  curatedTitleWrapper: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[1],
-    justifyContent: 'center',
-    marginTop: dimensions[2],
+    color: colors.greenShades.gShadesGreen_8,
+    paddingLeft: dimensions[5],
   },
   emptyStateWrapper: {
     flex: 1,

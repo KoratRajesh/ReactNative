@@ -6,3 +6,4 @@ export { default as MeetEmptyState } from './MeetEmptyState';
 export { default as MeetSearchingState } from './MeetSearchingState';
 export { default as CuratingProfilesView } from './CuratingProfilesView';
 export { default as ToDoList } from './ToDoList';
+export { default as VoiceInsightView } from './VoiceInsightView';

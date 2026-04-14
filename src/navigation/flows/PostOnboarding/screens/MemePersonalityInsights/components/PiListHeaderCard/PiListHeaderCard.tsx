@@ -2,7 +2,6 @@ import { Pressable, View } from 'react-native';
 import {
   CrossIcon,
   ForwardIcon,
-  QuestionIcon,
   Show,
   StyledText,
   TickIcon,
@@ -18,7 +17,6 @@ import { useEffect, useRef } from 'react';
 import { Props } from './types';
 
 const PiListHeaderCard = ({
-  onPressInfo,
   tabTitle,
   isInFocus,
   onPressSeePreview,
@@ -26,7 +24,7 @@ const PiListHeaderCard = ({
   const infoData = {
     All: {
       title: 'All insights',
-      subTitle: 'Here’s what Schmooze learned about you from your meme swipes',
+      subTitle: 'Here’s what Schmooze learned about you from memes & riya',
     },
     'To review': {
       title: 'Pending insights',
@@ -62,11 +60,6 @@ const PiListHeaderCard = ({
         style={styles.gradientBg}
       />
       <View style={styles.insideWrapper}>
-        <Show when={tabTitle === 'All'}>
-          <Pressable style={styles.infoIcon} onPress={onPressInfo}>
-            <QuestionIcon size={dimensions[5]} />
-          </Pressable>
-        </Show>
         <View style={styles.allInsiteWrap}>
           <FastImage
             resizeMode="contain"

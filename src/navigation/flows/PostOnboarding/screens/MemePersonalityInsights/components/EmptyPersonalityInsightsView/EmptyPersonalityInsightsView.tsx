@@ -51,7 +51,7 @@ const EmptyPersonalityInsightsView = () => {
           </View>
           <View style={styles.swipeToUnlockWrap}>
             <StyledText style={styles.swipeToUnlockText} variant="b2">
-              Swipe memes consciously to unlock
+              Swipe memes or talk with riya to unlock insight
             </StyledText>
             <ProgressBar
               backgroundColor={gray}

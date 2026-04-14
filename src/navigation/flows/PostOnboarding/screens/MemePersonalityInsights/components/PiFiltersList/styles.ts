@@ -8,6 +8,15 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[5],
     zIndex: 1,
   },
+  headerContainer: {
+    left: 0,
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[6],
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    zIndex: 10,
+  },
   shareButton: {
     alignSelf: 'center',
     position: 'absolute',

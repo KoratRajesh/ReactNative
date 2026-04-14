@@ -14,6 +14,7 @@ const styles = StyleSheet.create({
   },
   emptyListAnimation: {
     borderRadius: borderRadii.lg,
+    height: '100%',
     justifyContent: 'center',
     padding: borderWidths.thin,
   },
@@ -21,6 +22,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: borderRadii.lg,
     gap: dimensions[8],
+    height: '100%',
     justifyContent: 'center',
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[10],
@@ -45,23 +47,23 @@ const styles = StyleSheet.create({
   shareFeedbackWrap: {
     backgroundColor: colors.background.white + convertBase100ToHex(8),
     borderRadius: borderRadii.sm,
-    // bottom: dimensions[7.5],
     gap: dimensions[3],
-    // left: dimensions[5],
     padding: dimensions[3],
-    // position: 'absolute',
-    // right: dimensions[5],
   },
   shareYourFeedbackText: {
     color: colors.background.tidalGreen,
   },
-  title: { color: colors.typography.tDisabled, textAlign: 'center' },
+  title: { color: colors.background.white, textAlign: 'center' },
   titleImage: {
     aspectRatio: 260 / 40,
     height: 40,
     marginBottom: dimensions[3],
   },
-  wrapper: { width: '100%' },
+  wrapper: {
+    height: 420,
+    overflow: 'hidden',
+    zIndex: 1,
+  },
   yourThoughtSubtitleText: {
     color: colors.typography.tDisabled,
   },
