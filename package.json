@@ -190,7 +190,8 @@
   },
   "resolutions": {
     "use-latest-callback": "0.1.9",
-    "strip-ansi": "^6.0.1"
+    "strip-ansi": "^6.0.1",
+    "metro-cache-key": "0.82.5"
   },
   "eslintConfig": {
     "extends": [
