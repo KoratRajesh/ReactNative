@@ -1,18 +1,18 @@
+import { memo, useRef } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyledText } from '@components';
 import { View } from 'react-native';
 import styles from './styles';
-import { useRef } from 'react';
 
 const gradientInside = ['#051214', '#051317', '#050505'] as const;
 const gradientBorder = ['#0A5458', '#042931'] as const;
 
-const PiListFooterCard = () => {
+const PiListFooterCard = memo(() => {
   const lottieRef = useRef<AnimatedLottieView>(null);
 
   return (
-    <View style={[styles.wrapper, { marginBottom: 0, marginTop: 40 }]}>
+    <View style={styles.wrapper}>
       <View style={styles.emptyDataWrapper}>
         <LinearGradient
           colors={gradientBorder}
@@ -38,26 +38,8 @@ const PiListFooterCard = () => {
           </LinearGradient>
         </LinearGradient>
       </View>
-
-      {/* <View style={styles.shareFeedbackWrap}>
-        <StyledText style={styles.yourThoughtText} variant="h4">
-          Your thoughts matter
-        </StyledText>
-        <StyledText style={styles.yourThoughtSubtitleText} variant="b2">
-          Are the insights relatable? Let us know what you think
-        </StyledText>
-        <Pressable
-          style={styles.insideShareFeedback}
-          onPress={onTapShareFeedback}
-        >
-          <EditIcon color={colors.background.tidalGreen} size={12} />
-          <StyledText style={styles.shareYourFeedbackText} variant="b2-m">
-            Share your feedback
-          </StyledText>
-        </Pressable>
-      </View> */}
     </View>
   );
-};
+});
 
 export default PiListFooterCard;

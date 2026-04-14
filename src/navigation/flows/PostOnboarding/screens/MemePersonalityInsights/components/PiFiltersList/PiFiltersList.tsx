@@ -7,6 +7,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   Dimensions,
   FlatList,
@@ -129,6 +130,7 @@ const PiFiltersList = memo(
       ) => {
         const { height } = event.nativeEvent.layout;
         setCardHeights((prevHeights) => {
+          if (prevHeights[index] === height) return prevHeights;
           const updatedHeights = [...prevHeights];
           updatedHeights[index] = height;
           return updatedHeights;
@@ -273,11 +275,12 @@ const PiFiltersList = memo(
     }, [fadeAnim, showShareButton]);
     const offsets = useMemo(() => {
       let cumulativeOffset = 0;
-      return cardHeights.map((height) => {
-        const offset = cumulativeOffset;
-        cumulativeOffset += height;
-        return offset;
-      });
+      const result: number[] = [];
+      for (let i = 0; i < cardHeights.length; i++) {
+        result.push(cumulativeOffset);
+        cumulativeOffset += cardHeights[i] || height; //screen height as fallback
+      }
+      return result;
     }, [cardHeights]);
 
     const shareBtnOpacity = useMemo(() => {
@@ -354,7 +357,7 @@ const PiFiltersList = memo(
     );
 
     const renderItem = useCallback(
-      ({ index }) => {
+      ({ index, item }) => {
         // const isHeaderCard = index === 0;
         const isFooterCard = index === filteredData.length + 1;
         const cardHeight = cardHeights[index] || 200;
@@ -426,6 +429,8 @@ const PiFiltersList = memo(
                   }
                 />
               </View>
+            ) : item === 'loading' ? (
+              <ActivityIndicator color={colors.primary.yaleBlue} size="large" />
             ) : (
               <PiListFooterCard />
             )}
@@ -484,8 +489,8 @@ const PiFiltersList = memo(
                 {
                   opacity: scrollY.interpolate({
                     inputRange: [
-                      (cardHeights[0] || 400) * 0.5,
-                      (cardHeights[0] || 400) * 0.9,
+                      (cardHeights[0] || height) * 0.8,
+                      (cardHeights[0] || height) * 0.9,
                     ],
                     outputRange: [0, 1],
                     extrapolate: 'clamp',
@@ -507,40 +512,41 @@ const PiFiltersList = memo(
             <Animated.FlatList
               ref={flatListRef}
               disableIntervalMomentum
+              pagingEnabled
               bounces={false}
               decelerationRate={'fast'}
-              pagingEnabled={Platform.OS === 'android'}
+              initialNumToRender={2}
+              maxToRenderPerBatch={2}
+              removeClippedSubviews={Platform.OS === 'android'}
               renderItem={renderItem}
               scrollEventThrottle={8}
               showsVerticalScrollIndicator={false}
               snapToAlignment="start"
+              snapToOffsets={offsets.length > 0 ? offsets : undefined}
+              windowSize={5}
               contentContainerStyle={{
                 paddingTop: 0,
-                paddingBottom: height - 420,
+                paddingBottom: height - (Platform.OS === 'ios' ? 580 : 550),
               }}
               data={[
                 '',
                 ...filteredData,
                 ...(tabTitle === 'Visible on profile'
                   ? ['']
+                  : isFetchingNextPage
+                  ? ['loading']
                   : hasNextPage
                   ? []
                   : ['']),
               ]}
               keyExtractor={(item, index) => {
-                if (item?.id) return item.id.toString();
                 if (index === 0) return 'header-placeholder';
+                if (item === 'loading') return 'loader-placeholder';
+                if (item?.id) return item.id.toString();
                 if (index === filteredData.length + 1)
                   return 'footer-placeholder';
                 return `fallback-${index}`;
               }}
-              snapToOffsets={
-                offsets.length ===
-                filteredData.length +
-                  (tabTitle === 'Visible on profile' || !hasNextPage ? 2 : 1)
-                  ? offsets
-                  : undefined
-              }
               onScroll={onScrollHandler}
               onMomentumScrollEnd={(event) => {
                 const offsetY = event.nativeEvent.contentOffset.y;
