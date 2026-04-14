@@ -31,11 +31,10 @@ const ReferEarnView = () => {
       resizeMode="cover"
       style={[styles.friendsListIcon, { marginLeft: index > 0 ? -12 : 0 }]}
       source={{
-        uri: item,
+        uri: item || '',
       }}
     />
   ));
-  console.log('>>data', data);
   return (
     <View style={styles.wrapper}>
       <LinearGradient
@@ -102,7 +101,7 @@ const ReferEarnView = () => {
                 style={styles.freePoke}
                 source={{
                   priority: FastImage.priority.high,
-                  uri: giftUrl,
+                  uri: giftUrl || '',
                 }}
               />
             </View>
@@ -114,7 +113,7 @@ const ReferEarnView = () => {
             style={styles.inviteFriend}
             source={{
               priority: FastImage.priority.high,
-              uri: giftUrl,
+              uri: giftUrl || '',
             }}
           />
         )}
