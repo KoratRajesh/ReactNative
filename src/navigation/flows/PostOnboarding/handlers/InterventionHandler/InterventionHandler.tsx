@@ -98,6 +98,14 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
   const isMultipleChatrooms = useRef<boolean>(false);
   const referralSheetRef = useRef<BottomSheetRef>(null);
 
+  // Ref mirror so the Firestore effect can read latest values without being
+  // re-subscribed every time chatroomCreatedData changes (which caused an
+  // infinite re-render / "Maximum update depth exceeded" crash).
+  const chatroomCreatedDataRef = useRef(chatroomCreatedData);
+  useEffect(() => {
+    chatroomCreatedDataRef.current = chatroomCreatedData;
+  }, [chatroomCreatedData]);
+
   useEffect(() => {
     const userId = user?.userId ?? 0;
     if (userId === 0) return;
@@ -158,12 +166,12 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
                     ...prev,
                     body: interventionData.modal_meta.body_1,
                     body2: interventionData.modal_meta.body_2,
-                    showModal: chatroomCreatedData.showModal
+                    showModal: chatroomCreatedDataRef.current.showModal
                       ? false
                       : interventionData.modal_meta.show_modal,
                     title: interventionData.modal_meta.title,
                   }));
-                  if (chatroomCreatedData.showModal) {
+                  if (chatroomCreatedDataRef.current.showModal) {
                     setOpenReferralAfterTimeout(true);
                   }
                   AnalyticsManager.logEvent({
@@ -394,7 +402,10 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
           }
         }
 
-      if (chatroomCreatedData.otherMeta && !chatroomCreatedData.showModal) {
+      if (
+        chatroomCreatedDataRef.current.otherMeta &&
+        !chatroomCreatedDataRef.current.showModal
+      ) {
         isMultipleChatrooms.current = false;
         setChatroomCreatedData((prev) => {
           return {
@@ -408,13 +419,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
       unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    chatroomCreatedData,
-
-    fetchApiFromIntervention,
-    isReferralFlowEnabled,
-    user?.userId,
-  ]);
+  }, [fetchApiFromIntervention, isReferralFlowEnabled, user?.userId]);
 
   return (
     <>

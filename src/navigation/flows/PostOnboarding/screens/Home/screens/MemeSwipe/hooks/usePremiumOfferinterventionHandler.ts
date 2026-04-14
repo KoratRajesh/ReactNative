@@ -6,7 +6,7 @@ import { NavigationProp } from '../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { QueryKeyGenerator } from '@utils';
 import { OffersFlowType } from '@hooks/products/useFetchFlowProducts';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 
 type OfferConfig = {
   flow: OffersFlowType;
@@ -26,9 +26,12 @@ const usePremiumOfferinterventionHandler = ({
 
   const queryClient = useQueryClient();
   const navigation = useNavigation<NavigationProp>();
+  const isOpeningRef = useRef(false);
 
   const openOfferScreen = useCallback(
     async ({ isTimerOnTop }: { isTimerOnTop: boolean }) => {
+      if (isOpeningRef.current) return;
+      isOpeningRef.current = true;
       const { data } = await refetch();
       const flowDetails = data?.data?.flowDetails?.[flowName] ?? [];
       if (flowDetails.length > 0) {
@@ -72,6 +75,7 @@ const usePremiumOfferinterventionHandler = ({
         });
         console.log('flowDetails not available');
       }
+      isOpeningRef.current = false;
     },
     [refetch, flowName, navigation, queryClient, interventionKey, flow]
   );
