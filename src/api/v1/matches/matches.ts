@@ -23,6 +23,7 @@ import {
   GlobalAISerchHistoryResponseRaw,
   GlobalSerchMiniProfiles,
   GlobalSerchMiniProfilesRaw,
+  MatchmakerInsight,
   MatchProfile,
   MatchRaw,
   OracleCuratedForYouCategorie,
@@ -395,6 +396,11 @@ const getOracleCuratedForYou = async () => {
     state: response.data.state,
     shouldEnableNotify: response.data.should_enable_notify,
     curationId: response.data?.curation_id,
+    matchmakerInsight: response.data.matchmaker_insight
+      ? (convertKeysToCamel(
+          response.data.matchmaker_insight
+        ) as MatchmakerInsight)
+      : undefined,
   };
 };
 

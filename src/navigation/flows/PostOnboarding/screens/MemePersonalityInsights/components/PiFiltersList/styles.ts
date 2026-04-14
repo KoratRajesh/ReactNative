@@ -17,6 +17,10 @@ const styles = StyleSheet.create({
     top: 0,
     zIndex: 10,
   },
+  infoButton: {
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+  },
   shareButton: {
     alignSelf: 'center',
     position: 'absolute',

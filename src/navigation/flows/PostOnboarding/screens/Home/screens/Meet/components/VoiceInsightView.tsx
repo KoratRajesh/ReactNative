@@ -4,14 +4,16 @@ import { memo } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { ArrowDivider, ArrowIcon, StyledText } from '@components';
 import { LinearGradient } from 'expo-linear-gradient';
+import { MatchmakerInsight } from '@api/v3/matches/types';
 
 interface Props {
+  insight: MatchmakerInsight;
   onPress: () => void;
 }
-const VoiceInsightView = ({ onPress }: Props) => {
+const VoiceInsightView = ({ insight, onPress }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
-      <View>
+      <View style={{ width: '100%' }}>
         <View style={styles.topBgCard} />
         <View style={styles.contentCard}>
           <View style={styles.yourType}>
@@ -25,7 +27,7 @@ const VoiceInsightView = ({ onPress }: Props) => {
             style={{ color: colors.typography.tDisabled }}
             variant="b2"
           >
-            {`Chill girl who vibes to indie music and dresses like she's not trying. Homebody energy, kind to everyone, zero drama. Comfortable in silence and in conversation.`}
+            {insight.insightText}
           </StyledText>
           <View style={styles.iconWrapper}>
             <LinearGradient

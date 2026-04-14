@@ -66,7 +66,8 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   graphics: {
-    height: dimensions[25],
+    alignSelf: 'flex-start',
+    height: dimensions[20],
   },
   headerTitleWrap: {
     alignItems: 'center',

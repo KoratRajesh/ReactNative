@@ -330,6 +330,21 @@ export type OracleCuratedForYouRaw = {
   state: 'NO_MATCHES' | 'HAS_MATCHES' | 'ALL_REACTED' | 'NO_DATA';
   should_enable_notify: boolean;
   curation_id?: string;
+  matchmaker_insight?: MatchmakerInsightRaw;
+};
+
+export type MatchmakerInsightRaw = {
+  insight_text: string;
+  user_meme_insight_id: number;
+  highlight_words: string[];
+  created_at: string;
+  meeting_session_id: string;
+  graphic: string;
+  gradient: string[];
+  id: number;
+  pattern: string;
+  is_mothers_day_insight?: boolean;
+  prompt_id?: number;
 };
 
 export type OracleCuratedForYouCategorieRaw = {
@@ -427,3 +442,4 @@ export type Widget = ReactedSnooze & {
   switchToCustomState?: boolean;
   customStateDetails?: CustomStateDetails;
 };
+export type MatchmakerInsight = CamelCasedPropertiesDeep<MatchmakerInsightRaw>;
