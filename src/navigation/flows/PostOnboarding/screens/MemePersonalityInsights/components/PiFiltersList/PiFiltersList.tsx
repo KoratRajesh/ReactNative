@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightAddtToProfileMutation,
@@ -310,7 +311,9 @@ const PiFiltersList = memo(
         });
 
         if (closestIndex !== activeIndexRef.current) {
+          activeIndexRef.current = closestIndex;
           setActiveIndex(closestIndex);
+          Haptics.selectionAsync();
         }
         return closestIndex;
       },
@@ -465,7 +468,7 @@ const PiFiltersList = memo(
                 </StyledText>
                 {tabTitle === 'All' ? (
                   <Pressable style={styles.infoButton} onPress={onPressInfo}>
-                    <QuestionIcon size={dimensions[4]} />
+                    <QuestionIcon size={dimensions[3.5]} />
                   </Pressable>
                 ) : null}
               </View>

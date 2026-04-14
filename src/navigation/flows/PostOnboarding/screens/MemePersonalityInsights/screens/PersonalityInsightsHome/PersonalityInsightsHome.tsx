@@ -428,16 +428,6 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
             onTapShareFeedback={onTapShareFeedback}
             onTapShareWithFriends={onTapShareWithFriends}
           />
-          {/* <TabView
-            lazy
-            swipeEnabled
-            navigationState={{ index: tabIndex, routes: filterList }}
-            renderLazyPlaceholder={renderLazyPlaceholder}
-            renderScene={renderScene}
-            renderTabBar={() => null}
-            style={styles.pagerView}
-            onIndexChange={onTabIndexChange}
-          /> */}
         </Show>
       </View>
       <BottomSheet ref={whatIsItSheetRef}>

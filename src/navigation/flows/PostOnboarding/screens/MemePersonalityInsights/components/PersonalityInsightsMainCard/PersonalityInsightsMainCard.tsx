@@ -283,198 +283,209 @@ const PersonalityInsightsMainCard = memo(
     if (!insight) return null;
 
     return (
-      <View style={forShareInsightUI ? styles.shareWrapper : styles.wrapper}>
-        <LinearGradient
-          colors={cardGradientColors}
-          style={forShareInsightUI ? styles.shareCard : styles.card}
-          onLayout={onCardLayout}
-        >
-          <FastImage
-            source={{ uri: insight.pattern, cache: 'immutable' }}
-            style={styles.bgImage}
-          />
-          <Animated.View style={{ opacity: opacityTitle, zIndex: 1 }}>
-            <View style={styles.headerTitleWrap}>
-              <GradientText
-                gradientColors={gradientColors}
-                style={styles.gradientText}
-              >
-                {forShareInsightUI
-                  ? `MY SCHMOOZE PERSONALITY`
-                  : `YOUR SCHMOOZE PERSONALITY`}
-              </GradientText>
-              <Show when={!forShareInsightUI}>
-                <Pressable
-                  style={styles.shareButton}
-                  onPress={() => {
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.MemeInsightCard,
-                      eventName: 'Inside share icon',
-                      properties: { promptId: insight.promptId },
-                    });
-                    if (onTapShareButton) onTapShareButton(insight);
-                  }}
+      <>
+        <View style={forShareInsightUI ? styles.shareWrapper : styles.wrapper}>
+          <LinearGradient
+            colors={cardGradientColors}
+            style={forShareInsightUI ? styles.shareCard : styles.card}
+            onLayout={onCardLayout}
+          >
+            <FastImage
+              source={{ uri: insight.pattern, cache: 'immutable' }}
+              style={styles.bgImage}
+            />
+            <Animated.View style={{ opacity: opacityTitle, zIndex: 1 }}>
+              <View style={styles.headerTitleWrap}>
+                <GradientText
+                  gradientColors={gradientColors}
+                  style={styles.gradientText}
+                  variant={forShareInsightUI ? 'h4' : 'b1-m'}
                 >
-                  <ShareUpsideIcon
-                    color={colors.typography.tDisabled}
-                    size={dimensions[3.5]}
-                  />
-                </Pressable>
-              </Show>
-            </View>
-          </Animated.View>
-          <Animated.View
-            style={{
-              transform: [{ translateY: translateInfo }],
-              opacity: opacityInfo,
-              zIndex: 1,
-            }}
-          >
-            <View style={styles.infoWrap}>
-              <FastImage
-                resizeMode="contain"
-                source={{ uri: insight.graphic, cache: 'immutable' }}
-                style={graphicsStyle}
-                onLoad={onImageLoad}
-              />
-              <HighlightedText
-                exactMatch
-                backgroundColor={colors.common.black + convertBase100ToHex(80)}
-                color={colors.background.tidalGreen}
-                coloredWords={insight.highlightWords}
-                normalColor={colors.common.white}
-                text={insight.insightText}
-              />
-            </View>
-          </Animated.View>
-          <Show
-            when={!forShareInsightUI}
-            fallback={
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Show when={!!user?.userMedia}>
-                  <FastImage
-                    resizeMode="cover"
-                    source={{ uri: user?.userMedia?.[0]?.photoUrl ?? '' }}
-                    style={{
-                      height: 28,
-                      width: 28,
-                      borderRadius: borderRadii.full,
-                    }}
-                  />
-                </Show>
-                <View>
-                  <StyledText
-                    style={{ color: colors.common.white }}
-                    variant="b2-m"
-                  >
-                    {user?.firstName}
-                  </StyledText>
-                  <StyledText
-                    style={{ color: colors.typography.tDisabled }}
-                    variant="c2-m"
-                  >
-                    {insight.type === 'VOICE'
-                      ? 'Curated by Riya based on your voice notes'
-                      : 'Curated by Schmooze based on my meme swipes'}
-                  </StyledText>
-                </View>
-              </View>
-            }
-          >
-            <Animated.View style={{ opacity: opacityCuratedTitle, zIndex: 1 }}>
-              <View style={styles.bottomInfo}>
-                {insight.type === 'VOICE' ? (
-                  <View style={{ flexDirection: 'row', gap: 4 }}>
-                    <FastImage
-                      resizeMode="contain"
-                      source={require('@images/chat-screen/dating-coach.webp')}
-                      style={{ height: 14, aspectRatio: 1 }}
-                    />
-                    <StyledText style={styles.suggestionText} variant="c1-i">
-                      Created by riya, designed just for you!
-                    </StyledText>
-                  </View>
-                ) : (
-                  <StyledText style={styles.suggestionTextWrap}>
-                    <StyledText style={styles.bullet} variant="c1">
-                      ✦
-                    </StyledText>{' '}
-                    <StyledText style={styles.suggestionText} variant="b2-ri">
-                      Created by Schmooze, designed JUST for you!
-                    </StyledText>
-                  </StyledText>
-                )}
-                <Show when={insight.isMothersDayInsight ?? false}>
+                  {forShareInsightUI
+                    ? insight.type === 'VOICE'
+                      ? `MY TYPE`
+                      : `MY SCHMOOZE PERSONALITY`
+                    : insight.type === 'VOICE'
+                    ? `YOUR TYPE`
+                    : `YOUR SCHMOOZE PERSONALITY`}
+                </GradientText>
+                <Show when={!forShareInsightUI}>
                   <Pressable
-                    style={styles.motherDayTagWrap}
-                    onPress={onTapHastag}
+                    style={styles.shareButton}
+                    onPress={() => {
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.MemeInsightCard,
+                        eventName: 'Inside share icon',
+                        properties: { promptId: insight.promptId },
+                      });
+                      if (onTapShareButton) onTapShareButton(insight);
+                    }}
                   >
-                    <StyledText style={styles.motherDayTagText} variant="c1">
-                      #MothersDaySpecial
-                    </StyledText>
+                    <ShareUpsideIcon
+                      color={colors.typography.tDisabled}
+                      size={dimensions[3.5]}
+                    />
                   </Pressable>
                 </Show>
               </View>
             </Animated.View>
-          </Show>
-        </LinearGradient>
-        <Show
-          when={!forShareInsightUI}
-          fallback={
-            <View
+            <Animated.View
               style={{
-                alignItems: 'center',
-                flexDirection: 'row',
-                justifyContent:
-                  insight.isMothersDayInsight ?? false
-                    ? 'space-between'
-                    : 'flex-end',
-                paddingHorizontal: dimensions[4],
-                paddingVertical: dimensions[2],
+                transform: [{ translateY: translateInfo }],
+                opacity: opacityInfo,
+                zIndex: 1,
               }}
             >
-              <Show when={insight.isMothersDayInsight ?? false}>
-                <StyledText
-                  style={{ color: colors.typography.onyx }}
-                  variant="c1-m"
-                >
-                  #MothersDaySpecial
-                </StyledText>
-              </Show>
-              <FastImage
-                source={require('@images/UGCFlow/ribben-logo.webp')}
-                style={{ aspectRatio: 4.8, height: dimensions[5] }}
-              />
-            </View>
-          }
-        >
-          <Animated.View
-            style={[
-              styles.buttonContainer,
-              { height: animatedHeight, top: -dimensions[5] },
-            ]}
-          >
-            <Show when={showButtons}>
-              <View style={styles.buttonInsideWrap}>
-                <AnimatedSwitcher
-                  isAddedInProfile={isAddedInProfile}
-                  showAddToMyProfile={showAddToMyProfile}
-                  showInfoIcon={showInfoIcon}
-                  showShareFeedback={showShareFeedback}
-                  onTapAddToProfile={onTapAddToProfile}
-                  onTapInfo={onTapInfo}
-                  onTapNotMe={onTapNotMe}
-                  onTapRemove={onTapRemove}
-                  onTapShareFeedback={onTapShareFeedback}
-                  onTapThatsMe={onTapThatsMe}
+              <View style={styles.infoWrap}>
+                <FastImage
+                  resizeMode="contain"
+                  source={{ uri: insight.graphic, cache: 'immutable' }}
+                  style={graphicsStyle}
+                  onLoad={onImageLoad}
+                />
+                <HighlightedText
+                  exactMatch
+                  color={colors.background.tidalGreen}
+                  coloredWords={insight.highlightWords}
+                  normalColor={colors.common.white}
+                  text={insight.insightText}
+                  backgroundColor={
+                    colors.common.black + convertBase100ToHex(80)
+                  }
                 />
               </View>
+            </Animated.View>
+            <Show
+              when={!forShareInsightUI}
+              fallback={
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Show when={!!user?.userMedia}>
+                    <FastImage
+                      resizeMode="cover"
+                      source={{ uri: user?.userMedia?.[0]?.photoUrl ?? '' }}
+                      style={{
+                        height: 28,
+                        width: 28,
+                        borderRadius: borderRadii.full,
+                      }}
+                    />
+                  </Show>
+                  <View>
+                    <StyledText
+                      style={{ color: colors.common.white }}
+                      variant="b2-m"
+                    >
+                      {user?.firstName}
+                    </StyledText>
+                    <StyledText
+                      style={{ color: colors.typography.tDisabled }}
+                      variant="c2-m"
+                    >
+                      {insight.type === 'VOICE'
+                        ? 'Curated by Riya based on your conversation'
+                        : 'Curated by Schmooze based on my meme swipes'}
+                    </StyledText>
+                  </View>
+                </View>
+              }
+            >
+              <Animated.View
+                style={{ opacity: opacityCuratedTitle, zIndex: 1 }}
+              >
+                <View style={styles.bottomInfo}>
+                  {insight.type === 'VOICE' ? (
+                    <View style={{ flexDirection: 'row', gap: 4 }}>
+                      <FastImage
+                        resizeMode="contain"
+                        source={require('@images/chat-screen/dating-coach.webp')}
+                        style={{ height: 14, aspectRatio: 1 }}
+                      />
+                      <StyledText style={styles.suggestionText} variant="c1-i">
+                        Created by riya, designed just for you!
+                      </StyledText>
+                    </View>
+                  ) : (
+                    <StyledText style={styles.suggestionTextWrap}>
+                      <StyledText style={styles.bullet} variant="c1">
+                        ✦
+                      </StyledText>{' '}
+                      <StyledText style={styles.suggestionText} variant="c1-i">
+                        Created by Schmooze, designed JUST for you!
+                      </StyledText>
+                    </StyledText>
+                  )}
+                  <Show when={insight.isMothersDayInsight ?? false}>
+                    <Pressable
+                      style={styles.motherDayTagWrap}
+                      onPress={onTapHastag}
+                    >
+                      <StyledText style={styles.motherDayTagText} variant="c1">
+                        #MothersDaySpecial
+                      </StyledText>
+                    </Pressable>
+                  </Show>
+                </View>
+              </Animated.View>
             </Show>
-          </Animated.View>
-        </Show>
-        <Show when={!isAddedInProfile && showAddToToolTip}>
-          <ThisWilllookTooltip top={cardLayout.height + cardLayout.y + 64} />
-        </Show>
+          </LinearGradient>
+          <Show
+            when={!forShareInsightUI}
+            fallback={
+              <View
+                style={{
+                  alignItems: 'center',
+                  flexDirection: 'row',
+                  justifyContent:
+                    insight.isMothersDayInsight ?? false
+                      ? 'space-between'
+                      : 'flex-end',
+                  paddingHorizontal: dimensions[4],
+                  paddingVertical: dimensions[2],
+                }}
+              >
+                <Show when={insight.isMothersDayInsight ?? false}>
+                  <StyledText
+                    style={{ color: colors.typography.onyx }}
+                    variant="c1-m"
+                  >
+                    #MothersDaySpecial
+                  </StyledText>
+                </Show>
+                <FastImage
+                  source={require('@images/UGCFlow/ribben-logo.webp')}
+                  style={{ aspectRatio: 4.8, height: dimensions[5] }}
+                />
+              </View>
+            }
+          >
+            <Animated.View
+              style={[
+                styles.buttonContainer,
+                { height: animatedHeight, top: -dimensions[5] },
+              ]}
+            >
+              <Show when={showButtons}>
+                <View style={styles.buttonInsideWrap}>
+                  <AnimatedSwitcher
+                    isAddedInProfile={isAddedInProfile}
+                    showAddToMyProfile={showAddToMyProfile}
+                    showInfoIcon={showInfoIcon}
+                    showShareFeedback={showShareFeedback}
+                    onTapAddToProfile={onTapAddToProfile}
+                    onTapInfo={onTapInfo}
+                    onTapNotMe={onTapNotMe}
+                    onTapRemove={onTapRemove}
+                    onTapShareFeedback={onTapShareFeedback}
+                    onTapThatsMe={onTapThatsMe}
+                  />
+                </View>
+              </Show>
+            </Animated.View>
+          </Show>
+          <Show when={!isAddedInProfile && showAddToToolTip}>
+            <ThisWilllookTooltip top={cardLayout.height + cardLayout.y + 64} />
+          </Show>
+        </View>
         <BottomSheet ref={addToProfileGuideSheetRef}>
           <AddToProfileGuideSheet onTapClose={onTapClose} />
         </BottomSheet>
@@ -484,7 +495,7 @@ const PersonalityInsightsMainCard = memo(
             onSubmit={onSubmitFeedback}
           />
         </BottomSheet>
-      </View>
+      </>
     );
   }
 );
