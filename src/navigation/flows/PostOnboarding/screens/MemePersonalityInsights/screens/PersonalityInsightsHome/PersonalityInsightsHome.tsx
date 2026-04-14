@@ -29,7 +29,6 @@ import {
   WhatIsItBottomSheet,
 } from '../../components';
 import {
-  useFetchMyProfileMemeInsightsQuery,
   useInsightShareUrlMutation,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
@@ -57,33 +56,10 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     [top]
   );
 
-  const { data } = usePaginatedMemeInsightsQuery({
+  const { data: allInsights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
   });
-  const { data: notReactedData } = usePaginatedMemeInsightsQuery({
-    insights_type: 'NOT_REACTED',
-    enabled: false,
-  });
-  const { data: relatableData } = usePaginatedMemeInsightsQuery({
-    insights_type: 'RELATABLE',
-    enabled: false,
-  });
-  const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
-    select: (data) => data.insights ?? [],
-    enabled: false,
-  });
-
-  const allRelatable = useMemo(
-    () =>
-      relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [],
-    [relatableData]
-  );
-  const allNotReacted = useMemo(
-    () =>
-      notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ?? [],
-    [notReactedData]
-  );
 
   const [selectedFilter, setSelectedFilter] = useState<
     InsightFilter | undefined
@@ -91,21 +67,6 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
   const filterOptionList = useMemo(() => {
     return ['All', 'Filter'];
   }, []);
-
-  const filterList = useMemo(() => {
-    const list: InsightFilter[] = ['All'];
-    if (!data) return list;
-    const notReviewed = allNotReacted.length > 0;
-    const relatable = allRelatable.length > 0;
-    if (notReviewed) {
-      list.push('To review');
-    }
-    if (relatable) {
-      list.push(`That’s me`);
-    }
-    list.push('Visible on profile');
-    return list;
-  }, [allNotReacted.length, allRelatable.length, data]);
 
   const [tabIndex, setTabIndex] = useState(0);
   const tabListRef = useRef<FlatList>(null);
@@ -136,8 +97,11 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
   const changeTabRef = useRef(false);
 
   const lastPage = useMemo(
-    () => (data?.pages?.length ? data.pages[data.pages.length - 1] : undefined),
-    [data?.pages]
+    () =>
+      allInsights?.pages?.length
+        ? allInsights.pages[allInsights.pages.length - 1]
+        : undefined,
+    [allInsights?.pages]
   );
   const showEmptyState = useMemo(
     () => !(lastPage?.firstInsightGenerated ?? false),
@@ -166,7 +130,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
           eventType: EventEnum.MemeInsightCard,
           eventName: 'Selected tab',
           properties: {
-            filter: filterList[index],
+            filter: filterOptionList[index],
           },
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -174,7 +138,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
         scrollToTab(index);
       }
     },
-    [filterList, scrollToTab, tabIndex]
+    [filterOptionList, scrollToTab, tabIndex]
   );
 
   const renderHeaderList = useCallback(
@@ -245,18 +209,24 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     piAccuracyFeedbackSheetRef.current?.present();
   }, []);
 
+  const setFilterOption = useCallback(
+    (section: InsightFilter) => {
+      setSelectedFilter(section);
+      const filterIndex = filterOptionList.indexOf('Filter');
+      if (filterIndex !== -1) {
+        setTabIndex(filterIndex);
+      }
+    },
+    [filterOptionList, setSelectedFilter]
+  );
+
   useEffect(() => {
     const section = route.params?.section;
-    if (!changeTabRef.current && section && filterList.includes(section)) {
-      const index = filterList.indexOf(route.params?.section);
-      if (index !== -1) {
-        setTimeout(() => {
-          setTabIndex(index);
-        }, 300);
-        changeTabRef.current = true;
-      }
+    if (!changeTabRef.current && section && section !== 'All') {
+      setFilterOption(section);
+      changeTabRef.current = true;
     }
-  }, [filterList, route.params?.section]);
+  }, [route.params?.section, setFilterOption]);
 
   useEffect(() => {
     setTimeout(() => {
@@ -264,45 +234,13 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     }, 5000);
   }, []);
 
-  useEffect(() => {
-    if (route.params?.forAddInsight && !changeTabRef.current) {
-      if (allRelatable.length > myInsights.length) {
-        setTimeout(() => {
-          setTabIndex(allNotReacted.length > 0 ? 2 : 1);
-        }, 300);
-      } else if (allNotReacted.length > 0) {
-        setTimeout(() => {
-          setTabIndex(1);
-        }, 300);
-      } else {
-        setTabIndex(0);
-      }
-      changeTabRef.current = true;
-    }
-  }, [
-    allNotReacted.length,
-    allRelatable.length,
-    myInsights.length,
-    route.params?.forAddInsight,
-  ]);
-
   const onTapAddPi = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Add to profile',
     });
-    if (allRelatable.length > myInsights.length) {
-      setTimeout(() => {
-        setTabIndex(allNotReacted.length > 0 ? 2 : 1);
-      }, 300);
-    } else if (allNotReacted.length > 0) {
-      setTimeout(() => {
-        setTabIndex(1);
-      }, 300);
-    } else {
-      setTabIndex(0);
-    }
-  }, [allNotReacted.length, allRelatable.length, myInsights.length]);
+    setFilterOption('Visible on profile');
+  }, [setFilterOption]);
 
   const onSubmitFeedback = useCallback(() => {
     piAccuracyFeedbackSheetRef.current?.dismiss();
@@ -311,17 +249,13 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
       text1: `Feedback submitted! Thanks for helping us understand.`,
     });
   }, []);
+
   const onSelectOption = useCallback(
     (option: InsightFilter) => {
-      console.log('===>>', option);
       piFilterSheetRef.current?.dismiss();
-      setSelectedFilter(option);
-      const filterIndex = filterOptionList.indexOf('Filter');
-      if (filterIndex !== -1) {
-        setTabIndex(filterIndex);
-      }
+      setFilterOption(option);
     },
-    [filterOptionList]
+    [setFilterOption]
   );
 
   /*const renderLazyPlaceholder = () => {
@@ -481,7 +415,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
           when={!showEmptyState}
         >
           <PiFiltersList
-            tabTitle={filterList[tabIndex]}
+            tabTitle={selectedFilter ?? 'All'}
             selectedFilter={
               tabIndex === filterOptionList.indexOf('Filter')
                 ? selectedFilter

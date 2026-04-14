@@ -84,6 +84,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
     [top]
   );
   const { data: curatedForYou, isLoading } = useOracleCuratedForYouQuery({});
+  const matchmakerInsight = useMemo(() => {
+    return curatedForYou?.matchmakerInsight;
+  }, [curatedForYou?.matchmakerInsight]);
 
   const [showCuratingProfiles, setShowCuratingProfiles] = useState(
     primitiveStorage.getBoolean(MetaInfoStorageKeys.ShowCuratingProfiles) ??
@@ -515,22 +518,24 @@ const MeetScreen = ({ navigation, route }: Props) => {
             onPress={onPressRevealedProfiles}
           />
         </Show>
-        <VoiceInsightView
-          insight={{
-            createdAt: '',
-            gradient: [],
-            graphic: '',
-            highlightWords: [],
-            id: 0,
-            insightText: `Chill girl who vibes to indie music and dresses like she's not trying. Homebody energy, kind to everyone, zero drama. Comfortable in silence and in conversation.`,
-            meetingSessionId: '',
-            pattern: '',
-            userMemeInsightId: 0,
-            isMothersDayInsight: false,
-            promptId: 0,
-          }}
-          onPress={onPressVoiceInsight}
-        />
+        <Show when={matchmakerInsight !== undefined}>
+          <VoiceInsightView
+            insight={{
+              createdAt: '',
+              gradient: [],
+              graphic: '',
+              highlightWords: [],
+              id: 0,
+              insightText: `Chill girl who vibes to indie music and dresses like she's not trying. Homebody energy, kind to everyone, zero drama. Comfortable in silence and in conversation.`,
+              meetingSessionId: '',
+              pattern: '',
+              userMemeInsightId: 0,
+              isMothersDayInsight: false,
+              promptId: 0,
+            }}
+            onPress={onPressVoiceInsight}
+          />
+        </Show>
         <Show when={!showReactedtoallprofiles}>
           <StyledText style={styles.curatedTitleText} variant="h2">
             Curated profiles
@@ -544,6 +549,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       revealPendingMatches?.pages,
       revealedProfilesCount,
       onPressVoiceInsight,
+      matchmakerInsight,
     ]
   );
 

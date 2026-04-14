@@ -64,7 +64,6 @@ const PiFiltersList = memo(
 
     const scrollY = useRef(new Animated.Value(0)).current;
     const [showShareButton, setShowShareButton] = useState(false);
-    const fadeAnim = useRef(new Animated.Value(0)).current;
     const [cardHeights, setCardHeights] = useState<number[]>([]);
     const flatListRef = useRef<FlatList>(null);
     const autoScrollRef = useRef(true);
@@ -114,7 +113,6 @@ const PiFiltersList = memo(
       return insightData.pages.flatMap((page) => page.insights?.[type] ?? []);
     }, [selectedFilter, tabTitle, insightData?.pages, type, myInsights]);
 
-    //Load More Insights... (triggered on scroll) ===>
     const loadMore = useCallback(() => {
       console.log('======> load more', hasNextPage, isFetchingNextPage);
       if (tabTitle === 'Visible on profile') return;
@@ -185,36 +183,6 @@ const PiFiltersList = memo(
         unsubscribe();
       };
     }, [activeIndex, filteredData, mutate]);
-    // useEffect(() => {
-    //   let scrollTimeout: NodeJS.Timeout;
-    //   const listener = scrollY.addListener(() => {
-    //     setShowShareButton(false);
-    //     if (scrollTimeout) {
-    //       clearTimeout(scrollTimeout);
-    //     }
-    //     if (
-    //       activeIndexRef.current !== 0 &&
-    //       activeIndexRef.current !== filteredData.length + 1
-    //     ) {
-    //       scrollTimeout = setTimeout(() => {
-    //         setShowShareButton(true);
-    //       }, 100);
-    //       console.log('setting', activeIndexRef.current);
-    //     } else {
-    //       setShowShareButton(false);
-    //     }
-    //   });
-    //   return () => {
-    //     scrollY.removeListener(listener);
-    //     // if (scrollTimeout) {
-    //     //   clearTimeout(scrollTimeout);
-    //     // }
-    //   };
-    // }, [activeIndex, filteredData.length, scrollY]);
-
-    // useEffect(() => {
-
-    // }, [activeIndex]);
 
     const onTapRemoveInsite = useCallback(
       async (insightId: number) => {
@@ -266,13 +234,6 @@ const PiFiltersList = memo(
       [onTapRemoveInsite]
     );
 
-    useEffect(() => {
-      // Animated.timing(fadeAnim, {
-      //   toValue: showShareButton ? 1 : 0,
-      //   duration: 200,
-      //   useNativeDriver: true,
-      // }).start();
-    }, [fadeAnim, showShareButton]);
     const offsets = useMemo(() => {
       let cumulativeOffset = 0;
       const result: number[] = [];
@@ -515,8 +476,8 @@ const PiFiltersList = memo(
               pagingEnabled
               bounces={false}
               decelerationRate={'fast'}
-              initialNumToRender={2}
-              maxToRenderPerBatch={2}
+              initialNumToRender={3}
+              maxToRenderPerBatch={3}
               removeClippedSubviews={Platform.OS === 'android'}
               renderItem={renderItem}
               scrollEventThrottle={8}

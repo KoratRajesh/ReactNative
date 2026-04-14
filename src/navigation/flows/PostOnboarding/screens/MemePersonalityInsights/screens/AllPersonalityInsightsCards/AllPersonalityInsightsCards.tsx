@@ -105,7 +105,7 @@ const AllPersonalityInsightsCards = ({ navigation, route }: Props) => {
     });
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
-      params: { forAddInsight: true },
+      params: { section: 'Visible on profile' },
     });
   };
 
