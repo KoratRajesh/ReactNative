@@ -273,7 +273,13 @@ const useReactToMatchMutation = ({
       { queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches() },
       (data) => {
         if (!data) return data;
-        const newData = { ...data };
+        const newData: SchmoozedYouMatchesV2QueryData = {
+          ...data,
+          filterConfig: {
+            ...data.filterConfig,
+            filters: data.filterConfig.filters.map((f) => ({ ...f })),
+          },
+        };
         newData.bucketedSyMatches = newData.bucketedSyMatches.map((bucket) => {
           return {
             ...bucket,
