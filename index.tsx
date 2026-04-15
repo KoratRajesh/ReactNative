@@ -1,3 +1,4 @@
+import './src/otel'; // Initialize OpenTelemetry SDK as early as possible
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import {
   ChatMessageMedia,
