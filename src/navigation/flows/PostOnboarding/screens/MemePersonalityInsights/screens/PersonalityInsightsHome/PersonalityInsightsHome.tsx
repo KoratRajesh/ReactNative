@@ -239,7 +239,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Add to profile',
     });
-    setFilterOption('Visible on profile');
+    setFilterOption('To review');
   }, [setFilterOption]);
 
   const onSubmitFeedback = useCallback(() => {
@@ -415,12 +415,9 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
           when={!showEmptyState}
         >
           <PiFiltersList
+            selectedFilter={selectedFilter}
             tabTitle={selectedFilter ?? 'All'}
-            selectedFilter={
-              tabIndex === filterOptionList.indexOf('Filter')
-                ? selectedFilter
-                : undefined
-            }
+            targetInsightId={route.params?.targetInsightId}
             onPressInfo={quesionButtonHandler}
             onPressSeePreview={onPressSeePreview}
             onTapAddMoreInsight={openAllInsightsScreenOpenModal}

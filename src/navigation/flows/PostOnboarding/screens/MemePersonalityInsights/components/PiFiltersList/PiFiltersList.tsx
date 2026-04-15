@@ -60,8 +60,10 @@ const PiFiltersList = memo(
     onTapAddMoreInsight,
     onPressSeePreview,
     selectedFilter,
+    targetInsightId,
   }: Props) => {
     const [activeIndex, setActiveIndex] = useState(0);
+    const [hasScrolledToTarget, setHasScrolledToTarget] = useState(false);
 
     const scrollY = useRef(new Animated.Value(0)).current;
     const [showShareButton, setShowShareButton] = useState(false);
@@ -96,7 +98,9 @@ const PiFiltersList = memo(
       fetchNextPage,
       hasNextPage,
       isFetchingNextPage,
+      refetch,
     } = usePaginatedMemeInsightsQuery({
+      limit: 10,
       insights_type: insightsType,
       enabled: effectiveTab !== 'Visible on profile',
     });
@@ -238,12 +242,13 @@ const PiFiltersList = memo(
     const offsets = useMemo(() => {
       let cumulativeOffset = 0;
       const result: number[] = [];
-      for (let i = 0; i < cardHeights.length; i++) {
+      const totalItems = filteredData.length + 2;
+      for (let i = 0; i < totalItems; i++) {
         result.push(cumulativeOffset);
         cumulativeOffset += cardHeights[i] || height; //screen height as fallback
       }
       return result;
-    }, [cardHeights]);
+    }, [cardHeights, filteredData.length]);
 
     const shareBtnOpacity = useMemo(() => {
       const headerHeight = cardHeights[0] || 400;
@@ -274,7 +279,16 @@ const PiFiltersList = memo(
     const autoScrollPerformed = useRef(false);
 
     useEffect(() => {
-      if (autoScrollPerformed.current || !autoScrollRef.current) return;
+      setHasScrolledToTarget(false);
+    }, [targetInsightId]);
+
+    useEffect(() => {
+      if (
+        autoScrollPerformed.current ||
+        !autoScrollRef.current ||
+        targetInsightId
+      )
+        return;
 
       const timeout = setTimeout(() => {
         if (
@@ -295,7 +309,46 @@ const PiFiltersList = memo(
       return () => {
         clearTimeout(timeout);
       };
-    }, [activeIndex, cardHeights]);
+    }, [activeIndex, cardHeights, targetInsightId]);
+
+    useEffect(() => {
+      if (!targetInsightId || hasScrolledToTarget) return;
+      const targetIndex = filteredData.findIndex(
+        (item) => item.id === targetInsightId
+      );
+
+      if (targetIndex !== -1) {
+        // Found! The real index in FlatList is targetIndex + 1 (header)
+        const flatListIndex = targetIndex + 1;
+        if (offsets[flatListIndex] !== undefined) {
+          setTimeout(() => {
+            flatListRef.current?.scrollToOffset({
+              offset: offsets[flatListIndex],
+              animated: true,
+            });
+          }, 100);
+          setHasScrolledToTarget(true);
+        }
+      } else {
+        // Not found in current data
+        if (hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        } else if (!hasNextPage && !isFetchingNextPage) {
+          // Exhausted all pages and still not found, refetch once
+          refetch();
+          setHasScrolledToTarget(true); // Stop searching after one refetch attempt
+        }
+      }
+    }, [
+      filteredData,
+      targetInsightId,
+      hasScrolledToTarget,
+      hasNextPage,
+      isFetchingNextPage,
+      fetchNextPage,
+      offsets,
+      refetch,
+    ]);
 
     const updateActiveIndex = useCallback(
       (offsetY: number) => {

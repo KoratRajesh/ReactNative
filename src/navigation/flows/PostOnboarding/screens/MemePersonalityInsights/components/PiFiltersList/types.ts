@@ -8,6 +8,7 @@ export interface Props {
   onTapAddMoreInsight: () => void;
   onPressSeePreview: () => void;
   selectedFilter?: InsightFilter;
+  targetInsightId?: number;
 }
 
 export type InsightFilter =

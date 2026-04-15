@@ -160,7 +160,7 @@ const InsightCard = ({ insight }: CardProps) => {
               variant={'b2-m'}
             />
           </View>
-          {insight.type === 'VOICE' ? (
+          {insight.source === 'matchmaker' ? (
             <View style={{ flexDirection: 'row', gap: 4 }}>
               <FastImage
                 resizeMode="contain"

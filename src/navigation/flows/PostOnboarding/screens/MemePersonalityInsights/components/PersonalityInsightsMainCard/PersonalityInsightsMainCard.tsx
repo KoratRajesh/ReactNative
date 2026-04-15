@@ -302,10 +302,10 @@ const PersonalityInsightsMainCard = memo(
                   variant={forShareInsightUI ? 'h4' : 'b1-m'}
                 >
                   {forShareInsightUI
-                    ? insight.type === 'VOICE'
+                    ? insight.source === 'matchmaker'
                       ? `MY TYPE`
                       : `MY SCHMOOZE PERSONALITY`
-                    : insight.type === 'VOICE'
+                    : insight.source === 'matchmaker'
                     ? `YOUR TYPE`
                     : `YOUR SCHMOOZE PERSONALITY`}
                 </GradientText>
@@ -381,7 +381,7 @@ const PersonalityInsightsMainCard = memo(
                       style={{ color: colors.typography.tDisabled }}
                       variant="c2-m"
                     >
-                      {insight.type === 'VOICE'
+                      {insight.source === 'matchmaker'
                         ? 'Curated by Riya based on your conversation'
                         : 'Curated by Schmooze based on my meme swipes'}
                     </StyledText>
@@ -393,7 +393,7 @@ const PersonalityInsightsMainCard = memo(
                 style={{ opacity: opacityCuratedTitle, zIndex: 1 }}
               >
                 <View style={styles.bottomInfo}>
-                  {insight.type === 'VOICE' ? (
+                  {insight.source === 'matchmaker' ? (
                     <View style={{ flexDirection: 'row', gap: 4 }}>
                       <FastImage
                         resizeMode="contain"

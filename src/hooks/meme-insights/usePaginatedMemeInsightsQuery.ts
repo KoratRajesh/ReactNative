@@ -18,11 +18,12 @@ export type MemeInsightQueryData = {
 const usePaginatedMemeInsightsQuery = ({
   insights_type,
   enabled = true,
+  limit = 20,
 }: {
   insights_type: 'RELATABLE' | 'ALL' | 'NOT_REACTED';
   enabled?: boolean;
+  limit?: number;
 }) => {
-  const limit = 10;
   const { isSignedIn } = useSignInStatus();
 
   return useInfiniteQuery({

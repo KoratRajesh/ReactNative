@@ -71,7 +71,7 @@ const InsightIntroduction = ({
               variant={'b2-m'}
             />
           </View>
-          {allInsights[0].type === 'VOICE' ? (
+          {allInsights[0].source === 'matchmaker' ? (
             <View style={{ flexDirection: 'row', gap: 4 }}>
               <FastImage
                 resizeMode="contain"

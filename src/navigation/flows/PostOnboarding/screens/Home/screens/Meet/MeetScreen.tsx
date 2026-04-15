@@ -502,9 +502,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
       screen: 'PersonalityInsightsHome',
       params: {
         section: 'All',
+        targetInsightId: matchmakerInsight?.id,
       },
     });
-  }, [navigation]);
+  }, [navigation, matchmakerInsight]);
 
   const headerComponent = useMemo(
     () => (
