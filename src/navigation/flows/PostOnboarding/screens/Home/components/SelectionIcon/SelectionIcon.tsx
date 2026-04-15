@@ -8,8 +8,17 @@ import Animated, {
 } from 'react-native-reanimated';
 import { TabBarIconProps } from '../types';
 import FastImage from '@d11/react-native-fast-image';
+import { useEffect, useRef } from 'react';
 
-const SelectionIcon = ({ menuAnimationValue }: TabBarIconProps) => {
+const SelectionIcon = ({ menuAnimationValue, isActive }: TabBarIconProps) => {
+  const lottieRef = useRef<AnimatedLottieView>(null);
+  useEffect(() => {
+    if (isActive) {
+      lottieRef.current?.play(55, 56);
+    } else {
+      lottieRef.current?.play();
+    }
+  }, [isActive]);
   const dogeAnimatedStyle = useAnimatedStyle(() => {
     if (!menuAnimationValue) return { opacity: 1, transform: [{ scale: 1 }] };
     return {
@@ -52,6 +61,7 @@ const SelectionIcon = ({ menuAnimationValue }: TabBarIconProps) => {
         ]}
       >
         <AnimatedLottieView
+          ref={lottieRef}
           autoPlay
           cacheComposition
           loop
