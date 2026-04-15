@@ -202,6 +202,7 @@ import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useRealm } from '@realm/react';
 import AnimatedLottieView from 'lottie-react-native';
+import FastImage from '@d11/react-native-fast-image';
 
 import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
@@ -238,6 +239,8 @@ import { RevealPendingMatchesScreen } from './screens/RevealPendingMatches';
 import { AIBotFlow } from './screens/Home/screens';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
+const IMAGE_CACHE_CLEAR_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
+
 const hideSYSuccessToast = [
   'SchmoozedYou',
   'ReactToMatch',
@@ -2843,6 +2846,44 @@ const PostOnboardingFlow = () => {
     //   },
     // });
   };
+
+  // Release unobserved query cache and FastImage memory cache when the app
+  // moves to background. Reduces the chance of Hermes/libc SIGSEGV crashes
+  // on low-memory devices caused by memory pressure during GC.
+  const appStateRef = useRef(AppState.currentState);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      const wasBackground = appStateRef.current.match(/inactive|background/);
+
+      // Clear unobserved query cache when moving to background
+      if (
+        appStateRef.current === 'active' &&
+        nextState.match(/inactive|background/)
+      ) {
+        queryClient
+          .getQueryCache()
+          .getAll()
+          .filter((q) => q.getObserversCount() === 0)
+          .forEach((q) => queryClient.removeQueries({ queryKey: q.queryKey }));
+      }
+
+      // Clear FastImage memory cache once per day when app comes to foreground
+      if (wasBackground && nextState === 'active') {
+        const now = Date.now();
+        const lastCleared =
+          primitiveStorage.getNumber(
+            MetaInfoStorageKeys.LastImageCacheClearTs
+          ) ?? 0;
+        if (now - lastCleared > IMAGE_CACHE_CLEAR_INTERVAL) {
+          FastImage.clearMemoryCache();
+          primitiveStorage.set(MetaInfoStorageKeys.LastImageCacheClearTs, now);
+        }
+      }
+
+      appStateRef.current = nextState;
+    });
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     const listener = AppState.addEventListener('memoryWarning', () => {
