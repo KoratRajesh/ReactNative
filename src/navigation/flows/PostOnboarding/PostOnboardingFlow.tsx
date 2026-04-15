@@ -1235,58 +1235,45 @@ const PostOnboardingFlow = () => {
     );
   }, [client]);
 
-  // const insertMatchMakerIntroCard = useCallback(() => {
-  //   const bucket = 'match_maker_intro';
-  //   const curatedProfilesCard: MemeSwipeableItem = {
-  //     id: -115,
-  //     hasAudio: false,
-  //     meta: '',
-  //     score: 0,
-  //     type: 'image',
-  //     tags: [],
-  //     bucket: bucket,
-  //     thumbnailUrl: '',
-  //     blurhash: '',
-  //     contentUrl: '',
-  //     isLastItem: false,
-  //     shareThumbnailUrl: '',
-  //     shareUrl: '',
-  //     isPromo: false,
-  //   };
-  //   client.setQueryData(
-  //     QueryKeyGenerator.SwipeableMemes(),
-  //     (oldData: SwipeableContentQueryData) => {
-  //       if (!oldData) return oldData;
-  //       if (oldData.list.some((item) => item.bucket === bucket)) {
-  //         return oldData;
-  //       }
-  //       const updatedList = oldData.list.filter(
-  //         (item) => item.bucket !== bucket
-  //       );
-  //       return {
-  //         ...oldData,
-  //         list: [
-  //           ...updatedList.slice(0, 1),
-  //           curatedProfilesCard,
-  //           ...updatedList.slice(1),
-  //         ],
-  //       };
-  //     }
-  //   );
-  // }, [client]);
-
-  // useEffect(() => {
-  //   if (
-  //     not both_done
-  //     curatedForYou?.categories &&
-  //     curatedForYou.categories.length > 0 &&
-  //     config &&
-  //     !config.curatedProfilesIntroCardShown &&
-  //     !config.matchMakerIntroShown
-  //   ) {
-  //     insertCuratedProfilesCard();
-  //   }
-  // }, [curatedForYou, config, insertCuratedProfilesCard]);
+  const insertMatchMakerIntroCard = useCallback(() => {
+    const bucket = 'match_maker_intro';
+    const matchMakerIntroCard: MemeSwipeableItem = {
+      id: -115,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: bucket,
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            matchMakerIntroCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
 
   useEffect(() => {
     if (
@@ -1297,8 +1284,14 @@ const PostOnboardingFlow = () => {
       !config.matchMakerIntroShown
     ) {
       insertCuratedProfilesCard();
+      // insertMatchMakerIntroCard();
     }
-  }, [curatedForYou, config, insertCuratedProfilesCard]);
+  }, [
+    curatedForYou,
+    config,
+    insertCuratedProfilesCard,
+    insertMatchMakerIntroCard,
+  ]);
 
   useEffect(() => {
     if (
