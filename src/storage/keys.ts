@@ -128,4 +128,5 @@ export enum MetaInfoStorageKeys {
   MemeScreenWidgetStateKey = 'meta.memeScreenWidgetStateKey',
   MemeScreenShownWidgetKey = 'meta.memeScreenShownWidgetKey',
   ShowCuratingProfiles = 'meta.showCuratingProfiles',
+  LastImageCacheClearTs = 'meta.lastImageCacheClearTs',
 }

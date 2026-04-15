@@ -44,9 +44,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import { Audio } from 'expo-av';
 import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
+import { CallIcon } from '@components/oasis/Icon/utils';
 import CryptoJS from 'crypto-js';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import NetInfo from '@react-native-community/netinfo';
 import { PipecatClient } from '@pipecat-ai/client-js';
 import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import Tip from '@components/oasis/Tooltip/Tip';
@@ -56,12 +58,10 @@ import { fetchRefreshToken } from '@api/utils/ApiClient';
 import getClientSignature from '@api/utils/getClientSignature';
 import getCommonHeaders from '@api/utils/getCommonHeaders';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
 import { useFocusEffect } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CallIcon } from '@components/oasis/Icon/utils';
 import { useSound } from '@hooks/useSound';
-import NetInfo from '@react-native-community/netinfo';
 
 const sounds = {
   ringingSound: require('@assets/sounds/Ringing.mp3'),

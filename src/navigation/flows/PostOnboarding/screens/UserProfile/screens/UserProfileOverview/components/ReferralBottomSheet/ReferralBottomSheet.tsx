@@ -177,11 +177,11 @@ const ReferralBottomSheet = ({
               style={styles.gradient}
             />
             <StyledText style={styles.rewardText} variant="c1-m">
-              {referralCardData.miscInfo}
+              {referralCardData?.miscInfo}
             </StyledText>
           </View>
           <StyledText variant="h3">
-            {heading || referralCardData.bottomSheetHeader}
+            {heading || referralCardData?.bottomSheetHeader}
           </StyledText>
         </View>
         <View style={styles.refferInfoWrap}>
@@ -194,7 +194,7 @@ const ReferralBottomSheet = ({
               resizeMode="contain"
               style={styles.giftIcon}
               source={{
-                uri: referralCardData.icon,
+                uri: referralCardData?.icon,
               }}
             />
             {boldSubtitle || normalSubtitle ? (
