@@ -47,7 +47,13 @@ const uploadImageToS3 = async ({
   }
 
   // 1. Get presigned URL from backend
-  const params = new URLSearchParams({ folder, file_type: fileType });
+  // _nonce makes each request unique so ApiClient deduplication doesn't collapse
+  // concurrent uploads of the same file type (e.g. Promise.all for USER_PIC)
+  const params = new URLSearchParams({
+    folder,
+    file_type: fileType,
+    _nonce: Math.random().toString(36).slice(2),
+  });
   if (mime) params.set('mime', mime);
 
   const { upload_url, key } = await fetcher<{

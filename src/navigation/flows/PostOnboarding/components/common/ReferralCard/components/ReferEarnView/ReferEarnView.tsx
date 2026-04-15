@@ -23,7 +23,7 @@ const ReferEarnView = () => {
   const isEligible = data?.isEligible ?? false;
   const giftUrl = data?.icon ?? '';
   const friendsList =
-    data?.sharedProfiles?.map((item) => item.profilePic) ?? [];
+    data?.sharedProfiles?.map((item) => item.profilePic).filter(Boolean) ?? [];
 
   const friendsListIcon = friendsList.slice(0, 3).map((item, index) => (
     <FastImage
