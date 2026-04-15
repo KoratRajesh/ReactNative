@@ -192,12 +192,6 @@ const config: ExpoConfig = {
       },
     ],
     [
-      '@morrowdigital/watermelondb-expo-plugin',
-      {
-        databases: ['morrow.db'],
-      },
-    ],
-    [
       'expo-contacts',
       {
         contactsPermission: `${APP_NAME} needs your contacts permission to share memes with your friends in your contact list and have fun together.`,

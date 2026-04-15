@@ -30,10 +30,7 @@
             }
           
 # @generated end expo-build-properties
-      -keep class com.nozbe.watermelondb.** { *; }
-
-
-      -keep public class com.dylanvann.fastimage.* {*;}
+-keep public class com.dylanvann.fastimage.* {*;}
       -keep public class com.dylanvann.fastimage.** {*;}
       -keep public class * implements com.bumptech.glide.module.GlideModule
       -keep public class * extends com.bumptech.glide.module.AppGlideModule
@@ -43,6 +40,9 @@
       }
 
       -keep class io.realm.react.**
+
+# TensorFlow Lite GPU delegate is excluded in favour of LiteRT — suppress R8 warning
+-dontwarn org.tensorflow.lite.gpu.GpuDelegate
 
 # ObjectBox
 -keepclassmembers class io.objectbox.** { *; }
