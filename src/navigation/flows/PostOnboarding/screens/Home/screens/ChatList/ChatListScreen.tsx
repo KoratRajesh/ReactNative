@@ -9,7 +9,7 @@ import {
   useUpdateLastReadTimeMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
@@ -37,7 +37,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   });
   const tab = route.params?.tab ?? 'Matches';
   const { data: communityData } = useAvailableCommunitiesQuery({});
-  const showCommunityTab = (communityData?.data.length ?? 0) > 0;
+  const showCommunityTab = (communityData?.data?.length ?? 0) > 0;
   const TABS = getChatTabs(showCommunityTab);
 
   const pagerRef = useRef<PagerView>(null);
@@ -168,20 +168,24 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
-  const pagerChild = [
-    <View key="Matches" style={styles.card}>
-      <MatchesTab
-        maxVisibleConversations={MAX_CHATROOMS_VISIBLE}
-        setShowLinearGradient={setShowGradient}
-      />
-    </View>,
-    <View key="AI companion" style={styles.card}>
-      <AICompanionTab />
-    </View>,
-    <View key="Friends" style={styles.card}>
-      <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-    </View>,
-  ];
+  const pagerChild = useMemo(
+    () => [
+      <View key="Matches" style={styles.card}>
+        <MatchesTab
+          maxVisibleConversations={MAX_CHATROOMS_VISIBLE}
+          setShowLinearGradient={setShowGradient}
+        />
+      </View>,
+      <View key="AI companion" style={styles.card}>
+        <AICompanionTab />
+      </View>,
+      <View key="Friends" style={styles.card}>
+        <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+      </View>,
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -234,6 +238,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         <PagerView
           ref={pagerRef}
           initialPage={0}
+          overdrag={false}
           style={styles.cardContentWrapper}
           onPageSelected={onPageSelected}
         >
