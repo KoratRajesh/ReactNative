@@ -2847,51 +2847,6 @@ const PostOnboardingFlow = () => {
     // });
   };
 
-  // Release unobserved query cache and FastImage memory cache when the app
-  // moves to background. Reduces the chance of Hermes/libc SIGSEGV crashes
-  // on low-memory devices caused by memory pressure during GC.
-  const appStateRef = useRef(AppState.currentState);
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (nextState) => {
-      const wasBackground = appStateRef.current.match(/inactive|background/);
-
-      // Clear unobserved query cache when moving to background
-      if (
-        appStateRef.current === 'active' &&
-        nextState.match(/inactive|background/)
-      ) {
-        queryClient
-          .getQueryCache()
-          .getAll()
-          .filter((q) => q.getObserversCount() === 0)
-          .forEach((q) => queryClient.removeQueries({ queryKey: q.queryKey }));
-      }
-
-      // Clear FastImage memory cache once per day when app comes to foreground
-      if (wasBackground && nextState === 'active') {
-        const now = Date.now();
-        const lastCleared =
-          primitiveStorage.getNumber(
-            MetaInfoStorageKeys.LastImageCacheClearTs
-          ) ?? 0;
-        if (now - lastCleared > IMAGE_CACHE_CLEAR_INTERVAL) {
-          FastImage.clearMemoryCache();
-          primitiveStorage.set(MetaInfoStorageKeys.LastImageCacheClearTs, now);
-        }
-      }
-
-      appStateRef.current = nextState;
-    });
-    return () => subscription.remove();
-  }, []);
-
-  useEffect(() => {
-    const listener = AppState.addEventListener('memoryWarning', () => {
-      // FastImage.clearMemoryCache();
-    });
-    return () => listener.remove();
-  }, []);
-
   const onDismissNotMet = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.WemetIfYouMeet,
@@ -4127,8 +4082,40 @@ const PostOnboardingFlow = () => {
     });
   }, [navigationState, startUxCamRecordingIfEligible, user?.userId]);
 
+  // Release unobserved query cache and FastImage memory cache when the app
+  // moves to background. Reduces the chance of Hermes/libc SIGSEGV crashes
+  // on low-memory devices caused by memory pressure during GC.
+  const handleMemoryCacheManagement = useCallback(
+    (currentState: AppStateStatus, nextState: AppStateStatus) => {
+      // Clear unobserved query cache when moving to background
+      if (currentState === 'active' && nextState.match(/inactive|background/)) {
+        queryClient
+          .getQueryCache()
+          .getAll()
+          .filter((q) => q.getObserversCount() === 0)
+          .forEach((q) => queryClient.removeQueries({ queryKey: q.queryKey }));
+      }
+
+      // Clear FastImage memory cache once per day when app comes to foreground
+      if (currentState.match(/inactive|background/) && nextState === 'active') {
+        const now = Date.now();
+        const lastCleared =
+          primitiveStorage.getNumber(
+            MetaInfoStorageKeys.LastImageCacheClearTs
+          ) ?? 0;
+        if (now - lastCleared > IMAGE_CACHE_CLEAR_INTERVAL) {
+          FastImage.clearMemoryCache();
+          primitiveStorage.set(MetaInfoStorageKeys.LastImageCacheClearTs, now);
+        }
+      }
+    },
+    []
+  );
+
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      handleMemoryCacheManagement(appState.current, nextAppState);
+
       if (
         appState.current.match(/inactive|background/) &&
         nextAppState === 'active'
@@ -4187,6 +4174,7 @@ const PostOnboardingFlow = () => {
     authToken,
     client,
     config,
+    handleMemoryCacheManagement,
     initMutate,
     mutate,
     notificationChannels?.channelGroups,
