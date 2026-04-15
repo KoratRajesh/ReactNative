@@ -74,6 +74,7 @@ import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { Header, MatchSuccessModal } from './components';
 import styles from './styles';
 import type { Props } from './types';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/screens/MatchRec/components').then(
@@ -357,6 +358,123 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     [currentMatch, queryClient]
   );
 
+  const { data: incognitoStatus = false } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
+  const { data: userDetails } = useUserDetailsQuery({});
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const shortcutUserVarient =
+    remoteConfig().getString('shortcut_quick_action_variant') || 'A';
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.schmoozedYou;
+  const undoVariant = undoInfo?.userVariant;
+
+  const logScreenEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      const noOfInterests =
+        currentMatch?.otherUserProfile?.userInterests?.length ?? 0;
+      const myZodiac = userDetails?.sunsign ?? '';
+      const u2Zodiac = currentMatch?.otherUserProfile?.sunsign ?? '';
+      const areZodiacsSame =
+        myZodiac && u2Zodiac
+          ? myZodiac.toLowerCase() === u2Zodiac.toLowerCase()
+            ? 'yes'
+            : 'no'
+          : 'NA';
+      const otherUser = currentMatch?.otherUserProfile;
+      AnalyticsManager.logEvent({
+        eventType,
+        eventName,
+        properties: {
+          incognito_mode: incognitoStatus ? 'on' : 'off',
+          current_location: currentMatch?.matchDetails?.locationText,
+          current_match_location: currentMatch?.otherUserProfile?.matchCity,
+          used_travel_pass: currentMatch?.matchDetails?.isUsingTravelPass,
+          screen_ab_exp_variant: userType,
+          interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          no_of_interests: noOfInterests,
+          user_zodiac: myZodiac || 'not visible',
+          other_user_zodiac: u2Zodiac || 'not visible',
+          are_zodiacs_same: areZodiacsSame,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          screen: 'SchmoozedYou',
+          profile_completion: otherUser?.profileCompletionPercentage ?? 0,
+          profile_verified: otherUser?.isProfileVerified ?? false,
+          photo_count: otherUser?.userMedia?.length ?? 0,
+          prompt_count: otherUser?.bioPromptResponses?.length ?? 0,
+          otherUserId: otherUser?.userId ?? -1,
+          myUserId: userDetails?.userId ?? -1,
+          myGender: userDetails?.gender ?? '',
+          otherUserGender: otherUser?.gender ?? '',
+          is_popular_profile:
+            otherUser?.popularProfileMeta?.isPopularProfile ?? false,
+          other_profile_likeness: otherUser?.likeabilityPercentage ?? 0,
+          reactions_on_other_profile: otherUser?.matchActionOnUserCount ?? 0,
+          tag_name: otherUser?.activityStatus ? 'active_match' : undefined,
+          premium_interaction: currentMatch?.matchUserActions?.isSuperliked
+            ? 'superliked'
+            : currentMatch?.matchUserActions?.compliments?.length > 0
+            ? 'complimented'
+            : currentMatch?.matchUserActions?.pokeNote
+            ? 'poked'
+            : undefined,
+          matchType:
+            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+          from_shortcut: isFromShortcut,
+          ...(isFromShortcut && {
+            screen_ab_exp_variant: shortcutUserVarient,
+            screen_ab_exp_name: 'shortcut_quick_action_variant',
+            screen_ab_platform: 'Firebase',
+          }),
+          is_snoozed_profile: isFromUndo,
+          undo_balance: totalUndosLeft,
+          ab_exp: 'quick_action_button',
+          ab_exp_var: config?.matchreactionFabVariant ?? 'A',
+          undo_button_state: isFromUndo
+            ? 'NA'
+            : undoProfile
+            ? 'enabled'
+            : 'disabled',
+          undo_ab_exp_variant: undoVariant,
+          other_user_id: otherUser?.userId,
+          is_poke_profile: currentMatch?.matchUserActions?.pokeNote
+            ? 'yes'
+            : 'no',
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [
+      config?.matchreactionFabVariant,
+      currentMatch?.matchDetails?.isUsingTravelPass,
+      currentMatch?.matchDetails?.locationText,
+      currentMatch?.matchUserActions?.compliments?.length,
+      currentMatch?.matchUserActions?.isSuperliked,
+      currentMatch?.matchUserActions?.pokeNote,
+      currentMatch?.otherUserProfile,
+      incognitoStatus,
+      isFromShortcut,
+      isFromUndo,
+      route.params.type,
+      shortcutUserVarient,
+      totalUndosLeft,
+      undoProfile,
+      undoVariant,
+      userDetails?.gender,
+      userDetails?.sunsign,
+      userDetails?.userId,
+      userType,
+    ]
+  );
+
   const fireReactMutation = useCallback(
     async (type: MatchReaction) => {
       const rawTimeSpent =
@@ -376,14 +494,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           filter.key ===
           primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
       )?.mixpanelKey;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'React to schmoozed you match',
-        properties: {
-          match_reaction: type,
-          filter: mixpanelKey,
-          match_id: currentMatch?.otherUserProfile.userId ?? -1,
-        },
+      logScreenEvent(EventEnum.MatchRecCard, 'React to schmoozed you match', {
+        match_reaction: type,
+        filter: mixpanelKey,
+        match_id: currentMatch?.otherUserProfile.userId ?? -1,
       });
       setMatchFeedbackNudge({
         name: currentMatch?.otherUserProfile.firstName ?? '',
@@ -410,6 +524,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       });
     },
     [
+      logScreenEvent,
       currentMatch?.otherUserProfile.firstName,
       currentMatch?.otherUserProfile.isProfileVerified,
       currentMatch?.otherUserProfile.userId,
@@ -424,8 +539,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       isFromUndo,
     ]
   );
-  const { data: availableItems } = useFetchAvailableItems();
-  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
 
   const openUndoPurchase = useCallback(() => {
     navigation.navigate('Monetization', {
@@ -451,23 +564,15 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   );
 
   const openVerifiedSheet = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Other User Verified Button',
-    });
+    logScreenEvent(EventEnum.MatchRecCard, 'Other User Verified Button');
     verifiedRef.current?.present();
   };
 
   const reportProfile = useCallback(
     async (data: ReportFnProps) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Report Profile',
-        properties: {
-          otherUserId: currentMatch?.otherUserProfile.userId ?? -1,
-          reason: data.l1Reason,
-          screen: 'SchmoozedYou',
-        },
+      logScreenEvent(EventEnum.MatchRecCard, 'Report Profile', {
+        otherUserId: currentMatch?.otherUserProfile.userId ?? -1,
+        reason: data.l1Reason,
       });
       await unmatchMutate({
         userId: currentMatch?.otherUserProfile.userId ?? -1,
@@ -480,6 +585,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       });
     },
     [
+      logScreenEvent,
       currentMatch?.otherUserProfile.isProfileVerified,
       currentMatch?.otherUserProfile.userId,
       isFromAiSearch,
@@ -503,13 +609,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   // useScreenCapture();
   const openTimesVisitModal = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ThreeTimesVisitModal,
-      eventName: 'Appear',
-    });
+    logScreenEvent(EventEnum.ThreeTimesVisitModal, 'Appear');
     shouldShowModal.current = false;
     confirmationModalRef.current?.present();
-  }, []);
+  }, [logScreenEvent]);
+
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       const isPokeProfile = !!currentMatch?.matchUserActions?.pokeNote;
@@ -519,10 +623,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         openTimesVisitModal();
       } else {
         if (!isUndoProfileOpen.current) {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.MatchesTab,
-            eventName: 'Back Button',
-          });
+          logScreenEvent(EventEnum.MatchesTab, 'Back Button');
         }
         queryClient.setQueryData<SchmoozedYouCacheData>(
           QueryKeyGenerator.SchmoozedYouCache(),
@@ -554,6 +655,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       listener();
     };
   }, [
+    logScreenEvent,
     currentMatch?.matchUserActions?.pokeNote,
     currentMatch?.otherUserProfile.userId,
     isFromUndo,
@@ -569,13 +671,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const onPressConfirm = useCallback(async () => {
     confirmationModalRef.current?.dismiss();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ThreeTimesVisitModal,
-      eventName: 'Schmooze',
-    });
+    logScreenEvent(EventEnum.ThreeTimesVisitModal, 'Schmooze');
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     onActionPress('schmooze');
-  }, [onActionPress]);
+  }, [onActionPress, logScreenEvent]);
 
   useEffect(() => {
     viewProfileMutate({
@@ -757,53 +856,22 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     }
   }, [findShortcutProfileIndex, isFromShortcut]);
 
-  const undoInfo = useUndoProfileQuery({});
-  const undoProfile = undoInfo?.schmoozedYou;
-  const undoVariant = undoInfo?.userVariant;
-
   const onPressClose = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Close Button',
-      properties: {
-        is_snoozed_profile: isFromUndo,
-        undo_balance: totalUndosLeft,
-        undo_button_state: isFromUndo
-          ? 'NA'
-          : undoProfile
-          ? 'enabled'
-          : 'disabled',
-        screen: 'Schmoozed you screen',
-      },
+    logScreenEvent(EventEnum.MatchRecCard, 'Close Button', {
+      screen: 'Schmoozed you screen',
     });
     navigateToPrevScreen();
-  }, [isFromUndo, navigateToPrevScreen, totalUndosLeft, undoProfile]);
+  }, [logScreenEvent, navigateToPrevScreen]);
 
   const onDismissUndoInfo = useCallback(() => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
 
-  const { data: incognitoStatus = false } = useUserDetailsQuery({
-    select: (data) => data.incognitoStatus,
-  });
-  const { data: userDetails } = useUserDetailsQuery({});
-
   const isUndoProfileOpen = useRef(false);
   const onPressUndoSnooze = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Undo Button',
-      properties: {
-        undo_balance: totalUndosLeft,
-        undo_ab_exp_variant: undoVariant,
-        undo_button_state: isFromUndo
-          ? 'NA'
-          : undoProfile
-          ? 'enabled'
-          : 'disabled',
-        screen: 'Schmoozed you screen',
-      },
+    logScreenEvent(EventEnum.MatchRecCard, 'Undo Button', {
+      screen: 'Schmoozed you screen',
     });
     if (undoProfile) {
       // if (undoVariant === 'B' && totalUndosLeft < 1) {
@@ -828,37 +896,24 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             ? 'yes'
             : 'no'
           : 'NA';
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchesTab,
-        eventName: 'Match card',
-        properties: {
-          incognito_mode: incognitoStatus ? 'on' : 'off',
-          screen: 'SchmoozedYou',
-          other_user_id: undoProfile.otherUserProfile.userId,
-          action,
-          profile_verified: undoProfile.otherUserProfile.isProfileVerified,
-          premium_interaction: undoProfile.matchUserActions.isSuperliked
-            ? 'superliked'
-            : undoProfile.matchUserActions.compliments.length > 0
-            ? 'complimented'
-            : undoProfile.matchUserActions.pokeNote
-            ? 'poked'
-            : undefined,
-          is_poke_profile: undoProfile.matchUserActions.pokeNote ? 'yes' : 'no',
-          action_on_match: action,
-          undo_balance: totalUndosLeft,
-          undo_ab_exp_variant: undoVariant,
-          undo_button_state: isFromUndo
-            ? 'NA'
-            : undoProfile
-            ? 'enabled'
-            : 'disabled',
-          interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
-          no_of_interests: noOfInterests,
-          user_zodiac: myZodiac || 'not visible',
-          other_user_zodiac: u2Zodiac || 'not visible',
-          are_zodiacs_same: areZodiacsSame,
-        },
+      logScreenEvent(EventEnum.MatchesTab, 'Match card', {
+        other_user_id: undoProfile.otherUserProfile.userId,
+        action,
+        profile_verified: undoProfile.otherUserProfile.isProfileVerified,
+        premium_interaction: undoProfile.matchUserActions.isSuperliked
+          ? 'superliked'
+          : undoProfile.matchUserActions.compliments.length > 0
+          ? 'complimented'
+          : undoProfile.matchUserActions.pokeNote
+          ? 'poked'
+          : undefined,
+        is_poke_profile: undoProfile.matchUserActions.pokeNote ? 'yes' : 'no',
+        action_on_match: action,
+        interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        no_of_interests: noOfInterests,
+        user_zodiac: myZodiac || 'not visible',
+        other_user_zodiac: u2Zodiac || 'not visible',
+        are_zodiacs_same: areZodiacsSame,
       });
       isUndoProfileOpen.current = true;
       navigation.replace('ReactToMatch', {
@@ -870,6 +925,23 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       setIsUndoInfoModalVisible(true);
     }
   };
+
+  const loggedOpenEventsRef = useRef(false);
+  useEffect(() => {
+    if (currentMatch) {
+      if (!loggedOpenEventsRef.current) {
+        logScreenEvent(EventEnum.MatchRecCard, 'Profile Opened');
+        loggedOpenEventsRef.current = true;
+      }
+    }
+  }, [currentMatch, logScreenEvent]);
+
+  const onPressVerify = useCallback(() => {
+    logScreenEvent(EventEnum.MatchRecCard, 'Pressed verify from bottom sheet');
+    navigation.navigate('ProfileVerification', {
+      screen: 'PoseVerificationInstructions',
+    });
+  }, [logScreenEvent, navigation]);
 
   // Force refetch if currentMatch is null after 30 seconds
   useEffect(() => {
@@ -994,17 +1066,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       </BottomSheet>
 
       <BottomSheet ref={verifiedRef}>
-        <VerifiedBottomSheet
-          onPressVerify={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.MatchRecCard,
-              eventName: 'Pressed verify from bottom sheet',
-            });
-            navigation.navigate('ProfileVerification', {
-              screen: 'PoseVerificationInstructions',
-            });
-          }}
-        />
+        <VerifiedBottomSheet onPressVerify={onPressVerify} />
       </BottomSheet>
       <CenterModal ref={confirmationModalRef}>
         <ConfirmationModal
