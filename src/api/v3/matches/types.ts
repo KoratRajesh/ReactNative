@@ -345,6 +345,7 @@ export type MatchmakerInsightRaw = {
   pattern: string;
   is_mothers_day_insight?: boolean;
   prompt_id?: number;
+  source?: string;
 };
 
 export type OracleCuratedForYouCategorieRaw = {

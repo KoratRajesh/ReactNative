@@ -2018,6 +2018,7 @@ const PostOnboardingFlow = () => {
               createdAt: insightData?.created_at,
               isMothersDayInsight: insightData?.is_mothers_day_insight,
               promptId: insightData?.prompt_id ?? 1,
+              source: insightData?.source,
             } as MemeInsight;
             const addIfNotExists = (list: MemeInsight[]) => {
               const exists = list.some(
