@@ -308,6 +308,7 @@ export type FetchInsightsPayload = {
   direction?: 'next' | 'prev'; // direction (string, optional): "next" or "prev" (default is "next")
   limit: number; //(integer, optional): Number of insights to return (default is 10)
   insights_type?: 'ALL' | 'RELATABLE' | 'NOT_REACTED'; // insights_type (string, optional): "all", "relatable", or "not_reacted"
+  fromMatchmaker?: boolean;
 };
 
 export interface MemeExhaustPayload {

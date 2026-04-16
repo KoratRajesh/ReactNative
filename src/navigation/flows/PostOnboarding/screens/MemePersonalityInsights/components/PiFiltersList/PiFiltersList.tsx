@@ -61,6 +61,7 @@ const PiFiltersList = memo(
     onPressSeePreview,
     selectedFilter,
     targetInsightId,
+    fromMatchmaker,
   }: Props) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [hasScrolledToTarget, setHasScrolledToTarget] = useState(false);
@@ -103,6 +104,7 @@ const PiFiltersList = memo(
       limit: 10,
       insights_type: insightsType,
       enabled: effectiveTab !== 'Visible on profile',
+      fromMatchmaker,
     });
 
     const type =
@@ -331,6 +333,12 @@ const PiFiltersList = memo(
         }
       } else {
         // Not found in current data
+        if (fromMatchmaker) {
+          refetch();
+          setHasScrolledToTarget(true); // Stop searching after one refetch attempt
+          return;
+        }
+
         if (hasNextPage && !isFetchingNextPage) {
           fetchNextPage();
         } else if (!hasNextPage && !isFetchingNextPage) {
@@ -348,6 +356,7 @@ const PiFiltersList = memo(
       fetchNextPage,
       offsets,
       refetch,
+      fromMatchmaker,
     ]);
 
     const updateActiveIndex = useCallback(
