@@ -1,24 +1,2 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(unzip -o webrtc-124.0.0.aar \"jni/arm64-v8a/libjingle_peerconnection_so.so\")",
-      "Bash(python3 -c ' *)",
-      "Bash(find ~/.gradle/caches/modules-2/files-2.1/com.amplifyframework* -name \"*.pom\")",
-      "Bash(curl -s \"https://repo1.maven.org/maven2/com/google/ai/edge/litert/\")",
-      "Bash(patchelf --version)",
-      "Bash(brew list *)",
-      "Read(//Users/aamir/Library/Android/sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/darwin-x86_64/bin/**)",
-      "Bash(brew install *)",
-      "Bash(mkdir -p /Users/aamir/Desktop/app/android/app/libs)",
-      "Bash(mkdir -p /tmp/webrtc-patch)",
-      "Bash(rm -rf *)",
-      "Bash(cp ~/.gradle/caches/modules-2/files-2.1/org.jitsi/webrtc/124.0.0/af0b325b7d57193fc7ad68d3e1134713b382ccb1/webrtc-124.0.0.aar .)",
-      "Bash(unzip -q webrtc-124.0.0.aar -d aar-contents)",
-      "Bash(patchelf --help)",
-      "Bash(cp aar-contents/jni/arm64-v8a/libjingle_peerconnection_so.so /tmp/jingle-test.so)",
-      "Bash(patchelf --page-size 16384 /tmp/jingle-test.so --output /tmp/jingle-test-patched.so)",
-      "Bash(echo \"exit: $?\")",
-      "Bash(ls -la /tmp/jingle-test-patched.so)"
-    ]
-  }
 }
