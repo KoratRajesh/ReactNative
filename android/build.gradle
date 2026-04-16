@@ -48,19 +48,6 @@ allprojects {
     maven { url 'https://www.jitpack.io' }
   }
 
-  // Force Amplify Liveness 1.6.0+ across all submodules.
-  // v1.6.0 replaced tensorflow-lite:2.0.0 with LiteRT:1.4.0 which supports 16KB page sizes.
-  configurations.all {
-    resolutionStrategy {
-      force "com.amplifyframework.ui:liveness:1.6.0"
-      force "com.amplifyframework:core:2.29.0"
-      force "com.amplifyframework:aws-api:2.29.0"
-      force "com.amplifyframework:aws-predictions:2.29.0"
-      force "com.amplifyframework:aws-api-appsync:2.29.0"
-      force "com.amplifyframework:aws-core:2.29.0"
-      force "com.amplifyframework:aws-auth-cognito:2.29.0"
-    }
-  }
 }
 
 apply plugin: "expo-root-project"

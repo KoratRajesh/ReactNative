@@ -83,9 +83,8 @@ def enableProguardInReleaseBuilds = (findProperty('android.enableProguardInRelea
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
-// LiteRT (com.google.ai.edge.litert) is Google's replacement for TensorFlow Lite.
-// Both use the same org.tensorflow.lite package namespace, causing duplicate class errors.
-// Exclude the old org.tensorflow artifacts so only LiteRT is used.
+// Exclude all org.tensorflow artifacts — replaced by com.google.ai.edge.litert equivalents.
+// aiphotopicker now uses litert-gpu which provides the same org.tensorflow.lite.gpu.* API.
 configurations.all {
     exclude group: "org.tensorflow", module: "tensorflow-lite"
     exclude group: "org.tensorflow", module: "tensorflow-lite-api"
