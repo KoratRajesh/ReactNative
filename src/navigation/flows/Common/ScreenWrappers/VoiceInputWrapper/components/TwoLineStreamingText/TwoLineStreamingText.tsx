@@ -34,39 +34,56 @@ const TwoLineStreamingText: React.FC<TwoLineStreamingTextProps> = ({
   const [visibleLines, setVisibleLines] = useState<LineData[]>([]);
 
   const wordIndexRef = useRef(0);
+  const streamedCountRef = useRef(0);
+  const prevSubtitleRef = useRef('');
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lineHeightRef = useRef<number>(0);
   const containerWidthRef = useRef<number>(0);
   const textRef = useRef<Text>(null);
   const visibleLinesRef = useRef<LineData[]>([]);
 
-  // Reset when subtitle changes
   useEffect(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+
     if (!subtitle) {
       setDisplayedWords([]);
       setVisibleLines([]);
       visibleLinesRef.current = [];
       wordIndexRef.current = 0;
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
-      }
+      streamedCountRef.current = 0;
+      prevSubtitleRef.current = '';
       return;
     }
 
-    // Reset state when new subtitle starts
     const words = subtitle.split(' ').filter((word) => word.length > 0);
-    wordIndexRef.current = 0;
-    setDisplayedWords([]);
-    setVisibleLines([]);
-    visibleLinesRef.current = [];
 
-    // Stream words one by one
+    // If the new subtitle starts with what was previously shown, it's an append.
+    // Continue streaming from where we left off instead of resetting.
+    const isAppend =
+      prevSubtitleRef.current.length > 0 &&
+      subtitle.startsWith(prevSubtitleRef.current);
+
+    prevSubtitleRef.current = subtitle;
+
+    if (!isAppend) {
+      wordIndexRef.current = 0;
+      streamedCountRef.current = 0;
+      setDisplayedWords([]);
+      setVisibleLines([]);
+      visibleLinesRef.current = [];
+    } else {
+      wordIndexRef.current = streamedCountRef.current;
+    }
+
     const streamWord = () => {
       if (wordIndexRef.current < words.length) {
         const newWord = words[wordIndexRef.current];
         setDisplayedWords((prev) => [...prev, newWord]);
         wordIndexRef.current += 1;
+        streamedCountRef.current = wordIndexRef.current;
         timeoutRef.current = setTimeout(streamWord, delay);
       } else {
         onAnimationComplete?.();
