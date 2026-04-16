@@ -157,6 +157,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           match.otherUserProfile.userId === data.otherUserProfile.userId
       );
       const profileData = data?.otherUserProfile;
+      const noOfInterests = profileData?.userInterests?.length ?? 0;
+      const noOfInsights = profileData?.userMemeInsights?.length ?? 0;
       if (!profileData) return {};
       const myZodiac = userDetails?.sunsign ?? '';
       const u2Zodiac = profileData?.sunsign ?? '';
@@ -176,6 +178,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         myUserId: userDetails?.userId ?? -1,
         myGender: userDetails?.gender ?? '',
         otherUserGender: profileData?.gender ?? '',
+        interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
         is_popular_profile:
           profileData?.popularProfileMeta?.isPopularProfile ?? false,
         popular_profile_nudge_shown: profileNudgePrompted,

@@ -2,7 +2,13 @@ import { ChatIcon, PhoneIcon, PrimaryButton, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import { useNavigation } from '@react-navigation/native';
-import { useFetchAvailableItems, useOracleCuratedForYouQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useOracleCuratedForYouQuery,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
 import CardFrame from '../CardFrame';
 import { Animated, StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
@@ -14,10 +20,20 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
   const duration = 3000;
 
   const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const { data: availableItems } = useFetchAvailableItems();
+  const { data: userData } = useUserDetailsQuery();
+  const { data: config } = useFetchInitData();
+  const { data: welcomeData } = useWelcomeApiQuery();
+
   const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+
+  const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
+  const totalReveals = useMemo(() => {
+    return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
+  }, [availableItems]);
 
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
@@ -35,13 +51,8 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
     return 'both_not_started';
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
 
-  const { data: availableItems } = useFetchAvailableItems();
-  const totalReveals = useMemo(() => {
-    return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
-  }, [availableItems]);
-
   const logEvent = useCallback(
-    (eventName: string) => {
+    (eventName: string, properties?: Record<string, unknown>) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeCard,
         eventName,
@@ -50,15 +61,30 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
           match_maker_state: matchMakerState,
+          onboarding_mode: userData?.flowName,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          interview_type: captureAboutMe
+            ? 'Tell me about you'
+            : 'Describe Match',
+          ...(properties ?? {}),
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
         },
       });
     },
-    [matchMakerState, totalReveals]
+    [
+      captureAboutMe,
+      matchMakerState,
+      matchmakerTextVariant,
+      totalReveals,
+      userData?.flowName,
+      welcomeData?.onboardingFlowInit,
+    ]
   );
 
   useEffect(() => {
     if (isFirstCard) {
-      // logEvent('Match Maker Card Appeared');
+      logEvent('Matchmaker Appeared');
       Animated.timing(progressAnim, {
         toValue: 0,
         duration: duration,
@@ -71,12 +97,12 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
   const navigation = useNavigation<NavigationProp>();
 
   const onPressTalk = () => {
-    // logEvent('Match Maker Card Clicked');
+    logEvent('Matchmaker Clicked', { cta: 'call' });
     navigation.navigate('Meet', { source: 'meme_card' });
   };
 
   const onTapChat = () => {
-    // logEvent('Match Maker Card Clicked');
+    logEvent('Matchmaker Clicked', { cta: 'chat' });
     navigation.navigate('Meet', { source: 'meme_card' });
   };
 

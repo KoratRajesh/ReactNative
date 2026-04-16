@@ -380,6 +380,8 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     ) => {
       const noOfInterests =
         currentMatch?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInsights =
+        currentMatch?.otherUserProfile?.userMemeInsights?.length ?? 0;
       const myZodiac = userDetails?.sunsign ?? '';
       const u2Zodiac = currentMatch?.otherUserProfile?.sunsign ?? '';
       const areZodiacsSame =
@@ -399,6 +401,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           used_travel_pass: currentMatch?.matchDetails?.isUsingTravelPass,
           screen_ab_exp_variant: userType,
           interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
           no_of_interests: noOfInterests,
           user_zodiac: myZodiac || 'not visible',
           other_user_zodiac: u2Zodiac || 'not visible',
@@ -888,6 +891,8 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           : 'Liked';
       const noOfInterests =
         undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInsights =
+        undoProfile?.otherUserProfile?.userMemeInsights?.length ?? 0;
       const myZodiac = userDetails?.sunsign ?? '';
       const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
       const areZodiacsSame =
@@ -910,6 +915,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         is_poke_profile: undoProfile.matchUserActions.pokeNote ? 'yes' : 'no',
         action_on_match: action,
         interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
         no_of_interests: noOfInterests,
         user_zodiac: myZodiac || 'not visible',
         other_user_zodiac: u2Zodiac || 'not visible',

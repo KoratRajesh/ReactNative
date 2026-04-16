@@ -282,13 +282,15 @@ const MeetScreen = ({ navigation, route }: Props) => {
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           match_maker_source: source,
           onboarding_mode: userData?.flowName,
+          insight_section_present:
+            matchmakerInsight !== undefined ? 'yes' : 'no',
           ...voiceAnalytics,
           ...(properties ?? {}),
-          // cta: <cta copy visible to the user>, <call, resume_call, text>
         },
       });
     },
     [
+      matchmakerInsight,
       userData?.flowName,
       matchmakerTextVariant,
       source,
@@ -521,19 +523,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
         </Show>
         <Show when={matchmakerInsight !== undefined}>
           <VoiceInsightView
-            insight={{
-              createdAt: '',
-              gradient: [],
-              graphic: '',
-              highlightWords: [],
-              id: 0,
-              insightText: `Chill girl who vibes to indie music and dresses like she's not trying. Homebody energy, kind to everyone, zero drama. Comfortable in silence and in conversation.`,
-              meetingSessionId: '',
-              pattern: '',
-              userMemeInsightId: 0,
-              isMothersDayInsight: false,
-              promptId: 0,
-            }}
+            insight={matchmakerInsight}
+            isLoading={isLoading}
             onPress={onPressVoiceInsight}
           />
         </Show>
@@ -551,6 +542,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       revealedProfilesCount,
       onPressVoiceInsight,
       matchmakerInsight,
+      isLoading,
     ]
   );
 

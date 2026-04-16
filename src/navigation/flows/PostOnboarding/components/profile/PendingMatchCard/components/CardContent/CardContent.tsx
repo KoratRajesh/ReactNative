@@ -160,6 +160,8 @@ const CardContent = ({
       const profileData = data?.otherUserProfile;
       const hasCaption =
         profileData?.userMedia?.some((item) => !!item.caption?.trim()) ?? false;
+      const noOfInterests = profileData?.userInterests?.length ?? 0;
+      const noOfInsights = profileData?.userMemeInsights?.length ?? 0;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
@@ -176,6 +178,8 @@ const CardContent = ({
           prompt_count: profileData?.bioPromptResponses?.length ?? 0,
           profile_likeness: profileData?.likeabilityPercentage ?? 0,
           reactions_on_profile: profileData?.matchActionOnUserCount ?? 0,
+          interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
           is_popular_profile:
             profileData?.popularProfileMeta?.isPopularProfile ?? false,
           popular_profile_nudge_shown: profileNudgePrompted,

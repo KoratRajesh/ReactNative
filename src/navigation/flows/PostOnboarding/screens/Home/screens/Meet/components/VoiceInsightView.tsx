@@ -1,44 +1,70 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '@foundation';
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { ArrowDivider, ArrowIcon, StyledText } from '@components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MatchmakerInsight } from '@api/v3/matches/types';
+import AnimatedLottieView from 'lottie-react-native';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface Props {
-  insight: MatchmakerInsight;
+  insight?: MatchmakerInsight;
   onPress: () => void;
+  isLoading: boolean;
 }
-const VoiceInsightView = ({ insight, onPress }: Props) => {
+const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
+
+const VoiceInsightView = ({ insight, onPress, isLoading }: Props) => {
+  const lottieRef = useRef<AnimatedLottieView>(null);
+
+  if (!insight) return null;
+  console.log(JSON.stringify(insight));
+  const gradient = insight.gradient ?? ['#273A47', '#736E64'];
   return (
-    <Pressable style={styles.wrapper} onPress={onPress}>
+    <Pressable style={styles.wrapper} onPress={isLoading ? undefined : onPress}>
       <View style={{ width: '100%' }}>
         <View style={styles.topBgCard} />
         <View style={styles.contentCard}>
           <View style={styles.yourType}>
             <StyledText style={styles.yourTypeText} variant="b2">
-              YOUR TYPE
+              {isLoading ? 'SUMMARISING YOUR TYPE...' : 'YOUR TYPE'}
             </StyledText>
             <ArrowIcon color={colors.greenShades.gShadesGreen_8} size={8} />
           </View>
-          <StyledText
-            numberOfLines={2}
-            style={{ color: colors.typography.tDisabled }}
-            variant="b2"
-          >
-            {insight.insightText}
-          </StyledText>
+          {isLoading ? (
+            <View style={styles.textShimmer}>
+              <ShimmerPlaceholder style={styles.titleShimmer1} />
+              <ShimmerPlaceholder style={styles.titleShimmer2} />
+            </View>
+          ) : (
+            <StyledText
+              numberOfLines={2}
+              style={{ color: colors.typography.tDisabled }}
+              variant="b2"
+            >
+              {insight.insightText}
+            </StyledText>
+          )}
           <View style={styles.iconWrapper}>
-            <LinearGradient
-              colors={['#273A47', '#736E64']}
-              style={styles.bgOverlay}
-            />
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/common/GreenTick.webp')}
-              style={styles.image}
-            />
+            <LinearGradient colors={gradient} style={styles.bgOverlay} />
+            {isLoading ? (
+              <AnimatedLottieView
+                ref={lottieRef}
+                autoPlay
+                cacheComposition
+                loop
+                source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
+                speed={1}
+                style={styles.piLottie}
+              />
+            ) : (
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: insight.graphic || '' }}
+                style={styles.image}
+              />
+            )}
           </View>
         </View>
       </View>
@@ -71,6 +97,21 @@ const styles = StyleSheet.create({
     top: -20,
   },
   image: { aspectRatio: 1, height: 32 },
+  piLottie: { aspectRatio: 1, height: 32 },
+  textShimmer: {
+    gap: 8,
+    paddingVertical: 8,
+  },
+  titleShimmer1: {
+    borderRadius: 6,
+    height: 6,
+    width: '100%',
+  },
+  titleShimmer2: {
+    borderRadius: 6,
+    height: 6,
+    width: '80%',
+  },
   topBgCard: {
     backgroundColor: colors.common.white_8,
     borderRadius: 20,
