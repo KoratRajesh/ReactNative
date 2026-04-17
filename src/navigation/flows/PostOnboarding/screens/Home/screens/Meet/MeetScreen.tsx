@@ -500,15 +500,16 @@ const MeetScreen = ({ navigation, route }: Props) => {
   }, [logMeetScreenEvent, navigation]);
 
   const onPressVoiceInsight = useCallback(() => {
+    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Insights CTA');
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
       params: {
-        section: 'All',
         targetInsightId: matchmakerInsight?.id,
         fromMatchmaker: true,
+        source: 'Match Maker Result',
       },
     });
-  }, [navigation, matchmakerInsight]);
+  }, [logMeetScreenEvent, navigation, matchmakerInsight?.id]);
 
   const headerComponent = useMemo(
     () => (

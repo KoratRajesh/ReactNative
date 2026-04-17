@@ -56,7 +56,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     [top]
   );
 
-  const { data: allInsights } = usePaginatedMemeInsightsQuery({
+  const { data: allInsights, isLoading } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
   });
@@ -103,6 +103,15 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
         : undefined,
     [allInsights?.pages]
   );
+
+  const totalInsightsCount = useMemo(
+    () =>
+      allInsights?.pages?.reduce(
+        (acc, page) => acc + (page.insights?.all?.length ?? 0),
+        0
+      ) ?? 0,
+    [allInsights?.pages]
+  );
   const showEmptyState = useMemo(
     () => !(lastPage?.firstInsightGenerated ?? false),
     [lastPage?.firstInsightGenerated]
@@ -116,6 +125,42 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     });
   }, []);
 
+  const commonMixpanelProperties = useMemo(
+    () => ({
+      source: route.params.source ?? 'Top Nav',
+      no_of_insights: totalInsightsCount,
+      is_empty_state: showEmptyState ? 'yes' : 'no',
+      remaining_swipe_count: lastPage?.remainingSwipeCount ?? 0,
+      first_insight_generated:
+        lastPage?.firstInsightGenerated ?? false ? 'yes' : 'no',
+    }),
+    [
+      lastPage?.firstInsightGenerated,
+      lastPage?.remainingSwipeCount,
+      route.params.source,
+      showEmptyState,
+      totalInsightsCount,
+    ]
+  );
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          ...commonMixpanelProperties,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [commonMixpanelProperties]
+  );
+
   const onTabPress = useCallback(
     (item: string, index: number) => {
       if (item === 'Filter') {
@@ -126,19 +171,15 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
         setSelectedFilter(undefined);
       }
       if (tabIndex !== index) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MemeInsightCard,
-          eventName: 'Selected tab',
-          properties: {
-            filter: filterOptionList[index],
-          },
+        logEvent(EventEnum.MemeInsightCard, 'Selected tab', {
+          filter: filterOptionList[index],
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         setTabIndex(index);
         scrollToTab(index);
       }
     },
-    [filterOptionList, scrollToTab, tabIndex]
+    [filterOptionList, logEvent, scrollToTab, tabIndex]
   );
 
   const renderHeaderList = useCallback(
@@ -235,12 +276,9 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
   }, []);
 
   const onTapAddPi = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MemeInsightCard,
-      eventName: 'Add to profile',
-    });
+    logEvent(EventEnum.MemeInsightCard, 'Add to profile');
     setFilterOption('To review');
-  }, [setFilterOption]);
+  }, [logEvent, setFilterOption]);
 
   const onSubmitFeedback = useCallback(() => {
     piAccuracyFeedbackSheetRef.current?.dismiss();
@@ -348,6 +386,13 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     [onPressShareInsight]
   );
 
+  const screenOpenEventRef = useRef(false);
+  useEffect(() => {
+    if (screenOpenEventRef.current || isLoading) return;
+    logEvent(EventEnum.InsightsScreen, 'Appeared');
+    screenOpenEventRef.current = true;
+  }, [logEvent, isLoading]);
+
   // const onPageChange = (position: number) => {
   //   if (selectedTab !== position) {
   //     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -415,6 +460,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
           when={!showEmptyState}
         >
           <PiFiltersList
+            commonMixpanelProperties={commonMixpanelProperties}
             fromMatchmaker={route.params?.fromMatchmaker}
             selectedFilter={selectedFilter}
             tabTitle={selectedFilter ?? 'All'}

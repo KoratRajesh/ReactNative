@@ -62,6 +62,7 @@ const PiFiltersList = memo(
     selectedFilter,
     targetInsightId,
     fromMatchmaker,
+    commonMixpanelProperties,
   }: Props) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [hasScrolledToTarget, setHasScrolledToTarget] = useState(false);
@@ -87,6 +88,24 @@ const PiFiltersList = memo(
         (selectedFilter || tabTitle) === 'Visible on profile' &&
         myInsights.length === 0,
       [selectedFilter, tabTitle, myInsights.length]
+    );
+
+    const logEvent = useCallback(
+      (
+        eventType: EventEnum,
+        eventName: string,
+        properties?: Record<string, unknown>
+      ) => {
+        AnalyticsManager.logEvent({
+          eventType: eventType,
+          eventName: eventName,
+          properties: {
+            ...commonMixpanelProperties,
+            ...(properties ?? {}),
+          },
+        });
+      },
+      [commonMixpanelProperties]
     );
 
     const effectiveTab = selectedFilter || tabTitle;
@@ -216,12 +235,8 @@ const PiFiltersList = memo(
     const onPressAddInsight = useCallback(async () => {
       setShowAddInsightModal(false);
       if (!insightForAddProfile) return;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MemeInsightCard,
-        eventName: 'Add to profile',
-        properties: {
-          promptId: insightForAddProfile.promptId,
-        },
+      logEvent(EventEnum.MemeInsightCard, 'Add to profile', {
+        promptId: insightForAddProfile.promptId,
       });
       const updatedInsights = [...myInsights, insightForAddProfile];
       await addRemoveInsight({ myInsights: updatedInsights });
@@ -229,17 +244,14 @@ const PiFiltersList = memo(
         type: 'successToast',
         text1: `Successfully added to your profile. Want to check it out?`,
       });
-    }, [addRemoveInsight, insightForAddProfile, myInsights]);
+    }, [addRemoveInsight, insightForAddProfile, logEvent, myInsights]);
 
     const onTapRemove = useCallback(
       (insightID: number) => {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MemeInsightCard,
-          eventName: 'Remove from profile',
-        });
+        logEvent(EventEnum.MemeInsightCard, 'Remove from profile');
         onTapRemoveInsite(insightID);
       },
-      [onTapRemoveInsite]
+      [logEvent, onTapRemoveInsite]
     );
 
     const offsets = useMemo(() => {
@@ -459,6 +471,7 @@ const PiFiltersList = memo(
                 ]}
               >
                 <PersonalityInsightsMainCard
+                  eventProperties={commonMixpanelProperties}
                   insight={filteredData[index - 1]}
                   onTapAddMore={onTapAddMoreInsight}
                   onTapRemove={() => onTapRemove(filteredData[index - 1]?.id)}
@@ -477,6 +490,7 @@ const PiFiltersList = memo(
         );
       },
       [
+        commonMixpanelProperties,
         filteredData,
         cardHeights,
         offsets,
@@ -609,13 +623,11 @@ const PiFiltersList = memo(
                 <ShareWithFriendsButton
                   onTapShare={() => {
                     if (activeIndex !== 0 && activeIndex !== footerIndex) {
-                      AnalyticsManager.logEvent({
-                        eventType: EventEnum.MemeInsightCard,
-                        eventName: 'Share outside card',
-                        properties: {
-                          promptId: filteredData[activeIndex - 1].promptId,
-                        },
-                      });
+                      logEvent(
+                        EventEnum.MemeInsightCard,
+                        'Share outside card',
+                        { promptId: filteredData[activeIndex - 1].promptId }
+                      );
                       onTapShareWithFriends(filteredData[activeIndex - 1]);
                     }
                   }}
