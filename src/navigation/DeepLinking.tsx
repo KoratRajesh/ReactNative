@@ -1,4 +1,5 @@
 import * as Linking from 'expo-linking';
+import { recordScreenAppeared, recordScreenDisappeared } from '../otel';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus } from 'react-native';
@@ -149,6 +150,8 @@ const DeepLinking = ({ children }: Props) => {
     );
 
     if (previousRouteName !== currentRouteName) {
+      recordScreenDisappeared();
+      if (currentRouteName) recordScreenAppeared(currentRouteName);
       const timeOnLastScreen =
         new Date().getTime() - routeNameRef.current?.time;
       const prevData =

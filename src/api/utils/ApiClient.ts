@@ -5,6 +5,8 @@ import { NetworkError, NetworkErrorHandler } from '@utils';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
 import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
+import { SpanStatusCode, trace } from '@opentelemetry/api';
+import { getOtelUserAttributes } from '../../otel';
 
 import Constants from 'expo-constants';
 import CryptoJS from 'crypto-js';
@@ -34,6 +36,43 @@ interface PendingRequest {
 const axiosClient = axios.create({
   timeout: 30000,
 });
+
+const otelTracer = trace.getTracer('schmooze-api');
+
+axiosClient.interceptors.request.use((config) => {
+  const method = (config.method ?? 'GET').toUpperCase();
+  const url = config.url ?? '';
+  const span = otelTracer.startSpan(`HTTP ${method} ${url}`, {
+    attributes: {
+      'http.method': method,
+      'http.url': url,
+      ...getOtelUserAttributes(),
+    },
+  });
+  (config as any).__otelSpan = span;
+  return config;
+});
+
+axiosClient.interceptors.response.use(
+  (response) => {
+    const span = (response.config as any).__otelSpan;
+    if (span) {
+      span.setAttribute('http.status_code', response.status);
+      span.setStatus({ code: SpanStatusCode.OK });
+      span.end();
+    }
+    return response;
+  },
+  (error) => {
+    const span = error.config?.__otelSpan;
+    if (span) {
+      span.setAttribute('http.status_code', error.response?.status ?? 0);
+      span.setStatus({ code: SpanStatusCode.ERROR, message: error.message });
+      span.end();
+    }
+    throw error;
+  }
+);
 
 const PRE_LOGIN_API_PATHS = [
   '/iam-svc/v1/auth/authorize',

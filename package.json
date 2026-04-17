@@ -53,6 +53,7 @@
     "@morrowdigital/watermelondb-expo-plugin": "^2.3.3",
     "@notifee/react-native": "^9.1.8",
     "@nozbe/watermelondb": "^0.28.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.214.0",
     "@pipecat-ai/client-js": "1.6.0",
     "@pipecat-ai/react-native-daily-transport": "1.5.0",
     "@ptomasroos/react-native-multi-slider": "^2.2.2",

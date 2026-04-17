@@ -1,8 +1,9 @@
 import * as Updates from 'expo-updates';
 
+import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import React, { useEffect } from 'react';
 import {
-  Button,
   LogBox,
   Platform,
   SafeAreaView,
@@ -10,16 +11,13 @@ import {
   UIManager,
   View,
 } from 'react-native';
-import React, { useEffect } from 'react';
-import { colors, dimensions } from '@foundation';
 
-import AnimatedLottieView from 'lottie-react-native';
-import DeepLinking from '@navigation/DeepLinking';
-import { Navigator } from '@navigation';
 import { Show } from '@components';
-import crashlytics from '@react-native-firebase/crashlytics';
 import { useInit } from '@hooks';
-import { promoCounter } from './otel';
+import { Navigator } from '@navigation';
+import DeepLinking from '@navigation/DeepLinking';
+import crashlytics from '@react-native-firebase/crashlytics';
+import AnimatedLottieView from 'lottie-react-native';
 
 if (__DEV__) {
   import('../reactotron.config');
@@ -57,16 +55,6 @@ const App = () => {
   useEffect(() => {
     if (isInitComplete) {
       onFetchUpdateAsync();
-      
-      // --- OPEN TELEMETRY TEST ---
-      if (__DEV__) {
-        console.log("OTel: App initialization complete, sending startup metric...");
-        promoCounter.add(1, { 
-          'boot.status': 'success', 
-          'device.platform': Platform.OS 
-        });
-      }
-      // ---------------------------
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isInitComplete]);
@@ -82,17 +70,6 @@ const App = () => {
         <DeepLinking>
           <Navigator />
         </DeepLinking>
-        {!!__DEV__ && (
-          <View style={{ position: 'absolute', bottom: 100, right: 20 }}>
-             <Button 
-               title="Test OTel" 
-               onPress={() => {
-                 console.log("OTel: Manual test button pressed!");
-                 promoCounter.add(1, { "user.interaction": "manual_test" });
-               }} 
-             />
-          </View>
-        )}
       </Show>
     </View>
   );
