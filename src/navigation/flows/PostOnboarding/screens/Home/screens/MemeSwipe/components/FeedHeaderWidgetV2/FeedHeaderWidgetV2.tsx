@@ -120,14 +120,13 @@ const FeedHeaderWidgetV2 = () => {
 
   // Reset dismissal when a new undo profile appears
   useEffect(() => {
-    if (!isFocused) return;
     const currentUndoId = undoProfile?.otherUserProfile?.userId;
     if (currentUndoId && currentUndoId !== lastUndoProfileId) {
       setUndoDismissed(false);
       setLastUndoProfileId(currentUndoId);
       undoProgress.value = 100; // Reset progress when new undo profile appears
     }
-  }, [undoProfile, lastUndoProfileId, isFocused, undoProgress]);
+  }, [undoProfile, lastUndoProfileId, undoProgress]);
 
   const handleUndoExpire = useCallback(() => {
     setUndoDismissed(true);
@@ -296,6 +295,7 @@ const FeedHeaderWidgetV2 = () => {
         photoUrl: undoProfile.otherUserProfile?.userMedia?.[0]?.photoUrl,
         onTimerExpire: handleUndoExpire,
         undoProgress,
+        id: undoProfile.otherUserProfile?.userId,
       };
     }
     return null;
@@ -562,6 +562,7 @@ const ProductNugdeWidget = memo(
     userGender,
     targetGender,
     undoProgress: undoProgressProp,
+    id,
   }: ProductNugdeProps) => {
     const isFocused = useIsFocused();
     const navigation = useNavigation<NavigationProp>();
@@ -589,11 +590,6 @@ const ProductNugdeWidget = memo(
     }, [onTimerExpire]);
 
     useEffect(() => {
-      if (!isFocused) {
-        cancelAnimation(undoProgress);
-        return;
-      }
-
       if (type === 'UNDO') {
         // Only start the animation if it's not already running or at initial state
         if (undoProgress.value === 100) {
@@ -614,7 +610,7 @@ const ProductNugdeWidget = memo(
         cancelAnimation(undoProgress);
         undoProgress.value = 100; // Reset for next time
       }
-    }, [type, undoProgress, isFocused]);
+    }, [type, undoProgress, id]);
 
     const title = useMemo(() => {
       switch (type) {
