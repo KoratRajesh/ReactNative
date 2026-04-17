@@ -71,6 +71,7 @@ const PiFiltersList = memo(
     const [cardHeights, setCardHeights] = useState<number[]>([]);
     const flatListRef = useRef<FlatList>(null);
     const autoScrollRef = useRef(true);
+    const autoScrollPerformed = useRef(false);
     const [showAddInsightModal, setShowAddInsightModal] = useState(false);
     const [insightForAddProfile, setInsightForAddProfile] =
       useState<MemeInsight | null>(null);
@@ -101,7 +102,7 @@ const PiFiltersList = memo(
       isFetchingNextPage,
       refetch,
     } = usePaginatedMemeInsightsQuery({
-      limit: 10,
+      limit: 20,
       insights_type: insightsType,
       enabled: effectiveTab !== 'Visible on profile',
       fromMatchmaker,
@@ -276,9 +277,9 @@ const PiFiltersList = memo(
     useEffect(() => {
       flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
       setActiveIndex(0);
-    }, [selectedFilter]);
-
-    const autoScrollPerformed = useRef(false);
+      autoScrollPerformed.current = false;
+      autoScrollRef.current = true;
+    }, [effectiveTab]);
 
     useEffect(() => {
       setHasScrolledToTarget(false);
@@ -288,7 +289,7 @@ const PiFiltersList = memo(
       if (
         autoScrollPerformed.current ||
         !autoScrollRef.current ||
-        targetInsightId
+        (targetInsightId && !hasScrolledToTarget)
       )
         return;
 
@@ -311,7 +312,13 @@ const PiFiltersList = memo(
       return () => {
         clearTimeout(timeout);
       };
-    }, [activeIndex, cardHeights, targetInsightId]);
+    }, [
+      activeIndex,
+      cardHeights,
+      targetInsightId,
+      effectiveTab,
+      hasScrolledToTarget,
+    ]);
 
     useEffect(() => {
       if (!targetInsightId || hasScrolledToTarget) return;
@@ -322,7 +329,11 @@ const PiFiltersList = memo(
       if (targetIndex !== -1) {
         // Found! The real index in FlatList is targetIndex + 1 (header)
         const flatListIndex = targetIndex + 1;
-        if (offsets[flatListIndex] !== undefined) {
+        const areHeightsMeasured = cardHeights
+          .slice(0, flatListIndex)
+          .every((h) => !!h);
+
+        if (areHeightsMeasured && offsets[flatListIndex] !== undefined) {
           setTimeout(() => {
             flatListRef.current?.scrollToOffset({
               offset: offsets[flatListIndex],
@@ -330,6 +341,7 @@ const PiFiltersList = memo(
             });
           }, 100);
           setHasScrolledToTarget(true);
+          autoScrollPerformed.current = true;
         }
       } else {
         // Not found in current data
@@ -357,6 +369,7 @@ const PiFiltersList = memo(
       offsets,
       refetch,
       fromMatchmaker,
+      cardHeights,
     ]);
 
     const updateActiveIndex = useCallback(
