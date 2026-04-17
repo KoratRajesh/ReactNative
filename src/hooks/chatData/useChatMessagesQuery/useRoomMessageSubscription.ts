@@ -124,21 +124,6 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   appsideTimestamp: messageUpdate.appsideTimestamp,
                   messageId: messageUpdate.messageId,
                 });
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.Chatroom,
-                  eventName: 'Send to Receive RTT',
-                  properties: {
-                    chatRoomId,
-                    messageId: messageUpdate.messageId,
-                    messageType: messageUpdate.type,
-                    rtt,
-                    type: 'receive',
-                    receiveType:
-                      userData?.userId === messageUpdate.senderId
-                        ? 'self_render'
-                        : 'other_user_render',
-                  },
-                });
 
                 // console.log('>>here', messageUpdate, {
                 //   eventType: EventEnum.Chatroom,

@@ -1,6 +1,5 @@
 import * as Linking from 'expo-linking';
 
-import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
@@ -20,6 +19,7 @@ import {
   removeDeepLinkListener,
 } from '@utils/deepLinkingUtils';
 
+import { AnalyticsManager } from '@managers';
 import { EventRegister } from 'react-native-event-listeners';
 import { QueryKeyGenerator } from '@utils';
 import { logTimeOnMixpanel } from './helpers';
@@ -89,13 +89,13 @@ const DeepLinking = ({ children }: Props) => {
         //send the cached session details to the backend
         const cached = getCachedSessionDetails();
         if (cached.length > 0) {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.SessionDetails,
-            eventName: 'Cached sessions found',
-            properties: {
-              no_of_cached_sessions: cached.length,
-            },
-          });
+          // AnalyticsManager.logEvent({
+          //   eventType: EventEnum.SessionDetails,
+          //   eventName: 'Cached sessions found',
+          //   properties: {
+          //     no_of_cached_sessions: cached.length,
+          //   },
+          // });
           cached.forEach((sessionDetail) => {
             mutate({ ...sessionDetail, isRetry: true });
           });

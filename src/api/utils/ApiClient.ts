@@ -193,13 +193,6 @@ setInterval(() => {
 
 const getRequestKey = (config: AxiosRequestConfig): string => {
   if (!config) {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ApiClientDuplicateRequest,
-      eventName: 'no config found',
-      properties: {
-        config,
-      },
-    });
     return '';
   }
 
@@ -363,12 +356,6 @@ const ApiClient = async <TResponse>(
         params: '',
         pendingRequests: Array.from(pendingRequests.keys()),
       };
-
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ApiClientDuplicateRequest,
-        eventName: 'Duplicate API Request',
-        properties,
-      });
 
       throw new Error(`Duplicate request skipped: ${requestKey}`);
     }
