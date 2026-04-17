@@ -7,3 +7,5 @@ export { default as MeetSearchingState } from './MeetSearchingState';
 export { default as CuratingProfilesView } from './CuratingProfilesView';
 export { default as ToDoList } from './ToDoList';
 export { default as VoiceInsightView } from './VoiceInsightView';
+export { default as MeetSettingOptionView } from './MeetSettingOptionView';
+export { default as ResetConfirmationView } from './ResetConfirmationView';

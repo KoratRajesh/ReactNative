@@ -33,7 +33,7 @@ const TryPersonalMatchMaker = ({
   }
 
   const button1Title = 'Chat';
-  const button2Title = showResume ? 'Talk directly' : 'Talk directly';
+  const button2Title = 'Talk'; //Call her;
 
   return (
     <View style={styles.wrapper}>

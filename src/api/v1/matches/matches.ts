@@ -449,6 +449,15 @@ const requestOracleNotifyMe = async ({ authToken }: BasePayload) => {
   return success;
 };
 
+const resetOracleInputs = async () => {
+  const response = await fetcher<{
+    data: { success: boolean };
+  }>(`${PATH_PREFIX}/pending-match/oracle/reset`, {
+    method: 'GET',
+  });
+  return response.data;
+};
+
 const revealOraclePendingMatch = async ({
   userId,
   curationId,
@@ -646,4 +655,5 @@ export {
   getOracleCuratedForYou,
   updateOracleFeedback,
   getOracleRevealPendingMatchesPaginated,
+  resetOracleInputs,
 };

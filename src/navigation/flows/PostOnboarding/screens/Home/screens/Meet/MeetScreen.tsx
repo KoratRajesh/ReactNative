@@ -6,9 +6,12 @@ import {
   ArrowIcon,
   BottomSheet,
   BottomSheetRef,
+  CenterModal,
+  CenterModalRef,
   LoadingModal,
   OutlinedText,
   ScreenFrame,
+  SettingsIcon,
   Show,
   StyledText,
 } from '@components';
@@ -17,8 +20,10 @@ import {
   CuratingProfilesView,
   MeetEmptyState,
   MeetFooterVoiceCard,
+  MeetSettingOptionView,
   MeetShimmerList,
   ProfileSection,
+  ResetConfirmationView,
   VoiceInsightView,
 } from './components';
 import {
@@ -47,7 +52,6 @@ import {
 } from '../../providers/TabBarVisibilityProvider';
 import { Audio } from 'expo-av';
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { MetaInfoStorageKeys } from '@storage/keys';
 import NoMatchesState from './components/NoMatchesState';
 import { NotificationManager } from '@managers';
@@ -144,6 +148,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const skipOpenedEventRef = useRef(false);
   const isFocusedLoggedRef = useRef(false);
   const isRevealingRef = useRef(false);
+  const settingOptionModalRef = useRef<CenterModalRef>(null);
+  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const isResetEnable = false;
+
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
       isFocusedLoggedRef.current = false;
@@ -666,6 +674,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         <Show
           when={showReactedtoallprofiles}
           fallback={
+            //TODO: hide when curating profiles loader
             <StyledText style={styles.footerText} variant="b2">
               ⌛ Curated profiles will refresh every day
             </StyledText>
@@ -790,42 +799,42 @@ const MeetScreen = ({ navigation, route }: Props) => {
     }
   }, [authToken, handleGrant, logMeetScreenEvent]);
 
-  const showBetaVersionTag =
-    !isLoading &&
-    !hasCuratedProfiles &&
-    state !== 'NO_MATCHES' &&
-    !showCuratingProfiles &&
-    state === 'NO_DATA';
+  const onPressSettings = useCallback(() => {
+    settingOptionModalRef.current?.present();
+  }, []);
+
+  const onPressReset = useCallback(() => {
+    settingOptionModalRef.current?.dismiss();
+    confirmationModalRef.current?.present();
+  }, []);
+
+  const onPressFeedback = useCallback(() => {
+    settingOptionModalRef.current?.dismiss();
+    feedbackSheetRef.current?.present();
+  }, []);
+
+  const onPressCancelReset = useCallback(() => {
+    confirmationModalRef.current?.dismiss();
+  }, []);
+
+  const onPressConfirmReset = useCallback(() => {
+    confirmationModalRef.current?.dismiss();
+  }, []);
 
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
-        <LinearGradient
-          colors={['#050505', '#04111B', '#06292D']}
-          end={{ x: 0, y: 0 }}
-          start={{ x: 0, y: 1 }}
-          style={styles.bgOverlay}
-        />
-        <FastImage
-          source={require('@images/common/voice-input-bg.webp')}
-          style={styles.bgImage}
-        />
         <View style={[styles.header, wrapperStyle]}>
+          <FastImage
+            source={require('@images/common/mm-nav-glow.webp')}
+            style={styles.bgImage}
+          />
           <View style={styles.headerWrapper}>
-            <View style={styles.headingWrapper}>
-              <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
-              {!showBetaVersionTag ? (
-                <StyledText style={styles.betaTag} variant="c1-m">
-                  BETA
-                </StyledText>
-              ) : null}
-            </View>
+            <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
+            <Pressable style={styles.settingsIcon} onPress={onPressSettings}>
+              <SettingsIcon color={colors.common.white} size={16} />
+            </Pressable>
           </View>
-          {showBetaVersionTag ? (
-            <StyledText style={styles.betaTag} variant="c1-m">
-              BETA Version
-            </StyledText>
-          ) : null}
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (
@@ -950,6 +959,27 @@ const MeetScreen = ({ navigation, route }: Props) => {
       >
         <LoadingModal />
       </Modal>
+      <CenterModal
+        ref={settingOptionModalRef}
+        mainContainerStyle={styles.settingModalMainContainer}
+        wrapperStyle={styles.settingModal}
+      >
+        <MeetSettingOptionView
+          isResetEnable={isResetEnable}
+          onPressFeedback={onPressFeedback}
+          onPressReset={onPressReset}
+        />
+      </CenterModal>
+      <CenterModal
+        ref={confirmationModalRef}
+        mainContainerStyle={styles.settingModalMainContainer}
+        wrapperStyle={styles.settingModal}
+      >
+        <ResetConfirmationView
+          onPressCancel={onPressCancelReset}
+          onPressConfirm={onPressConfirmReset}
+        />
+      </CenterModal>
     </ScreenFrame>
   );
 };

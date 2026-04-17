@@ -58,3 +58,4 @@ export { default as useOracleRevealPendingMatchMutation } from './useOracleRevea
 export { default as useOracleRevealPendingMatchesPaginated } from './useOracleRevealPendingMatchesPaginated';
 export { default as useOracleNotifyMeMutation } from './useOracleNotifyMeMutation';
 export { default as useOracleFeedbackMutation } from './useOracleFeedbackMutation';
+export { default as useOracleResetInputMutation } from './useOracleResetInputMutation';

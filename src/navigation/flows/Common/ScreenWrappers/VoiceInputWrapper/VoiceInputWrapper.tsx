@@ -165,7 +165,7 @@ const VoiceInputWrapper = ({
   const introAnim = useSharedValue(0);
   const [isIntroFinished, setIsIntroFinished] = useState(false);
   const button1Title = 'Chat';
-  const button2Title = isResume ? 'Talk directly' : 'Talk directly'; //showResume
+  const button2Title = 'Talk'; // Call her;
 
   const onPressTalkToRiya = () => {
     onTalkToRiyaPress?.({ selected_cta: button2Title });
