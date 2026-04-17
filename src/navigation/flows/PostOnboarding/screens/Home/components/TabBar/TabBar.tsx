@@ -1,6 +1,7 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { FC, useCallback, useMemo, useRef } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
-import { dimensions } from '@foundation';
 import {
   useAIBotFeatureQuery,
   useFetchInitData,
@@ -9,23 +10,23 @@ import {
   useShortcutCurrentStatus,
   useUserDetailsQuery,
 } from '@hooks';
-import { FC, useCallback, useMemo, useRef } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
+
+import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
-import ShortcutIcon from '../ShortcutIcon';
 import type { HomeScreenRoute } from '../../types';
 import type { Props } from './types';
+import SelectionIcon from '../SelectionIcon/SelectionIcon';
+import SelectionMenu from './SelectionMenu';
+import ShortcutIcon from '../ShortcutIcon';
 import type { TabBarIconProps } from '../types';
+import { dimensions } from '@foundation';
 import styles from './styles';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
-import SelectionIcon from '../SelectionIcon/SelectionIcon';
-import SelectionMenu from './SelectionMenu';
 import { useSelectionAnimation } from './hooks/useSelectionAnimation';
-import BotIcon from '../BotIcon';
+import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
 
 const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   MemeSwipe: FaceIcon,
@@ -191,26 +192,29 @@ const TabBar = ({ navigation, state }: Props) => {
         });
         // onPressAiTip();
         const isShortcutTab = route.name === 'Shortcut';
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.TabBar,
-          eventName: 'Pressed on tab',
-          properties: {
-            ...getCommonProperties(),
-            tab: route.name === 'Meet' ? 'AI Search Options' : route.name,
-            ...(route.name === 'Meet'
-              ? { action: isMenuOpen ? 'close' : 'open' }
-              : {}),
-            ...(isShortcutTab && {
-              cta: shortcutCurrentStatus,
-              is_boost_active:
-                (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
-            }),
-            ...(route.name === 'AIBot' &&
-              userData?.gender !== 'Male' && {
-                type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+
+        if (!['Chatlist', 'MemeSwipe', 'SchmoozedYou'].includes(route.name)) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.TabBar,
+            eventName: 'Pressed on tab',
+            properties: {
+              ...getCommonProperties(),
+              tab: route.name === 'Meet' ? 'AI Search Options' : route.name,
+              ...(route.name === 'Meet'
+                ? { action: isMenuOpen ? 'close' : 'open' }
+                : {}),
+              ...(isShortcutTab && {
+                cta: shortcutCurrentStatus,
+                is_boost_active:
+                  (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
               }),
-          },
-        });
+              ...(route.name === 'AIBot' &&
+                userData?.gender !== 'Male' && {
+                  type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+                }),
+            },
+          });
+        }
         if (route.name === 'Meet') {
           toggleMenu();
           return;

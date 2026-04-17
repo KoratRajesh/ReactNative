@@ -1,4 +1,4 @@
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Logger,
   QueryKeyGenerator,
@@ -8,13 +8,14 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
-import { useMemo } from 'react';
 
-import { SyBucket } from '@api/v5/matches/types';
-import { getSchmoozedYouBucketedMatches } from '@api';
-import { useQueryClient } from '@providers';
-import { useToPokeProfiles } from '@hooks/poke';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
+// import { SyBucket } from '@api/v5/matches/types';
+import { getSchmoozedYouBucketedMatches } from '@api';
+import { useMemo } from 'react';
+import { useQueryClient } from '@providers';
+
+// import { useToPokeProfiles } from '@hooks/poke';
 
 export type SchmoozedYouFilterFieldFlags = {
   isHometownUpdated: boolean; //Filled from SY if empty
@@ -42,11 +43,11 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
   ...options
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
-  const { data: pokeProfilesData } = useToPokeProfiles();
-  const pokeProfiles = useMemo(
-    () => pokeProfilesData?.suggestions,
-    [pokeProfilesData]
-  );
+  // const { data: pokeProfilesData } = useToPokeProfiles();
+  // const pokeProfiles = useMemo(
+  //   () => pokeProfilesData?.suggestions,
+  //   [pokeProfilesData]
+  // );
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
@@ -56,30 +57,30 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
     primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'all');
   }
 
-  const logAnalyticsEvent = (buckets: SyBucket[], refreshCondition: string) => {
-    const totalMatches = buckets.reduce(
-      (acc, bucket) => acc + bucket.matches.length,
-      0
-    );
-    const pokedProfiles_u2 = buckets.reduce(
-      (acc, bucket) =>
-        acc +
-        bucket.matches.filter((match) => match.matchUserActions?.pokeNote)
-          .length,
-      0
-    );
+  // const logAnalyticsEvent = (buckets: SyBucket[], refreshCondition: string) => {
+  //   const totalMatches = buckets.reduce(
+  //     (acc, bucket) => acc + bucket.matches.length,
+  //     0
+  //   );
+  //   const pokedProfiles_u2 = buckets.reduce(
+  //     (acc, bucket) =>
+  //       acc +
+  //       bucket.matches.filter((match) => match.matchUserActions?.pokeNote)
+  //         .length,
+  //     0
+  //   );
 
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'Refresh Matches',
-      properties: {
-        refresh_condition: refreshCondition,
-        total_matches: totalMatches,
-        total_u2_pokes: pokedProfiles_u2,
-        total_poke_profiles: pokeProfiles?.length,
-      },
-    });
-  };
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.SchmoozedYouScreen,
+  //     eventName: 'Refresh Matches',
+  //     properties: {
+  //       refresh_condition: refreshCondition,
+  //       total_matches: totalMatches,
+  //       total_u2_pokes: pokedProfiles_u2,
+  //       total_poke_profiles: pokeProfiles?.length,
+  //     },
+  //   });
+  // };
 
   const handleHardRefresh = (currentFilter: string) => {
     // Clear all other cached SchmoozedYouBucketedMatches queries to ensure freshness
@@ -197,11 +198,11 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         handleHardRefresh(filterKey);
       }
 
-      if (refetchCondition) {
-        logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
-      } else if (shouldSendRefresh) {
-        logAnalyticsEvent(data.bucketedSyMatches, 'others');
-      }
+      // if (refetchCondition) {
+      //   logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
+      // } else if (shouldSendRefresh) {
+      //   logAnalyticsEvent(data.bucketedSyMatches, 'others');
+      // }
 
       updateQueryFieldFlags();
       // const userIds = data.bucketedSyMatches.flatMap((bucket) =>

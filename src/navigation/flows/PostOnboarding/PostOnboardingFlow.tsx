@@ -2992,13 +2992,7 @@ const PostOnboardingFlow = () => {
         });
       }
     });
-    DeviceInfo.getInstallerPackageName().then((installerPackageName) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.AppInfo,
-        eventName: 'Installer Package Name',
-        properties: { installerPackageName: installerPackageName },
-      });
-    });
+
     const timeout = setTimeout(() => {
       ContactsManager.syncContactsIfChanged(authToken ?? '');
     }, 1000 * 60);
