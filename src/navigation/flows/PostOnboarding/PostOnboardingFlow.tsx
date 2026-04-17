@@ -1281,7 +1281,6 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (
       curatedForYou &&
-      // curatedForYou?.categories && curatedForYou.categories.length > 0 &&
       config &&
       !config.curatedProfilesIntroCardShown &&
       !config.matchMakerIntroShown
@@ -1289,7 +1288,10 @@ const PostOnboardingFlow = () => {
       const hasCuratedProfiles = (curatedForYou?.categories?.length ?? 0) > 0;
       if (hasCuratedProfiles) {
         insertCuratedProfilesCard();
-      } else {
+      } else if (
+        curatedForYou.captureAboutMe ||
+        curatedForYou.captureIdealMatch
+      ) {
         insertMatchMakerIntroCard();
       }
     }
