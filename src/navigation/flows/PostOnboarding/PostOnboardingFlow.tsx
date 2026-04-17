@@ -1280,14 +1280,18 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     if (
-      curatedForYou?.categories &&
-      curatedForYou.categories.length > 0 &&
+      curatedForYou &&
+      // curatedForYou?.categories && curatedForYou.categories.length > 0 &&
       config &&
       !config.curatedProfilesIntroCardShown &&
       !config.matchMakerIntroShown
     ) {
-      insertCuratedProfilesCard();
-      // insertMatchMakerIntroCard();
+      const hasCuratedProfiles = (curatedForYou?.categories?.length ?? 0) > 0;
+      if (hasCuratedProfiles) {
+        insertCuratedProfilesCard();
+      } else {
+        insertMatchMakerIntroCard();
+      }
     }
   }, [
     curatedForYou,
