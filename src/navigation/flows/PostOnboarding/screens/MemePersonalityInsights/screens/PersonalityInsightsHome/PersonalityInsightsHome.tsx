@@ -30,6 +30,7 @@ import {
 } from '../../components';
 import {
   useInsightShareUrlMutation,
+  useOracleCuratedForYouQuery,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import ViewShot, { captureRef } from 'react-native-view-shot';
@@ -103,6 +104,10 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
         : undefined,
     [allInsights?.pages]
   );
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const matchmakerInsight = useMemo(() => {
+    return curatedForYou?.matchmakerInsight;
+  }, [curatedForYou?.matchmakerInsight]);
 
   const totalInsightsCount = useMemo(
     () =>
@@ -113,8 +118,10 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     [allInsights?.pages]
   );
   const showEmptyState = useMemo(
-    () => !(lastPage?.firstInsightGenerated ?? false),
-    [lastPage?.firstInsightGenerated]
+    () =>
+      matchmakerInsight === undefined &&
+      !(lastPage?.firstInsightGenerated ?? false),
+    [lastPage?.firstInsightGenerated, matchmakerInsight]
   );
 
   const scrollToTab = useCallback((index: number) => {

@@ -1,35 +1,28 @@
-import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { resetOracleInputs } from '@api';
 import { useAuth } from '@hooks/auth';
 
-type ResetOracleInputsApi = typeof resetOracleInputs;
-type ApiParams = Parameters<ResetOracleInputsApi>;
-type ApiReturnType = ReturnType<ResetOracleInputsApi>;
-type MutationArgs = ApiParams;
+type ResetOracleInputsAPI = typeof resetOracleInputs;
+type ApiReturnType = ReturnType<ResetOracleInputsAPI>;
+
+interface MutationArgs {}
 
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-const useOracleResetInputMutation = ({
-  onError,
-  onSuccess,
-  ...options
-}: Options = {}) => {
-  const authToken = useAuth((auth) => auth.token);
-  if (!authToken) {
-    throw Error('User not authenticated!');
+const useOracleResetInputMutation = ({ onError, ...options }: Options) => {
+  const token = useAuth((auth) => auth.token);
+  if (!token) {
+    throw Error('not auth');
   }
-
   const mutation = useMutation({
     mutationFn: async () => {
       return await resetOracleInputs();
     },
-    onSuccess: (data, variables, context) => {
-      if (onSuccess) {
-        onSuccess(data, variables, context);
-      }
+    onSuccess: (data) => {
+      return data;
     },
     onError(error, variables, context) {
       if (onError) {
@@ -43,10 +36,8 @@ const useOracleResetInputMutation = ({
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
-
     ...options,
   });
-
   return mutation;
 };
 

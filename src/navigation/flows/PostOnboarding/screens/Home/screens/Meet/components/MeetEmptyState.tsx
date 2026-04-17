@@ -15,7 +15,6 @@ import {
 import { StyleSheet, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { MeetEmptyStateProps } from '../types';
 import ToDoList from './ToDoList';
 
@@ -52,7 +51,7 @@ const MeetEmptyState = ({
     return null;
   }
 
-  const button1Title = 'Resume Chat';
+  const button1Title = 'Chat'; //Resume Chat
   const button2Title = 'Call her'; // 'Talk';
 
   const onChatPress = () => {
@@ -111,10 +110,6 @@ const MeetEmptyState = ({
             )}
           </View>
           <View style={styles.buttonContainer}>
-            <LinearGradient
-              colors={['#093B5D', '#03253A']}
-              style={StyleSheet.absoluteFillObject}
-            />
             <View style={styles.buttonRow}>
               <View style={styles.buttonItem}>
                 <PrimaryButton
@@ -155,6 +150,8 @@ const styles = StyleSheet.create({
     width: 178,
   },
   buttonContainer: {
+    borderColor: colors.primary.blueShadesBlue_0,
+    borderTopWidth: 1,
     bottom: 0,
     gap: dimensions[5],
     height: 68,

@@ -41,6 +41,7 @@ import {
   useOracleCuratedForYouQuery,
   useOracleFeedbackMutation,
   useOracleNotifyMeMutation,
+  useOracleResetInputMutation,
   useOracleRevealPendingMatchMutation,
   useOracleRevealPendingMatchesPaginated,
   useUserDetailsQuery,
@@ -87,7 +88,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
     () => ({ paddingTop: Math.max(top, dimensions[12]) }),
     [top]
   );
-  const { data: curatedForYou, isLoading } = useOracleCuratedForYouQuery({});
+  const {
+    data: curatedForYou,
+    isLoading,
+    refetch,
+  } = useOracleCuratedForYouQuery({});
   const matchmakerInsight = useMemo(() => {
     return curatedForYou?.matchmakerInsight;
   }, [curatedForYou?.matchmakerInsight]);
@@ -133,6 +138,12 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems({});
   const { mutateAsync: revealMatchMutation, isLoading: revealMatchLoading } =
     useOracleRevealPendingMatchMutation({});
+  const { mutateAsync: resetInputMutation, isLoading: resetInputLoading } =
+    useOracleResetInputMutation({
+      onSuccess: () => {
+        refetch();
+      },
+    });
   const { data: revealPendingMatches } = useOracleRevealPendingMatchesPaginated(
     {}
   );
@@ -150,7 +161,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const isRevealingRef = useRef(false);
   const settingOptionModalRef = useRef<CenterModalRef>(null);
   const confirmationModalRef = useRef<CenterModalRef>(null);
-  const isResetEnable = false;
+  const isResetEnable = true;
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
@@ -820,7 +831,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const onPressConfirmReset = useCallback(() => {
     confirmationModalRef.current?.dismiss();
-  }, []);
+    resetInputMutation({});
+  }, [resetInputMutation]);
 
   return (
     <ScreenFrame>
@@ -956,7 +968,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={!!revealMatchLoading}
+        visible={!!revealMatchLoading || !!resetInputLoading}
       >
         <LoadingModal />
       </Modal>
