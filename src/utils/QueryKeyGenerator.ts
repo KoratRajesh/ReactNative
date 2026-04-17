@@ -221,10 +221,10 @@ const QueryKeyGenerator = {
   CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
   BingelistData: () => ['bingelist', 'data'],
   SchmoozedYouFilterField: () => ['schmoozed-you', 'filter', 'field'],
-  MemeInsightsData: (insightsType?: 'RELATABLE' | 'ALL' | 'NOT_REACTED') => [
-    'memeInsights',
-    insightsType ?? 'ALL',
-  ],
+  MemeInsightsData: (
+    insightsType?: 'RELATABLE' | 'ALL' | 'NOT_REACTED',
+    fromMatchmaker?: boolean
+  ) => ['memeInsights', insightsType ?? 'ALL', fromMatchmaker],
   MyProfileMemeInsights: () => ['meme', 'my-profile', 'insights'],
   InsightSnackbar: () => ['insight', 'snackbar'],
   UgcFcLeaderboard: () => ['ugc', 'fc', 'leaderboard'],

@@ -4,12 +4,12 @@ import { memo, useRef } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { ArrowDivider, ArrowIcon, StyledText } from '@components';
 import { LinearGradient } from 'expo-linear-gradient';
-import { MatchmakerInsight } from '@api/v3/matches/types';
 import AnimatedLottieView from 'lottie-react-native';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 interface Props {
-  insight?: MatchmakerInsight;
+  insight?: MemeInsight;
   onPress: () => void;
   isLoading: boolean;
 }

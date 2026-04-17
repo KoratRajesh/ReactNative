@@ -505,6 +505,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       params: {
         section: 'All',
         targetInsightId: matchmakerInsight?.id,
+        fromMatchmaker: true,
       },
     });
   }, [navigation, matchmakerInsight]);

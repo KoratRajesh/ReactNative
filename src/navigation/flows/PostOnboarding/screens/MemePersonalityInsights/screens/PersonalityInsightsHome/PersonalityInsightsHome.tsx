@@ -415,6 +415,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
           when={!showEmptyState}
         >
           <PiFiltersList
+            fromMatchmaker={route.params?.fromMatchmaker}
             selectedFilter={selectedFilter}
             tabTitle={selectedFilter ?? 'All'}
             targetInsightId={route.params?.targetInsightId}

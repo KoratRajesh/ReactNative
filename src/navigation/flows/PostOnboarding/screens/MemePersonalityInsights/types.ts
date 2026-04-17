@@ -5,6 +5,7 @@ export type MpiScreenStackParamList = {
   PersonalityInsightsHome: {
     section?: InsightFilter;
     targetInsightId?: number;
+    fromMatchmaker?: boolean;
   };
   FirstPersonalityInsights: undefined;
   AllPersonalityInsightsCards: { openLimitModal?: boolean };

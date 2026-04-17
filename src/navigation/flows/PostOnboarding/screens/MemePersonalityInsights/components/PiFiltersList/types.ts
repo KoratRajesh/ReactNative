@@ -9,6 +9,7 @@ export interface Props {
   onPressSeePreview: () => void;
   selectedFilter?: InsightFilter;
   targetInsightId?: number;
+  fromMatchmaker?: boolean;
 }
 
 export type InsightFilter =
