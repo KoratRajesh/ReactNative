@@ -55,7 +55,9 @@ const MemeExhaustionShortcutCard = ({
   const onTapInsight = () => {
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
-      params: {},
+      params: {
+        source: 'Exhaustion Card',
+      },
     });
   };
   const onTapBuyShortcut = () => {

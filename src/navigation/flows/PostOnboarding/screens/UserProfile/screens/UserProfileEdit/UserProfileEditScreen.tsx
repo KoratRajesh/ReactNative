@@ -720,7 +720,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     });
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
-      params: { section: 'Visible on profile' },
+      params: { section: 'Visible on profile', source: 'Edit Profile' },
     });
   };
 

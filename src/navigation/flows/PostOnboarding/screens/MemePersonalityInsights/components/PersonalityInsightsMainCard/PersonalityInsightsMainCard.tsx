@@ -55,10 +55,29 @@ const PersonalityInsightsMainCard = memo(
     onTapAddMore,
     insight,
     showInfoIcon = false,
+    eventProperties = {},
   }: Props) => {
     const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
     const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
     const { data: user } = useUserDetailsQuery();
+
+    const logEvent = useCallback(
+      (
+        eventType: EventEnum,
+        eventName: string,
+        properties?: Record<string, unknown>
+      ) => {
+        AnalyticsManager.logEvent({
+          eventType: eventType,
+          eventName: eventName,
+          properties: {
+            ...eventProperties,
+            ...(properties ?? {}),
+          },
+        });
+      },
+      [eventProperties]
+    );
 
     const { mutateAsync } = useInsightFeedbackMutation({
       onSuccess: () => {
@@ -120,20 +139,18 @@ const PersonalityInsightsMainCard = memo(
 
     const onTapAddToProfile = useCallback(() => {
       setShowAddToToolTip(false);
+      logEvent(
+        EventEnum.MemeInsightCard,
+        myInsights.length > 9 ? 'Replace insight' : 'Add to profile',
+        { promptId: insight.promptId }
+      );
       if (myInsights.length > 9) {
         if (onTapAddMore) onTapAddMore();
       } else if (insight) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MemeInsightCard,
-          eventName: 'Add to profile',
-          properties: {
-            promptId: insight.promptId,
-          },
-        });
         const updatedInsights = [...myInsights, insight];
         addCardInProfile({ myInsights: updatedInsights });
       }
-    }, [myInsights, insight, onTapAddMore, addCardInProfile]);
+    }, [logEvent, myInsights, insight, onTapAddMore, addCardInProfile]);
 
     const onTapNotMe = useCallback(() => {
       if (!insight) return;
@@ -141,29 +158,23 @@ const PersonalityInsightsMainCard = memo(
         insightId: insight.id,
         interactionStatus: 'NOT_RELATABLE',
       });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MemeInsightCard,
-        eventName: 'Not relatable',
-        properties: {
-          promptId: insight.promptId,
-        },
+      logEvent(EventEnum.MemeInsightCard, 'Not relatable', {
+        promptId: insight.promptId,
       });
       setShowShareFeedback(true);
-    }, [mutateAsync, insight]);
+    }, [insight, mutateAsync, logEvent]);
 
     const onTapThatsMe = useCallback(() => {
       if (!insight) return;
       mutateAsync({ insightId: insight.id, interactionStatus: 'RELATABLE' });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MemeInsightCard,
-        eventName: 'Relatable',
-        properties: {
-          promptId: insight.promptId,
-        },
+      logEvent(EventEnum.MemeInsightCard, 'Relatable', {
+        promptId: insight.promptId,
+        insight_type:
+          insight.source === 'matchmaker' ? 'matchmaker' : 'meme_swipe',
       });
       if (onThatsMeSuccess) onThatsMeSuccess();
       if (showInfoIcon) setShowAddToToolTip(true);
-    }, [mutateAsync, insight, onThatsMeSuccess, showInfoIcon]);
+    }, [insight, mutateAsync, logEvent, onThatsMeSuccess, showInfoIcon]);
 
     const onSubmitFeedback = useCallback(
       (feedback: string) => {
@@ -261,14 +272,10 @@ const PersonalityInsightsMainCard = memo(
 
     const onTapHastag = useCallback(() => {
       if (!insight) return;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MemeInsightCard,
-        eventName: 'Tag clicked',
-        properties: {
-          promptId: insight.promptId,
-        },
+      logEvent(EventEnum.MemeInsightCard, 'Tag clicked', {
+        promptId: insight.promptId,
       });
-    }, [insight]);
+    }, [insight, logEvent]);
 
     const gradientColors = useMemo(() => ['#E1F5A2', '#8DCFA3'], []);
     const cardGradientColors = useMemo(
@@ -313,10 +320,8 @@ const PersonalityInsightsMainCard = memo(
                   <Pressable
                     style={styles.shareButton}
                     onPress={() => {
-                      AnalyticsManager.logEvent({
-                        eventType: EventEnum.MemeInsightCard,
-                        eventName: 'Inside share icon',
-                        properties: { promptId: insight.promptId },
+                      logEvent(EventEnum.MemeInsightCard, 'Inside share icon', {
+                        promptId: insight.promptId,
                       });
                       if (onTapShareButton) onTapShareButton(insight);
                     }}

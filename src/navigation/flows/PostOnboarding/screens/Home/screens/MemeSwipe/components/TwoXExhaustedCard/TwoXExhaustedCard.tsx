@@ -98,7 +98,9 @@ const TwoXExhaustedCard = ({
   const onTapInsight = () => {
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
-      params: {},
+      params: {
+        source: 'Exhaustion Card',
+      },
     });
   };
 

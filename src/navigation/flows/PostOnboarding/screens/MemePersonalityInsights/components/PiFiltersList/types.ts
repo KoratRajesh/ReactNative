@@ -10,6 +10,7 @@ export interface Props {
   selectedFilter?: InsightFilter;
   targetInsightId?: number;
   fromMatchmaker?: boolean;
+  commonMixpanelProperties: Record<string, unknown>;
 }
 
 export type InsightFilter =
