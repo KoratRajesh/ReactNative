@@ -361,27 +361,16 @@ const VoiceInputWrapper = ({
   const pipecatClientRef = useRef<PipecatClient | null>(null);
   const lottieRef = useRef<AnimatedLottieView>(null);
 
-  const lastBotTranscriptRef = useRef('');
-  const lastSentRef = useRef('');
-  const messageQueueRef = useRef<string[]>([]);
-  const isAnimatingRef = useRef(false);
-
-  const processQueue = useCallback(() => {
-    if (isAnimatingRef.current || messageQueueRef.current.length === 0) {
-      return;
-    }
-
-    const nextMessage = messageQueueRef.current.shift();
-    if (nextMessage) {
-      isAnimatingRef.current = true;
-      setBotMessage(nextMessage);
-    }
-  }, []);
+  // Accumulates botTtsText tokens for token-based TTS fallback.
+  const pendingTextRef = useRef('');
+  // True while the bot's audio track is active.
+  const isSpeakingRef = useRef(false);
+  // True once botOutput has taken over display (blocks botTtsText from competing).
+  const hasTtsTextRef = useRef(false);
 
   const handleAnimationComplete = useCallback(() => {
-    isAnimatingRef.current = false;
-    processQueue();
-  }, [processQueue]);
+    // No queue to drain — next text arrives via botStartedSpeaking.
+  }, []);
 
   const [connected, setConnected] = useState(false);
 
@@ -441,10 +430,9 @@ const VoiceInputWrapper = ({
     }
     try {
       setBotMessage('Waiting to hear from you !');
-      lastBotTranscriptRef.current = '';
-      lastSentRef.current = '';
-      messageQueueRef.current = [];
-      isAnimatingRef.current = false;
+      pendingTextRef.current = '';
+      isSpeakingRef.current = false;
+      hasTtsTextRef.current = false;
       setSessionStatus('connecting');
       playRef.current(sounds.ringingSound);
 
@@ -551,77 +539,88 @@ const VoiceInputWrapper = ({
     },
     [endCall, flow, onSuccess]
   );
+
+  // Stable refs so the listener useEffect below only runs once and never stacks duplicate handlers.
+  const reconnectCallRef = useRef(reconnectCall);
+  reconnectCallRef.current = reconnectCall;
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+
   useEffect(() => {
-    pcClient.on('botStartedSpeaking', () => {
+    const onBotTtsText = (data: { text?: string }) => {
+      // Fallback for token-based TTS that doesn't emit botOutput.
+      // Skipped when botOutput{spoken:false} has already populated the display.
+      if (hasTtsTextRef.current) return;
+      const text = data.text?.trim();
+      if (!text) return;
+      pendingTextRef.current += (pendingTextRef.current ? ' ' : '') + text;
+      if (isSpeakingRef.current) {
+        setBotMessage(pendingTextRef.current);
+      }
+    };
+
+    const onBotStartedSpeaking = () => {
       turnCountRef.current += 1;
+      isSpeakingRef.current = true;
       setSessionStatus('speaking');
-    });
+    };
 
-    pcClient.on('botOutput', (data) => {
-      const text = data.text?.trim();
-      if (!text) {
-        return;
+    const onBotOutput = (data: unknown) => {
+      const outputData = data as { text?: string; spoken?: boolean };
+      const text = outputData.text?.trim();
+      if (!text || !isSpeakingRef.current) return;
+
+      if (outputData.spoken === false) {
+        // Accumulate sentences as TTS generates them and update display.
+        hasTtsTextRef.current = true;
+        pendingTextRef.current += (pendingTextRef.current ? ' ' : '') + text;
+        setBotMessage(pendingTextRef.current);
       }
+      // spoken:true is ignored — spoken:false already handled display.
+    };
 
-      if (data.spoken === true) {
-        // Add to queue for sequential processing
-        // We check against lastSentRef to avoid duplicates from rapid events
-        if (text !== lastSentRef.current) {
-          lastSentRef.current = text;
-          messageQueueRef.current.push(text);
-          processQueue();
-        }
-      } else {
-        lastBotTranscriptRef.current = text;
-      }
-    });
+    const onBotStoppedSpeaking = () => {
+      isSpeakingRef.current = false;
+      hasTtsTextRef.current = false;
+      pendingTextRef.current = '';
+      setTimeout(() => {
+        setSessionStatus('listening');
+      }, 1000);
+    };
 
-    pcClient.on('botTtsText', (data) => {
-      // We only use this for pre-caching to ensure TwoLineStreamingText
-      // is ready with the words when botStartedSpeaking triggers.
-      const text = data.text?.trim();
-      if (text) {
-        lastBotTranscriptRef.current = text;
-      }
-    });
-
-    pcClient.on('botStoppedSpeaking', () => {
+    const onUserStartedSpeaking = () => {
+      isSpeakingRef.current = false;
+      hasTtsTextRef.current = false;
+      pendingTextRef.current = '';
       setSessionStatus('listening');
-    });
+    };
 
-    pcClient.on('userStartedSpeaking', () => {
-      setSessionStatus('listening');
-      // Clear queue when user starts speaking to show fresh response later
-      messageQueueRef.current = [];
-      lastSentRef.current = '';
-      isAnimatingRef.current = false;
-    });
-
-    pcClient.on('userStoppedSpeaking', () => {
+    const onUserStoppedSpeaking = () => {
       const msg = pickThinkingMessageRef.current(turnCountRef.current);
       setThinkingMessage(msg);
       setSessionStatus('thinking');
-    });
+    };
 
-    pcClient.on('botDisconnected', async () => {
+    const onBotDisconnected = async () => {
       console.log('Bot disconnected');
       if (reconnecting.current) return;
       reconnecting.current = true;
       await pipecatClientRef.current?.disconnect();
-
-      await reconnectCall();
+      await reconnectCallRef.current();
       reconnecting.current = false;
-    });
+    };
 
-    pcClient.on('serverMessage', (message) => {
+    const onServerMessage = (message: unknown) => {
       console.log('Server message:', message);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((message as any)?.type === 'call_concluded') {
-        onSave('call_concluded');
+        onSaveRef.current('call_concluded');
       }
-    });
+    };
 
-    pcClient.on('connected', () => {
+    const onConnected = () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       setConnected(true);
       if (sessionId.current) {
@@ -632,18 +631,18 @@ const VoiceInputWrapper = ({
       if (!callStartTimeRef.current) {
         callStartTimeRef.current = Date.now();
       }
-    });
+    };
 
-    pcClient.on('disconnected', () => {
+    const onDisconnected = () => {
       if (sessionId.current) {
         stopRef.current().then(() => {
           playRef.current(sounds.disconnectedSound);
         });
       }
       setConnected(false);
-    });
+    };
 
-    pcClient.on('error', async (error) => {
+    const onError = async (error: { data?: unknown }) => {
       console.error('Pipecat error:', error);
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchMakerCall,
@@ -664,21 +663,46 @@ const VoiceInputWrapper = ({
         if (reconnecting.current) return;
         reconnecting.current = true;
         await pipecatClientRef.current?.disconnect();
-        await reconnectCall();
+        await reconnectCallRef.current();
         reconnecting.current = false;
         return;
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onError?.((error.data as { error?: string })?.error || 'Unknown error');
+      onErrorRef.current?.(
+        (error.data as { error?: string })?.error || 'Unknown error'
+      );
       setSessionStatus('idle');
       setConnected(false);
-    });
+    };
+
+    pcClient.on('botTtsText', onBotTtsText);
+    pcClient.on('botStartedSpeaking', onBotStartedSpeaking);
+    pcClient.on('botOutput', onBotOutput);
+    pcClient.on('botStoppedSpeaking', onBotStoppedSpeaking);
+    pcClient.on('userStartedSpeaking', onUserStartedSpeaking);
+    pcClient.on('userStoppedSpeaking', onUserStoppedSpeaking);
+    pcClient.on('botDisconnected', onBotDisconnected);
+    pcClient.on('serverMessage', onServerMessage);
+    pcClient.on('connected', onConnected);
+    pcClient.on('disconnected', onDisconnected);
+    pcClient.on('error', onError);
 
     pipecatClientRef.current = pcClient;
     return () => {
+      pcClient.off('botTtsText', onBotTtsText);
+      pcClient.off('botStartedSpeaking', onBotStartedSpeaking);
+      pcClient.off('botOutput', onBotOutput);
+      pcClient.off('botStoppedSpeaking', onBotStoppedSpeaking);
+      pcClient.off('userStartedSpeaking', onUserStartedSpeaking);
+      pcClient.off('userStoppedSpeaking', onUserStoppedSpeaking);
+      pcClient.off('botDisconnected', onBotDisconnected);
+      pcClient.off('serverMessage', onServerMessage);
+      pcClient.off('connected', onConnected);
+      pcClient.off('disconnected', onDisconnected);
+      pcClient.off('error', onError);
       pcClient.disconnect();
     };
-  }, [pcClient, processQueue, onError, reconnectCall, type, sessionId, onSave]);
+  }, [pcClient]);
 
   const createRequestSignature = (
     config: AxiosRequestConfig,
@@ -759,10 +783,9 @@ const VoiceInputWrapper = ({
     }
     try {
       setBotMessage('Waiting to hear from you !');
-      lastBotTranscriptRef.current = '';
-      lastSentRef.current = '';
-      messageQueueRef.current = [];
-      isAnimatingRef.current = false;
+      pendingTextRef.current = '';
+      isSpeakingRef.current = false;
+      hasTtsTextRef.current = false;
       setSessionStatus('connecting');
       playRef.current(sounds.ringingSound);
 

@@ -1,17 +1,18 @@
-import { AnimatedText, Show } from '@components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import AnimatedLottieView from 'lottie-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as RN from 'react-native';
-import { Pressable, View } from 'react-native';
+
 import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import styles from './styles';
+import { AnimatedText, Show } from '@components';
+import { Pressable, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import AnimatedLottieView from 'lottie-react-native';
 import { Props } from './types';
+import styles from './styles';
 
 // Constants moved outside to prevent recreation
 const SPACING = 8;
@@ -124,11 +125,8 @@ const StackCardsSliderView = ({
 
   const logEvent = useCallback(
     (isForLoading: boolean) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.POV2,
-        eventName: isForLoading ? 'insight loading' : 'insight generated',
-        properties: analyticsProperties,
-      });
+      console.log(isForLoading, analyticsProperties);
+      return;
     },
     [analyticsProperties]
   );

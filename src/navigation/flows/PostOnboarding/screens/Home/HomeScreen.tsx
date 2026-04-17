@@ -75,9 +75,9 @@ import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenInter
 import { InitData } from '@types';
 import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
-import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
+import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { TabBarVisibilityProvider } from './providers/TabBarVisibilityProvider';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
@@ -334,18 +334,7 @@ const HomeScreen = ({ navigation }: Props) => {
       }
     }, 2000);
   }, [closeNotificationIntervention, hasSignedUpViaEmail, userDetails]);
-  useEffect(() => {
-    setTimeout(() => {
-      const cachedData = primitiveStorage.getString('SWIPEABLE_MEMES_DATA');
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MEMES_IN_CACHE,
-        eventName: 'app open',
-        properties: {
-          cachedData: JSON.parse(cachedData ?? '{}'),
-        },
-      });
-    }, 100);
-  }, []);
+
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);

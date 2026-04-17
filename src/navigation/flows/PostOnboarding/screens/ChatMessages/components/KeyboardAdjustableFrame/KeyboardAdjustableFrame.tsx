@@ -3,15 +3,13 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { dimensions } from '@foundation';
-import { useEffect, useState } from 'react';
 import { Keyboard, Platform } from 'react-native';
+import { useEffect, useState } from 'react';
 
-import { useKeyboardInsets } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 import type { Props } from './types';
+import { dimensions } from '@foundation';
+import { useKeyboardInsets } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 const ANIMATION_DURATION = 100;
@@ -78,18 +76,7 @@ const KeyboardAdjustableFrameIos = ({
     };
   }, [animatedKeyboardHeight]);
   const { bottom } = useSafeAreaInsets();
-  const noKeyboardBottomOffset = Math.max(MIN_BOTTOM_PADDING, bottom);
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.KEYBOARD_VISIBILITY,
-      eventName: 'Keyboard Show',
-      properties: {
-        keyboard_height: keyboardHeight,
-        extraPadding,
-        metadata: keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING,
-      },
-    });
-  }, [extraPadding, keyboardHeight, noKeyboardBottomOffset]);
+
   const wrapperStyle = useAnimatedStyle(() => {
     return {
       flex: 1,
@@ -122,34 +109,12 @@ const KeyboardAdjustableFrameAndroid = ({
     const keyboardShowListener = Keyboard.addListener(
       'keyboardDidShow',
       (event) => {
-        const keyboardHeight = event.endCoordinates.height;
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.KEYBOARD_VISIBILITY,
-          eventName: 'Keyboard Show',
-          properties: {
-            keyboard_height: keyboardHeight,
-            extraPadding,
-            metadata:
-              keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING,
-          },
-        });
+        console.log(event);
       }
     );
-    const keyboardHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.KEYBOARD_VISIBILITY,
-        eventName: 'Keyboard Hide',
-        properties: {
-          keyboard_height: 0,
-          extraPadding,
-          metadata: 0,
-        },
-      });
-    });
 
     return () => {
       keyboardShowListener.remove();
-      keyboardHideListener.remove();
     };
   }, [extraPadding, noKeyboardBottomOffset]);
 
