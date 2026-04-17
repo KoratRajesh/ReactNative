@@ -23,7 +23,6 @@ import {
   GlobalAISerchHistoryResponseRaw,
   GlobalSerchMiniProfiles,
   GlobalSerchMiniProfilesRaw,
-  MatchmakerInsight,
   MatchProfile,
   MatchRaw,
   OracleCuratedForYouCategorie,
@@ -48,6 +47,7 @@ import { convertKeysToCamel } from '@utils/utility';
 import { transformAvailableItemsData } from '../products/utils';
 import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
 import { BasePayload } from '@api/misc/app/types';
+import { MemeInsight } from '../meme-insights/types';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -397,9 +397,7 @@ const getOracleCuratedForYou = async () => {
     shouldEnableNotify: response.data.should_enable_notify,
     curationId: response.data?.curation_id,
     matchmakerInsight: response.data.matchmaker_insight
-      ? (convertKeysToCamel(
-          response.data.matchmaker_insight
-        ) as MatchmakerInsight)
+      ? (convertKeysToCamel(response.data.matchmaker_insight) as MemeInsight)
       : undefined,
   };
 };
