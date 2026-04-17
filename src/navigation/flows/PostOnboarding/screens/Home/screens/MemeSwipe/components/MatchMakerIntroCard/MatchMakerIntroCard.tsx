@@ -98,12 +98,41 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
 
   const onPressTalk = () => {
     logEvent('Matchmaker Clicked', { cta: 'call' });
-    navigation.navigate('Meet', { source: 'meme_card' });
+    setTimeout(() => {
+      navigation.navigate('ProfileVoiceInput', {
+        type: captureAboutMe ? 'about_me' : 'ideal_match',
+        source: 'Match Maker Intro',
+        matchMakerSource: 'meme_card',
+        onSuccess: () => {
+          setTimeout(() => {
+            navigation.navigate('Meet', {
+              source: 'meme_card',
+            });
+          }, 300);
+        },
+      });
+    }, 100);
+    // navigation.navigate('Meet', { source: 'meme_card' });
   };
 
   const onTapChat = () => {
     logEvent('Matchmaker Clicked', { cta: 'chat' });
-    navigation.navigate('Meet', { source: 'meme_card' });
+    setTimeout(() => {
+      navigation.navigate('MatchMakerProfileChat', {
+        type: captureAboutMe ? 'about_me' : 'ideal_match',
+        source: 'Match Maker Intro',
+        matchMakerSource: 'meme_card',
+        onSuccess: () => {
+          setTimeout(() => {
+            navigation.navigate('Meet', {
+              source: 'meme_card',
+            });
+          }, 300);
+        },
+      });
+    }, 100);
+
+    // navigation.navigate('Meet', { source: 'meme_card' });
   };
 
   return (

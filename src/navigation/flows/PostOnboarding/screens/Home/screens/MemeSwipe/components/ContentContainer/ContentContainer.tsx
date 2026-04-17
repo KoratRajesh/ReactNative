@@ -494,7 +494,9 @@ const ContentContainer = ({
           curatedProfilesIntroCardShown: true,
         });
       } else if (bucket === 'match_maker_intro') {
-        //
+        initData({
+          curatedProfilesIntroCardShown: true,
+        });
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
