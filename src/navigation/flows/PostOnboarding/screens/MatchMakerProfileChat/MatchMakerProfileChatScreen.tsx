@@ -102,6 +102,10 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
   const onPressStopChat = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Close - Save Responses', props);
+      const chatCount = Number(props?.chat_count);
+      if (!isNaN(chatCount) && chatCount > 2) {
+        primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
+      }
     },
     [logEvent]
   );
@@ -119,10 +123,6 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
 
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
-      const chatCount = Number(props?.chat_count);
-      if (!isNaN(chatCount) && chatCount > 2) {
-        primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
-      }
       logEvent('Chat Completed', props);
       // if (props?.call_ended_by !== 'swipe_back') {
       if (navigation.canGoBack()) {
