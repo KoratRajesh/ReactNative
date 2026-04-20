@@ -9,7 +9,10 @@ type Api = typeof sendSessionDetailMap;
 type ApiParams = Parameters<Api>[0];
 type ApiReturnType = ReturnType<Api>;
 
-type MutationArgs = Omit<ApiParams, 'authToken'> & { isRetry?: boolean };
+export type MutationArgs = Omit<ApiParams, 'authToken' | 'retryAttempt'> & {
+  retryAttempt?: number;
+  isRetry?: boolean;
+};
 
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,

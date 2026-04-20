@@ -1,8 +1,12 @@
 import {
   context,
+  Context,
   diag,
   DiagLogLevel,
   metrics,
+  ROOT_CONTEXT,
+  SpanKind,
+  SpanStatusCode,
   trace,
   type Span,
 } from '@opentelemetry/api';
@@ -41,11 +45,15 @@ import {
 } from '@opentelemetry/sdk-trace-base';
 import { WebTracerProvider } from '@opentelemetry/sdk-trace-web';
 import {
+  ATTR_EXCEPTION_MESSAGE,
+  ATTR_EXCEPTION_STACKTRACE,
+  ATTR_EXCEPTION_TYPE,
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
 } from '@opentelemetry/semantic-conventions';
 import NetInfo from '@react-native-community/netinfo';
 import { Platform } from 'react-native';
+import BackgroundTimer from 'react-native-background-timer';
 import DeviceInfo from 'react-native-device-info';
 import 'react-native-get-random-values';
 
@@ -77,6 +85,23 @@ if (__DEV__) {
   );
 }
 
+// ─── Session ID ───────────────────────────────────────────────────────────────
+// Generated once per JS runtime — identifies a single app session across all signals.
+
+const SESSION_ID = (() => {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const h = Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(
+    16,
+    20
+  )}-${h.slice(20)}`;
+})();
+
 // ─── User identity ────────────────────────────────────────────────────────────
 
 let currentUserId: string | null = null;
@@ -86,8 +111,9 @@ export const setOtelUserId = (userId: string | number) => {
 };
 
 export const getOtelUserAttributes = (): Record<string, string> => {
-  if (!currentUserId) return {};
-  return { 'user.id': currentUserId };
+  const base: Record<string, string> = { 'session.id': SESSION_ID };
+  if (currentUserId) base['user.id'] = currentUserId;
+  return base;
 };
 
 // ─── UserSpanProcessor ───────────────────────────────────────────────────────
@@ -95,6 +121,7 @@ export const getOtelUserAttributes = (): Record<string, string> => {
 
 class UserSpanProcessor implements SpanProcessor {
   onStart(span: Span): void {
+    span.setAttribute('session.id', SESSION_ID);
     if (currentUserId) span.setAttribute('user.id', currentUserId);
   }
   onEnd(): void {}
@@ -248,6 +275,10 @@ export const logger = logs.getLogger('schmooze-js-logger', SERVICE_VERSION);
 // Duration = time spent on screen. API calls made on the screen become child spans.
 
 let activeScreenSpan: Span | null = null;
+let activeScreenContext: Context = ROOT_CONTEXT;
+
+// Returns the context carrying the current screen span so API spans can attach as children.
+export const getActiveScreenContext = (): Context => activeScreenContext;
 
 export const recordScreenAppeared = (screenName: string): void => {
   // End the previous screen span if still open
@@ -261,8 +292,8 @@ export const recordScreenAppeared = (screenName: string): void => {
     },
   });
 
-  // Make this span the active context so child spans (API calls) attach to it
-  context.with(trace.setSpan(context.active(), activeScreenSpan), () => {});
+  // Store context so subsequent API calls can be attached as child spans
+  activeScreenContext = trace.setSpan(context.active(), activeScreenSpan);
 };
 
 export const recordScreenDisappeared = (): void => {
@@ -272,7 +303,7 @@ export const recordScreenDisappeared = (): void => {
     activeScreenSpan = null;
   }
 };
-export { SeverityNumber };
+export { loggerProvider, SeverityNumber, tracerProvider };
 
 export const otelLog = (
   message: string,
@@ -286,6 +317,118 @@ export const otelLog = (
     attributes: { ...getOtelUserAttributes(), ...attributes },
   });
 };
+
+// ─── Crash & ANR detection ────────────────────────────────────────────────────
+
+function recordCrashEvent(
+  error: unknown,
+  opts: {
+    logType: 'crash' | 'anr' | 'unhandled_rejection' | 'render_error';
+    isFatal: boolean;
+    severity: SeverityNumber;
+    extra?: Record<string, string | number | boolean>;
+  }
+): void {
+  const err = error instanceof Error ? error : new Error(String(error));
+  const attrs: Record<string, string | number | boolean> = {
+    ...getOtelUserAttributes(),
+    [ATTR_EXCEPTION_TYPE]: err.name ?? 'Error',
+    [ATTR_EXCEPTION_MESSAGE]: err.message ?? '',
+    [ATTR_EXCEPTION_STACKTRACE]: err.stack ?? '',
+    'exception.is_fatal': String(opts.isFatal),
+    'log.type': opts.logType,
+    ...opts.extra,
+  };
+  otelLog(`[${opts.logType}] ${err.message}`, opts.severity, attrs);
+  const span = tracer.startSpan(`app.${opts.logType}`, {
+    kind: SpanKind.INTERNAL,
+    attributes: attrs,
+  });
+  span.recordException(err);
+  span.setStatus({ code: SpanStatusCode.ERROR, message: err.message });
+  span.end();
+  console.log('>>recordCrashEvent', { error, opts });
+  if (opts.isFatal) {
+    loggerProvider.forceFlush().catch(() => {});
+    tracerProvider.forceFlush().catch(() => {});
+  }
+}
+
+interface ErrorUtils {
+  getGlobalHandler(): (error: unknown, isFatal?: boolean) => void;
+  setGlobalHandler(fn: (error: unknown, isFatal?: boolean) => void): void;
+}
+
+interface HermesInternalType {
+  enablePromiseRejectionTracker?(opts: {
+    allRejections: boolean;
+    onUnhandled(id: number, rejection: unknown): void;
+    onHandled(id: number): void;
+  }): void;
+}
+
+interface GlobalWithExtras {
+  ErrorUtils?: ErrorUtils;
+  HermesInternal?: HermesInternalType;
+}
+
+export function registerCrashHandlers(): void {
+  const g = global as unknown as GlobalWithExtras;
+  const prev = g.ErrorUtils?.getGlobalHandler();
+  g.ErrorUtils?.setGlobalHandler((error: unknown, isFatal?: boolean) => {
+    try {
+      recordCrashEvent(error, {
+        logType: 'crash',
+        isFatal: isFatal === true,
+        severity: isFatal ? SeverityNumber.FATAL : SeverityNumber.ERROR,
+      });
+    } catch {
+      /* never block the original handler */
+    }
+    prev?.(error, isFatal);
+  });
+}
+
+const ANR_THRESHOLD_MS = 5_000;
+const ANR_POLL_INTERVAL_MS = 1_000;
+let _anrIntervalId: number | null = null;
+
+export function startAnrWatchdog(): void {
+  if (_anrIntervalId !== null) return;
+  let lastTick = Date.now();
+  _anrIntervalId = BackgroundTimer.setInterval(() => {
+    const now = Date.now();
+    const elapsed = now - lastTick;
+    lastTick = now;
+    if (elapsed > ANR_THRESHOLD_MS) {
+      recordCrashEvent(new Error(`JS thread blocked for ${elapsed}ms`), {
+        logType: 'anr',
+        isFatal: false,
+        severity: SeverityNumber.WARN,
+        extra: {
+          'anr.blocked_ms': String(elapsed),
+          'anr.threshold_ms': String(ANR_THRESHOLD_MS),
+        },
+      });
+    }
+  }, ANR_POLL_INTERVAL_MS);
+}
+
+export function stopAnrWatchdog(): void {
+  if (_anrIntervalId !== null) {
+    BackgroundTimer.clearInterval(_anrIntervalId);
+    _anrIntervalId = null;
+  }
+}
+
+export function recordRenderError(error: Error, componentStack: string): void {
+  recordCrashEvent(error, {
+    logType: 'render_error',
+    isFatal: false,
+    severity: SeverityNumber.ERROR,
+    extra: { 'react.component_stack': componentStack },
+  });
+}
 
 // ─── Default metrics ──────────────────────────────────────────────────────────
 // Observable gauges are polled automatically at each export tick — no setInterval needed.

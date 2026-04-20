@@ -71,10 +71,9 @@ const DeepLinking = ({ children }: Props) => {
   const { mutate } = useSessionDetailMutation({});
   const onReady = useCallback(() => {
     if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
-      routeNameRef.current = {
-        name: navigationRef.current.getCurrentRoute()?.name || '',
-        time: new Date().getTime(),
-      };
+      const name = navigationRef.current.getCurrentRoute()?.name || '';
+      routeNameRef.current = { name, time: new Date().getTime() };
+      if (name) recordScreenAppeared(name);
     }
   }, []);
   const inValidateQuery = useCallback(() => {

@@ -10,7 +10,7 @@ import { useAuth } from '../auth';
 
 import { getUserProfile } from '@api';
 import Constants from 'expo-constants';
-import { setOtelUserId } from 'otel';
+import { setOtelUserId } from '../../otel';
 
 const USER_MATCH_MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const USER_MATCH_MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;

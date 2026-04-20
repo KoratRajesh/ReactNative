@@ -66,6 +66,7 @@ import {
   EventEnum,
   NotificationManager,
 } from '@managers';
+import { startAnrWatchdog, stopAnrWatchdog } from '../../../otel';
 
 import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import { ReferralBottomSheet } from './screens/UserProfile/screens/UserProfileOverview/components';
@@ -4011,8 +4012,9 @@ const PostOnboardingFlow = () => {
   ]);
 
   useEffect(() => {
+    if (!authToken) return;
+    startAnrWatchdog();
     const listener = messaging().onTokenRefresh((token) => {
-      if (!authToken) return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.FcmRegisterRequest,
         eventName: 'notification register token refresh call',
@@ -4030,7 +4032,10 @@ const PostOnboardingFlow = () => {
       });
     });
 
-    return listener;
+    return () => {
+      stopAnrWatchdog();
+      listener();
+    };
   }, [authToken]);
 
   const { mutate } = useSessionStartMutation();

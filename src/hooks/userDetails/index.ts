@@ -51,6 +51,7 @@ export { default as useSendSwiggyValentineRewardsMessage } from './useSendSwiggy
 export {
   default as useSessionDetailMutation,
   getCachedSessionDetails,
+  type MutationArgs as SessionDetailMutationArgs,
 } from './useSessionDetailMutation';
 export { default as useToggleDatingIntentions } from './useToggleDatingIntentions';
 export { default as useToggleEmailNotification } from './useToggleEmailNotification';
