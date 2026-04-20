@@ -48,6 +48,7 @@ const PiFiltersList = memo(
     fromMatchmaker,
     commonMixpanelProperties,
     allInsightsQuery,
+    matchmakerInsight,
   }: Props) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [hasScrolledToTarget, setHasScrolledToTarget] = useState(false);
@@ -117,8 +118,25 @@ const PiFiltersList = memo(
       const current = selectedFilter || tabTitle;
       if (current === 'Visible on profile') return myInsights;
       if (!insightData?.pages) return [];
-      return insightData.pages.flatMap((page) => page.insights?.[type] ?? []);
-    }, [selectedFilter, tabTitle, insightData?.pages, type, myInsights]);
+      let data = insightData.pages.flatMap(
+        (page) => page.insights?.[type] ?? []
+      );
+      if (
+        matchmakerInsight &&
+        (type === 'all' || type === 'notReacted') &&
+        !data.some((insight) => insight.id === matchmakerInsight.id)
+      ) {
+        data = [matchmakerInsight, ...data];
+      }
+      return data;
+    }, [
+      selectedFilter,
+      tabTitle,
+      insightData?.pages,
+      type,
+      myInsights,
+      matchmakerInsight,
+    ]);
 
     const loadMore = useCallback(() => {
       console.log('======> load more', hasNextPage, isFetchingNextPage);
@@ -321,14 +339,15 @@ const PiFiltersList = memo(
       if (targetIndex !== -1) {
         // Found! The real index in FlatList is targetIndex + 1 (header)
         const flatListIndex = targetIndex + 1;
-        const areHeightsMeasured = cardHeights
-          .slice(0, flatListIndex)
-          .every((h) => !!h);
-
-        if (areHeightsMeasured && offsets[flatListIndex] !== undefined) {
+        const measuredHeights = cardHeights.slice(0, flatListIndex);
+        const areAllMeasured =
+          measuredHeights.length === flatListIndex &&
+          measuredHeights.every((h) => h > 0);
+        if (areAllMeasured) {
+          const targetOffset = measuredHeights.reduce((acc, h) => acc + h, 0);
           setTimeout(() => {
             flatListRef.current?.scrollToOffset({
-              offset: offsets[flatListIndex],
+              offset: targetOffset,
               animated: true,
             });
           }, 100);

@@ -128,11 +128,11 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
 
   const totalInsightsCount = useMemo(
     () =>
-      allInsights?.pages?.reduce(
+      (allInsights?.pages?.reduce(
         (acc, page) => acc + (page.insights?.all?.length ?? 0),
         0
-      ) ?? 0,
-    [allInsights?.pages]
+      ) ?? 0) + (matchmakerInsight ? 1 : 0),
+    [allInsights?.pages, matchmakerInsight]
   );
   const showEmptyState = useMemo(() => {
     if (isLoading) return false;
@@ -505,6 +505,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
             allInsightsQuery={allInsightsQuery}
             commonMixpanelProperties={commonMixpanelProperties}
             fromMatchmaker={fromMatchmaker}
+            matchmakerInsight={matchmakerInsight}
             selectedFilter={selectedFilter}
             tabTitle={selectedFilter ?? 'All'}
             targetInsightId={route.params?.targetInsightId}

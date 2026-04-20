@@ -961,6 +961,18 @@ const VoiceInputWrapper = ({
     onSuccess({ call_duration: duration, session_id: sessionId.current });
   }, [onSuccess, pcClient]);
 
+  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const onPressEndCall = useCallback(() => {
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onEndPress?.({
+      call_duration: duration,
+      session_id: sessionId.current,
+    });
+    confirmationModalRef.current?.present();
+  }, [onEndPress]);
+
   const handleClose = useCallback(() => {
     if (hasNavigatedRef.current) return;
     if (sessionId.current) {
@@ -981,6 +993,10 @@ const VoiceInputWrapper = ({
       });
     }
   }, [onClose, onSuccess, pcClient, flow, onPressEndCall]);
+
+  const handleEndCallBeforeConnection = useCallback(() => {
+    handleClose();
+  }, [handleClose]);
 
   useEffect(() => {
     if (showSuccess && flow === 'profile') {
@@ -1042,18 +1058,6 @@ const VoiceInputWrapper = ({
       </StyledText>
     );
   };
-
-  const confirmationModalRef = useRef<CenterModalRef>(null);
-  const onPressEndCall = useCallback(() => {
-    const duration = callStartTimeRef.current
-      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
-      : 0;
-    onEndPress?.({
-      call_duration: duration,
-      session_id: sessionId.current,
-    });
-    confirmationModalRef.current?.present();
-  }, [onEndPress]);
 
   const onPressKeepTalking = () => {
     const duration = callStartTimeRef.current
@@ -1197,7 +1201,7 @@ const VoiceInputWrapper = ({
                           <View style={styles.pausedState}>
                             <Pressable
                               style={styles.iconTextWrap}
-                              onPress={onPressEndCall}
+                              onPress={handleEndCallBeforeConnection}
                             >
                               <View style={styles.saveIconInner}>
                                 <CallIcon

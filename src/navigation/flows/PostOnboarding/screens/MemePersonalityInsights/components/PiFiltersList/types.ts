@@ -17,6 +17,7 @@ export interface Props {
   fromMatchmaker?: boolean;
   commonMixpanelProperties: Record<string, unknown>;
   allInsightsQuery: UseMemeInsightsQueryType;
+  matchmakerInsight?: MemeInsight;
 }
 
 export type InsightFilter =

@@ -46,7 +46,6 @@ import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/cha
 import { ReplyProvider } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
-import { useQueryClient } from '@providers';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
@@ -107,7 +106,6 @@ const MatchMakerChatWrapper = ({
     navigation.setOptions({ gestureEnabled: false });
   }, [navigation]);
 
-  const queryClient = useQueryClient();
   const [messages, setMessages] = useState<MatchMakerChatListItem[]>([]);
   const initialMessagesCount = useRef(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
