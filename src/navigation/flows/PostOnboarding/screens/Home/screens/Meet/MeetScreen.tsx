@@ -161,7 +161,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const isRevealingRef = useRef(false);
   const settingOptionModalRef = useRef<CenterModalRef>(null);
   const confirmationModalRef = useRef<CenterModalRef>(null);
-  const isResetEnable = true;
+  const isResetEnable = anyAboutMeData || anyIdealMatchData;
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {

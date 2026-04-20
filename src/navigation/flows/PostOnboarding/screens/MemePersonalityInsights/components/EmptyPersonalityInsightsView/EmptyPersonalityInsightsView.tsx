@@ -6,16 +6,15 @@ import UnlockedInsightsUsersRow from '../UnlockedInsightsUsersRow';
 import { View } from 'react-native';
 import { colors } from '@foundation';
 import styles from './styles';
-import { usePaginatedMemeInsightsQuery } from '@hooks';
 import { useRef } from 'react';
 
 const gray = '#414243';
 
-const EmptyPersonalityInsightsView = () => {
-  const { data } = usePaginatedMemeInsightsQuery({
-    insights_type: 'ALL',
-    enabled: true,
-  });
+const EmptyPersonalityInsightsView = ({
+  remainingSwipeCount = 0,
+}: {
+  remainingSwipeCount?: number;
+}) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
   return (
     <View style={styles.wrapper}>
@@ -56,7 +55,7 @@ const EmptyPersonalityInsightsView = () => {
             <ProgressBar
               backgroundColor={gray}
               color={colors.primary.blueShadesBlue_6}
-              progress={100 - (data?.pages?.[0]?.remainingSwipeCount ?? 0)}
+              progress={100 - remainingSwipeCount}
               variant="sm"
             />
           </View>

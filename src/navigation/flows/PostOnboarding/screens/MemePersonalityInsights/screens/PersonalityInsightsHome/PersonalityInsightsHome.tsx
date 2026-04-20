@@ -29,6 +29,10 @@ import {
   WhatIsItBottomSheet,
 } from '../../components';
 import {
+  getInsightsType,
+  InsightFilter,
+} from '../../components/PiFiltersList/types';
+import {
   useInsightShareUrlMutation,
   useOracleCuratedForYouQuery,
   usePaginatedMemeInsightsQuery,
@@ -47,7 +51,6 @@ import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MemeInsight } from '@api/v2/meme-insights/types';
-import { InsightFilter } from '../../components/PiFiltersList/types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const PersonalityInsightsHome = ({ navigation, route }: Props) => {
@@ -57,14 +60,23 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     [top]
   );
 
-  const { data: allInsights, isLoading } = usePaginatedMemeInsightsQuery({
-    insights_type: 'ALL',
-    enabled: true,
-  });
-
   const [selectedFilter, setSelectedFilter] = useState<
     InsightFilter | undefined
   >(undefined);
+
+  const fromMatchmaker = route.params?.fromMatchmaker;
+  const insightsType = useMemo(
+    () => getInsightsType(selectedFilter ?? 'All') ?? 'ALL',
+    [selectedFilter]
+  );
+
+  const allInsightsQuery = usePaginatedMemeInsightsQuery({
+    insights_type: insightsType,
+    enabled: true,
+    fromMatchmaker,
+  });
+
+  const { data: allInsights, isLoading } = allInsightsQuery;
   const filterOptionList = useMemo(() => {
     return ['All', 'Filter'];
   }, []);
@@ -104,6 +116,11 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
         : undefined,
     [allInsights?.pages]
   );
+
+  const remainingSwipeCount = useMemo(() => {
+    return lastPage?.remainingSwipeCount ?? 0;
+  }, [lastPage?.remainingSwipeCount]);
+
   const { data: curatedForYou } = useOracleCuratedForYouQuery({});
   const matchmakerInsight = useMemo(() => {
     return curatedForYou?.matchmakerInsight;
@@ -117,12 +134,26 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
       ) ?? 0,
     [allInsights?.pages]
   );
-  const showEmptyState = useMemo(
-    () =>
+  const showEmptyState = useMemo(() => {
+    if (isLoading) return false;
+    const hasAnyInsightGenerated = allInsights?.pages?.some(
+      (page) => page.firstInsightGenerated
+    );
+    // If we've ever generated an insight, we aren't in empty state/FTUE
+    if (hasAnyInsightGenerated) return false;
+
+    return (
       matchmakerInsight === undefined &&
-      !(lastPage?.firstInsightGenerated ?? false),
-    [lastPage?.firstInsightGenerated, matchmakerInsight]
-  );
+      totalInsightsCount === 0 &&
+      insightsType === 'ALL'
+    );
+  }, [
+    isLoading,
+    allInsights?.pages,
+    matchmakerInsight,
+    totalInsightsCount,
+    insightsType,
+  ]);
 
   const scrollToTab = useCallback((index: number) => {
     tabListRef.current?.scrollToIndex({
@@ -463,12 +494,17 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
           </View>
         </View>
         <Show
-          fallback={<EmptyPersonalityInsightsView />}
           when={!showEmptyState}
+          fallback={
+            <EmptyPersonalityInsightsView
+              remainingSwipeCount={remainingSwipeCount}
+            />
+          }
         >
           <PiFiltersList
+            allInsightsQuery={allInsightsQuery}
             commonMixpanelProperties={commonMixpanelProperties}
-            fromMatchmaker={route.params?.fromMatchmaker}
+            fromMatchmaker={fromMatchmaker}
             selectedFilter={selectedFilter}
             tabTitle={selectedFilter ?? 'All'}
             targetInsightId={route.params?.targetInsightId}

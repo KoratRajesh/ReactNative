@@ -564,7 +564,6 @@ const ProductNugdeWidget = memo(
     undoProgress: undoProgressProp,
     id,
   }: ProductNugdeProps) => {
-    const isFocused = useIsFocused();
     const navigation = useNavigation<NavigationProp>();
     const localUndoProgress = useSharedValue(100);
     const undoProgress = undoProgressProp || localUndoProgress;

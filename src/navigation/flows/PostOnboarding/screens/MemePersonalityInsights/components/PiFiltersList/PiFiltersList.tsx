@@ -2,7 +2,6 @@ import * as Haptics from 'expo-haptics';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightAddtToProfileMutation,
-  usePaginatedMemeInsightsQuery,
   useShareInsightMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -32,24 +31,9 @@ import PiListFooterCard from '../PiListFooterCard';
 import PiListHeaderCard from '../PiListHeaderCard';
 import ShareWithFriendsButton from '../ShareWithFriendsButton';
 import styles from './styles';
-import { InsightFilter, Props } from './types';
+import { getInsightsType, Props } from './types';
 
 const { height } = Dimensions.get('window');
-
-const getInsightsType = (
-  tab: InsightFilter
-): 'ALL' | 'RELATABLE' | 'NOT_REACTED' | undefined => {
-  switch (tab) {
-    case 'All':
-      return 'ALL';
-    case 'That’s me':
-      return 'RELATABLE';
-    case 'To review':
-      return 'NOT_REACTED';
-    default:
-      return undefined;
-  }
-};
 
 const PiFiltersList = memo(
   ({
@@ -63,6 +47,7 @@ const PiFiltersList = memo(
     targetInsightId,
     fromMatchmaker,
     commonMixpanelProperties,
+    allInsightsQuery,
   }: Props) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [hasScrolledToTarget, setHasScrolledToTarget] = useState(false);
@@ -120,12 +105,7 @@ const PiFiltersList = memo(
       hasNextPage,
       isFetchingNextPage,
       refetch,
-    } = usePaginatedMemeInsightsQuery({
-      limit: 20,
-      insights_type: insightsType,
-      enabled: effectiveTab !== 'Visible on profile',
-      fromMatchmaker,
-    });
+    } = allInsightsQuery;
 
     const type =
       insightsType === 'ALL'
