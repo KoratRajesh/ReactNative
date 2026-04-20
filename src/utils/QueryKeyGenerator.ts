@@ -296,12 +296,6 @@ const QueryKeyGenerator = {
     'start',
     interviewType,
   ],
-  MatchMakerChatMessages: (interviewType: string) => [
-    'matchMaker',
-    'chat',
-    'messages',
-    interviewType,
-  ],
 } as const;
 
 export default QueryKeyGenerator;
