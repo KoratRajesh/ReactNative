@@ -161,9 +161,10 @@ const config: ExpoConfig = {
     ],
   },
 
-  jsEngine: 'hermes',
   plugins: [
     'expo-font',
+    'expo-audio',
+    'expo-asset',
     'expo-secure-store',
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
@@ -192,12 +193,6 @@ const config: ExpoConfig = {
       },
     ],
     [
-      '@morrowdigital/watermelondb-expo-plugin',
-      {
-        databases: ['morrow.db'],
-      },
-    ],
-    [
       'expo-contacts',
       {
         contactsPermission: `${APP_NAME} needs your contacts permission to share memes with your friends in your contact list and have fun together.`,
@@ -212,7 +207,7 @@ const config: ExpoConfig = {
         },
         android: {
           kotlinVersion: '1.8.0',
-          enableProguardInReleaseBuilds: true,
+          enableMinifyInReleaseBuilds: true,
 
           extraProguardRules: `
             # Original Proguard rules

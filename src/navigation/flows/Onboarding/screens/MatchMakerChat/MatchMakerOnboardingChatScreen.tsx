@@ -9,7 +9,7 @@ import {
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
-import { Audio } from 'expo-av';
+import { Audio } from 'expo-audio';
 import { FlowName } from '@api/v1/auth/types';
 import MatchMakerChatWrapper from '@navigation/flows/Common/ScreenWrappers/MatchMakerChatWrapper/MatchMakerChatWrapper';
 
@@ -33,7 +33,7 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
 
   const logEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
-      const { status: value } = await Audio.getPermissionsAsync();
+      const { status: value } = await Audio.getRecordingPermissionsAsync();
       AnalyticsManager.logEvent({
         eventType,
         eventName,

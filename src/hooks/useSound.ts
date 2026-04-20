@@ -1,8 +1,8 @@
-import { Audio } from 'expo-av';
+import { createAudioPlayer, AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef } from 'react';
 export function useSound({ enabled = true }: { enabled: boolean }) {
-  const soundRef = useRef<Audio.Sound | null>(null);
+  const playerRef = useRef<AudioPlayer | null>(null);
   const currentSourceRef = useRef<number | null>(null);
   const isPlayingRef = useRef(false);
   const isMountedRef = useRef(false);
@@ -14,31 +14,32 @@ export function useSound({ enabled = true }: { enabled: boolean }) {
       }
       // If the same source is already playing, don't restart it
       if (
-        soundRef.current &&
+        playerRef.current &&
         currentSourceRef.current === source &&
         isPlayingRef.current
       ) {
         return;
       }
 
-      if (soundRef.current) {
-        await soundRef.current.stopAsync();
-        await soundRef.current.unloadAsync();
-        soundRef.current = null;
+      if (playerRef.current) {
+        playerRef.current.pause();
+        playerRef.current.remove();
+        playerRef.current = null;
       }
 
-      const { sound } = await Audio.Sound.createAsync(source);
-      soundRef.current = sound;
+      const player = createAudioPlayer(source);
+      playerRef.current = player;
       currentSourceRef.current = source;
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       isPlayingRef.current = true;
-      await sound.playAsync();
+      player.play();
 
       // Reset when playback finishes
-      sound.setOnPlaybackStatusUpdate((status) => {
-        if (status.isLoaded && status.didJustFinish) {
+      const subscription = player.addListener('playbackStatusUpdate', (status) => {
+        if (status.didJustFinish) {
           isPlayingRef.current = false;
           currentSourceRef.current = null;
+          subscription.remove();
         }
       });
     },
@@ -46,17 +47,17 @@ export function useSound({ enabled = true }: { enabled: boolean }) {
   );
 
   const stop = useCallback(async () => {
-    if (soundRef.current) {
-      await soundRef.current.stopAsync();
+    if (playerRef.current) {
+      playerRef.current.pause();
       isPlayingRef.current = false;
       currentSourceRef.current = null;
     }
   }, []);
 
   const unload = useCallback(async () => {
-    if (soundRef.current) {
-      await soundRef.current.unloadAsync();
-      soundRef.current = null;
+    if (playerRef.current) {
+      playerRef.current.remove();
+      playerRef.current = null;
       isPlayingRef.current = false;
       currentSourceRef.current = null;
     }

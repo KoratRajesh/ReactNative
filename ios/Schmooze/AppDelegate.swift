@@ -1,4 +1,4 @@
-import Expo
+public import Expo
 import FirebaseCore
 import React
 import ReactAppDependencyProvider
@@ -26,8 +26,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
 
         reactNativeDelegate = delegate
         reactNativeFactory = factory
-        bindReactNativeFactory(factory)
-      
+
 
 
         window = UIWindow(frame: UIScreen.main.bounds)

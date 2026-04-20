@@ -12,7 +12,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Audio } from 'expo-av';
+import { Audio } from 'expo-audio';
 
 const MatchMakerInfoSheet = ({
   onPress,
@@ -116,7 +116,7 @@ const MatchMakerInfoSheet = ({
 
   const logMeetScreenEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
-      const { status: value } = await Audio.getPermissionsAsync();
+      const { status: value } = await Audio.getRecordingPermissionsAsync();
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchMakerWidget,
         eventName,

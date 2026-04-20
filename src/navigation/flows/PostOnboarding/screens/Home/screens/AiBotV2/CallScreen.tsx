@@ -54,7 +54,7 @@ import { colors, dimensions } from '@foundation';
 import { AIBotV2StackParamList } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Audio } from 'expo-av';
+import { Audio } from 'expo-audio';
 import { CallTimeEnded } from './components';
 import CryptoJS from 'crypto-js';
 import { EventRegister } from 'react-native-event-listeners';
@@ -773,10 +773,10 @@ const CallScreenContent = () => {
         }
         sessionStartedRefCurrent.current = true;
         const { status: existingStatus, canAskAgain } =
-          await Audio.getPermissionsAsync();
+          await Audio.getRecordingPermissionsAsync();
         let finalStatus = existingStatus;
         if (finalStatus !== 'granted' && canAskAgain) {
-          const requestedStatus = await Audio.requestPermissionsAsync();
+          const requestedStatus = await Audio.requestRecordingPermissionsAsync();
           finalStatus = requestedStatus.status;
         }
         if (finalStatus === 'granted') {

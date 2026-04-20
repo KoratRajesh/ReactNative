@@ -15,7 +15,7 @@ import {
 import { SchmoozedYouMatchesScreenNavigationProp } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Audio } from 'expo-av';
+import { Audio } from 'expo-audio';
 
 const EmptyMatchmaker = () => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
@@ -115,7 +115,7 @@ const EmptyMatchmaker = () => {
 
   const logMeetScreenEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
-      const { status: value } = await Audio.getPermissionsAsync();
+      const { status: value } = await Audio.getRecordingPermissionsAsync();
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchMakerWidget,
         eventName,

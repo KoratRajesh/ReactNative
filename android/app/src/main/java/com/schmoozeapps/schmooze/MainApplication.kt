@@ -8,12 +8,12 @@ import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint
+import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
 import com.google.firebase.messaging.FirebaseMessaging
 import expo.modules.ApplicationLifecycleDispatcher
-import expo.modules.ReactNativeHostWrapper
 import com.webengage.WebengageBridge;
 import com.webengage.sdk.android.WebEngage
 import com.webengage.sdk.android.WebEngageActivityLifeCycleCallbacks
@@ -22,8 +22,7 @@ import com.webengage.sdk.android.WebEngageConfig
 
 class MainApplication : Application(), ReactApplication {
 
-    override val reactNativeHost: ReactNativeHost = ReactNativeHostWrapper(
-        this,
+    override val reactNativeHost: ReactNativeHost =
         object : DefaultReactNativeHost(this) {
             override fun getPackages(): List<ReactPackage> {
                 val packages = PackageList(this).packages
@@ -39,10 +38,9 @@ class MainApplication : Application(), ReactApplication {
 
             override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED
         }
-    )
 
     override val reactHost: ReactHost
-        get() = ReactNativeHostWrapper.createReactHost(applicationContext, reactNativeHost)
+        get() = getDefaultReactHost(applicationContext, reactNativeHost)
 
     override fun onCreate() {
         super.onCreate()
@@ -66,15 +64,7 @@ class MainApplication : Application(), ReactApplication {
             // Load the native entry point for the new architecture
             DefaultNewArchitectureEntryPoint.load()
         }
-        try {
-            ApplicationLifecycleDispatcher.onApplicationCreate(this)
-        } catch (e: IllegalStateException) {
-            // DevLauncher may already be initialized by ReactNativeHostWrapper
-            // This is safe to ignore
-            if (e.message?.contains("DevelopmentClientController was initialized") != true) {
-                throw e
-            }
-        }
+        ApplicationLifecycleDispatcher.onApplicationCreate(this)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
