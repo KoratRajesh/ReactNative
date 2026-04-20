@@ -361,7 +361,7 @@ const AISearchScreen = ({ navigation, route }) => {
       });
     },
   });
-  useEffect(() => {
+  /*useEffect(() => {
     EventRegister.addEventListener('SHOW_AI_SEARCH_TOAST', () => {
       const hasShownToast = primitiveStorage.getBoolean(
         MetaInfoStorageKeys.UnReactedRevealToastShown
@@ -385,7 +385,7 @@ const AISearchScreen = ({ navigation, route }) => {
     return () => {
       EventRegister.removeEventListener('SHOW_AI_SEARCH_TOAST');
     };
-  }, [navigation]);
+  }, [navigation]);*/
   // Hook for Global AI Search
 
   const isSearchHistoryAvailable = useMemo(() => {
