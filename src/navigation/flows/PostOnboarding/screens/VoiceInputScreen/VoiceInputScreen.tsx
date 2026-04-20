@@ -142,7 +142,10 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
 
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
-      primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
+      const duration = Number(props?.call_duration);
+      if (!isNaN(duration) && duration > 10) {
+        primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
+      }
       onNavigateNext();
       onSuccess?.(props ?? {});
       logEvent('Completed', props);

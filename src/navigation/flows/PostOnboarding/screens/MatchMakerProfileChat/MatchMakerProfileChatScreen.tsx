@@ -119,7 +119,10 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
 
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
-      primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
+      const chatCount = Number(props?.chat_count);
+      if (!isNaN(chatCount) && chatCount > 2) {
+        primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
+      }
       logEvent('Chat Completed', props);
       // if (props?.call_ended_by !== 'swipe_back') {
       if (navigation.canGoBack()) {
