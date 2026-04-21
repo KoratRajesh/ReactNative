@@ -74,7 +74,7 @@ export interface ComplimentRaw {
       id: number;
       is_mothers_day_insight?: boolean;
       prompt_id?: number;
-      source?: string;
+      source?: string | null;
     };
     user_interests?: {
       interests: {
