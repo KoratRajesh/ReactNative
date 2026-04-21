@@ -22,7 +22,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
 
   const { data: config } = useFetchInitData();
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
-  // const is_reset_done = oracleMatches?.anyAboutMeData ?? false;
+  const reset_count = oracleMatches?.resetCount ?? 0;
   const matchMakerState = useMemo(() => {
     if (!oracleMatches) return 'both_not_started';
     const {
@@ -64,7 +64,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           cta_variant: matchmakerTextVariant,
-          // is_reset_done,
+          reset_count,
           // cta: <cta copy visible to the user>
           interview_type:
             type === 'about_me' ? 'Tell me about you' : 'Describe Match',
@@ -73,7 +73,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       });
     },
     [
-      // is_reset_done,
+      reset_count,
       matchmakerTextVariant,
       matchMakerSource,
       source,

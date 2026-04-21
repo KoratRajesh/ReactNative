@@ -29,6 +29,7 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+  const reset_count = curatedForYou?.resetCount ?? 0;
 
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
   const button1Title = 'Chat';
@@ -65,6 +66,7 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
           match_maker_state: matchMakerState,
           onboarding_mode: userData?.flowName,
           source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          reset_count,
           interview_type: captureAboutMe
             ? 'Tell me about you'
             : 'Describe Match',
@@ -76,6 +78,7 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
       });
     },
     [
+      reset_count,
       captureAboutMe,
       matchMakerState,
       matchmakerTextVariant,

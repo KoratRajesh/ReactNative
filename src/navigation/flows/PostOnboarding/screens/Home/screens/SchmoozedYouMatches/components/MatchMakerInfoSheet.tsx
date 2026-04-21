@@ -88,6 +88,7 @@ const MatchMakerInfoSheet = ({
     return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
   }, [availableItems]);
 
+  const reset_count = curatedForYou?.resetCount ?? 0;
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
       return 'about_me_started_not_finished';
@@ -132,12 +133,14 @@ const MatchMakerInfoSheet = ({
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
           cta_variant: matchmakerTextVariant,
+          reset_count,
           ...voiceAnalytics,
           ...(properties ?? {}),
         },
       });
     },
     [
+      reset_count,
       matchmakerTextVariant,
       from,
       buttonTitle,

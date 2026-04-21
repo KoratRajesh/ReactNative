@@ -331,6 +331,7 @@ export type OracleCuratedForYouRaw = {
   should_enable_notify: boolean;
   curation_id?: string;
   matchmaker_insight?: MemeInsightRaw;
+  reset_count: number;
 };
 
 // export type MatchmakerInsightRaw = {

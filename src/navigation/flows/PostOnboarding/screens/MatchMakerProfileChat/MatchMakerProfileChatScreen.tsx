@@ -29,6 +29,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
     return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
   }, [availableItems]);
 
+  const reset_count = curatedForYou?.resetCount ?? 0;
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
       return 'about_me_started_not_finished';
@@ -65,13 +66,13 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           onboarding_mode: userData?.flowName,
           match_maker_source: matchMakerSource,
-          // is_reset_done,
+          reset_count,
           ...(properties ?? {}),
         },
       });
     },
     [
-      // is_reset_done,
+      reset_count,
       matchMakerSource,
       matchMakerState,
       matchmakerTextVariant,

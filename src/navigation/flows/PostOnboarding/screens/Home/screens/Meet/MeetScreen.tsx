@@ -129,6 +129,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+  const reset_count = curatedForYou?.resetCount ?? 0;
   const state = curatedForYou?.state ?? 'ALL_REACTED';
   //TODO: set condition for set true
   const showReactedtoallprofiles = state === 'ALL_REACTED';
@@ -303,14 +304,14 @@ const MeetScreen = ({ navigation, route }: Props) => {
           onboarding_mode: userData?.flowName,
           insight_section_present:
             matchmakerInsight !== undefined ? 'yes' : 'no',
-          // is_reset_done,
+          reset_count,
           ...voiceAnalytics,
           ...(properties ?? {}),
         },
       });
     },
     [
-      // is_reset_done,
+      reset_count,
       matchmakerInsight,
       userData?.flowName,
       matchmakerTextVariant,
@@ -395,6 +396,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
             matchmaker_onboarding_variant:
               matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
             cta_variant: matchmakerTextVariant,
+            reset_count,
             ...voiceAnalytics,
           }
         : {};
@@ -486,6 +488,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      reset_count,
       matchmakerTextVariant,
       voiceAnalytics,
       logMeetScreenEvent,
