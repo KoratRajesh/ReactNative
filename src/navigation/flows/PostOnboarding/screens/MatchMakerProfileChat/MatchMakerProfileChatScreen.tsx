@@ -23,6 +23,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+  // const is_reset_done = curatedForYou?.anyIdealMatchData ?? false;
 
   const totalReveals = useMemo(() => {
     return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
@@ -63,11 +64,13 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           onboarding_mode: userData?.flowName,
           match_maker_source: matchMakerSource,
+          // is_reset_done,
           ...(properties ?? {}),
         },
       });
     },
     [
+      // is_reset_done,
       matchMakerSource,
       matchMakerState,
       matchmakerTextVariant,

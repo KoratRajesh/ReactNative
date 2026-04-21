@@ -254,6 +254,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     };
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
 
+  // const is_reset_done = curatedForYou?.anyIdealMatchData ?? false;
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
       return 'about_me_started_not_finished';
@@ -303,12 +304,14 @@ const MeetScreen = ({ navigation, route }: Props) => {
           onboarding_mode: userData?.flowName,
           insight_section_present:
             matchmakerInsight !== undefined ? 'yes' : 'no',
+          // is_reset_done,
           ...voiceAnalytics,
           ...(properties ?? {}),
         },
       });
     },
     [
+      // is_reset_done,
       matchmakerInsight,
       userData?.flowName,
       matchmakerTextVariant,
@@ -654,7 +657,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
   );
 
   const onPressHaveFeedback = useCallback(() => {
-    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA');
+    feedbackOpenSourceRef.current = 'Match Maker Result';
+    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA', {
+      source: feedbackOpenSourceRef.current,
+    });
     feedbackSheetRef.current?.present();
   }, [logMeetScreenEvent]);
 
@@ -751,6 +757,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       if (isFeedbackLoading) return;
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback Submitted', {
         feedback,
+        source: feedbackOpenSourceRef.current,
       });
       feedbackSheetRef.current?.dismiss();
       updateOracleFeedbackMutation({
@@ -816,23 +823,37 @@ const MeetScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const onPressReset = useCallback(() => {
+    logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Reset CTA');
     settingOptionModalRef.current?.dismiss();
     confirmationModalRef.current?.present();
-  }, []);
+  }, [logMeetScreenEvent]);
 
+  const feedbackOpenSourceRef = useRef<'Settings CTA' | 'Match Maker Result'>(
+    'Match Maker Result'
+  );
   const onPressFeedback = useCallback(() => {
+    feedbackOpenSourceRef.current = 'Settings CTA';
+    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA', {
+      source: feedbackOpenSourceRef.current,
+    });
     settingOptionModalRef.current?.dismiss();
     feedbackSheetRef.current?.present();
-  }, []);
+  }, [logMeetScreenEvent]);
 
   const onPressCancelReset = useCallback(() => {
     confirmationModalRef.current?.dismiss();
-  }, []);
+    logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Reset Confirmation Popup', {
+      action: 'cancel',
+    });
+  }, [logMeetScreenEvent]);
 
   const onPressConfirmReset = useCallback(() => {
     confirmationModalRef.current?.dismiss();
     resetInputMutation({});
-  }, [resetInputMutation]);
+    logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Reset Confirmation Popup', {
+      action: 'confirm',
+    });
+  }, [logMeetScreenEvent, resetInputMutation]);
 
   return (
     <ScreenFrame>

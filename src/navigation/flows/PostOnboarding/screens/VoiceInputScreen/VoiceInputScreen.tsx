@@ -22,7 +22,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
 
   const { data: config } = useFetchInitData();
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
-
+  // const is_reset_done = oracleMatches?.anyAboutMeData ?? false;
   const matchMakerState = useMemo(() => {
     if (!oracleMatches) return 'both_not_started';
     const {
@@ -61,6 +61,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           onboarding_mode: userData?.flowName,
           match_maker_source: matchMakerSource,
+          // is_reset_done,
           // cta: <cta copy visible to the user>
           interview_type:
             type === 'about_me' ? 'Tell me about you' : 'Describe Match',
@@ -69,6 +70,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       });
     },
     [
+      // is_reset_done,
       matchMakerSource,
       source,
       totalReveals,
