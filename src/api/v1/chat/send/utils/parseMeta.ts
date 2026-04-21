@@ -119,6 +119,7 @@ const profileSectionReplyTransformer = (
       pattern: ui.pattern,
       is_mothers_day_insight: ui.isMothersDayInsight,
       prompt_id: ui.promptId,
+      source: ui.source,
     };
   }
   // user_interests

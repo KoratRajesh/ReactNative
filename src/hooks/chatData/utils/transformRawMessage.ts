@@ -375,6 +375,7 @@ const profileSectionReplyTransformer = (
         isMothersDayInsight:
           compliment.meta?.user_meme_insights?.is_mothers_day_insight ?? false,
         promptId: compliment.meta?.user_meme_insights?.prompt_id ?? 1,
+        source: compliment.meta?.user_meme_insights?.source ?? '',
       },
       userInterests: {
         interests: (compliment.meta?.user_interests?.interests ?? []).map(
@@ -537,6 +538,7 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
         isMothersDayInsight:
           compliment.meta?.user_meme_insights?.is_mothers_day_insight ?? false,
         promptId: compliment.meta?.user_meme_insights?.prompt_id ?? 1,
+        source: compliment.meta?.user_meme_insights?.source ?? '',
       },
       userInterests: {
         interests:
@@ -588,11 +590,13 @@ export const transformGenieMessage = (
             rawMessage.content.tabs
           ) as GenieMessageModel['content']['tabs'])
         : [],
-      heading: rawMessage.content.heading ? {
-        firstName: rawMessage.content.heading.first_name,
-        age: rawMessage.content.heading.age,
-        isVerified: rawMessage.content.heading.is_verified,
-      } : undefined,
+      heading: rawMessage.content.heading
+        ? {
+            firstName: rawMessage.content.heading.first_name,
+            age: rawMessage.content.heading.age,
+            isVerified: rawMessage.content.heading.is_verified,
+          }
+        : undefined,
     },
     sender: rawMessage.sender,
     appsideTimestamp: rawMessage.appside_timestamp,

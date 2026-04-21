@@ -297,6 +297,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
             insightText,
             pattern,
             isMothersDayInsight,
+            source,
           } = item;
           return {
             complimentedOnAsset: { id },
@@ -310,6 +311,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
                 insightText,
                 pattern,
                 isMothersDayInsight,
+                source,
               },
             },
           };

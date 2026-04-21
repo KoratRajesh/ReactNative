@@ -2218,6 +2218,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     (matchProfile: MatchProfile, eventName?: string) => {
       const noOfInterests =
         matchProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInsights =
+        matchProfile?.otherUserProfile?.userMemeInsights?.length ?? 0;
       const myZodiac = userDetails?.sunsign ?? '';
       const u2Zodiac = matchProfile?.otherUserProfile?.sunsign ?? '';
       const areZodiacsSame =
@@ -2239,6 +2241,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           ai_search_type: isFromGlobalSearch ? 'GLOBAL_SEARCH' : '',
           screen_ab_exp_variant: userType,
           interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
           no_of_interests: noOfInterests,
           user_zodiac: myZodiac || 'not visible',
           other_user_zodiac: u2Zodiac || 'not visible',

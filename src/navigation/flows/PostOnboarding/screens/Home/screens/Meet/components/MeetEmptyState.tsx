@@ -1,12 +1,9 @@
 import {
   ChatIcon,
-  HeartIcon,
-  LockIcon,
   PhoneIcon,
   PrimaryButton,
   StyledGradientText,
   StyledText,
-  UserIcon,
 } from '@components';
 import {
   GTMaruFont,
@@ -15,11 +12,9 @@ import {
   colors,
   dimensions,
 } from '@foundation';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView } from 'react-native-gesture-handler';
 import { MeetEmptyStateProps } from '../types';
 import ToDoList from './ToDoList';
 
@@ -30,7 +25,7 @@ const MeetEmptyState = ({
   isShowAboutMe,
   isAnyAboutMeData,
   isAnyIdealMatchData,
-  onSelectChip,
+  matchmakerTextVariant,
 }: MeetEmptyStateProps) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     isShowIdealMatch ? 'ideal_match' : 'about_me'
@@ -40,7 +35,7 @@ const MeetEmptyState = ({
   const showResumeIdealMatch = isAnyIdealMatchData && isShowIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
   const info = showResumeAboutMe
-    ? 'Looks like you didn’t finish. Complete your conversation to get BEST Match'
+    ? 'Looks like you didn’t finish. Complete your conversation to '
     : showResumeIdealMatch
     ? 'Just a few more answers to unlock your matches'
     : '';
@@ -53,23 +48,12 @@ const MeetEmptyState = ({
     }
   }, [isShowIdealMatch, isShowAboutMe]);
 
-  const onPressOptionChip = useCallback(
-    (type: 'ideal_match' | 'about_me') => {
-      setSelectedChip(type);
-      onSelectChip?.(type);
-    },
-    [onSelectChip]
-  );
-
   if (!isShowAboutMe && !isShowIdealMatch) {
     return null;
   }
 
-  const showToggle = isShowIdealMatch && isShowAboutMe;
-
-  // const buttonTitle = showResume ? 'Resume talking' : 'Talk to riya';
   const button1Title = 'Chat';
-  const button2Title = showResume ? 'Talk directly' : 'Talk directly';
+  const button2Title = matchmakerTextVariant === 'B' ? 'Call her' : 'Talk';
 
   const onChatPress = () => {
     onPressChat(selectedChip);
@@ -78,7 +62,6 @@ const MeetEmptyState = ({
   const onCallPress = () => {
     onPressCall(selectedChip);
   };
-
   const infoList = [
     { title: 'Start talking', isCompleted: true },
     { title: 'Complete the conversation', isCompleted: false },
@@ -86,172 +69,98 @@ const MeetEmptyState = ({
   ];
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.contentContainerStyle}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.wrapper}>
-        <View style={styles.insideWrap}>
-          {!!showToggle && (
-            <View style={styles.emptyState}>
-              <View style={styles.chipsContainer}>
-                <Pressable
-                  style={[
-                    styles.chip,
-                    selectedChip === 'about_me' && styles.selectedChip,
-                  ]}
-                  onPress={() => onPressOptionChip('about_me')}
-                >
-                  <UserIcon
-                    size={16}
-                    color={
-                      selectedChip === 'about_me'
-                        ? colors.greenShades.matchRecCard
-                        : colors.monoVariants.chillGrey_5
-                    }
-                  />
-                  <StyledText
-                    variant="b2-m"
-                    style={[
-                      styles.chipText,
-                      selectedChip === 'about_me' && styles.selectedChipText,
-                    ]}
-                  >
-                    About yourself
-                  </StyledText>
-                </Pressable>
-                <Pressable
-                  style={[
-                    styles.chip,
-                    selectedChip === 'ideal_match' && styles.selectedChip,
-                  ]}
-                  onPress={() => onPressOptionChip('ideal_match')}
-                >
-                  <HeartIcon
-                    color={colors.common.white}
-                    size={16}
-                    fillColor={
-                      selectedChip === 'ideal_match'
-                        ? colors.greenShades.matchRecCard
-                        : colors.monoVariants.chillGrey_5
-                    }
-                  />
-                  <StyledText
-                    variant="b2-m"
-                    style={[
-                      styles.chipText,
-                      selectedChip === 'ideal_match' && styles.selectedChipText,
-                    ]}
-                  >
-                    Your ideal match
-                  </StyledText>
-                </Pressable>
-              </View>
-            </View>
-          )}
-          <View style={styles.contentWrap}>
-            <LinearGradient
-              colors={['#000000', '#000000', '#04111B']}
-              style={styles.bgGradient}
+    <View style={styles.wrapper}>
+      <View style={styles.insideWrap}>
+        <View style={styles.contentWrap}>
+          <View style={styles.contentIntroInsideWrap}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/common/voice-ai-ring.webp')}
+              style={styles.botRiya}
             />
-            <View style={styles.contentIntroInsideWrap}>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/common/bot-riya.webp')}
-                style={styles.botRiya}
-              />
-              {showResume ? (
-                <>
-                  <StyledText style={styles.tDisabled} variant="b2">
-                    {info}
-                  </StyledText>
-                  <ToDoList list={infoList} />
-                </>
-              ) : (
-                <View style={styles.introInfo}>
-                  <StyledText style={styles.introTileText} variant="h2">
-                    Hi I’m Riya 👋
-                  </StyledText>
-                  <View style={styles.introSubtitleWrap}>
-                    <StyledText style={styles.introTileText} variant="h2">
-                      I’ll help you find your
-                    </StyledText>
-                    <StyledGradientText
-                      colors={['#E1F5A2', '#8DCFA3']}
-                      style={styles.introSubtitleText}
-                      variant="h3"
+            {showResume ? (
+              <>
+                <StyledText style={styles.tDisabled} variant="b2">
+                  {info}
+                  {showResumeAboutMe ? (
+                    <StyledText
+                      style={{ color: colors.greenShades.gShadesGreen_8 }}
+                      variant="b2"
                     >
-                      BEST Match
-                    </StyledGradientText>
-                  </View>
-                </View>
-              )}
-              {!showResume && (
-                <StyledText style={styles.take2Min} variant="c1-i">
-                  Will take ~2 min
+                      {`get BEST MATCH`}
+                    </StyledText>
+                  ) : null}
                 </StyledText>
-              )}
-            </View>
-            <View style={styles.buttonContainer}>
-              <LinearGradient
-                colors={['#093B5D', '#03253A']}
-                style={StyleSheet.absoluteFillObject}
-              />
-              <View style={styles.buttonRow}>
-                <View style={styles.buttonItem}>
-                  <PrimaryButton
-                    borderWidth={0}
-                    label={button1Title}
-                    size="md"
-                    style={{ gap: 6 }}
-                    variant="white"
-                    icon={
-                      <ChatIcon color={colors.primary.yaleBlue} size={16} />
-                    }
-                    onPress={onChatPress}
-                  />
-                </View>
-                <View style={styles.buttonItem}>
-                  <PrimaryButton
-                    borderWidth={0}
-                    icon={<PhoneIcon />}
-                    label={button2Title}
-                    size="md"
-                    style={{ gap: 6 }}
-                    variant="aquaGreen"
-                    onPress={onCallPress}
-                  />
+                <ToDoList list={infoList} />
+              </>
+            ) : (
+              <View style={styles.introInfo}>
+                <StyledText style={styles.introTileText} variant="h2">
+                  Hi I’m Riya
+                </StyledText>
+                <View style={styles.introSubtitleWrap}>
+                  <StyledText style={styles.introTileText} variant="h2">
+                    I’ll help you find your
+                  </StyledText>
+                  <StyledGradientText
+                    colors={['#E1F5A2', '#8DCFA3']}
+                    style={styles.introSubtitleText}
+                    variant="h3"
+                  >
+                    BEST MATCH
+                  </StyledGradientText>
                 </View>
               </View>
-            </View>
+            )}
+            {!showResume && (
+              <StyledText style={styles.take2Min} variant="c1-i">
+                Will take ~2 min
+              </StyledText>
+            )}
           </View>
-          <View style={styles.privateRecordingWrap}>
-            <LockIcon color={colors.typography.tDisabled} size={12} />
-            <StyledText style={styles.privateRecordingText} variant="b2">
-              Recordings stay private
-            </StyledText>
+          <View style={styles.buttonContainer}>
+            <View style={styles.buttonRow}>
+              <View style={styles.buttonItem}>
+                <PrimaryButton
+                  borderWidth={0}
+                  icon={<ChatIcon color={colors.primary.yaleBlue} size={16} />}
+                  label={button1Title}
+                  size="md"
+                  style={{ gap: 6 }}
+                  variant="white"
+                  onPress={onChatPress}
+                />
+              </View>
+              <View style={styles.buttonItem}>
+                <PrimaryButton
+                  borderWidth={0}
+                  icon={<PhoneIcon />}
+                  label={button2Title}
+                  size="md"
+                  style={{ gap: 6 }}
+                  variant="aquaGreen"
+                  onPress={onCallPress}
+                />
+              </View>
+            </View>
           </View>
         </View>
       </View>
-    </ScrollView>
+    </View>
   );
 };
 
 export default MeetEmptyState;
 
-const chipViewBg = '#04111B';
-const chipBg = '#FFFFFF05';
 const styles = StyleSheet.create({
-  bgGradient: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: dimensions[10],
-  },
   botRiya: {
     alignSelf: 'center',
-    aspectRatio: 1,
-    height: 144,
+    height: 160,
+    width: 178,
   },
   buttonContainer: {
+    borderColor: colors.primary.blueShadesBlue_0,
+    borderTopWidth: 1,
     bottom: 0,
     gap: dimensions[5],
     height: 68,
@@ -266,55 +175,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  chip: {
-    alignItems: 'center',
-    backgroundColor: chipBg,
-    borderRadius: borderRadii.full,
-    flex: 1,
-    flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'center',
-    paddingVertical: dimensions[2],
-  },
-  chipText: {
-    color: colors.monoVariants.chillGrey_5,
-  },
-  chipsContainer: {
-    backgroundColor: chipViewBg,
-    borderRadius: borderRadii.full,
-    flexDirection: 'row',
-    gap: dimensions[2],
-    padding: dimensions[2],
-  },
-  contentContainerStyle: {
-    paddingBottom: 80,
-    paddingTop: 20,
-  },
   contentIntroInsideWrap: {
     gap: dimensions[5],
     paddingBottom: dimensions[24],
-    paddingTop: dimensions[3],
+    paddingTop: dimensions[6],
   },
   contentWrap: {
+    backgroundColor: colors.typography.vampireBlack,
     borderBottomLeftRadius: dimensions[5],
     borderBottomRightRadius: dimensions[5],
-    borderColor: colors.primary.blueShadesBlue_1,
+    borderColor: colors.primary.blueShadesBlue_0,
     borderTopLeftRadius: dimensions[10],
     borderTopRightRadius: dimensions[10],
     borderWidth: borderWidths.normal,
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],
-  },
-  emptyState: {
-    borderBottomLeftRadius: borderRadii.lg,
-    borderBottomRightRadius: borderRadii.lg,
-    gap: dimensions[3],
-    overflow: 'hidden',
-    paddingBottom: dimensions[3],
-    paddingHorizontal: dimensions[3],
-    paddingTop: dimensions[1],
-    width: '100%',
   },
   insideWrap: { gap: 20 },
   introInfo: {
@@ -338,27 +214,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     width: '100%',
   },
-  privateRecordingText: {
-    color: colors.typography.tDisabled,
-    textAlign: 'center',
-  },
-  privateRecordingWrap: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    backgroundColor: colors.common.white_11,
-    borderRadius: borderRadii.full,
-    flexDirection: 'row',
-    gap: dimensions[1],
-    justifyContent: 'center',
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[1],
-  },
-  selectedChip: {
-    backgroundColor: colors.common.white_17,
-  },
-  selectedChipText: {
-    color: colors.greenShades.matchRecCard,
-  },
   tDisabled: {
     color: colors.typography.tDisabled,
     textAlign: 'center',
@@ -368,8 +223,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white_8,
     borderRadius: borderRadii.full,
     color: colors.typography.tDisabled,
-    paddingHorizontal: dimensions[1.5],
+    paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[0.5],
   },
-  wrapper: { flex: 1, paddingBottom: 60, paddingTop: 10 },
+  wrapper: { flex: 1, justifyContent: 'center', top: -48 },
 });

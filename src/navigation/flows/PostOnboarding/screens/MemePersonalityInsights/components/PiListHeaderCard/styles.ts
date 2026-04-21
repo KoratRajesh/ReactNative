@@ -1,7 +1,5 @@
 import { borderRadii, colors, dimensions } from '@foundation';
-
-import { Dimensions, StyleSheet } from 'react-native';
-const screenHeight = Dimensions.get('window').height;
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   allInsiteTitle: {
@@ -15,7 +13,7 @@ const styles = StyleSheet.create({
   },
   cardWrap: {
     borderRadius: borderRadii.lg,
-    height: screenHeight * 0.5,
+    height: 420,
     overflow: 'hidden',
     zIndex: 1,
   },

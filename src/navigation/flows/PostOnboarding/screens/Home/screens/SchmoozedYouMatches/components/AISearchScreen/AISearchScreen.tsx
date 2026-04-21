@@ -361,7 +361,7 @@ const AISearchScreen = ({ navigation, route }) => {
       });
     },
   });
-  useEffect(() => {
+  /*useEffect(() => {
     EventRegister.addEventListener('SHOW_AI_SEARCH_TOAST', () => {
       const hasShownToast = primitiveStorage.getBoolean(
         MetaInfoStorageKeys.UnReactedRevealToastShown
@@ -385,7 +385,7 @@ const AISearchScreen = ({ navigation, route }) => {
     return () => {
       EventRegister.removeEventListener('SHOW_AI_SEARCH_TOAST');
     };
-  }, [navigation]);
+  }, [navigation]);*/
   // Hook for Global AI Search
 
   const isSearchHistoryAvailable = useMemo(() => {
@@ -1223,6 +1223,8 @@ const AISearchScreen = ({ navigation, route }) => {
           : 'Liked';
       const noOfInterests =
         undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInsights =
+        undoProfile?.otherUserProfile?.userMemeInsights?.length ?? 0;
       const myZodiac = user?.sunsign ?? '';
       const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
       const areZodiacsSame =
@@ -1255,6 +1257,7 @@ const AISearchScreen = ({ navigation, route }) => {
           ai_search_type: source,
           source: sourceForEvent,
           interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
           no_of_interests: noOfInterests,
           user_zodiac: myZodiac || 'not visible',
           other_user_zodiac: u2Zodiac || 'not visible',

@@ -24,4 +24,5 @@ export type MeetEmptyStateProps = {
   isAnyAboutMeData: boolean;
   isAnyIdealMatchData: boolean;
   onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
+  matchmakerTextVariant: string;
 };

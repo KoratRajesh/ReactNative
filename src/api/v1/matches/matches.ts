@@ -47,6 +47,7 @@ import { convertKeysToCamel } from '@utils/utility';
 import { transformAvailableItemsData } from '../products/utils';
 import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
 import { BasePayload } from '@api/misc/app/types';
+import { MemeInsight } from '../meme-insights/types';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -395,6 +396,10 @@ const getOracleCuratedForYou = async () => {
     state: response.data.state,
     shouldEnableNotify: response.data.should_enable_notify,
     curationId: response.data?.curation_id,
+    resetCount: response.data.reset_count,
+    matchmakerInsight: response.data.matchmaker_insight
+      ? (convertKeysToCamel(response.data.matchmaker_insight) as MemeInsight)
+      : undefined,
   };
 };
 
@@ -440,6 +445,17 @@ const requestOracleNotifyMe = async ({ authToken }: BasePayload) => {
       method: 'POST',
       headers: getHeaders({ authToken }),
       body: JSON.stringify({ should_notify: true }),
+    }
+  );
+  return success;
+};
+
+const requestOracleResetInputs = async ({ authToken }: BasePayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/pending-match/oracle/reset`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
     }
   );
   return success;
@@ -642,4 +658,5 @@ export {
   getOracleCuratedForYou,
   updateOracleFeedback,
   getOracleRevealPendingMatchesPaginated,
+  requestOracleResetInputs,
 };

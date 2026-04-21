@@ -83,7 +83,7 @@ const Header = () => {
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
       params: {
-        section: 'All',
+        source: 'Top Nav',
       },
     });
   };

@@ -11,7 +11,7 @@ import Reanimated, {
 import { styles } from './styles';
 import type { Props } from './types';
 import { CrossIcon, Show, StyledText } from '@components';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { EventEnum } from '@managers';
 import { colors } from '@foundation';
 import { useFetchAvailableItems, useFetchInitData } from '@hooks';
 
@@ -51,6 +51,7 @@ const ActionModal = ({
   // showAICompliment = false,
   opacity,
   showClose = false,
+  logAction,
 }: Props) => {
   const { data: configData } = useFetchInitData({});
   const matchreactionFabVariant = configData?.matchreactionFabVariant ?? 'A';
@@ -75,16 +76,12 @@ const ActionModal = ({
   }, []);
 
   const callEvent = (section: string, properties: Record<string, unknown>) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ProfileRec,
-      eventName: 'quick action',
-      properties: {
-        type: isPendingMatchRec ? 'pending' : 'schmooze',
-        section,
-        ab_exp: 'quick_action_button',
-        ab_exp_var: matchreactionFabVariant,
-        ...properties,
-      },
+    logAction(EventEnum.ProfileRec, 'quick action', {
+      type: isPendingMatchRec ? 'pending' : 'schmooze',
+      section,
+      ab_exp: 'quick_action_button',
+      ab_exp_var: matchreactionFabVariant,
+      ...properties,
     });
   };
 

@@ -17,6 +17,7 @@ const PersonalityInsightMsgCard = ({
   insightText = '',
   pattern = '',
   isMothersDayInsight = false,
+  source = '',
 }: Props) => {
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
   const [imageWidth, setImageWidth] = useState(0);

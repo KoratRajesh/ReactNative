@@ -12,9 +12,8 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[0.5],
   },
   bgImage: {
-    aspectRatio: 1.36,
+    bottom: 0,
     left: 0,
-    opacity: 0.7,
     position: 'absolute',
     right: 0,
     top: 0,
@@ -24,15 +23,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   curatedTitleText: {
-    paddingRight: 2,
-    textAlign: 'center',
-  },
-  curatedTitleWrapper: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[1],
-    justifyContent: 'center',
-    marginTop: dimensions[2],
+    color: colors.greenShades.gShadesGreen_8,
+    paddingLeft: dimensions[5],
   },
   emptyStateWrapper: {
     flex: 1,
@@ -69,23 +61,17 @@ const styles = StyleSheet.create({
   haveFeedbackText: { color: colors.background.tidalGreen },
   header: {
     alignItems: 'center',
-    paddingBottom: dimensions[2],
+    paddingBottom: dimensions[4],
   },
   headerContainer: {
     gap: dimensions[6],
   },
   headerWrapper: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: dimensions[3],
-    width: '100%',
-  },
-  headingWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    flex: 1,
-    gap: dimensions[3],
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: dimensions[5],
+    width: '100%',
   },
   leftLeaf: {
     height: 20,
@@ -157,7 +143,22 @@ const styles = StyleSheet.create({
     transform: [{ scaleX: -1 }],
     width: 8,
   },
+  settingModal: {
+    backgroundColor: colors.primary.blueShadesBlue_0,
+    borderRadius: dimensions[8],
+    padding: 0,
+  },
+  settingModalMainContainer: {
+    paddingHorizontal: dimensions[5],
+  },
+  settingsIcon: {
+    borderColor: colors.common.white_17,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.2,
+    padding: dimensions[2],
+  },
   wrapper: {
+    backgroundColor: colors.primary.blueShadesBlue_0,
     flex: 1,
   },
 });

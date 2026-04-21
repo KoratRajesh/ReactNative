@@ -31,6 +31,7 @@ import styles from './styles';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightAddtToProfileMutation,
+  useOracleCuratedForYouQuery,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import {
@@ -77,9 +78,21 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
     const filteredPending = allNotReacted.filter(
       (item) => item.status !== 'NOT_RELATABLE'
     );
+    const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+    const matchmakerInsight = curatedForYou?.matchmakerInsight;
+    const isMatchmakerInsightAdded = useMemo(
+      () =>
+        matchmakerInsight
+          ? insightsData.some((insight) => insight.id === matchmakerInsight.id)
+          : false,
+      [insightsData, matchmakerInsight]
+    );
+
     const isShowAddButton =
       insightsData.length < 10 &&
-      (allRelatable.length > insightsData.length || filteredPending.length > 0);
+      (allRelatable.length > insightsData.length ||
+        filteredPending.length > 0 ||
+        (!!matchmakerInsight && !isMatchmakerInsightAdded));
     const menuSheetRef = useRef<BottomModalRef>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const viewabilityConfig = useRef({
@@ -121,7 +134,8 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
     const lastPage = insights?.pages?.length
       ? insights.pages[insights.pages.length - 1]
       : undefined;
-    const firstInsightGenerated = lastPage?.firstInsightGenerated ?? false;
+    const firstInsightGenerated =
+      (lastPage?.firstInsightGenerated ?? false) || !!matchmakerInsight;
 
     const onTapSwipeMemesToReveal = () => {
       AnalyticsManager.logEvent({

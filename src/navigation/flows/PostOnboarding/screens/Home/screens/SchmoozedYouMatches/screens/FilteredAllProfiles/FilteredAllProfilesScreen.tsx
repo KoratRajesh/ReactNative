@@ -420,7 +420,7 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
           filter.key ===
           primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
       )?.mixpanelKey;
-      const noOfInterests = 0;
+      // const noOfInterests = 0;
       const myZodiac = user?.sunsign ?? '';
       const u2Zodiac = '';
       const areZodiacsSame = 'NA';
@@ -454,8 +454,8 @@ const FilteredAllProfilesScreen = ({ navigation, route }: Props) => {
         undo_balance: totalUndosLeft,
         undo_ab_exp_variant: undoVariant,
         undo_button_state: undoProfile ? 'enabled' : 'disabled',
-        interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
-        no_of_interests: noOfInterests,
+        // interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        // no_of_interests: noOfInterests,
         user_zodiac: myZodiac || 'not visible',
         other_user_zodiac: u2Zodiac || 'not visible',
         are_zodiacs_same: areZodiacsSame,

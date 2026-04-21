@@ -184,6 +184,7 @@ interface ProfileSectionMeta {
     id: number;
     isMothersDayInsight?: boolean;
     promptId?: number;
+    source?: string;
   };
   userInterests?: {
     interests: {

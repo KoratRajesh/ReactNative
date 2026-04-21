@@ -9,6 +9,7 @@ export interface Props {
   onTapRemove?: () => void;
   onTapAddMore?: () => void;
   showInfoIcon?: boolean;
+  eventProperties?: Record<string, unknown>;
 }
 
 export interface TooltipProps {

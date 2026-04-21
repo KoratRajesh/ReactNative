@@ -49,6 +49,8 @@ const styles = StyleSheet.create({
     height: 160,
   },
   buttonContainer: {
+    borderColor: colors.primary.blueShadesBlue_0,
+    borderTopWidth: 1,
     height: 68,
     justifyContent: 'center',
     paddingHorizontal: dimensions[3],
