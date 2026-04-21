@@ -17,7 +17,7 @@ import {
   AdvancedFiltersScreen,
   AllChatsScreen,
   ArchivedChatsScreen,
-  BehaviorScoreScreen,
+  // BehaviorScoreScreen,
   CameraCaptureScreen,
   ChatMatchGuideScreen,
   ChatMessagesScreen,
@@ -110,7 +110,7 @@ import {
   // MemeInsightData,
   useAuth,
   useAvailableCommunitiesQuery,
-  useBehaviourScore,
+  // useBehaviourScore,
   useChatRoomsV2Listener,
   useCurrentIntervention,
   useFetchAllFlowsProducts,
@@ -208,10 +208,10 @@ import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import navigatorOptions from '../navigatorOptions';
-import {
-  behaviorScoreToast,
-  BehaviorScoreToastProvider,
-} from './screens/BehaviorScore/components/Toast';
+// import {
+//   behaviorScoreToast,
+//   BehaviorScoreToastProvider,
+// } from './screens/BehaviorScore/components/Toast';
 import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
 import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
@@ -456,10 +456,10 @@ const screenConfig = [
       animation: 'slide_from_bottom',
     },
   },
-  {
-    name: 'BehaviorScore',
-    component: BehaviorScoreScreen,
-  },
+  // {
+  //   name: 'BehaviorScore',
+  //   component: BehaviorScoreScreen,
+  // },
   {
     name: 'AiPhotoPickerInstructions',
     component: AiPhotoPickerInstructions,
@@ -625,7 +625,7 @@ const PostOnboardingFlow = () => {
     dequeueIntervention,
     consumeIntervention,
   } = useInterventionQueue();
-  const { refetch: updateScore } = useBehaviourScore({ enabled: false });
+  // const { refetch: updateScore } = useBehaviourScore({ enabled: false });
   const { currentIntervention } = useCurrentIntervention();
   useInterventionFirebaseListener();
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
@@ -986,10 +986,10 @@ const PostOnboardingFlow = () => {
     });
   }, [navigation]);
 
-  const openBehaviourScore = useCallback(() => {
-    behaviorScoreToast.hide();
-    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
-  }, [navigation]);
+  // const openBehaviourScore = useCallback(() => {
+  //   behaviorScoreToast.hide();
+  //   navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  // }, [navigation]);
   const insertRelegionSelectionCard = useCallback(() => {
     const bucket = 'religion_selection_card';
     const religionCard: MemeSwipeableItem = {
@@ -1311,7 +1311,7 @@ const PostOnboardingFlow = () => {
       addExpandMatchFilterCard();
     }
   }, [addExpandMatchFilterCard, pendingMatchData?.showTravelPassCard]);
-  const showNudgeShortcutIntervention = useCallback(() => {
+  /*const showNudgeShortcutIntervention = useCallback(() => {
     setTimeout(() => {
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
@@ -1323,7 +1323,7 @@ const PostOnboardingFlow = () => {
         }
       );
     }, 8000);
-  }, [client]);
+  }, [client]);*/
 
   const showDropoffOfferTrigger = useCallback(
     async (interventionData: Intervention, type: 'normal' | 'd10') => {
@@ -1411,7 +1411,7 @@ const PostOnboardingFlow = () => {
     [navigation]
   );
 
-  const showBehaviourScoreToast = useCallback(
+  /*const showBehaviourScoreToast = useCallback(
     async (interventionData: Intervention) => {
       const oldScore =
         interventionData.modal_meta.other_meta?.old_bs_score || 0;
@@ -1539,7 +1539,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [client, openBehaviourScore, showNudgeShortcutIntervention, updateScore]
-  );
+  );*/
 
   const shortcutDropOoffOffer = useCallback(
     async (interventionData: Intervention) => {
@@ -2241,9 +2241,9 @@ const PostOnboardingFlow = () => {
             }
           );
           consumeCurrentIntervention();
-        } else if (interventionData.type === 'USER_BEHAVIOUR') {
-          showBehaviourScoreToast(interventionData);
-          consumeCurrentIntervention();
+          // } else if (interventionData.type === 'USER_BEHAVIOUR') {
+          //   showBehaviourScoreToast(interventionData);
+          //   consumeCurrentIntervention();
         } else if (interventionData.type === 'PREMIUM_NUDGE') {
           showPremiumNudge(interventionData);
           consumeCurrentIntervention();
@@ -2368,7 +2368,7 @@ const PostOnboardingFlow = () => {
       onFreeComplimentAdd,
       refetchAllProducts,
       renewalOfferIntevation,
-      showBehaviourScoreToast,
+      // showBehaviourScoreToast,
       shortcutDropOoffOffer,
       showDropoffOfferTrigger,
       showDayOfferModal,
@@ -4418,12 +4418,12 @@ const PostOnboardingFlow = () => {
   );
 
   // Behaviour score intervention logic start
-  const sendEvent = (event: string) => {
+  /*const sendEvent = (event: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.BSTrigger,
       eventName: event,
     });
-  };
+  };*/
 
   const onPokeThemNow = () => {
     processNextIntervention();
@@ -4436,345 +4436,341 @@ const PostOnboardingFlow = () => {
   // Initialize chatrooms_v2 listener (singleton pattern ensures only one listener)
   useChatRoomsV2Listener();
   return (
-    <BehaviorScoreToastProvider>
-      <BottomSheetProvider>
-        <PostOnboardingFlowStack.Navigator
-          initialRouteName={'Home'}
-          screenOptions={navigatorOptions}
-        >
-          {screens}
-        </PostOnboardingFlowStack.Navigator>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={referrelRewardsData.showModal}
-        >
-          <ReferrelRewardsModal
-            body={referrelRewardsData.body2}
-            identifier={referrelRewardsData.identifier}
-            subtitle={referrelRewardsData.body}
-            title={referrelRewardsData.title}
-            onPokeThemNow={onPokeThemNow}
-            onClose={() => {
-              processNextIntervention();
-              setReferrelRewardsData({
-                ...referrelRewardsData,
-                showModal: false,
-              });
-            }}
-          />
-        </Modal>
-        <PaymentErrorModal
-          ref={errorModalRef}
-          errorMessage={paymentErrorData.body}
-          isModalVisible={paymentErrorData.showModal}
-          label="Retry"
-          onShow={() => errorModalRef.current?.play()}
-          onClose={() =>
-            onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
-          }
+    // <BehaviorScoreToastProvider>
+    <BottomSheetProvider>
+      <PostOnboardingFlowStack.Navigator
+        initialRouteName={'Home'}
+        screenOptions={navigatorOptions}
+      >
+        {screens}
+      </PostOnboardingFlowStack.Navigator>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={referrelRewardsData.showModal}
+      >
+        <ReferrelRewardsModal
+          body={referrelRewardsData.body2}
+          identifier={referrelRewardsData.identifier}
+          subtitle={referrelRewardsData.body}
+          title={referrelRewardsData.title}
+          onPokeThemNow={onPokeThemNow}
+          onClose={() => {
+            processNextIntervention();
+            setReferrelRewardsData({
+              ...referrelRewardsData,
+              showModal: false,
+            });
+          }}
         />
-        <Modal
-          statusBarTranslucent
-          transparent
-          visible={isReferralModalVisible.showModal}
-        >
-          <ReferredModal
-            body1={isReferralModalVisible.body}
-            body2={isReferralModalVisible.body2 || ''}
-            title={isReferralModalVisible.title}
-            onClose={() => {
+      </Modal>
+      <PaymentErrorModal
+        ref={errorModalRef}
+        errorMessage={paymentErrorData.body}
+        isModalVisible={paymentErrorData.showModal}
+        label="Retry"
+        onShow={() => errorModalRef.current?.play()}
+        onClose={() =>
+          onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
+        }
+      />
+      <Modal
+        statusBarTranslucent
+        transparent
+        visible={isReferralModalVisible.showModal}
+      >
+        <ReferredModal
+          body1={isReferralModalVisible.body}
+          body2={isReferralModalVisible.body2 || ''}
+          title={isReferralModalVisible.title}
+          onClose={() => {
+            setIsReferralModalVisible((prev) => ({
+              ...prev,
+              showModal: false,
+            }));
+            processNextIntervention();
+          }}
+          onInviteFriends={async () => {
+            if (isReferralModalVisible.showModal) {
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 showModal: false,
               }));
-              processNextIntervention();
-            }}
-            onInviteFriends={async () => {
-              if (isReferralModalVisible.showModal) {
-                setIsReferralModalVisible((prev) => ({
-                  ...prev,
-                  showModal: false,
-                }));
-                await new Promise((resolve) => setTimeout(resolve, 1000));
-              }
-              referralSheetRef.current?.present();
-            }}
-          />
-        </Modal>
-        <BottomSheet
-          ref={referralSheetRef}
-          paddingBottom={0}
-          onDismiss={processNextIntervention}
-        >
-          <ReferralBottomSheet
-            city={cityReferral.current}
-            source="Profile Landing Page"
-          />
-        </BottomSheet>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={chatroomCreatedData.showModal}
-        >
-          <ChatroomCreatedModal
-            data={chatroomCreatedData}
-            onDismiss={() => {
-              onChatroomCreatedModalDismiss();
-              processNextIntervention();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={externalChatroomData.modalMeta.showModal}
-        >
-          <ExternalModal
-            data={externalChatroomData.modalMeta}
-            onDismiss={() => {
-              onPressDismissExternalModal();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={oneDayOfferModalVisible}
-        >
-          <OneDayOffer
-            screenDetails={dayOfferData}
-            source="Profile Landing Page"
-            onPaymentSuccess={(type, label, didBuyAnything) => {
-              setOneDayOfferModalVisible(false);
-              processNextIntervention();
-              if (didBuyAnything) {
-                if (type === 'BOOST_PROFILE_1_DAY') {
-                  navigation.navigate('UserProfile', {
-                    screen: 'UserProfileOverview',
-                    params: {
-                      showBoostPurchaseSuccess: true,
-                    },
-                  });
-                }
-              }
-            }}
-            onTapClose={() => {
-              setOneDayOfferModalVisible(false);
-              processNextIntervention();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={purchaseDropoffModalVisible}
-        >
-          <ShortcutDropOff
-            screenDetails={shortcutDropOffData}
-            source="Shortcut drop off"
-            onTapClose={() => {
-              setPurchaseDropoffModalVisible(false);
-              processNextIntervention();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={inviteCrushData.showModal}
-        >
-          <InviteCrushModal
-            data={inviteCrushData}
-            onClose={() => {
-              onCloseInviteCrushModal();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showSchmoozedYouIntroduction}
-        >
-          <SchmoozedYouIntroduction
-            onClose={() => setShowSchmoozedYouIntroduction(false)}
-            onPressSchmoozeTab={() => {
-              onPressSchmoozeTab();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showResetModal}
-        >
-          <ResetCompleteIntervention
-            onPressSelectVibe={() => {
-              onPressSelectVibe();
-            }}
-          />
-        </Modal>
-        <BottomSheet
-          ref={forceUpdateRef}
-          autoClose={false}
-          enableDismissOnClose={false}
-          enableHandlePanningGesture={false}
-          enablePanDownToClose={false}
-          pressBehaviour={
-            remoteConfig().getBoolean('isForceUpdateEnabled')
-              ? 'none'
-              : undefined
-          }
-        >
-          <ForceUpdateIntervention
-            header={forceUpdate?.header ?? ''}
-            moreText={forceUpdate?.moreText ?? ''}
-          />
-        </BottomSheet>
-        <BottomSheet
-          ref={weMetQuestionSheetRef}
-          onDismiss={onDismissQuestionSheet}
-        >
-          <WeMetQuestionSheet
-            name={weMetChatroomData?.name ?? ''}
-            profilePic={weMetChatroomData?.avatarUrl ?? ''}
-            variant={weMetVariant}
-            onPressFeedback={onPressMetFeedback}
-          />
-        </BottomSheet>
-        <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
-          <NotMetSheet
-            profilePic={weMetChatroomData?.avatarUrl}
-            onDismiss={onDismissNotMet}
-          />
-        </BottomSheet>
-        <BottomSheet ref={metFeedbackSheetRef}>
-          <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
-        </BottomSheet>
-        <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
-          <PauseAccountSheet
-            onPressDismiss={onDismissPause}
-            onPressPreferences={onPressPreferences}
-          />
-        </BottomSheet>
-        <BottomSheet ref={weMetGuideSheetRef}>
-          <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
-        </BottomSheet>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showProfileBoostEndedModal}
-        >
-          <ProfileBoostEndedModal
-            onDismiss={() => setShowProfileBoostEndedModal(false)}
-          />
-        </Modal>
-        {showForceVerifyModal ? (
-          <AnimatedView
-            style={{
-              flex: 1,
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-            }}
-          >
-            <ForceVerificationModal
-              navigateToProfileEdit={() => {
+              await new Promise((resolve) => setTimeout(resolve, 1000));
+            }
+            referralSheetRef.current?.present();
+          }}
+        />
+      </Modal>
+      <BottomSheet
+        ref={referralSheetRef}
+        paddingBottom={0}
+        onDismiss={processNextIntervention}
+      >
+        <ReferralBottomSheet
+          city={cityReferral.current}
+          source="Profile Landing Page"
+        />
+      </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={chatroomCreatedData.showModal}
+      >
+        <ChatroomCreatedModal
+          data={chatroomCreatedData}
+          onDismiss={() => {
+            onChatroomCreatedModalDismiss();
+            processNextIntervention();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={externalChatroomData.modalMeta.showModal}
+      >
+        <ExternalModal
+          data={externalChatroomData.modalMeta}
+          onDismiss={() => {
+            onPressDismissExternalModal();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={oneDayOfferModalVisible}
+      >
+        <OneDayOffer
+          screenDetails={dayOfferData}
+          source="Profile Landing Page"
+          onPaymentSuccess={(type, label, didBuyAnything) => {
+            setOneDayOfferModalVisible(false);
+            processNextIntervention();
+            if (didBuyAnything) {
+              if (type === 'BOOST_PROFILE_1_DAY') {
                 navigation.navigate('UserProfile', {
-                  screen: 'UserProfileEdit',
-                  params: { isFromForceVerification: true },
-                });
-              }}
-            />
-          </AnimatedView>
-        ) : null}
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isBlockerModalVisible}
-        >
-          <View style={{ flex: 1 }}>
-            <RejectedPhotoBlocker
-              onClickChallengeDismiss={() => {
-                setIsBlockerModalVisible(false);
-              }}
-              onClickCustomerSupport={() => {
-                navigation.navigate('ChatMessages', {
-                  screen: 'CsAdminMessages',
+                  screen: 'UserProfileOverview',
                   params: {
-                    messageList: [
-                      { type: 'text', content: rejectedMessageText },
-                    ],
-                    showMailBlocker: true,
+                    showBoostPurchaseSuccess: true,
                   },
                 });
-              }}
-              onClickIncognitoCallback={() => {
-                navigation.navigate('UserProfile', {
-                  screen: 'UserProfileIncognito',
-                });
-              }}
-              onClickUploadCallback={() => {
-                navigation.navigate('UserProfile', {
-                  screen: 'UserProfileEdit',
-                  params: { incognitoStatus: false },
-                });
-              }}
-            />
-          </View>
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showTravelPassIntro}
+              }
+            }
+          }}
+          onTapClose={() => {
+            setOneDayOfferModalVisible(false);
+            processNextIntervention();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={purchaseDropoffModalVisible}
+      >
+        <ShortcutDropOff
+          screenDetails={shortcutDropOffData}
+          source="Shortcut drop off"
+          onTapClose={() => {
+            setPurchaseDropoffModalVisible(false);
+            processNextIntervention();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={inviteCrushData.showModal}
+      >
+        <InviteCrushModal
+          data={inviteCrushData}
+          onClose={() => {
+            onCloseInviteCrushModal();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showSchmoozedYouIntroduction}
+      >
+        <SchmoozedYouIntroduction
+          onClose={() => setShowSchmoozedYouIntroduction(false)}
+          onPressSchmoozeTab={() => {
+            onPressSchmoozeTab();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showResetModal}
+      >
+        <ResetCompleteIntervention
+          onPressSelectVibe={() => {
+            onPressSelectVibe();
+          }}
+        />
+      </Modal>
+      <BottomSheet
+        ref={forceUpdateRef}
+        autoClose={false}
+        enableDismissOnClose={false}
+        enableHandlePanningGesture={false}
+        enablePanDownToClose={false}
+        pressBehaviour={
+          remoteConfig().getBoolean('isForceUpdateEnabled') ? 'none' : undefined
+        }
+      >
+        <ForceUpdateIntervention
+          header={forceUpdate?.header ?? ''}
+          moreText={forceUpdate?.moreText ?? ''}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={weMetQuestionSheetRef}
+        onDismiss={onDismissQuestionSheet}
+      >
+        <WeMetQuestionSheet
+          name={weMetChatroomData?.name ?? ''}
+          profilePic={weMetChatroomData?.avatarUrl ?? ''}
+          variant={weMetVariant}
+          onPressFeedback={onPressMetFeedback}
+        />
+      </BottomSheet>
+      <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
+        <NotMetSheet
+          profilePic={weMetChatroomData?.avatarUrl}
+          onDismiss={onDismissNotMet}
+        />
+      </BottomSheet>
+      <BottomSheet ref={metFeedbackSheetRef}>
+        <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+      </BottomSheet>
+      <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
+        <PauseAccountSheet
+          onPressDismiss={onDismissPause}
+          onPressPreferences={onPressPreferences}
+        />
+      </BottomSheet>
+      <BottomSheet ref={weMetGuideSheetRef}>
+        <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
+      </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showProfileBoostEndedModal}
+      >
+        <ProfileBoostEndedModal
+          onDismiss={() => setShowProfileBoostEndedModal(false)}
+        />
+      </Modal>
+      {showForceVerifyModal ? (
+        <AnimatedView
+          style={{
+            flex: 1,
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+          }}
         >
-          <TravelPassExpiredModal
-            intervention={interventionRef.current}
-            onClose={() => {
-              setShowTravelPassIntro(false);
-              showTravelPassIntroRef.current = false;
-              processNextIntervention();
+          <ForceVerificationModal
+            navigateToProfileEdit={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { isFromForceVerification: true },
+              });
             }}
           />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showCurrentLocationModal}
-        >
-          <CurrentLocationModal
-            locationData={locationData}
-            onDismiss={() => {
-              processNextIntervention();
-              setShowCurrentLocationModal(false);
-              showCurrentLocationModalRef.current = false;
+        </AnimatedView>
+      ) : null}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isBlockerModalVisible}
+      >
+        <View style={{ flex: 1 }}>
+          <RejectedPhotoBlocker
+            onClickChallengeDismiss={() => {
+              setIsBlockerModalVisible(false);
+            }}
+            onClickCustomerSupport={() => {
+              navigation.navigate('ChatMessages', {
+                screen: 'CsAdminMessages',
+                params: {
+                  messageList: [{ type: 'text', content: rejectedMessageText }],
+                  showMailBlocker: true,
+                },
+              });
+            }}
+            onClickIncognitoCallback={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileIncognito',
+              });
+            }}
+            onClickUploadCallback={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { incognitoStatus: false },
+              });
             }}
           />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showHiddenProfileBlocker}
-        >
-          <HiddenProfileBlocker />
-        </Modal>
-      </BottomSheetProvider>
-    </BehaviorScoreToastProvider>
+        </View>
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showTravelPassIntro}
+      >
+        <TravelPassExpiredModal
+          intervention={interventionRef.current}
+          onClose={() => {
+            setShowTravelPassIntro(false);
+            showTravelPassIntroRef.current = false;
+            processNextIntervention();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showCurrentLocationModal}
+      >
+        <CurrentLocationModal
+          locationData={locationData}
+          onDismiss={() => {
+            processNextIntervention();
+            setShowCurrentLocationModal(false);
+            showCurrentLocationModalRef.current = false;
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showHiddenProfileBlocker}
+      >
+        <HiddenProfileBlocker />
+      </Modal>
+    </BottomSheetProvider>
+    // </BehaviorScoreToastProvider>
   );
 };
 

@@ -53,13 +53,13 @@ import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/compo
 import { NavigationProp } from './types';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+// import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
-import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
+// import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -188,26 +188,26 @@ const MemeSwipeScreen = () => {
 
   //Behavior Score Logic Start
   const { data: interventionData } = useInterventionDataQuery();
-  const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
-    useState(false);
-  const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
-  const [unidirectionalInfo, setUnidirectionalInfo] = useState<{
-    title: string;
-    info: string;
-    highlightedWords: string[];
-  }>({ title: '', info: '', highlightedWords: [] });
-  const [oldScore, setOldScore] = useState(0);
-  const openHowToUseSchmooze = useCallback(() => {
-    setIsUniDirectionalSwipeDetected(false);
-    navigation.navigate('BehaviorScore', { screen: 'HowToUseSchmooze' });
-  }, [navigation]);
-  const openBehaviorScore = useCallback(() => {
-    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
-  }, [navigation]);
+  // const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
+  //   useState(false);
+  // const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
+  // const [unidirectionalInfo, setUnidirectionalInfo] = useState<{
+  //   title: string;
+  //   info: string;
+  //   highlightedWords: string[];
+  // }>({ title: '', info: '', highlightedWords: [] });
+  // const [oldScore, setOldScore] = useState(0);
+  // const openHowToUseSchmooze = useCallback(() => {
+  //   setIsUniDirectionalSwipeDetected(false);
+  //   navigation.navigate('BehaviorScore', { screen: 'HowToUseSchmooze' });
+  // }, [navigation]);
+  // const openBehaviorScore = useCallback(() => {
+  //   navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  // }, [navigation]);
 
   const [showNudgeShortcut, setShowNudgeShortcut] = useState(false);
   const [shortcutNudgeTimerSecond, setShortcutNudgeTimerSecond] = useState(0);
-  const onCloseRushSwipeModal = useCallback(() => {
+  /*const onCloseRushSwipeModal = useCallback(() => {
     setIsRushedSwipesDetected(false);
     setTimeout(() => {
       if (interventionData?.showRushedSwipesDetected?.showShortcutNudge) {
@@ -230,7 +230,7 @@ const MemeSwipeScreen = () => {
   }, [
     interventionData?.showRushedSwipesDetected?.showShortcutNudge,
     queryClient,
-  ]);
+  ]);*/
   const openShortcutScreen = useCallback(() => {
     setShowNudgeShortcut(false);
     AnalyticsManager.logEvent({
@@ -307,44 +307,45 @@ const MemeSwipeScreen = () => {
           };
         }
       );
-    } else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
-      setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
-      setIsRushedSwipesDetected(true);
-      queryClient.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showRushedSwipesDetected: {
-              ...data.showRushedSwipesDetected,
-              showIntervention: false,
-            },
-          };
-        }
-      );
-    } else if (
-      interventionData?.showUnidirectionalSwipeDetected?.showIntervention
-    ) {
-      setUnidirectionalInfo({
-        title: interventionData?.showUnidirectionalSwipeDetected.title,
-        info: interventionData?.showUnidirectionalSwipeDetected.info,
-        highlightedWords:
-          interventionData?.showUnidirectionalSwipeDetected.highlightedWords,
-      });
-      setOldScore(interventionData?.showUnidirectionalSwipeDetected.oldScore);
-      setIsUniDirectionalSwipeDetected(true);
-      queryClient.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showUnidirectionalSwipeDetected: {
-              showIntervention: false,
-            },
-          };
-        }
-      );
     }
+    // else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
+    //   setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
+    //   setIsRushedSwipesDetected(true);
+    //   queryClient.setQueryData(
+    //     QueryKeyGenerator.Intervention(),
+    //     (data: InterventionQueryData) => {
+    //       return {
+    //         ...data,
+    //         showRushedSwipesDetected: {
+    //           ...data.showRushedSwipesDetected,
+    //           showIntervention: false,
+    //         },
+    //       };
+    //     }
+    //   );
+    // } else if (
+    //   interventionData?.showUnidirectionalSwipeDetected?.showIntervention
+    // ) {
+    //   setUnidirectionalInfo({
+    //     title: interventionData?.showUnidirectionalSwipeDetected.title,
+    //     info: interventionData?.showUnidirectionalSwipeDetected.info,
+    //     highlightedWords:
+    //       interventionData?.showUnidirectionalSwipeDetected.highlightedWords,
+    //   });
+    //   setOldScore(interventionData?.showUnidirectionalSwipeDetected.oldScore);
+    //   setIsUniDirectionalSwipeDetected(true);
+    //   queryClient.setQueryData(
+    //     QueryKeyGenerator.Intervention(),
+    //     (data: InterventionQueryData) => {
+    //       return {
+    //         ...data,
+    //         showUnidirectionalSwipeDetected: {
+    //           showIntervention: false,
+    //         },
+    //       };
+    //     }
+    //   );
+    // }
   }, [
     interventionData?.showUnidirectionalSwipeDetected,
     interventionData?.showRushedSwipesDetected,
@@ -628,7 +629,7 @@ const MemeSwipeScreen = () => {
   //   navigateToInsight();
   // }, [navigateToInsight]);
 
-  const addBehaviorScoreCard = useCallback(() => {
+  /*const addBehaviorScoreCard = useCallback(() => {
     const bsData = appconfig?.userAppConfig?.behaviorScore;
     if (!bsData) return;
 
@@ -689,7 +690,7 @@ const MemeSwipeScreen = () => {
 
   useEffect(() => {
     addBehaviorScoreCard();
-  }, [addBehaviorScoreCard]);
+  }, [addBehaviorScoreCard]);*/
 
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
@@ -924,7 +925,7 @@ const MemeSwipeScreen = () => {
     () => setShowShortcutIntroduction(false),
     []
   );
-  const closeUniDirectional = useCallback(
+  /*const closeUniDirectional = useCallback(
     () => setIsUniDirectionalSwipeDetected(false),
     []
   );
@@ -935,7 +936,7 @@ const MemeSwipeScreen = () => {
   const onPressRushedProgress = useCallback(() => {
     setIsRushedSwipesDetected(false);
     openBehaviorScore();
-  }, [openBehaviorScore]);
+  }, [openBehaviorScore]);*/
   const closeNudgeShortcut = useCallback(() => setShowNudgeShortcut(false), []);
   const onDismissTwoXModal = useCallback(() => {
     setShowTwoXMemeModal(false);
@@ -1046,7 +1047,7 @@ const MemeSwipeScreen = () => {
           onPressShortcutTab={onPressShortcutTab}
         />
       </Modal>
-      <Modal
+      {/* <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1073,7 +1074,7 @@ const MemeSwipeScreen = () => {
           onClose={onCloseRushSwipeModal}
           onPressProgress={onPressRushedProgress}
         />
-      </Modal>
+      </Modal> */}
       <Modal
         statusBarTranslucent
         transparent

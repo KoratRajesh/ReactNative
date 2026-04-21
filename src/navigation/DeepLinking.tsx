@@ -219,18 +219,19 @@ const DeepLinking = ({ children }: Props) => {
     console.log('DeepLinking.tsx', result, componentId);
     const navigation = navigationRef.current;
     const { name, data } = result; //eslint-disable-line @typescript-eslint/no-unused-vars
-    if (
-      name?.toLowerCase() == 'howtouseschmooze' ||
-      name?.toLowerCase() == 'howtoschmooze'
-    ) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate('BehaviorScore', {
-        screen: 'HowToUseSchmooze',
-        params: {
-          ...data,
-        },
-      });
-    } else if (name?.toLowerCase() === 'userprofileedit') {
+    // if (
+    //   name?.toLowerCase() == 'howtouseschmooze' ||
+    //   name?.toLowerCase() == 'howtoschmooze'
+    // ) {
+    //   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    //   (navigation as any).navigate('BehaviorScore', {
+    //     screen: 'HowToUseSchmooze',
+    //     params: {
+    //       ...data,
+    //     },
+    //   });
+    // } else
+    if (name?.toLowerCase() === 'userprofileedit') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (navigation as any).navigate('UserProfile', {
         screen: 'UserProfileEdit',

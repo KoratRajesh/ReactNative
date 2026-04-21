@@ -1,1 +1,1 @@
-export { default } from './UniDirectionalSwipeDetected';
+// export { default } from './UniDirectionalSwipeDetected';

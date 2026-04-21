@@ -310,13 +310,13 @@ const transformInitData = (rawData: Init_Raw) => {
       boostProfileIntroCardShown:
         rawData.user_app_config.boostProfileIntroCardShown ?? false,
       hideAIBotNewTag: rawData.user_app_config.hideAIBotNewTag ?? false,
-      behaviorScore: {
-        cardShownCount:
-          rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
-        cardShownDate:
-          rawData.user_app_config?.behaviorScore?.cardShownDate ?? '',
-        introShown: rawData.user_app_config?.behaviorScore?.introShown ?? false,
-      },
+      // behaviorScore: {
+      //   cardShownCount:
+      //     rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
+      //   cardShownDate:
+      //     rawData.user_app_config?.behaviorScore?.cardShownDate ?? '',
+      //   introShown: rawData.user_app_config?.behaviorScore?.introShown ?? false,
+      // },
       freeComplimentCardShownDate:
         rawData.user_app_config.freeComplimentCardShownDate ?? '',
       freeComplimentCardShownCount:

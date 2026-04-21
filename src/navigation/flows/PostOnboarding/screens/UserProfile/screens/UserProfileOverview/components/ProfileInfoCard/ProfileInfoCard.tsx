@@ -9,20 +9,20 @@ import {
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { Modal, View } from 'react-native';
-import { Props, SubmitProps } from './types';
+import { View } from 'react-native';
+import { SubmitProps } from './types';
 import { dimensions, gradients } from '@foundation';
 import {
   useAiProfileFeatureStatus,
   useAiProfileVisibilityBits,
-  useFetchInitData,
+  // useFetchInitData,
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import Avatar from '../Avatar';
-import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
+// import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
 import ImproveYourProfileCard from '../ImproveYourProfileCard';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
@@ -33,22 +33,23 @@ import { navigate } from '@navigation/NavigationService';
 import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useAnimatedStyle } from 'react-native-reanimated';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MAX_PHOTOS = 6;
 
-const ProfileInfoCard = ({ scrollBsSection }: Props) => {
+// const ProfileInfoCard = ({ scrollBsSection }: Props) => {
+const ProfileInfoCard = () => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
-  const { data: config } = useFetchInitData();
+  // const { data: config } = useFetchInitData();
   const navigation = useNavigation<PostOnboardingNavigationProp>();
-  const isFocused = useIsFocused();
+  // const isFocused = useIsFocused();
   // const [animationFinish, setAnimationFinish] = useState(false);
-  const [showIntroModal, setShowIntroModal] = useState(false);
+  // const [showIntroModal, setShowIntroModal] = useState(false);
   // const [bsCardY, setBsCardY] = useState<number>(0);
 
   const { top } = useSafeAreaInsets();
@@ -58,23 +59,23 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     };
   });
 
-  const introShown = !!config?.userAppConfig?.behaviorScore?.introShown;
-  const bookmarkIntroShown =
-    !!config?.userAppConfig?.bookmarkIntro?.introModalShown;
-  const bookmarkTooltipShown =
-    !!config?.userAppConfig?.bookmarkIntro?.tooltipShown;
+  // const introShown = !!config?.userAppConfig?.behaviorScore?.introShown;
+  // const bookmarkIntroShown =
+  //   !!config?.userAppConfig?.bookmarkIntro?.introModalShown;
+  // const bookmarkTooltipShown =
+  //   !!config?.userAppConfig?.bookmarkIntro?.tooltipShown;
 
-  useEffect(() => {
-    // if (!animationFinish) return;
-    if (isFocused) {
-      const shouldShowIntro =
-        !introShown && !(bookmarkIntroShown && !bookmarkTooltipShown);
-      if (shouldShowIntro) {
-        setShowIntroModal(true);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [introShown, bookmarkIntroShown, isFocused]);
+  // useEffect(() => {
+  //   // if (!animationFinish) return;
+  //   if (isFocused) {
+  //     const shouldShowIntro =
+  //       !introShown && !(bookmarkIntroShown && !bookmarkTooltipShown);
+  //     if (shouldShowIntro) {
+  //       setShowIntroModal(true);
+  //     }
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [introShown, bookmarkIntroShown, isFocused]);
 
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
@@ -103,10 +104,10 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     });
   };
 
-  const onTapCloseIntro = () => {
-    setShowIntroModal(false);
-    scrollBsSection();
-  };
+  // const onTapCloseIntro = () => {
+  //   setShowIntroModal(false);
+  //   scrollBsSection();
+  // };
 
   const { mutateAsync } = useUserMediaMutation({});
 
@@ -436,15 +437,15 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     [navigation]
   );
 
-  const navigateToBehaviorScore = () => {
-    setShowIntroModal(false);
-    scrollBsSection();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Behaviour score',
-    });
-    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
-  };
+  // const navigateToBehaviorScore = () => {
+  //   setShowIntroModal(false);
+  //   scrollBsSection();
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.MyProfileScreen,
+  //     eventName: 'Behaviour score',
+  //   });
+  //   navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  // };
 
   const usePromptAi =
     primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedMakeItBetterPrompt) ??
@@ -554,7 +555,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
           />
         </Show>
       </View>
-      <Modal
+      {/* <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -564,7 +565,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
           onClose={onTapCloseIntro}
           onPress={navigateToBehaviorScore}
         />
-      </Modal>
+      </Modal> */}
     </>
   );
 };
