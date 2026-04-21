@@ -13,7 +13,7 @@ const ResetConfirmationView = ({
   return (
     <View style={styles.container}>
       <View style={styles.iconContainer}>
-        <RefreshIcon color={colors.common.white} size={20} />
+        <RefreshIcon color={colors.typography.blueDisabled} size={32} />
       </View>
       <View style={styles.textContainer}>
         <StyledText style={styles.title} variant="h3">

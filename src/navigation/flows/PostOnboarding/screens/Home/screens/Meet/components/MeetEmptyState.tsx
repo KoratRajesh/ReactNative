@@ -34,7 +34,7 @@ const MeetEmptyState = ({
   const showResumeIdealMatch = isAnyIdealMatchData && isShowIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
   const info = showResumeAboutMe
-    ? 'Looks like you didn’t finish. Complete your conversation to get BEST Match'
+    ? 'Looks like you didn’t finish. Complete your conversation to '
     : showResumeIdealMatch
     ? 'Just a few more answers to unlock your matches'
     : '';
@@ -81,6 +81,14 @@ const MeetEmptyState = ({
               <>
                 <StyledText style={styles.tDisabled} variant="b2">
                   {info}
+                  {showResumeAboutMe ? (
+                    <StyledText
+                      style={{ color: colors.greenShades.gShadesGreen_8 }}
+                      variant="b2"
+                    >
+                      {`get BEST MATCH`}
+                    </StyledText>
+                  ) : null}
                 </StyledText>
                 <ToDoList list={infoList} />
               </>
@@ -169,7 +177,7 @@ const styles = StyleSheet.create({
   contentIntroInsideWrap: {
     gap: dimensions[5],
     paddingBottom: dimensions[24],
-    paddingTop: dimensions[3],
+    paddingTop: dimensions[6],
   },
   contentWrap: {
     backgroundColor: colors.typography.vampireBlack,

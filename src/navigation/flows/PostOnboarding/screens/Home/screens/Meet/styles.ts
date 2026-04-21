@@ -145,9 +145,7 @@ const styles = StyleSheet.create({
   },
   settingModal: {
     backgroundColor: colors.primary.blueShadesBlue_0,
-    borderColor: colors.primary.blueShadesBlue_1,
     borderRadius: dimensions[8],
-    borderWidth: 1,
     padding: 0,
   },
   settingModalMainContainer: {
