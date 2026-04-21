@@ -1,10 +1,10 @@
 import Constants from 'expo-constants';
-import { MMKV } from 'react-native-mmkv';
+import { createMMKV } from 'react-native-mmkv';
 
 const STORAGE_ENCRYPTION_KEY: string =
   Constants.expoConfig?.extra?.storageEncryptionKey;
 
-const primitiveStorage = new MMKV({
+const primitiveStorage = createMMKV({
   id: 'schmooze-storage',
   encryptionKey: STORAGE_ENCRYPTION_KEY,
 });
