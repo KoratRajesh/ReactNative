@@ -131,6 +131,7 @@ const MatchMakerInfoSheet = ({
           cta: buttonTitle,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
           ...voiceAnalytics,
           ...(properties ?? {}),
         },

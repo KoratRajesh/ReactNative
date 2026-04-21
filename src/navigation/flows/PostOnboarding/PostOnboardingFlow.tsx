@@ -2203,6 +2203,8 @@ const PostOnboardingFlow = () => {
           client.invalidateQueries({
             queryKey: QueryKeyGenerator.MemeInsightsData(),
           });
+          consumeCurrentIntervention();
+          processNextIntervention();
         } else if (
           interventionData.type === 'RENEWAL_OFFER' &&
           interventionData.subtype === 'TRIGGER'

@@ -56,6 +56,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
           source,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
           flow: 'chat',
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,

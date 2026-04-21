@@ -18,6 +18,7 @@ const MeetFooterVoiceCard = ({
   isCaptureAboutMe,
   isAnyAboutMeData,
   isAnyIdealMatchData,
+  matchmakerTextVariant,
 }: {
   onPressCall: (type: 'ideal_match' | 'about_me') => void;
   onPressChat: (type: 'ideal_match' | 'about_me') => void;
@@ -26,6 +27,7 @@ const MeetFooterVoiceCard = ({
   isAnyAboutMeData: boolean;
   isAnyIdealMatchData: boolean;
   onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
+  matchmakerTextVariant: string;
 }) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     isCaptureIdealMatch ? 'ideal_match' : 'about_me'
@@ -46,7 +48,7 @@ const MeetFooterVoiceCard = ({
   const showResumeIdealMatch = isAnyIdealMatchData && isCaptureIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
   const button1Title = 'Chat';
-  const button2Title = 'Talk'; //Call her;
+  const button2Title = matchmakerTextVariant === 'B' ? 'Call her' : 'Talk';
 
   const title = showResumeAboutMe
     ? 'Looks like you didn’t finish. Complete chat to get BEST Match'

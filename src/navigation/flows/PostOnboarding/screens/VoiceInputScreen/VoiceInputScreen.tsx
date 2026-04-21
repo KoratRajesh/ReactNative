@@ -61,6 +61,9 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           onboarding_mode: userData?.flowName,
           match_maker_source: matchMakerSource,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
           // is_reset_done,
           // cta: <cta copy visible to the user>
           interview_type:
@@ -71,6 +74,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
     },
     [
       // is_reset_done,
+      matchmakerTextVariant,
       matchMakerSource,
       source,
       totalReveals,
@@ -161,7 +165,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       flow={'profile'}
       isResume={oracleMatches?.state !== 'NO_DATA'}
       type={type}
-      variant={matchmakerTextVariant}
+      // variant={matchmakerTextVariant}
       onClose={onClose}
       onEndPress={onEndPress}
       onError={onError}

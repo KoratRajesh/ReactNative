@@ -449,13 +449,15 @@ const requestOracleNotifyMe = async ({ authToken }: BasePayload) => {
   return success;
 };
 
-const resetOracleInputs = async () => {
-  const response = await fetcher<{
-    data: { success: boolean };
-  }>(`${PATH_PREFIX}/pending-match/oracle/reset`, {
-    method: 'GET',
-  });
-  return response.data;
+const requestOracleResetInputs = async ({ authToken }: BasePayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/pending-match/oracle/reset`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return success;
 };
 
 const revealOraclePendingMatch = async ({
@@ -655,5 +657,5 @@ export {
   getOracleCuratedForYou,
   updateOracleFeedback,
   getOracleRevealPendingMatchesPaginated,
-  resetOracleInputs,
+  requestOracleResetInputs,
 };

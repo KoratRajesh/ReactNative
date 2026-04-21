@@ -469,6 +469,7 @@ const NoSchmoozedYouMatchesLayer = () => {
             : 'Describe Match',
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
           ...(properties ?? {}),
         },
       });
@@ -527,10 +528,9 @@ const NoSchmoozedYouMatchesLayer = () => {
       <SYEmptyAiProfileCard onPressAiProfile={onPressAiProfile} />
     ) : item === 'match-maker' ? (
       <TryPersonalMatchMaker
-        isAnyAboutMeData={anyAboutMeData}
-        isAnyIdealMatchData={anyIdealMatchData}
         isShowAboutMe={captureAboutMe}
         isShowIdealMatch={captureIdealMatch}
+        matchmakerTextVariant={matchmakerTextVariant}
         onCallPress={onMatchMakerCallPress}
         onChatPress={onMatchMakerChatPress}
       />

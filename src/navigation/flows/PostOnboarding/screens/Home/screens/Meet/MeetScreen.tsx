@@ -140,9 +140,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     useOracleRevealPendingMatchMutation({});
   const { mutateAsync: resetInputMutation, isLoading: resetInputLoading } =
     useOracleResetInputMutation({
-      onSuccess: () => {
-        refetch();
-      },
+      onSuccess: () => refetch(),
     });
   const { data: revealPendingMatches } = useOracleRevealPendingMatchesPaginated(
     {}
@@ -300,6 +298,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
           match_maker_source: source,
           onboarding_mode: userData?.flowName,
           insight_section_present:
@@ -395,6 +394,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
             flow: 'match_maker',
             matchmaker_onboarding_variant:
               matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+            cta_variant: matchmakerTextVariant,
             ...voiceAnalytics,
           }
         : {};
@@ -713,6 +713,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
           isAnyIdealMatchData={anyIdealMatchData}
           isCaptureAboutMe={captureAboutMe}
           isCaptureIdealMatch={captureIdealMatch}
+          matchmakerTextVariant={matchmakerTextVariant}
           onPressCall={onPressFooterCall}
           onPressChat={onPressFooterChat}
           onSelectChip={onSelectFooterQuestion}
@@ -721,6 +722,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       </View>
     ),
     [
+      matchmakerTextVariant,
       onSelectFooterQuestion,
       captureAboutMe,
       captureIdealMatch,
@@ -849,7 +851,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const onPressConfirmReset = useCallback(() => {
     confirmationModalRef.current?.dismiss();
-    resetInputMutation({});
+    resetInputMutation();
     logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Reset Confirmation Popup', {
       action: 'confirm',
     });
@@ -908,6 +910,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
                           isAnyIdealMatchData={anyIdealMatchData}
                           isCaptureAboutMe={captureAboutMe}
                           isCaptureIdealMatch={captureIdealMatch}
+                          matchmakerTextVariant={matchmakerTextVariant}
                           onPressCall={onPressFooterCall}
                           onPressChat={onPressFooterChat}
                           onSelectChip={onSelectFooterQuestion}
@@ -926,6 +929,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
                               isAnyIdealMatchData={anyIdealMatchData}
                               isShowAboutMe={captureAboutMe}
                               isShowIdealMatch={captureIdealMatch}
+                              matchmakerTextVariant={matchmakerTextVariant}
                               onPressCall={onPressHeaderCall}
                               onPressChat={onPressHeaderChat}
                               onSelectChip={onSelectQuestion}

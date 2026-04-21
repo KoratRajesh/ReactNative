@@ -31,6 +31,8 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
 
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
+  const button1Title = 'Chat';
+  const button2Title = matchmakerTextVariant === 'B' ? 'Call her' : 'Talk';
   const totalReveals = useMemo(() => {
     return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
   }, [availableItems]);
@@ -69,6 +71,7 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
           ...(properties ?? {}),
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
         },
       });
     },
@@ -174,7 +177,7 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
             <PrimaryButton
               borderWidth={0}
               icon={<ChatIcon color={colors.primary.yaleBlue} size={16} />}
-              label={'Chat'}
+              label={button1Title}
               size="md"
               variant="white"
               onPress={onTapChat}
@@ -184,7 +187,7 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
             <PrimaryButton
               borderWidth={0}
               icon={<PhoneIcon />}
-              label={'Talk'}
+              label={button2Title}
               size="md"
               variant="aquaGreen"
               onPress={onPressTalk}

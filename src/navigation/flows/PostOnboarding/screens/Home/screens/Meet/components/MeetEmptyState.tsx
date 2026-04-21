@@ -25,6 +25,7 @@ const MeetEmptyState = ({
   isShowAboutMe,
   isAnyAboutMeData,
   isAnyIdealMatchData,
+  matchmakerTextVariant,
 }: MeetEmptyStateProps) => {
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     isShowIdealMatch ? 'ideal_match' : 'about_me'
@@ -51,8 +52,8 @@ const MeetEmptyState = ({
     return null;
   }
 
-  const button1Title = 'Chat'; //Resume Chat
-  const button2Title = 'Call her'; // 'Talk';
+  const button1Title = 'Chat';
+  const button2Title = matchmakerTextVariant === 'B' ? 'Call her' : 'Talk';
 
   const onChatPress = () => {
     onPressChat(selectedChip);

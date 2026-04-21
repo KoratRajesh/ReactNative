@@ -13,27 +13,22 @@ import { LinearGradient } from 'expo-linear-gradient';
 const TryPersonalMatchMaker = ({
   isShowIdealMatch,
   isShowAboutMe,
-  isAnyAboutMeData,
-  isAnyIdealMatchData,
   onCallPress,
   onChatPress,
+  matchmakerTextVariant,
 }: {
   isShowIdealMatch: boolean;
   isShowAboutMe: boolean;
-  isAnyAboutMeData: boolean;
-  isAnyIdealMatchData: boolean;
   onCallPress: () => void;
   onChatPress: () => void;
+  matchmakerTextVariant: string;
 }) => {
-  const showResumeAboutMe = isAnyAboutMeData && isShowAboutMe;
-  const showResumeIdealMatch = isAnyIdealMatchData && isShowIdealMatch;
-  const showResume = showResumeAboutMe || showResumeIdealMatch;
   if (!isShowAboutMe && !isShowIdealMatch) {
     return null;
   }
 
   const button1Title = 'Chat';
-  const button2Title = 'Talk'; //Call her;
+  const button2Title = matchmakerTextVariant === 'B' ? 'Call her' : 'Talk';
 
   return (
     <View style={styles.wrapper}>
