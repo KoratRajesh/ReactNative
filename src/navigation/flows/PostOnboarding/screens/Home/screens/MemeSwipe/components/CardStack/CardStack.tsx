@@ -38,7 +38,7 @@ import MemeOfficerHiringCard from '../MemeOfficerHiringCard';
 import type { MemeSwipeAction } from '../../types';
 import PersonalityInsightsIntroCard from '../PersonalityInsightsIntroCard';
 import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
-import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
+// import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 import PromoCard from '../PromoCard';
 import PromoteReferralCard from '../PromoteReferralCard';
 import type { Props } from './types';
@@ -363,11 +363,11 @@ const MemoizedCard = memo(
           enableAfterDelay = true;
           renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
           break;
-        case 'profile_rating_intro_card':
-          isSwipeDisabled = true;
-          enableAfterDelay = true;
-          renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
-          break;
+        // case 'profile_rating_intro_card':
+        //   isSwipeDisabled = true;
+        //   enableAfterDelay = true;
+        //   renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
+        //   break;
         case 'shortcut_intro_card':
           isSwipeDisabled = true;
           enableAfterDelay = true;

@@ -1,1 +1,1 @@
-export { default } from './BehaviorScore';
+// export { default } from './BehaviorScore';

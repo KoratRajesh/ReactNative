@@ -1,1 +1,1 @@
-export { default } from './ScoreDetailScreen';
+// export { default } from './ScoreDetailScreen';
