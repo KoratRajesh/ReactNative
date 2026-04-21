@@ -34,7 +34,6 @@ import {
 } from '../../components/PiFiltersList/types';
 import {
   useInsightShareUrlMutation,
-  useOracleCuratedForYouQuery,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import ViewShot, { captureRef } from 'react-native-view-shot';
@@ -121,18 +120,13 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     return lastPage?.remainingSwipeCount ?? 0;
   }, [lastPage?.remainingSwipeCount]);
 
-  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
-  const matchmakerInsight = useMemo(() => {
-    return curatedForYou?.matchmakerInsight;
-  }, [curatedForYou?.matchmakerInsight]);
-
   const totalInsightsCount = useMemo(
     () =>
-      (allInsights?.pages?.reduce(
+      allInsights?.pages?.reduce(
         (acc, page) => acc + (page.insights?.all?.length ?? 0),
         0
-      ) ?? 0) + (matchmakerInsight ? 1 : 0),
-    [allInsights?.pages, matchmakerInsight]
+      ) ?? 0,
+    [allInsights?.pages]
   );
   const showEmptyState = useMemo(() => {
     if (isLoading) return false;
@@ -141,19 +135,8 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     );
     // If we've ever generated an insight, we aren't in empty state/FTUE
     if (hasAnyInsightGenerated) return false;
-
-    return (
-      matchmakerInsight === undefined &&
-      totalInsightsCount === 0 &&
-      insightsType === 'ALL'
-    );
-  }, [
-    isLoading,
-    allInsights?.pages,
-    matchmakerInsight,
-    totalInsightsCount,
-    insightsType,
-  ]);
+    return totalInsightsCount === 0 && insightsType === 'ALL';
+  }, [isLoading, allInsights?.pages, totalInsightsCount, insightsType]);
 
   const scrollToTab = useCallback((index: number) => {
     tabListRef.current?.scrollToIndex({
@@ -505,7 +488,6 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
             allInsightsQuery={allInsightsQuery}
             commonMixpanelProperties={commonMixpanelProperties}
             fromMatchmaker={fromMatchmaker}
-            matchmakerInsight={matchmakerInsight}
             selectedFilter={selectedFilter}
             tabTitle={selectedFilter ?? 'All'}
             targetInsightId={route.params?.targetInsightId}

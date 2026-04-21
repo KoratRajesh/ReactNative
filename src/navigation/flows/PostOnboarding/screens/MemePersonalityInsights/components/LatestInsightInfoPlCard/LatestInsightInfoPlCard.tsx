@@ -276,7 +276,7 @@ const LatestInsightAddToProfileCard = ({
           </Show>
         </View>
         <View style={styles.insideWrap}>
-          <View style={styles.infoWrap}>
+          <Pressable style={styles.infoWrap} onPress={onTapViewPersonality}>
             <FastImage
               resizeMode="contain"
               source={{ uri: insight.graphic, cache: 'immutable' }}
@@ -296,7 +296,7 @@ const LatestInsightAddToProfileCard = ({
             >
               {insight.insightText}
             </StyledText>
-          </View>
+          </Pressable>
           <Divider color={colors.divider.dividerWhiteDiv} />
           <Pressable style={styles.buttonWrapper} onPress={onAddToProfile}>
             <Show

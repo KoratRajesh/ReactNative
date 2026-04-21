@@ -2197,6 +2197,13 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
           processNextIntervention();
         } else if (
+          interventionData.type == 'INSIGHTS' &&
+          interventionData.subtype == 'NEW_MATCHMAKER_GENERATED'
+        ) {
+          client.invalidateQueries({
+            queryKey: QueryKeyGenerator.MemeInsightsData(),
+          });
+        } else if (
           interventionData.type === 'RENEWAL_OFFER' &&
           interventionData.subtype === 'TRIGGER'
         ) {

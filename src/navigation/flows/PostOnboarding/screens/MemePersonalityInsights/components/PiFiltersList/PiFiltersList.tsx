@@ -48,7 +48,6 @@ const PiFiltersList = memo(
     fromMatchmaker,
     commonMixpanelProperties,
     allInsightsQuery,
-    matchmakerInsight,
   }: Props) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [hasScrolledToTarget, setHasScrolledToTarget] = useState(false);
@@ -118,25 +117,8 @@ const PiFiltersList = memo(
       const current = selectedFilter || tabTitle;
       if (current === 'Visible on profile') return myInsights;
       if (!insightData?.pages) return [];
-      let data = insightData.pages.flatMap(
-        (page) => page.insights?.[type] ?? []
-      );
-      if (
-        matchmakerInsight &&
-        (type === 'all' || type === 'notReacted') &&
-        !data.some((insight) => insight.id === matchmakerInsight.id)
-      ) {
-        data = [matchmakerInsight, ...data];
-      }
-      return data;
-    }, [
-      selectedFilter,
-      tabTitle,
-      insightData?.pages,
-      type,
-      myInsights,
-      matchmakerInsight,
-    ]);
+      return insightData.pages.flatMap((page) => page.insights?.[type] ?? []);
+    }, [insightData?.pages, myInsights, selectedFilter, tabTitle, type]);
 
     const loadMore = useCallback(() => {
       console.log('======> load more', hasNextPage, isFetchingNextPage);

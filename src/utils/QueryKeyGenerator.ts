@@ -224,7 +224,10 @@ const QueryKeyGenerator = {
   MemeInsightsData: (
     insightsType?: 'RELATABLE' | 'ALL' | 'NOT_REACTED',
     fromMatchmaker?: boolean
-  ) => ['memeInsights', insightsType ?? 'ALL', fromMatchmaker],
+  ) =>
+    insightsType !== undefined || fromMatchmaker !== undefined
+      ? (['memeInsights', insightsType ?? 'ALL', fromMatchmaker] as const)
+      : (['memeInsights'] as const),
   MyProfileMemeInsights: () => ['meme', 'my-profile', 'insights'],
   InsightSnackbar: () => ['insight', 'snackbar'],
   UgcFcLeaderboard: () => ['ugc', 'fc', 'leaderboard'],
