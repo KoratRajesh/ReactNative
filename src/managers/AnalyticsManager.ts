@@ -121,6 +121,7 @@ class AnalyticsManager {
     eventName,
     properties,
   }: MixpanelProperties) => {
+    return;
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (!authToken) return;
     const isOnboardingCompleted = primitiveStorage.getBoolean(
@@ -208,6 +209,7 @@ class AnalyticsManager {
   };
 
   static startRecording = () => {
+    return;
     // if (this.startedRecording) return;
     this.startedRecording = true;
     RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings

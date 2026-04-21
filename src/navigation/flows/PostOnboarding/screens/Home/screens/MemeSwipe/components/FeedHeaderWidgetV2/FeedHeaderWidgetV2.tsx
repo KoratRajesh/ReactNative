@@ -1,17 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
-import { Pressable, View } from 'react-native';
-import { useIsFocused } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
   Easing,
-  runOnJS,
   cancelAnimation,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
-import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import { NavigationProp } from '../../types';
 import {
   BottomSheetRef,
   HighlightedText,
@@ -19,28 +14,34 @@ import {
   StyledText,
   UndoIcon,
 } from '@components';
-import { colors, ICON_MAP } from '@foundation';
-import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from '@d11/react-native-fast-image';
+import { ICON_MAP, colors } from '@foundation';
+import { Pressable, View } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  useFetchAvailableItems,
+  useMatchEquationQuery,
+  useOracleCuratedForYouQuery,
   usePaginatedMemeInsightsQuery,
+  usePaginatedShortcutMatchQuery,
   usePendingMatches,
+  useProfileBoostQuery,
+  useShortcutConfigInfo,
   useToPokeProfiles,
   useUndoProfileQuery,
   useUserDetailsQuery,
-  useMatchEquationQuery,
-  useFetchAvailableItems,
-  useShortcutConfigInfo,
-  useProfileBoostQuery,
-  usePaginatedShortcutMatchQuery,
-  useOracleCuratedForYouQuery,
 } from '@hooks';
-import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { getFetchMatchPercent } from '@utils';
-import { ProductNugdeProps } from './types';
+
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
+import { NavigationProp } from '../../types';
+import { ProductNugdeProps } from './types';
+import { getFetchMatchPercent } from '@utils';
 import remoteConfig from '@react-native-firebase/remote-config';
+import styles from './styles';
+import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
+import { useIsFocused } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useWidgetRotation } from './useWidgetRotation';
 
 const UNDO_COUNTDOWN = 8;
@@ -363,38 +364,38 @@ const AnimatedWidgetWrapper = memo(
       // Skip if already logged in this session
       if (sessionLoggedWidgetTypes.has(currentType)) return;
 
-      const getWidgetEventName = (type: ProductNugdeProps['type']) => {
-        switch (type) {
-          case 'FIRST_PROFILE_REC':
-            return 'First Profile Rec Widget Appeared';
-          case 'INSIGHT':
-            return 'Meme insight widget : Appeared';
-          case 'INTEREST':
-            return 'Interests Widget Appeared';
-          case 'RELIGIOUS_BELIEFS':
-            return 'Religious Beliefs Widget Appeared';
-          case 'UNDO':
-            return 'Undo Widget Appeared';
-          case 'POKE':
-            return 'Poke Widget Appeared';
-          case 'PEOPLE_FINDER':
-            return 'People Finder Widget Appeared';
-          case 'SHORTCUT':
-            return 'Shortcut Widget Appeared';
-          case 'BOOST':
-            return 'Boost Widget Appeared';
-          default:
-            return 'Widget Appeared';
-        }
-      };
+      // const getWidgetEventName = (type: ProductNugdeProps['type']) => {
+      //   switch (type) {
+      //     case 'FIRST_PROFILE_REC':
+      //       return 'First Profile Rec Widget Appeared';
+      //     case 'INSIGHT':
+      //       return 'Meme insight widget : Appeared';
+      //     case 'INTEREST':
+      //       return 'Interests Widget Appeared';
+      //     case 'RELIGIOUS_BELIEFS':
+      //       return 'Religious Beliefs Widget Appeared';
+      //     case 'UNDO':
+      //       return 'Undo Widget Appeared';
+      //     case 'POKE':
+      //       return 'Poke Widget Appeared';
+      //     case 'PEOPLE_FINDER':
+      //       return 'People Finder Widget Appeared';
+      //     case 'SHORTCUT':
+      //       return 'Shortcut Widget Appeared';
+      //     case 'BOOST':
+      //       return 'Boost Widget Appeared';
+      //     default:
+      //       return 'Widget Appeared';
+      //   }
+      // };
 
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MemeScreenWidget,
-        eventName: getWidgetEventName(currentType),
-        properties: {
-          widget_type: currentType,
-        },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MemeScreenWidget,
+      //   eventName: getWidgetEventName(currentType),
+      //   properties: {
+      //     widget_type: currentType,
+      //   },
+      // });
       console.log(`✅ Logged event for ${currentType} in current session.`);
       // Mark as logged in this session
       sessionLoggedWidgetTypes.add(currentType);
