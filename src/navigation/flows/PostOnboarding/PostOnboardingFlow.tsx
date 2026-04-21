@@ -200,7 +200,7 @@ import messaging, {
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import AnimatedLottieView from 'lottie-react-native';
 
 import RNAnimated from 'react-native-reanimated';
@@ -2865,7 +2865,7 @@ const PostOnboardingFlow = () => {
   const onDismissMetFeedback = () => {
     metFeedbackSheetRef.current?.dismiss();
   };
-  const realm = useRealm();
+  // const realm = useRealm();
 
   const onDismissPause = () => {
     AnalyticsManager.logEvent({
@@ -3458,7 +3458,7 @@ const PostOnboardingFlow = () => {
             break;
           }
           case 'database-reset-messages':
-            realm.deleteAll();
+            // realm.deleteAll();
             break;
           case 'we-met-nudge':
             setWeMetChatroomData({
@@ -3509,7 +3509,7 @@ const PostOnboardingFlow = () => {
       handleSYRefetch,
       navigation,
       notificationMutate,
-      realm,
+      // realm,
       refetch,
       refetchOracleCuratedForYou,
       refetchAvailableCommunities,
@@ -3795,10 +3795,7 @@ const PostOnboardingFlow = () => {
   );
 
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const chatrooms = messageObject.map(
-      (m) => JSON.parse(m.chatroom as string) as ChatRoom
-    );
+    const chatrooms = chatroomsData ?? [];
 
     let isMatchUnread = false;
     let isFriendUnread = false;
@@ -3845,11 +3842,7 @@ const PostOnboardingFlow = () => {
         isBooUnread,
       };
     });
-    messageObject.addListener(realmCallback);
-    return () => {
-      messageObject.removeListener(realmCallback);
-    };
-  }, [client, realm, realmCallback, user?.userId]);
+  }, [client, chatroomsData, user?.userId]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((event) => {

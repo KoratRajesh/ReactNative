@@ -28,7 +28,7 @@ import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import { Footer } from '../../Components';
 
 const tncUri = 'https://terms-of-use.schmooze.tech/';
@@ -78,7 +78,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
     }
   };
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
-  const realm = useRealm();
+  const realm = null; //useRealm();
   const openDeleteModal = () => {
     showDeleteAlert({
       onCancel: () => {

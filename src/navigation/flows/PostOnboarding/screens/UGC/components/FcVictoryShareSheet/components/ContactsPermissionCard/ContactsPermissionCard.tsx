@@ -10,20 +10,20 @@ import { constants, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import { useEffect, useState } from 'react';
 import { ChatRoom } from '@types';
 import { useContactsPermission } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/hooks';
 
 const ContactsPermissionCard = ({ onSharePress }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>();
-  const realm = useRealm();
+  const realm = null; //useRealm();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
 
-  useEffect(() => {
+  /*useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
       'type IN $0  AND isArchived != true AND isDeleted != true',
@@ -56,7 +56,7 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm, userId]);
+  }, [realm, userId]);*/
 
   const hasNoChats = chatList?.length === 0;
 

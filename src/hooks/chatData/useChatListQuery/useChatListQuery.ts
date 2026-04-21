@@ -10,12 +10,10 @@ import type {
 } from './types';
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import { addChatroomsToRealm } from '@db';
 import { sortChatRoomList } from './utils';
 
 import Constants from 'expo-constants';
 import { useQuery } from '@tanstack/react-query';
-import { useRealm } from '@realm/react';
 import { useSignInStatus } from '../../auth';
 import { useUserDetailsQuery } from '../../userDetails';
 import useChatRoomsV2Query from '../useChatRoomsV2Query';
@@ -42,8 +40,6 @@ function useChatListQuery({
     select: (userDetails) => userDetails.userId,
     notifyOnChangeProps: ['data'],
   });
-
-  const realm = useRealm();
 
   const chatRoomTypeValue = chatRoomType ?? 'both';
 
@@ -106,41 +102,8 @@ function useChatListQuery({
 
       const sortedChatRoomList = sortChatRoomList(filteredChatrooms);
 
-      // Add to Realm for offline access
-      addChatroomsToRealm({
-        realm,
-        chatrooms: sortedChatRoomList.map((ch) => {
-          const isUserInvisible =
-            (ch.isClosed ?? false) ||
-            ((ch.invisibleToUserIds ?? []) &&
-              Array.isArray(ch.invisibleToUserIds) &&
-              (ch.invisibleToUserIds.length ?? 0) > 0 &&
-              ch.invisibleToUserIds.includes(userId));
-          const isUserInArchived =
-            ch && ch.archived && (ch.archived.length ?? 0) > 0
-              ? ch.archived.includes(userId)
-              : false;
-          return {
-            chatroom: JSON.stringify(ch),
-            chatroomId: ch.chatRoomId,
-            isArchived: isUserInArchived,
-            lastMessageTime: ch.lastMessageDetails?.createdAt,
-            type: ch.type,
-            lastMessageDetails: ch.lastMessageDetails
-              ? JSON.stringify(ch.lastMessageDetails)
-              : undefined,
-            isDeleted: isUserInvisible,
-            isEmpty: ch.isEmpty,
-          };
-        }),
-      });
       return sortedChatRoomList;
     },
-    // initialData: getInitialDataFromDB(
-    //   database,
-    //   chatListType,
-    //   chatRoomTypeValue
-    // ),
     enabled: isSignedIn && !!userId,
     retry: REQUEST_RETRY_COUNT,
     refetchOnWindowFocus: 'always',

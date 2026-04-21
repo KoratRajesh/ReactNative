@@ -9,14 +9,14 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import {
-  sortChatRoomList,
   useAIBotV2Personas,
   useAppAssets,
+  useChatListQuery,
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import type { ChatRoom, MatchActionType, UserSentMessage } from '@types';
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import type { MatchActionType, UserSentMessage } from '@types';
+import { ReactNode, useCallback, useRef } from 'react';
 import { Pressable, TouchableOpacity, View } from 'react-native';
 import {
   ChatRoomTile,
@@ -26,7 +26,6 @@ import {
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import ErrorFallback from '../ErrorFallback';
 import InviteFriendsCard from '../InviteFriendsCard';
@@ -72,44 +71,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     });
   }, [navigation]);
 
-  // TODO: Handle cases of archived/deleted chatrooms.
-
-  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
-  const realm = useRealm();
-  useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['FRIEND']
-    );
-
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
-      )
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-        )
-      );
-    });
-
-    return () => {
-      filteredObjects.removeAllListeners();
-    };
-
-    // const listener = filteredObjects.addListener((collection, changes) => {
-    //   // Handle changes here
-    //   console.log('Collection changed:', collection);
-    // });
-    // return () => {
-    //   // Clean up the listener when the component unmounts
-    // };
-  }, [realm]);
+  const { data: chatrooms = [] } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'nonEmpty',
+  });
 
   const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;

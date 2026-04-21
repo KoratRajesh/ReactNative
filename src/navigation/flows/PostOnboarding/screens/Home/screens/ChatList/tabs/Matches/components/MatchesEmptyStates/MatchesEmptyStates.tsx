@@ -27,6 +27,7 @@ import { Dimensions, Pressable, TouchableOpacity, View } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
+  useChatListQuery,
   useChatUnreadQuery,
   useFetchAvailableItems,
   useIsMemeExhausted,
@@ -38,11 +39,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { ChatListScreenNavigationProp } from '../../../../types';
-import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
-import { useRealm } from '@realm/react';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -433,8 +432,6 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
 
 const SchmoozeBooHeader = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const realm = useRealm();
-  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const [lastMsg, setLastMsg] = useState('');
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
 
@@ -443,25 +440,11 @@ const SchmoozeBooHeader = () => {
   useEffect(() => {
     if (unreadData) setIsUnread(unreadData?.isBooUnread ?? false);
   }, [unreadData]);
-  useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH']
-    );
 
-    setChatrooms(
-      filteredObjects.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-      );
-    });
-    return () => {
-      filteredObjects.removeAllListeners();
-    };
-  }, [realm]);
+  const { data: chatrooms = [] } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'both',
+  });
 
   useEffect(() => {
     const chatRoom = chatrooms.length > 0 ? chatrooms[0] : undefined;

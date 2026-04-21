@@ -25,11 +25,11 @@ import React, {
 import { Linking, Platform, Pressable, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { useRealm } from '@realm/react';
 import { getGifId } from '@utils';
 import { Image } from 'react-native';
 import Hyperlink from 'react-native-hyperlink';
-import { UpdateMode } from 'realm';
+import primitiveStorage from '@storage/primitiveStorage';
+import { chatMediaSizeKey } from '@db/realm/models/ChatMessageMedia';
 import BubbleReplyTag from '../BubbleReplyTag';
 import GifComponent from '../Gif';
 import styles from './styles';
@@ -91,7 +91,6 @@ const BubbleContent = ({
 }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
-  const realm = useRealm();
 
   const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
     { height: 0, width: 0 }
@@ -160,9 +159,16 @@ const BubbleContent = ({
     [isCommunityChat]
   );
 
-  const messageObject = realm
-    .objects('ChatMessageMedia')
-    .filtered('messageId == $0', message.messageId);
+  useEffect(() => {
+    if (imageSizeRead.current) return;
+    const stored = primitiveStorage.getString(chatMediaSizeKey(message.messageId));
+    if (stored) {
+      imageSizeRead.current = true;
+      const { width, height } = JSON.parse(stored);
+      setImageSize({ width, height });
+      if (width !== 0 && height !== 0) setAspectRatio(width / height);
+    }
+  }, [message.messageId]);
 
   const getUrlWithoutCloudinary = useCallback((url: string) => {
     return url;
@@ -174,12 +180,8 @@ const BubbleContent = ({
       setImageSize({ width, height });
       setAspectRatio(width / height);
 
-      if (messageObject.length <= 0) {
-        imageSizeRead.current = true;
-        saveImageSizeToDb({ width, height });
-      }
     },
-    [messageObject.length]
+    []
   );
 
   const renderBase64Image = useCallback(
@@ -268,33 +270,15 @@ const BubbleContent = ({
       : otherUserName;
   }, [isReplyVisible, message, selfId, otherUserName]);
 
-  useEffect(() => {
-    if (messageObject.length > 0 && !imageSizeRead.current) {
-      imageSizeRead.current = true;
-      const object = messageObject[0];
-      const { height, width } = object;
-      const h = height as number;
-      const w = width as number;
-      setImageSize({ height: h, width: w });
-      if (height != 0 && width != 0) setAspectRatio(w / h);
-    }
-  }, [messageObject]);
-
   const saveImageSizeToDb = useCallback(
     ({ height, width }) => {
-      realm.write(() => {
-        realm.create(
-          'ChatMessageMedia',
-          {
-            messageId: message.messageId,
-            height: height || 1,
-            width: width || 0,
-          },
-          UpdateMode.Modified
-        );
-      });
+      imageSizeRead.current = true;
+      primitiveStorage.set(
+        chatMediaSizeKey(message.messageId),
+        JSON.stringify({ width: width || 0, height: height || 1 })
+      );
     },
-    [message.messageId, realm]
+    [message.messageId]
   );
 
   const onLinkClick = useCallback(async (url, text) => {
@@ -358,7 +342,7 @@ const BubbleContent = ({
               setAspectRatio(
                 event.nativeEvent.width / event.nativeEvent.height
               );
-              if (messageObject.length <= 0) {
+              if (!imageSizeRead.current) {
                 saveImageSizeToDb({
                   height: event.nativeEvent.height,
                   width: event.nativeEvent.width,
@@ -750,9 +734,7 @@ const BubbleContent = ({
                     setAspectRatio(
                       event.nativeEvent.width / event.nativeEvent.height
                     );
-                    if (messageObject.length <= 0) {
-                      imageSizeRead.current = true;
-
+                    if (!imageSizeRead.current) {
                       saveImageSizeToDb({
                         height: event.nativeEvent.height,
                         width: event.nativeEvent.width,
@@ -803,9 +785,7 @@ const BubbleContent = ({
                     setAspectRatio(
                       event.nativeEvent.width / event.nativeEvent.height
                     );
-                    if (messageObject.length <= 0) {
-                      imageSizeRead.current = true;
-
+                    if (!imageSizeRead.current) {
                       saveImageSizeToDb({
                         height: event.nativeEvent.height,
                         width: event.nativeEvent.width,
@@ -877,9 +857,7 @@ const BubbleContent = ({
                           width,
                         });
                         setAspectRatio(width / height);
-                        if (messageObject.length <= 0) {
-                          imageSizeRead.current = true;
-
+                        if (!imageSizeRead.current) {
                           saveImageSizeToDb({
                             height,
                             width,

@@ -1,8 +1,8 @@
 import { SearchIcon, Show, StyledText } from '@components';
-import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useChatListQuery, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import type { ChatRoom, MatchActionType, UserSentMessage } from '@types';
-import { useEffect, useRef, useState } from 'react';
+import type { MatchActionType, UserSentMessage } from '@types';
+import { useRef } from 'react';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 import {
   ChatRoomTile,
@@ -13,7 +13,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import ErrorFallback from '../ErrorFallback';
 import NoChatRoomFallback from '../NoChatRoomFallback';
@@ -28,38 +28,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],
   });
-  const realm = useRealm();
-  // TODO: Handle cases of archived/deleted chatrooms.
-
-  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
-
-  useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isEmpty != $1 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS'],
-      true
-    );
-
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
-      )
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-        )
-      );
-    });
-
-    return () => {
-      filteredObjects.removeAllListeners();
-    };
-  }, [realm]);
+  const { data: chatrooms = [] } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'nonEmpty',
+  });
 
   const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable && chatrooms.length === 0;

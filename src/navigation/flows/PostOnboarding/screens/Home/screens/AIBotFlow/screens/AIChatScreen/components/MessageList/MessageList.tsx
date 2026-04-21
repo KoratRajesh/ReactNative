@@ -17,7 +17,14 @@ import {
   ViewStyle,
 } from 'react-native';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   useAIChatRoomDetailsQuery,
   useAIMessageFeedbackMutation,
@@ -29,7 +36,7 @@ import { Props } from './types';
 import { colors } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import useAIChatMessagesQuery from '@hooks/chatData/useAIChatMessagesQuery/useAIChatMessagesQuery';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -111,7 +118,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [messages, scrollToIndexOrOffset]
     );
-    const realm = useRealm();
+    const realm = null; //useRealm();
     const { data: chatroom } = useAIChatRoomDetailsQuery({
       roomId: chatRoomId,
     });
@@ -120,7 +127,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       false;
     const [highlightIndex, setHighlightIndex] = useState(-1);
 
-    useEffect(() => {
+    /*useEffect(() => {
       const messageObject = realm.objects('Message');
       const filteredObjects = messageObject
         .filtered('chatroomId == $0', chatRoomId)
@@ -140,6 +147,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       });
       return () => filteredObjects.removeAllListeners();
     }, [chatRoomId, conversationId, realm]);
+    */
 
     const categorizeTimeDifference = useCallback((timestamp) => {
       const now = Date.now(); // Current time in milliseconds

@@ -22,13 +22,18 @@ import type {
 } from './types';
 import { Modal, Pressable, View } from 'react-native';
 import { dimensions, gridSystem, constants } from '@foundation';
-import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
-import { useEffect, useState } from 'react';
+import {
+  sortChatRoomList,
+  useAppAssets,
+  useChatListQuery,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useMemo, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { FlashList } from '@shopify/flash-list';
 import styles from './styles';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import RematchUserDeleteModal from '../Home/screens/ChatList/tabs/Matches/components/RematchUserDeleteModal';
@@ -37,72 +42,36 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const bottomStyle = { paddingBottom: Math.max(bottom, dimensions[10]) };
-  const realm = useRealm();
-
   const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
   const isFocused = useIsFocused();
   const [userName, setUserName] = useState('');
 
-  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const { data: selfUserId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
 
-  useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived == true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
-    );
+  const { data: rawChatrooms = [] } = useChatListQuery({
+    chatListType: 'archived',
+    chatRoomType: 'both',
+  });
 
-    setChatrooms(
+  const chatrooms = useMemo(
+    () =>
       sortChatRoomList(
-        filteredObjects
-          .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-          .filter((chatroom) => {
-            const msLeft =
-              (chatroom?.expireAfter ??
-                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-              Date.now();
-            const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
-            const hasLastMessage = !!chatroom?.lastMessageDetails;
-            if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-            return true;
-          })
-      )
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection
-            .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-            .filter((chatroom) => {
-              const msLeft =
-                (chatroom?.expireAfter ??
-                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                Date.now();
-              const isDismissed =
-                chatroom.dismissedUserIds?.includes(selfUserId);
-              const hasLastMessage = !!chatroom?.lastMessageDetails;
-              if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-              return true;
-            })
-        )
-      );
-    });
-
-    return () => {
-      filteredObjects.removeAllListeners();
-    };
-    // const listener = filteredObjects.addListener((collection, changes) => {
-    //   // Handle changes here
-    //   console.log('Collection changed:', collection);
-    // });
-    // return () => {
-    //   // Clean up the listener when the component unmounts
-    // };
-  }, [realm, selfUserId]);
+        rawChatrooms.filter((chatroom) => {
+          const msLeft =
+            ((chatroom as { expireAfter?: number })?.expireAfter ??
+              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+            Date.now();
+          const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          return true;
+        })
+      ),
+    [rawChatrooms, selfUserId]
+  );
   const navigateToPrevScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsArchivedScreen,

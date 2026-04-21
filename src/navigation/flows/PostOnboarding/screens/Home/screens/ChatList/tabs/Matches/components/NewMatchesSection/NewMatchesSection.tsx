@@ -1,6 +1,7 @@
 import { CrossIcon, Show, StyledText } from '@components';
 import {
   sortChatRoomList,
+  useChatListQuery,
   useFetchInitData,
   useInitDataMutation,
   useUserDetailsQuery,
@@ -29,8 +30,7 @@ import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, constants } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useRealm } from '@realm/react';
-import { ChatRoom } from '@types';
+// import { useRealm } from '@realm/react';
 import { emitDeepLink } from '@utils';
 import { FlatList } from 'react-native-gesture-handler';
 import type { ChatListScreenNavigationProp } from '../../../../types';
@@ -55,8 +55,27 @@ const NewMatchesSection = ({ visible }: NewMatchesSectionProps) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const realm = useRealm();
-  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const { data: rawChatrooms = [] } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'empty',
+  });
+
+  const chatrooms = useMemo(
+    () =>
+      sortChatRoomList(
+        rawChatrooms.filter((chatroom) => {
+          const msLeft =
+            ((chatroom as { expireAfter?: number })?.expireAfter ??
+              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+            Date.now();
+          const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
+          if (msLeft < 0 && isDismissed) return false;
+          return true;
+        })
+      ),
+    [rawChatrooms, selfUserId]
+  );
+
   const { active_matches, expired_matches } = useMemo(() => {
     const now = Date.now();
     let active = 0;
@@ -94,52 +113,6 @@ const NewMatchesSection = ({ visible }: NewMatchesSectionProps) => {
     return initData?.userAppConfig?.shownAskAiTooltipInNewMatch ?? false;
   }, [initData?.userAppConfig?.shownAskAiTooltipInNewMatch]);
 
-  useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isEmpty == $1 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS'],
-      true
-    );
-
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects
-          .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-          .filter((chatroom) => {
-            const msLeft =
-              (chatroom?.expireAfter ??
-                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-              Date.now();
-            const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
-            if (msLeft < 0 && isDismissed) return false;
-            return true;
-          })
-      )
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection
-            .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-            .filter((chatroom) => {
-              const msLeft =
-                (chatroom?.expireAfter ??
-                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                Date.now();
-              const isDismissed =
-                chatroom.dismissedUserIds?.includes(selfUserId);
-              if (msLeft < 0 && isDismissed) return false;
-              return true;
-            })
-        )
-      );
-    });
-
-    return () => {
-      filteredObjects.removeAllListeners();
-    };
-  }, [realm, selfUserId]);
 
   const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
   const [userName, setUserName] = useState('');

@@ -6,12 +6,11 @@ import { constants, dimensions } from '@foundation';
 import {
   useAvailableCommunitiesQuery,
   useCSChatRoomIdQuery,
+  useChatListQuery,
   useUpdateLastReadTimeMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
-
-import { ChatRoom } from '@types';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { Header } from './components';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -19,7 +18,7 @@ import PagerView from 'react-native-pager-view';
 import type { Props } from './types';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MAX_CHATROOMS_VISIBLE = 10;
@@ -27,7 +26,6 @@ const MAX_CHATROOMS_VISIBLE = 10;
 const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const [showGradient, setShowGradient] = useState(false);
-  const realm = useRealm();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutate } = useUpdateLastReadTimeMutation();
   const { data: chatroomid } = useCSChatRoomIdQuery();
@@ -101,21 +99,17 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     }
     navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
   };
-  const [hasArchivedChats, setHasArchivedChats] = useState(false);
-  useEffect(() => {
-    const messageObjects = realm.objects('Chatroom');
-    const filtered = messageObjects.filtered(
-      'type IN $0 AND isArchived == true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
-    );
-    const updateHasArchivedChats = (collection) => {
-      const chatrooms = collection.map((m) =>
-        JSON.parse(m.chatroom as string)
-      ) as ChatRoom[];
-      const validChats = chatrooms.filter((chatroom) => {
+  const { data: archivedChatrooms = [] } = useChatListQuery({
+    chatListType: 'archived',
+    chatRoomType: 'both',
+  });
+
+  const hasArchivedChats = useMemo(
+    () =>
+      archivedChatrooms.some((chatroom) => {
         if (chatroom.type === 'MATCH') {
           const msLeft =
-            (chatroom?.expireAfter ??
+            ((chatroom as { expireAfter?: number })?.expireAfter ??
               (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
             Date.now();
           const isDismissed = chatroom.dismissedUserIds?.includes(
@@ -125,15 +119,9 @@ const ChatListScreen = ({ navigation, route }: Props) => {
           if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
         }
         return true;
-      });
-      setHasArchivedChats(validChats.length > 0);
-    };
-    updateHasArchivedChats(filtered);
-    filtered.addListener((collection) => updateHasArchivedChats(collection));
-    return () => {
-      filtered.removeAllListeners();
-    };
-  }, [realm, userData?.userId]);
+      }),
+    [archivedChatrooms, userData?.userId]
+  );
 
   useEffect(() => {
     const query = firestore()

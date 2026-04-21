@@ -1,6 +1,6 @@
-import { Object, ObjectSchema } from 'realm';
+// import { Object, ObjectSchema } from 'realm';
 
-export class Chatroom extends Object<Chatroom> {
+export class Chatroom {
   chatroomId: string;
   chatroom: string;
   lastMessageTime: number;
@@ -9,7 +9,7 @@ export class Chatroom extends Object<Chatroom> {
   lastMessageDetails: string;
   isDeleted: boolean;
   isEmpty: boolean;
-  static schema: ObjectSchema = {
+  static schema = {
     name: 'Chatroom',
     properties: {
       chatroomId: { type: 'string' },

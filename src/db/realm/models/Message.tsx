@@ -1,6 +1,6 @@
-import { Object, ObjectSchema } from 'realm';
+// import { Object, ObjectSchema } from 'realm';
 
-export class Message extends Object<Message> {
+export class Message {
   chatroomId: string;
   //chat Message Object stored as a String. need to find a better way if possible
   chatMessage: string;
@@ -9,7 +9,7 @@ export class Message extends Object<Message> {
   createdAt: number;
   updatedAt: number;
   type: string;
-  static schema: ObjectSchema = {
+  static schema = {
     name: 'Message',
     properties: {
       chatroomId: { type: 'string' },

@@ -1,6 +1,6 @@
-import { Object, ObjectSchema } from 'realm';
+// import { Object, ObjectSchema } from 'realm';
 
-export class NotificationItem extends Object<NotificationItem> {
+export class NotificationItem {
   notification: string;
   notificationId: string;
   createdAt: number;
@@ -8,7 +8,7 @@ export class NotificationItem extends Object<NotificationItem> {
   updatedAt: number;
   expireAt: number;
 
-  static schema: ObjectSchema = {
+  static schema = {
     name: 'NotificationItem',
     properties: {
       notification: { type: 'string' },

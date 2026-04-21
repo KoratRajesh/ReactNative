@@ -1,5 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, View } from 'react-native';
 
@@ -18,7 +18,7 @@ import {
 import { colors } from '@foundation';
 import {
   useAppAssets,
-  useAuth,
+  // useAuth,
   useUnderageSaveEmailPostLogin,
   useUserDetailsQuery,
 } from '@hooks';
@@ -32,7 +32,7 @@ import { Props } from './types';
 const AgeBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
-  const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  // const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
 
   const [emailText, setEmailText] = useState(
     'Share your email ID with us and we will send you a birthday wish and welcome you back on'
@@ -55,7 +55,7 @@ const AgeBlocker = ({ navigation, route }: Props) => {
   const isAdUser =
     flowName === FlowName.EXPLORE_MODE || flowName === FlowName.LOW_EFFORT;
 
-  const realm = useRealm();
+  // const realm = useRealm();
   const isUnderageFlowActive = route.params.isUnderageFlowActive;
 
   const isEmailMatch = useCallback((email: string) => {
@@ -90,8 +90,8 @@ const AgeBlocker = ({ navigation, route }: Props) => {
         });
         promises.push(promiseOne);
       }
-      const promiseTwo = deleteAccountFromServer(`UNDERAGE_DELETE`, realm);
-      promises.push(promiseTwo);
+      // const promiseTwo = deleteAccountFromServer(`UNDERAGE_DELETE`, realm);
+      // promises.push(promiseTwo);
 
       await Promise.all(promises);
     } catch (error) {
@@ -100,10 +100,10 @@ const AgeBlocker = ({ navigation, route }: Props) => {
       setIsLoading(false);
     }
   }, [
-    deleteAccountFromServer,
+    // deleteAccountFromServer,
     email,
     hasLoggedInViaEmail,
-    realm,
+    // realm,
     saveEmailInServer,
     userLoginMethod,
   ]);

@@ -16,7 +16,6 @@ import { addOrUpdateMessageToRealm } from '@db';
 import { deleteReaction } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 
 type DeleteReactionApi = typeof deleteReaction;
 type ApiParams = Parameters<DeleteReactionApi>[0];
@@ -41,7 +40,6 @@ const useUnreactToMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const realm = useRealm();
   const unreactToMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, messageId, reactionId }) => {
       if (!authToken) {
@@ -102,18 +100,18 @@ const useUnreactToMessageMutation = ({
             );
 
             // messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
-            addOrUpdateMessageToRealm({
-              realm,
-              message: {
-                chatMessage: JSON.stringify(messageToUpdate),
-                chatroomId: chatRoomId,
-                createdAt: messageToUpdate.createdAt,
-                messageId: messageToUpdate.messageId,
-                status: 'sent',
-                type: messageToUpdate.type,
-                updatedAt: messageToUpdate.updatedAt,
-              },
-            });
+            // addOrUpdateMessageToRealm({
+            //   realm,
+            //   message: {
+            //     chatMessage: JSON.stringify(messageToUpdate),
+            //     chatroomId: chatRoomId,
+            //     createdAt: messageToUpdate.createdAt,
+            //     messageId: messageToUpdate.messageId,
+            //     status: 'sent',
+            //     type: messageToUpdate.type,
+            //     updatedAt: messageToUpdate.updatedAt,
+            //   },
+            // });
             return { ...data, pages: [...updatedPages] };
           }
         }

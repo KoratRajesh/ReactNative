@@ -30,7 +30,7 @@ import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useIsFocused } from '@react-navigation/native';
 import { logTimeOnMixpanel } from '@navigation/helpers';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 
 const FeedbackScreen = ({ navigation, route }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -121,7 +121,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const realm = useRealm();
+  const realm = null; //useRealm();
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
   const onPressDelete = async () => {
     AnalyticsManager.logEvent({

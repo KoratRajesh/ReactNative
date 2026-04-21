@@ -26,7 +26,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
 
 import { logTimeOnMixpanel } from '@navigation/helpers';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Footer } from '../../Components';
 import { showDeleteAlert } from '../utils';
@@ -78,7 +78,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
   };
   const client = useQueryClient();
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
-  const realm = useRealm();
+  const realm = null; //useRealm();
   const openDeleteModal = () => {
     showDeleteAlert({
       onCancel: () => {

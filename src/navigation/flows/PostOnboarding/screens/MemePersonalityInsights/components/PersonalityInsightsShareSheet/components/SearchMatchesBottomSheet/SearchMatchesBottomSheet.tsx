@@ -9,15 +9,15 @@ import {
 } from '@components';
 import {
   sortChatRoomList,
+  useChatListQuery,
   useShareInsightMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, View } from 'react-native';
 
 import { constants, dimensions } from '@foundation';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useRealm } from '@realm/react';
 import { ChatRoom } from '@types';
 import { debounce } from '@utils';
 import { FlatList } from 'react-native-gesture-handler';
@@ -38,8 +38,6 @@ Props) => {
   const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const buttonWrapperStyle = { paddingBottom: dimensions[5] };
   const [searchTerm, setSearchTerm] = useState('');
-
-  const [chatList, setChatList] = useState<ChatRoom[]>();
 
   const [searchList, setSearchList] = useState<ChatRoom[]>();
 
@@ -63,42 +61,36 @@ Props) => {
     shouldHandleKeyboardEvents.value = true;
   };
 
-  const realm = useRealm();
+  const { data: matchChatrooms = [] } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'nonEmpty',
+  });
+  const { data: friendChatrooms = [] } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'nonEmpty',
+  });
 
-  useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0  AND isArchived != true AND isDeleted != true',
-      ['MATCH', 'FRIEND']
-    );
-    const filterMatchNotExpired = (objects) => {
-      return objects
-        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-        .filter((chatroom) => {
+  const chatList = useMemo(
+    () =>
+      sortChatRoomList(
+        [...matchChatrooms, ...friendChatrooms].filter((chatroom) => {
           const isVisible =
             !chatroom?.invisibleToUserIds ||
             chatroom.invisibleToUserIds.length === 0;
           if (!isVisible) return false;
           if (chatroom?.type !== 'MATCH') return true;
           const msLeft =
-            (chatroom?.expireAfter ??
+            ((chatroom as { expireAfter?: number })?.expireAfter ??
               (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
             Date.now();
           const isDismissed = chatroom.dismissedUserIds?.includes(userId);
           const hasLastMessage = !!chatroom?.lastMessageDetails;
           if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-          const isActive = hasLastMessage || msLeft > 0;
-          return isActive;
-        });
-    };
-    setChatList(sortChatRoomList(filterMatchNotExpired(filteredObjects)));
-    filteredObjects.addListener((collection) => {
-      setChatList(sortChatRoomList(filterMatchNotExpired(collection)));
-    });
-    return () => {
-      filteredObjects.removeAllListeners();
-    };
-  }, [realm, userId]);
+          return hasLastMessage || msLeft > 0;
+        })
+      ),
+    [matchChatrooms, friendChatrooms, userId]
+  );
 
   const debouncedSetSearchTerm = debounce(
     'setContactsSearchTerm',

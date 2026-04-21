@@ -1,9 +1,7 @@
-import { addChatroomToRealm, deleteChatroomFromRealm } from '@db';
 import { useQueryClient } from '@providers';
 import firestore, {
   FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
-import { useRealm } from '@realm/react';
 import type { ChatRoom, ChatRoomRaw, FriendChatRoom } from '@types';
 import { QueryKeyGenerator } from '@utils';
 import { convertKeysToCamel } from '@utils/utility';
@@ -25,12 +23,8 @@ let isListenerActive = false;
 const useChatRoomsV2Listener = () => {
   const queryClient = useQueryClient();
   const { data: userData } = useUserDetailsQuery();
-  const realm = useRealm();
   const isFirstSnapshot = useRef(true);
-  /**
-   * Handles Realm synchronization and updates all relevant query caches
-   * for different chat list types (archived, friends, matchesAndOutreach, deleted)
-   */
+
   const handleRealmSync = useCallback(
     (
       snapShot: FirebaseFirestoreTypes.QuerySnapshot<FirebaseFirestoreTypes.DocumentData>
@@ -43,12 +37,7 @@ const useChatRoomsV2Listener = () => {
         const isArchiveRoom =
           updatedRoomRaw.archived?.includes(userId) ?? false;
 
-        // Handle Realm updates
         if (updatedRoomRaw.is_closed || changedSnapshot.type === 'removed') {
-          deleteChatroomFromRealm({
-            realm,
-            chatroomId: updatedRoomRaw.chatroom_id,
-          });
           queryClient.removeQueries(
             QueryKeyGenerator.ChatRoom(updatedRoomRaw.chatroom_id)
           );
@@ -58,35 +47,6 @@ const useChatRoomsV2Listener = () => {
             QueryKeyGenerator.ChatRoom(updatedRoomRaw.chatroom_id),
             transformedChatroom
           );
-          if (transformedChatroom) {
-            addChatroomToRealm({
-              realm,
-              chatroom: {
-                chatroom: JSON.stringify(transformedChatroom),
-                chatroomId: updatedRoomRaw.chatroom_id,
-                isArchived:
-                  transformedChatroom &&
-                  transformedChatroom.archived &&
-                  (transformedChatroom.archived.length ?? 0) > 0
-                    ? transformedChatroom.archived.includes(userId)
-                    : false,
-                isDeleted:
-                  (transformedChatroom.isClosed ?? false) ||
-                  ((transformedChatroom.invisibleToUserIds ?? []) &&
-                    Array.isArray(transformedChatroom.invisibleToUserIds) &&
-                    (transformedChatroom.invisibleToUserIds.length ?? 0) > 0 &&
-                    transformedChatroom.invisibleToUserIds.includes(userId)),
-                lastMessageDetails: transformedChatroom.lastMessageDetails
-                  ? JSON.stringify(transformedChatroom.lastMessageDetails)
-                  : undefined,
-                type: transformedChatroom.type,
-                lastMessageTime: transformedChatroom.lastMessageDetails
-                  ? transformedChatroom.lastMessageDetails.createdAt
-                  : undefined,
-                isEmpty: transformedChatroom.isEmpty,
-              },
-            });
-          }
         }
 
         let chatListType:
@@ -226,8 +186,9 @@ const useChatRoomsV2Listener = () => {
         }
       });
     },
-    [queryClient, realm, userData?.userId]
+    [queryClient, userData?.userId]
   );
+
   useEffect(() => {
     if (!userData?.userId) return;
 
@@ -364,7 +325,7 @@ const useChatRoomsV2Listener = () => {
       isFirstSnapshot.current = true;
       unsubscribe();
     };
-  }, [userData?.userId, queryClient, realm, handleRealmSync]);
+  }, [userData?.userId, queryClient, handleRealmSync]);
 };
 
 /**

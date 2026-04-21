@@ -1,9 +1,9 @@
-import { Object, ObjectSchema } from 'realm';
+// import { Object, ObjectSchema } from 'realm';
 
-export class Test extends Object<Test> {
+export class Test extends unknown {
   id: number;
   name: string;
-  static schema: ObjectSchema = {
+  static schema: unknown = {
     name: 'Test',
     properties: {
       id: { type: 'int', indexed: true },

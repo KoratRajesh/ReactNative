@@ -58,7 +58,7 @@ const useInit = () => {
 
   useEffect(() => {
     AnalyticsManager.initialize();
-    primitiveStorage.delete(MetaInfoStorageKeys.PokeMiniViewIds);
+    primitiveStorage.remove(MetaInfoStorageKeys.PokeMiniViewIds);
   }, []);
 
   const handleDeepLink = useCallback(

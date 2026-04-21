@@ -1,11 +1,11 @@
 import { GiphyMediaView } from '@giphy/react-native-sdk';
-import { useRealm } from '@realm/react';
 import { useEffect, useRef, useState } from 'react';
 import { View, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { UpdateMode } from 'realm';
 
 import { colors, gridSystem } from '@foundation';
+import primitiveStorage from '@storage/primitiveStorage';
+import { chatMediaSizeKey } from '@db/realm/models/ChatMessageMedia';
 
 import styles from './styles';
 import { GifProps } from './types';
@@ -32,40 +32,20 @@ const GifComponent = ({ id, messageId }: GifProps) => {
     { height: 0, width: 0 }
   );
 
-  const realm = useRealm();
   const imageSizeRead = useRef(false);
 
   const [aspectRatio, setAspectRatio] = useState(0);
 
-  const messageObject = realm
-    .objects('ChatMessageMedia')
-    .filtered('messageId == $0', messageId);
-
-  const saveImageSizeToDb = ({ height, width }) => {
-    realm.write(() => {
-      realm.create(
-        'ChatMessageMedia',
-        {
-          messageId: messageId,
-          height,
-          width,
-        },
-        UpdateMode.Never
-      );
-    });
-  };
-
   useEffect(() => {
-    if (messageObject.length > 0 && !imageSizeRead.current) {
+    if (imageSizeRead.current) return;
+    const stored = primitiveStorage.getString(chatMediaSizeKey(messageId));
+    if (stored) {
       imageSizeRead.current = true;
-      const object = messageObject[0];
-      const { height, width } = object;
-      const h = height as number;
-      const w = width as number;
-      setImageSize({ height: h, width: w });
-      if (height != 0 && width != 0) setAspectRatio(w / h);
+      const { width, height } = JSON.parse(stored);
+      setImageSize({ width, height });
+      if (width !== 0 && height !== 0) setAspectRatio(width / height);
     }
-  }, [messageObject]);
+  }, [messageId]);
 
   return (
     <Pressable onPress={playGif}>
@@ -92,18 +72,15 @@ const GifComponent = ({ id, messageId }: GifProps) => {
               }
         }
         onLoad={(event) => {
-          setImageSize({
-            height: event.nativeEvent.height,
-            width: event.nativeEvent.width,
-          });
-          setAspectRatio(event.nativeEvent.width / event.nativeEvent.height);
-          if (messageObject.length <= 0) {
+          const { width, height } = event.nativeEvent;
+          setImageSize({ width, height });
+          setAspectRatio(width / height);
+          if (!imageSizeRead.current) {
             imageSizeRead.current = true;
-
-            saveImageSizeToDb({
-              height: event.nativeEvent.height,
-              width: event.nativeEvent.width,
-            });
+            primitiveStorage.set(
+              chatMediaSizeKey(messageId),
+              JSON.stringify({ width, height })
+            );
           }
         }}
       />

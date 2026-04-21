@@ -17,7 +17,6 @@ import type { Props } from './types';
 import { View } from 'react-native';
 import styles from './styles';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWelcomeApiQuery } from '@hooks';
 
@@ -30,7 +29,6 @@ const OVERLAY = [
 
 const FUEScreen = ({ navigation }: Props) => {
   const videoRef = useRef<VideoRef>(null);
-  const realm = useRealm();
   useWelcomeApiQuery();
   const { top, bottom } = useSafeAreaInsets();
   const client = useQueryClient();
@@ -72,9 +70,6 @@ const FUEScreen = ({ navigation }: Props) => {
       eventName: 'App opened',
     });
     client.removeQueries();
-    realm.write(() => {
-      realm.deleteAll();
-    });
     primitiveStorage.set(
       MetaInfoStorageKeys.SessionStartTime,
       new Date().getTime()

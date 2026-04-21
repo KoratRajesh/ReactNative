@@ -31,7 +31,7 @@ import { Props } from './types';
 import { deleteNotificationFromRealm } from '@db';
 import { dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -68,9 +68,9 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
   const [notifications, setNotifications] = useState(
     [] as DBNotificationItem[]
   );
-  const realm = useRealm();
+  const realm = null; //useRealm();
 
-  useEffect(() => {
+  /*useEffect(() => {
     const notificationObject = realm.objects('NotificationItem');
     const filteredObjects = notificationObject
       .filtered(
@@ -97,7 +97,7 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
       setNotifications(enabledNotifications as unknown as DBNotificationItem[]);
     });
     return () => filteredObjects.removeAllListeners();
-  }, [realm, enabledTopics]);
+  }, [realm, enabledTopics]);*/
 
   const { data } = useUserDetailsQuery();
 

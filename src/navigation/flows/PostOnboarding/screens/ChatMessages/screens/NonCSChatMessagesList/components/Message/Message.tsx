@@ -34,7 +34,7 @@ import { colors } from '@foundation';
 import { updateMessageInPages } from '@hooks/chatData/utils';
 import { useQueryClient } from '@providers';
 import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react';
 import { QueryKeyGenerator } from '@utils';
 import Toast from 'react-native-toast-message';
 import { ChatHeaderCard } from '..';
@@ -213,7 +213,7 @@ const UserSentMessageWithGesture = ({
   const { mutateAsync } = useSendMessageMutation();
   const { mutateAsync: aiBotMutate } = useSendAIBotMessageMutation();
   const queryClient = useQueryClient();
-  const realm = useRealm();
+  const realm = null; //useRealm();
   const { data: verificationState } = useUserDetailsQuery({
     select: (data) => data.verificationState,
   });

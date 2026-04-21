@@ -1,10 +1,4 @@
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
-import {
-  ChatMessageMedia,
-  Chatroom,
-  Message,
-  NotificationItem,
-} from '@db/realm';
 
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -12,7 +6,6 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 // import { Limelight } from '@getlimelight/sdk';
 import { PortalProvider } from '@gorhom/portal';
 import { QueryProvider } from '@providers';
-import { RealmProvider } from '@realm/react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StrictMode } from 'react';
 import Toast from 'react-native-toast-message';
@@ -90,26 +83,18 @@ const AppWithProviders = () => {
 
   return (
     <QueryProvider>
-      <RealmProvider
-        closeOnUnmount={false}
-        deleteRealmIfMigrationNeeded={__DEV__}
-        // path={realmPath}
-        schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
-        schemaVersion={3}
-      >
-        <SafeAreaProvider>
-          <KeyboardProvider statusBarTranslucent>
-            <PortalProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <StrictMode>
-                  <App />
-                  <Toast config={toastConfig} />
-                </StrictMode>
-              </GestureHandlerRootView>
-            </PortalProvider>
-          </KeyboardProvider>
-        </SafeAreaProvider>
-      </RealmProvider>
+      <SafeAreaProvider>
+        <KeyboardProvider statusBarTranslucent>
+          <PortalProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <StrictMode>
+                <App />
+                <Toast config={toastConfig} />
+              </StrictMode>
+            </GestureHandlerRootView>
+          </PortalProvider>
+        </KeyboardProvider>
+      </SafeAreaProvider>
     </QueryProvider>
   );
 };
