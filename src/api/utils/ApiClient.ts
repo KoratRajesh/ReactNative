@@ -3,17 +3,17 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { NetworkError, NetworkErrorHandler } from '@utils';
 /* eslint-disable no-control-regex */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { SpanStatusCode, trace } from '@opentelemetry/api';
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
 import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
-import { SpanStatusCode, trace } from '@opentelemetry/api';
 import { getOtelUserAttributes } from '../../otel';
 
-import Constants from 'expo-constants';
+import { rotateRefreshToken } from '@api';
+import remoteConfig from '@react-native-firebase/remote-config';
 import CryptoJS from 'crypto-js';
+import Constants from 'expo-constants';
 import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { rotateRefreshToken } from '@api';
 
 const rotateRefreshTokenResponse = {
   lastRotateRefreshAuthToken: '',
@@ -46,6 +46,7 @@ axiosClient.interceptors.request.use((config) => {
     attributes: {
       'http.method': method,
       'http.url': url,
+      'request.request_id': config.headers?.['schmze-request-id'] ?? '',
       ...getOtelUserAttributes(),
     },
   });
