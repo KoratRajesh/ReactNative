@@ -997,19 +997,19 @@ const HomeScreen = ({ navigation }: Props) => {
                   component={MemeSwipeScreen}
                   name="MemeSwipe"
                 />
-                <HomeScreenTabs.Screen
-                  component={SchmoozedYouMatchesScreen}
-                  name="SchmoozedYou"
-                />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
+                <HomeScreenTabs.Screen
+                  component={ShortcutScreen}
+                  name="Shortcut"
+                />
                 <HomeScreenTabs.Screen
                   component={AISearchScreen}
                   initialParams={{ source: 'GLOBAL' }}
                   name="AiSearch"
                 />
                 <HomeScreenTabs.Screen
-                  component={ShortcutScreen}
-                  name="Shortcut"
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYou"
                 />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
@@ -1029,10 +1029,6 @@ const HomeScreen = ({ navigation }: Props) => {
                   component={MemeSwipeScreen}
                   name="MemeSwipe"
                 />
-                <HomeScreenTabs.Screen
-                  component={SchmoozedYouMatchesScreen}
-                  name="SchmoozedYou"
-                />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
                 <HomeScreenTabs.Screen
                   component={AISearchScreen}
@@ -1040,6 +1036,10 @@ const HomeScreen = ({ navigation }: Props) => {
                   name="AiSearch"
                 />
                 <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
+                <HomeScreenTabs.Screen
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYou"
+                />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
                   name="ChatList"

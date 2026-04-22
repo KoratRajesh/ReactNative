@@ -1,7 +1,8 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { FC, useCallback, useMemo, useRef } from 'react';
-import { Pressable, View, ViewStyle } from 'react-native';
+import { FC, useMemo, useRef } from 'react';
+import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import {
   useAIBotFeatureQuery,
   useFetchInitData,
@@ -17,24 +18,26 @@ import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
 import type { HomeScreenRoute } from '../../types';
 import type { Props } from './types';
-import SelectionIcon from '../SelectionIcon/SelectionIcon';
-import SelectionMenu from './SelectionMenu';
+// import SelectionIcon from '../SelectionIcon/SelectionIcon';
+// import SelectionMenu from './SelectionMenu';
 import ShortcutIcon from '../ShortcutIcon';
 import type { TabBarIconProps } from '../types';
 import { dimensions } from '@foundation';
-import styles from './styles';
+import styles, { getDynamicIconWidth } from './styles';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSelectionAnimation } from './hooks/useSelectionAnimation';
+// import { useSelectionAnimation } from './hooks/useSelectionAnimation';
 import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
+import MeetIcon from '../MeetIcon';
+import AiSearchIcon from '../AiSearchIcon';
 
 const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   MemeSwipe: FaceIcon,
-  SchmoozedYou: HeartIcon,
-  Meet: SelectionIcon,
-  AiSearch: SelectionIcon,
-  AIBot: BotIcon,
+  Meet: MeetIcon,
+  AiSearch: AiSearchIcon,
   Shortcut: ShortcutIcon,
+  AIBot: BotIcon,
+  SchmoozedYou: HeartIcon,
   ChatList: ChatIcon,
 };
 
@@ -43,18 +46,25 @@ const TabBar = ({ navigation, state }: Props) => {
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
   }));
+  const dynamicWidth = useMemo(
+    () => getDynamicIconWidth(state.routes.length),
+    [state.routes.length]
+  );
+  const bgAnimatedStyle = () => ({
+    opacity: 1 - translateY.value / 150,
+  });
 
-  const {
-    isMenuOpen,
-    isMenuRendered,
-    toggleMenu,
-    menuAnimationValue,
-    tiltAnimationValue,
-    animatedOverlayStyle,
-    animatedCardsContainerStyle,
-    leftCardAnimatedStyle,
-    rightCardAnimatedStyle,
-  } = useSelectionAnimation();
+  // const {
+  //   isMenuOpen,
+  //   isMenuRendered,
+  //   toggleMenu,
+  //   menuAnimationValue,
+  //   tiltAnimationValue,
+  //   animatedOverlayStyle,
+  //   animatedCardsContainerStyle,
+  //   leftCardAnimatedStyle,
+  //   rightCardAnimatedStyle,
+  // } = useSelectionAnimation();
 
   const { data: configData } = useFetchInitData({});
   const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery(
@@ -63,7 +73,7 @@ const TabBar = ({ navigation, state }: Props) => {
 
   const { logEvent, getCommonProperties } = useGlobalAiSearchEvents();
   const aiSearchTabIconAppearedEventSend = useRef(false);
-  const matchmakerTextVariant = configData?.matchmakerTextVariant ?? 'A';
+  // const matchmakerTextVariant = configData?.matchmakerTextVariant ?? 'A';
 
   const currentPathIconMap = useMemo(() => {
     const map = { ...BASE_PATH_ICON_MAP };
@@ -98,7 +108,7 @@ const TabBar = ({ navigation, state }: Props) => {
   const isMeetScreen = state.routes[state.index].name === 'Meet';
   const isAiSearchScreen = state.routes[state.index].name === 'AiSearch';
   const isAIBotScreen = state.routes[state.index].name === 'AIBot';
-  const onPressPeopleFinder = useCallback(
+  /*const onPressPeopleFinder = useCallback(
     (action: 'search' | 'card') => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AISearchOptions,
@@ -159,7 +169,7 @@ const TabBar = ({ navigation, state }: Props) => {
       }, 100);
     },
     [getCommonProperties, navigation, toggleMenu]
-  );
+  );*/
 
   const absoluteStyle: ViewStyle =
     isMeetScreen || isAiSearchScreen || isAIBotScreen
@@ -201,9 +211,9 @@ const TabBar = ({ navigation, state }: Props) => {
             properties: {
               ...getCommonProperties(),
               tab: route.name === 'Meet' ? 'AI Search Options' : route.name,
-              ...(route.name === 'Meet'
-                ? { action: isMenuOpen ? 'close' : 'open' }
-                : {}),
+              // ...(route.name === 'Meet'
+              //   ? { action: isMenuOpen ? 'close' : 'open' }
+              //   : {}),
               ...(isShortcutTab && {
                 cta: shortcutCurrentStatus,
                 is_boost_active:
@@ -216,11 +226,11 @@ const TabBar = ({ navigation, state }: Props) => {
             },
           });
         }
-        if (route.name === 'Meet') {
-          toggleMenu();
-          return;
-        }
-        if (isMenuOpen) toggleMenu();
+        // if (route.name === 'Meet') {
+        //   toggleMenu();
+        //   return;
+        // }
+        // if (isMenuOpen) toggleMenu();
         if (isShortcutTab && !hideNewTag) {
           initMutate({ hideShortcutTabNewTag: true });
         }
@@ -290,26 +300,107 @@ const TabBar = ({ navigation, state }: Props) => {
         >
           <IconComponent
             isActive={isActive}
-            menuAnimationValue={menuAnimationValue}
-            tiltAnimationValue={tiltAnimationValue}
+            // menuAnimationValue={menuAnimationValue}
+            // tiltAnimationValue={tiltAnimationValue}
           />
         </Pressable>
       );
     });
 
-  const renderMenuView = (
-    <SelectionMenu
-      animatedCardsContainerStyle={animatedCardsContainerStyle}
-      animatedOverlayStyle={animatedOverlayStyle}
-      isMenuOpen={isMenuOpen}
-      isMenuRendered={isMenuRendered}
-      leftCardAnimatedStyle={leftCardAnimatedStyle}
-      rightCardAnimatedStyle={rightCardAnimatedStyle}
-      toggleMenu={toggleMenu}
-      onPressMatchMaker={onPressMatchMaker}
-      onPressPeopleFinder={onPressPeopleFinder}
-    />
-  );
+  // const renderMenuView = (
+  //   <SelectionMenu
+  //     animatedCardsContainerStyle={animatedCardsContainerStyle}
+  //     animatedOverlayStyle={animatedOverlayStyle}
+  //     isMenuOpen={isMenuOpen}
+  //     isMenuRendered={isMenuRendered}
+  //     leftCardAnimatedStyle={leftCardAnimatedStyle}
+  //     rightCardAnimatedStyle={rightCardAnimatedStyle}
+  //     toggleMenu={toggleMenu}
+  //     onPressMatchMaker={onPressMatchMaker}
+  //     onPressPeopleFinder={onPressPeopleFinder}
+  //   />
+  // );
+
+  const getRenderedIcon = (route: any, index: number) => {
+    const isActive = state.index === index;
+    const openTab = () => {
+      const event = navigation.emit({
+        type: 'tabPress',
+        target: route.key,
+        canPreventDefault: true,
+      });
+
+      const isShortcutTab = route.name === 'Shortcut';
+
+      if (!['ChatList', 'MemeSwipe', 'SchmoozedYou'].includes(route.name)) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.TabBar,
+          eventName: 'Pressed on tab',
+          properties: {
+            ...getCommonProperties(),
+            tab: route.name === 'Meet' ? 'AI Search Options' : route.name,
+            ...(isShortcutTab && {
+              cta: shortcutCurrentStatus,
+              is_boost_active:
+                (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
+            }),
+          },
+        });
+      }
+      if (isShortcutTab && !hideNewTag) {
+        initMutate({ hideShortcutTabNewTag: true });
+      }
+
+      if (!isActive && !event.defaultPrevented) {
+        navigation.navigate({
+          name: route.name,
+          merge: isShortcutTab ? false : true,
+          params: undefined,
+        });
+      }
+    };
+
+    const longPressHandler = () => {
+      navigation.emit({
+        type: 'tabLongPress',
+        target: route.key,
+      });
+    };
+
+    const IconComponent = currentPathIconMap[route.name as HomeScreenRoute];
+    return (
+      <Pressable
+        key={route.name}
+        style={[
+          styles.iconButton,
+          isActive && styles.activeIconButton,
+          { width: dynamicWidth },
+        ]}
+        onLongPress={longPressHandler}
+        onPress={openTab}
+      >
+        <IconComponent isActive={isActive} />
+      </Pressable>
+    );
+  };
+  const group1Names = ['MemeSwipe', 'Meet', 'Shortcut', 'AiSearch', 'AIBot'];
+  const group2Names = ['SchmoozedYou', 'ChatList'];
+  const group1 = state.routes
+    .map((route, index) => ({ route, index }))
+    .filter((item) => group1Names.includes(item.route.name))
+    .sort(
+      (a, b) =>
+        group1Names.indexOf(a.route.name) - group1Names.indexOf(b.route.name)
+    )
+    .map((item) => getRenderedIcon(item.route, item.index));
+  const group2 = state.routes
+    .map((route, index) => ({ route, index }))
+    .filter((item) => group2Names.includes(item.route.name))
+    .sort(
+      (a, b) =>
+        group2Names.indexOf(a.route.name) - group2Names.indexOf(b.route.name)
+    )
+    .map((item) => getRenderedIcon(item.route, item.index));
 
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
@@ -326,11 +417,25 @@ const TabBar = ({ navigation, state }: Props) => {
 
   return (
     <>
-      {renderMenuView}
+      {/* {renderMenuView} */}
       <Animated.View
         style={[styles.wrapper, footerStyle, absoluteStyle, animatedStyle]}
       >
-        <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
+        {/* <View style={styles.iconsWrapper}>{renderedTabIcons}</View> */}
+        <Animated.View style={[styles.bgOverlay, bgAnimatedStyle()]}>
+          <LinearGradient
+            style={StyleSheet.absoluteFill}
+            colors={
+              isMeetScreen
+                ? ['#07182500', '#0718254D', '#071825E5', '#071825']
+                : ['#DEEDF700', '#DEEDF74D', '#DEEDF7E5', '#DEEDF7']
+            }
+          />
+        </Animated.View>
+        <View style={styles.iconsWrapper}>
+          <View style={styles.capsuleContainer}>{group1}</View>
+          <View style={styles.capsuleContainer}>{group2}</View>
+        </View>
       </Animated.View>
     </>
   );
