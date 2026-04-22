@@ -14,7 +14,7 @@ import { useTabBarIconAnimation } from '../../hooks';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const MeetIcon = ({ isActive }: TabBarIconProps) => {
+const MeetIcon = ({ isActive, theme }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
   const { data } = useOracleCuratedForYouQuery({});
   const hasMatches = useMemo(() => {
@@ -28,17 +28,24 @@ const MeetIcon = ({ isActive }: TabBarIconProps) => {
       0
     ) ?? 0;
 
+  const isDark = theme === 'dark';
+  const inactiveColor = isDark ? '#95A4B2' : colors.greenShades.gShadesGreen_4;
+  const activeColor = isDark ? '#EBFFAF' : colors.primary.yaleBlue;
+  const activeFillColor = isDark
+    ? colors.common.transparent
+    : colors.primary.blueShadesBlue_8;
+
   const shapeProps = useAnimatedProps(() => {
     return {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.common.transparent, colors.primary.blueShadesBlue_8]
+        [colors.common.transparent, activeFillColor]
       ),
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });
@@ -48,7 +55,7 @@ const MeetIcon = ({ isActive }: TabBarIconProps) => {
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });
@@ -97,12 +104,12 @@ const MeetIcon = ({ isActive }: TabBarIconProps) => {
         </Defs>
       </Svg>
       {hasMatches ? (
-        <View style={[styles.wrapper, { minWidth: count > 99 ? 30 : 20 }]}>
+        <View style={[styles.wrapper, { minWidth: 16 }]}>
           <View style={styles.heartIcon}>
             <View>
               <StyledText
                 numberOfLines={1}
-                variant="c1-m"
+                variant="c2-m"
                 style={{
                   color: colors.common.white,
                 }}
@@ -131,7 +138,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.greenShades.gShadesGreen_9,
     borderRadius: borderRadii.full,
     left: 15,
-    padding: 1.6,
+    // padding: 1.6,
     position: 'absolute',
     top: -3,
   },

@@ -15,7 +15,7 @@ import { useTabBarIconAnimation } from '../../hooks';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const HeartIcon = ({ isActive }: TabBarIconProps) => {
+const HeartIcon = ({ isActive, theme }: TabBarIconProps) => {
   const pathRef = useRef(null); // Ref for AnimatedPath
   const activeAnimation = useTabBarIconAnimation({ isActive });
   const { data } = useSchmoozedYouMatchesV2();
@@ -33,17 +33,24 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
     data?.filterConfig.filters.find((filter) => filter.key === 'all')?.count ??
     0;
 
+  const isDark = theme === 'dark';
+  const inactiveColor = isDark ? '#95A4B2' : colors.greenShades.gShadesGreen_4;
+  const activeColor = isDark ? '#EBFFAF' : colors.primary.yaleBlue;
+  const activeFillColor = isDark
+    ? colors.common.transparent
+    : colors.primary.blueShadesBlue_8;
+
   const shapeProps = useAnimatedProps(() => {
     return {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.common.transparent, colors.primary.blueShadesBlue_8]
+        [colors.common.transparent, activeFillColor]
       ),
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });
@@ -61,12 +68,12 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
         />
       </Svg>
       {hasMatches ? (
-        <View style={[styles.wrapper, { minWidth: count > 99 ? 30 : 20 }]}>
+        <View style={[styles.wrapper, { minWidth: 16 }]}>
           <View style={styles.heartIcon}>
             <View>
               <StyledText
                 numberOfLines={1}
-                variant="c1-m"
+                variant="c2-m"
                 style={{
                   color: colors.common.white,
                 }}

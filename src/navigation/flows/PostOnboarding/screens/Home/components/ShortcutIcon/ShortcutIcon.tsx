@@ -12,7 +12,7 @@ import { Show } from '@components';
 import { useFetchInitData } from '@hooks';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const ShortcutIcon = ({ isActive }: TabBarIconProps) => {
+const ShortcutIcon = ({ isActive, theme }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
   // const { data: profilesList } = usePaginatedShortcutMatchQuery();
 
@@ -26,18 +26,24 @@ const ShortcutIcon = ({ isActive }: TabBarIconProps) => {
   //   if (!data) return 0;
   //   return data[data.length - 1].pendingMatchesTotalCount;
   // }, [profilesList]);
+  const isDark = theme === 'dark';
+  const inactiveColor = isDark ? '#95A4B2' : colors.greenShades.gShadesGreen_4;
+  const activeColor = isDark ? '#EBFFAF' : colors.primary.yaleBlue;
+  const activeFillColor = isDark
+    ? colors.common.transparent
+    : colors.background.arcticBlue;
 
   const shapeProps = useAnimatedProps(() => {
     return {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.common.transparent, colors.background.arcticBlue]
+        [colors.common.transparent, activeFillColor]
       ),
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });
@@ -47,7 +53,7 @@ const ShortcutIcon = ({ isActive }: TabBarIconProps) => {
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });

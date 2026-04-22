@@ -22,7 +22,7 @@ import { Show } from '@components';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-const ChatIcon = ({ isActive }: TabBarIconProps) => {
+const ChatIcon = ({ isActive, theme }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
   const pathRef = useRef(null); // Ref for AnimatedPath
   const dot1Ref = useRef(null); // Ref for first dot Rect
@@ -38,6 +38,14 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     notifyOnChangeProps: ['data'],
   });
   const { data: csChatroomId } = useCSChatRoomIdQuery({});
+
+  const isDark = theme === 'dark';
+  const inactiveColor = isDark ? '#95A4B2' : colors.greenShades.gShadesGreen_4;
+  const activeColor = isDark ? '#EBFFAF' : colors.primary.yaleBlue;
+  const activeFillColor = isDark
+    ? colors.common.transparent
+    : colors.primary.blueShadesBlue_8;
+
   useEffect(() => {
     if (!csChatroomId) {
       return;
@@ -79,12 +87,12 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.common.transparent, colors.primary.blueShadesBlue_8]
+        [colors.common.transparent, activeFillColor]
       ),
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });
@@ -94,7 +102,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
       opacity: interpolate(activeAnimation.value, [0, 1], [1, 1]),
     };
@@ -113,9 +121,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     };
   });
 
-  const lineFillColor = !isActive
-    ? colors.greenShades.gShadesGreen_4
-    : colors.primary.yaleBlue;
+  const lineFillColor = !isActive ? inactiveColor : activeColor;
   return (
     <View style={{ aspectRatio: 1, width: dimensions[6] }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">

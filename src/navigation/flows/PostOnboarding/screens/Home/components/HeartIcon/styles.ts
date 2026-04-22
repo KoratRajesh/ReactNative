@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.greenShades.gShadesGreen_9,
     borderRadius: borderRadii.full,
     left: 15,
-    padding: 1.6,
+    // padding: 1.6,
     position: 'absolute',
     top: -3,
   },
