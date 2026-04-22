@@ -58,15 +58,30 @@ pod 'ObjectBox'
       :ccache_enabled => podfile_properties['apple.ccacheEnabled'] == 'true',
     )
 
+    # Apply FOLLY_CFG_NO_COROUTINES=1 globally so folly/Expected.h and
+    # folly/Optional.h never try to include folly/coro/Coroutine.h (which is
+    # absent from RCT-Folly). This is safe: it only disables coroutine code
+    # paths and does not affect any type sizes or memory layouts, so it does
+    # not cause ABI mismatches. FOLLY_NO_CONFIG=1 must NOT be applied globally
+    # because it suppresses folly-config.h, breaking folly::dynamic's ABI
+    # across library boundaries and causing the startup crash.
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
-        # Disable Folly coroutines to fix react-native-iap build issues
         defs = (config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] || ['$(inherited)'])
-        defs << 'FOLLY_NO_CONFIG=1' unless defs.any? { |d| d.to_s.include?('FOLLY_NO_CONFIG') }
         defs << 'FOLLY_CFG_NO_COROUTINES=1' unless defs.any? { |d| d.to_s.include?('FOLLY_CFG_NO_COROUTINES') }
-        defs << 'FOLLY_HAS_COROUTINES=0' unless defs.any? { |d| d.to_s.include?('FOLLY_HAS_COROUTINES') }
-        defs << 'FOLLY_HAVE_CLOCK_GETTIME=1' unless defs.any? { |d| d.to_s.include?('FOLLY_HAVE_CLOCK_GETTIME') }
         config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = defs
+      end
+    end
+
+    # Fix duplicate class definitions (libwebp) from binary frameworks
+    # Set VALIDATE_WORKSPACE to allow duplicate symbols from pre-built frameworks
+    installer.pods_project.build_configurations.each do |config|
+      config.build_settings['VALIDATE_WORKSPACE'] = 'NO'
+    end
+
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['VALIDATE_WORKSPACE'] = 'NO'
       end
     end
 

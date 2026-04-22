@@ -47,6 +47,9 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
       .doc(csChatroomId);
 
     const unsubscribe = query.onSnapshot((doc) => {
+      if (doc.exists() === false) {
+        return;
+      }
       const chatroom = doc.data();
 
       if (chatroom) {
