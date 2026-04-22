@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { StorageKeys, primitiveStorage } from '@storage';
 import messaging, {
   FirebaseMessagingTypes,
@@ -17,10 +18,14 @@ export async function requestUserPermission() {
   }
 }
 const getFCMToken = async () => {
+  if (Platform.OS === 'ios') {
+    const apnsToken = await messaging().getAPNSToken();
+    if (!apnsToken) return;
+  }
   const fcmToken = primitiveStorage.getString(StorageKeys.FCMToken) ?? null;
   if (!fcmToken) {
-    const fcmToken = await messaging().getToken();
-    primitiveStorage.set(StorageKeys.FCMToken, fcmToken);
+    const token = await messaging().getToken();
+    primitiveStorage.set(StorageKeys.FCMToken, token);
   }
 };
 

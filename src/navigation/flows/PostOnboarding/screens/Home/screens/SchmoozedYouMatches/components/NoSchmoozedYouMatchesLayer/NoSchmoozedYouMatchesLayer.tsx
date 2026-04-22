@@ -58,7 +58,7 @@ import IncognitoModeOffNudgeCard from './IncognitoModeOffNudgeCard';
 import remoteConfig from '@react-native-firebase/remote-config';
 import SYEmptyAiProfileCard from '../SYEmptyAiProfileCard';
 import TryPersonalMatchMaker from '../TryPersonalMatchMaker';
-import { Audio } from 'expo-audio';
+import { getRecordingPermissionsAsync } from 'expo-audio';
 
 const IncognitoOffModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/components').then((module) => ({
@@ -452,7 +452,7 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const logMeetScreenEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
-      const { status: value } = await Audio.getRecordingPermissionsAsync();
+      const { status: value } = await getRecordingPermissionsAsync();
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchMakerWidget,
         eventName,

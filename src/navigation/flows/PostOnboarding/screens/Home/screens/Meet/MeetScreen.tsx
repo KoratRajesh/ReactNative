@@ -46,7 +46,7 @@ import {
   useOptionalTabBarVisibility,
   useTabBarScrollHandler,
 } from '../../providers/TabBarVisibilityProvider';
-import { Audio } from 'expo-audio';
+import { getRecordingPermissionsAsync } from 'expo-audio';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MetaInfoStorageKeys } from '@storage/keys';
@@ -259,7 +259,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       eventName: string,
       properties?: Record<string, unknown>
     ) => {
-      const { status: value } = await Audio.getRecordingPermissionsAsync();
+      const { status: value } = await getRecordingPermissionsAsync();
       AnalyticsManager.logEvent({
         eventType,
         eventName,

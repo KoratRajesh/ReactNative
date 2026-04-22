@@ -42,7 +42,7 @@ import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AnimatedLottieView from 'lottie-react-native';
-import { Audio } from 'expo-audio';
+import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio';
 import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
 import CryptoJS from 'crypto-js';
 import FastImage from '@d11/react-native-fast-image';
@@ -859,11 +859,11 @@ const VoiceInputWrapper = ({
   const requestMicrophonePermission = useCallback(async () => {
     try {
       const { status: existingStatus, canAskAgain } =
-        await Audio.getRecordingPermissionsAsync();
+        await getRecordingPermissionsAsync();
       let finalStatus = existingStatus;
 
       if (finalStatus !== 'granted' && canAskAgain) {
-        const requestedStatus = await Audio.requestRecordingPermissionsAsync();
+        const requestedStatus = await requestRecordingPermissionsAsync();
         finalStatus = requestedStatus.status;
       }
 
@@ -886,7 +886,7 @@ const VoiceInputWrapper = ({
 
   const onToggleMic = useCallback(async () => {
     if (sessionStatus === 'idle' && !hasNavigatedRef.current) {
-      const { status: value } = await Audio.getRecordingPermissionsAsync();
+      const { status: value } = await getRecordingPermissionsAsync();
       onTapToSpeak?.({ microphone_access_status: value });
       setSessionStatus('connecting');
       const hasPermission = await requestMicrophonePermission();

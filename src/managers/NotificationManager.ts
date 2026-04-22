@@ -71,6 +71,10 @@ const NotificationManager: NotificationPermissionManager = {
     iosPreferences,
   }) => {
     try {
+      if (Platform.OS === 'ios') {
+        const apnsToken = await messaging().getAPNSToken();
+        if (!apnsToken) return { isUpdated: false };
+      }
       const token = await messaging().getToken();
       const previousPayload = primitiveStorage.getString(
         StorageKeys.UPDATE_PREFERENCES_ON_SERVER_PAYLOAD_KEY
