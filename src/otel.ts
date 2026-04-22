@@ -52,7 +52,7 @@ import {
   ATTR_SERVICE_VERSION,
 } from '@opentelemetry/semantic-conventions';
 import NetInfo from '@react-native-community/netinfo';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import BackgroundTimer from 'react-native-background-timer';
 import DeviceInfo from 'react-native-device-info';
 import 'react-native-get-random-values';
@@ -423,6 +423,42 @@ export function stopAnrWatchdog(): void {
     BackgroundTimer.clearInterval(_anrIntervalId);
     _anrIntervalId = null;
   }
+}
+
+// ─── App lifecycle tracking ───────────────────────────────────────────────────
+
+let _lifecycleBackgroundAt: number | null = null;
+
+export function startAppLifecycleTracking(): () => void {
+  const subscription = AppState.addEventListener('change', (nextState) => {
+    if (nextState === 'background') {
+      _lifecycleBackgroundAt = Date.now();
+      const span = tracer.startSpan('app.lifecycle.background', {
+        kind: SpanKind.INTERNAL,
+        attributes: { 'app.state': 'background', ...getOtelUserAttributes() },
+      });
+      span.end();
+      // Flush before the OS may suspend the JS thread
+      tracerProvider.forceFlush().catch(() => {});
+    } else if (nextState === 'active') {
+      const attrs: Record<string, string | number> = {
+        'app.state': 'foreground',
+        ...getOtelUserAttributes(),
+      };
+      if (_lifecycleBackgroundAt !== null) {
+        attrs['app.background_duration_ms'] =
+          Date.now() - _lifecycleBackgroundAt;
+        _lifecycleBackgroundAt = null;
+      }
+      const span = tracer.startSpan('app.lifecycle.active', {
+        kind: SpanKind.INTERNAL,
+        attributes: attrs,
+      });
+      span.end();
+    }
+  });
+
+  return () => subscription.remove();
 }
 
 export function recordRenderError(error: Error, componentStack: string): void {
