@@ -165,7 +165,11 @@ export const useInterventionQueue = () => {
           ...updates,
         })
       );
-      queryClient.refetchQueries({ queryKey: InterventionQueueKeys.CURRENT });
+      // Invalidate rather than refetch — avoids synchronous render cascades
+      // when processNextIntervention is called multiple times in quick succession.
+      queryClient.invalidateQueries({
+        queryKey: InterventionQueueKeys.CURRENT,
+      });
     },
     [queryClient]
   );

@@ -69,7 +69,7 @@ export { default as useReactionSheetQuery } from './useReactionSheet';
 
 export * from './customer-support';
 
-export { default as useBehaviourScore } from './useBehaviourScore';
+// export { default as useBehaviourScore } from './useBehaviourScore';
 export { default as useDeeplinkDataQuery } from './useDeeplinkData';
 export * from './useInterventionQueue';
 export { default as useShortcutBluredInfo } from './useShortcutBluredInfo';

@@ -40,15 +40,17 @@ const useInsightAddtToProfileMutation = ({
       queryClient.setQueryData<MyProfileMemeInsightsQueryData>(
         QueryKeyGenerator.MyProfileMemeInsights(),
         (prev) => {
-          if (!prev) return prev;
           return {
-            ...prev,
+            ...(prev || { insights: [] }),
             insights: data.myInsights,
           };
         }
       );
     },
     onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.MyProfileMemeInsights(),
+      });
       if (onSuccess) {
         onSuccess(data, variables, context);
       }

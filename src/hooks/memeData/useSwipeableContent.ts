@@ -128,14 +128,14 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
           }
           isLastBatch = data.isLastBatch;
         } else {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.API_CALL,
-            eventName: 'api not called because data available in cache',
-            properties: {
-              cachedDataString: cachedDataString || '',
-              cachedData: JSON.parse(cachedDataString || '{}'),
-            },
-          });
+          // AnalyticsManager.logEvent({
+          //   eventType: EventEnum.API_CALL,
+          //   eventName: 'api not called because data available in cache',
+          //   properties: {
+          //     cachedDataString: cachedDataString || '',
+          //     cachedData: JSON.parse(cachedDataString || '{}'),
+          //   },
+          // });
         }
 
         const previousData = queryClient.getQueryData<QueryData>(queryKey);
@@ -182,13 +182,13 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
               'SWIPEABLE_MEMES_DATA',
               JSON.stringify(result)
             );
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.API_CALL,
-              eventName: 'Set Swipable Content Data To Cache',
-              properties: {
-                ...result,
-              },
-            });
+            // AnalyticsManager.logEvent({
+            //   eventType: EventEnum.API_CALL,
+            //   eventName: 'Set Swipable Content Data To Cache',
+            //   properties: {
+            //     ...result,
+            //   },
+            // });
           }
           queryClient.setQueryData(
             QueryKeyGenerator.DeeplinkInfo(),
@@ -238,13 +238,13 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
               'SWIPEABLE_MEMES_DATA',
               JSON.stringify(result)
             );
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.API_CALL,
-              eventName: 'Set Swipable Content Data To Cache',
-              properties: {
-                ...result,
-              },
-            });
+            // AnalyticsManager.logEvent({
+            //   eventType: EventEnum.API_CALL,
+            //   eventName: 'Set Swipable Content Data To Cache',
+            //   properties: {
+            //     ...result,
+            //   },
+            // });
           }
           queryClient.setQueryData(
             QueryKeyGenerator.DeeplinkInfo(),

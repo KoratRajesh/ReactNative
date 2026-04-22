@@ -1,1 +1,1 @@
-export { getBehaviourScore } from './behaviourScore';
+// export { getBehaviourScore } from './behaviourScore';

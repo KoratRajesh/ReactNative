@@ -157,6 +157,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           match.otherUserProfile.userId === data.otherUserProfile.userId
       );
       const profileData = data?.otherUserProfile;
+      const noOfInterests = profileData?.userInterests?.length ?? 0;
+      const noOfInsights = profileData?.userMemeInsights?.length ?? 0;
       if (!profileData) return {};
       const myZodiac = userDetails?.sunsign ?? '';
       const u2Zodiac = profileData?.sunsign ?? '';
@@ -176,6 +178,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         myUserId: userDetails?.userId ?? -1,
         myGender: userDetails?.gender ?? '',
         otherUserGender: profileData?.gender ?? '',
+        interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
         is_popular_profile:
           profileData?.popularProfileMeta?.isPopularProfile ?? false,
         popular_profile_nudge_shown: profileNudgePrompted,
@@ -298,7 +302,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
     const { getCommonProperties } = useGlobalAiSearchEvents();
     const logMatchEvent = useCallback(
-      (eventName: string, properties?: Record<string, unknown>) => {
+      (
+        eventType: EventEnum,
+        eventName: string,
+        properties?: Record<string, unknown>
+      ) => {
         const time_spent =
           startTime > 0
             ? Math.floor(
@@ -306,8 +314,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               )
             : 0;
         AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchRecCard,
-          eventName: eventName,
+          eventType,
+          eventName,
           properties: {
             ...getCommonProperties(),
             ...commonMixPanelProperties,
@@ -360,7 +368,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           onSupervibePress();
           return;
         }
-        logMatchEvent('Superlike Button', {
+        logMatchEvent(EventEnum.MatchRecCard, 'Superlike Button', {
           isFloatingButton: floatingButton,
           ai_search_type:
             screenType === 'U1_ORACLE_CURATED_PENDING' ||
@@ -410,7 +418,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
     const schmoozeMatch = useCallback(
       (floatingButton: boolean) => {
-        logMatchEvent('Schmooze Button', {
+        logMatchEvent(EventEnum.MatchRecCard, 'Schmooze Button', {
           isFloatingButton: floatingButton,
           is_revealed_profile:
             screenType === 'U1_ORACLE_CURATED_PENDING' ||
@@ -507,7 +515,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     };
 
     const snoozeMatch = async (floatingButton: boolean) => {
-      logMatchEvent('Snooze Button', {
+      logMatchEvent(EventEnum.MatchRecCard, 'Snooze Button', {
         isFloatingButton: floatingButton,
         ai_search_type:
           screenType === 'U1_ORACLE_CURATED_PENDING' ||
@@ -808,6 +816,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         <Reanimated.View style={actionModalStyle}>
           <ActionModal
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
+            logAction={logMatchEvent}
             opacity={actionModalOpacity}
             showAICompliment={showAICompliment}
             showClose={isUndoProfile}

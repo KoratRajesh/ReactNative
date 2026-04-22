@@ -20,7 +20,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { QueryKeyGenerator } from '@utils';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -47,8 +46,6 @@ import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/cha
 import { ReplyProvider } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
-import { useQueryClient } from '@providers';
-import { useQuery } from '@tanstack/react-query';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
@@ -109,17 +106,10 @@ const MatchMakerChatWrapper = ({
     navigation.setOptions({ gestureEnabled: false });
   }, [navigation]);
 
-  const queryClient = useQueryClient();
-  const messagesKey = QueryKeyGenerator.MatchMakerChatMessages(type);
-
-  const { data: messages = [] } = useQuery<MatchMakerChatListItem[]>({
-    queryKey: messagesKey,
-    enabled: false,
-    initialData: [],
-  });
-
-  const initialMessagesCount = useRef(messages.length);
+  const [messages, setMessages] = useState<MatchMakerChatListItem[]>([]);
+  const initialMessagesCount = useRef(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [isEnded, setIsEnded] = useState(false);
   const [typedIds, setTypedIds] = useState(new Set<number>());
   const firstMessageSent = useRef(false);
   const { mutate: endChat } = useEndMatchMakerChatMutation({
@@ -127,17 +117,13 @@ const MatchMakerChatWrapper = ({
       setSessionId(null);
       setTypedIds(new Set());
       firstMessageSent.current = false;
-      queryClient.setQueryData(messagesKey, []);
-      queryClient.removeQueries({
-        queryKey: QueryKeyGenerator.MatchMakerChatStart(type),
-      });
     },
   });
 
   const startMatchMakerQuery = useStartMatchMakerChatQuery({
     interview_type: type,
     meeting_from_flow: flow,
-    enabled: !!type && !sessionId,
+    enabled: !!type && !sessionId && !isEnded && !showAnalyse && !showSuccess,
   });
 
   const { data: startData } = startMatchMakerQuery;
@@ -152,13 +138,9 @@ const MatchMakerChatWrapper = ({
         senderName: 'Riya',
         senderAvatar: require('@images/chat-screen/dating-coach.webp'),
       };
-      queryClient.setQueryData(
-        messagesKey,
-        (prev: MatchMakerChatListItem[] | undefined) =>
-          prev?.length === 0 ? [botMsg] : prev
-      );
+      setMessages((prev) => (prev.length === 0 ? [botMsg] : prev));
     }
-  }, [startData, sessionId, queryClient, messagesKey]);
+  }, [startData, sessionId]);
 
   const { mutate: sendTurn, isLoading: isSending } =
     useSendMatchMakerTurnMutation({
@@ -170,13 +152,10 @@ const MatchMakerChatWrapper = ({
           senderName: 'Riya',
           senderAvatar: require('@images/chat-screen/dating-coach.webp'),
         };
-        queryClient.setQueryData(
-          messagesKey,
-          (prev: MatchMakerChatListItem[] | undefined) => [
-            ...(prev || []).filter((m) => m.type !== 'THINKING'),
-            botMsg,
-          ]
-        );
+        setMessages((prev) => [
+          ...prev.filter((m) => m.type !== 'THINKING'),
+          botMsg,
+        ]);
         if (data.is_done) {
           onSave('call_concluded');
         }
@@ -240,6 +219,7 @@ const MatchMakerChatWrapper = ({
     async (chat_ended_by: string) => {
       const chat_count = messages.length;
       const user_chat_count = messages.filter((m) => m.type === 'USER').length;
+      setIsEnded(true);
       setShowAnalyse(true);
       setTimeout(() => {
         setShowSuccess(true);
@@ -252,7 +232,7 @@ const MatchMakerChatWrapper = ({
               user_chat_count,
             });
             setShowSuccess(false);
-            queryClient.setQueryData(messagesKey, []);
+            setMessages([]);
             setSessionId(null);
             firstMessageSent.current = false;
           }, 700);
@@ -265,14 +245,14 @@ const MatchMakerChatWrapper = ({
               chat_count,
               user_chat_count,
             });
-            queryClient.setQueryData(messagesKey, []);
+            setMessages([]);
             setSessionId(null);
             firstMessageSent.current = false;
           }, 5000);
         }
       }, 2000);
     },
-    [flow, messages, onSuccess, sessionId, queryClient, messagesKey]
+    [flow, messages, onSuccess, sessionId]
   );
 
   const onAnimationFinish = useCallback(() => {}, []);
@@ -300,28 +280,16 @@ const MatchMakerChatWrapper = ({
     };
     allowGoBackRef.current = true;
     onPressStopChat?.(properties);
-    queryClient.removeQueries({
-      queryKey: QueryKeyGenerator.MatchMakerChatStart(type),
-    });
+    setIsEnded(true);
     if (sessionId) {
       endChat({ session_id: sessionId });
     } else {
       setSessionId(null);
       setTypedIds(new Set());
       firstMessageSent.current = false;
-      queryClient.setQueryData(messagesKey, []);
     }
     onSave('stop_button');
-  }, [
-    endChat,
-    messages,
-    messagesKey,
-    onPressStopChat,
-    onSave,
-    queryClient,
-    type,
-    sessionId,
-  ]);
+  }, [endChat, messages, onPressStopChat, onSave, sessionId]);
 
   const [chatMessage, setChatMessage] = useState('');
 
@@ -506,14 +474,7 @@ const MatchMakerChatWrapper = ({
       senderAvatar: require('@images/chat-screen/dating-coach.webp'),
     };
 
-    queryClient.setQueryData(
-      messagesKey,
-      (prev: MatchMakerChatListItem[] | undefined) => [
-        ...(prev || []),
-        userMsg,
-        thinkingMsg,
-      ]
-    );
+    setMessages((prev) => [...prev, userMsg, thinkingMsg]);
     setChatMessage('');
     textInputRef.current?.setText('');
 

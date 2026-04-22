@@ -493,6 +493,10 @@ const ContentContainer = ({
         initData({
           curatedProfilesIntroCardShown: true,
         });
+      } else if (bucket === 'match_maker_intro') {
+        initData({
+          curatedProfilesIntroCardShown: true,
+        });
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -542,6 +546,7 @@ const ContentContainer = ({
           args.data.bucket === 'intrest_selection_card' ||
           args.data.bucket === 'global_ai_search_card' ||
           args.data.bucket === 'curated_profiles_card' ||
+          args.data.bucket === 'match_maker_intro' ||
           args.data.bucket === 'blind_date_survey_card' ||
           (args.data.id <= -101 && args.data.id >= -200)
         ) {

@@ -101,6 +101,7 @@ const styles = StyleSheet.create({
     paddingLeft: 6,
   },
   titleViewWrap: {
+    alignSelf: 'stretch',
     flex: 1,
     gap: dimensions[1],
   },

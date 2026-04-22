@@ -10,5 +10,5 @@ export type Props = {
 
   onCameraPress: () => Promise<void>;
   onGalleryPress: () => Promise<void>;
-  setOperation: Dispatch<SetStateAction<'ADD' | 'UPDATE'>>;
+  setOperation?: Dispatch<SetStateAction<'ADD' | 'UPDATE'>>;
 };

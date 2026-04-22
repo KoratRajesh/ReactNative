@@ -11,7 +11,14 @@ import { CenterModalRef, Props } from './types';
 
 const CenterModal = forwardRef<CenterModalRef, Props>(
   (
-    { children, dismissible = true, onDismiss, wrapperStyle = {}, ...props },
+    {
+      children,
+      dismissible = true,
+      mainContainerStyle = {},
+      onDismiss,
+      wrapperStyle = {},
+      ...props
+    },
     ref
   ) => {
     const [isVisible, setIsVisible] = useState(false);
@@ -45,7 +52,7 @@ const CenterModal = forwardRef<CenterModalRef, Props>(
         visible={isVisible}
         {...props}
       >
-        <View style={styles.wrapper}>
+        <View style={[styles.wrapper, mainContainerStyle]}>
           <Pressable style={styles.bgWrapper} onPress={onClose} />
           <View style={[styles.innerWrapper, wrapperStyle]}>{children}</View>
         </View>

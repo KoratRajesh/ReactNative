@@ -1,1 +1,1 @@
-export { default } from './GradientProgressRing';
+// export { default } from './GradientProgressRing';
