@@ -59,6 +59,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import SYEmptyAiProfileCard from '../SYEmptyAiProfileCard';
 import TryPersonalMatchMaker from '../TryPersonalMatchMaker';
 import { Audio } from 'expo-av';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const IncognitoOffModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/components').then((module) => ({
@@ -74,6 +75,7 @@ const disablePressStates = new Set([
 ]);
 
 const NoSchmoozedYouMatchesLayer = () => {
+  const { bottom } = useSafeAreaInsets();
   const [
     animatedBottomSheetWrapperHeight,
     setAnimatedBottomSheetWrapperHeight,
@@ -661,7 +663,7 @@ const NoSchmoozedYouMatchesLayer = () => {
               <Animated.View
                 style={{
                   position: 'absolute',
-                  bottom: 0,
+                  bottom: 24 + Math.max(bottom, 24) + 8,
                   left: 0,
                   right: 0,
                   transform: [{ translateY }],
@@ -685,7 +687,10 @@ const NoSchmoozedYouMatchesLayer = () => {
         }
       >
         <View
-          style={[styles.noMatchesWrapper, { paddingBottom: dimensions[10] }]}
+          style={[
+            styles.noMatchesWrapper,
+            { paddingBottom: 20 + Math.max(bottom, 24) },
+          ]}
         >
           <View style={styles.noMatchesHeaderWrapper}>
             <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>

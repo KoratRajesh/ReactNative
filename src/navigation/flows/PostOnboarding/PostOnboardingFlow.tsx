@@ -4597,7 +4597,7 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
-      <Modal
+      {/* <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -4609,7 +4609,7 @@ const PostOnboardingFlow = () => {
             onPressSchmoozeTab();
           }}
         />
-      </Modal>
+      </Modal> */}
       <Modal
         statusBarTranslucent
         transparent

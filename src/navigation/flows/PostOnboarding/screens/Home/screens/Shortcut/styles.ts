@@ -43,8 +43,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   blurListWrap: {
-    // paddingBottom: 600,
-    paddingBottom: dimensions[36],
+    paddingBottom: 660,
     paddingTop: dimensions[4],
   },
   blurProfileInfoWrap: {
@@ -246,8 +245,7 @@ const styles = StyleSheet.create({
   listHeaderIcon: { aspectRatio: 1, height: 20 },
   listSeparator: { height: 16 },
   listWrap: {
-    // paddingBottom: dimensions[5],
-    paddingBottom: dimensions[36],
+    paddingBottom: dimensions[20],
     paddingHorizontal: dimensions[5],
   },
   lockIconWrap: {
