@@ -259,7 +259,7 @@ const TabBar = ({ navigation, state }: Props) => {
   // const isShortcutScreen = tabName === 'Shortcut';
   // const isSchmoozedYouScreen = tabName === 'SchmoozedYou';
   // const isChatScreen = tabName === 'ChatList';
-  const isMemeScreen = tabName === 'MemeSwipe';
+  // const isMemeScreen = tabName === 'MemeSwipe';
   /*const onPressPeopleFinder = useCallback(
     (action: 'search' | 'card') => {
       AnalyticsManager.logEvent({
@@ -329,14 +329,12 @@ const TabBar = ({ navigation, state }: Props) => {
   //   isChatScreen ||
   //   isSchmoozedYouScreen ||
   //   isShortcutScreen;
-  const absoluteStyle: ViewStyle = isMemeScreen
-    ? {}
-    : {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-      };
+  const absoluteStyle: ViewStyle = {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+  };
 
   // const renderedTabIcons = state.routes
   //   .filter((route) => route.name !== 'AiSearch')

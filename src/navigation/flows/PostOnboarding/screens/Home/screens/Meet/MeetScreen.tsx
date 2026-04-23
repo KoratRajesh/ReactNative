@@ -78,7 +78,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     useCallback(() => {
       return () => {
         if (visibilityContext) {
-          visibilityContext.translateY.value = withTiming(1, { duration: 300 });
+          visibilityContext.translateY.value = withTiming(0, { duration: 300 });
         }
       };
     }, [visibilityContext])
