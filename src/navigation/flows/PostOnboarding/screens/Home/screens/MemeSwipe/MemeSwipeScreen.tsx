@@ -72,7 +72,7 @@ const MIN_MEMES_COUNT: number =
 // TODO: remove this context provider later
 
 const MemeSwipeScreen = () => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
   const wrapperStyle = useMemo(
@@ -948,7 +948,12 @@ const MemeSwipeScreen = () => {
       <ScreenFrame>
         <View style={[styles.wrapper, wrapperStyle]}>
           <Header />
-          <View style={styles.contentWrapper}>
+          <View
+            style={[
+              styles.contentWrapper,
+              { paddingBottom: 44 + Math.max(bottom, 24) },
+            ]}
+          >
             <ContentContainer
               closeOptionsBottomSheet={closeOptionsBottomSheet}
               residualTime={residualTime}
