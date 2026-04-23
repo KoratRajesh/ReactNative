@@ -1,10 +1,14 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { FC, useMemo, useRef } from 'react';
-import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { FC, useEffect, useMemo, useRef } from 'react';
+import { Pressable, View, ViewStyle } from 'react-native';
 import {
-  useAIBotFeatureQuery,
+  // useAIBotFeatureQuery,
   useFetchInitData,
   useInitDataMutation,
   useProfileBoostQuery,
@@ -22,7 +26,7 @@ import type { Props } from './types';
 // import SelectionMenu from './SelectionMenu';
 import ShortcutIcon from '../ShortcutIcon';
 import type { TabBarIconProps } from '../types';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles, { getDynamicIconWidth } from './styles';
 import useGlobalAiSearchEvents from '@hooks/useGlobalAiSearchEvents';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +34,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
 import MeetIcon from '../MeetIcon';
 import AiSearchIcon from '../AiSearchIcon';
+import { convertBase100ToHex } from '@utils';
+
+const BG_COLOR_DARK = '#071825';
+const DarkGradient = [
+  BG_COLOR_DARK + convertBase100ToHex(0),
+  BG_COLOR_DARK + convertBase100ToHex(30),
+  BG_COLOR_DARK + convertBase100ToHex(90),
+  BG_COLOR_DARK,
+] as const;
+const BaseGradient = [
+  colors.background.arcticBlue + convertBase100ToHex(0),
+  colors.background.arcticBlue + convertBase100ToHex(30),
+  colors.background.arcticBlue + convertBase100ToHex(90),
+  colors.background.arcticBlue,
+] as const;
 
 const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   MemeSwipe: FaceIcon,
@@ -46,12 +65,139 @@ const TabBar = ({ navigation, state }: Props) => {
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
   }));
-  const dynamicWidth = useMemo(
-    () => getDynamicIconWidth(state.routes.length),
-    [state.routes.length]
+
+  const group1Names = useMemo(
+    () => ['MemeSwipe', 'Meet', 'Shortcut', 'AiSearch'],
+    []
   );
-  const bgAnimatedStyle = () => ({
-    opacity: 1 - translateY.value / 150,
+  const group2Names = useMemo(() => ['SchmoozedYou', 'ChatList'], []);
+
+  const group1Routes = useMemo(
+    () =>
+      state.routes
+        .filter((route) => group1Names.includes(route.name))
+        .sort(
+          (a, b) => group1Names.indexOf(a.name) - group1Names.indexOf(b.name)
+        ),
+    [group1Names, state.routes]
+  );
+
+  const group2Routes = useMemo(
+    () =>
+      state.routes
+        .filter((route) => group2Names.includes(route.name))
+        .sort(
+          (a, b) => group2Names.indexOf(a.name) - group2Names.indexOf(b.name)
+        ),
+    [group2Names, state.routes]
+  );
+
+  const totalRenderedTabs = group1Routes.length + group2Routes.length;
+  const dynamicWidth = useMemo(
+    () => getDynamicIconWidth(totalRenderedTabs),
+    [totalRenderedTabs]
+  );
+
+  const activeIndex = useSharedValue(-1);
+  const ghostIndex = useSharedValue(-1);
+  const prevIndexRef = useRef(-1);
+
+  const currentRouteName = state.routes[state.index].name;
+
+  useEffect(() => {
+    const activeRouteName = currentRouteName;
+
+    const g1Index = group1Routes.findIndex(
+      (route) => route.name === activeRouteName
+    );
+    const g2Index = group2Routes.findIndex(
+      (route) => route.name === activeRouteName
+    );
+
+    const nextIndex =
+      g1Index !== -1
+        ? g1Index
+        : g2Index !== -1
+        ? group1Routes.length + g2Index
+        : -1;
+    const prevIndex = prevIndexRef.current;
+    prevIndexRef.current = nextIndex;
+
+    if (nextIndex === -1) {
+      activeIndex.value = withSpring(-1);
+      ghostIndex.value = withSpring(-1);
+      return;
+    }
+
+    const totalTabs = group1Routes.length + group2Routes.length;
+
+    // Detect wrap around (only Forward: Last -> First)
+    const isWrapForward = prevIndex === totalTabs - 1 && nextIndex === 0;
+
+    if (isWrapForward) {
+      // Slide out to the right
+      activeIndex.value = withSpring(
+        totalTabs,
+        { damping: 20, stiffness: 200 },
+        () => {
+          activeIndex.value = 0;
+        }
+      );
+      // Slide in from the left
+      ghostIndex.value = -1;
+      ghostIndex.value = withSpring(0, { damping: 20, stiffness: 200 }, () => {
+        ghostIndex.value = -1;
+      });
+    } else {
+      activeIndex.value = withSpring(nextIndex, {
+        damping: 20,
+        stiffness: 200,
+      });
+      ghostIndex.value = withSpring(-1);
+    }
+  }, [activeIndex, ghostIndex, currentRouteName, group1Routes, group2Routes]);
+
+  const group1AnimatedStyle = useAnimatedStyle(() => {
+    const isMainVisible =
+      activeIndex.value >= 0 && activeIndex.value < group1Routes.length;
+    const isGhostVisible =
+      ghostIndex.value >= 0 && ghostIndex.value < group1Routes.length;
+
+    const translateX = isGhostVisible
+      ? ghostIndex.value * dynamicWidth
+      : activeIndex.value * dynamicWidth;
+    const isVisible = isMainVisible || isGhostVisible;
+
+    return {
+      transform: [{ translateX }],
+      opacity: withSpring(isVisible ? 1 : 0),
+      width: dynamicWidth,
+    };
+  });
+
+  const group2AnimatedStyle = useAnimatedStyle(() => {
+    const isMainVisible =
+      activeIndex.value >= group1Routes.length &&
+      activeIndex.value < group1Routes.length + group2Routes.length;
+    const isGhostVisible =
+      ghostIndex.value >= group1Routes.length &&
+      ghostIndex.value < group1Routes.length + group2Routes.length;
+
+    const capsule1Width = group1Routes.length * dynamicWidth;
+    const gapOffset = 20;
+
+    const idx = isGhostVisible ? ghostIndex.value : activeIndex.value;
+    const translateX =
+      idx * dynamicWidth +
+      (idx >= group1Routes.length ? gapOffset : 0) -
+      (capsule1Width + gapOffset);
+    const isVisible = isMainVisible || isGhostVisible;
+
+    return {
+      transform: [{ translateX }],
+      opacity: withSpring(isVisible ? 1 : 0),
+      width: dynamicWidth,
+    };
   });
 
   // const {
@@ -86,7 +232,7 @@ const TabBar = ({ navigation, state }: Props) => {
     }
     aiSearchTabIconAppearedEventSend.current = true;
   }
-  const { data } = useAIBotFeatureQuery({});
+  // const { data } = useAIBotFeatureQuery({});
   const shortcutCurrentStatus = useShortcutCurrentStatus();
   const { mutate: initMutate } = useInitDataMutation();
   const { data: profileBoostData } = useProfileBoostQuery({});
@@ -95,19 +241,25 @@ const TabBar = ({ navigation, state }: Props) => {
     return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
   }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
 
-  const hideAIBotNewTag = useMemo(() => {
-    return true;
-    return configData?.userAppConfig?.hideAIBotNewTag ?? false;
-  }, [configData?.userAppConfig?.hideAIBotNewTag]);
+  // const hideAIBotNewTag = useMemo(() => {
+  //   return true;
+  //   return configData?.userAppConfig?.hideAIBotNewTag ?? false;
+  // }, [configData?.userAppConfig?.hideAIBotNewTag]);
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
-    paddingBottom: Math.max(bottom, dimensions[6]) - dimensions[8] / 2,
+    paddingBottom: Math.round(
+      Math.max(bottom, dimensions[6]) - dimensions[8] / 2
+    ),
   };
 
-  const isMeetScreen = state.routes[state.index].name === 'Meet';
-  const isAiSearchScreen = state.routes[state.index].name === 'AiSearch';
-  const isAIBotScreen = state.routes[state.index].name === 'AIBot';
+  const tabName = state.routes[state.index].name;
+  const isMeetScreen = tabName === 'Meet';
+  // const isAiSearchScreen = tabName === 'AiSearch';
+  // const isShortcutScreen = tabName === 'Shortcut';
+  // const isSchmoozedYouScreen = tabName === 'SchmoozedYou';
+  // const isChatScreen = tabName === 'ChatList';
+  const isMemeScreen = tabName === 'MemeSwipe';
   /*const onPressPeopleFinder = useCallback(
     (action: 'search' | 'card') => {
       AnalyticsManager.logEvent({
@@ -171,141 +323,147 @@ const TabBar = ({ navigation, state }: Props) => {
     [getCommonProperties, navigation, toggleMenu]
   );*/
 
-  const absoluteStyle: ViewStyle =
-    isMeetScreen || isAiSearchScreen || isAIBotScreen
-      ? {
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-        }
-      : {};
-
-  const renderedTabIcons = state.routes
-    .filter((route) => route.name !== 'AiSearch')
-    .map((route, index) => {
-      const isSelectionRoute = route.name === 'Meet';
-      const isAiSearchActive = state.routes[state.index].name === 'AiSearch';
-      const isMeetActive = state.routes[state.index].name === 'Meet';
-      // selection tab is always at index 2 visually
-      const visualIndex = index;
-      // We consider it active if the current tab is Meet OR we are on AiSearch (since AiSearch is merged into this icon)
-      const isActive = isSelectionRoute
-        ? isMeetActive || isAiSearchActive
-        : state.index === state.routes.findIndex((r) => r.key === route.key);
-      const isCenter = visualIndex === 2;
-
-      const openTab = () => {
-        const event = navigation.emit({
-          type: 'tabPress',
-          target: route.key,
-          canPreventDefault: true,
-        });
-        // onPressAiTip();
-        const isShortcutTab = route.name === 'Shortcut';
-
-        if (!['Chatlist', 'MemeSwipe', 'SchmoozedYou'].includes(route.name)) {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.TabBar,
-            eventName: 'Pressed on tab',
-            properties: {
-              ...getCommonProperties(),
-              tab: route.name === 'Meet' ? 'AI Search Options' : route.name,
-              // ...(route.name === 'Meet'
-              //   ? { action: isMenuOpen ? 'close' : 'open' }
-              //   : {}),
-              ...(isShortcutTab && {
-                cta: shortcutCurrentStatus,
-                is_boost_active:
-                  (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
-              }),
-              ...(route.name === 'AIBot' &&
-                userData?.gender !== 'Male' && {
-                  type_of_chat: data?.chatroomDetails.chatroomType ?? '',
-                }),
-            },
-          });
-        }
-        // if (route.name === 'Meet') {
-        //   toggleMenu();
-        //   return;
-        // }
-        // if (isMenuOpen) toggleMenu();
-        if (isShortcutTab && !hideNewTag) {
-          initMutate({ hideShortcutTabNewTag: true });
-        }
-        if (route.name === 'AIBot' && !hideAIBotNewTag) {
-          initMutate({ hideAIBotNewTag: true });
-        }
-        if (route.name === 'AIBot') {
-          const type = data?.chatroomDetails.chatroomType ?? '';
-          if (type === 'cupid') {
-            if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
-              navigation.navigate('AIBot', {
-                screen: 'AIChatScreen',
-                params: {
-                  chatroomId:
-                    data?.chatroomDetails.chatroomMeta[type].chatroomId,
-                },
-              });
-            } else {
-              navigation.navigate('AIBot');
-            }
-          } else if (
-            data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
-          ) {
-            navigation.navigate('AIBot', {
-              screen: 'PersonaSelectionScreen',
-              params: {
-                isRoot: true,
-              },
-            });
-          } else {
-            navigation.navigate('AIBot', {
-              screen: 'PersonaSelectionScreen',
-              params: {
-                isRoot: true,
-              },
-            });
-          }
-          return;
-        } else if (!isActive && !event.defaultPrevented) {
-          /**
-           * The `merge: true` option makes sure that the params inside the tab screen are
-           * preserved.
-           */
-          // @ts-expect-error - Options object format not fully compatible with NavigationHelpers type
-          navigation.navigate({
-            name: route.name,
-            merge: isShortcutTab ? false : true,
-            params: undefined,
-          });
-        }
+  // const isAbsolute =
+  //   isMeetScreen ||
+  //   isAiSearchScreen ||
+  //   isChatScreen ||
+  //   isSchmoozedYouScreen ||
+  //   isShortcutScreen;
+  const absoluteStyle: ViewStyle = isMemeScreen
+    ? {}
+    : {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
       };
 
-      const longPressHandler = () => {
-        navigation.emit({
-          type: 'tabLongPress',
-          target: route.key,
-        });
-      };
+  // const renderedTabIcons = state.routes
+  //   .filter((route) => route.name !== 'AiSearch')
+  //   .map((route, index) => {
+  //     const isSelectionRoute = route.name === 'Meet';
+  //     const isAiSearchActive = state.routes[state.index].name === 'AiSearch';
+  //     const isMeetActive = state.routes[state.index].name === 'Meet';
+  //     // selection tab is always at index 2 visually
+  //     const visualIndex = index;
+  //     // We consider it active if the current tab is Meet OR we are on AiSearch (since AiSearch is merged into this icon)
+  //     const isActive = isSelectionRoute
+  //       ? isMeetActive || isAiSearchActive
+  //       : state.index === state.routes.findIndex((r) => r.key === route.key);
+  //     const isCenter = visualIndex === 2;
 
-      const IconComponent = currentPathIconMap[route.name];
-      return (
-        <Pressable
-          key={route.name}
-          style={isCenter ? styles.floatingButton : styles.iconButton}
-          onLongPress={isCenter ? undefined : longPressHandler}
-          onPress={openTab}
-        >
-          <IconComponent
-            isActive={isActive}
-            // menuAnimationValue={menuAnimationValue}
-            // tiltAnimationValue={tiltAnimationValue}
-          />
-        </Pressable>
-      );
-    });
+  //     const openTab = () => {
+  //       const event = navigation.emit({
+  //         type: 'tabPress',
+  //         target: route.key,
+  //         canPreventDefault: true,
+  //       });
+  //       // onPressAiTip();
+  //       const isShortcutTab = route.name === 'Shortcut';
+
+  //       if (!['Chatlist', 'MemeSwipe', 'SchmoozedYou'].includes(route.name)) {
+  //         AnalyticsManager.logEvent({
+  //           eventType: EventEnum.TabBar,
+  //           eventName: 'Pressed on tab',
+  //           properties: {
+  //             ...getCommonProperties(),
+  //             tab: route.name === 'Meet' ? 'AI Search Options' : route.name,
+  //             // ...(route.name === 'Meet'
+  //             //   ? { action: isMenuOpen ? 'close' : 'open' }
+  //             //   : {}),
+  //             ...(isShortcutTab && {
+  //               cta: shortcutCurrentStatus,
+  //               is_boost_active:
+  //                 (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
+  //             }),
+  //             ...(route.name === 'AIBot' &&
+  //               userData?.gender !== 'Male' && {
+  //                 type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+  //               }),
+  //           },
+  //         });
+  //       }
+  //       // if (route.name === 'Meet') {
+  //       //   toggleMenu();
+  //       //   return;
+  //       // }
+  //       // if (isMenuOpen) toggleMenu();
+  //       if (isShortcutTab && !hideNewTag) {
+  //         initMutate({ hideShortcutTabNewTag: true });
+  //       }
+  //       if (route.name === 'AIBot' && !hideAIBotNewTag) {
+  //         initMutate({ hideAIBotNewTag: true });
+  //       }
+  //       if (route.name === 'AIBot') {
+  //         const type = data?.chatroomDetails.chatroomType ?? '';
+  //         if (type === 'cupid') {
+  //           if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+  //             navigation.navigate('AIBot', {
+  //               screen: 'AIChatScreen',
+  //               params: {
+  //                 chatroomId:
+  //                   data?.chatroomDetails.chatroomMeta[type].chatroomId,
+  //               },
+  //             });
+  //           } else {
+  //             navigation.navigate('AIBot');
+  //           }
+  //         } else if (
+  //           data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
+  //         ) {
+  //           navigation.navigate('AIBot', {
+  //             screen: 'PersonaSelectionScreen',
+  //             params: {
+  //               isRoot: true,
+  //             },
+  //           });
+  //         } else {
+  //           navigation.navigate('AIBot', {
+  //             screen: 'PersonaSelectionScreen',
+  //             params: {
+  //               isRoot: true,
+  //             },
+  //           });
+  //         }
+  //         return;
+  //       } else if (!isActive && !event.defaultPrevented) {
+  //         /**
+  //          * The `merge: true` option makes sure that the params inside the tab screen are
+  //          * preserved.
+  //          */
+  //         // @ts-expect-error - Options object format not fully compatible with NavigationHelpers type
+  //         navigation.navigate({
+  //           name: route.name,
+  //           merge: isShortcutTab ? false : true,
+  //           params: undefined,
+  //         });
+  //       }
+  //     };
+
+  //     const longPressHandler = () => {
+  //       navigation.emit({
+  //         type: 'tabLongPress',
+  //         target: route.key,
+  //       });
+  //     };
+
+  //     const IconComponent = currentPathIconMap[route.name];
+  //     return (
+  //       <Pressable
+  //         key={route.name}
+  //         style={isCenter ? styles.floatingButton : styles.iconButton}
+  //         onLongPress={isCenter ? undefined : longPressHandler}
+  //         onPress={openTab}
+  //       >
+  //         <IconComponent
+  //           isActive={isActive}
+  //           theme="dark"
+  //           // menuAnimationValue={menuAnimationValue}
+  //           // tiltAnimationValue={tiltAnimationValue}
+  //         />
+  //       </Pressable>
+  //     );
+  //   });
 
   // const renderMenuView = (
   //   <SelectionMenu
@@ -321,7 +479,7 @@ const TabBar = ({ navigation, state }: Props) => {
   //   />
   // );
 
-  const getRenderedIcon = (route: any, index: number) => {
+  const getRenderedIcon = (route, index) => {
     const isActive = state.index === index;
     const openTab = () => {
       const event = navigation.emit({
@@ -368,39 +526,37 @@ const TabBar = ({ navigation, state }: Props) => {
     };
 
     const IconComponent = currentPathIconMap[route.name as HomeScreenRoute];
+    // const selectedBg = colors.greenShades.greenDull2 + convertBase100ToHex(40);
     return (
       <Pressable
         key={route.name}
         style={[
           styles.iconButton,
-          isActive && styles.activeIconButton,
+          {
+            backgroundColor: colors.common.transparent,
+          },
           { width: dynamicWidth },
         ]}
         onLongPress={longPressHandler}
         onPress={openTab}
       >
-        <IconComponent isActive={isActive} />
+        <IconComponent
+          isActive={isActive}
+          theme={isMeetScreen ? 'dark' : 'light'}
+        />
       </Pressable>
     );
   };
-  const group1Names = ['MemeSwipe', 'Meet', 'Shortcut', 'AiSearch', 'AIBot'];
-  const group2Names = ['SchmoozedYou', 'ChatList'];
-  const group1 = state.routes
-    .map((route, index) => ({ route, index }))
-    .filter((item) => group1Names.includes(item.route.name))
-    .sort(
-      (a, b) =>
-        group1Names.indexOf(a.route.name) - group1Names.indexOf(b.route.name)
-    )
-    .map((item) => getRenderedIcon(item.route, item.index));
-  const group2 = state.routes
-    .map((route, index) => ({ route, index }))
-    .filter((item) => group2Names.includes(item.route.name))
-    .sort(
-      (a, b) =>
-        group2Names.indexOf(a.route.name) - group2Names.indexOf(b.route.name)
-    )
-    .map((item) => getRenderedIcon(item.route, item.index));
+
+  const group1 = group1Routes.map((route) => {
+    const originalIndex = state.routes.findIndex((r) => r.key === route.key);
+    return getRenderedIcon(route, originalIndex);
+  });
+
+  const group2 = group2Routes.map((route) => {
+    const originalIndex = state.routes.findIndex((r) => r.key === route.key);
+    return getRenderedIcon(route, originalIndex);
+  });
 
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
@@ -414,7 +570,6 @@ const TabBar = ({ navigation, state }: Props) => {
     return lastRouteName === 'ReactToMatch';
   }, [navigation]);
   if (isOnReactToMatch) return null;
-
   return (
     <>
       {/* {renderMenuView} */}
@@ -422,19 +577,46 @@ const TabBar = ({ navigation, state }: Props) => {
         style={[styles.wrapper, footerStyle, absoluteStyle, animatedStyle]}
       >
         {/* <View style={styles.iconsWrapper}>{renderedTabIcons}</View> */}
-        <Animated.View style={[styles.bgOverlay, bgAnimatedStyle()]}>
-          <LinearGradient
-            style={StyleSheet.absoluteFill}
-            colors={
-              isMeetScreen
-                ? ['#07182500', '#0718254D', '#071825E5', '#071825']
-                : ['#DEEDF700', '#DEEDF74D', '#DEEDF7E5', '#DEEDF7']
-            }
-          />
-        </Animated.View>
+        <LinearGradient
+          colors={isMeetScreen ? DarkGradient : BaseGradient}
+          locations={[0, 0.15, 0.4, 1]}
+          style={styles.bgOverlay}
+        />
         <View style={styles.iconsWrapper}>
-          <View style={styles.capsuleContainer}>{group1}</View>
-          <View style={styles.capsuleContainer}>{group2}</View>
+          <View
+            style={[
+              styles.capsuleContainer,
+              isMeetScreen ? styles.capsuleDark : styles.capsuleLight,
+            ]}
+          >
+            <View style={styles.flexRow}>
+              <Animated.View
+                style={[
+                  styles.selectionBackground,
+                  isMeetScreen ? styles.bgSelected : styles.bgNormal,
+                  group1AnimatedStyle,
+                ]}
+              />
+              {group1}
+            </View>
+          </View>
+          <View
+            style={[
+              styles.capsuleContainer,
+              isMeetScreen ? styles.capsuleDark : styles.capsuleLight,
+            ]}
+          >
+            <View style={styles.flexRow}>
+              <Animated.View
+                style={[
+                  styles.selectionBackground,
+                  isMeetScreen ? styles.bgSelected : styles.bgNormal,
+                  group2AnimatedStyle,
+                ]}
+              />
+              {group2}
+            </View>
+          </View>
         </View>
       </Animated.View>
     </>

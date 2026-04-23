@@ -50,18 +50,20 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { useOptionalTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
 import {
-  FlatList,
   Image,
   LayoutChangeEvent,
   Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  // NativeScrollEvent,
+  // NativeSyntheticEvent,
   Pressable,
   RefreshControl,
   View,
 } from 'react-native';
 import Animated, {
+  runOnJS,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -105,6 +107,16 @@ const UndoYourSnoozeModal = lazy(() =>
 );
 
 const ShortcutScreen = ({ route }: Props) => {
+  const visibilityContext = useOptionalTabBarVisibility();
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(0, { duration: 300 });
+        }
+      };
+    }, [visibilityContext])
+  );
   const { data: configData } = useFetchInitData({});
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
   const { isShortcutMatchAvailable, eligiblePlans } = useShortcutConfigInfo();
@@ -580,6 +592,8 @@ const ShortcutProfilesScreen = ({
   onPressActivate: () => void;
   isProfileBoostActive: boolean;
 }) => {
+  const { translateY } = useOptionalTabBarVisibility() || {};
+  const lastScrollYTabBar = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const navigation = useNavigation<ShortcutScreenNavigationProp>();
@@ -676,12 +690,35 @@ const ShortcutProfilesScreen = ({
     setSearchWidgetHeight(event.nativeEvent.layout.height);
   }, []);
 
-  const handleScroll = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const { contentOffset, layoutMeasurement, contentSize } =
-        event.nativeEvent;
+  const handleScroll = useAnimatedScrollHandler({
+    onBeginDrag: (event) => {
+      lastScrollYTabBar.value = Math.max(0, event.contentOffset.y);
+    },
+    onScroll: (event) => {
+      const { contentOffset, layoutMeasurement, contentSize } = event;
       const currentScrollY = contentOffset.y;
       const scrollDelta = currentScrollY - scrollY.current;
+
+      // TabBar logic
+      if (translateY) {
+        const diff = currentScrollY - lastScrollYTabBar.value;
+        const layoutHeight = layoutMeasurement.height;
+        const contentHeight = contentSize.height;
+
+        if (currentScrollY <= 0) {
+          translateY.value = withTiming(0, { duration: 200 });
+        } else if (
+          contentHeight > 0 &&
+          currentScrollY + layoutHeight >= contentHeight - 10
+        ) {
+          translateY.value = withTiming(0, { duration: 200 });
+        } else if (diff > 2) {
+          translateY.value = withTiming(150, { duration: 300 });
+        } else if (diff < -2) {
+          translateY.value = withTiming(0, { duration: 200 });
+        }
+        lastScrollYTabBar.value = currentScrollY;
+      }
 
       // Debounce: Only animate if 1 second has passed since last animation
       const now = Date.now();
@@ -706,7 +743,7 @@ const ShortcutProfilesScreen = ({
 
       // Widget visibility logic
       if (!shouldShowWidget) {
-        if (isSearchWidgetVisible) setIsSearchWidgetVisible(false);
+        if (isSearchWidgetVisible) runOnJS(setIsSearchWidgetVisible)(false);
         return;
       }
 
@@ -719,17 +756,10 @@ const ShortcutProfilesScreen = ({
       const isVisible = viewportBottomY > widgetTopY + 10;
 
       if (isVisible !== isSearchWidgetVisible) {
-        setIsSearchWidgetVisible(isVisible);
+        runOnJS(setIsSearchWidgetVisible)(isVisible);
       }
     },
-    [
-      isSearchWidgetVisible,
-      searchWidgetHeight,
-      shouldShowWidget,
-      animatedWidth,
-      textContainerWidth,
-    ]
-  );
+  });
 
   useEffect(() => {
     if (!shouldShowWidget) {
@@ -1418,7 +1448,7 @@ const ShortcutProfilesScreen = ({
                 </Pressable>
               </View>
               <View>
-                <FlatList
+                <Animated.FlatList
                   contentContainerStyle={styles.blurListWrap}
                   data={blurredData}
                   keyExtractor={(item, index) => `${item}-${index}`}
@@ -1449,7 +1479,7 @@ const ShortcutProfilesScreen = ({
             </View>
           }
         >
-          <FlatList
+          <Animated.FlatList
             ItemSeparatorComponent={() => <View style={styles.listSeparator} />}
             ListFooterComponent={renderFooter}
             ListHeaderComponent={renderHeader}
@@ -1460,7 +1490,7 @@ const ShortcutProfilesScreen = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[
               styles.listWrap,
-              isProfileBoostActive && { paddingBottom: dimensions[22] },
+              isProfileBoostActive && { paddingBottom: dimensions[24] },
             ]}
             refreshControl={
               <RefreshControl

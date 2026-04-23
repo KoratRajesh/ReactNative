@@ -43,7 +43,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   blurListWrap: {
-    paddingBottom: 600,
+    // paddingBottom: 600,
+    paddingBottom: dimensions[36],
     paddingTop: dimensions[4],
   },
   blurProfileInfoWrap: {
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.arcticBlue,
     borderBottomLeftRadius: 12,
     borderTopLeftRadius: 12,
-    bottom: dimensions[5],
+    bottom: dimensions[20],
     justifyContent: 'center',
     padding: dimensions[1.5],
     position: 'absolute',
@@ -245,7 +246,8 @@ const styles = StyleSheet.create({
   listHeaderIcon: { aspectRatio: 1, height: 20 },
   listSeparator: { height: 16 },
   listWrap: {
-    paddingBottom: dimensions[5],
+    // paddingBottom: dimensions[5],
+    paddingBottom: dimensions[36],
     paddingHorizontal: dimensions[5],
   },
   lockIconWrap: {

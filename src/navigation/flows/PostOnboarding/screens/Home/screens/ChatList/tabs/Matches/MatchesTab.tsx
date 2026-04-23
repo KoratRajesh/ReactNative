@@ -389,7 +389,7 @@ const AskAiFloatingButton = React.memo(
           paddingVertical: dimensions[2],
           paddingHorizontal: dimensions[3],
           position: 'absolute',
-          bottom: dimensions[5],
+          bottom: dimensions[20],
           right: dimensions[4],
           backgroundColor: colors.primary.blueShadesBlue_3,
           borderRadius: borderRadii.lg,

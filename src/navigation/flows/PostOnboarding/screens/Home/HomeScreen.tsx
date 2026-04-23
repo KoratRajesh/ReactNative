@@ -5,7 +5,7 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
-  AIBotFlow,
+  // AIBotFlow,
   AISearchScreen,
   ChatListScreen,
   MeetScreen,
@@ -1035,7 +1035,7 @@ const HomeScreen = ({ navigation }: Props) => {
                   initialParams={{ source: 'GLOBAL' }}
                   name="AiSearch"
                 />
-                <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
+                {/* <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" /> */}
                 <HomeScreenTabs.Screen
                   component={SchmoozedYouMatchesScreen}
                   name="SchmoozedYou"

@@ -9,25 +9,36 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 export const getDynamicIconWidth = (totalTabs: number) =>
   (SCREEN_WIDTH - 56) / (totalTabs || 5);
 const ICON_HEIGHT = 36;
+const bgColor = '#E4FF941C';
+const bgColor2 = '#364546';
 
 const styles = StyleSheet.create({
-  activeIconButton: {
+  bgNormal: {
     backgroundColor: colors.greenShades.greenDull2 + convertBase100ToHex(40),
   },
   bgOverlay: StyleSheet.absoluteFillObject,
+  bgSelected: {
+    backgroundColor: bgColor,
+  },
   capsuleContainer: {
     alignItems: 'center',
-    backgroundColor: colors.greenShades.gShadesGreen_8,
-    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.full,
     borderWidth: 0.8,
-    elevation: 8,
     flexDirection: 'row',
+    overflow: 'hidden',
     padding: 6,
-    shadowColor: colors.common.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
+  },
+  capsuleDark: {
+    backgroundColor: bgColor2,
+    borderColor: bgColor2,
+  },
+  capsuleLight: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.divider.dividerBlueDiv,
+  },
+  flexRow: {
+    flexDirection: 'row',
+    zIndex: 10,
   },
   floatingButton: {
     alignItems: 'center',
@@ -52,6 +63,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     // height: BUTTON_HEIGHT,
     // justifyContent: 'space-between',
+  },
+  selectionBackground: {
+    borderRadius: borderRadii.lg,
+    height: ICON_HEIGHT,
+    left: 0,
+    position: 'absolute',
+    top: 0,
+    zIndex: -1,
   },
   tabBar: {
     // paddingHorizontal: 8,
