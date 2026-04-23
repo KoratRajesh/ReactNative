@@ -104,17 +104,18 @@ const handleLogout = () => {
   primitiveStorage.set(StorageKeys.Is401BlockedTimestamp, Date.now());
 };
 
+let _runningTokenRefreshPromise: Promise<RefreshTokenResponse> | null = null;
+
 const getRefreshTokenClosure = () => {
-  let runningPromise: Promise<RefreshTokenResponse> | null = null;
   return async (
     authToken: string,
     refreshToken: string
   ): Promise<RefreshTokenResponse> => {
-    if (runningPromise) {
-      return runningPromise;
+    if (_runningTokenRefreshPromise) {
+      return _runningTokenRefreshPromise;
     }
 
-    runningPromise = (async () => {
+    _runningTokenRefreshPromise = (async () => {
       try {
         const isLoggedOut = primitiveStorage.getNumber(
           StorageKeys.Is401BlockedTimestamp
@@ -191,16 +192,19 @@ const getRefreshTokenClosure = () => {
       } catch (error) {
         throw error instanceof Error ? error : new Error(String(error));
       } finally {
-        runningPromise = null;
+        _runningTokenRefreshPromise = null;
       }
     })();
 
-    return runningPromise;
+    return _runningTokenRefreshPromise;
   };
 };
 
 const fetchRefreshToken = getRefreshTokenClosure();
 export { fetchRefreshToken };
+
+import { registerOtelRefreshGetter } from '../../otel';
+registerOtelRefreshGetter(() => _runningTokenRefreshPromise);
 
 const getDefaultExpiryTime = (): number => {
   const currentTimeMs = Date.now();

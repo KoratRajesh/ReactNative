@@ -16,6 +16,7 @@ import {
   ExportResultCode,
   W3CBaggagePropagator,
   W3CTraceContextPropagator,
+  type ExportResult,
 } from '@opentelemetry/core';
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
@@ -31,6 +32,7 @@ import {
   ConsoleLogRecordExporter,
   LoggerProvider,
   SimpleLogRecordProcessor,
+  type SdkLogRecord,
 } from '@opentelemetry/sdk-logs';
 import {
   MeterProvider,
@@ -41,6 +43,7 @@ import {
 import {
   BatchSpanProcessor,
   ConsoleSpanExporter,
+  type ReadableSpan,
   type SpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
 import { WebTracerProvider } from '@opentelemetry/sdk-trace-web';
@@ -52,6 +55,7 @@ import {
   ATTR_SERVICE_VERSION,
 } from '@opentelemetry/semantic-conventions';
 import NetInfo from '@react-native-community/netinfo';
+import { primitiveStorage, StorageKeys } from '@storage';
 import { AppState, Platform } from 'react-native';
 import BackgroundTimer from 'react-native-background-timer';
 import DeviceInfo from 'react-native-device-info';
@@ -116,6 +120,32 @@ export const getOtelUserAttributes = (): Record<string, string> => {
   return base;
 };
 
+// ─── Dynamic OTLP auth headers ────────────────────────────────────────────────
+
+// Mutable object whose reference is captured by wrapStaticHeadersInFunction.
+// Updated just before each export call so sendWithHttp always spreads fresh values.
+const _liveHeaders: Record<string, string> = {};
+
+// Registered by ApiClient to expose whether a token rotation is in flight.
+// otel.ts cannot import ApiClient (circular dep), so ApiClient calls this instead.
+type RefreshGetter = () => Promise<unknown> | null;
+let _refreshGetter: RefreshGetter | null = null;
+
+export function registerOtelRefreshGetter(fn: RefreshGetter): void {
+  _refreshGetter = fn;
+}
+
+async function resolveOtelHeaders(): Promise<void> {
+  const pending = _refreshGetter?.();
+  if (pending) await pending;
+  const token = primitiveStorage.getString(StorageKeys.AuthToken);
+  if (token) {
+    _liveHeaders['authorization'] = token;
+  } else {
+    delete _liveHeaders['authorization'];
+  }
+}
+
 // ─── UserSpanProcessor ───────────────────────────────────────────────────────
 // Injects user.id into every span so traces are filterable by user.
 
@@ -156,6 +186,29 @@ const resource = defaultResource().merge(
   })
 );
 
+// ─── Auth-aware exporter subclasses ──────────────────────────────────────────
+// Each override awaits resolveOtelHeaders() so _liveHeaders is fresh before the
+// transport reads it. Content-Type is injected by the exporter's requiredHeaders
+// and is unaffected by _liveHeaders.
+
+class AuthAwareOTLPTraceExporter extends OTLPTraceExporter {
+  export(spans: ReadableSpan[], cb: (r: ExportResult) => void): void {
+    resolveOtelHeaders().then(() => super.export(spans, cb));
+  }
+}
+
+class AuthAwareOTLPLogExporter extends OTLPLogExporter {
+  export(records: SdkLogRecord[], cb: (r: ExportResult) => void): void {
+    resolveOtelHeaders().then(() => super.export(records, cb));
+  }
+}
+
+class AuthAwareOTLPMetricExporter extends OTLPMetricExporter {
+  export(metrics: ResourceMetrics, cb: (r: ExportResult) => void): void {
+    resolveOtelHeaders().then(() => super.export(metrics, cb));
+  }
+}
+
 // ─── Traces ───────────────────────────────────────────────────────────────────
 
 const tracerProvider = new WebTracerProvider({
@@ -164,9 +217,9 @@ const tracerProvider = new WebTracerProvider({
     new UserSpanProcessor(),
     ...(__DEV__ ? [new BatchSpanProcessor(new ConsoleSpanExporter())] : []),
     new BatchSpanProcessor(
-      new OTLPTraceExporter({
+      new AuthAwareOTLPTraceExporter({
         url: `${OTEL_URL}/v1/traces`,
-        headers: { 'Content-Type': 'application/json' },
+        headers: _liveHeaders,
       })
     ),
   ],
@@ -231,9 +284,9 @@ const meterProvider = new MeterProvider({
         ]
       : []),
     new PeriodicExportingMetricReader({
-      exporter: new OTLPMetricExporter({
+      exporter: new AuthAwareOTLPMetricExporter({
         url: `${OTEL_URL}/v1/metrics`,
-        headers: { 'Content-Type': 'application/json' },
+        headers: _liveHeaders,
       }),
       exportIntervalMillis: METRIC_EXPORT_INTERVAL_MS,
     }),
@@ -252,9 +305,9 @@ const loggerProvider = new LoggerProvider({
       ? [new SimpleLogRecordProcessor(new ConsoleLogRecordExporter())]
       : []),
     new BatchLogRecordProcessor(
-      new OTLPLogExporter({
+      new AuthAwareOTLPLogExporter({
         url: `${OTEL_URL}/v1/logs`,
-        headers: { 'Content-Type': 'application/json' },
+        headers: _liveHeaders,
       })
     ),
   ],
