@@ -628,7 +628,10 @@ const NoSchmoozedYouMatchesLayer = () => {
       <Show
         when={nudgeCards.length > 0 && !pokeProfiles?.length}
         fallback={
-          <View style={{ flex: 1 }} onLayout={onLayoutWrapper}>
+          <View
+            style={{ flex: 1, paddingBottom: dimensions[10] }}
+            onLayout={onLayoutWrapper}
+          >
             <Animated.View
               style={[
                 styles.cardWrapper,
@@ -681,7 +684,9 @@ const NoSchmoozedYouMatchesLayer = () => {
           </View>
         }
       >
-        <View style={styles.noMatchesWrapper}>
+        <View
+          style={[styles.noMatchesWrapper, { paddingBottom: dimensions[10] }]}
+        >
           <View style={styles.noMatchesHeaderWrapper}>
             <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
               <View style={{ paddingTop: 20 }}>
