@@ -2,7 +2,6 @@ import {
   ANIMATION_CONFIGS,
   BottomSheetModal,
   BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import type { Props, Ref } from './types';
 
@@ -10,12 +9,11 @@ import Backdrop from '../Backdrop';
 import { ReduceMotion } from 'react-native-reanimated';
 import Show from '../../Show';
 import { dimensions } from '@foundation';
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import styles from './styles';
 import { useBottomSheetBackHandler } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const BOTTOM_SHEET_SNAP_POINTS = ['CONTENT_HEIGHT'];
 const animationConfig = {
   ...ANIMATION_CONFIGS,
   reduceMotion: ReduceMotion.Never,
@@ -30,39 +28,35 @@ const BottomSheet = forwardRef<Ref, Props>(
       disableBottomPadding = false,
       paddingBottom = dimensions[8],
       autoClose = true,
+      elevation,
       ...props
     },
     ref
   ) => {
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints ?? BOTTOM_SHEET_SNAP_POINTS);
-
+    const internalRef = useRef<Ref>(null);
     const { bottom } = useSafeAreaInsets();
-    const { handleSheetPositionChange } = useBottomSheetBackHandler(ref);
+    const { handleSheetPositionChange } =
+      useBottomSheetBackHandler(internalRef);
     const bottomSheetContentStyle = {
       paddingBottom: disableBottomPadding ? 0 : Math.max(bottom, paddingBottom),
       flex: 1,
     };
 
-    const animatedProps = snapPoints
-      ? null
-      : {
-          contentHeight: animatedContentHeight,
-          handleHeight: animatedHandleHeight,
-        };
+    useImperativeHandle(ref, () => ({
+      ...internalRef.current!,
+      dismiss: () => {
+        setTimeout(() => internalRef.current?.dismiss(), 200);
+      },
+    }));
 
-    // Only render the basic components when snap points are provided.
     return (
       <BottomSheetModal
-        ref={ref}
+        ref={internalRef}
         animationConfigs={animationConfig}
+        enableDynamicSizing={!snapPoints}
         handleIndicatorStyle={styles.handle}
         keyboardBlurBehavior="restore"
-        snapPoints={snapPoints ?? animatedSnapPoints}
+        snapPoints={snapPoints}
         style={snapPoints ? null : bottomSheetContentStyle}
         backdropComponent={(props) => (
           <Backdrop
@@ -71,15 +65,14 @@ const BottomSheet = forwardRef<Ref, Props>(
             pressBehaviour={pressBehaviour}
           />
         )}
+        containerStyle={
+          elevation != null ? { elevation, zIndex: elevation } : undefined
+        }
         onChange={autoClose ? handleSheetPositionChange : undefined}
         {...props}
-        {...animatedProps}
       >
         <Show fallback={children} when={!snapPoints}>
-          <BottomSheetView
-            style={bottomSheetContentStyle}
-            onLayout={handleContentLayout}
-          >
+          <BottomSheetView style={bottomSheetContentStyle}>
             {children}
           </BottomSheetView>
         </Show>

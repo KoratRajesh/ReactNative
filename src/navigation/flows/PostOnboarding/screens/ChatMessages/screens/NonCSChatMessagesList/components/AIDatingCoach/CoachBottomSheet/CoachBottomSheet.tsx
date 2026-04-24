@@ -2,7 +2,6 @@ import {
   ANIMATION_CONFIGS,
   BottomSheetModal,
   BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BotIcon, BottomSheetRef, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -106,24 +105,14 @@ interface Props {
 
 const CoachBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
   ({ onPressAskMeAnything, onPressPickupLineOption, onDismiss }, ref) => {
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
-
-    const animatedProps = {
-      contentHeight: animatedContentHeight,
-      handleHeight: animatedHandleHeight,
-    };
     return (
       <BottomSheetModal
         ref={ref}
         enableDismissOnClose
+        enableDynamicSizing
         enableHandlePanningGesture
         enablePanDownToClose
-        snapPoints={animatedSnapPoints}
+        backgroundStyle={{}}
         style={{ flex: 1 }}
         animationConfigs={{
           ...ANIMATION_CONFIGS,
@@ -139,14 +128,11 @@ const CoachBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
           width: dimensions[15],
         }}
         onDismiss={onDismiss}
-        {...animatedProps}
-        backgroundStyle={{}}
       >
         <BottomSheetView
           style={{
             flex: 1,
           }}
-          onLayout={handleContentLayout}
         >
           <View
             style={{

@@ -6,7 +6,6 @@ import {
   ANIMATION_CONFIGS,
   BottomSheetModal,
   BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BottomSheetRef, StyledText } from '@components';
 import { Dimensions, View } from 'react-native';
@@ -44,19 +43,7 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
     },
     ref
   ) => {
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
-
     const [currentIndex, setCurrentIndex] = useState(0);
-
-    const animatedProps = {
-      contentHeight: animatedContentHeight,
-      handleHeight: animatedHandleHeight,
-    };
 
     const aiResponses = responses?.filter((a) => a.sender === 0);
     const humanResponses = responses?.filter((a) => a.sender !== 0) || [];
@@ -69,9 +56,9 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
       <BottomSheetModal
         ref={ref}
         enableDismissOnClose
+        enableDynamicSizing
         enableHandlePanningGesture
         enablePanDownToClose
-        snapPoints={animatedSnapPoints}
         style={{ flex: 1 }}
         animationConfigs={{
           ...ANIMATION_CONFIGS,
@@ -80,6 +67,9 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
         backdropComponent={(props) => (
           <Backdrop {...props} opacity={0.4} pressBehaviour={'close'} />
         )}
+        backgroundStyle={{
+          backgroundColor: colors.common.white,
+        }}
         handleIndicatorStyle={{
           backgroundColor: colors.primary.blueShadesBlue_9,
           height: dimensions[1.5],
@@ -87,12 +77,8 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
           width: dimensions[15],
         }}
         onDismiss={onDismiss}
-        {...animatedProps}
-        backgroundStyle={{
-          backgroundColor: colors.common.white,
-        }}
       >
-        <BottomSheetView style={{ flex: 1 }} onLayout={handleContentLayout}>
+        <BottomSheetView style={{ flex: 1 }}>
           <View>
             <Bubble
               isSentBySelf

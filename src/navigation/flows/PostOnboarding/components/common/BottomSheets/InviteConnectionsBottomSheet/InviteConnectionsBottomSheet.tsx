@@ -5,7 +5,6 @@ import {
   ANIMATION_CONFIGS,
   BottomSheetModal,
   BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { useAuth, useContactsDiscoveryQuery } from '@hooks';
 import { ContactsManager } from '@managers';
@@ -51,17 +50,6 @@ const InviteConnectionsBottomSheet = forwardRef<
   const { data, isFetching, isLoading } = useContactsDiscoveryQuery({
     enabled: enableContactDiscovery,
   });
-
-  const {
-    animatedHandleHeight,
-    animatedSnapPoints,
-    animatedContentHeight,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
-  const animatedProps = {
-    contentHeight: animatedContentHeight,
-    handleHeight: animatedHandleHeight,
-  };
 
   const bottomSheetContentStyle = {
     flex: 1,
@@ -177,24 +165,19 @@ const InviteConnectionsBottomSheet = forwardRef<
   return (
     <BottomSheetModal
       ref={ref}
+      enableDynamicSizing
       enablePanDownToClose
       animationConfigs={animationConfig}
       handleIndicatorStyle={styles.handle}
-      snapPoints={animatedSnapPoints}
+      backdropComponent={(props) => (
+        <Backdrop {...props} opacity={0.6} pressBehaviour={'close'} />
+      )}
       backgroundStyle={{
         backgroundColor: colors.common.white,
       }}
       onChange={handleChange}
-      {...animatedProps}
-      //   onChange={onChangeIndex}
-      backdropComponent={(props) => (
-        <Backdrop {...props} opacity={0.6} pressBehaviour={'close'} />
-      )}
     >
-      <BottomSheetView
-        style={bottomSheetContentStyle}
-        onLayout={handleContentLayout}
-      >
+      <BottomSheetView style={bottomSheetContentStyle}>
         <View
           style={{
             width: Dimensions.get('screen').width,

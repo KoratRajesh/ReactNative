@@ -32,7 +32,6 @@ import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUp
 import { navigate } from '@navigation/NavigationService';
 import styles from './styles';
 import { uploadImageToS3 } from '@api';
-import { useAnimatedStyle } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useQueryClient } from '@providers';
@@ -53,11 +52,9 @@ const ProfileInfoCard = () => {
   // const [bsCardY, setBsCardY] = useState<number>(0);
 
   const { top } = useSafeAreaInsets();
-  const wrapperStyle = useAnimatedStyle(() => {
-    return {
-      paddingTop: Math.max(top, dimensions[12]),
-    };
-  });
+  const wrapperStyle = {
+    paddingTop: Math.max(top, dimensions[12]),
+  };
 
   // const introShown = !!config?.userAppConfig?.behaviorScore?.introShown;
   // const bookmarkIntroShown =

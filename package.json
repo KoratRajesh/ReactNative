@@ -44,7 +44,7 @@
     "@daily-co/react-native-webrtc": "124.0.6-daily.1",
     "@getlimelight/sdk": "^0.3.1",
     "@giphy/react-native-sdk": "3.2.4",
-    "@gorhom/bottom-sheet": "^4.6.1",
+    "@gorhom/bottom-sheet": "^5.2.10",
     "@gorhom/portal": "^1.0.14",
     "@growthbook/growthbook": "^1.6.0",
     "@growthbook/growthbook-react": "^1.6.0",

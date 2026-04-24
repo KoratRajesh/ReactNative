@@ -2,7 +2,6 @@ import {
   ANIMATION_CONFIGS,
   BottomSheetModal,
   BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { colors, dimensions } from '@foundation';
 
@@ -35,29 +34,18 @@ const PickupLineBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
     },
     ref
   ) => {
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
-
     const { data: flirtData } = useChatroomAIFlirtDataQuery({
       chatroomId: chatroomId,
       sessionId: sessionId,
     });
 
-    const animatedProps = {
-      contentHeight: animatedContentHeight,
-      handleHeight: animatedHandleHeight,
-    };
     return (
       <BottomSheetModal
         ref={ref}
         enableDismissOnClose
+        enableDynamicSizing
         enableHandlePanningGesture
         enablePanDownToClose
-        snapPoints={animatedSnapPoints}
         style={{ flex: 1 }}
         animationConfigs={{
           ...ANIMATION_CONFIGS,
@@ -66,6 +54,9 @@ const PickupLineBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
         backdropComponent={(props) => (
           <Backdrop {...props} opacity={0.4} pressBehaviour={'close'} />
         )}
+        backgroundStyle={{
+          backgroundColor: colors.common.white,
+        }}
         handleIndicatorStyle={{
           backgroundColor: colors.primary.blueShadesBlue_9,
           height: dimensions[1.5],
@@ -73,16 +64,11 @@ const PickupLineBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
           width: dimensions[15],
         }}
         onDismiss={onDismiss}
-        {...animatedProps}
-        backgroundStyle={{
-          backgroundColor: colors.common.white,
-        }}
       >
         <BottomSheetView
           style={{
             flex: 1,
           }}
-          onLayout={handleContentLayout}
         >
           <View
             style={{
