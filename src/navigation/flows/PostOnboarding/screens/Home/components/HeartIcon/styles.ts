@@ -7,18 +7,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.semantics.cinnamonRed,
     borderRadius: borderRadii.full,
-    height: '100%',
     justifyContent: 'center',
-    paddingHorizontal: 3,
-    width: '100%',
+    paddingHorizontal: 2,
   },
   wrapper: {
-    backgroundColor: colors.greenShades.gShadesGreen_9,
     borderRadius: borderRadii.full,
-    left: 15,
-    // padding: 1.6,
+    padding: 1,
     position: 'absolute',
-    top: -3,
+    right: -6,
+    top: -4,
   },
 });
 

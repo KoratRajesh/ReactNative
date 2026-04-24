@@ -1637,14 +1637,6 @@ const AISearchScreen = ({ navigation, route }) => {
                   backgroundColor: colors.background.arcticBlue,
                   paddingBottom: dimensions[4],
                   gap: dimensions[6],
-                  // elevation: 5,
-                  // shadowColor: SHADOW_COLOR,
-                  // shadowOffset: {
-                  //   width: 0,
-                  //   height: 0,
-                  // },
-                  // shadowOpacity: 0.32,
-                  // shadowRadius: 8,
                 },
                 source != 'GLOBAL'
                   ? {
@@ -1662,7 +1654,7 @@ const AISearchScreen = ({ navigation, route }) => {
               }}
             >
               <View style={styles.headerContainer}>
-                {(sourceForEvent !== 'Nav Bar Menu' || !initialSearchView) && (
+                {(sourceForEvent !== undefined || !initialSearchView) && (
                   <Pressable
                     onPress={() => {
                       if (initialSearchView) {

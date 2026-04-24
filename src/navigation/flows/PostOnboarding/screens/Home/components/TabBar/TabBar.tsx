@@ -16,7 +16,6 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 
-import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
@@ -55,7 +54,6 @@ const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   Meet: MeetIcon,
   AiSearch: AiSearchIcon,
   Shortcut: ShortcutIcon,
-  AIBot: BotIcon,
   SchmoozedYou: HeartIcon,
   ChatList: ChatIcon,
 };
@@ -237,9 +235,9 @@ const TabBar = ({ navigation, state }: Props) => {
   const { mutate: initMutate } = useInitDataMutation();
   const { data: profileBoostData } = useProfileBoostQuery({});
 
-  const hideNewTag = useMemo(() => {
-    return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
-  }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
+  // const hideNewTag = useMemo(() => {
+  //   return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
+  // }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
 
   // const hideAIBotNewTag = useMemo(() => {
   //   return true;
@@ -487,6 +485,9 @@ const TabBar = ({ navigation, state }: Props) => {
       });
 
       const isShortcutTab = route.name === 'Shortcut';
+      const isMeetTab = route.name === 'Meet';
+      const isAiSearchTab = route.name === 'AiSearch';
+      const today = new Date().toISOString().split('T')[0];
 
       if (!['ChatList', 'MemeSwipe', 'SchmoozedYou'].includes(route.name)) {
         AnalyticsManager.logEvent({
@@ -503,8 +504,20 @@ const TabBar = ({ navigation, state }: Props) => {
           },
         });
       }
-      if (isShortcutTab && !hideNewTag) {
-        initMutate({ hideShortcutTabNewTag: true });
+      if (
+        isShortcutTab &&
+        configData?.userAppConfig?.shortcutTabClickedDate !== today
+      ) {
+        initMutate({ shortcutTabClickedDate: today });
+      }
+      if (
+        isMeetTab &&
+        configData?.userAppConfig?.meetTabClickedDate !== today
+      ) {
+        initMutate({ meetTabClickedDate: today });
+      }
+      if (isAiSearchTab && !configData?.userAppConfig?.hideAiSearchStar) {
+        initMutate({ hideAiSearchStar: true });
       }
 
       if (!isActive && !event.defaultPrevented) {

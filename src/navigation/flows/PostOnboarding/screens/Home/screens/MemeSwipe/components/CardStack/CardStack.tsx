@@ -21,14 +21,14 @@ import {
 } from 'react';
 import { useFetchReferralCard, useShortcutConfigInfo } from '@hooks';
 
-import AICompanionIntroCard from '../AICompanionIntroCard';
-import AiProfileIntroCard from '../AiProfileIntroCard';
+// import AICompanionIntroCard from '../AICompanionIntroCard';
+// import AiProfileIntroCard from '../AiProfileIntroCard';
 import BlindDateSurveyCard from '../BlindDateSurveyCard';
 import BoostIntroCard from '../BoostIntroCard/BoostIntroCard';
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import { CuratedProfilesCard } from '../CuratedProfilesCard';
 import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
-import FreeComplimentsCard from '../FreeComplimentsCard';
+// import FreeComplimentsCard from '../FreeComplimentsCard';
 import GlobalAiSearchIntroCard from '../../../Shortcut/components/GlobalAiSearchIntroCard';
 import { InterestSelectionCard } from '../intrests';
 import LastMemeCard from '../LastMemeCard';
@@ -359,11 +359,11 @@ const MemoizedCard = memo(
             />
           );
           break;
-        case 'free_compliment_card':
-          isSwipeDisabled = true;
-          enableAfterDelay = true;
-          renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
-          break;
+        // case 'free_compliment_card':
+        //   isSwipeDisabled = true;
+        //   enableAfterDelay = true;
+        //   renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
+        //   break;
         // case 'profile_rating_intro_card':
         //   isSwipeDisabled = true;
         //   enableAfterDelay = true;
@@ -404,16 +404,16 @@ const MemoizedCard = memo(
           enableAfterDelay = true;
           renderedCard = <BoostIntroCard isFirstCard={isFirstCard} />;
           break;
-        case 'ai_for_profile_card':
-          isSwipeDisabled = true;
-          enableAfterDelay = true;
-          renderedCard = <AiProfileIntroCard isFirstCard={isFirstCard} />;
-          break;
-        case 'ai_companion_intro_card':
-          isSwipeDisabled = true;
-          enableAfterDelay = true;
-          renderedCard = <AICompanionIntroCard isFirstCard={isFirstCard} />;
-          break;
+        // case 'ai_for_profile_card':
+        //   isSwipeDisabled = true;
+        //   enableAfterDelay = true;
+        //   renderedCard = <AiProfileIntroCard isFirstCard={isFirstCard} />;
+        //   break;
+        // case 'ai_companion_intro_card':
+        //   isSwipeDisabled = true;
+        //   enableAfterDelay = true;
+        //   renderedCard = <AICompanionIntroCard isFirstCard={isFirstCard} />;
+        //   break;
         case 'blind_date_survey_card':
           isSwipeDisabled = true;
           enableAfterDelay = true;

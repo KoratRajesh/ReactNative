@@ -64,6 +64,7 @@ import {
   AnalyticsManager,
   ContactsManager,
   EventEnum,
+  MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
 
@@ -102,7 +103,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 
-import { ForceVerificationModal, SchmoozedYouIntroduction } from './components';
+import { ForceVerificationModal } from './components';
 
 import {
   LocalIntervention,
@@ -635,7 +636,8 @@ const PostOnboardingFlow = () => {
 
   const [showMissingPhotoBlocker, setShowMissingPhotoBlocker] = useState(false);
 
-  const { refetch: refetchPokeProfiles } = useToPokeProfiles();
+  const { refetch: refetchPokeProfiles, data: pokeProfiles } =
+    useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
@@ -1073,51 +1075,56 @@ const PostOnboardingFlow = () => {
   //     insertRelegionSelectionCard();
   //   }, 1000);
   // }, [insertRelegionSelectionCard]);
+
+  const shorcutIntroMemecard = useCallback(() => {
+    const bucket = 'shortcut_intro_card';
+    const shortcutIntroCard: MemeSwipeableItem = {
+      id: -105,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: bucket,
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            shortcutIntroCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
   const shortcutActivity = useCallback(
     async (isForCreate: boolean) => {
       await refetchProfiles();
       if (isForCreate) {
         startTrackingShortcutTooltip();
-        const bucket = 'shortcut_intro_card';
-        const shortcutIntroCard: MemeSwipeableItem = {
-          id: -105,
-          hasAudio: false,
-          meta: '',
-          score: 0,
-          type: 'image',
-          tags: [],
-          bucket: bucket,
-          thumbnailUrl: '',
-          blurhash: '',
-          contentUrl: '',
-          isLastItem: false,
-          shareThumbnailUrl: '',
-          shareUrl: '',
-          isPromo: false,
-        };
-        client.setQueryData(
-          QueryKeyGenerator.SwipeableMemes(),
-          (oldData: SwipeableContentQueryData) => {
-            if (!oldData) return oldData;
-            if (oldData.list.some((item) => item.bucket === bucket)) {
-              return oldData;
-            }
-            const updatedList = oldData.list.filter(
-              (item) => item.bucket !== bucket
-            );
-            return {
-              ...oldData,
-              list: [
-                ...updatedList.slice(0, 1),
-                shortcutIntroCard,
-                ...updatedList.slice(1),
-              ],
-            };
-          }
-        );
+        shorcutIntroMemecard();
       }
     },
-    [client, refetchProfiles, startTrackingShortcutTooltip]
+    [refetchProfiles, shorcutIntroMemecard, startTrackingShortcutTooltip]
   );
 
   const handleGlobalAiSearchMemecard = useCallback(() => {
@@ -1155,7 +1162,7 @@ const PostOnboardingFlow = () => {
       }
     );
   }, [client]);
-  //Expand match filter Logic
+
   const addExpandMatchFilterCard = useCallback(() => {
     const bucket = 'expand_match_filter_card';
     const expandMatchFilterCard: MemeSwipeableItem = {
@@ -1278,12 +1285,97 @@ const PostOnboardingFlow = () => {
     );
   }, [client]);
 
+  const insertPokeIntroCard = useCallback(() => {
+    const bucket = 'poke_intro_card';
+    const pokeIntroCard: MemeSwipeableItem = {
+      id: -102,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: bucket,
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            pokeIntroCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
+  const insertBoostIntroCard = useCallback(() => {
+    const bucket = 'boost_intro_card';
+    const boostIntroCard: MemeSwipeableItem = {
+      id: -116,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: bucket,
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            boostIntroCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
   useEffect(() => {
+    if (!config || !user) return;
+    const daysSinceSignup = (config?.activityDateSet?.length ?? 1) - 1;
+    const sessionSwipeCount = MemeSwipeCountManager.swipeCount;
+    if (sessionSwipeCount !== 0) return;
+
+    // Priority 1: Matchmaker (Show as a 2nd meme card after onboarding)
     if (
       curatedForYou &&
-      config &&
-      !config.curatedProfilesIntroCardShown &&
-      !config.matchMakerIntroShown
+      !config?.curatedProfilesIntroCardShown &&
+      !config?.matchMakerIntroShown
     ) {
       const hasCuratedProfiles = (curatedForYou?.categories?.length ?? 0) > 0;
       if (hasCuratedProfiles) {
@@ -1295,11 +1387,32 @@ const PostOnboardingFlow = () => {
         insertMatchMakerIntroCard();
       }
     }
+    // Priority 2: People finder (After D0, D1 show as first meme card)
+    else if (daysSinceSignup >= 2 && !config?.globalAiSearchCardShown) {
+      handleGlobalAiSearchMemecard();
+    }
+    // Priority 3: Poke (Have suggestions? New session on 2nd meme swipe)
+    else if (
+      (pokeProfiles?.totalPokeSuggestionCount ?? 0) > 0 &&
+      !config?.poke?.showPokeIntro
+    ) {
+      insertPokeIntroCard();
+    }
+    // Priority 4: Shortcut (After ~30th meme swipe, if shortcut profiles available) //BE trigger
+    // Priority 5: Boost (D2 -> 2nd meme)
+    else if (daysSinceSignup === 2 && !config?.boostProfileIntroCardShown) {
+      insertBoostIntroCard();
+    }
   }, [
-    curatedForYou,
     config,
+    curatedForYou,
+    handleGlobalAiSearchMemecard,
+    insertBoostIntroCard,
     insertCuratedProfilesCard,
     insertMatchMakerIntroCard,
+    insertPokeIntroCard,
+    pokeProfiles?.totalPokeSuggestionCount,
+    user,
   ]);
 
   useEffect(() => {
@@ -1577,15 +1690,15 @@ const PostOnboardingFlow = () => {
         switch (interventionData.type) {
           case 'ADD_FREE_COMPLIMENT_CARD':
             {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showFreeComplimentCard: true,
-                  };
-                }
-              );
+              // client.setQueryData(
+              //   QueryKeyGenerator.Intervention(),
+              //   (data: InterventionQueryData) => {
+              //     return {
+              //       ...data,
+              //       showFreeComplimentCard: true,
+              //     };
+              //   }
+              // );
             }
             break;
           case 'SHOW_CHAT_INTERVENTION':
@@ -2133,12 +2246,12 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
           processNextIntervention();
           //TODO: Handle Next
-        } else if (interventionData.type === 'U1_AI_SEARCH') {
-          if (interventionData.subtype === 'SHOW_MEME_CARD_NUDGE') {
-            handleGlobalAiSearchMemecard();
-            consumeCurrentIntervention();
-            processNextIntervention();
-          }
+          // } else if (interventionData.type === 'U1_AI_SEARCH') {
+          //   if (interventionData.subtype === 'SHOW_MEME_CARD_NUDGE') {
+          //     handleGlobalAiSearchMemecard();
+          //     consumeCurrentIntervention();
+          //     processNextIntervention();
+          //   }
         } else if (interventionData.type == 'PROFILE_UPDATE_MEME_CARD') {
           if (interventionData.subtype === 'RELIGIOUS_BELIEF') {
             insertRelegionSelectionCard();
@@ -2361,7 +2474,7 @@ const PostOnboardingFlow = () => {
       refetchInsights,
       snapchatMutate,
       shortcutActivity,
-      handleGlobalAiSearchMemecard,
+      // handleGlobalAiSearchMemecard,
       insertRelegionSelectionCard,
       insertIntrestSelectionCard,
       addExpandMatchFilterCard,
@@ -3027,8 +3140,8 @@ const PostOnboardingFlow = () => {
     flow: 'NORMAL',
   });
 
-  const [showSchmoozedYouIntroduction, setShowSchmoozedYouIntroduction] =
-    useState(false);
+  // const [showSchmoozedYouIntroduction, setShowSchmoozedYouIntroduction] =
+  //   useState(false);
 
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
@@ -3250,12 +3363,12 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
 
-  const handleFreeComplimentNotifKilledMode = useCallback(() => {
-    addIntervention({
-      type: 'ADD_FREE_COMPLIMENT_CARD',
-      is_local: true,
-    } as LocalIntervention);
-  }, [addIntervention]);
+  // const handleFreeComplimentNotifKilledMode = useCallback(() => {
+  //   addIntervention({
+  //     type: 'ADD_FREE_COMPLIMENT_CARD',
+  //     is_local: true,
+  //   } as LocalIntervention);
+  // }, [addIntervention]);
 
   const todayDateString = new Date().toISOString().split('T')[0];
   const handleFreeComplimentNotifTap = useCallback(() => {
@@ -3587,7 +3700,7 @@ const PostOnboardingFlow = () => {
 
         switch (type) {
           case 'ENGAGEMENT_FREE_COMPLIMENT':
-            handleFreeComplimentNotifKilledMode();
+            // handleFreeComplimentNotifKilledMode();
             break;
           case 'curated_screen':
             navigation.navigate('Home', {
@@ -3651,7 +3764,7 @@ const PostOnboardingFlow = () => {
     [
       handleChatRouting,
       handleCommunityChatRouting,
-      handleFreeComplimentNotifKilledMode,
+      // handleFreeComplimentNotifKilledMode,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
       navigateToSchmoozedYouMatches,
@@ -3827,9 +3940,10 @@ const PostOnboardingFlow = () => {
           } else if (chatroom.type === 'FRIEND') {
             isFriendUnread = true;
           } else {
-            isMatchUnread = true;
             if (lastMessageDetails?.senderId === 18868) {
               isBooUnread = true;
+            } else {
+              isMatchUnread = true;
             }
           }
         }
@@ -3882,9 +3996,10 @@ const PostOnboardingFlow = () => {
         } else if (chatroom.type === 'FRIEND') {
           isFriendUnread = true;
         } else {
-          isMatchUnread = true;
           if (lastMessageDetails?.senderId === 18868) {
             isBooUnread = true;
+          } else {
+            isMatchUnread = true;
           }
         }
       }
@@ -4364,11 +4479,11 @@ const PostOnboardingFlow = () => {
     }
   };
 
-  const onPressSchmoozeTab = () => {
-    setShowSchmoozedYouIntroduction(false);
-    Toast.hide();
-    navigateToSchmoozedYouMatches();
-  };
+  // const onPressSchmoozeTab = () => {
+  //   setShowSchmoozedYouIntroduction(false);
+  //   Toast.hide();
+  //   navigateToSchmoozedYouMatches();
+  // };
 
   const onCloseInviteCrushModal = () => {
     setInviteCrushData((prev) => {

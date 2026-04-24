@@ -21,6 +21,8 @@ import { Show } from '@components';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
+const border1 = '#E3F1B5';
+const border2 = '#364546';
 
 const ChatIcon = ({ isActive, theme }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
@@ -122,6 +124,12 @@ const ChatIcon = ({ isActive, theme }: TabBarIconProps) => {
   });
 
   const lineFillColor = !isActive ? inactiveColor : activeColor;
+  const bgColor = isActive
+    ? border1
+    : isDark
+    ? border2
+    : colors.greenShades.gShadesGreen_8;
+
   return (
     <View style={{ aspectRatio: 1, width: dimensions[6] }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
@@ -171,13 +179,13 @@ const ChatIcon = ({ isActive, theme }: TabBarIconProps) => {
         <View
           style={{
             position: 'absolute',
-            backgroundColor: colors.greenShades.gShadesGreen_9,
+            backgroundColor: bgColor,
             borderRadius: borderRadii.full,
-            padding: 1.6,
-            height: dimensions[3],
-            width: dimensions[3],
-            right: -3,
-            top: -3,
+            height: 5,
+            aspectRatio: 1,
+            right: 2,
+            top: 0.5,
+            padding: 1,
           }}
         >
           <View
@@ -186,7 +194,7 @@ const ChatIcon = ({ isActive, theme }: TabBarIconProps) => {
               height: '100%',
               borderRadius: borderRadii.full,
               backgroundColor: colors.semantics.cinnamonRed,
-              padding: 1.6,
+              padding: 1,
             }}
           />
         </View>

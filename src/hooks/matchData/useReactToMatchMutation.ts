@@ -1,4 +1,4 @@
-import { InitData, MemeSwipeableItem, UserAppConfig } from '@types';
+import { InitData, UserAppConfig } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
@@ -12,7 +12,6 @@ import {
   ShortcutProfilesQueryData,
   useAuth,
   useFetchInitData,
-  useFetchSingleFlowProducts,
   useFetchSyBucketData,
   useInitDataMutation,
   useUserDetailsQuery,
@@ -29,12 +28,10 @@ import { AnalyticsManager } from '@managers';
 import useGlobalAISearch from './useGlobalAISearch';
 import { OracleCuratedForYouQueryData } from './useOracleCuratedForYouQuery';
 import { OracleRevealPendingMatchesPaginatedQueryData } from './useOracleRevealPendingMatchesPaginated';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { aiComplimentAction } from '@api/v1/match-assistant';
 import { useCallback } from 'react';
@@ -64,9 +61,6 @@ const useReactToMatchMutation = ({
   const { toggleVerificationFilter } = useFetchSyBucketData();
   const { data: userConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
-  });
-  const { data: products } = useFetchSingleFlowProducts({
-    flowName: ProductFlow.PurchaseFlow,
   });
   const queryClient = useQueryClient();
 
@@ -735,53 +729,6 @@ const useReactToMatchMutation = ({
         payload.payload.screenType === 'SCHMOOZED_YOU'
       ) {
         localUserAppConfig['firstChatroomId'] = payload.matchId.toString();
-      }
-
-      if (
-        config &&
-        !config.userAppConfig.boostProfileIntroCardShown &&
-        (products?.data.flowDetails[ProductFlow.PurchaseFlow]?.filter(
-          (item) => item.productDetails[0].groupType === 'BOOST_PROFILE'
-        ).length ?? 0) > 0
-      ) {
-        localUserAppConfig['boostProfileIntroCardShown'] = true;
-        const bucket = 'boost_intro_card';
-        const boostProfileIntroCard: MemeSwipeableItem = {
-          id: -101,
-          hasAudio: false,
-          meta: '',
-          score: 0,
-          type: 'image',
-          tags: [],
-          bucket: bucket,
-          thumbnailUrl: '',
-          blurhash: '',
-          contentUrl: '',
-          isLastItem: false,
-          shareThumbnailUrl: '',
-          shareUrl: '',
-          isPromo: false,
-        };
-        queryClient.setQueryData(
-          QueryKeyGenerator.SwipeableMemes(),
-          (oldData: SwipeableContentQueryData) => {
-            if (!oldData) return oldData;
-            if (oldData.list.some((item) => item.bucket === bucket)) {
-              return oldData;
-            }
-            const updatedList = oldData.list.filter(
-              (item) => item.bucket !== bucket
-            );
-            return {
-              ...oldData,
-              list: [
-                ...updatedList.slice(0, 1),
-                boostProfileIntroCard,
-                ...updatedList.slice(1),
-              ],
-            };
-          }
-        );
       }
 
       if (Object.keys(localUserAppConfig).length > 0) {

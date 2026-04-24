@@ -25,7 +25,7 @@ export type QueryData = {
     name: string;
     photoUrl: string;
   };
-  showFreeComplimentCard: boolean;
+  // showFreeComplimentCard: boolean;
   showRushedSwipesDetected: {
     showIntervention: boolean;
     oldScore: number;

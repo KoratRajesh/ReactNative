@@ -44,6 +44,13 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     padding: 4,
   },
+  withOutBlurView: {
+    bottom: 0,
+    left: 0,
+    padding: 16,
+    position: 'absolute',
+    right: 0,
+  },
 });
 
 export default styles;

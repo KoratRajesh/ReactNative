@@ -5,22 +5,29 @@ import Animated, {
 import { StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { borderRadii, colors } from '@foundation';
-
-import { StyledText } from '@components';
+import { StyledText, Show } from '@components';
 import type { TabBarIconProps } from '../types';
 import { useMemo } from 'react';
-import { useOracleCuratedForYouQuery } from '@hooks';
+import { useFetchInitData, useOracleCuratedForYouQuery } from '@hooks';
 import { useTabBarIconAnimation } from '../../hooks';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
+const border = '#49594E';
 
 const MeetIcon = ({ isActive, theme }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
   const { data } = useOracleCuratedForYouQuery({});
+  const { data: configData } = useFetchInitData({});
+  const today = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const meetTabClickedDate = useMemo(() => {
+    return configData?.userAppConfig?.meetTabClickedDate ?? '';
+  }, [configData?.userAppConfig?.meetTabClickedDate]);
+
   const hasMatches = useMemo(() => {
     if (!data) return false;
     return data.categories.some((category) => category.profiles.length > 0);
   }, [data]);
+  const isClickedToday = meetTabClickedDate === today;
 
   const count =
     data?.categories.reduce(
@@ -103,23 +110,54 @@ const MeetIcon = ({ isActive, theme }: TabBarIconProps) => {
           </ClipPath>
         </Defs>
       </Svg>
-      {hasMatches ? (
-        <View style={[styles.wrapper, { minWidth: 16 }]}>
-          <View style={styles.heartIcon}>
-            <View>
-              <StyledText
-                numberOfLines={1}
-                variant="c2-m"
-                style={{
-                  color: colors.common.white,
-                }}
-              >
-                {count > 99 ? '99+' : count}
-              </StyledText>
+      <Show when={hasMatches}>
+        <Show
+          when={isClickedToday}
+          fallback={
+            <View
+              style={[
+                styles.wrapper,
+                {
+                  minWidth: 14,
+                  backgroundColor: isDark
+                    ? border
+                    : colors.greenShades.gShadesGreen_9,
+                },
+              ]}
+            >
+              <View style={styles.heartIcon}>
+                <View>
+                  <StyledText
+                    variant="c2-m"
+                    style={{
+                      color: colors.common.white,
+                    }}
+                  >
+                    {count > 99 ? '99' : count}
+                  </StyledText>
+                </View>
+              </View>
             </View>
+          }
+        >
+          <View
+            style={{
+              position: 'absolute',
+              backgroundColor: isDark
+                ? border
+                : colors.greenShades.gShadesGreen_9,
+              borderRadius: borderRadii.full,
+              height: 5,
+              aspectRatio: 1,
+              right: 4,
+              top: 1,
+              padding: 1,
+            }}
+          >
+            <View style={styles.redDot} />
           </View>
-        </View>
-      ) : null}
+        </Show>
+      </Show>
     </View>
   );
 };
@@ -129,18 +167,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.semantics.cinnamonRed,
     borderRadius: borderRadii.full,
-    height: '100%',
     justifyContent: 'center',
-    paddingHorizontal: 3,
+    paddingHorizontal: 2,
+  },
+  redDot: {
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderRadius: borderRadii.full,
+    height: '100%',
+    padding: 1,
     width: '100%',
   },
   wrapper: {
-    backgroundColor: colors.greenShades.gShadesGreen_9,
     borderRadius: borderRadii.full,
-    left: 15,
-    // padding: 1.6,
+    padding: 1,
     position: 'absolute',
-    top: -3,
+    right: -8,
+    top: -4,
   },
 });
 

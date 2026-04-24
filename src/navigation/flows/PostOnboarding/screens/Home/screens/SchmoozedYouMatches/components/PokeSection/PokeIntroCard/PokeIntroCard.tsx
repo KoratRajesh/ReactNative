@@ -89,6 +89,7 @@ const PokeIntroCard = ({ isFirstCard }: Props) => {
           <PrimaryButton
             label="Try POKE now"
             size="lg"
+            variant="white"
             icon={
               <FastImage
                 style={{ width: 16, height: 16 }}
