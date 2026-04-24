@@ -1,3 +1,4 @@
+import getCommonHeaders from '@api/utils/getCommonHeaders';
 import {
   context,
   Context,
@@ -21,8 +22,6 @@ import {
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
-import { registerInstrumentations } from '@opentelemetry/instrumentation';
-import { FetchInstrumentation } from '@opentelemetry/instrumentation-fetch';
 import {
   defaultResource,
   resourceFromAttributes,
@@ -63,10 +62,10 @@ import 'react-native-get-random-values';
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
-const OTEL_URL = 'https://otel.schmooze.tech';
+const OTEL_URL = 'https://otel.schmooze.tech/collector';
 const SERVICE_NAME = 'schmooze';
 const SERVICE_VERSION = '1.0.0';
-const METRIC_EXPORT_INTERVAL_MS = __DEV__ ? 10_000 : 60_000;
+const METRIC_EXPORT_INTERVAL_MS = __DEV__ ? 60 * 60_000 : 60 * 60_000; // dev: 10s console, prod: 1h safety-net fallback
 
 // ─── Diagnostic logger (dev only) ────────────────────────────────────────────
 // DiagConsoleLogger uses console.debug which Hermes/Metro suppresses.
@@ -136,9 +135,14 @@ export function registerOtelRefreshGetter(fn: RefreshGetter): void {
 }
 
 async function resolveOtelHeaders(): Promise<void> {
+  console.log('>>resolveOtelHeaders called');
   const pending = _refreshGetter?.();
   if (pending) await pending;
-  const token = primitiveStorage.getString(StorageKeys.AuthToken);
+  const [commonHeaders, token] = await Promise.all([
+    getCommonHeaders(),
+    Promise.resolve(primitiveStorage.getString(StorageKeys.AuthToken)),
+  ]);
+  Object.assign(_liveHeaders, commonHeaders);
   if (token) {
     _liveHeaders['authorization'] = token;
   } else {
@@ -231,18 +235,6 @@ tracerProvider.register({
   }),
 });
 
-// Auto-instrument fetch (React Native's fetch is a polyfill over XHR,
-// so we instrument fetch only to avoid double spans).
-registerInstrumentations({
-  instrumentations: [
-    new FetchInstrumentation({
-      propagateTraceHeaderCorsUrls: /.*/,
-      clearTimingResources: false,
-      ignoreUrls: [OTEL_URL], // don't trace the OTel export calls themselves
-    }),
-  ],
-});
-
 // ─── Console metric exporter ─────────────────────────────────────────────────
 // ConsoleMetricExporter uses console.dir which Hermes/Metro suppresses.
 
@@ -308,7 +300,8 @@ const loggerProvider = new LoggerProvider({
       new AuthAwareOTLPLogExporter({
         url: `${OTEL_URL}/v1/logs`,
         headers: _liveHeaders,
-      })
+      }),
+      { scheduledDelayMillis: 60 * 60_000 }
     ),
   ],
 });
@@ -338,7 +331,6 @@ let activeScreenContext: Context = ROOT_CONTEXT;
 export const getActiveScreenContext = (): Context => activeScreenContext;
 
 export const recordScreenAppeared = (screenName: string): void => {
-  // End the previous screen span if still open
   activeScreenSpan?.end();
 
   activeScreenSpan = tracer.startSpan(`screen.${screenName}`, {
@@ -349,8 +341,11 @@ export const recordScreenAppeared = (screenName: string): void => {
     },
   });
 
-  // Store context so subsequent API calls can be attached as child spans
   activeScreenContext = trace.setSpan(context.active(), activeScreenSpan);
+
+  // Flush metrics and logs on screen navigation — ties export to user interaction.
+  meterProvider.forceFlush().catch(() => {});
+  loggerProvider.forceFlush().catch(() => {});
 };
 
 export const recordScreenDisappeared = (): void => {

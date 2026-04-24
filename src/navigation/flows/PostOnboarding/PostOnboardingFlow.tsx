@@ -2575,6 +2575,7 @@ const PostOnboardingFlow = () => {
       .doc(`${user?.userId ?? 0}`);
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
+      if (!doc.exists()) return;
       const data = doc.data();
       if (!data || !user) return;
 
