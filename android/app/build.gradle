@@ -83,6 +83,17 @@ def enableProguardInReleaseBuilds = (findProperty('android.enableProguardInRelea
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+// Exclude all org.tensorflow artifacts — replaced by com.google.ai.edge.litert equivalents.
+// aiphotopicker now uses litert-gpu which provides the same org.tensorflow.lite.gpu.* API.
+configurations.all {
+    exclude group: "org.tensorflow", module: "tensorflow-lite"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-api"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-gpu"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-gpu-api"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-support"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-support-api"
+}
+
 android {
     compileOptions {
         coreLibraryDesugaringEnabled true

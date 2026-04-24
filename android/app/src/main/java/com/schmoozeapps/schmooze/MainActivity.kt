@@ -148,9 +148,19 @@ class MainActivity : ReactActivity() {
   /**
    * Override onConfigurationChanged to handle configuration changes safely
    * when React Native might not be fully initialized yet.
+   *
+   * On release builds, R8 can eliminate the null check on mReactHost inside
+   * ReactHostDelegate.onHostConfigurationChanged, causing a NPE when AppCompat
+   * triggers this from onStart before the host is ready. The try-catch is a
+   * safety net alongside the ProGuard keep rules in proguard-rules.pro.
    */
   override fun onConfigurationChanged(newConfig: Configuration) {
-    super.onConfigurationChanged(newConfig)
+    try {
+      super.onConfigurationChanged(newConfig)
+    } catch (e: NullPointerException) {
+      // ReactHost not yet initialized during startup — safe to ignore,
+      // React Native will re-apply configuration on its next lifecycle event.
+    }
     val intent = Intent("onConfigurationChanged")
     intent.putExtra("newConfig", newConfig)
     this.sendBroadcast(intent)
