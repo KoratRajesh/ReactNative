@@ -65,6 +65,7 @@ const styles = StyleSheet.create({
   },
   noMatchesWrapper: {
     flex: 1,
+    paddingBottom: dimensions[14],
     paddingHorizontal: dimensions[5],
   },
   nudgeImage: {

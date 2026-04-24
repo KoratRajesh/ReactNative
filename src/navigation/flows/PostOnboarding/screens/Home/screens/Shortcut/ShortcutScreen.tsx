@@ -511,7 +511,7 @@ const ShortcutIntroView = ({
         />
       </View>
       <Show
-        when={!showIntro}
+        when={showIntro}
         fallback={
           <View style={styles.infoWrap}>
             <View style={{ gap: 12 }}>
