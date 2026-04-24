@@ -43,7 +43,7 @@ class AnalyticsManager {
 
   static initializeMixpanel = async () => {
     if (!this.mixPanelInitialised) {
-      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, false);
       AnalyticsManager.mixpanel.init();
       this.mixPanelInitialised = true;
     }
@@ -53,9 +53,9 @@ class AnalyticsManager {
       StorageKeys.IsOnboardingComplete
     );
 
-    const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+    // const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (isOnboardingCompleted) {
-      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, !!authToken);
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, false);
       AnalyticsManager.mixpanel.init();
       this.mixPanelInitialised = true;
     }
