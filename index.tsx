@@ -1,3 +1,7 @@
+import './src/otel'; // Initialize OpenTelemetry SDK as early as possible
+import { registerCrashHandlers, startAppLifecycleTracking } from './src/otel';
+registerCrashHandlers();
+startAppLifecycleTracking();
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import {
   ChatMessageMedia,
@@ -21,7 +25,7 @@ import { getDeviceKey } from '@utils';
 import messaging from '@react-native-firebase/messaging';
 import { registerRootComponent } from 'expo';
 // import { documentDirectory } from 'expo-file-system';
-import { toastConfig } from '@components';
+import { OtelErrorBoundary, toastConfig } from '@components';
 
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
@@ -105,10 +109,12 @@ const AppWithProviders = () => {
           <KeyboardProvider statusBarTranslucent>
             <PortalProvider>
               <GestureHandlerRootView style={{ flex: 1 }}>
-                <StrictMode>
-                  <App />
-                  <Toast config={toastConfig} />
-                </StrictMode>
+                <OtelErrorBoundary>
+                  <StrictMode>
+                    <App />
+                    <Toast config={toastConfig} />
+                  </StrictMode>
+                </OtelErrorBoundary>
               </GestureHandlerRootView>
             </PortalProvider>
           </KeyboardProvider>

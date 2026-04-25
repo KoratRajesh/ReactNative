@@ -3,15 +3,17 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { NetworkError, NetworkErrorHandler } from '@utils';
 /* eslint-disable no-control-regex */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { SpanStatusCode, trace } from '@opentelemetry/api';
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
 import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
+import { getOtelUserAttributes } from '../../otel';
 
-import Constants from 'expo-constants';
+import { rotateRefreshToken } from '@api';
+import remoteConfig from '@react-native-firebase/remote-config';
 import CryptoJS from 'crypto-js';
+import Constants from 'expo-constants';
 import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { rotateRefreshToken } from '@api';
 
 const rotateRefreshTokenResponse = {
   lastRotateRefreshAuthToken: '',
@@ -34,6 +36,44 @@ interface PendingRequest {
 const axiosClient = axios.create({
   timeout: 30000,
 });
+
+const otelTracer = trace.getTracer('schmooze-api');
+
+axiosClient.interceptors.request.use((config) => {
+  const method = (config.method ?? 'GET').toUpperCase();
+  const url = config.url ?? '';
+  const span = otelTracer.startSpan(`HTTP ${method} ${url}`, {
+    attributes: {
+      'http.method': method,
+      'http.url': url,
+      'request.request_id': config.headers?.['schmze-request-id'] ?? '',
+      ...getOtelUserAttributes(),
+    },
+  });
+  (config as any).__otelSpan = span;
+  return config;
+});
+
+axiosClient.interceptors.response.use(
+  (response) => {
+    const span = (response.config as any).__otelSpan;
+    if (span) {
+      span.setAttribute('http.status_code', response.status);
+      span.setStatus({ code: SpanStatusCode.OK });
+      span.end();
+    }
+    return response;
+  },
+  (error) => {
+    const span = error.config?.__otelSpan;
+    if (span) {
+      span.setAttribute('http.status_code', error.response?.status ?? 0);
+      span.setStatus({ code: SpanStatusCode.ERROR, message: error.message });
+      span.end();
+    }
+    throw error;
+  }
+);
 
 const PRE_LOGIN_API_PATHS = [
   '/iam-svc/v1/auth/authorize',
@@ -64,17 +104,18 @@ const handleLogout = () => {
   primitiveStorage.set(StorageKeys.Is401BlockedTimestamp, Date.now());
 };
 
+let _runningTokenRefreshPromise: Promise<RefreshTokenResponse> | null = null;
+
 const getRefreshTokenClosure = () => {
-  let runningPromise: Promise<RefreshTokenResponse> | null = null;
   return async (
     authToken: string,
     refreshToken: string
   ): Promise<RefreshTokenResponse> => {
-    if (runningPromise) {
-      return runningPromise;
+    if (_runningTokenRefreshPromise) {
+      return _runningTokenRefreshPromise;
     }
 
-    runningPromise = (async () => {
+    _runningTokenRefreshPromise = (async () => {
       try {
         const isLoggedOut = primitiveStorage.getNumber(
           StorageKeys.Is401BlockedTimestamp
@@ -151,16 +192,19 @@ const getRefreshTokenClosure = () => {
       } catch (error) {
         throw error instanceof Error ? error : new Error(String(error));
       } finally {
-        runningPromise = null;
+        _runningTokenRefreshPromise = null;
       }
     })();
 
-    return runningPromise;
+    return _runningTokenRefreshPromise;
   };
 };
 
 const fetchRefreshToken = getRefreshTokenClosure();
 export { fetchRefreshToken };
+
+import { registerOtelRefreshGetter } from '../../otel';
+registerOtelRefreshGetter(() => _runningTokenRefreshPromise);
 
 const getDefaultExpiryTime = (): number => {
   const currentTimeMs = Date.now();

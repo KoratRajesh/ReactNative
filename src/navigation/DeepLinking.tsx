@@ -1,4 +1,5 @@
 import * as Linking from 'expo-linking';
+import { recordScreenAppeared, recordScreenDisappeared } from '../otel';
 
 import { AppState, AppStateStatus } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -70,10 +71,9 @@ const DeepLinking = ({ children }: Props) => {
   const { mutate } = useSessionDetailMutation({});
   const onReady = useCallback(() => {
     if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
-      routeNameRef.current = {
-        name: navigationRef.current.getCurrentRoute()?.name || '',
-        time: new Date().getTime(),
-      };
+      const name = navigationRef.current.getCurrentRoute()?.name || '';
+      routeNameRef.current = { name, time: new Date().getTime() };
+      if (name) recordScreenAppeared(name);
     }
   }, []);
   const inValidateQuery = useCallback(() => {
@@ -149,6 +149,8 @@ const DeepLinking = ({ children }: Props) => {
     );
 
     if (previousRouteName !== currentRouteName) {
+      recordScreenDisappeared();
+      if (currentRouteName) recordScreenAppeared(currentRouteName);
       const timeOnLastScreen =
         new Date().getTime() - routeNameRef.current?.time;
       const prevData =

@@ -17,6 +17,7 @@ import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
 // import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
+import { getOtelUserAttributes, otelLog, SeverityNumber } from '../otel';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
@@ -149,6 +150,24 @@ class AnalyticsManager {
     if (this.eventCount % 5 == 0) {
       this.mixpanel.flush();
     }
+
+    const otelAttributes: Record<string, string | number | boolean> = {
+      'event.type': eventType,
+      'event.name': eventName,
+      ...getOtelUserAttributes(),
+    };
+    for (const [k, v] of Object.entries(combinedProperties)) {
+      if (
+        typeof v === 'string' ||
+        typeof v === 'number' ||
+        typeof v === 'boolean'
+      ) {
+        otelAttributes[k] = v;
+      } else if (v !== null && v !== undefined) {
+        otelAttributes[k] = JSON.stringify(v);
+      }
+    }
+    otelLog(`${eventType} : ${eventName}`, SeverityNumber.INFO, otelAttributes);
   };
 
   static resetProperties = () => {
