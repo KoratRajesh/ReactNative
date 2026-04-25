@@ -1,5 +1,5 @@
 export interface Props {
-  scrollBsSection: () => void;
+  // scrollBsSection: () => void;
 }
 
 export interface SubmitProps {

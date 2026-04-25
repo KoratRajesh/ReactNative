@@ -15,6 +15,7 @@ import ViewShot, { captureRef } from 'react-native-view-shot';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightShareUrlMutation,
+  useOracleCuratedForYouQuery,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import { useMemo, useRef, useState } from 'react';
@@ -43,10 +44,13 @@ const LatestInsightInfoPlCard = ({
   const feedbackInsighId = primitiveStorage.getNumber(
     MetaInfoStorageKeys.LastFeedbackInsightId
   );
+
+  const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const matchmakerInsight = curatedForYou?.matchmakerInsight;
   const selectedInsight = useMemo(() => {
     const allInsights =
       insights?.pages?.flatMap((page) => page.insights.all) ?? [];
-    if (allInsights.length === 0) return null;
+    if (allInsights.length === 0) return matchmakerInsight ?? null;
     const [first, second] = allInsights;
     const isNotRelatable = first.status === 'NOT_RELATABLE';
     const noFeedback = !feedbackInsighId || first.id !== feedbackInsighId;
@@ -54,7 +58,7 @@ const LatestInsightInfoPlCard = ({
       return second;
     }
     return first;
-  }, [insights, feedbackInsighId]);
+  }, [insights, feedbackInsighId, matchmakerInsight]);
 
   const haveFeedback =
     selectedInsight != null &&
@@ -272,7 +276,7 @@ const LatestInsightAddToProfileCard = ({
           </Show>
         </View>
         <View style={styles.insideWrap}>
-          <View style={styles.infoWrap}>
+          <Pressable style={styles.infoWrap} onPress={onTapViewPersonality}>
             <FastImage
               resizeMode="contain"
               source={{ uri: insight.graphic, cache: 'immutable' }}
@@ -292,7 +296,7 @@ const LatestInsightAddToProfileCard = ({
             >
               {insight.insightText}
             </StyledText>
-          </View>
+          </Pressable>
           <Divider color={colors.divider.dividerWhiteDiv} />
           <Pressable style={styles.buttonWrapper} onPress={onAddToProfile}>
             <Show

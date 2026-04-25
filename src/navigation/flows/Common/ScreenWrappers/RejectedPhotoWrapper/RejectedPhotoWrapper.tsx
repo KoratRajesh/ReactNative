@@ -214,7 +214,7 @@ const RejectedPhotoUploadScreen = ({
     }
     // bottomSheetRef.current?.present();
     optionsBottomSheetRef.current?.present();
-    setOperation('ADD');
+    setOperation?.('ADD');
     return;
   };
 

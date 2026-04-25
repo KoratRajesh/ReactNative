@@ -67,7 +67,9 @@ const initSdk = async () => {
   Adjust.initSdk(adjustConfig);
 };
 
-initSdk();
+// Defer SDK init so it doesn't compete with Realm + React Native bridge
+// startup for native memory on low-RAM devices (reduces libc SIGABRT on start).
+setTimeout(initSdk, 0);
 // Adjust.requestAppTrackingAuthorization((status) => {
 //   Adjust.getIdfa((idfa) => {
 //     console.log('idfa', idfa);
@@ -75,16 +77,18 @@ initSdk();
 //   });
 // });
 
-Adjust.getIdfv((a) => {
-  console.log('idfv', a);
-});
+setTimeout(() => {
+  Adjust.getIdfv((a) => {
+    console.log('idfv', a);
+  });
 
-Adjust.processAndResolveDeeplink(
-  new AdjustDeeplink('url'),
-  function (resolvedLink) {
-    console.log(`Resolved link = ${resolvedLink}`);
-  }
-);
+  Adjust.processAndResolveDeeplink(
+    new AdjustDeeplink('url'),
+    function (resolvedLink) {
+      console.log(`Resolved link = ${resolvedLink}`);
+    }
+  );
+}, 0);
 messaging().setBackgroundMessageHandler(onMessageReceived);
 
 const AppWithProviders = () => {

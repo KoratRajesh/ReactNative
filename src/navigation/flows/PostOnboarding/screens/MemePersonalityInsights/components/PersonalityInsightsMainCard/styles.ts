@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg,
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[6],
+    paddingVertical: dimensions[5],
     zIndex: 1,
   },
   gradientText: {
@@ -66,7 +66,8 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   graphics: {
-    height: dimensions[25],
+    alignSelf: 'flex-start',
+    height: dimensions[20],
   },
   headerTitleWrap: {
     alignItems: 'center',

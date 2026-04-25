@@ -43,6 +43,7 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
           onboarding_mode: userData?.flowName,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
           microphone_access_status: value,
           flow: 'chat',
           ...(properties ?? {}),

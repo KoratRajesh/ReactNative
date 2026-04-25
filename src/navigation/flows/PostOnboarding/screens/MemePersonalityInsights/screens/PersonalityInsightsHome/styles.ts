@@ -19,6 +19,9 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
+  bottomsheet: {
+    backgroundColor: colors.primary.blueShadesBlue_0,
+  },
   cardsWrap: {
     gap: 24,
     justifyContent: 'center',
@@ -26,9 +29,12 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   chip: {
+    alignItems: 'center',
     backgroundColor: colors.common.white + convertBase100ToHex(8),
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii['full'],
+    flexDirection: 'row',
+    gap: dimensions[1],
     padding: dimensions[2],
   },
   chipText: {
@@ -88,9 +94,6 @@ const styles = StyleSheet.create({
     color: colors.common.white,
   },
   headerWrap: {
-    left: 0,
-    position: 'absolute',
-    right: 0,
     zIndex: 2,
   },
   insideWrapper: {
@@ -105,7 +108,6 @@ const styles = StyleSheet.create({
     elevation: dimensions[1],
     flexDirection: 'row',
     gap: dimensions[3],
-    paddingBottom: dimensions[4],
     paddingLeft: dimensions[5],
     shadowColor: colors.common.black,
     shadowOffset: {
@@ -131,7 +133,7 @@ const styles = StyleSheet.create({
   },
   pagerWrap: { flex: 1 },
   pagerheader: {
-    gap: dimensions[3],
+    gap: dimensions[5],
     paddingRight: dimensions[5],
   },
   selectedChip: {
@@ -151,6 +153,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'absolute',
     top: -9999,
+  },
+  sheetHandle: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: 6,
+    opacity: 0.12,
+    width: 52,
   },
   tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
   titleImage: {

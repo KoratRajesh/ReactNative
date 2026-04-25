@@ -1,3 +1,4 @@
+import { EventEnum } from '@managers';
 import { SharedValue } from 'react-native-reanimated';
 
 export type Props = {
@@ -11,4 +12,9 @@ export type Props = {
   showAICompliment: boolean;
   isPendingMatchRec: boolean;
   showClose?: boolean;
+  logAction: (
+    eventType: EventEnum.MatchRecCard,
+    eventName: string,
+    properties?: Record<string, unknown>
+  ) => void;
 };

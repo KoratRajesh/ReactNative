@@ -237,13 +237,6 @@ setInterval(() => {
 
 const getRequestKey = (config: AxiosRequestConfig): string => {
   if (!config) {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ApiClientDuplicateRequest,
-      eventName: 'no config found',
-      properties: {
-        config,
-      },
-    });
     return '';
   }
 
@@ -408,12 +401,6 @@ const ApiClient = async <TResponse>(
         pendingRequests: Array.from(pendingRequests.keys()),
       };
 
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ApiClientDuplicateRequest,
-        eventName: 'Duplicate API Request',
-        properties,
-      });
-
       throw new Error(`Duplicate request skipped: ${requestKey}`);
     }
 
@@ -552,16 +539,16 @@ const ApiClient = async <TResponse>(
         },
       });
     } else {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ApiFailed,
-        eventName: 'api failed',
-        properties: {
-          apiPath: apiPath,
-          statusCode: statusCode,
-          errorResponse: err.response ? JSON.stringify(err.response) : '',
-          error: JSON.stringify(err),
-        },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.ApiFailed,
+      //   eventName: 'api failed',
+      //   properties: {
+      //     apiPath: apiPath,
+      //     statusCode: statusCode,
+      //     errorResponse: err.response ? JSON.stringify(err.response) : '',
+      //     error: JSON.stringify(err),
+      //   },
+      // });
     }
     const errorCodeMapping =
       NetworkErrorHandler.ErrorCodeMapping[statusCode] ?? NetworkError.NoAction;

@@ -100,6 +100,7 @@ const PersonalityInsightsField = ({
           insightText: insight.insightText,
           pattern: insight.pattern,
           isMothersDayInsight: insight.isMothersDayInsight,
+          source: insight.source,
         },
       },
     };

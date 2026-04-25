@@ -590,6 +590,7 @@ const BubbleContent = ({
                   id={meta?.userMemeInsights?.id}
                   insightText={meta?.userMemeInsights?.insightText}
                   pattern={meta?.userMemeInsights?.pattern}
+                  source={meta?.userMemeInsights?.source}
                   isMothersDayInsight={
                     meta?.userMemeInsights?.isMothersDayInsight
                   }
@@ -1361,6 +1362,7 @@ const BubbleContent = ({
                 id={compliment.meta?.userMemeInsights?.id}
                 insightText={compliment.meta?.userMemeInsights?.insightText}
                 pattern={compliment.meta?.userMemeInsights?.pattern}
+                source={compliment.meta?.userMemeInsights?.source}
                 highlightWords={
                   compliment.meta?.userMemeInsights?.highlightWords
                 }

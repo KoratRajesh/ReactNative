@@ -24,4 +24,5 @@ export type ProductNugdeProps = {
   targetGender?: string;
   isStatic?: boolean;
   undoProgress?: SharedValue<number>;
+  id?: number | string;
 };

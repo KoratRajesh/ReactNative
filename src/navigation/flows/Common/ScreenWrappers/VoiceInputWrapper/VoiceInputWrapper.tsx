@@ -44,9 +44,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import { Audio } from 'expo-av';
 import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
+import { CallIcon } from '@components/oasis/Icon/utils';
 import CryptoJS from 'crypto-js';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import NetInfo from '@react-native-community/netinfo';
 import { PipecatClient } from '@pipecat-ai/client-js';
 import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import Tip from '@components/oasis/Tooltip/Tip';
@@ -56,12 +58,10 @@ import { fetchRefreshToken } from '@api/utils/ApiClient';
 import getClientSignature from '@api/utils/getClientSignature';
 import getCommonHeaders from '@api/utils/getCommonHeaders';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
 import { useFocusEffect } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CallIcon } from '@components/oasis/Icon/utils';
 import { useSound } from '@hooks/useSound';
-import NetInfo from '@react-native-community/netinfo';
 
 const sounds = {
   ringingSound: require('@assets/sounds/Ringing.mp3'),
@@ -154,7 +154,6 @@ const VoiceInputWrapper = ({
   startAutomatically = false,
   onIntroFinished,
   onTalkToRiyaPress,
-  variant,
   onPressChat,
 }: VoiceInputWrapperProps) => {
   const navigation = useNavigation();
@@ -165,7 +164,7 @@ const VoiceInputWrapper = ({
   const introAnim = useSharedValue(0);
   const [isIntroFinished, setIsIntroFinished] = useState(false);
   const button1Title = 'Chat';
-  const button2Title = isResume ? 'Talk directly' : 'Talk directly'; //showResume
+  const button2Title = 'Talk';
 
   const onPressTalkToRiya = () => {
     onTalkToRiyaPress?.({ selected_cta: button2Title });
@@ -361,27 +360,16 @@ const VoiceInputWrapper = ({
   const pipecatClientRef = useRef<PipecatClient | null>(null);
   const lottieRef = useRef<AnimatedLottieView>(null);
 
-  const lastBotTranscriptRef = useRef('');
-  const lastSentRef = useRef('');
-  const messageQueueRef = useRef<string[]>([]);
-  const isAnimatingRef = useRef(false);
-
-  const processQueue = useCallback(() => {
-    if (isAnimatingRef.current || messageQueueRef.current.length === 0) {
-      return;
-    }
-
-    const nextMessage = messageQueueRef.current.shift();
-    if (nextMessage) {
-      isAnimatingRef.current = true;
-      setBotMessage(nextMessage);
-    }
-  }, []);
+  // Accumulates botTtsText tokens for token-based TTS fallback.
+  const pendingTextRef = useRef('');
+  // True while the bot's audio track is active.
+  const isSpeakingRef = useRef(false);
+  // True once botOutput has taken over display (blocks botTtsText from competing).
+  const hasTtsTextRef = useRef(false);
 
   const handleAnimationComplete = useCallback(() => {
-    isAnimatingRef.current = false;
-    processQueue();
-  }, [processQueue]);
+    // No queue to drain — next text arrives via botStartedSpeaking.
+  }, []);
 
   const [connected, setConnected] = useState(false);
 
@@ -441,10 +429,9 @@ const VoiceInputWrapper = ({
     }
     try {
       setBotMessage('Waiting to hear from you !');
-      lastBotTranscriptRef.current = '';
-      lastSentRef.current = '';
-      messageQueueRef.current = [];
-      isAnimatingRef.current = false;
+      pendingTextRef.current = '';
+      isSpeakingRef.current = false;
+      hasTtsTextRef.current = false;
       setSessionStatus('connecting');
       playRef.current(sounds.ringingSound);
 
@@ -551,77 +538,88 @@ const VoiceInputWrapper = ({
     },
     [endCall, flow, onSuccess]
   );
+
+  // Stable refs so the listener useEffect below only runs once and never stacks duplicate handlers.
+  const reconnectCallRef = useRef(reconnectCall);
+  reconnectCallRef.current = reconnectCall;
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+
   useEffect(() => {
-    pcClient.on('botStartedSpeaking', () => {
+    const onBotTtsText = (data: { text?: string }) => {
+      // Fallback for token-based TTS that doesn't emit botOutput.
+      // Skipped when botOutput{spoken:false} has already populated the display.
+      if (hasTtsTextRef.current) return;
+      const text = data.text?.trim();
+      if (!text) return;
+      pendingTextRef.current += (pendingTextRef.current ? ' ' : '') + text;
+      if (isSpeakingRef.current) {
+        setBotMessage(pendingTextRef.current);
+      }
+    };
+
+    const onBotStartedSpeaking = () => {
       turnCountRef.current += 1;
+      isSpeakingRef.current = true;
       setSessionStatus('speaking');
-    });
+    };
 
-    pcClient.on('botOutput', (data) => {
-      const text = data.text?.trim();
-      if (!text) {
-        return;
+    const onBotOutput = (data: unknown) => {
+      const outputData = data as { text?: string; spoken?: boolean };
+      const text = outputData.text?.trim();
+      if (!text || !isSpeakingRef.current) return;
+
+      if (outputData.spoken === false) {
+        // Accumulate sentences as TTS generates them and update display.
+        hasTtsTextRef.current = true;
+        pendingTextRef.current += (pendingTextRef.current ? ' ' : '') + text;
+        setBotMessage(pendingTextRef.current);
       }
+      // spoken:true is ignored — spoken:false already handled display.
+    };
 
-      if (data.spoken === true) {
-        // Add to queue for sequential processing
-        // We check against lastSentRef to avoid duplicates from rapid events
-        if (text !== lastSentRef.current) {
-          lastSentRef.current = text;
-          messageQueueRef.current.push(text);
-          processQueue();
-        }
-      } else {
-        lastBotTranscriptRef.current = text;
-      }
-    });
+    const onBotStoppedSpeaking = () => {
+      isSpeakingRef.current = false;
+      hasTtsTextRef.current = false;
+      pendingTextRef.current = '';
+      setTimeout(() => {
+        setSessionStatus('listening');
+      }, 1000);
+    };
 
-    pcClient.on('botTtsText', (data) => {
-      // We only use this for pre-caching to ensure TwoLineStreamingText
-      // is ready with the words when botStartedSpeaking triggers.
-      const text = data.text?.trim();
-      if (text) {
-        lastBotTranscriptRef.current = text;
-      }
-    });
-
-    pcClient.on('botStoppedSpeaking', () => {
+    const onUserStartedSpeaking = () => {
+      isSpeakingRef.current = false;
+      hasTtsTextRef.current = false;
+      pendingTextRef.current = '';
       setSessionStatus('listening');
-    });
+    };
 
-    pcClient.on('userStartedSpeaking', () => {
-      setSessionStatus('listening');
-      // Clear queue when user starts speaking to show fresh response later
-      messageQueueRef.current = [];
-      lastSentRef.current = '';
-      isAnimatingRef.current = false;
-    });
-
-    pcClient.on('userStoppedSpeaking', () => {
+    const onUserStoppedSpeaking = () => {
       const msg = pickThinkingMessageRef.current(turnCountRef.current);
       setThinkingMessage(msg);
       setSessionStatus('thinking');
-    });
+    };
 
-    pcClient.on('botDisconnected', async () => {
+    const onBotDisconnected = async () => {
       console.log('Bot disconnected');
       if (reconnecting.current) return;
       reconnecting.current = true;
       await pipecatClientRef.current?.disconnect();
-
-      await reconnectCall();
+      await reconnectCallRef.current();
       reconnecting.current = false;
-    });
+    };
 
-    pcClient.on('serverMessage', (message) => {
+    const onServerMessage = (message: unknown) => {
       console.log('Server message:', message);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((message as any)?.type === 'call_concluded') {
-        onSave('call_concluded');
+        onSaveRef.current('call_concluded');
       }
-    });
+    };
 
-    pcClient.on('connected', () => {
+    const onConnected = () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       setConnected(true);
       if (sessionId.current) {
@@ -632,18 +630,18 @@ const VoiceInputWrapper = ({
       if (!callStartTimeRef.current) {
         callStartTimeRef.current = Date.now();
       }
-    });
+    };
 
-    pcClient.on('disconnected', () => {
+    const onDisconnected = () => {
       if (sessionId.current) {
         stopRef.current().then(() => {
           playRef.current(sounds.disconnectedSound);
         });
       }
       setConnected(false);
-    });
+    };
 
-    pcClient.on('error', async (error) => {
+    const onError = async (error: { data?: unknown }) => {
       console.error('Pipecat error:', error);
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchMakerCall,
@@ -664,21 +662,46 @@ const VoiceInputWrapper = ({
         if (reconnecting.current) return;
         reconnecting.current = true;
         await pipecatClientRef.current?.disconnect();
-        await reconnectCall();
+        await reconnectCallRef.current();
         reconnecting.current = false;
         return;
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onError?.((error.data as { error?: string })?.error || 'Unknown error');
+      onErrorRef.current?.(
+        (error.data as { error?: string })?.error || 'Unknown error'
+      );
       setSessionStatus('idle');
       setConnected(false);
-    });
+    };
+
+    pcClient.on('botTtsText', onBotTtsText);
+    pcClient.on('botStartedSpeaking', onBotStartedSpeaking);
+    pcClient.on('botOutput', onBotOutput);
+    pcClient.on('botStoppedSpeaking', onBotStoppedSpeaking);
+    pcClient.on('userStartedSpeaking', onUserStartedSpeaking);
+    pcClient.on('userStoppedSpeaking', onUserStoppedSpeaking);
+    pcClient.on('botDisconnected', onBotDisconnected);
+    pcClient.on('serverMessage', onServerMessage);
+    pcClient.on('connected', onConnected);
+    pcClient.on('disconnected', onDisconnected);
+    pcClient.on('error', onError);
 
     pipecatClientRef.current = pcClient;
     return () => {
+      pcClient.off('botTtsText', onBotTtsText);
+      pcClient.off('botStartedSpeaking', onBotStartedSpeaking);
+      pcClient.off('botOutput', onBotOutput);
+      pcClient.off('botStoppedSpeaking', onBotStoppedSpeaking);
+      pcClient.off('userStartedSpeaking', onUserStartedSpeaking);
+      pcClient.off('userStoppedSpeaking', onUserStoppedSpeaking);
+      pcClient.off('botDisconnected', onBotDisconnected);
+      pcClient.off('serverMessage', onServerMessage);
+      pcClient.off('connected', onConnected);
+      pcClient.off('disconnected', onDisconnected);
+      pcClient.off('error', onError);
       pcClient.disconnect();
     };
-  }, [pcClient, processQueue, onError, reconnectCall, type, sessionId, onSave]);
+  }, [pcClient]);
 
   const createRequestSignature = (
     config: AxiosRequestConfig,
@@ -759,10 +782,9 @@ const VoiceInputWrapper = ({
     }
     try {
       setBotMessage('Waiting to hear from you !');
-      lastBotTranscriptRef.current = '';
-      lastSentRef.current = '';
-      messageQueueRef.current = [];
-      isAnimatingRef.current = false;
+      pendingTextRef.current = '';
+      isSpeakingRef.current = false;
+      hasTtsTextRef.current = false;
       setSessionStatus('connecting');
       playRef.current(sounds.ringingSound);
 
@@ -938,6 +960,18 @@ const VoiceInputWrapper = ({
     onSuccess({ call_duration: duration, session_id: sessionId.current });
   }, [onSuccess, pcClient]);
 
+  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const onPressEndCall = useCallback(() => {
+    const duration = callStartTimeRef.current
+      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
+      : 0;
+    onEndPress?.({
+      call_duration: duration,
+      session_id: sessionId.current,
+    });
+    confirmationModalRef.current?.present();
+  }, [onEndPress]);
+
   const handleClose = useCallback(() => {
     if (hasNavigatedRef.current) return;
     if (sessionId.current) {
@@ -958,6 +992,10 @@ const VoiceInputWrapper = ({
       });
     }
   }, [onClose, onSuccess, pcClient, flow, onPressEndCall]);
+
+  const handleEndCallBeforeConnection = useCallback(() => {
+    handleClose();
+  }, [handleClose]);
 
   useEffect(() => {
     if (showSuccess && flow === 'profile') {
@@ -1020,18 +1058,6 @@ const VoiceInputWrapper = ({
     );
   };
 
-  const confirmationModalRef = useRef<CenterModalRef>(null);
-  const onPressEndCall = useCallback(() => {
-    const duration = callStartTimeRef.current
-      ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
-      : 0;
-    onEndPress?.({
-      call_duration: duration,
-      session_id: sessionId.current,
-    });
-    confirmationModalRef.current?.present();
-  }, [onEndPress]);
-
   const onPressKeepTalking = () => {
     const duration = callStartTimeRef.current
       ? Math.floor((Date.now() - callStartTimeRef.current) / 1000)
@@ -1073,11 +1099,10 @@ const VoiceInputWrapper = ({
             layout={LinearTransition}
             style={[
               styles.contentInside,
-              !isIntroFinished &&
-                variant === 'B' && {
-                  borderBottomLeftRadius: 20,
-                  borderBottomRightRadius: 20,
-                },
+              !isIntroFinished && {
+                borderBottomLeftRadius: 20,
+                borderBottomRightRadius: 20,
+              },
             ]}
           >
             <LinearGradient
@@ -1174,7 +1199,7 @@ const VoiceInputWrapper = ({
                           <View style={styles.pausedState}>
                             <Pressable
                               style={styles.iconTextWrap}
-                              onPress={onPressEndCall}
+                              onPress={handleEndCallBeforeConnection}
                             >
                               <View style={styles.saveIconInner}>
                                 <CallIcon
@@ -1245,146 +1270,92 @@ const VoiceInputWrapper = ({
                   pointerEvents="box-none"
                   style={[animatedIntroStyle, styles.intro]}
                 >
-                  {variant === 'A' ? (
+                  <View style={[styles.contentIntroInsideWrap, { gap: 12 }]}>
                     <View
                       style={[
-                        styles.contentIntroInsideWrap,
-                        { paddingHorizontal: 20 },
+                        styles.introInfo,
+                        { paddingBottom: dimensions[2] },
                       ]}
                     >
-                      <View style={styles.introInfo}>
-                        <StyledText style={styles.introTileText} variant="h2">
-                          Meet Riya
-                        </StyledText>
-                        <StyledGradientText
-                          colors={['#E1F5A2', '#8DCFA3']}
-                          style={styles.introSubtitleText}
-                          variant="h2"
-                        >
-                          Personal Matchmaker
-                        </StyledGradientText>
-                        <StyledText
-                          style={[styles.betaTag, { marginTop: 16 }]}
-                          variant="c1-m"
-                        >
-                          BETA Version
-                        </StyledText>
-                      </View>
-                      <FastImage
-                        resizeMode="contain"
-                        source={require('@images/common/bot-riya.webp')}
-                        style={styles.botRiya}
-                      />
-                      <StyledText style={styles.descText} variant="b1">
-                        {type === 'ideal_match'
-                          ? `Talk to Riya. She'll help you find your best match.`
-                          : `The more she knows about you, the better she can help you find your perfect match.`}
+                      <StyledText style={styles.introTileText} variant="h2">
+                        Meet Riya
                       </StyledText>
-                      <PrimaryButton
-                        label="Talk to riya"
-                        onPress={onPressTalkToRiya}
-                      />
-                      <View style={styles.privateRecordingWrap}>
-                        <LockIcon color={colors.typography.onyx} size={12} />
-                        <StyledText
-                          style={styles.privateRecordingText}
-                          variant="b2"
-                        >
-                          Recordings stay private
-                        </StyledText>
-                      </View>
-                    </View>
-                  ) : (
-                    <View style={[styles.contentIntroInsideWrap, { gap: 12 }]}>
-                      <View
-                        style={[
-                          styles.introInfo,
-                          { paddingBottom: dimensions[2] },
-                        ]}
+                      <StyledGradientText
+                        colors={['#E1F5A2', '#8DCFA3']}
+                        style={styles.introSubtitleText}
+                        variant="h2"
                       >
-                        <StyledText style={styles.introTileText} variant="h2">
-                          Meet Riya
-                        </StyledText>
-                        <StyledGradientText
-                          colors={['#E1F5A2', '#8DCFA3']}
-                          style={styles.introSubtitleText}
-                          variant="h2"
-                        >
-                          Personal Matchmaker
-                        </StyledGradientText>
-                        <StyledText
-                          style={[styles.betaTag, { marginTop: 16 }]}
-                          variant="c1-m"
-                        >
-                          BETA Version
-                        </StyledText>
-                      </View>
-                      <FastImage
-                        resizeMode="contain"
-                        source={require('@images/common/bot-riya.webp')}
-                        style={styles.botRiya}
-                      />
+                        Personal Matchmaker
+                      </StyledGradientText>
                       <StyledText
-                        variant="b1"
-                        style={[
-                          styles.descText,
-                          {
-                            paddingHorizontal: dimensions[4],
-                            paddingTop: dimensions[2],
-                          },
-                        ]}
+                        style={[styles.betaTag, { marginTop: 16 }]}
+                        variant="c1-m"
                       >
-                        {isForOnboardingIdealMatch
-                          ? `Talk to Riya. She'll help you find your best match.`
-                          : `Tell Riya what you’re looking for so she can find the right match.`}
+                        BETA Version
                       </StyledText>
-                      <View style={styles.privateRecording}>
-                        <LockIcon
-                          color={colors.typography.tDisabled}
-                          size={12}
-                        />
-                        <StyledText
-                          style={styles.privateRecordingTxt}
-                          variant="c1"
-                        >
-                          Recordings stay private
-                        </StyledText>
-                      </View>
-                      <View style={styles.buttonContainer}>
-                        <LinearGradient
-                          colors={['#093B5D', '#03253A']}
-                          style={styles.chatCallWrap}
-                        />
-                        <View style={styles.buttonRow}>
-                          <View style={styles.buttonItem}>
-                            <PrimaryButton
-                              borderWidth={0}
-                              label={button1Title}
-                              size="md"
-                              variant="white"
-                              icon={
-                                <ChatIcon
-                                  color={colors.primary.yaleBlue}
-                                  size={16}
-                                />
-                              }
-                              onPress={onTapChat}
-                            />
-                          </View>
-                          <View style={styles.buttonItem}>
-                            <PrimaryButton
-                              borderWidth={0}
-                              icon={<PhoneIcon />}
-                              label={button2Title}
-                              size="md"
-                              variant="aquaGreen"
-                              onPress={onPressTalkToRiya}
-                            />
-                          </View>
+                    </View>
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@images/common/bot-riya.webp')}
+                      style={styles.botRiya}
+                    />
+                    <StyledText
+                      variant="b1"
+                      style={[
+                        styles.descText,
+                        {
+                          paddingHorizontal: dimensions[4],
+                          paddingTop: dimensions[2],
+                        },
+                      ]}
+                    >
+                      {isForOnboardingIdealMatch
+                        ? `Talk to Riya. She'll help you find your best match.`
+                        : `Tell Riya what you’re looking for so she can find the right match.`}
+                    </StyledText>
+                    <View style={styles.privateRecording}>
+                      <LockIcon color={colors.typography.tDisabled} size={12} />
+                      <StyledText
+                        style={styles.privateRecordingTxt}
+                        variant="c1"
+                      >
+                        Recordings stay private
+                      </StyledText>
+                    </View>
+                    <View style={styles.buttonContainer}>
+                      <LinearGradient
+                        colors={['#093B5D', '#03253A']}
+                        style={styles.chatCallWrap}
+                      />
+                      <View style={styles.buttonRow}>
+                        <View style={styles.buttonItem}>
+                          <PrimaryButton
+                            borderWidth={0}
+                            label={button1Title}
+                            size="md"
+                            variant="white"
+                            icon={
+                              <ChatIcon
+                                color={colors.primary.yaleBlue}
+                                size={16}
+                              />
+                            }
+                            onPress={onTapChat}
+                          />
+                        </View>
+                        <View style={styles.buttonItem}>
+                          <PrimaryButton
+                            borderWidth={0}
+                            icon={<PhoneIcon />}
+                            label={button2Title}
+                            size="md"
+                            variant="aquaGreen"
+                            onPress={onPressTalkToRiya}
+                          />
                         </View>
                       </View>
                     </View>
-                  )}
+                  </View>
                 </Animated.View>
               )}
             </View>

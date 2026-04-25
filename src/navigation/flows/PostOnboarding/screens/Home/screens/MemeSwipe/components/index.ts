@@ -18,7 +18,6 @@ export { default as MemeCreatorInfoBottomSheet } from './MemeCreatorInfoBottomSh
 export { default as MemeSourceInfoBottomSheet } from './MemeSourceInfoBottomSheet';
 export { default as MemeOfficerHiringCard } from './MemeOfficerHiringCard';
 export { default as LockedInsightsBottomSheet } from './LockedInsightsBottomSheet';
-export { default as LockedInsightsWidget } from './LockedInsightsWidget';
 export { default as MemeFailReloadCard } from './MemeFailReloadCard';
 export { default as InsightTooltip } from './InsightTooltip';
 export { default as TwoXProfilesCard } from './TwoXProfilesCard';

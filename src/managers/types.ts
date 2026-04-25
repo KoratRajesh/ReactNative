@@ -434,4 +434,5 @@ export enum EventEnum {
   MatchMakerChat = 'Match Maker - Chat',
   DEBUGGING_GENEI = 'Debugging genei',
   AISearchOptions = 'AI Search Options',
+  InsightsScreen = 'Insights Screen',
 }

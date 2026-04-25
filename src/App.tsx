@@ -1,8 +1,5 @@
 import * as Updates from 'expo-updates';
 
-import { colors, dimensions } from '@foundation';
-import { AnalyticsManager, EventEnum } from '@managers';
-import React, { useEffect } from 'react';
 import {
   LogBox,
   Platform,
@@ -11,13 +8,15 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import React, { useEffect } from 'react';
+import { colors, dimensions } from '@foundation';
 
-import { Show } from '@components';
-import { useInit } from '@hooks';
-import { Navigator } from '@navigation';
-import DeepLinking from '@navigation/DeepLinking';
-import crashlytics from '@react-native-firebase/crashlytics';
 import AnimatedLottieView from 'lottie-react-native';
+import DeepLinking from '@navigation/DeepLinking';
+import { Navigator } from '@navigation';
+import { Show } from '@components';
+import crashlytics from '@react-native-firebase/crashlytics';
+import { useInit } from '@hooks';
 
 if (__DEV__) {
   import('../reactotron.config');
@@ -35,11 +34,11 @@ const App = () => {
 
         await Updates.reloadAsync();
       } else {
-        !__DEV__ &&
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.NoUpdateAvailable,
-            eventName: 'no update found',
-          });
+        // !__DEV__ &&
+        //   AnalyticsManager.logEvent({
+        //     eventType: EventEnum.NoUpdateAvailable,
+        //     eventName: 'no update found',
+        //   });
       }
     } catch (error) {
       crashlytics().recordError(error);

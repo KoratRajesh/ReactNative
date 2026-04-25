@@ -18,21 +18,25 @@ export type MemeInsightQueryData = {
 const usePaginatedMemeInsightsQuery = ({
   insights_type,
   enabled = true,
+  limit = 20,
+  fromMatchmaker,
 }: {
   insights_type: 'RELATABLE' | 'ALL' | 'NOT_REACTED';
   enabled?: boolean;
+  limit?: number;
+  fromMatchmaker?: boolean;
 }) => {
-  const limit = 10;
   const { isSignedIn } = useSignInStatus();
 
   return useInfiniteQuery({
-    queryKey: QueryKeyGenerator.MemeInsightsData(insights_type),
+    queryKey: QueryKeyGenerator.MemeInsightsData(insights_type, fromMatchmaker),
     queryFn: async ({ pageParam }) => {
       const response = await getAllInsightsV2({
         cursor: pageParam ?? undefined,
         direction: 'next',
         insights_type,
         limit: limit,
+        fromMatchmaker,
       });
       return response;
     },

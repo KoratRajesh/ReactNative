@@ -362,11 +362,11 @@ interface UserAppConfig {
   shownFreeComplimentAddedHeader: boolean;
   freeComplimentCardShownCount: number;
   freeComplimentCardShownDate: string;
-  behaviorScore: {
-    introShown: boolean;
-    cardShownDate: string;
-    cardShownCount: number;
-  };
+  // behaviorScore: {
+  //   introShown: boolean;
+  //   cardShownDate: string;
+  //   cardShownCount: number;
+  // };
   shownAskAiTooltipInNewMatch: boolean;
   shownShortcutTooltip: boolean;
   showShortcutIntro: boolean;

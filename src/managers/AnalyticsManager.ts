@@ -11,6 +11,7 @@ import { AppState, Platform } from 'react-native';
 import { StorageKeys, UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { checkInstalledApps, getDeviceKey } from '@utils';
 
+import DeviceInfo from 'react-native-device-info';
 import { Mixpanel } from 'mixpanel-react-native';
 import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
@@ -43,7 +44,7 @@ class AnalyticsManager {
 
   static initializeMixpanel = async () => {
     if (!this.mixPanelInitialised) {
-      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, false);
       AnalyticsManager.mixpanel.init();
       this.mixPanelInitialised = true;
     }
@@ -53,9 +54,9 @@ class AnalyticsManager {
       StorageKeys.IsOnboardingComplete
     );
 
-    const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+    // const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (isOnboardingCompleted) {
-      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, !!authToken);
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, false);
       AnalyticsManager.mixpanel.init();
       this.mixPanelInitialised = true;
     }
@@ -92,6 +93,13 @@ class AnalyticsManager {
         installedApps: installedApps,
       });
     }
+    DeviceInfo.getInstallerPackageName().then((installerPackageName) => {
+      if (this.mixpanel) {
+        this.mixpanel.getPeople().set({
+          installerPackageName,
+        });
+      }
+    });
     if (name) {
       if (this.mixpanel) {
         this.mixpanel.registerSuperProperties({
@@ -114,6 +122,7 @@ class AnalyticsManager {
     eventName,
     properties,
   }: MixpanelProperties) => {
+    return;
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (!authToken) return;
     const isOnboardingCompleted = primitiveStorage.getBoolean(
@@ -219,6 +228,7 @@ class AnalyticsManager {
   };
 
   static startRecording = () => {
+    return;
     // if (this.startedRecording) return;
     this.startedRecording = true;
     RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings

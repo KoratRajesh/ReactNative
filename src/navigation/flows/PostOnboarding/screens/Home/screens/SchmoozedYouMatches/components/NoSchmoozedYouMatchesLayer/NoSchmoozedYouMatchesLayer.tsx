@@ -433,6 +433,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+  const reset_count = curatedForYou?.resetCount ?? 0;
 
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
@@ -469,11 +470,14 @@ const NoSchmoozedYouMatchesLayer = () => {
             : 'Describe Match',
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
+          reset_count,
           ...(properties ?? {}),
         },
       });
     },
     [
+      reset_count,
       totalReveals,
       curatedForYou?.curationId,
       matchMakerState,
@@ -527,10 +531,9 @@ const NoSchmoozedYouMatchesLayer = () => {
       <SYEmptyAiProfileCard onPressAiProfile={onPressAiProfile} />
     ) : item === 'match-maker' ? (
       <TryPersonalMatchMaker
-        isAnyAboutMeData={anyAboutMeData}
-        isAnyIdealMatchData={anyIdealMatchData}
         isShowAboutMe={captureAboutMe}
         isShowIdealMatch={captureIdealMatch}
+        matchmakerTextVariant={matchmakerTextVariant}
         onCallPress={onMatchMakerCallPress}
         onChatPress={onMatchMakerChatPress}
       />

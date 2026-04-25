@@ -42,6 +42,7 @@ const PersonalityInsight = ({ insights, index }: Props) => {
             insightText: insight.insightText,
             pattern: insight.pattern,
             isMothersDayInsight: insight.isMothersDayInsight,
+            source: insight.source,
           },
         },
       };

@@ -65,6 +65,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           onboarding_mode: userData?.flowName,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
           flow: 'call',
           ...(properties ?? {}),
         },
@@ -174,7 +175,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
         flow={'onboarding'}
         isResume={false}
         type={type}
-        variant={matchmakerTextVariant}
+        // variant={matchmakerTextVariant}
         onClose={onSkipPress}
         onEndPress={onEndPress}
         onError={onError}

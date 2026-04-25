@@ -671,6 +671,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
       )?.mixpanelKey;
       const noOfInterests = item?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInsights =
+        item?.otherUserProfile?.userMemeInsights?.length ?? 0;
       const myZodiac = user?.sunsign ?? '';
       const u2Zodiac = item?.otherUserProfile?.sunsign ?? '';
       const areZodiacsSame =
@@ -709,6 +711,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         undo_ab_exp_variant: undoVariant,
         undo_button_state: undoProfile ? 'enabled' : 'disabled',
         interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
         no_of_interests: noOfInterests,
         user_zodiac: myZodiac || 'not visible',
         other_user_zodiac: u2Zodiac || 'not visible',
@@ -1300,6 +1303,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           : 'Liked';
       const noOfInterests =
         undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInsights =
+        undoProfile?.otherUserProfile?.userMemeInsights?.length ?? 0;
       const myZodiac = user?.sunsign ?? '';
       const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
       const areZodiacsSame =
@@ -1327,6 +1332,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         undo_ab_exp_variant: undoVariant,
         undo_button_state: undoProfile ? 'enabled' : 'disabled',
         interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
         no_of_interests: noOfInterests,
         user_zodiac: myZodiac || 'not visible',
         other_user_zodiac: u2Zodiac || 'not visible',
