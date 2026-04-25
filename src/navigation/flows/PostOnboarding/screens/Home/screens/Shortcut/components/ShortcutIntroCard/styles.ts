@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   cardFrame: { borderWidth: 0 },
   headerImage: {
-    aspectRatio: 359 / 324,
+    height: 250,
     position: 'absolute',
     width: '100%',
   },
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   },
   infoWrap: {
     alignItems: 'center',
-    bottom: dimensions[5],
+    bottom: dimensions[8],
     gap: dimensions[5],
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],

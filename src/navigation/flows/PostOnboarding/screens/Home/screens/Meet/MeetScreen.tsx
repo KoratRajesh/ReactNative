@@ -78,7 +78,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     useCallback(() => {
       return () => {
         if (visibilityContext) {
-          visibilityContext.translateY.value = withTiming(1, { duration: 300 });
+          visibilityContext.translateY.value = withTiming(0, { duration: 300 });
         }
       };
     }, [visibilityContext])
@@ -869,7 +869,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
             style={styles.bgImage}
           />
           <View style={styles.headerWrapper}>
-            <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
+            <OutlinedText variant="h2-pro">Personal matchmaker</OutlinedText>
             <Pressable style={styles.settingsIcon} onPress={onPressSettings}>
               <SettingsIcon color={colors.common.white} size={16} />
             </Pressable>

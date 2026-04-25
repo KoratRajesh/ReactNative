@@ -5,4 +5,5 @@ export { default as LoaderModal } from './LoaderModal';
 export { default as HeartIcon } from './HeartIcon';
 export { default as InsightsIcon } from './InsightsIcon';
 export { default as BotIcon } from './BotIcon';
+export { default as AiSearchIcon } from './AiSearchIcon';
 export { default as VerifiedFilterModal } from './VerifiedFilterModal';

@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     backgroundColor: colors.greenShades.gShadesGreen_9,
     borderRadius: borderRadii.full,
-    bottom: -8,
+    bottom: -10,
     height: 46,
     justifyContent: 'center',
   },
@@ -65,7 +65,6 @@ const styles = StyleSheet.create({
   tooltip: {
     aspectRatio: 1,
     height: 20,
-    left: 12,
   },
   wrapper: {
     backgroundColor: colors.common.black + convertBase100ToHex(70),

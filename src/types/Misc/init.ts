@@ -402,7 +402,11 @@ interface UserAppConfig {
   };
   syAdvancedFilterFTUEShown: boolean;
   undoTipsShown: boolean;
+  meetTabClickedDate: string;
+  shortcutTabClickedDate: string;
+  hideAiSearchStar: boolean;
   shownQuickThingsInMMChat: boolean;
+  globalAiSearchCardShown: boolean;
 }
 
 interface Chat {

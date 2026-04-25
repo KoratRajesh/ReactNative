@@ -21,6 +21,8 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useOptionalTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
+import { withTiming } from 'react-native-reanimated';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
@@ -68,6 +70,13 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       setSelectedTab(newTab);
     }
   };
+
+  const visibilityContext = useOptionalTabBarVisibility();
+  useEffect(() => {
+    if (visibilityContext) {
+      visibilityContext.translateY.value = withTiming(0, { duration: 300 });
+    }
+  }, [selectedTab, visibilityContext]);
 
   const [isUnread, setIsUnread] = useState(false);
 

@@ -1,59 +1,80 @@
 import { ClockIcon, PrimaryButton, Show, StyledText } from '@components';
 import { useProfileBoostQuery, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { BlurView } from 'expo-blur';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import styles from './styles';
 
-const BoostProfileInfoCard = ({
-  onClickBoost,
-  title,
-}: {
-  onClickBoost: () => void;
-  title?: string;
-}) => {
-  const { data: profileBoostData } = useProfileBoostQuery({});
-  const { data: profilePhoto } = useUserDetailsQuery({
-    select: (data) => data.userMedia[0]?.photoUrl,
-  });
-  const isProfileBoostActive = profileBoostData
-    ? profileBoostData.profileBoostEndTs > Date.now()
-    : false;
-  const [timeLeft, setTimeLeft] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (profileBoostData?.profileBoostEndTs && isProfileBoostActive) {
-        setTimeLeft(profileBoostData?.profileBoostEndTs - Date.now());
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [isProfileBoostActive, profileBoostData]);
-  (profileBoostData && profileBoostData.profileBoostEndTs - Date.now()) ?? 0;
-  const timeLeftInHours = Math.floor(timeLeft / 1000 / 60 / 60);
-  const timeLeftInMinutes = Math.floor((timeLeft / 1000 / 60) % 60);
-
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Boost Widget Appeared',
+const BoostProfileInfoCard = memo(
+  ({
+    onClickBoost,
+    title,
+    theme,
+    isShowBlurBg = true,
+    isWithoutWrap = false,
+  }: {
+    onClickBoost: () => void;
+    title?: string;
+    theme: 'dark' | 'light';
+    isShowBlurBg?: boolean;
+    isWithoutWrap?: boolean;
+  }) => {
+    const { data: profileBoostData } = useProfileBoostQuery({});
+    const { data: profilePhoto } = useUserDetailsQuery({
+      select: (data) => data.userMedia[0]?.photoUrl,
     });
-  }, []);
+    const isProfileBoostActive = profileBoostData
+      ? profileBoostData.profileBoostEndTs > Date.now()
+      : false;
 
-  return (
-    <BlurView
-      experimentalBlurMethod="dimezisBlurView"
-      style={styles.blurViewWrap}
-    >
+    const calculateTimeLeft = useCallback(() => {
+      if (profileBoostData?.profileBoostEndTs) {
+        return Math.max(0, profileBoostData.profileBoostEndTs - Date.now());
+      }
+      return 0;
+    }, [profileBoostData?.profileBoostEndTs]);
+
+    const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+
+    useEffect(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, [calculateTimeLeft, profileBoostData?.profileBoostEndTs]);
+
+    useEffect(() => {
+      const interval = setInterval(() => {
+        if (profileBoostData?.profileBoostEndTs && isProfileBoostActive) {
+          setTimeLeft(calculateTimeLeft());
+        }
+      }, 1000);
+      return () => clearInterval(interval);
+    }, [
+      calculateTimeLeft,
+      isProfileBoostActive,
+      profileBoostData?.profileBoostEndTs,
+    ]);
+
+    const timeLeftInHours = Math.floor(timeLeft / 1000 / 60 / 60);
+    const timeLeftInMinutes = Math.floor((timeLeft / 1000 / 60) % 60);
+
+    useEffect(() => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: 'Boost Widget Appeared',
+      });
+    }, []);
+
+    const showWhiteBg = isProfileBoostActive || theme === 'light';
+
+    const boostInfoCard = (
       <Pressable
         style={[
           styles.cardWrap,
           {
-            backgroundColor: isProfileBoostActive
+            backgroundColor: showWhiteBg
               ? colors.common.white
               : colors.primary.blueShadesBlue_0,
           },
@@ -66,7 +87,7 @@ const BoostProfileInfoCard = ({
           style={[
             styles.boostIcon,
             {
-              borderColor: isProfileBoostActive
+              borderColor: showWhiteBg
                 ? colors.common.white
                 : colors.primary.blueShadesBlue_0,
             },
@@ -77,8 +98,10 @@ const BoostProfileInfoCard = ({
           style={[
             styles.infoText,
             {
-              color: isProfileBoostActive
-                ? colors.typography.onyx
+              color: showWhiteBg
+                ? isProfileBoostActive
+                  ? colors.typography.onyx
+                  : colors.typography.vampireBlack
                 : colors.background.arcticBlue,
             },
           ]}
@@ -94,7 +117,7 @@ const BoostProfileInfoCard = ({
               borderWidth={0}
               label="Boost now"
               size="m2"
-              variant="green"
+              variant={theme === 'light' ? 'blue' : 'green'}
               onPress={onClickBoost}
             />
           }
@@ -128,8 +151,21 @@ const BoostProfileInfoCard = ({
           </Pressable>
         </Show>
       </Pressable>
-    </BlurView>
-  );
-};
+    );
+
+    return isShowBlurBg ? (
+      <BlurView
+        experimentalBlurMethod="dimezisBlurView"
+        style={styles.blurViewWrap}
+      >
+        {boostInfoCard}
+      </BlurView>
+    ) : isWithoutWrap ? (
+      boostInfoCard
+    ) : (
+      <View style={styles.withOutBlurView}>{boostInfoCard}</View>
+    );
+  }
+);
 
 export default BoostProfileInfoCard;
