@@ -17,7 +17,7 @@ import {
   useAppAssets,
   useAuth,
   useFetchInitData,
-  useSessionDetailMutation,
+  useSessionHeartbeatMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -56,7 +56,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     }
   };
 
-  const { mutate } = useSessionDetailMutation({});
+  const { mutate } = useSessionHeartbeatMutation({});
 
   const resetDatabase = async () => {
     // const collection = database.get('messages');

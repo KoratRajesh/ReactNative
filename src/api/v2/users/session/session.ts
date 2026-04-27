@@ -48,7 +48,7 @@ const sendSessionHeartbeatMap = async ({
   return response;
 };
 
-const sendSessionDetailMap = async ({
+/*const sendSessionDetailMap = async ({
   authToken,
   sessionId,
   timeSplitMap,
@@ -81,6 +81,6 @@ const sendSessionDetailMap = async ({
     }),
   });
   return response;
-};
+};*/
 
-export { startSession, sendSessionDetailMap, sendSessionHeartbeatMap };
+export { startSession, sendSessionHeartbeatMap };

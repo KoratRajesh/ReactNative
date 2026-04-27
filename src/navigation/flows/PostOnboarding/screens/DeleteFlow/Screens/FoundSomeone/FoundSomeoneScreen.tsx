@@ -15,7 +15,7 @@ import {
   useAuth,
   useFetchAvailableItems,
   useFetchInitData,
-  useSessionDetailMutation,
+  useSessionHeartbeatMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
@@ -45,7 +45,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
   });
 
   const { data } = useFetchInitData();
-  const { mutate } = useSessionDetailMutation({});
+  const { mutate } = useSessionHeartbeatMutation({});
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),

@@ -1,13 +1,18 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
-import { SessionDetailMutationArgs, TimeTrackerQueryData } from '@hooks';
+import { SessionHeartbeatMutationArgs, TimeTrackerQueryData } from '@hooks';
 import { UseMutateFunction } from '@tanstack/react-query';
 
 export type Props = {
   lastScreen: string;
   timeOfLastScreenEnter: number;
-  mutate: UseMutateFunction<unknown, Error, SessionDetailMutationArgs, unknown>;
+  mutate: UseMutateFunction<
+    unknown,
+    Error,
+    SessionHeartbeatMutationArgs,
+    unknown
+  >;
   sendEventToBackend: boolean;
   sendEventToMixpanel: boolean;
 };

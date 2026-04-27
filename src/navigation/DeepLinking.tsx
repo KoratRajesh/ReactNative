@@ -11,9 +11,8 @@ import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import {
   TimeTrackerQueryData,
   getCachedSessionDetails,
-  useFetchInitData,
-  useSessionDetailMutation,
-  useSessionHeartbeat,
+  useAuth,
+  useSessionHeartbeatMutation,
 } from '@hooks';
 import {
   addDeepLinkListener,
@@ -24,7 +23,7 @@ import {
 import { AnalyticsManager } from '@managers';
 import { EventRegister } from 'react-native-event-listeners';
 import { QueryKeyGenerator } from '@utils';
-import { logTimeOnMixpanel } from './helpers';
+// import { logTimeOnMixpanel } from './helpers';
 import { setNavigationRef } from './NavigationService';
 import { useQueryClient } from '@providers';
 
@@ -66,11 +65,50 @@ const DeepLinking = ({ children }: Props) => {
     setNavigationRef(navigationRefVal);
   }, [navigationRefVal]);
 
-  const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const appState = useRef(AppState.currentState);
-  const { mutate } = useSessionDetailMutation({});
-  useSessionHeartbeat(navigationRef, routeNameRef);
+  const authToken = useAuth((auth) => auth.token);
+  const { mutate } = useSessionHeartbeatMutation({});
+  const lastCallTimeRef = useRef(new Date().getTime());
+
+  const getSessionData = useCallback(
+    (now: number) => {
+      const elapsedSinceLastUpdate = now - routeNameRef.current.time;
+      const currentRoute = navigationRef.current?.getCurrentRoute();
+      const screenName = currentRoute?.name || routeNameRef.current.name;
+
+      const prevDataStr =
+        primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
+      const prevData: TimeTrackerQueryData = JSON.parse(prevDataStr);
+
+      const prevMap = prevData?.timeSplitMap ?? {};
+      const prevScreenTime = prevMap[screenName] ?? 0;
+      const newScreenTime = prevScreenTime + elapsedSinceLastUpdate;
+
+      const totalTime = (prevData?.totalTime ?? 0) + elapsedSinceLastUpdate;
+      const timeSplitMap = {
+        ...prevMap,
+        [screenName]: newScreenTime,
+      };
+
+      const sessionStartTime =
+        primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ?? now;
+
+      return {
+        totalTime,
+        timeSplitMap,
+        screenName,
+        sessionStartTime,
+        newData: {
+          sessionId: AnalyticsManager.sessionId,
+          totalTime,
+          timeSplitMap,
+          latestScreen: screenName,
+        },
+      };
+    },
+    [navigationRef, routeNameRef]
+  );
   const onReady = useCallback(() => {
     if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
       const name = navigationRef.current.getCurrentRoute()?.name || '';
@@ -86,8 +124,10 @@ const DeepLinking = ({ children }: Props) => {
       if (nextAppState === 'active') {
         const currentTime = new Date().getTime();
         primitiveStorage.set(MetaInfoStorageKeys.SessionStartTime, currentTime);
+        lastCallTimeRef.current = currentTime;
         onReady();
         inValidateQuery();
+        if (!authToken) return;
         //send the cached session details to the backend
         const cached = getCachedSessionDetails();
         if (cached.length > 0) {
@@ -104,28 +144,76 @@ const DeepLinking = ({ children }: Props) => {
         }
       }
       if (appState.current === 'active' && nextAppState === 'background') {
-        logTimeOnMixpanel({
-          lastScreen: routeNameRef.current.name,
-          timeOfLastScreenEnter: routeNameRef.current.time,
-          mutate,
-          sendEventToBackend:
-            data?.sendSessionTimeTrackingEventToBackend ?? true,
-          sendEventToMixpanel:
-            data?.sendSessionTimeTrackingEventToMixpanel ?? true,
-        });
+        if (!authToken) return;
+        const now = new Date().getTime();
+        const {
+          totalTime,
+          timeSplitMap,
+          screenName,
+          sessionStartTime,
+          newData,
+        } = getSessionData(now);
+        const sessionId = AnalyticsManager.sessionId;
+
+        if (sessionId) {
+          mutate({
+            sessionId,
+            totalTime,
+            latestScreen: screenName,
+            timeSplitMap,
+            sessionStartTime,
+            sessionEndTime: now,
+            retryAttempt: 0,
+            event: 'background',
+          });
+
+          // Update storage and ref before backgrounding
+          primitiveStorage.set(
+            MetaInfoStorageKeys.SessionTimeInfo,
+            JSON.stringify(newData)
+          );
+          routeNameRef.current.time = now;
+          lastCallTimeRef.current = now;
+        }
       }
       appState.current = nextAppState;
     },
-    [
-      data?.sendSessionTimeTrackingEventToBackend,
-      data?.sendSessionTimeTrackingEventToMixpanel,
-      inValidateQuery,
-      mutate,
-      onReady,
-    ]
+    [authToken, getSessionData, inValidateQuery, mutate, onReady]
   );
   useEffect(() => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
+    // periodic 10-second Heartbeat
+    const interval = setInterval(() => {
+      // Don't call API if user is not in active state or session not initialized
+      if (appState.current !== 'active' || routeNameRef.current.time === 0)
+        return;
+      const now = new Date().getTime();
+      const timeSinceLastCall = now - lastCallTimeRef.current;
+      // Only send if at least 10 seconds have passed since the last heartbeat
+      if (timeSinceLastCall < 10000) return;
+
+      const { totalTime, timeSplitMap, screenName, sessionStartTime, newData } =
+        getSessionData(now);
+      const sessionId = AnalyticsManager.sessionId;
+      if (!sessionId || !authToken) return;
+      mutate({
+        sessionId,
+        totalTime,
+        latestScreen: screenName,
+        timeSplitMap,
+        sessionStartTime,
+        sessionEndTime: now,
+        retryAttempt: 0,
+      });
+      // Update storage and refs to maintain consistency
+      primitiveStorage.set(
+        MetaInfoStorageKeys.SessionTimeInfo,
+        JSON.stringify(newData)
+      );
+      routeNameRef.current.time = now;
+      lastCallTimeRef.current = now;
+    }, 1000);
+
     primitiveStorage.set(
       MetaInfoStorageKeys.SessionStartTime,
       new Date().getTime()
@@ -133,8 +221,15 @@ const DeepLinking = ({ children }: Props) => {
     return () => {
       inValidateQuery();
       listener.remove();
+      clearInterval(interval);
     };
-  }, [handleAppStateChange, inValidateQuery]);
+  }, [
+    handleAppStateChange,
+    inValidateQuery,
+    getSessionData,
+    mutate,
+    authToken,
+  ]);
   const onStateChange = useCallback(async () => {
     queryClient.setQueryData(QueryKeyGenerator.NavigationState(), {
       state: {

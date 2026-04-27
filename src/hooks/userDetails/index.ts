@@ -49,10 +49,10 @@ export { default as useOtherUserReplyOnProfileQuery } from './useOtherUserReplyO
 export { default as useRekogResultsMutation } from './useRekogResultsMutation';
 export { default as useSendSwiggyValentineRewardsMessage } from './useSendSwiggyValentineRewardsMessage';
 export {
-  default as useSessionDetailMutation,
+  default as useSessionHeartbeatMutation,
   getCachedSessionDetails,
-  type MutationArgs as SessionDetailMutationArgs,
-} from './useSessionDetailMutation';
+  type MutationArgs as SessionHeartbeatMutationArgs,
+} from './useSessionHeartbeatMutation';
 export { default as useToggleDatingIntentions } from './useToggleDatingIntentions';
 export { default as useToggleEmailNotification } from './useToggleEmailNotification';
 export { default as useUnderageSaveEmailPostLogin } from './useUnderageSaveEmailPostLogin';
