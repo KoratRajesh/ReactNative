@@ -54,8 +54,16 @@ const config: ExpoConfig = {
 
   // OTA Update
   updates: {
-    fallbackToCacheTimeout: 30000,
-    url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
+    url: 'http://localhost:3000/manifest',
+    codeSigningMetadata: {
+      keyid: 'main',
+      alg: 'rsa-v1_5-sha256',
+    },
+    codeSigningCertificate: './certs/certificate.pem',
+    enabled: true,
+    requestHeaders: {
+      'expo-channel-name': 'testing-new',
+    },
   },
   runtimeVersion: '5.1.1',
   // Device Properties
@@ -274,7 +282,7 @@ const config: ExpoConfig = {
     },
     giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
-    otaVersion: '.31',
+    otaVersion: '.999',
     // Data variables
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'

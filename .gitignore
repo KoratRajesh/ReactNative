@@ -9,6 +9,10 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
+# OTA signing keys (certificate.pem is intentionally NOT ignored — commit it)
+certs/private-key.pem
+certs/public-key.pem
+
 # macOS
 .DS_Store
 *.apk
