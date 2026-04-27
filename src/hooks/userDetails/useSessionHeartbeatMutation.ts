@@ -27,7 +27,7 @@ const getCachedSessionDetails = (): MutationArgs[] => {
     );
     if (!cached) return [];
     const parsed = JSON.parse(cached) as MutationArgs[];
-    console.log('getCachedSessionDetails', parsed);
+    // console.log('getCachedSessionDetails', parsed);
     return parsed;
   } catch (error) {
     Logger.error({ error: error as Error });
@@ -55,7 +55,7 @@ const saveSessionDetailToCache = (sessionDetail: MutationArgs): void => {
       MetaInfoStorageKeys.PendingSessionDetails,
       JSON.stringify(cached)
     );
-    console.log('saveSessionDetailToCache', cached);
+    // console.log('saveSessionDetailToCache', cached);
   } catch (error) {
     Logger.error({ error: error as Error });
   }
@@ -111,9 +111,7 @@ const useSessionHeartbeatMutation = ({
     },
     onMutate: (data) => {
       // Only cache if the user is authenticated
-      if (authToken) {
-        saveSessionDetailToCache(data);
-      }
+      saveSessionDetailToCache(data);
       if (onMutate) {
         onMutate(data);
       }
@@ -133,7 +131,6 @@ const useSessionHeartbeatMutation = ({
     },
     retry: (count: number, error: Error) => {
       console.log('retry', count, error);
-      if (error.message === 'not auth') return false;
       return retryCondition(count, error);
     },
     retryDelay: (failureCount: number, error: Error) => {

@@ -188,10 +188,6 @@ const DeepLinking = ({ children }: Props) => {
       if (appState.current !== 'active' || routeNameRef.current.time === 0)
         return;
       const now = new Date().getTime();
-      const timeSinceLastCall = now - lastCallTimeRef.current;
-      // Only send if at least 10 seconds have passed since the last heartbeat
-      if (timeSinceLastCall < 10000) return;
-
       const { totalTime, timeSplitMap, screenName, sessionStartTime, newData } =
         getSessionData(now);
       const sessionId = AnalyticsManager.sessionId;
@@ -212,7 +208,7 @@ const DeepLinking = ({ children }: Props) => {
       );
       routeNameRef.current.time = now;
       lastCallTimeRef.current = now;
-    }, 1000);
+    }, 10000);
 
     primitiveStorage.set(
       MetaInfoStorageKeys.SessionStartTime,
