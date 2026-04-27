@@ -18,6 +18,7 @@ const PriceCard = ({
   discountPercentage,
   isOfferActive,
   discountText,
+  forceShowDiscountWrapper = false,
 }: Props) => {
   const isConsumable = useMemo(() => {
     return type === 'CONSUMABLE';
@@ -30,11 +31,6 @@ const PriceCard = ({
     isConsumable,
     groupType
   );
-  const emptyDiscount: ViewStyle = useMemo(() => {
-    return {
-      backgroundColor: colors.common.transparent,
-    };
-  }, []);
 
   const bottomBorderStyles: ViewStyle = useMemo(() => {
     return {
@@ -181,7 +177,7 @@ const PriceCard = ({
             <Show when={!hasDiscountedPrice(discountedPriceToRender)}>
               <StyledText
                 style={[styles.priceText, { alignSelf: 'center' }]}
-                variant="b2"
+                variant="c1-m"
               >
                 {suffixToRender}
               </StyledText>
@@ -213,7 +209,10 @@ const PriceCard = ({
                     }
                   >
                     {!plan.pricePerUnitSuffix && (
-                      <StyledText style={styles.originalPriceText} variant="b2">
+                      <StyledText
+                        style={styles.originalPriceText}
+                        variant="c1-m"
+                      >
                         ₹
                       </StyledText>
                     )}
@@ -227,19 +226,22 @@ const PriceCard = ({
                       discountedPriceToRender)
                   }
                 >
-                  <StyledText style={styles.originalPrice} variant="b2">
+                  <StyledText style={styles.originalPrice} variant="c1-m">
                     {isOfferActive
                       ? getofferItems()?.priceBeforeDiscount ||
                         discountedPriceToRender
                       : discountedPriceToRender}{' '}
                     {isOfferActive && !!discountedSuffixToRender ? (
-                      <StyledText style={styles.originalPriceText} variant="b2">
+                      <StyledText
+                        style={styles.originalPriceText}
+                        variant="c1-m"
+                      >
                         {` `}
                       </StyledText>
                     ) : null}
                     {isOfferActive ? (
                       <StyledText
-                        variant="b2"
+                        variant="c1-m"
                         style={[
                           styles.originalPriceText,
                           { alignSelf: 'flex-end', textDecorationLine: 'none' },
@@ -254,7 +256,7 @@ const PriceCard = ({
               {!isOfferActive && (
                 <StyledText
                   style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}
-                  variant="b2"
+                  variant="c1-m"
                 >
                   {`${discountedSuffixToRender}`}
                 </StyledText>
@@ -263,27 +265,28 @@ const PriceCard = ({
           </Show>
         </View>
       </View>
-      <View
-        style={[
-          styles.discountWrapper,
-          bottomBorderStyles,
-          isPricingFlow
-            ? matchChances === undefined && emptyDiscount
-            : discountedInfo === '' && emptyDiscount,
-        ]}
+      <Show
+        when={
+          forceShowDiscountWrapper ||
+          (isPricingFlow
+            ? !!matchChances || !!offerTextComponent
+            : !!discountedInfo || !!offerTextComponent)
+        }
       >
-        <StyledText
-          variant="c1-m"
-          style={{
-            color: isSelected
-              ? colors.background.tidalGreen
-              : colors.typography.onyx,
-          }}
-        >
-          {isPricingFlow ? matchChances : discountedInfo}
-        </StyledText>
-        {offerTextComponent}
-      </View>
+        <View style={[styles.discountWrapper, bottomBorderStyles]}>
+          <StyledText
+            variant="c1-m"
+            style={{
+              color: isSelected
+                ? colors.background.tidalGreen
+                : colors.typography.onyx,
+            }}
+          >
+            {(isPricingFlow ? matchChances : discountedInfo) || ' '}
+          </StyledText>
+          {offerTextComponent}
+        </View>
+      </Show>
     </Pressable>
   );
 };

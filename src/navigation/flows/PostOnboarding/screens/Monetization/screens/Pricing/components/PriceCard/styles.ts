@@ -1,10 +1,7 @@
-import {} from '@utils';
-
 import { colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
 
-import DesignSystem from '@utils/DesignSystem';
-import { StyleSheet } from 'react-native';
-const designSystem = new DesignSystem();
+const screenWidth = Dimensions.get('window').width;
 const styles = StyleSheet.create({
   discountWrapper: {
     alignItems: 'center',
@@ -31,16 +28,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
-    gap: 12,
-    paddingBottom: 10,
+    gap: dimensions[3],
+    paddingBottom: dimensions[4],
     paddingHorizontal: 8,
-    paddingTop: dimensions[5],
+    paddingTop: dimensions[3],
   },
   wrapper: {
     borderRadius: dimensions[3],
     borderWidth: 1.2,
     overflow: 'hidden',
-    width: designSystem.calculateWidthByColumns(20, 3),
+    width: (screenWidth - 72) / 3,
   },
 });
 

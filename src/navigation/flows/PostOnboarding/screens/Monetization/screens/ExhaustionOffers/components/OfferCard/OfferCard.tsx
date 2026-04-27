@@ -33,6 +33,11 @@ const OfferCard = ({
     const targetDate = new Date(OFFER_END_DATE);
     return today <= targetDate;
   }, []);
+  const hasAnyDiscountContent = useMemo(() => {
+    return baseplans?.some(
+      (item) => !!item?.lastPurchasedText || (item?.discountPercentage ?? 0) > 0
+    );
+  }, [baseplans]);
 
   const renderedPlans = baseplans.map((item) => {
     const isItemSelected =
@@ -42,6 +47,7 @@ const OfferCard = ({
       <View key={item.basePlanIdentifier}>
         <PriceCard
           flow="offer"
+          forceShowDiscountWrapper={hasAnyDiscountContent}
           groupType={groupType}
           isSelected={isItemSelected}
           plan={item}

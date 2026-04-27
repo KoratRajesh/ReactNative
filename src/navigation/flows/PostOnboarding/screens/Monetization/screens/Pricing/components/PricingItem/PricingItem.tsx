@@ -1,13 +1,13 @@
 import { ArrowDivider, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions, gradients } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
   useShortcutConfigInfo,
 } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,7 +24,8 @@ import PremiumProUpsell from '../PremiumProUpsell';
  * Needs refactoring with proper abstraction
  */
 
-const headerGradient = ['#EDF6FF', '#B5DDF7'];
+const headerGradient = ['#EDF6FF', '#B5DDF7'] as const;
+const headerGradientSub = ['#E1F5A2', '#8DCFA3'] as const;
 
 const PricingItem = ({
   skus, // all skus for the current group type
@@ -44,7 +45,7 @@ const PricingItem = ({
   const groupType = useMemo(() => skus[0].groupType, [skus]);
 
   const gradientColors =
-    groupType === 'SUBSCRIPTION' ? gradients.tidalGradient : headerGradient;
+    groupType === 'SUBSCRIPTION' ? headerGradientSub : headerGradient;
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[24]),
@@ -61,25 +62,39 @@ const PricingItem = ({
       : false;
   }, [selectedplan]);
 
-  const offerTextNode = (isItemSelected: boolean) => {
-    if (!isWomensDayCampaignActive || type === 'CONSUMABLE' || isOfferActive) {
-      return null;
-    }
+  const offerTextNode = useCallback(
+    (isItemSelected: boolean) => {
+      if (
+        !isWomensDayCampaignActive ||
+        type === 'CONSUMABLE' ||
+        isOfferActive
+      ) {
+        return null;
+      }
 
-    return (
-      <StyledText
-        variant="b2"
-        style={[
-          styles.offerText,
-          {
-            color: isItemSelected ? colors.common.white : colors.common.black,
-          },
-        ]}
-      >
-        Offer ends on 08-Mar-25
-      </StyledText>
-    );
-  };
+      return (
+        <StyledText
+          variant="b2"
+          style={[
+            styles.offerText,
+            {
+              color: isItemSelected ? colors.common.white : colors.common.black,
+            },
+          ]}
+        >
+          Offer ends on 08-Mar-25
+        </StyledText>
+      );
+    },
+    [isOfferActive, isWomensDayCampaignActive, type]
+  );
+
+  const hasAnyDiscountContent = useMemo(() => {
+    const hasAnyMatchChances =
+      skus?.some((item) => !!item?.lastPurchasedText) ?? false;
+    const willShowOfferText = !!offerTextNode(true);
+    return hasAnyMatchChances || willShowOfferText;
+  }, [skus, offerTextNode]);
 
   const { eligiblePlans } = useShortcutConfigInfo();
   const showRocketUpsellCard = useMemo(() => {
@@ -195,6 +210,7 @@ const PricingItem = ({
         <PriceCard
           discountPercentage={item.discountPercentage}
           flow="pricing"
+          forceShowDiscountWrapper={hasAnyDiscountContent}
           groupType={groupType}
           isSelected={isItemSelected}
           offerTextComponent={offerTextNode(isItemSelected)}
@@ -280,7 +296,7 @@ const PricingItem = ({
             <ScrollView
               bounces
               horizontal
-              scrollEnabled={skus.length > 1}
+              scrollEnabled={skus.length > 3}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={[
                 styles.pricingWrapper,

@@ -416,10 +416,10 @@ const ShortcutDropOff = ({ onTapClose, screenDetails, source }: Props) => {
     }
   }, [baseplans, selectedBasePlan]);
 
-  const headerText = purchaseProducts.templateDetails?.headerText ?? '';
-  const bgUrl = purchaseProducts.templateDetails?.otherMeta.bgUrl ?? '';
+  const headerText = purchaseProducts?.templateDetails?.headerText ?? '';
+  const bgUrl = purchaseProducts?.templateDetails?.otherMeta.bgUrl ?? '';
   const highlightedText =
-    purchaseProducts.templateDetails?.otherMeta.highlightedWords ?? [];
+    purchaseProducts?.templateDetails?.otherMeta.highlightedWords ?? [];
   const buttonLabel = useMemo(() => {
     return `Get ${
       selectedBasePlan?.labelCount === 'inf' ? '' : selectedBasePlan?.labelCount
@@ -573,7 +573,7 @@ const ShortcutDropOff = ({ onTapClose, screenDetails, source }: Props) => {
               <TimerPrimaryButton
                 label={isTimerFinish ? 'Close' : 'Claim now'}
                 progressDuration={removeTimer ? undefined : OFFER_TIMER}
-                variant="blueDiv"
+                variant={removeTimer ? 'white' : 'blueDiv'}
                 icon={
                   <FastImage
                     source={require('@images/shortcut/shortcut_blue.webp')}
@@ -702,6 +702,14 @@ const PlanSection = ({
   selectedPlan,
   onClickPlan,
 }: PlanSectionProps) => {
+  const hasAnyDiscountContent = useMemo(() => {
+    return (
+      baseplans?.some(
+        (item) =>
+          !!item?.lastPurchasedText || (item?.discountPercentage ?? 0) > 0
+      ) ?? false
+    );
+  }, [baseplans]);
   const renderedPlans = baseplans.map((item) => {
     const isItemSelected =
       selectedPlan?.basePlanIdentifier === item.basePlanIdentifier;
@@ -710,6 +718,7 @@ const PlanSection = ({
         <PriceCard
           discountPercentage={item.discountPercentage}
           flow="offer"
+          forceShowDiscountWrapper={hasAnyDiscountContent}
           groupType={item.groupType}
           isSelected={isItemSelected}
           plan={item}

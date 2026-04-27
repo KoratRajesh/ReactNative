@@ -12,4 +12,5 @@ export type Props = {
   discountPercentage?: number;
   isOfferActive?: boolean;
   discountText?: string;
+  forceShowDiscountWrapper?: boolean;
 };

@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
 import {
   BottomSheet,
@@ -769,6 +770,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: ProductDetails, label: string, productDetails: ProductDetails) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       const { validityCount, validityType } = getMetricsFromLabel(label);
       if (selectedPlans.length > 0)
         logPurchaseScreenEvents('Option Selected', {
@@ -805,6 +807,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [userData?.pauseStatus]);
 
   const onPressPurchase = useCallback(async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const { productDetails, id, label, selectedOfferId } =
       selectedPlans[index] || {};
     setHasInitiatedPurchase(true);
