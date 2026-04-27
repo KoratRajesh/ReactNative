@@ -59,6 +59,7 @@ const DeepLinking = ({ children }: Props) => {
   const navigationRef = useRef(navigationRefVal);
   const queryClient = useQueryClient();
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Set the navigation reference for global navigation
   useEffect(() => {
@@ -109,13 +110,60 @@ const DeepLinking = ({ children }: Props) => {
     },
     [navigationRef, routeNameRef]
   );
+
+  // Stable refs so the interval callback always reads the latest values
+  // without needing to be recreated (prevents interval teardown on auth change)
+  const authTokenRef = useRef(authToken);
+  const mutateRef = useRef(mutate);
+  const getSessionDataRef = useRef(getSessionData);
+  useEffect(() => {
+    authTokenRef.current = authToken;
+  }, [authToken]);
+  useEffect(() => {
+    mutateRef.current = mutate;
+  }, [mutate]);
+  useEffect(() => {
+    getSessionDataRef.current = getSessionData;
+  }, [getSessionData]);
+
+  const startHeartbeatInterval = useCallback(() => {
+    if (intervalRef.current) return; // already running
+    intervalRef.current = setInterval(() => {
+      if (appState.current !== 'active' || routeNameRef.current.time === 0)
+        return;
+      const now = new Date().getTime();
+      const { totalTime, timeSplitMap, screenName, sessionStartTime, newData } =
+        getSessionDataRef.current(now);
+      const sessionId = AnalyticsManager.sessionId;
+      if (!sessionId || !authTokenRef.current) return;
+      mutateRef.current({
+        sessionId,
+        totalTime,
+        latestScreen: screenName,
+        timeSplitMap,
+        sessionStartTime,
+        sessionEndTime: now,
+        retryAttempt: 0,
+      });
+      // Update storage and refs to maintain consistency
+      primitiveStorage.set(
+        MetaInfoStorageKeys.SessionTimeInfo,
+        JSON.stringify(newData)
+      );
+      routeNameRef.current.time = now;
+      lastCallTimeRef.current = now;
+    }, 10000);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const onReady = useCallback(() => {
     if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
       const name = navigationRef.current.getCurrentRoute()?.name || '';
       routeNameRef.current = { name, time: new Date().getTime() };
       if (name) recordScreenAppeared(name);
+      // Start the heartbeat interval now that time is set
+      startHeartbeatInterval();
     }
-  }, []);
+  }, [startHeartbeatInterval]); // stable — no authToken/mutate deps needed
   const inValidateQuery = useCallback(() => {
     primitiveStorage.delete(MetaInfoStorageKeys.SessionTimeInfo);
   }, []);
@@ -125,6 +173,11 @@ const DeepLinking = ({ children }: Props) => {
         const currentTime = new Date().getTime();
         primitiveStorage.set(MetaInfoStorageKeys.SessionStartTime, currentTime);
         lastCallTimeRef.current = currentTime;
+        // Restart the interval when app comes back to foreground
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+          intervalRef.current = null;
+        }
         onReady();
         inValidateQuery();
         if (!authToken) return;
@@ -182,33 +235,7 @@ const DeepLinking = ({ children }: Props) => {
   );
   useEffect(() => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
-    // periodic 10-second Heartbeat
-    const interval = setInterval(() => {
-      // Don't call API if user is not in active state or session not initialized
-      if (appState.current !== 'active' || routeNameRef.current.time === 0)
-        return;
-      const now = new Date().getTime();
-      const { totalTime, timeSplitMap, screenName, sessionStartTime, newData } =
-        getSessionData(now);
-      const sessionId = AnalyticsManager.sessionId;
-      if (!sessionId || !authToken) return;
-      mutate({
-        sessionId,
-        totalTime,
-        latestScreen: screenName,
-        timeSplitMap,
-        sessionStartTime,
-        sessionEndTime: now,
-        retryAttempt: 0,
-      });
-      // Update storage and refs to maintain consistency
-      primitiveStorage.set(
-        MetaInfoStorageKeys.SessionTimeInfo,
-        JSON.stringify(newData)
-      );
-      routeNameRef.current.time = now;
-      lastCallTimeRef.current = now;
-    }, 10000);
+    // Interval is started lazily inside onReady, once routeNameRef.current.time is set
 
     primitiveStorage.set(
       MetaInfoStorageKeys.SessionStartTime,
@@ -217,15 +244,12 @@ const DeepLinking = ({ children }: Props) => {
     return () => {
       inValidateQuery();
       listener.remove();
-      clearInterval(interval);
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
     };
-  }, [
-    handleAppStateChange,
-    inValidateQuery,
-    getSessionData,
-    mutate,
-    authToken,
-  ]);
+  }, [handleAppStateChange, inValidateQuery]);
   const onStateChange = useCallback(async () => {
     queryClient.setQueryData(QueryKeyGenerator.NavigationState(), {
       state: {

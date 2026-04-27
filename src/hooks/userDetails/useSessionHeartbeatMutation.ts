@@ -110,7 +110,7 @@ const useSessionHeartbeatMutation = ({
       });
     },
     onMutate: (data) => {
-      // Only cache if the user is authenticated
+      // Cache the session details before attempting to send
       saveSessionDetailToCache(data);
       if (onMutate) {
         onMutate(data);
