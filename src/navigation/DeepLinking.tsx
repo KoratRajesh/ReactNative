@@ -13,6 +13,7 @@ import {
   getCachedSessionDetails,
   useFetchInitData,
   useSessionDetailMutation,
+  useSessionHeartbeat,
 } from '@hooks';
 import {
   addDeepLinkListener,
@@ -69,6 +70,7 @@ const DeepLinking = ({ children }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const appState = useRef(AppState.currentState);
   const { mutate } = useSessionDetailMutation({});
+  useSessionHeartbeat(navigationRef, routeNameRef);
   const onReady = useCallback(() => {
     if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
       const name = navigationRef.current.getCurrentRoute()?.name || '';
@@ -112,6 +114,7 @@ const DeepLinking = ({ children }: Props) => {
             data?.sendSessionTimeTrackingEventToMixpanel ?? true,
         });
       }
+      appState.current = nextAppState;
     },
     [
       data?.sendSessionTimeTrackingEventToBackend,
