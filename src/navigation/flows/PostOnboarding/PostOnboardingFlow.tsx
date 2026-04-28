@@ -4207,6 +4207,16 @@ const PostOnboardingFlow = () => {
   }, [authToken]);
 
   const { mutate } = useSessionStartMutation();
+  const mutateRef = useRef(mutate);
+  mutateRef.current = mutate;
+  const lastSessionStartTs = useRef<number>(0);
+
+  const startSession = useCallback(() => {
+    const now = Date.now();
+    if (now - lastSessionStartTs.current < 30_000) return;
+    lastSessionStartTs.current = now;
+    mutateRef.current({});
+  }, []);
 
   const appState = useRef(AppState.currentState);
 
@@ -4307,7 +4317,7 @@ const PostOnboardingFlow = () => {
             activityDateSet: arr,
           });
         }
-        mutate({});
+        startSession();
         try {
           notifee.setBadgeCount(0);
           notifee.cancelDisplayedNotifications();
@@ -4353,14 +4363,14 @@ const PostOnboardingFlow = () => {
     config,
     handleMemoryCacheManagement,
     initMutate,
-    mutate,
+    startSession,
     notificationChannels?.channelGroups,
     startUxCamRecordingIfEligible,
     refetchServerTimestamp,
   ]);
   // const timeout = useRef<number | undefined>(undefined);
   useEffect(() => {
-    mutate({});
+    startSession();
 
     //TOOD confirm ayush if we need this we already request and sync notification permission on homeScreen
     /*
@@ -4376,9 +4386,9 @@ const PostOnboardingFlow = () => {
     return () => {
       if (timeout.current) clearTimeout(timeout.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     */
-  }, [mutate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Event listener for CurrentLocationModal
   useEffect(() => {

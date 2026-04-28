@@ -69,6 +69,20 @@ const DeepLinking = ({ children }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const appState = useRef(AppState.currentState);
   const { mutate } = useSessionDetailMutation({});
+  const mutateRef = useRef(mutate);
+  mutateRef.current = mutate;
+  const sendSessionTimeTrackingEventToBackend =
+    data?.sendSessionTimeTrackingEventToBackend ?? true;
+  const sendSessionTimeTrackingEventToMixpanel =
+    data?.sendSessionTimeTrackingEventToMixpanel ?? true;
+  const trackingFlagsRef = useRef({
+    sendSessionTimeTrackingEventToBackend,
+    sendSessionTimeTrackingEventToMixpanel,
+  });
+  trackingFlagsRef.current = {
+    sendSessionTimeTrackingEventToBackend,
+    sendSessionTimeTrackingEventToMixpanel,
+  };
   const onReady = useCallback(() => {
     if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
       const name = navigationRef.current.getCurrentRoute()?.name || '';
@@ -97,7 +111,7 @@ const DeepLinking = ({ children }: Props) => {
           //   },
           // });
           cached.forEach((sessionDetail) => {
-            mutate({ ...sessionDetail, isRetry: true });
+            mutateRef.current({ ...sessionDetail, isRetry: true });
           });
         }
       }
@@ -105,21 +119,16 @@ const DeepLinking = ({ children }: Props) => {
         logTimeOnMixpanel({
           lastScreen: routeNameRef.current.name,
           timeOfLastScreenEnter: routeNameRef.current.time,
-          mutate,
+          mutate: mutateRef.current,
           sendEventToBackend:
-            data?.sendSessionTimeTrackingEventToBackend ?? true,
+            trackingFlagsRef.current.sendSessionTimeTrackingEventToBackend,
           sendEventToMixpanel:
-            data?.sendSessionTimeTrackingEventToMixpanel ?? true,
+            trackingFlagsRef.current.sendSessionTimeTrackingEventToMixpanel,
         });
       }
+      appState.current = nextAppState;
     },
-    [
-      data?.sendSessionTimeTrackingEventToBackend,
-      data?.sendSessionTimeTrackingEventToMixpanel,
-      inValidateQuery,
-      mutate,
-      onReady,
-    ]
+    [inValidateQuery, onReady]
   );
   useEffect(() => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
