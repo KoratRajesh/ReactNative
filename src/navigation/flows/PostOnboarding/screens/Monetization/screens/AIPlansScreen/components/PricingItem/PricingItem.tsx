@@ -21,14 +21,6 @@ const PricingItem = ({
 }: Props) => {
   const type = skus[0].type;
   const groupType = useMemo(() => skus[0].groupType, [skus]);
-  const hasAnyInfoContent = useMemo(() => {
-    return (
-      skus?.some(
-        (item) =>
-          !!item?.lastPurchasedText || (item?.discountPercentage ?? 0) > 0
-      ) ?? false
-    );
-  }, [skus]);
   const renderedPlans = skus.map((item) => {
     const isItemSelected = selectedState.some(
       (plan) => plan.id === item.basePlanIdentifier
@@ -39,7 +31,6 @@ const PricingItem = ({
           isOfferActive
           discountText={item.discountText}
           flow="pricing"
-          forceShowInfoWrapper={hasAnyInfoContent}
           groupType={groupType}
           isSelected={isItemSelected}
           plan={item}
