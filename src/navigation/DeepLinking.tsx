@@ -80,7 +80,12 @@ const DeepLinking = ({ children }: Props) => {
 
       const prevDataStr =
         primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
-      const prevData: TimeTrackerQueryData = JSON.parse(prevDataStr);
+      let prevData: TimeTrackerQueryData = {} as TimeTrackerQueryData;
+      try {
+        prevData = JSON.parse(prevDataStr);
+      } catch (e) {
+        //
+      }
 
       const prevMap = prevData?.timeSplitMap ?? {};
       const prevScreenTime = prevMap[screenName] ?? 0;
@@ -235,8 +240,6 @@ const DeepLinking = ({ children }: Props) => {
   );
   useEffect(() => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
-    // Interval is started lazily inside onReady, once routeNameRef.current.time is set
-
     primitiveStorage.set(
       MetaInfoStorageKeys.SessionStartTime,
       new Date().getTime()
@@ -273,7 +276,12 @@ const DeepLinking = ({ children }: Props) => {
         new Date().getTime() - routeNameRef.current?.time;
       const prevData =
         primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
-      const prevDataObj: TimeTrackerQueryData = JSON.parse(prevData);
+      let prevDataObj: TimeTrackerQueryData = {} as TimeTrackerQueryData;
+      try {
+        prevDataObj = JSON.parse(prevData);
+      } catch (e) {
+        //
+      }
       const prevMap = prevDataObj?.timeSplitMap ?? {};
       const prevTime = prevMap[previousRouteName];
       const newTime = prevTime ? prevTime + timeOnLastScreen : timeOnLastScreen;
