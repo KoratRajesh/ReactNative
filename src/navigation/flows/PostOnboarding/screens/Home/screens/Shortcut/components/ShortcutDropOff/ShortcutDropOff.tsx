@@ -702,14 +702,6 @@ const PlanSection = ({
   selectedPlan,
   onClickPlan,
 }: PlanSectionProps) => {
-  const hasAnyDiscountContent = useMemo(() => {
-    return (
-      baseplans?.some(
-        (item) =>
-          !!item?.lastPurchasedText || (item?.discountPercentage ?? 0) > 0
-      ) ?? false
-    );
-  }, [baseplans]);
   const renderedPlans = baseplans.map((item) => {
     const isItemSelected =
       selectedPlan?.basePlanIdentifier === item.basePlanIdentifier;
@@ -718,7 +710,6 @@ const PlanSection = ({
         <PriceCard
           discountPercentage={item.discountPercentage}
           flow="offer"
-          forceShowDiscountWrapper={hasAnyDiscountContent}
           groupType={item.groupType}
           isSelected={isItemSelected}
           plan={item}

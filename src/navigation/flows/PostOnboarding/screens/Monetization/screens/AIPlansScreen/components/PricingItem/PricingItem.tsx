@@ -21,7 +21,7 @@ const PricingItem = ({
 }: Props) => {
   const type = skus[0].type;
   const groupType = useMemo(() => skus[0].groupType, [skus]);
-  const hasAnyDiscountContent = useMemo(() => {
+  const hasAnyInfoContent = useMemo(() => {
     return (
       skus?.some(
         (item) =>
@@ -39,7 +39,7 @@ const PricingItem = ({
           isOfferActive
           discountText={item.discountText}
           flow="pricing"
-          forceShowDiscountWrapper={hasAnyDiscountContent}
+          forceShowInfoWrapper={hasAnyInfoContent}
           groupType={groupType}
           isSelected={isItemSelected}
           plan={item}

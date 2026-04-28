@@ -1,13 +1,9 @@
 import { ArrowDivider, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
-import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useShortcutConfigInfo,
-} from '@hooks';
+import { useFetchAvailableItems, useShortcutConfigInfo } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,9 +34,9 @@ const PricingItem = ({
   isScreenSelected,
   nudgeData,
 }: Props) => {
-  const { data: isWomensDayCampaignActive } = useFetchInitData({
-    select: (data) => data.isWomensDayCampaignActive,
-  });
+  // const { data: isWomensDayCampaignActive } = useFetchInitData({
+  //   select: (data) => data.isWomensDayCampaignActive,
+  // });
   const type = skus[0].type;
   const groupType = useMemo(() => skus[0].groupType, [skus]);
 
@@ -62,39 +58,29 @@ const PricingItem = ({
       : false;
   }, [selectedplan]);
 
-  const offerTextNode = useCallback(
-    (isItemSelected: boolean) => {
-      if (
-        !isWomensDayCampaignActive ||
-        type === 'CONSUMABLE' ||
-        isOfferActive
-      ) {
-        return null;
-      }
+  /*const offerTextNode = (isItemSelected: boolean) => {
+    if (!isWomensDayCampaignActive || type === 'CONSUMABLE' || isOfferActive) {
+      return null;
+    }
 
-      return (
-        <StyledText
-          variant="b2"
-          style={[
-            styles.offerText,
-            {
-              color: isItemSelected ? colors.common.white : colors.common.black,
-            },
-          ]}
-        >
-          Offer ends on 08-Mar-25
-        </StyledText>
-      );
-    },
-    [isOfferActive, isWomensDayCampaignActive, type]
-  );
+    return (
+      <StyledText
+        variant="b2"
+        style={[
+          styles.offerText,
+          {
+            color: isItemSelected ? colors.common.white : colors.common.black,
+          },
+        ]}
+      >
+        Offer ends on 08-Mar-25
+      </StyledText>
+    );
+  };*/
 
-  const hasAnyDiscountContent = useMemo(() => {
-    const hasAnyMatchChances =
-      skus?.some((item) => !!item?.lastPurchasedText) ?? false;
-    const willShowOfferText = !!offerTextNode(true);
-    return hasAnyMatchChances || willShowOfferText;
-  }, [skus, offerTextNode]);
+  const hasAnyInfoContent = useMemo(() => {
+    return skus?.some((item) => !!item?.lastPurchasedText) ?? false;
+  }, [skus]);
 
   const { eligiblePlans } = useShortcutConfigInfo();
   const showRocketUpsellCard = useMemo(() => {
@@ -210,10 +196,10 @@ const PricingItem = ({
         <PriceCard
           discountPercentage={item.discountPercentage}
           flow="pricing"
-          forceShowDiscountWrapper={hasAnyDiscountContent}
+          forceShowInfoWrapper={hasAnyInfoContent}
           groupType={groupType}
           isSelected={isItemSelected}
-          offerTextComponent={offerTextNode(isItemSelected)}
+          // offerTextComponent={offerTextNode(isItemSelected)}
           plan={item}
           type={type}
           isOfferActive={

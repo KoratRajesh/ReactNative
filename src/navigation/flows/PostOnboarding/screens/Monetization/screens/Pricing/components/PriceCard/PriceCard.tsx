@@ -14,11 +14,11 @@ const PriceCard = ({
   setButtonLabel,
   type,
   groupType,
-  offerTextComponent,
+  // offerTextComponent,
   discountPercentage,
   isOfferActive,
   discountText,
-  forceShowDiscountWrapper = false,
+  forceShowInfoWrapper = false,
 }: Props) => {
   const isConsumable = useMemo(() => {
     return type === 'CONSUMABLE';
@@ -267,10 +267,8 @@ const PriceCard = ({
       </View>
       <Show
         when={
-          forceShowDiscountWrapper ||
-          (isPricingFlow
-            ? !!matchChances || !!offerTextComponent
-            : !!discountedInfo || !!offerTextComponent)
+          forceShowInfoWrapper ||
+          (isPricingFlow ? !!matchChances : !!discountedInfo)
         }
       >
         <View style={[styles.discountWrapper, bottomBorderStyles]}>
@@ -284,7 +282,7 @@ const PriceCard = ({
           >
             {(isPricingFlow ? matchChances : discountedInfo) || ' '}
           </StyledText>
-          {offerTextComponent}
+          {/* {offerTextComponent} */}
         </View>
       </Show>
     </Pressable>
