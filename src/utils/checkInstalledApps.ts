@@ -1,12 +1,5 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import { Linking, Platform } from 'react-native';
-
 import SharedGroupPreferences from 'react-native-shared-group-preferences';
-import { primitiveStorage } from '@storage';
-
-const MS_IN_HOUR = 3600000;
-const MS_IN_ONE_MONTH = 30 * 24 * MS_IN_HOUR;
-const STORAGE_KEY = 'installedAppsTimestampv3';
 
 const APP_CONFIG = {
   bumble: { ios: 'bumble://', android: 'com.bumble.app' },
@@ -79,14 +72,6 @@ const checkAppInstalled = async (app: string): Promise<boolean> => {
 };
 
 const checkInstalledApps = async (): Promise<string[]> => {
-  const lastStorageTime = primitiveStorage.getNumber(STORAGE_KEY) ?? 0;
-  const shouldRefresh =
-    !lastStorageTime || Date.now() - lastStorageTime > MS_IN_ONE_MONTH;
-
-  if (shouldRefresh) {
-    primitiveStorage.set(STORAGE_KEY, Date.now());
-  }
-
   const installedApps = [] as string[];
 
   try {
@@ -97,14 +82,6 @@ const checkInstalledApps = async (): Promise<string[]> => {
     }
   } catch (e) {
     console.error('Error checking installed apps:', e);
-  }
-
-  if (shouldRefresh) {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AppInfo,
-      eventName: 'Installed Apps',
-      properties: { apps: installedApps },
-    });
   }
 
   return installedApps;

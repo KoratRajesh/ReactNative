@@ -63,3 +63,5 @@ export { default as useGetNearbyRegion } from './useGetNerbyRegion';
 export { default as useSaveMatchCityMutation } from './useSaveMatchCityMutation';
 export { default as useSerchMatchCitiesMutation } from './useSerchMatchCitiesMutation';
 export { default as useSaveInterestsMutation } from './useSaveInterestsMutation';
+export { default as useInstalledAppsMutation } from './useInstalledAppsMutation';
+export { default as useCheckInstalledApps } from './useCheckInstalledApps';

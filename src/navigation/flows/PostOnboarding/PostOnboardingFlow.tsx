@@ -145,6 +145,7 @@ import {
   type InterventionQueryData,
   useChatRoomsV2Query,
   useOracleCuratedForYouQuery,
+  useCheckInstalledApps,
 } from '@hooks';
 
 import {
@@ -155,11 +156,7 @@ import {
 } from '@storage';
 
 import { queryClient, useQueryClient } from '@providers';
-import {
-  checkInstalledApps,
-  NotificationHandler,
-  QueryKeyGenerator,
-} from '@utils';
+import { NotificationHandler, QueryKeyGenerator } from '@utils';
 import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   endConnection,
@@ -706,6 +703,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.TravelPass,
     ],
   });
+  useCheckInstalledApps();
 
   const [dayOfferData, setDayOfferData] = useState<
     FetchFlowProductsResponse | undefined
@@ -3160,7 +3158,6 @@ const PostOnboardingFlow = () => {
   }, [user?.obfuscatedReferrerId, user?.userId]);
 
   useEffect(() => {
-    checkInstalledApps();
     DeviceInfo.isEmulator().then((isEmulator) => {
       if (isEmulator) {
         AnalyticsManager.logEvent({
