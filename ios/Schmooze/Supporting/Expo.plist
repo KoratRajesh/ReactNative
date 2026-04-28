@@ -13,7 +13,7 @@
     <key>EXUpdatesSDKVersion</key>
     <string>50.0.20</string>
     <key>EXUpdatesURL</key>
-    <string>http://localhost:3000/manifest</string>
+    <string>https://otel.schmooze.tech/ota/manifest</string>
     <key>EXUpdatesRequestHeaders</key>
     <dict>
       <key>expo-channel-name</key>

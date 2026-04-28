@@ -39,3 +39,5 @@ ios/Podfile.lock
 .editorconfig
 modules/ai-photo-picker/android/build/
 modules/ai-photo-picker/android/.gradle/
+
+updates/
