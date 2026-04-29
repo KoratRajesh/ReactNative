@@ -54,7 +54,7 @@ const config: ExpoConfig = {
 
   // OTA Update
   updates: {
-    url: 'https://otel.schmooze.tech/ota/manifest',
+    url: 'https://ota.schmooze.tech/manifest',
     codeSigningMetadata: {
       keyid: 'main',
       alg: 'rsa-v1_5-sha256',
