@@ -553,11 +553,11 @@ const PiFiltersList = memo(
               maxToRenderPerBatch={3}
               removeClippedSubviews={Platform.OS === 'android'}
               renderItem={renderItem}
-              scrollEventThrottle={8}
+              scrollEventThrottle={16}
               showsVerticalScrollIndicator={false}
               snapToAlignment="start"
               snapToOffsets={offsets.length > 0 ? offsets : undefined}
-              windowSize={5}
+              windowSize={3}
               contentContainerStyle={{
                 paddingTop: 0,
                 paddingBottom: height - (Platform.OS === 'ios' ? 580 : 550),

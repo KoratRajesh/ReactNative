@@ -13,7 +13,7 @@ import {
   dimensions,
 } from '@foundation';
 import { StyleSheet, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { MeetEmptyStateProps } from '../types';
 import ToDoList from './ToDoList';
@@ -31,14 +31,22 @@ const MeetEmptyState = ({
     isShowIdealMatch ? 'ideal_match' : 'about_me'
   );
 
-  const showResumeAboutMe = isAnyAboutMeData && isShowAboutMe;
-  const showResumeIdealMatch = isAnyIdealMatchData && isShowIdealMatch;
-  const showResume = showResumeAboutMe || showResumeIdealMatch;
-  const info = showResumeAboutMe
-    ? 'Looks like you didn’t finish. Complete your conversation to '
-    : showResumeIdealMatch
-    ? 'Just a few more answers to unlock your matches'
-    : '';
+  const infoList = useMemo(
+    () => [
+      { title: 'Start talking', isCompleted: true },
+      { title: 'Complete the conversation', isCompleted: false },
+      { title: 'Get new profiles daily', isCompleted: false },
+    ],
+    []
+  );
+
+  const onChatPress = useCallback(() => {
+    onPressChat(selectedChip);
+  }, [onPressChat, selectedChip]);
+
+  const onCallPress = useCallback(() => {
+    onPressCall(selectedChip);
+  }, [onPressCall, selectedChip]);
 
   useEffect(() => {
     if (isShowIdealMatch && !isShowAboutMe) {
@@ -52,21 +60,17 @@ const MeetEmptyState = ({
     return null;
   }
 
+  const showResumeAboutMe = isAnyAboutMeData && isShowAboutMe;
+  const showResumeIdealMatch = isAnyIdealMatchData && isShowIdealMatch;
+  const showResume = showResumeAboutMe || showResumeIdealMatch;
+  const info = showResumeAboutMe
+    ? 'Looks like you didn’t finish. Complete your conversation to '
+    : showResumeIdealMatch
+    ? 'Just a few more answers to unlock your matches'
+    : '';
+
   const button1Title = 'Chat';
   const button2Title = matchmakerTextVariant === 'B' ? 'Call her' : 'Talk';
-
-  const onChatPress = () => {
-    onPressChat(selectedChip);
-  };
-
-  const onCallPress = () => {
-    onPressCall(selectedChip);
-  };
-  const infoList = [
-    { title: 'Start talking', isCompleted: true },
-    { title: 'Complete the conversation', isCompleted: false },
-    { title: 'Get new profiles daily', isCompleted: false },
-  ];
 
   return (
     <View style={styles.wrapper}>
@@ -126,7 +130,7 @@ const MeetEmptyState = ({
                   icon={<ChatIcon color={colors.primary.yaleBlue} size={16} />}
                   label={button1Title}
                   size="md"
-                  style={{ gap: 6 }}
+                  style={styles.buttonGap}
                   variant="white"
                   onPress={onChatPress}
                 />
@@ -137,7 +141,7 @@ const MeetEmptyState = ({
                   icon={<PhoneIcon />}
                   label={button2Title}
                   size="md"
-                  style={{ gap: 6 }}
+                  style={styles.buttonGap}
                   variant="aquaGreen"
                   onPress={onCallPress}
                 />
@@ -150,7 +154,7 @@ const MeetEmptyState = ({
   );
 };
 
-export default MeetEmptyState;
+export default memo(MeetEmptyState);
 
 const styles = StyleSheet.create({
   botRiya: {
@@ -170,6 +174,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  buttonGap: { gap: 6 },
   buttonItem: { flex: 1 },
   buttonRow: {
     flexDirection: 'row',
