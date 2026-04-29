@@ -39,3 +39,12 @@ export const getInsightsType = (
       return undefined;
   }
 };
+
+export interface MemoizedPiListItemProps {
+  insight: MemeInsight;
+  commonMixpanelProperties: Record<string, unknown>;
+  onTapAddMoreInsight?: () => void;
+  onTapRemove: (id: number) => void;
+  onTapShareWithFriends: (insight: MemeInsight) => void;
+  onTapAddInsight: (insight: MemeInsight) => void;
+}
