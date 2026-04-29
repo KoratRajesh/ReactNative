@@ -2,10 +2,10 @@ import { Logger, retryCondition, retryDelayCondition } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
-import { sendSessionDetailMap } from '@api';
+import { sendSessionHeartbeatMap } from '@api';
 import { useAuth } from '../auth';
 
-type Api = typeof sendSessionDetailMap;
+type Api = typeof sendSessionHeartbeatMap;
 type ApiParams = Parameters<Api>[0];
 type ApiReturnType = ReturnType<Api>;
 
@@ -27,7 +27,7 @@ const getCachedSessionDetails = (): MutationArgs[] => {
     );
     if (!cached) return [];
     const parsed = JSON.parse(cached) as MutationArgs[];
-    console.log('getCachedSessionDetails', parsed);
+    // console.log('getCachedSessionDetails', parsed);
     return parsed;
   } catch (error) {
     Logger.error({ error: error as Error });
@@ -55,7 +55,7 @@ const saveSessionDetailToCache = (sessionDetail: MutationArgs): void => {
       MetaInfoStorageKeys.PendingSessionDetails,
       JSON.stringify(cached)
     );
-    console.log('saveSessionDetailToCache', cached);
+    // console.log('saveSessionDetailToCache', cached);
   } catch (error) {
     Logger.error({ error: error as Error });
   }
@@ -74,7 +74,7 @@ const removeSessionDetailFromCache = (sessionId: string): void => {
     Logger.error({ error: error as Error });
   }
 };
-const useSessionDetailMutation = ({
+const useSessionHeartbeatMutation = ({
   onError,
   onSuccess,
   onMutate,
@@ -91,12 +91,13 @@ const useSessionDetailMutation = ({
       sessionEndTime,
       sessionStartTime,
       isRetry,
+      event,
     }) => {
       if (!authToken) {
         throw Error('not auth');
       }
 
-      return await sendSessionDetailMap({
+      return await sendSessionHeartbeatMap({
         authToken,
         sessionId,
         timeSplitMap,
@@ -105,6 +106,7 @@ const useSessionDetailMutation = ({
         sessionEndTime,
         sessionStartTime,
         retryAttempt: isRetry ? 1 : 0,
+        event: event,
       });
     },
     onMutate: (data) => {
@@ -139,4 +141,4 @@ const useSessionDetailMutation = ({
   return mutation;
 };
 export { getCachedSessionDetails };
-export default useSessionDetailMutation;
+export default useSessionHeartbeatMutation;
