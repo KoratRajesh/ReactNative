@@ -13,7 +13,7 @@ export type Props = {
   isPendingMatchRec: boolean;
   showClose?: boolean;
   logAction: (
-    eventType: EventEnum.MatchRecCard,
+    eventType: EventEnum,
     eventName: string,
     properties?: Record<string, unknown>
   ) => void;

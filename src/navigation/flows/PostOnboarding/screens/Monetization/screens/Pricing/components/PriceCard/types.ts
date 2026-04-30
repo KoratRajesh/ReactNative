@@ -8,8 +8,9 @@ export type Props = {
   isSelected: boolean;
   groupType: PurchasableGroupTypes;
   flow: 'pricing' | 'offer' | 'offer-new';
-  offerTextComponent?: React.ReactNode;
+  // offerTextComponent?: React.ReactNode;
   discountPercentage?: number;
   isOfferActive?: boolean;
   discountText?: string;
+  forceShowInfoWrapper?: boolean;
 };

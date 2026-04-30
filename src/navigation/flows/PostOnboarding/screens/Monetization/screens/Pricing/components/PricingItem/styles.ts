@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     gap: dimensions[2],
-    paddingTop: dimensions[3],
+    paddingTop: dimensions[5],
   },
   inviteWrapper: {
     alignContent: 'center',

@@ -630,6 +630,12 @@ const PhotoUploadScreen = ({
     userData?.flowName,
     welcomeData?.onboardingFlowInit,
   ]);
+
+  const onCameraPressRejectedPhotoUpload = useCallback(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await cameraPress();
+  }, [cameraPress]);
+
   const onPressPlusButton = () => {
     if (firstPlusClickRef.current && selectedPhotos.size === 0) {
       photoAssistantModalRef.current?.present();
@@ -844,13 +850,13 @@ const PhotoUploadScreen = ({
       navigateToRejectedPhotoUpload(
         response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
         imageMap.map((im) => im.photoUrl),
-        cameraPress,
+        onCameraPressRejectedPhotoUpload,
         galleryPress,
         setOperation
       );
     }
   }, [
-    cameraPress,
+    onCameraPressRejectedPhotoUpload,
     flow,
     galleryPress,
     getFailedKeysWithValues,
