@@ -65,7 +65,7 @@ const config: ExpoConfig = {
       'expo-channel-name': 'testing-new',
     },
   },
-  runtimeVersion: '5.1.1',
+  runtimeVersion: '6.1.1',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
