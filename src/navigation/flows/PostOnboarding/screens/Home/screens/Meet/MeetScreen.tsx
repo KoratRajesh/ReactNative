@@ -8,6 +8,7 @@ import {
   BottomSheetRef,
   CenterModal,
   CenterModalRef,
+  GradientText,
   LoadingModal,
   OutlinedText,
   ScreenFrame,
@@ -17,21 +18,19 @@ import {
 } from '@components';
 import { ClickedCuratedNotifyMe, Props } from './types';
 import {
-  CuratingProfilesView,
   MeetEmptyState,
   MeetFooterVoiceCard,
   MeetSettingOptionView,
-  MeetShimmerList,
+  MatchMakerLoadingView,
   ProfileSection,
   ResetConfirmationView,
-  VoiceInsightView,
 } from './components';
 import {
   MatchProfile,
   OracleCuratedForYouCategorie,
   Profile,
 } from '@api/v3/matches/types';
-import { Modal, Pressable, View, ViewToken } from 'react-native';
+import { FlatList, Modal, Pressable, View, ViewToken } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -67,7 +66,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 const EMPTY_PENDING_MATCHES: MatchProfile[] = [];
-
+const titleColor = ['#7DAECE', '#EDF6FF'];
 const MeetScreen = ({ navigation, route }: Props) => {
   const source = route.params?.source || 'nav_bar';
   const { top } = useSafeAreaInsets();
@@ -94,9 +93,197 @@ const MeetScreen = ({ navigation, route }: Props) => {
     isLoading,
     refetch,
   } = useOracleCuratedForYouQuery({});
-  const matchmakerInsight = useMemo(() => {
-    return curatedForYou?.matchmakerInsight;
-  }, [curatedForYou?.matchmakerInsight]);
+
+  /////TODO: UNCOMMENT BELOW CODE
+  // const matchmakerInsight = useMemo(() => {
+  //   return curatedForYou?.matchmakerInsight;
+  // }, [curatedForYou?.matchmakerInsight]);
+
+  /////TODO:REMOVE ABOVE CODE
+  const insightGradient = useMemo(
+    () => [
+      ['#313F36', '#000000'],
+      ['#2D2617', '#000000'],
+      ['#2F232E', '#000000'],
+      ['#272B40', '#000000'],
+      ['#153033', '#000000'],
+      ['#273A47', '#000000'],
+      ['#1E2343', '#000000'],
+      ['#233535', '#000000'],
+    ],
+    []
+  );
+  const insightsList = useMemo(
+    () => [
+      {
+        graphic:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G27.png',
+        gradient: ['#2D2617', '#676D53'],
+        pattern:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P3.png',
+        id: 29129966,
+        insightText:
+          "You've mastered the art of 'accidentally' running into your crush at their favorite coffee shop. Your friends are both impressed and concerned by your dedication to 'casual encounters'. 1 share = 1 'coincidental' meetup",
+        highlightWords: ['Friends', 'casual encounters'],
+        profilePosition: null,
+        status: null,
+        shareUrl: null,
+        createdAt: 1776257814,
+        isMothersDayInsight: false,
+        promptId: 2,
+        source: null,
+        matchmakerCategory: null,
+        matchmakerInterviewType: null,
+      },
+      {
+        graphic:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G25.png',
+        gradient: ['#5D6173', '#2F3B41'],
+        pattern:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P7.png',
+        id: 28966290,
+        insightText:
+          "You're the guy who's always up-to-date with Tech News, but can't remember to charge your phone. Your idea of a perfect date? Discussing the latest gadgets over coffee. 1 share = 1 fully charged power bank.",
+        highlightWords: ['Tech News', 'gadgets', 'power bank'],
+        profilePosition: 3,
+        status: 'RELATABLE',
+        shareUrl:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/293e1edd-c290-4070-a9da-2dab5e3b848f.png',
+        createdAt: 1776066287,
+        isMothersDayInsight: false,
+        promptId: 2,
+        source: null,
+        matchmakerCategory: null,
+        matchmakerInterviewType: null,
+      },
+      {
+        graphic:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G14.png',
+        gradient: ['#1D2241', '#394E41'],
+        pattern:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P2.png',
+        id: 26756617,
+        insightText:
+          "You're secretly relieved filters exist because they hide that one weird eyebrow. Your bathroom mirror has seen more poses than a yoga class. 1 share = 1 confidence boost without the beauty blender.",
+        highlightWords: ['filters', 'poses'],
+        profilePosition: null,
+        status: null,
+        shareUrl: null,
+        createdAt: 1773304133,
+        isMothersDayInsight: false,
+        promptId: 2,
+        source: null,
+        matchmakerCategory: null,
+        matchmakerInterviewType: null,
+      },
+      {
+        graphic:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G13.png',
+        gradient: ['#132436', '#1B4042'],
+        pattern:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P1.png',
+        id: 26754936,
+        insightText:
+          "You're the guy who's always up-to-date with the latest web series. Your idea of a perfect weekend involves binge-watching entire seasons. You probably have more streaming subscriptions than social media accounts. 1 share = 1 episode without buffering.",
+        highlightWords: ['web series', 'binge-watching'],
+        profilePosition: null,
+        status: null,
+        shareUrl:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/19339e2d-7271-4f05-8aa8-ed37bd992f20.png',
+        createdAt: 1773302046,
+        isMothersDayInsight: false,
+        promptId: 2,
+        source: null,
+        matchmakerCategory: null,
+        matchmakerInterviewType: null,
+      },
+      {
+        graphic:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G18.png',
+        gradient: ['#557C93', '#08203E'],
+        pattern:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P12.png',
+        id: 24381143,
+        insightText:
+          "You're obsessed with actors and their lives, constantly refreshing celebrity gossip pages. Your friends wonder if you're secretly auditioning for a soap opera. 1 share = 1 autograph from your favorite star.",
+        highlightWords: ['actors', 'auditioning'],
+        profilePosition: null,
+        status: null,
+        shareUrl:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/4aac4f37-edbe-474b-8cdd-2858c256e08c.png',
+        createdAt: 1770108814,
+        isMothersDayInsight: false,
+        promptId: 2,
+        source: null,
+        matchmakerCategory: null,
+        matchmakerInterviewType: null,
+      },
+      {
+        graphic:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G33.png',
+        gradient: ['#272B40', '#2F1429'],
+        pattern:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P3.png',
+        id: 22539626,
+        insightText:
+          "You're that guy who still brags about college days, treating life like an extended freshman year. Your idea of 'adulting' is upgrading from instant noodles to frozen pizza. 1 share = 1 diploma for Peter Pan syndrome.",
+        highlightWords: ['college days', 'adulting', 'Students'],
+        profilePosition: null,
+        status: null,
+        shareUrl:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/a446e90f-7993-4173-846f-5964ce3ce81a.png',
+        createdAt: 1767695368,
+        isMothersDayInsight: false,
+        promptId: 2,
+        source: null,
+        matchmakerCategory: null,
+        matchmakerInterviewType: null,
+      },
+      {
+        graphic:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G10.png',
+        gradient: ['#1D2241', '#394E41'],
+        pattern:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P10.png',
+        id: 20210409,
+        insightText:
+          "You're the MCU enthusiast who quotes Thanos at work meetings. Your idea of a perfect date involves debating multiverse theories. Your Tinder bio probably says 'I am Iron Man.' 1 share = 1 snap to bring back half the universe.",
+        highlightWords: ['MCU', 'Thanos'],
+        profilePosition: null,
+        status: null,
+        shareUrl:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/0fdd6dbe-df49-4169-9cda-550bfa89ad0a.png',
+        createdAt: 1764598044,
+        isMothersDayInsight: false,
+        promptId: 2,
+        source: null,
+        matchmakerCategory: null,
+        matchmakerInterviewType: null,
+      },
+      {
+        graphic:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G2.png',
+        gradient: ['#1D2241', '#394E41'],
+        pattern:
+          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P2.png',
+        id: 19489177,
+        insightText:
+          "You're the guy who buys firecrackers worth a month's salary but can't afford a decent Diwali outfit. Your neighbors love you for the free fireworks show, though. 1 share = 1 silent prayer for your wallet.",
+        highlightWords: ['firecrackers', 'neighbors'],
+        profilePosition: null,
+        status: null,
+        shareUrl: null,
+        createdAt: 1763644040,
+        isMothersDayInsight: false,
+        promptId: 2,
+        source: null,
+        matchmakerCategory: null,
+        matchmakerInterviewType: null,
+      },
+    ],
+    []
+  );
+  /////TODO:REMOVE ABOVE CODE
 
   const [showCuratingProfiles, setShowCuratingProfiles] = useState(
     primitiveStorage.getBoolean(MetaInfoStorageKeys.ShowCuratingProfiles) ??
@@ -303,8 +490,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
           cta_variant: matchmakerTextVariant,
           match_maker_source: source,
           onboarding_mode: userData?.flowName,
-          insight_section_present:
-            matchmakerInsight !== undefined ? 'yes' : 'no',
+          // insight_section_present:
+          //   matchmakerInsight !== undefined ? 'yes' : 'no',
           reset_count,
           ...voiceAnalytics,
           ...(properties ?? {}),
@@ -313,7 +500,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     },
     [
       reset_count,
-      matchmakerInsight,
+      // matchmakerInsight,
       userData?.flowName,
       matchmakerTextVariant,
       source,
@@ -502,20 +689,6 @@ const MeetScreen = ({ navigation, route }: Props) => {
       isMatchMakerMonetizationEnabled,
     ]
   );
-
-  const renderSection = useCallback(
-    ({ item }: { item: OracleCuratedForYouCategorie }) => (
-      <ProfileSection
-        profiles={item.profiles}
-        title={item.categoryHeader}
-        totalCount={item.count}
-        onPressProfile={onPressProfile}
-        onProfileVisible={trackProfile}
-      />
-    ),
-    [onPressProfile, trackProfile]
-  );
-
   const onPressRevealedProfiles = useCallback(() => {
     skipOpenedEventRef.current = true;
     logMeetScreenEvent(
@@ -525,17 +698,80 @@ const MeetScreen = ({ navigation, route }: Props) => {
     navigation.navigate('RevealOraclePendingMatches');
   }, [logMeetScreenEvent, navigation]);
 
-  const onPressVoiceInsight = useCallback(() => {
-    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Insights CTA');
-    navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHome',
-      params: {
-        targetInsightId: matchmakerInsight?.id,
-        fromMatchmaker: true,
-        source: 'Match Maker Result',
-      },
-    });
-  }, [logMeetScreenEvent, navigation, matchmakerInsight?.id]);
+  const renderSection = useCallback(
+    ({
+      item,
+      index,
+    }: {
+      item: OracleCuratedForYouCategorie;
+      index: number;
+    }) => (
+      <ProfileSection
+        bgGradient={insightGradient[index]}
+        index={index}
+        insight={insightsList[index]} //item.matchmakerInsight
+        profiles={item.profiles}
+        title={item.categoryHeader}
+        totalCount={item.count}
+        onPressInsight={onPressRevealedProfiles}
+        onPressProfile={onPressProfile}
+        onProfileVisible={trackProfile}
+      />
+    ),
+    [
+      insightGradient,
+      insightsList,
+      onPressProfile,
+      onPressRevealedProfiles,
+      trackProfile,
+    ]
+  );
+
+  const renderCarouselSection = useCallback(
+    ({
+      item,
+      index,
+    }: {
+      item: OracleCuratedForYouCategorie;
+      index: number;
+    }) => {
+      const originalIndex = curatedForYou?.categories.indexOf(item) ?? index;
+      return (
+        <ProfileSection
+          isCarousel
+          bgGradient={insightGradient[originalIndex]}
+          index={originalIndex}
+          insight={insightsList[originalIndex]}
+          profiles={item.profiles}
+          title={item.categoryHeader}
+          totalCount={item.count}
+          onPressInsight={onPressRevealedProfiles}
+          onPressProfile={onPressProfile}
+          onProfileVisible={trackProfile}
+        />
+      );
+    },
+    [
+      curatedForYou?.categories,
+      insightGradient,
+      insightsList,
+      onPressProfile,
+      onPressRevealedProfiles,
+      trackProfile,
+    ]
+  );
+
+  // const onPressVoiceInsight = useCallback(() => {
+  //   logMeetScreenEvent(EventEnum.MatchMakerResult, 'Insights CTA');
+  //   navigation.navigate('MemePersonalityInsights', {
+  //     screen: 'PersonalityInsightsHome',
+  //     params: {
+  //       // targetInsightId: matchmakerInsight?.id,
+  //       fromMatchmaker: true,
+  //       source: 'Match Maker Result',
+  //     },
+  //   });
+  // }, [logMeetScreenEvent, navigation]);
 
   const headerComponent = useMemo(
     () => (
@@ -550,28 +786,28 @@ const MeetScreen = ({ navigation, route }: Props) => {
             onPress={onPressRevealedProfiles}
           />
         </Show>
-        <Show when={matchmakerInsight !== undefined}>
+        {/* <Show when={matchmakerInsight !== undefined}>
           <VoiceInsightView
             insight={matchmakerInsight}
             isLoading={isLoading}
             onPress={onPressVoiceInsight}
           />
-        </Show>
-        <Show when={!showReactedtoallprofiles}>
+        </Show> */}
+        {/* <Show when={!showReactedtoallprofiles}>
           <StyledText style={styles.curatedTitleText} variant="h2">
             Curated profiles
           </StyledText>
-        </Show>
+        </Show> */}
       </View>
     ),
     [
-      showReactedtoallprofiles,
+      // showReactedtoallprofiles,
       onPressRevealedProfiles,
       revealPendingMatches?.pages,
       revealedProfilesCount,
-      onPressVoiceInsight,
-      matchmakerInsight,
-      isLoading,
+      // onPressVoiceInsight,
+      // matchmakerInsight,
+      // isLoading,
     ]
   );
 
@@ -691,9 +927,36 @@ const MeetScreen = ({ navigation, route }: Props) => {
     [hasCuratedProfiles, onPressHaveFeedback]
   );
 
+  const keyExtractor = useCallback(
+    (item: OracleCuratedForYouCategorie) => item.categoryName.toString(),
+    []
+  );
+
+  const { withProfiles, withoutProfiles } = useMemo(() => {
+    const categories = curatedForYou?.categories ?? [];
+    return {
+      withProfiles: categories.filter(
+        (category) => (category.profiles?.length ?? 0) > 0
+      ),
+      withoutProfiles: categories.filter(
+        (category) => (category.profiles?.length ?? 0) > 0 //===
+      ),
+    };
+  }, [curatedForYou?.categories]);
+
   const footerComponent = useMemo(
     () => (
       <View style={styles.footerWrapper}>
+        <Show when={withoutProfiles.length > 0}>
+          <FlatList
+            horizontal
+            contentContainerStyle={styles.carouselContent}
+            data={withoutProfiles}
+            keyExtractor={keyExtractor}
+            renderItem={renderCarouselSection}
+            showsHorizontalScrollIndicator={false}
+          />
+        </Show>
         <Show
           when={showReactedtoallprofiles}
           fallback={
@@ -737,16 +1000,13 @@ const MeetScreen = ({ navigation, route }: Props) => {
       onPressFooterCall,
       onPressFooterChat,
       showReactedtoallprofiles,
+      withoutProfiles,
+      keyExtractor,
+      renderCarouselSection,
     ]
   );
 
-  const keyExtractor = useCallback(
-    (item: OracleCuratedForYouCategorie) => item.categoryName.toString(),
-    []
-  );
-  const listData = useMemo(() => {
-    return curatedForYou?.categories ?? [];
-  }, [curatedForYou?.categories]);
+  const listData = withProfiles;
 
   const { mutate: updateOracleFeedbackMutation, isLoading: isFeedbackLoading } =
     useOracleFeedbackMutation({
@@ -870,16 +1130,29 @@ const MeetScreen = ({ navigation, route }: Props) => {
             source={require('@images/common/mm-nav-glow.webp')}
             style={styles.bgImage}
           />
-          <View style={styles.headerWrapper}>
-            <OutlinedText variant="h2-pro">Personal matchmaker</OutlinedText>
-            <Pressable style={styles.settingsIcon} onPress={onPressSettings}>
-              <SettingsIcon color={colors.common.white} size={16} />
-            </Pressable>
+          <View>
+            <View style={styles.headerWrapper}>
+              <OutlinedText variant="h2-pro">Matchmaker</OutlinedText>
+              <Pressable style={styles.settingsIcon} onPress={onPressSettings}>
+                <SettingsIcon color={colors.common.white} size={16} />
+              </Pressable>
+            </View>
+            {isLoading || hasCuratedProfiles ? (
+              <View style={styles.titleInfo}>
+                <GradientText
+                  isHorizontal
+                  gradientColors={titleColor}
+                  variant={'h4'}
+                >
+                  Riya learned a few things about you
+                </GradientText>
+              </View>
+            ) : null}
           </View>
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (
-            <MeetShimmerList />
+            <MatchMakerLoadingView />
           ) : (
             <Show
               when={hasCuratedProfiles}
@@ -954,7 +1227,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
                         style={styles.flexOne}
                         onScroll={scrollHandler}
                       >
-                        <CuratingProfilesView />
+                        {/* <CuratingProfilesView /> */}
+                        <MatchMakerLoadingView />
                         {footerComponent}
                       </AnimatedScrollView>
                     </Show>

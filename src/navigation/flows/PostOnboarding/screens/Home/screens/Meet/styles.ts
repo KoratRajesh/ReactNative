@@ -11,14 +11,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[1],
     paddingVertical: dimensions[0.5],
   },
-  bgImage: {
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
+  bgImage: StyleSheet.absoluteFillObject,
   bgOverlay: StyleSheet.absoluteFillObject,
+  carouselContent: {
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[4],
+  },
   contentWrapper: {
     flex: 1,
   },
@@ -62,7 +60,8 @@ const styles = StyleSheet.create({
   haveFeedbackText: { color: colors.background.tidalGreen },
   header: {
     alignItems: 'center',
-    paddingBottom: dimensions[4],
+    backgroundColor: colors.primary.darkBlue,
+    paddingBottom: dimensions[3],
   },
   headerContainer: {
     gap: dimensions[6],
@@ -159,6 +158,10 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     borderWidth: 1.2,
     padding: dimensions[2],
+  },
+  titleInfo: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
   },
   wrapper: {
     backgroundColor: colors.primary.blueShadesBlue_0,
