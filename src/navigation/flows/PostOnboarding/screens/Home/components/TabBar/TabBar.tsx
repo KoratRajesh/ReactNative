@@ -5,7 +5,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import { FC, useEffect, useMemo, useRef } from 'react';
+import { FC, useEffect, useMemo, useRef, memo, useCallback } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
 import {
   // useAIBotFeatureQuery,
@@ -57,6 +57,55 @@ const BASE_PATH_ICON_MAP: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   SchmoozedYou: HeartIcon,
   ChatList: ChatIcon,
 };
+
+interface TabBarItemProps {
+  route: Props['state']['routes'][number];
+  isActive: boolean;
+  isMeetScreen: boolean;
+  dynamicWidth: number;
+  onPress: (route: Props['state']['routes'][number], isActive: boolean) => void;
+  onLongPress: (route: Props['state']['routes'][number]) => void;
+  IconComponent: FC<TabBarIconProps>;
+}
+
+const TabBarItem = memo(
+  ({
+    route,
+    isActive,
+    isMeetScreen,
+    dynamicWidth,
+    onPress,
+    onLongPress,
+    IconComponent,
+  }: TabBarItemProps) => {
+    const handlePress = useCallback(() => {
+      onPress(route, isActive);
+    }, [onPress, route, isActive]);
+
+    const handleLongPress = useCallback(() => {
+      onLongPress(route);
+    }, [onLongPress, route]);
+
+    return (
+      <Pressable
+        style={[
+          styles.iconButton,
+          {
+            backgroundColor: colors.common.transparent,
+            width: dynamicWidth,
+          },
+        ]}
+        onLongPress={handleLongPress}
+        onPress={handlePress}
+      >
+        <IconComponent
+          isActive={isActive}
+          theme={isMeetScreen ? 'dark' : 'light'}
+        />
+      </Pressable>
+    );
+  }
+);
 
 const TabBar = ({ navigation, state }: Props) => {
   const { translateY } = useTabBarVisibility();
@@ -224,16 +273,30 @@ const TabBar = ({ navigation, state }: Props) => {
     return map;
   }, []);
 
-  if (!userDataLoading && userData?.gender && userData?.gender != 'Male') {
-    if (!aiSearchTabIconAppearedEventSend.current) {
-      logEvent(EventEnum.AISearchTab, 'Appeared');
+  useEffect(() => {
+    if (!userDataLoading && userData?.gender && userData?.gender !== 'Male') {
+      if (!aiSearchTabIconAppearedEventSend.current) {
+        logEvent(EventEnum.AISearchTab, 'Appeared');
+        aiSearchTabIconAppearedEventSend.current = true;
+      }
     }
-    aiSearchTabIconAppearedEventSend.current = true;
-  }
+  }, [userDataLoading, userData?.gender, logEvent]);
+
   // const { data } = useAIBotFeatureQuery({});
   const shortcutCurrentStatus = useShortcutCurrentStatus();
   const { mutate: initMutate } = useInitDataMutation();
   const { data: profileBoostData } = useProfileBoostQuery({});
+
+  // Refs for stable callbacks
+  const configDataRef = useRef(configData);
+  const profileBoostDataRef = useRef(profileBoostData);
+  const shortcutCurrentStatusRef = useRef(shortcutCurrentStatus);
+
+  useEffect(() => {
+    configDataRef.current = configData;
+    profileBoostDataRef.current = profileBoostData;
+    shortcutCurrentStatusRef.current = shortcutCurrentStatus;
+  }, [configData, profileBoostData, shortcutCurrentStatus]);
 
   // const hideNewTag = useMemo(() => {
   //   return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
@@ -475,9 +538,8 @@ const TabBar = ({ navigation, state }: Props) => {
   //   />
   // );
 
-  const getRenderedIcon = (route, index) => {
-    const isActive = state.index === index;
-    const openTab = () => {
+  const handleTabPress = useCallback(
+    (route: Props['state']['routes'][number], isActive: boolean) => {
       const event = navigation.emit({
         type: 'tabPress',
         target: route.key,
@@ -497,67 +559,81 @@ const TabBar = ({ navigation, state }: Props) => {
             ...getCommonProperties(),
             tab: route.name === 'Meet' ? 'AI Search Options' : route.name,
             ...(isShortcutTab && {
-              cta: shortcutCurrentStatus,
+              cta: shortcutCurrentStatusRef.current,
               is_boost_active:
-                (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
+                (profileBoostDataRef.current?.profileBoostEndTs ?? 0) >
+                Date.now(),
             }),
           },
         });
       }
       if (
         isShortcutTab &&
-        configData?.userAppConfig?.shortcutTabClickedDate !== today
+        configDataRef.current?.userAppConfig?.shortcutTabClickedDate !== today
       ) {
         initMutate({ shortcutTabClickedDate: today });
       }
       if (
         isMeetTab &&
-        configData?.userAppConfig?.meetTabClickedDate !== today
+        configDataRef.current?.userAppConfig?.meetTabClickedDate !== today
       ) {
         initMutate({ meetTabClickedDate: today });
       }
-      if (isAiSearchTab && !configData?.userAppConfig?.hideAiSearchStar) {
+      if (
+        isAiSearchTab &&
+        !configDataRef.current?.userAppConfig?.hideAiSearchStar
+      ) {
         initMutate({ hideAiSearchStar: true });
       }
 
       if (!isActive && !event.defaultPrevented) {
         navigation.navigate({
           name: route.name,
-          merge: isShortcutTab ? false : true,
+          merge: !isShortcutTab,
           params: undefined,
         });
       }
-    };
+    },
+    [navigation, getCommonProperties, initMutate]
+  );
 
-    const longPressHandler = () => {
+  const handleTabLongPress = useCallback(
+    (route: Props['state']['routes'][number]) => {
       navigation.emit({
         type: 'tabLongPress',
         target: route.key,
       });
-    };
+    },
+    [navigation]
+  );
 
-    const IconComponent = currentPathIconMap[route.name as HomeScreenRoute];
-    // const selectedBg = colors.greenShades.greenDull2 + convertBase100ToHex(40);
-    return (
-      <Pressable
-        key={route.name}
-        style={[
-          styles.iconButton,
-          {
-            backgroundColor: colors.common.transparent,
-          },
-          { width: dynamicWidth },
-        ]}
-        onLongPress={longPressHandler}
-        onPress={openTab}
-      >
-        <IconComponent
+  const getRenderedIcon = useCallback(
+    (route: Props['state']['routes'][number], index: number) => {
+      const isActive = state.index === index;
+      const IconComponent = currentPathIconMap[route.name as HomeScreenRoute];
+
+      return (
+        <TabBarItem
+          key={route.key}
+          IconComponent={IconComponent}
+          dynamicWidth={dynamicWidth}
           isActive={isActive}
-          theme={isMeetScreen ? 'dark' : 'light'}
+          isMeetScreen={isMeetScreen}
+          route={route}
+          onLongPress={handleTabLongPress}
+          onPress={handleTabPress}
         />
-      </Pressable>
-    );
-  };
+      );
+    },
+    [
+      state.index,
+      currentPathIconMap,
+      isMeetScreen,
+      dynamicWidth,
+      handleTabPress,
+      handleTabLongPress,
+    ]
+  );
 
   const group1 = group1Routes.map((route) => {
     const originalIndex = state.routes.findIndex((r) => r.key === route.key);
@@ -570,16 +646,15 @@ const TabBar = ({ navigation, state }: Props) => {
   });
 
   const isOnReactToMatch = useMemo(() => {
-    const stateFromNavigation = navigation.getState();
-    if (stateFromNavigation.index !== 1) return false;
-    const syRoute = stateFromNavigation.routes.find(
-      (item) => item.name === 'SchmoozedYou'
+    if (!state.routes) return false;
+    const syRoute = state.routes.find(
+      (item: Props['state']['routes'][number]) => item.name === 'SchmoozedYou'
     );
-    if (!syRoute || !syRoute.state) return false;
+    if (!syRoute || !syRoute.state || !syRoute.state.routes) return false;
     const lastRouteName =
       syRoute.state.routes[syRoute.state.routes.length - 1].name;
     return lastRouteName === 'ReactToMatch';
-  }, [navigation]);
+  }, [state]);
   if (isOnReactToMatch) return null;
   return (
     <>

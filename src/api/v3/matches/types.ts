@@ -334,21 +334,6 @@ export type OracleCuratedForYouRaw = {
   reset_count: number;
 };
 
-// export type MatchmakerInsightRaw = {
-//   insight_text: string;
-//   user_meme_insight_id: number;
-//   highlight_words: string[];
-//   created_at: string;
-//   meeting_session_id: string;
-//   graphic: string;
-//   gradient: string[];
-//   id: number;
-//   pattern: string;
-//   is_mothers_day_insight?: boolean;
-//   prompt_id?: number;
-//   source?: string;
-// };
-
 export type OracleCuratedForYouCategorieRaw = {
   profiles: ProfileRaw[];
   count: number;
@@ -444,4 +429,3 @@ export type Widget = ReactedSnooze & {
   switchToCustomState?: boolean;
   customStateDetails?: CustomStateDetails;
 };
-// export type MatchmakerInsight = CamelCasedPropertiesDeep<MatchmakerInsightRaw>;

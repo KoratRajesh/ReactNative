@@ -14,16 +14,16 @@ interface Props {
   isLoading: boolean;
 }
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
+const DEFAULT_GRADIENT = ['#273A47', '#736E64'] as const;
 
 const VoiceInsightView = ({ insight, onPress, isLoading }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
 
   if (!insight) return null;
-  console.log(JSON.stringify(insight));
-  const gradient = insight.gradient ?? ['#273A47', '#736E64'];
+  const gradient = insight.gradient ?? DEFAULT_GRADIENT;
   return (
     <Pressable style={styles.wrapper} onPress={isLoading ? undefined : onPress}>
-      <View style={{ width: '100%' }}>
+      <View style={styles.fullWidth}>
         <View style={styles.topBgCard} />
         <View style={styles.contentCard}>
           <View style={styles.yourType}>
@@ -40,7 +40,7 @@ const VoiceInsightView = ({ insight, onPress, isLoading }: Props) => {
           ) : (
             <StyledText
               numberOfLines={2}
-              style={{ color: colors.typography.tDisabled }}
+              style={styles.insightText}
               variant="b2"
             >
               {insight.insightText}
@@ -88,6 +88,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   divider: { opacity: 0.5 },
+  fullWidth: { width: '100%' },
   iconWrapper: {
     borderRadius: 13,
     overflow: 'hidden',
@@ -97,6 +98,7 @@ const styles = StyleSheet.create({
     top: -20,
   },
   image: { aspectRatio: 1, height: 32 },
+  insightText: { color: colors.typography.tDisabled },
   piLottie: { aspectRatio: 1, height: 32 },
   textShimmer: {
     gap: 8,
