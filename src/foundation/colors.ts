@@ -116,6 +116,7 @@ const colors = {
     blueShadesBlue_11: '#F5FAFF',
     blueShades_12: '#083A44',
     greenPrimary: '#62D9B2',
+    darkBlue: '#071F31',
   },
   secondary: {
     flashWhite: '#F1F1F1',

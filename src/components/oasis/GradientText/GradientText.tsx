@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef, useEffect, useState, useId } from 'react';
 import { View } from 'react-native';
 import Svg, {
   Text as SvgText,
@@ -11,7 +11,18 @@ import { ensurePositiveFontSize } from '@utils';
 import type { Props } from './types';
 
 const GradientText = forwardRef<View, Props>(
-  ({ children, style, variant = 'b1-m', gradientColors, ...props }, ref) => {
+  (
+    {
+      children,
+      style,
+      variant = 'b1-m',
+      gradientColors,
+      isHorizontal = false,
+      ...props
+    },
+    ref
+  ) => {
+    const gradientId = useId();
     const fontStyle = textVariants[variant];
     const fontSize = ensurePositiveFontSize(fontStyle.fontSize, 16);
     const fontFamily = fontStyle.fontFamily || 'System';
@@ -51,7 +62,13 @@ const GradientText = forwardRef<View, Props>(
         {viewWidth > 0 && (
           <Svg height={textLines.length * lineHeight} width={viewWidth}>
             <Defs>
-              <LinearGradient id="textGradient" x1="0" x2="0" y1="0" y2="1">
+              <LinearGradient
+                id={gradientId}
+                x1="0"
+                x2={isHorizontal ? '1' : '0'}
+                y1="0"
+                y2={isHorizontal ? '0' : '1'}
+              >
                 {gradientColors.map((color, index) => (
                   <Stop
                     key={index}
@@ -64,7 +81,7 @@ const GradientText = forwardRef<View, Props>(
             {textLines.map((line, index) => (
               <SvgText
                 key={index}
-                fill="url(#textGradient)"
+                fill={`url(#${gradientId})`}
                 fontFamily={fontFamily}
                 fontSize={fontSize}
                 letterSpacing={letterSpacing}

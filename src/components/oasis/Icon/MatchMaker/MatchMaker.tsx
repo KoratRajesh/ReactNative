@@ -7,18 +7,19 @@ const MatchMakerIcon = ({
   strokeWidth = 1.6,
   size = 20,
   color = colors.primary.yaleBlue,
+  fillColor = colors.background.arcticBlue,
 }: Props) => (
   <Svg fill="none" height={size} viewBox="0 0 20 20" width={size}>
     <G clipPath="url(#clip0_8094_7513)">
       <Path
         d="M10.2455 3.8694L4.95838 2.07812L2.64706 7.2208C1.49143 12.0457 7.67418 13.2013 8.94539 9.15653L10.2455 3.8694Z"
-        fill="#DEEDF7"
+        fill={fillColor}
         stroke={color}
         strokeWidth={strokeWidth}
       />
       <Path
         d="M4.35545 11.3457L2.26367 17.4308"
-        stroke="#0F5E92"
+        stroke={color}
         strokeWidth={strokeWidth}
       />
       <Path
@@ -29,7 +30,7 @@ const MatchMakerIcon = ({
       />
       <Path
         d="M15.4254 2.13258L10.1879 4.06411L11.6242 9.51629C13.7593 13.9947 19.2936 11.0057 17.7388 7.06125L15.4254 2.13258Z"
-        fill="#DEEDF7"
+        fill={fillColor}
         stroke={color}
         strokeWidth={strokeWidth}
       />
