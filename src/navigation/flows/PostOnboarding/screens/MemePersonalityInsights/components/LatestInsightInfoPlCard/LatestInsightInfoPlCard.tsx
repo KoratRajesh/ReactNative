@@ -10,7 +10,7 @@ import {
 } from '@components';
 import { LatestInsightAddToProfileProps, Props } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Platform, Pressable, View } from 'react-native';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import {
   useFetchMyProfileMemeInsightsQuery,
@@ -173,7 +173,9 @@ const LatestInsightAddToProfileCard = ({
     await new Promise((resolve) => setTimeout(resolve, 2000));
     captureRef(shareInsightRef, {
       format: 'png',
-      quality: 1,
+      quality: 0.8,
+      result: 'tmpfile',
+      ...(Platform.OS === 'android' && { pixelRatio: 2 }),
     }).then(
       async (uri) => {
         const formattedUri = `file://${uri}`;

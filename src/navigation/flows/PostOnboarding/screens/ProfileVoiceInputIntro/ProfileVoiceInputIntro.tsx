@@ -113,8 +113,15 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
   );
 
   const firstTimeRef = useRef(true);
+  const animationPlayedRef = useRef(false);
   useEffect(() => {
-    lottieRef.current?.play();
+    if (!animationPlayedRef.current) {
+      animationPlayedRef.current = true;
+      lottieRef.current?.play();
+    }
+  }, []);
+
+  useEffect(() => {
     if (firstTimeRef.current) {
       logEvent('Appeared');
       firstTimeRef.current = false;

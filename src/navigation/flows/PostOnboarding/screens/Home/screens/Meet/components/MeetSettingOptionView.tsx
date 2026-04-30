@@ -2,6 +2,7 @@ import { colors, dimensions } from '@foundation';
 import { ReloadIcon, StyledText } from '@components';
 import { FeedbackIcon } from '@components';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { memo } from 'react';
 
 const MeetSettingOptionView = ({
   onPressReset,
@@ -49,7 +50,7 @@ const MeetSettingOptionView = ({
   );
 };
 
-export default MeetSettingOptionView;
+export default memo(MeetSettingOptionView);
 
 const styles = StyleSheet.create({
   container: {

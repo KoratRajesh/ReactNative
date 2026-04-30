@@ -2,6 +2,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { RefreshIcon, StyledText } from '@components';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { convertBase100ToHex } from '@utils';
+import { memo } from 'react';
 
 const ResetConfirmationView = ({
   onPressCancel,
@@ -36,7 +37,7 @@ const ResetConfirmationView = ({
   );
 };
 
-export default ResetConfirmationView;
+export default memo(ResetConfirmationView);
 
 const styles = StyleSheet.create({
   container: {

@@ -130,7 +130,8 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     captureRef(shareVictoryRef, {
       format: 'png',
-      quality: 1,
+      quality: 0.8,
+      result: 'tmpfile',
     }).then(
       async (uri) => {
         console.log('Image saved to:', uri);

@@ -115,10 +115,10 @@ const PersonalityInsightsMainCard = memo(
       insight?.status === 'NOT_RELATABLE'
     );
 
-    const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
+    const cardLayoutRef = useRef({ height: 0, y: 0 });
     const onCardLayout = useCallback((event: LayoutChangeEvent) => {
       const { height, y } = event.nativeEvent.layout;
-      setCardLayout({ height, y });
+      cardLayoutRef.current = { height, y };
     }, []);
 
     const onTapClose = useCallback(() => {
@@ -488,7 +488,9 @@ const PersonalityInsightsMainCard = memo(
             </Animated.View>
           </Show>
           <Show when={!isAddedInProfile && showAddToToolTip}>
-            <ThisWilllookTooltip top={cardLayout.height + cardLayout.y + 64} />
+            <ThisWilllookTooltip
+              top={cardLayoutRef.current.height + cardLayoutRef.current.y + 64}
+            />
           </Show>
         </View>
         <BottomSheet ref={addToProfileGuideSheetRef}>
