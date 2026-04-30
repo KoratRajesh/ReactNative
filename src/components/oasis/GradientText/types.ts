@@ -6,4 +6,8 @@ export interface Props extends TextProps {
   gradientColors: string[];
   height?: number;
   isHorizontal?: boolean;
+  fontSize?: number;
+  fontFamily?: string;
+  lineHeight?: number;
+  letterSpacing?: number;
 }

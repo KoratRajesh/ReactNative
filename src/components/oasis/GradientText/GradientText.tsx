@@ -18,16 +18,23 @@ const GradientText = forwardRef<View, Props>(
       variant = 'b1-m',
       gradientColors,
       isHorizontal = false,
+      fontSize: fontSizeProp,
+      fontFamily: fontFamilyProp,
+      lineHeight: lineHeightProp,
+      letterSpacing: letterSpacingProp,
       ...props
     },
     ref
   ) => {
     const gradientId = useId();
     const fontStyle = textVariants[variant];
-    const fontSize = ensurePositiveFontSize(fontStyle.fontSize, 16);
-    const fontFamily = fontStyle.fontFamily || 'System';
-    const lineHeight = fontStyle.lineHeight || fontSize * 1.2;
-    const letterSpacing = fontStyle.letterSpacing || 0;
+    const fontSize = ensurePositiveFontSize(
+      fontSizeProp ?? fontStyle.fontSize,
+      16
+    );
+    const fontFamily = fontFamilyProp ?? fontStyle.fontFamily ?? 'System';
+    const lineHeight = lineHeightProp ?? fontStyle.lineHeight ?? fontSize * 1.2;
+    const letterSpacing = letterSpacingProp ?? fontStyle.letterSpacing ?? 0;
     const [textLines, setTextLines] = useState<string[]>([]);
     const [viewWidth, setViewWidth] = useState<number>(0);
 

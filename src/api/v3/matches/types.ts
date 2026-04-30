@@ -330,15 +330,16 @@ export type OracleCuratedForYouRaw = {
   state: 'NO_MATCHES' | 'HAS_MATCHES' | 'ALL_REACTED' | 'NO_DATA';
   should_enable_notify: boolean;
   curation_id?: string;
-  matchmaker_insight?: MemeInsightRaw;
   reset_count: number;
 };
 
 export type OracleCuratedForYouCategorieRaw = {
+  category: string;
   profiles: ProfileRaw[];
   count: number;
   category_name: string;
   category_header: string;
+  matchmaker_insight: MemeInsightRaw | null;
 };
 export type GlobalSerchMiniProfilesRaw = {
   profiles: ProfileRaw[];
