@@ -1,6 +1,6 @@
 import { Props } from '../types';
 
 export type UnlikeIconProps = Props & {
-  isSelected: boolean;
+  isSelected?: boolean;
   strokeColor?: string;
 };

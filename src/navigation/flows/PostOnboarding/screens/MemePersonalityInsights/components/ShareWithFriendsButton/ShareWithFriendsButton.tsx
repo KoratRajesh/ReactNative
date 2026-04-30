@@ -9,7 +9,7 @@ const ShareWithFriendsButton = ({ onTapShare }: Props) => {
     <Pressable style={styles.buttonWrapper} onPress={onTapShare}>
       <ShareIcon color={colors.common.white} size={dimensions[4]} />
       <StyledText style={styles.buttonText} variant="h4">
-        Share with friends
+        Share
       </StyledText>
     </Pressable>
   );

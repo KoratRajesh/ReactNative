@@ -1,16 +1,10 @@
 import { memo, useEffect, useRef } from 'react';
 import { Pressable, View } from 'react-native';
-import {
-  CrossIcon,
-  ForwardIcon,
-  Show,
-  StyledText,
-  TickIcon,
-} from '@components';
+import { ForwardIcon, Show, StyledText } from '@components';
 
 import FastImage from '@d11/react-native-fast-image';
 import UserPhotoNAppLogoRow from '../UserPhotoNAppLogoRow';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
@@ -21,11 +15,13 @@ const PiListHeaderCard = memo(
     const infoData = {
       All: {
         title: 'All insights',
-        subTitle: 'Here’s what Schmooze learned about you from memes & riya',
+        subTitle:
+          'Here’s what Schmooze learned about you from your conversation with riya',
       },
       'To review': {
         title: 'Pending insights',
-        subTitle: '',
+        subTitle:
+          'Give your feedback (👍🏻 👎🏻), so that Schmooze Al can give you better matches ',
       },
       'That’s me': {
         title: 'Relatable insights',
@@ -38,7 +34,7 @@ const PiListHeaderCard = memo(
     };
 
     const lottieRef = useRef<AnimatedLottieView>(null);
-    const isToReviewTab = tabTitle === 'To review';
+    // const isToReviewTab = tabTitle === 'To review';
     const isProfileTab = tabTitle === 'Visible on profile';
 
     useEffect(() => {
@@ -69,13 +65,13 @@ const PiListHeaderCard = memo(
             <StyledText style={styles.headerTitleText} variant="h3">
               {infoData[tabTitle].title}
             </StyledText>
-            <Show
+            {/* <Show
               when={isToReviewTab}
-              fallback={
-                <StyledText style={styles.headerInfoText} variant="b1-m">
-                  {infoData[tabTitle].subTitle}
-                </StyledText>
-              }
+              fallback={ */}
+            <StyledText style={styles.headerInfoText} variant="b1-m">
+              {infoData[tabTitle].subTitle}
+            </StyledText>
+            {/* }
             >
               <View style={styles.infoTextWrap}>
                 <StyledText style={styles.infoText}>
@@ -95,7 +91,7 @@ const PiListHeaderCard = memo(
                   {`so that Schmooze AI can give you better matches`}
                 </StyledText>
               </View>
-            </Show>
+            </Show> */}
           </View>
           <Show when={isProfileTab}>
             <Pressable

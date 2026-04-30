@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   titleInfo: {
     paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 12,
   },
   wrapper: {
     backgroundColor: colors.primary.blueShadesBlue_0,

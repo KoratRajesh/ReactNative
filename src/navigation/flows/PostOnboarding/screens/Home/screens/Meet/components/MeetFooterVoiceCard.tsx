@@ -7,7 +7,7 @@ import {
 } from '@components';
 import { StyleSheet, View } from 'react-native';
 import { colors, dimensions, GTMaruFont } from '@foundation';
-import { memo, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import ToDoList from './ToDoList';
 
@@ -41,6 +41,23 @@ const MeetFooterVoiceCard = ({
     }
   }, [isCaptureIdealMatch, isCaptureAboutMe]);
 
+  const infoList = useMemo(
+    () => [
+      { title: 'Start talking', isCompleted: true },
+      { title: 'Complete the call', isCompleted: false },
+      { title: 'Get new profiles daily', isCompleted: false },
+    ],
+    []
+  );
+
+  const onChatPress = useCallback(() => {
+    onPressChat(selectedChip);
+  }, [onPressChat, selectedChip]);
+
+  const onCallPress = useCallback(() => {
+    onPressCall(selectedChip);
+  }, [onPressCall, selectedChip]);
+
   if (!isCaptureAboutMe && !isCaptureIdealMatch) {
     return null;
   }
@@ -56,20 +73,6 @@ const MeetFooterVoiceCard = ({
     ? `Just a few more answers to unlock your matches`
     : `Now tell Riya about your ideal match`;
 
-  const infoList = [
-    { title: 'Start talking', isCompleted: true },
-    { title: 'Complete the call', isCompleted: false },
-    { title: 'Get new profiles daily', isCompleted: false },
-  ];
-
-  const onChatPress = () => {
-    onPressChat(selectedChip);
-  };
-
-  const onCallPress = () => {
-    onPressCall(selectedChip);
-  };
-
   return (
     <View style={styles.wrapper}>
       <View style={styles.arrowDivider}>
@@ -84,12 +87,10 @@ const MeetFooterVoiceCard = ({
           />
           <StyledText
             variant="h3"
-            style={{
-              fontSize: showResume ? 14 : 17,
-              color: colors.typography.tDisabled,
-              fontFamily: GTMaruFont.Regular,
-              textAlign: 'center',
-            }}
+            style={[
+              styles.coachTitle,
+              showResume ? styles.coachTitleSmall : styles.coachTitleLarge,
+            ]}
           >
             {title}
           </StyledText>
@@ -103,7 +104,7 @@ const MeetFooterVoiceCard = ({
                 icon={<ChatIcon color={colors.primary.yaleBlue} size={16} />}
                 label={button1Title}
                 size="md"
-                style={{ gap: 6 }}
+                style={styles.buttonGap}
                 variant="white"
                 onPress={onChatPress}
               />
@@ -114,7 +115,7 @@ const MeetFooterVoiceCard = ({
                 icon={<PhoneIcon />}
                 label={button2Title}
                 size="md"
-                style={{ gap: 6 }}
+                style={styles.buttonGap}
                 variant="aquaGreen"
                 onPress={onCallPress}
               />
@@ -146,6 +147,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  buttonGap: { gap: 6 },
   buttonItem: { flex: 1 },
   buttonRow: {
     flexDirection: 'row',
@@ -158,6 +160,17 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     aspectRatio: 1,
     height: 60,
+  },
+  coachTitle: {
+    color: colors.typography.tDisabled,
+    fontFamily: GTMaruFont.Regular,
+    textAlign: 'center',
+  },
+  coachTitleLarge: {
+    fontSize: 17,
+  },
+  coachTitleSmall: {
+    fontSize: 14,
   },
   contentWrap: {
     backgroundColor: colors.typography.vampireBlack,

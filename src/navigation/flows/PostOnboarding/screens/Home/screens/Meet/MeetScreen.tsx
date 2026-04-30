@@ -23,7 +23,10 @@ import {
   MeetSettingOptionView,
   MatchMakerLoadingView,
   ProfileSection,
+  ProfileCarouselSection,
   ResetConfirmationView,
+  RevealedProfilesContent,
+  MatchMakerShareContent,
 } from './components';
 import {
   MatchProfile,
@@ -55,7 +58,10 @@ import FastImage from '@d11/react-native-fast-image';
 import { MetaInfoStorageKeys } from '@storage/keys';
 import NoMatchesState from './components/NoMatchesState';
 import { NotificationManager } from '@managers';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import {
+  AddInsightInProfileModal,
+  PIAccuracyFeedbackSheet,
+} from '../../../MemePersonalityInsights/components';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 import { openNotificationSettings } from '@utils';
@@ -63,6 +69,7 @@ import { primitiveStorage } from '@storage';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 const EMPTY_PENDING_MATCHES: MatchProfile[] = [];
@@ -441,7 +448,6 @@ const MeetScreen = ({ navigation, route }: Props) => {
     };
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
 
-  // const is_reset_done = curatedForYou?.anyIdealMatchData ?? false;
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
       return 'about_me_started_not_finished';
@@ -564,6 +570,27 @@ const MeetScreen = ({ navigation, route }: Props) => {
     return () => {
       if (trackingTimeoutRef.current) clearTimeout(trackingTimeoutRef.current);
     };
+  }, []);
+
+  const onPressInsight = useCallback(
+    (id: number) => {
+      // logMeetScreenEvent(EventEnum.MatchMakerResult, 'Insights CTA');
+      navigation.navigate('MemePersonalityInsights', {
+        screen: 'PersonalityInsightsHome',
+        params: {
+          targetInsightId: id,
+          // fromMatchmaker: true,
+          source: 'Match Maker Result',
+        },
+      });
+    },
+    [navigation]
+  );
+  const onPressLike = useCallback((id: number) => {
+    console.log(id);
+  }, []);
+  const onPressUnlike = useCallback((id: number) => {
+    console.log(id);
   }, []);
 
   const onPressProfile = useCallback(
@@ -698,6 +725,53 @@ const MeetScreen = ({ navigation, route }: Props) => {
     navigation.navigate('RevealOraclePendingMatches');
   }, [logMeetScreenEvent, navigation]);
 
+  const revealedProfilesSheetRef = useRef<BottomSheetRef>(null);
+  const [selectedCategory, setSelectedCategory] =
+    useState<OracleCuratedForYouCategorie | null>(null);
+  const [selectedCategoryIndex, setSelectedCategoryIndex] = useState<number>(0);
+  const onPressSeeAll = useCallback(
+    (category: OracleCuratedForYouCategorie, index: number) => {
+      setSelectedCategory(category);
+      setSelectedCategoryIndex(index);
+      revealedProfilesSheetRef.current?.present();
+    },
+    []
+  );
+
+  const shareSheetRef = useRef<BottomSheetRef>(null);
+  const [selectedInsightShare, setSelectedInsightShare] =
+    useState<MemeInsight | null>(null);
+  const [selectedProfileShare, setSelectedProfileShare] =
+    useState<Profile | null>(null);
+
+  const [showAddInsightModal, setShowAddInsightModal] = useState(false);
+
+  const onPressAddInsight = useCallback(async () => {
+    setShowAddInsightModal(false);
+    if (!selectedInsightShare) return;
+    //TODO: setup this
+    // logEvent(EventEnum.MemeInsightCard, 'Add to profile', {
+    //   promptId: insightForAddProfile.promptId,
+    // });
+    // const updatedInsights = [...myInsights, insightForAddProfile];
+    // await addRemoveInsight({ myInsights: updatedInsights });
+    Toast.show({
+      type: 'successToast',
+      text1: `Successfully added to your profile. Want to check it out?`,
+    });
+  }, [selectedInsightShare]);
+
+  const onPressShare = useCallback(
+    (insight: MemeInsight, profile?: Profile) => {
+      setSelectedInsightShare(insight);
+      setSelectedProfileShare(profile ?? null);
+      setTimeout(() => {
+        shareSheetRef.current?.present();
+      }, 100);
+    },
+    []
+  );
+
   const renderSection = useCallback(
     ({
       item,
@@ -713,17 +787,25 @@ const MeetScreen = ({ navigation, route }: Props) => {
         profiles={item.profiles}
         title={item.categoryHeader}
         totalCount={item.count}
-        onPressInsight={onPressRevealedProfiles}
+        onPressInsight={onPressInsight}
+        onPressLike={onPressLike}
         onPressProfile={onPressProfile}
+        onPressSeeAll={() => onPressSeeAll(item, index)}
+        onPressShare={(insight) => onPressShare(insight, item.profiles[0])}
+        onPressUnlike={onPressUnlike}
         onProfileVisible={trackProfile}
       />
     ),
     [
+      onPressShare,
       insightGradient,
       insightsList,
+      onPressInsight,
+      onPressLike,
       onPressProfile,
-      onPressRevealedProfiles,
+      onPressUnlike,
       trackProfile,
+      onPressSeeAll,
     ]
   );
 
@@ -737,17 +819,13 @@ const MeetScreen = ({ navigation, route }: Props) => {
     }) => {
       const originalIndex = curatedForYou?.categories.indexOf(item) ?? index;
       return (
-        <ProfileSection
-          isCarousel
+        <ProfileCarouselSection
           bgGradient={insightGradient[originalIndex]}
-          index={originalIndex}
           insight={insightsList[originalIndex]}
-          profiles={item.profiles}
-          title={item.categoryHeader}
-          totalCount={item.count}
-          onPressInsight={onPressRevealedProfiles}
-          onPressProfile={onPressProfile}
-          onProfileVisible={trackProfile}
+          onPressInsight={onPressInsight}
+          onPressLike={onPressLike}
+          onPressShare={onPressShare}
+          onPressUnlike={onPressUnlike}
         />
       );
     },
@@ -755,9 +833,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
       curatedForYou?.categories,
       insightGradient,
       insightsList,
-      onPressProfile,
-      onPressRevealedProfiles,
-      trackProfile,
+      onPressInsight,
+      onPressLike,
+      onPressShare,
+      onPressUnlike,
     ]
   );
 
@@ -939,7 +1018,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         (category) => (category.profiles?.length ?? 0) > 0
       ),
       withoutProfiles: categories.filter(
-        (category) => (category.profiles?.length ?? 0) > 0 //===
+        (category) => (category.profiles?.length ?? 0) > 0
       ),
     };
   }, [curatedForYou?.categories]);
@@ -1264,6 +1343,56 @@ const MeetScreen = ({ navigation, route }: Props) => {
           onSubmit={onSubmitFeedback}
         />
       </BottomSheet>
+      <BottomSheet
+        ref={revealedProfilesSheetRef}
+        backgroundStyle={{ backgroundColor: colors.primary.blueShadesBlue_0 }}
+        // handleIndicatorStyle={{
+        //   backgroundColor: colors.divider.dividerWhiteDiv,
+        //   width: 44,
+        //   height: 6,
+        // }}
+        snapPoints={['84%']}
+      >
+        <RevealedProfilesContent
+          insight={insightsList[selectedCategoryIndex]}
+          profiles={selectedCategory?.profiles ?? []}
+          onPressInsight={onPressInsight}
+          onPressLike={onPressLike}
+          onPressProfile={onPressProfile}
+          onPressShare={onPressShare}
+          onPressUnlike={onPressUnlike}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={shareSheetRef}
+        backgroundStyle={{ backgroundColor: colors.primary.blueShadesBlue_0 }}
+        snapPoints={['84%']}
+      >
+        <MatchMakerShareContent
+          insight={selectedInsightShare}
+          profile={selectedProfileShare}
+          onClose={() => shareSheetRef.current?.dismiss()}
+          onPressAddToProfile={onPressAddInsight}
+          onPressMore={() => {}}
+          onPressStories={() => {}}
+          onPressWhatsapp={() => {}}
+        />
+      </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showAddInsightModal}
+      >
+        <AddInsightInProfileModal
+          from={'All'}
+          gradient={selectedInsightShare?.gradient ?? ['', '']}
+          graphic={selectedInsightShare?.graphic ?? ''}
+          insightText={selectedInsightShare?.insightText ?? ''}
+          onClose={() => setShowAddInsightModal(false)}
+          onTapAdd={onPressAddInsight}
+        />
+      </Modal>
       <Modal
         statusBarTranslucent
         transparent

@@ -47,7 +47,10 @@ const VoiceInsightView = ({ insight, onPress, isLoading }: Props) => {
             </StyledText>
           )}
           <View style={styles.iconWrapper}>
-            <LinearGradient colors={gradient} style={styles.bgOverlay} />
+            <LinearGradient
+              colors={gradient as [string, string, ...string[]]}
+              style={styles.bgOverlay}
+            />
             {isLoading ? (
               <AnimatedLottieView
                 ref={lottieRef}

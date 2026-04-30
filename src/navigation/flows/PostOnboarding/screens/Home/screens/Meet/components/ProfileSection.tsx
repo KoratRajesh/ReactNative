@@ -13,12 +13,14 @@ import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import { Profile } from '@api/v3/matches/types';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import FastImage from '@d11/react-native-fast-image';
+import MatchMakerInsightCard from './MatchMakerInsightCard';
 
 const GRADIENT_COLORS = ['#273A47', '#736E64'];
-
-const IMAGES = {
-  COACH: require('@images/chat-screen/dating-coach.webp'),
-};
+const DEFAULT_BG_GRADIENT = ['#313F36', '#000000'] as [
+  string,
+  string,
+  ...string[]
+];
 
 interface Props {
   totalCount: number;
@@ -26,11 +28,14 @@ interface Props {
   profiles: Profile[];
   onPressProfile: (profile: Profile) => void;
   onProfileVisible: (id: number) => void;
-  onPressInsight: () => void;
+  onPressInsight: (id: number) => void;
   insight?: MemeInsight | null;
   bgGradient?: string[];
   index: number;
-  isCarousel?: boolean;
+  onPressUnlike: (id: number) => void;
+  onPressLike: (id: number) => void;
+  onPressSeeAll: () => void;
+  onPressShare: (insight: MemeInsight) => void;
 }
 
 const screenWidth = Dimensions.get('window').width - 64;
@@ -67,15 +72,13 @@ const ProfileSection = ({
   onPressInsight,
   insight,
   index,
-  bgGradient = ['#313F36', '#000000'],
-  isCarousel,
+  bgGradient = DEFAULT_BG_GRADIENT,
+  onPressLike,
+  onPressUnlike,
+  onPressSeeAll,
+  onPressShare,
 }: Props) => {
-  const keyExtractor = useCallback(
-    (item: Profile) => item.firstName.toString() + item.userId,
-    []
-  );
-
-  const isEmpty = isCarousel ?? profiles.length === 0;
+  const isEmpty = profiles.length === 0;
   const { displayProfiles, showSeeAll } = useMemo(() => {
     const hasMoreThanSix = totalCount > 6 || profiles.length > 6;
     return {
@@ -87,17 +90,15 @@ const ProfileSection = ({
   }, [profiles, totalCount]);
 
   const handleSeeAllPress = useCallback(() => {
-    onPressProfile(profiles[5]);
-  }, [onPressProfile, profiles]);
-
-  const gradient = useMemo(
-    () => insight?.gradient ?? GRADIENT_COLORS,
-    [insight?.gradient]
-  );
+    onPressSeeAll();
+  }, [onPressSeeAll]);
 
   return (
-    <View style={[styles.container, isCarousel && styles.carouselCard]}>
-      <LinearGradient colors={bgGradient} style={styles.bgGradient} />
+    <View style={styles.container}>
+      <LinearGradient
+        colors={bgGradient as [string, string, ...string[]]}
+        style={styles.bgGradient}
+      />
       <FastImage
         resizeMode="contain"
         source={{ uri: insight?.graphic ?? '' }}
@@ -112,41 +113,24 @@ const ProfileSection = ({
       >
         {`0${index + 1}`}
       </GradientText>
-      <View style={{ paddingBottom: 34 }}>
+      <View style={styles.insightContentContainer}>
         <View style={styles.shareWrap}>
-          <Pressable style={styles.shareButton}>
+          <Pressable
+            style={styles.shareButton}
+            onPress={() => insight && onPressShare(insight)}
+          >
             <ShareIcon color={colors.background.tidalGreen} size={14} />
             <StyledText style={styles.shareText} variant="b2-m">
               Share
             </StyledText>
           </Pressable>
         </View>
-        <Pressable style={styles.insightWrap} onPress={onPressInsight}>
-          <LinearGradient colors={gradient} style={styles.chatSectionBg} />
-          {insight?.pattern ? (
-            <FastImage
-              source={{ uri: insight.pattern }}
-              style={styles.patternImage}
-            />
-          ) : null}
-          <View style={styles.chatHeaderContainer}>
-            <FastImage
-              resizeMode="contain"
-              source={IMAGES.COACH}
-              style={styles.coachImage}
-            />
-            <StyledText style={styles.coachText} variant="b2-i">
-              From our conversation
-            </StyledText>
-          </View>
-          <StyledText
-            numberOfLines={isCarousel ? 4 : 3}
-            style={styles.insightText}
-            variant="b2-m"
-          >
-            {insight?.insightText ?? ''}
-          </StyledText>
-        </Pressable>
+        <MatchMakerInsightCard
+          insight={insight}
+          onPress={onPressInsight}
+          onPressLike={onPressLike}
+          onPressUnlike={onPressUnlike}
+        />
       </View>
       {!isEmpty ? (
         <>
@@ -161,9 +145,9 @@ const ProfileSection = ({
             </StyledText>
           </View>
           <View style={styles.gridContainer}>
-            {displayProfiles.map((profile) => (
+            {displayProfiles.map((profile, index) => (
               <ProfileCard
-                key={keyExtractor(profile)}
+                key={`${profile.firstName.toString()}-${index}`}
                 profile={profile}
                 onPress={onPressProfile}
               />
@@ -192,17 +176,6 @@ const seeAllCardBg = '#05141F';
 const seeAllCardBorder = '#093B5D';
 const styles = StyleSheet.create({
   bgGradient: StyleSheet.absoluteFillObject,
-  carouselCard: {
-    marginHorizontal: dimensions[2],
-    width: Dimensions.get('window').width * 0.8,
-  },
-  chatHeaderContainer: { alignItems: 'center', flexDirection: 'row', gap: 4 },
-  chatSectionBg: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: 16,
-  },
-  coachImage: { aspectRatio: 1, height: 16 },
-  coachText: { color: colors.typography.tDisabled },
   container: {
     backgroundColor: colors.common.black_30,
     borderRadius: 20,
@@ -236,24 +209,13 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 12,
   },
-  insightText: {
-    color: colors.common.white,
-    marginTop: 4,
-  },
-  insightWrap: {
-    borderRadius: 16,
-    gap: 8,
-    overflow: 'hidden',
-    padding: 12,
+  insightContentContainer: {
+    paddingBottom: 34,
   },
   miniPhoto: {
     borderRadius: 6,
     height: 36,
     width: (CARD_WIDTH - 28) / 2,
-  },
-  patternImage: {
-    ...StyleSheet.absoluteFillObject,
-    opacity: 0.3,
   },
   seeAllCard: {
     alignItems: 'center',

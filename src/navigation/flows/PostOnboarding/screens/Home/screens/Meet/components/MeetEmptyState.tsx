@@ -18,6 +18,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { MeetEmptyStateProps } from '../types';
 import ToDoList from './ToDoList';
 
+const GRADIENT = ['#E1F5A2', '#8DCFA3'];
 const MeetEmptyState = ({
   onPressCall,
   onPressChat,
@@ -87,10 +88,7 @@ const MeetEmptyState = ({
                 <StyledText style={styles.tDisabled} variant="b2">
                   {info}
                   {showResumeAboutMe ? (
-                    <StyledText
-                      style={{ color: colors.greenShades.gShadesGreen_8 }}
-                      variant="b2"
-                    >
+                    <StyledText style={styles.greenText} variant="b2">
                       {`get BEST MATCH`}
                     </StyledText>
                   ) : null}
@@ -107,7 +105,7 @@ const MeetEmptyState = ({
                     I’ll help you find your
                   </StyledText>
                   <StyledGradientText
-                    colors={['#E1F5A2', '#8DCFA3']}
+                    colors={GRADIENT}
                     style={styles.introSubtitleText}
                     variant="h3"
                   >
@@ -196,6 +194,9 @@ const styles = StyleSheet.create({
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],
+  },
+  greenText: {
+    color: colors.greenShades.gShadesGreen_8,
   },
   insideWrap: { gap: 20 },
   introInfo: {

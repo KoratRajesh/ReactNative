@@ -1,16 +1,18 @@
 import { StyleSheet, View } from 'react-native';
+import { memo } from 'react';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 const CARD_WIDTH = 100;
 const CARD_HEIGHT = 140;
 
-const ProfileCardPlaceholder = () => <View style={styles.card} />;
+const PLACEHOLDERS = [0, 1, 2];
+const ProfileCardPlaceholder = memo(() => <View style={styles.card} />);
 
 const MeetSearchingState = () => {
   return (
     <View style={styles.container}>
       <View style={styles.cardsContainer}>
-        {[...Array(3)].map((_, i) => (
+        {PLACEHOLDERS.map((i) => (
           <ProfileCardPlaceholder key={`box-${i}`} />
         ))}
       </View>
@@ -37,4 +39,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default MeetSearchingState;
+export default memo(MeetSearchingState);

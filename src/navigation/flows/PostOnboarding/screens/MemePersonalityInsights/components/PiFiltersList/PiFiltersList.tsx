@@ -596,7 +596,7 @@ const PiFiltersList = memo(
               <Animated.View
                 style={[
                   styles.shareButton,
-                  { bottom: dimensions[10], opacity: shareBtnOpacity },
+                  { bottom: dimensions[15], opacity: shareBtnOpacity },
                 ]}
               >
                 <ShareWithFriendsButton

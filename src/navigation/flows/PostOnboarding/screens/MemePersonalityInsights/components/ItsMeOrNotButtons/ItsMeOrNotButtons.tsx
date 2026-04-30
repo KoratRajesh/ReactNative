@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { CrossIcon, Show, StyledText, TickIcon } from '@components';
-import { colors, dimensions } from '@foundation';
+import { LikeIcon, Show, StyledText, UnlikeIcon } from '@components';
+import { colors } from '@foundation';
 import { Props } from './types';
 import { useState } from 'react';
 import * as Haptics from 'expo-haptics';
@@ -22,10 +22,7 @@ const ItsMeOrNotButton = ({ onTapNotMe, onTapThatsMe }: Props) => {
       <Show when={!isOnTapThatsme}>
         <>
           <Pressable style={styles.buttonWrapper} onPress={onTapNotMe}>
-            <CrossIcon
-              color={colors.semantics.cinnamonRedRed_1}
-              size={dimensions[6]}
-            />
+            <UnlikeIcon strokeColor={colors.semantics.cinnamonRedRed_1} />
             <StyledText style={styles.buttonText} variant="b2">
               Not me
             </StyledText>
@@ -38,10 +35,7 @@ const ItsMeOrNotButton = ({ onTapNotMe, onTapThatsMe }: Props) => {
         style={styles.thatsMeWrap}
       >
         <Pressable style={styles.buttonWrapper} onPress={onTapItsMe}>
-          <TickIcon
-            color={colors.semantics.aquaGreenGreen_1}
-            size={dimensions[5]}
-          />
+          <LikeIcon strokeColor={colors.semantics.aquaGreenGreen_1} />
           <StyledText
             variant="b2"
             style={[

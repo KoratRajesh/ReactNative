@@ -6,12 +6,35 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, StyleProp, ViewStyle } from 'react-native';
 import { convertBase100ToHex } from '@utils';
+import { memo, useEffect } from 'react';
 
 const CARD_WIDTH = 115;
 const CARD_HEIGHT = 144;
+const SECTIONS = [0, 1, 2];
+const CARDS_PER_SECTION = [0, 1, 2];
+
+const ShimmerCard = memo(
+  ({ animatedStyle }: { animatedStyle: StyleProp<ViewStyle> }) => (
+    <View style={styles.cardContainer}>
+      <Animated.View style={[animatedStyle, styles.shimmerBox]} />
+    </View>
+  )
+);
+
+const ShimmerSection = memo(
+  ({ animatedStyle }: { animatedStyle: StyleProp<ViewStyle> }) => (
+    <View style={styles.listContent}>
+      {CARDS_PER_SECTION.map((i) => (
+        <ShimmerCard
+          key={`profile-shimmer-${i}`}
+          animatedStyle={animatedStyle}
+        />
+      ))}
+    </View>
+  )
+);
 
 const CuratingProfilesView = () => {
   const pulseAnim = useSharedValue(1);
@@ -30,25 +53,12 @@ const CuratingProfilesView = () => {
       <StyledText style={styles.text} variant="b2-m">
         Riya is curating the profile, will be ready in a minute.
       </StyledText>
-      <View style={{ gap: 28 }}>
-        {[...Array(3)].map((item, i) => (
-          <View key={`section-shimmer-${i}`} style={styles.listContent}>
-            {[...Array(3)].map((_, i) => (
-              <View key={`profile-shimmer-${i}`} style={styles.cardContainer}>
-                <Animated.View
-                  style={[
-                    animatedPulseStyle,
-                    {
-                      flex: 1,
-                      borderRadius: 20,
-                      backgroundColor:
-                        colors.common.white + convertBase100ToHex(10),
-                    },
-                  ]}
-                />
-              </View>
-            ))}
-          </View>
+      <View style={styles.shimmerContainer}>
+        {SECTIONS.map((i) => (
+          <ShimmerSection
+            key={`section-shimmer-${i}`}
+            animatedStyle={animatedPulseStyle}
+          />
         ))}
       </View>
     </View>
@@ -69,6 +79,14 @@ const styles = StyleSheet.create({
     gap: 17,
     paddingHorizontal: dimensions[5],
   },
+  shimmerBox: {
+    backgroundColor: colors.common.white + convertBase100ToHex(10),
+    borderRadius: 20,
+    flex: 1,
+  },
+  shimmerContainer: {
+    gap: 28,
+  },
   text: {
     color: colors.typography.typoSecondary,
     paddingHorizontal: dimensions[5],
@@ -79,4 +97,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CuratingProfilesView;
+export default memo(CuratingProfilesView);

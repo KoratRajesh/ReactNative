@@ -1,6 +1,28 @@
 import { DashedLine, StyledText, TickIcon } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet, View } from 'react-native';
+import { memo } from 'react';
+
+const ToDoItem = memo(
+  ({ title, isCompleted }: { title: string; isCompleted: boolean }) => (
+    <View style={styles.resumeInfoRow}>
+      <View
+        style={[
+          styles.tickView,
+          isCompleted ? styles.tickCompleted : styles.tickPending,
+        ]}
+      >
+        {isCompleted ? <TickIcon color={colors.common.white} size={8} /> : null}
+      </View>
+      <StyledText
+        style={[styles.blueDisabledText, isCompleted && styles.textCompleted]}
+        variant="b2-m"
+      >
+        {title}
+      </StyledText>
+    </View>
+  )
+);
 
 const ToDoList = ({
   list,
@@ -19,38 +41,18 @@ const ToDoList = ({
       />
       <View style={styles.resumeInfo}>
         {list.map((item) => (
-          <View key={item.title} style={styles.resumeInfoRow}>
-            <View
-              style={[
-                styles.tickView,
-                {
-                  backgroundColor: item.isCompleted
-                    ? greenBg
-                    : colors.typography.vampireBlack,
-                },
-              ]}
-            >
-              {item.isCompleted ? (
-                <TickIcon color={colors.common.white} size={8} />
-              ) : null}
-            </View>
-            <StyledText
-              variant="b2-m"
-              style={[
-                styles.blueDisabledText,
-                item.isCompleted && { textDecorationLine: 'line-through' },
-              ]}
-            >
-              {item.title}
-            </StyledText>
-          </View>
+          <ToDoItem
+            key={item.title}
+            isCompleted={item.isCompleted}
+            title={item.title}
+          />
         ))}
       </View>
     </View>
   );
 };
 
-export default ToDoList;
+export default memo(ToDoList);
 
 const infoViewBg = '#EDF6FD1A';
 const greenBg = '#82A90C';
@@ -76,6 +78,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
+  },
+  textCompleted: {
+    textDecorationLine: 'line-through',
+  },
+  tickCompleted: {
+    backgroundColor: greenBg,
+  },
+  tickPending: {
+    backgroundColor: colors.typography.vampireBlack,
   },
   tickView: {
     alignItems: 'center',
