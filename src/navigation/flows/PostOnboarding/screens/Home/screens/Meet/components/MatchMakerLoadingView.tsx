@@ -6,7 +6,7 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import { GradientText, MatchMakerIcon, StyledText } from '@components';
 import { convertBase100ToHex } from '@utils';
 import FastImage from '@d11/react-native-fast-image';
@@ -59,9 +59,11 @@ const MatchMakerLoadingView = () => {
     >
       <View style={styles.container}>
         <GradientText
+          fontFamily={GTMaruFont.Medium}
+          fontSize={28}
           gradientColors={GRADIENT_COLORS}
           style={styles.gradientText}
-          variant={'h1-pro'}
+          variant={'h-ultra'}
         >
           01
         </GradientText>

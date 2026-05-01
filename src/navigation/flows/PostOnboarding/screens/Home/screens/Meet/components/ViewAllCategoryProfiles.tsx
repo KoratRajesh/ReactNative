@@ -1,6 +1,6 @@
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { StyleSheet, View, Dimensions } from 'react-native';
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useCallback } from 'react';
 import { Profile } from '@api/v3/matches/types';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import FastImage from '@d11/react-native-fast-image';
@@ -11,9 +11,9 @@ interface Props {
   profiles?: Profile[];
   onPressProfile: (profile: Profile) => void;
   insight?: MemeInsight | null;
-  onPressLike: (id: number) => void;
-  onPressUnlike: (id: number) => void;
-  onPressInsight: (id: number) => void;
+  onPressLike: (insight: MemeInsight) => void;
+  onPressUnlike: (insight: MemeInsight) => void;
+  onPressInsight: (insight: MemeInsight) => void;
   onPressShare: (insight: MemeInsight) => void;
 }
 
@@ -22,7 +22,7 @@ const HORIZONTAL_PADDING = 20;
 const screenWidth = Dimensions.get('window').width;
 const CARD_WIDTH = (screenWidth - HORIZONTAL_PADDING * 2 - GAP * 2) / 3;
 
-const RevealedProfilesContent = ({
+const ViewAllCategoryProfiles = ({
   profiles,
   onPressProfile,
   insight,
@@ -33,12 +33,14 @@ const RevealedProfilesContent = ({
 }: Props) => {
   const insightHeader = useMemo(
     () => (
-      <View>
-        <FastImage
-          resizeMode="contain"
-          source={{ uri: insight?.graphic ?? '' }}
-          style={styles.graphicIcon}
-        />
+      <View style={styles.headerContainer}>
+        {insight?.graphic ? (
+          <FastImage
+            resizeMode="contain"
+            source={{ uri: insight.graphic }}
+            style={styles.graphicIcon}
+          />
+        ) : null}
         <MatchMakerInsightCard
           insight={insight}
           variant="expanded"
@@ -52,27 +54,33 @@ const RevealedProfilesContent = ({
     [insight, onPressLike, onPressUnlike, onPressInsight, onPressShare]
   );
 
+  const renderItem = useCallback(
+    ({ item }: { item: Profile }) => (
+      <ProfileCard profile={item} width={CARD_WIDTH} onPress={onPressProfile} />
+    ),
+    [onPressProfile]
+  );
+
   return (
-    <BottomSheetScrollView
+    <BottomSheetFlatList
+      ListHeaderComponent={insightHeader}
+      columnWrapperStyle={styles.columnWrapper}
       contentContainerStyle={styles.listContent}
+      data={profiles}
+      initialNumToRender={12}
+      keyExtractor={(item) => item.userId.toString()}
+      numColumns={3}
+      renderItem={renderItem}
       showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.headerContainer}>{insightHeader}</View>
-      <View style={styles.gridContainer}>
-        {profiles?.map((item, index) => (
-          <ProfileCard
-            key={item.userId + index}
-            profile={item}
-            width={CARD_WIDTH}
-            onPress={onPressProfile}
-          />
-        ))}
-      </View>
-    </BottomSheetScrollView>
+    />
   );
 };
 
 const styles = StyleSheet.create({
+  columnWrapper: {
+    gap: GAP,
+    justifyContent: 'flex-start',
+  },
   graphicIcon: {
     height: 36,
     left: 20,
@@ -80,12 +88,6 @@ const styles = StyleSheet.create({
     top: -28,
     width: 46,
     zIndex: 1,
-  },
-  gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: GAP,
-    justifyContent: 'flex-start',
   },
   headerContainer: {
     paddingBottom: 16,
@@ -97,4 +99,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(RevealedProfilesContent);
+export default memo(ViewAllCategoryProfiles);

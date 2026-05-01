@@ -14,9 +14,9 @@ import FastImage from '@d11/react-native-fast-image';
 
 interface Props {
   insight?: MemeInsight | null;
-  onPressLike: (id: number) => void;
-  onPressUnlike: (id: number) => void;
-  onPress: (id: number) => void;
+  onPressLike: (insight: MemeInsight) => void;
+  onPressUnlike: (insight: MemeInsight) => void;
+  onPress: (insight: MemeInsight) => void;
   onPressShare?: (insight: MemeInsight) => void;
   containerStyle?: StyleProp<ViewStyle>;
   variant?: 'compact' | 'expanded';
@@ -46,17 +46,17 @@ const MatchMakerInsightCard = ({
   const isExpanded = variant === 'expanded';
   const onTapCard = useCallback(() => {
     if (!insight) return;
-    onPress(insight.id);
+    onPress(insight);
   }, [insight, onPress]);
 
   const onTapLike = useCallback(() => {
     if (!insight) return;
-    onPressLike(insight.id);
+    onPressLike(insight);
   }, [insight, onPressLike]);
 
   const onTapUnlike = useCallback(() => {
     if (!insight) return;
-    onPressUnlike(insight.id);
+    onPressUnlike(insight);
   }, [insight, onPressUnlike]);
 
   return (

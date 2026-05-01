@@ -10,6 +10,7 @@ export { default as VoiceInsightView } from './VoiceInsightView';
 export { default as MeetSettingOptionView } from './MeetSettingOptionView';
 export { default as ResetConfirmationView } from './ResetConfirmationView';
 export { default as ProfileCarouselSection } from './ProfileCarouselSection';
-export { default as RevealedProfilesContent } from './RevealedProfilesContent';
+export { default as ViewAllCategoryProfiles } from './ViewAllCategoryProfiles';
 export { default as MatchMakerInsightCard } from './MatchMakerInsightCard';
 export { default as MatchMakerShareContent } from './MatchMakerShareContent';
+export { default as MatchMakerFeedbackReasonSheet } from './MatchMakerFeedbackReasonSheet';

@@ -5,4 +5,5 @@ export interface Props {
   onTapAdd: () => void;
   onClose: () => void;
   from: 'FTUE' | 'All' | 'Thats me' | 'To review';
+  autoAdd?: boolean;
 }

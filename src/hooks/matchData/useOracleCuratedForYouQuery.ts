@@ -112,14 +112,12 @@ const useOracleCuratedForYou = <T = QueryData>({
 
           return {
             ...oldData,
-            categories: oldData.categories
-              .map((category) => ({
-                ...category,
-                profiles: category.profiles.filter(
-                  (profile) => profile.userId !== userId
-                ),
-              }))
-              .filter((category) => category.profiles.length > 0),
+            categories: oldData.categories.map((category) => ({
+              ...category,
+              profiles: category.profiles.filter(
+                (profile) => profile.userId !== userId
+              ),
+            })),
           };
         }
       );

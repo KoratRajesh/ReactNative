@@ -1,6 +1,6 @@
 import { StyleSheet, View, Pressable, Dimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { memo, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import {
   LikeIcon,
   SearchIcon,
@@ -26,9 +26,9 @@ const DEFAULT_BG_GRADIENT = ['#313F36', '#000000'] as [
 interface Props {
   insight?: MemeInsight | null;
   bgGradient?: string[];
-  onPressInsight: (id: number) => void;
-  onPressUnlike: (id: number) => void;
-  onPressLike: (id: number) => void;
+  onPressInsight: (insight: MemeInsight) => void;
+  onPressUnlike: (insight: MemeInsight) => void;
+  onPressLike: (insight: MemeInsight) => void;
 }
 
 const ProfileCarouselSection = ({
@@ -43,6 +43,20 @@ const ProfileCarouselSection = ({
       (insight?.gradient ?? GRADIENT_COLORS) as [string, string, ...string[]],
     [insight?.gradient]
   );
+  const onTapCard = useCallback(() => {
+    if (!insight) return;
+    onPressInsight(insight);
+  }, [insight, onPressInsight]);
+
+  const onTapLike = useCallback(() => {
+    if (!insight) return;
+    onPressLike(insight);
+  }, [insight, onPressLike]);
+
+  const onTapUnlike = useCallback(() => {
+    if (!insight) return;
+    onPressUnlike(insight);
+  }, [insight, onPressUnlike]);
 
   return (
     <View style={styles.container}>
@@ -56,10 +70,10 @@ const ProfileCarouselSection = ({
         style={styles.graphicIcon}
       />
       <View style={styles.actionButtonsContainer}>
-        <Pressable style={styles.actionButton} onPress={onPressUnlike}>
+        <Pressable style={styles.actionButton} onPress={onTapUnlike}>
           <UnlikeIcon strokeColor={colors.greenShades.gShadesGreen_9} />
         </Pressable>
-        <Pressable style={styles.actionButton} onPress={onPressLike}>
+        <Pressable style={styles.actionButton} onPress={onTapLike}>
           <LikeIcon strokeColor={colors.greenShades.gShadesGreen_9} />
         </Pressable>
       </View>
@@ -72,7 +86,7 @@ const ProfileCarouselSection = ({
             </StyledText>
           </Pressable>
         </View>
-        <Pressable style={styles.insightWrap} onPress={onPressInsight}>
+        <Pressable style={styles.insightWrap} onPress={onTapCard}>
           <LinearGradient colors={gradient} style={styles.chatSectionBg} />
           {insight?.pattern ? (
             <FastImage

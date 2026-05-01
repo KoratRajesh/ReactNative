@@ -281,14 +281,16 @@ const ReferralBottomSheet = ({
   );
 };
 
-const DmMessageCardView = ({
+export const DmMessageCardView = ({
   platform,
   onPress,
+  label,
 }: {
   platform: 'insta' | 'whatsapp';
   onPress?: () => void;
+  label?: string;
 }) => {
-  const title = platform === 'insta' ? 'Insta DM' : 'WhatsApp';
+  const title = label || (platform === 'insta' ? 'Insta DM' : 'WhatsApp');
   const borderColor = platform === 'insta' ? '#E4CBD9' : '#C0DEC4';
   const gradientColors =
     platform === 'insta'

@@ -26,3 +26,10 @@ export type MeetEmptyStateProps = {
   onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
   matchmakerTextVariant: string;
 };
+
+export type MatchMakerFeedbackReason =
+  | "This doesn't sound like me"
+  | 'I never said this'
+  | 'This feels too personal to show'
+  | 'Not useful for matching'
+  | 'Others';

@@ -28,13 +28,13 @@ interface Props {
   profiles: Profile[];
   onPressProfile: (profile: Profile) => void;
   onProfileVisible: (id: number) => void;
-  onPressInsight: (id: number) => void;
   insight?: MemeInsight | null;
   bgGradient?: string[];
   index: number;
-  onPressUnlike: (id: number) => void;
-  onPressLike: (id: number) => void;
   onPressSeeAll: () => void;
+  onPressInsight: (insight: MemeInsight) => void;
+  onPressUnlike: (insight: MemeInsight) => void;
+  onPressLike: (insight: MemeInsight) => void;
   onPressShare: (insight: MemeInsight) => void;
 }
 
@@ -92,6 +92,10 @@ const ProfileSection = ({
   const handleSeeAllPress = useCallback(() => {
     onPressSeeAll();
   }, [onPressSeeAll]);
+  const showNewBadge = useMemo(() => {
+    return true;
+    //TODO: get boolean from BF
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -99,11 +103,13 @@ const ProfileSection = ({
         colors={bgGradient as [string, string, ...string[]]}
         style={styles.bgGradient}
       />
-      <FastImage
-        resizeMode="contain"
-        source={{ uri: insight?.graphic ?? '' }}
-        style={styles.graphicIcon}
-      />
+      {insight?.graphic ? (
+        <FastImage
+          resizeMode="contain"
+          source={{ uri: insight.graphic }}
+          style={styles.graphicIcon}
+        />
+      ) : null}
       <GradientText
         fontFamily={GTMaruFont.Medium}
         fontSize={28}
@@ -113,25 +119,34 @@ const ProfileSection = ({
       >
         {`0${index + 1}`}
       </GradientText>
-      <View style={styles.insightContentContainer}>
-        <View style={styles.shareWrap}>
-          <Pressable
-            style={styles.shareButton}
-            onPress={() => insight && onPressShare(insight)}
-          >
-            <ShareIcon color={colors.background.tidalGreen} size={14} />
-            <StyledText style={styles.shareText} variant="b2-m">
-              Share
-            </StyledText>
-          </Pressable>
-        </View>
-        <MatchMakerInsightCard
-          insight={insight}
-          onPress={onPressInsight}
-          onPressLike={onPressLike}
-          onPressUnlike={onPressUnlike}
+      {showNewBadge ? (
+        <FastImage
+          resizeMode="contain"
+          source={require('@assets/images/common/new-badge.webp')}
+          style={styles.newTag}
         />
-      </View>
+      ) : null}
+      {insight ? (
+        <View style={styles.insightContentContainer}>
+          <View style={styles.shareWrap}>
+            <Pressable
+              style={styles.shareButton}
+              onPress={() => onPressShare(insight)}
+            >
+              <ShareIcon color={colors.background.tidalGreen} size={14} />
+              <StyledText style={styles.shareText} variant="b2-m">
+                Share
+              </StyledText>
+            </Pressable>
+          </View>
+          <MatchMakerInsightCard
+            insight={insight}
+            onPress={onPressInsight}
+            onPressLike={onPressLike}
+            onPressUnlike={onPressUnlike}
+          />
+        </View>
+      ) : null}
       {!isEmpty ? (
         <>
           <View style={styles.vibeSectionHeader}>
@@ -145,9 +160,9 @@ const ProfileSection = ({
             </StyledText>
           </View>
           <View style={styles.gridContainer}>
-            {displayProfiles.map((profile, index) => (
+            {displayProfiles.map((profile) => (
               <ProfileCard
-                key={`${profile.firstName.toString()}-${index}`}
+                key={profile.userId}
                 profile={profile}
                 onPress={onPressProfile}
               />
@@ -216,6 +231,14 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     height: 36,
     width: (CARD_WIDTH - 28) / 2,
+  },
+  newTag: {
+    height: 12,
+    position: 'absolute',
+    right: 20,
+    top: 0,
+    width: 28,
+    zIndex: 2,
   },
   seeAllCard: {
     alignItems: 'center',

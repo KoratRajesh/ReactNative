@@ -8,7 +8,7 @@ import {
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 import { PlusIcon, StyledText, TickIcon } from '@components';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
 import { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@foundation';
@@ -26,44 +26,34 @@ const AddInsightInProfileModal = ({
   graphic,
   onClose,
   from,
+  autoAdd = false,
 }: Props) => {
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
   const [imageWidth, setImageWidth] = useState(0);
-  const onImageLoad = (event) => {
+
+  const onImageLoad = useCallback((event) => {
     const { width, height } = event.nativeEvent;
     const calculatedWidth = (width / height) * FIXED_HEIGHT;
     setImageWidth(calculatedWidth);
-  };
-  const [isOnTapAdd, setIsOnTapAdd] = useState(false);
+  }, []);
+
+  const [isOnTapAdd, setIsOnTapAdd] = useState(autoAdd);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(100)).current;
 
-  const onTapAddToProfile = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MemeInsightCard,
-      eventName: 'Add to profile modal',
-      properties: {
-        from,
-      },
-    });
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setIsOnTapAdd(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setTimeout(() => {
-      startRotation();
-    }, 50);
-    setTimeout(() => {
-      onTapAdd();
-    }, 500);
-  };
-
   const rotation = useRef(new Animated.Value(0)).current;
-  const rotateInterpolate = rotation.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '45deg'],
-  });
-  const startRotation = async () => {
+
+  const rotateInterpolate = useMemo(
+    () =>
+      rotation.interpolate({
+        inputRange: [0, 1],
+        outputRange: ['0deg', '45deg'],
+      }),
+    [rotation]
+  );
+
+  const startRotation = useCallback(async () => {
     await new Promise<void>((resolve) => {
       Animated.sequence([
         Animated.timing(rotation, {
@@ -80,10 +70,31 @@ const AddInsightInProfileModal = ({
         resolve();
       });
     });
-  };
+  }, [rotation]);
+
+  const onTapAddToProfile = useCallback(() => {
+    if (autoAdd) return;
+    if (isOnTapAdd) return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Add to profile modal',
+      properties: {
+        from,
+      },
+    });
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setIsOnTapAdd(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setTimeout(() => {
+      startRotation();
+    }, 50);
+    setTimeout(() => {
+      onTapAdd();
+    }, 500);
+  }, [autoAdd, from, isOnTapAdd, onTapAdd, startRotation]);
 
   const widthAnim = useRef(
-    new Animated.Value(isOnTapAdd ? S_Width : M_Width)
+    new Animated.Value(autoAdd ? S_Width : M_Width)
   ).current;
 
   useEffect(() => {
@@ -111,7 +122,7 @@ const AddInsightInProfileModal = ({
     ]).start();
   }, [fadeAnim, slideAnim]);
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 0,
@@ -127,7 +138,19 @@ const AddInsightInProfileModal = ({
     ]).start(({ finished }) => {
       if (finished) onClose();
     });
-  };
+  }, [fadeAnim, onClose, slideAnim]);
+
+  useEffect(() => {
+    if (autoAdd) {
+      setTimeout(() => {
+        startRotation();
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      }, 500);
+      setTimeout(() => {
+        closeModal();
+      }, 2500);
+    }
+  }, [autoAdd, closeModal, startRotation]);
 
   return (
     <View style={styles.wrapper}>
@@ -182,4 +205,4 @@ const AddInsightInProfileModal = ({
   );
 };
 
-export default AddInsightInProfileModal;
+export default memo(AddInsightInProfileModal);
