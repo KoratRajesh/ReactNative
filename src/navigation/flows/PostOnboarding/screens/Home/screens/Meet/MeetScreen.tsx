@@ -16,7 +16,11 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { ClickedCuratedNotifyMe, Props } from './types';
+import {
+  ClickedCuratedNotifyMe,
+  MatchMakerFeedbackReason,
+  Props,
+} from './types';
 import {
   MeetEmptyState,
   MeetFooterVoiceCard,
@@ -25,8 +29,9 @@ import {
   ProfileSection,
   ProfileCarouselSection,
   ResetConfirmationView,
-  RevealedProfilesContent,
+  ViewAllCategoryProfiles,
   MatchMakerShareContent,
+  MatchMakerFeedbackReasonSheet,
 } from './components';
 import {
   MatchProfile,
@@ -138,7 +143,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         createdAt: 1776257814,
         isMothersDayInsight: false,
         promptId: 2,
-        source: null,
+        source: 'matchmaker',
         matchmakerCategory: null,
         matchmakerInterviewType: null,
       },
@@ -159,7 +164,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         createdAt: 1776066287,
         isMothersDayInsight: false,
         promptId: 2,
-        source: null,
+        source: 'matchmaker',
         matchmakerCategory: null,
         matchmakerInterviewType: null,
       },
@@ -179,7 +184,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         createdAt: 1773304133,
         isMothersDayInsight: false,
         promptId: 2,
-        source: null,
+        source: 'matchmaker',
         matchmakerCategory: null,
         matchmakerInterviewType: null,
       },
@@ -200,7 +205,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         createdAt: 1773302046,
         isMothersDayInsight: false,
         promptId: 2,
-        source: null,
+        source: 'matchmaker',
         matchmakerCategory: null,
         matchmakerInterviewType: null,
       },
@@ -221,7 +226,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         createdAt: 1770108814,
         isMothersDayInsight: false,
         promptId: 2,
-        source: null,
+        source: 'matchmaker',
         matchmakerCategory: null,
         matchmakerInterviewType: null,
       },
@@ -242,7 +247,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         createdAt: 1767695368,
         isMothersDayInsight: false,
         promptId: 2,
-        source: null,
+        source: 'matchmaker',
         matchmakerCategory: null,
         matchmakerInterviewType: null,
       },
@@ -263,7 +268,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         createdAt: 1764598044,
         isMothersDayInsight: false,
         promptId: 2,
-        source: null,
+        source: 'matchmaker',
         matchmakerCategory: null,
         matchmakerInterviewType: null,
       },
@@ -283,7 +288,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         createdAt: 1763644040,
         isMothersDayInsight: false,
         promptId: 2,
-        source: null,
+        source: 'matchmaker',
         matchmakerCategory: null,
         matchmakerInterviewType: null,
       },
@@ -572,25 +577,37 @@ const MeetScreen = ({ navigation, route }: Props) => {
     };
   }, []);
 
+  const onPressShare = useCallback((insight: MemeInsight) => {
+    setSelectedInsightShare(insight);
+    setTimeout(() => {
+      shareSheetRef.current?.present();
+    }, 100);
+  }, []);
+
   const onPressInsight = useCallback(
-    (id: number) => {
+    (insight: MemeInsight) => {
       // logMeetScreenEvent(EventEnum.MatchMakerResult, 'Insights CTA');
       navigation.navigate('MemePersonalityInsights', {
         screen: 'PersonalityInsightsHome',
         params: {
-          targetInsightId: id,
-          // fromMatchmaker: true,
+          targetInsightId: insight.id,
+          fromMatchmaker: true,
           source: 'Match Maker Result',
         },
       });
     },
     [navigation]
   );
-  const onPressLike = useCallback((id: number) => {
-    console.log(id);
-  }, []);
-  const onPressUnlike = useCallback((id: number) => {
-    console.log(id);
+  const onPressLike = useCallback(
+    (insight: MemeInsight) => {
+      console.log(insight);
+      onPressShare(insight);
+    },
+    [onPressShare]
+  );
+  const onPressUnlike = useCallback((insight: MemeInsight) => {
+    console.log(insight);
+    insightFeedbackSheetRef.current?.present();
   }, []);
 
   const onPressProfile = useCallback(
@@ -741,36 +758,27 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const shareSheetRef = useRef<BottomSheetRef>(null);
   const [selectedInsightShare, setSelectedInsightShare] =
     useState<MemeInsight | null>(null);
-  const [selectedProfileShare, setSelectedProfileShare] =
-    useState<Profile | null>(null);
-
   const [showAddInsightModal, setShowAddInsightModal] = useState(false);
 
-  const onPressAddInsight = useCallback(async () => {
+  const onPressAddInsight = useCallback(() => {
+    shareSheetRef.current?.dismiss();
+    setShowAddInsightModal(true);
+  }, []);
+
+  const onConfirmAddInsight = useCallback(async () => {
     setShowAddInsightModal(false);
     if (!selectedInsightShare) return;
-    //TODO: setup this
+    //TODO: setup this API call
     // logEvent(EventEnum.MemeInsightCard, 'Add to profile', {
-    //   promptId: insightForAddProfile.promptId,
+    //   promptId: selectedInsightShare.promptId,
     // });
-    // const updatedInsights = [...myInsights, insightForAddProfile];
+    // const updatedInsights = [...myInsights, selectedInsightShare];
     // await addRemoveInsight({ myInsights: updatedInsights });
     Toast.show({
       type: 'successToast',
       text1: `Successfully added to your profile. Want to check it out?`,
     });
   }, [selectedInsightShare]);
-
-  const onPressShare = useCallback(
-    (insight: MemeInsight, profile?: Profile) => {
-      setSelectedInsightShare(insight);
-      setSelectedProfileShare(profile ?? null);
-      setTimeout(() => {
-        shareSheetRef.current?.present();
-      }, 100);
-    },
-    []
-  );
 
   const renderSection = useCallback(
     ({
@@ -791,7 +799,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         onPressLike={onPressLike}
         onPressProfile={onPressProfile}
         onPressSeeAll={() => onPressSeeAll(item, index)}
-        onPressShare={(insight) => onPressShare(insight, item.profiles[0])}
+        onPressShare={onPressShare}
         onPressUnlike={onPressUnlike}
         onProfileVisible={trackProfile}
       />
@@ -975,6 +983,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
     },
     [logMeetScreenEvent, navigation, source]
   );
+  const [showInsightDetailedFeedback, setShowInsightDetailedFeedback] =
+    useState(false);
 
   const onPressHaveFeedback = useCallback(() => {
     feedbackOpenSourceRef.current = 'Match Maker Result';
@@ -1098,6 +1108,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       },
     });
   const feedbackSheetRef = useRef<BottomSheetRef>(null);
+  const insightFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const onSubmitFeedback = useCallback(
     (feedback: string) => {
       if (isFeedbackLoading) return;
@@ -1113,6 +1124,33 @@ const MeetScreen = ({ navigation, route }: Props) => {
       });
     },
     [isFeedbackLoading, logMeetScreenEvent, updateOracleFeedbackMutation]
+  );
+
+  const onSubmitInsightFeedback = useCallback((feedback: string) => {
+    console.log('====>>>', feedback);
+    insightFeedbackSheetRef.current?.dismiss();
+    // TODO: call api to submit insight feedback and onSuccess show toast
+    // TODO: remove when set api call
+    Toast.show({
+      type: 'successToast',
+      text1: 'Feedback submitted!',
+      text2: 'Thanks for helping us improve',
+    });
+  }, []);
+
+  const onHideInsightDetailedFeedback = useCallback(() => {
+    setShowInsightDetailedFeedback(false);
+  }, []);
+
+  const onSelectReason = useCallback(
+    (reason: MatchMakerFeedbackReason) => {
+      if (reason === 'Others') {
+        setShowInsightDetailedFeedback(true);
+      } else {
+        onSubmitInsightFeedback(reason);
+      }
+    },
+    [onSubmitInsightFeedback]
   );
 
   const { mutateAsync: requestOracleNotifyMe } = useOracleNotifyMeMutation();
@@ -1344,6 +1382,31 @@ const MeetScreen = ({ navigation, route }: Props) => {
         />
       </BottomSheet>
       <BottomSheet
+        ref={insightFeedbackSheetRef}
+        onDismiss={onHideInsightDetailedFeedback}
+      >
+        <Show
+          when={showInsightDetailedFeedback}
+          fallback={
+            <MatchMakerFeedbackReasonSheet
+              isLoading={isFeedbackLoading}
+              onSelectReason={onSelectReason}
+            />
+          }
+        >
+          <PIAccuracyFeedbackSheet
+            baseButtonLabel="Send feedback"
+            isLoading={isFeedbackLoading}
+            placeholder="Help us improve"
+            showSubtitle={false}
+            title="Share your feedback"
+            titleVariant={'h4'}
+            onBackPress={onHideInsightDetailedFeedback}
+            onSubmit={onSubmitInsightFeedback}
+          />
+        </Show>
+      </BottomSheet>
+      <BottomSheet
         ref={revealedProfilesSheetRef}
         backgroundStyle={{ backgroundColor: colors.primary.blueShadesBlue_0 }}
         // handleIndicatorStyle={{
@@ -1353,7 +1416,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         // }}
         snapPoints={['84%']}
       >
-        <RevealedProfilesContent
+        <ViewAllCategoryProfiles
           insight={insightsList[selectedCategoryIndex]}
           profiles={selectedCategory?.profiles ?? []}
           onPressInsight={onPressInsight}
@@ -1366,16 +1429,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
       <BottomSheet
         ref={shareSheetRef}
         backgroundStyle={{ backgroundColor: colors.primary.blueShadesBlue_0 }}
-        snapPoints={['84%']}
       >
         <MatchMakerShareContent
           insight={selectedInsightShare}
-          profile={selectedProfileShare}
-          onClose={() => shareSheetRef.current?.dismiss()}
           onPressAddToProfile={onPressAddInsight}
-          onPressMore={() => {}}
-          onPressStories={() => {}}
-          onPressWhatsapp={() => {}}
         />
       </BottomSheet>
       <Modal
@@ -1385,12 +1442,13 @@ const MeetScreen = ({ navigation, route }: Props) => {
         visible={showAddInsightModal}
       >
         <AddInsightInProfileModal
+          autoAdd
           from={'All'}
-          gradient={selectedInsightShare?.gradient ?? ['', '']}
+          gradient={selectedInsightShare?.gradient ?? ['#050505', '#050505']}
           graphic={selectedInsightShare?.graphic ?? ''}
           insightText={selectedInsightShare?.insightText ?? ''}
           onClose={() => setShowAddInsightModal(false)}
-          onTapAdd={onPressAddInsight}
+          onTapAdd={onConfirmAddInsight}
         />
       </Modal>
       <Modal
