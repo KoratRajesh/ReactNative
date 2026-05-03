@@ -69,8 +69,8 @@ const App = () => {
       <View
         style={{
           backgroundColor: colors.background.green,
-          height: 400,
-          width: 400,
+          height: 200,
+          width: 300,
         }}
       />
       <Show fallback={<HomePageLoadingView />} when={isInitComplete}>
