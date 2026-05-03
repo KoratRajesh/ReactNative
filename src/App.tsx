@@ -68,7 +68,7 @@ const App = () => {
       />
       <View
         style={{
-          backgroundColor: colors.background.green,
+          backgroundColor: colors.background.lightGreyish,
           height: 200,
           width: 300,
         }}
