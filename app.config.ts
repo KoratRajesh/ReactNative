@@ -57,10 +57,10 @@ const config: ExpoConfig = {
     url: 'https://ota.schmooze.tech/manifest',
     enabled: true,
     requestHeaders: {
-      'expo-channel-name': 'testing-new',
+      'expo-channel-name': 'production-v2',
     },
   },
-  runtimeVersion: '6.1.1',
+  runtimeVersion: '10.1.1',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -277,7 +277,7 @@ const config: ExpoConfig = {
     },
     giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
-    otaVersion: '.999',
+    otaVersion: '.1',
     // Data variables
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'
