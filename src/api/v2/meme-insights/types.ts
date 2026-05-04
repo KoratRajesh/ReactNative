@@ -27,6 +27,9 @@ export type MemeInsightRaw = {
   created_at?: number;
   is_mothers_day_insight?: boolean;
   source?: 'meme' | 'matchmaker' | null;
+  matchmaker_category?: string;
+  matchmaker_interview_type?: string;
+  matchmaker_category_gradient?: string[];
 };
 
 export type MemeInsight = CamelCasedPropertiesDeep<MemeInsightRaw>;

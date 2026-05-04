@@ -35,6 +35,9 @@ const getMyProfileInsights = async () => {
       shareUrl: insight.share_url,
       isMothersDayInsight: insight.is_mothers_day_insight,
       source: insight.source,
+      matchmakerCategory: insight.matchmaker_category,
+      matchmakerInterviewType: insight.matchmaker_interview_type,
+      matchmakerCategoryGradient: insight.matchmaker_category_gradient,
     };
   }) as MemeInsight[];
   return {

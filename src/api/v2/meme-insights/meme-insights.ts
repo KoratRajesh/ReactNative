@@ -20,6 +20,9 @@ const mapInsights = (insights: MemeInsightRaw[] | null): MemeInsight[] =>
     profilePosition: insight.profile_position,
     isMothersDayInsight: insight.is_mothers_day_insight,
     source: insight.source,
+    matchmakerCategory: insight.matchmaker_category,
+    matchmakerInterviewType: insight.matchmaker_interview_type,
+    matchmakerCategoryGradient: insight.matchmaker_category_gradient,
   })) ?? [];
 
 const getAllInsightsV2 = async ({

@@ -53,6 +53,9 @@ import {
   useOracleRevealPendingMatchesPaginated,
   useUserDetailsQuery,
   useViewProfileMutation,
+  useInsightFeedbackMutation,
+  useInsightAddtToProfileMutation,
+  useFetchMyProfileMemeInsightsQuery,
 } from '@hooks';
 import {
   useOptionalTabBarVisibility,
@@ -106,197 +109,6 @@ const MeetScreen = ({ navigation, route }: Props) => {
     refetch,
   } = useOracleCuratedForYouQuery({});
 
-  /////TODO: UNCOMMENT BELOW CODE
-  // const matchmakerInsight = useMemo(() => {
-  //   return curatedForYou?.matchmakerInsight;
-  // }, [curatedForYou?.matchmakerInsight]);
-
-  /////TODO:REMOVE ABOVE CODE
-  const insightGradient = useMemo(
-    () => [
-      ['#313F36', '#000000'],
-      ['#2D2617', '#000000'],
-      ['#2F232E', '#000000'],
-      ['#272B40', '#000000'],
-      ['#153033', '#000000'],
-      ['#273A47', '#000000'],
-      ['#1E2343', '#000000'],
-      ['#233535', '#000000'],
-    ],
-    []
-  );
-  const insightsList = useMemo(
-    () => [
-      {
-        graphic:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G27.png',
-        gradient: ['#2D2617', '#676D53'],
-        pattern:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P3.png',
-        id: 29129966,
-        insightText:
-          "You've mastered the art of 'accidentally' running into your crush at their favorite coffee shop. Your friends are both impressed and concerned by your dedication to 'casual encounters'. 1 share = 1 'coincidental' meetup",
-        highlightWords: ['Friends', 'casual encounters'],
-        profilePosition: null,
-        status: null,
-        shareUrl: null,
-        createdAt: 1776257814,
-        isMothersDayInsight: false,
-        promptId: 2,
-        source: 'matchmaker',
-        matchmakerCategory: null,
-        matchmakerInterviewType: null,
-      },
-      {
-        graphic:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G25.png',
-        gradient: ['#5D6173', '#2F3B41'],
-        pattern:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P7.png',
-        id: 28966290,
-        insightText:
-          "You're the guy who's always up-to-date with Tech News, but can't remember to charge your phone. Your idea of a perfect date? Discussing the latest gadgets over coffee. 1 share = 1 fully charged power bank.",
-        highlightWords: ['Tech News', 'gadgets', 'power bank'],
-        profilePosition: 3,
-        status: 'RELATABLE',
-        shareUrl:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/293e1edd-c290-4070-a9da-2dab5e3b848f.png',
-        createdAt: 1776066287,
-        isMothersDayInsight: false,
-        promptId: 2,
-        source: 'matchmaker',
-        matchmakerCategory: null,
-        matchmakerInterviewType: null,
-      },
-      {
-        graphic:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G14.png',
-        gradient: ['#1D2241', '#394E41'],
-        pattern:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P2.png',
-        id: 26756617,
-        insightText:
-          "You're secretly relieved filters exist because they hide that one weird eyebrow. Your bathroom mirror has seen more poses than a yoga class. 1 share = 1 confidence boost without the beauty blender.",
-        highlightWords: ['filters', 'poses'],
-        profilePosition: null,
-        status: null,
-        shareUrl: null,
-        createdAt: 1773304133,
-        isMothersDayInsight: false,
-        promptId: 2,
-        source: 'matchmaker',
-        matchmakerCategory: null,
-        matchmakerInterviewType: null,
-      },
-      {
-        graphic:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G13.png',
-        gradient: ['#132436', '#1B4042'],
-        pattern:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P1.png',
-        id: 26754936,
-        insightText:
-          "You're the guy who's always up-to-date with the latest web series. Your idea of a perfect weekend involves binge-watching entire seasons. You probably have more streaming subscriptions than social media accounts. 1 share = 1 episode without buffering.",
-        highlightWords: ['web series', 'binge-watching'],
-        profilePosition: null,
-        status: null,
-        shareUrl:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/19339e2d-7271-4f05-8aa8-ed37bd992f20.png',
-        createdAt: 1773302046,
-        isMothersDayInsight: false,
-        promptId: 2,
-        source: 'matchmaker',
-        matchmakerCategory: null,
-        matchmakerInterviewType: null,
-      },
-      {
-        graphic:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G18.png',
-        gradient: ['#557C93', '#08203E'],
-        pattern:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P12.png',
-        id: 24381143,
-        insightText:
-          "You're obsessed with actors and their lives, constantly refreshing celebrity gossip pages. Your friends wonder if you're secretly auditioning for a soap opera. 1 share = 1 autograph from your favorite star.",
-        highlightWords: ['actors', 'auditioning'],
-        profilePosition: null,
-        status: null,
-        shareUrl:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/4aac4f37-edbe-474b-8cdd-2858c256e08c.png',
-        createdAt: 1770108814,
-        isMothersDayInsight: false,
-        promptId: 2,
-        source: 'matchmaker',
-        matchmakerCategory: null,
-        matchmakerInterviewType: null,
-      },
-      {
-        graphic:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G33.png',
-        gradient: ['#272B40', '#2F1429'],
-        pattern:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P3.png',
-        id: 22539626,
-        insightText:
-          "You're that guy who still brags about college days, treating life like an extended freshman year. Your idea of 'adulting' is upgrading from instant noodles to frozen pizza. 1 share = 1 diploma for Peter Pan syndrome.",
-        highlightWords: ['college days', 'adulting', 'Students'],
-        profilePosition: null,
-        status: null,
-        shareUrl:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/a446e90f-7993-4173-846f-5964ce3ce81a.png',
-        createdAt: 1767695368,
-        isMothersDayInsight: false,
-        promptId: 2,
-        source: 'matchmaker',
-        matchmakerCategory: null,
-        matchmakerInterviewType: null,
-      },
-      {
-        graphic:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G10.png',
-        gradient: ['#1D2241', '#394E41'],
-        pattern:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P10.png',
-        id: 20210409,
-        insightText:
-          "You're the MCU enthusiast who quotes Thanos at work meetings. Your idea of a perfect date involves debating multiverse theories. Your Tinder bio probably says 'I am Iron Man.' 1 share = 1 snap to bring back half the universe.",
-        highlightWords: ['MCU', 'Thanos'],
-        profilePosition: null,
-        status: null,
-        shareUrl:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/schmooze-insights/0fdd6dbe-df49-4169-9cda-550bfa89ad0a.png',
-        createdAt: 1764598044,
-        isMothersDayInsight: false,
-        promptId: 2,
-        source: 'matchmaker',
-        matchmakerCategory: null,
-        matchmakerInterviewType: null,
-      },
-      {
-        graphic:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/G2.png',
-        gradient: ['#1D2241', '#394E41'],
-        pattern:
-          'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/insights/P2.png',
-        id: 19489177,
-        insightText:
-          "You're the guy who buys firecrackers worth a month's salary but can't afford a decent Diwali outfit. Your neighbors love you for the free fireworks show, though. 1 share = 1 silent prayer for your wallet.",
-        highlightWords: ['firecrackers', 'neighbors'],
-        profilePosition: null,
-        status: null,
-        shareUrl: null,
-        createdAt: 1763644040,
-        isMothersDayInsight: false,
-        promptId: 2,
-        source: 'matchmaker',
-        matchmakerCategory: null,
-        matchmakerInterviewType: null,
-      },
-    ],
-    []
-  );
-  /////TODO:REMOVE ABOVE CODE
-
   const [showCuratingProfiles, setShowCuratingProfiles] = useState(
     primitiveStorage.getBoolean(MetaInfoStorageKeys.ShowCuratingProfiles) ??
       false
@@ -336,6 +148,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const { data: isMatchMakerMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMatchMakerMonetizationEnabled,
   });
+  const { mutate: updateInsightFeedback } = useInsightFeedbackMutation({});
   const { data: availableItems } = useFetchAvailableItems({});
   const { mutateAsync: revealMatchMutation, isLoading: revealMatchLoading } =
     useOracleRevealPendingMatchMutation({});
@@ -598,17 +411,51 @@ const MeetScreen = ({ navigation, route }: Props) => {
     },
     [navigation]
   );
+
   const onPressLike = useCallback(
     (insight: MemeInsight) => {
-      console.log(insight);
+      if (insight?.status === 'RELATABLE') {
+        updateInsightFeedback({
+          insightId: insight.id,
+          interactionStatus: 'RELATABLE',
+        });
+      }
       onPressShare(insight);
     },
-    [onPressShare]
+    [onPressShare, updateInsightFeedback]
   );
-  const onPressUnlike = useCallback((insight: MemeInsight) => {
-    console.log(insight);
-    insightFeedbackSheetRef.current?.present();
-  }, []);
+
+  const onPressThatsMe = useCallback(
+    (insight: MemeInsight) => {
+      shareSheetRef.current?.dismiss();
+      if (insight?.status !== 'RELATABLE') {
+        updateInsightFeedback({
+          insightId: insight.id,
+          interactionStatus: 'RELATABLE',
+        });
+      }
+      Toast.show({
+        type: 'successToast',
+        text1: `Related to the profile`,
+      });
+    },
+    [updateInsightFeedback]
+  );
+
+  const onPressUnlike = useCallback(
+    (insight: MemeInsight) => {
+      if (insight?.status === 'NOT_RELATABLE') {
+        insightFeedbackSheetRef.current?.present();
+        return;
+      }
+      updateInsightFeedback({
+        insightId: insight.id,
+        interactionStatus: 'NOT_RELATABLE',
+      });
+      insightFeedbackSheetRef.current?.present();
+    },
+    [updateInsightFeedback]
+  );
 
   const onPressProfile = useCallback(
     async (profile: Profile) => {
@@ -745,11 +592,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const revealedProfilesSheetRef = useRef<BottomSheetRef>(null);
   const [selectedCategory, setSelectedCategory] =
     useState<OracleCuratedForYouCategorie | null>(null);
-  const [selectedCategoryIndex, setSelectedCategoryIndex] = useState<number>(0);
   const onPressSeeAll = useCallback(
-    (category: OracleCuratedForYouCategorie, index: number) => {
+    (category: OracleCuratedForYouCategorie) => {
       setSelectedCategory(category);
-      setSelectedCategoryIndex(index);
       revealedProfilesSheetRef.current?.present();
     },
     []
@@ -760,10 +605,19 @@ const MeetScreen = ({ navigation, route }: Props) => {
     useState<MemeInsight | null>(null);
   const [showAddInsightModal, setShowAddInsightModal] = useState(false);
 
+  const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => data.insights ?? [],
+  });
+  const { mutateAsync: addRemoveInsight } = useInsightAddtToProfileMutation({
+    onSuccess: () => {},
+  });
   const onPressAddInsight = useCallback(() => {
     shareSheetRef.current?.dismiss();
+    if (!selectedInsightShare) return;
+    const updatedInsights = [...myInsights, selectedInsightShare];
+    addRemoveInsight({ myInsights: updatedInsights });
     setShowAddInsightModal(true);
-  }, []);
+  }, [addRemoveInsight, selectedInsightShare, myInsights]);
 
   const onConfirmAddInsight = useCallback(async () => {
     setShowAddInsightModal(false);
@@ -789,25 +643,27 @@ const MeetScreen = ({ navigation, route }: Props) => {
       index: number;
     }) => (
       <ProfileSection
-        bgGradient={insightGradient[index]}
+        bgGradient={item.matchmakerInsight?.matchmakerCategoryGradient ?? []}
         index={index}
-        insight={insightsList[index]} //item.matchmakerInsight
+        insight={item.matchmakerInsight}
         profiles={item.profiles}
         title={item.categoryHeader}
         totalCount={item.count}
+        isHideLikeAndUnlike={myInsights.some(
+          (pi) => pi.id === item.matchmakerInsight?.id
+        )}
         onPressInsight={onPressInsight}
         onPressLike={onPressLike}
         onPressProfile={onPressProfile}
-        onPressSeeAll={() => onPressSeeAll(item, index)}
+        onPressSeeAll={() => onPressSeeAll(item)}
         onPressShare={onPressShare}
         onPressUnlike={onPressUnlike}
         onProfileVisible={trackProfile}
       />
     ),
     [
+      myInsights,
       onPressShare,
-      insightGradient,
-      insightsList,
       onPressInsight,
       onPressLike,
       onPressProfile,
@@ -818,18 +674,13 @@ const MeetScreen = ({ navigation, route }: Props) => {
   );
 
   const renderCarouselSection = useCallback(
-    ({
-      item,
-      index,
-    }: {
-      item: OracleCuratedForYouCategorie;
-      index: number;
-    }) => {
-      const originalIndex = curatedForYou?.categories.indexOf(item) ?? index;
+    ({ item }: { item: OracleCuratedForYouCategorie }) => {
+      const bgGradient =
+        item.matchmakerInsight?.matchmakerCategoryGradient ?? [];
       return (
         <ProfileCarouselSection
-          bgGradient={insightGradient[originalIndex]}
-          insight={insightsList[originalIndex]}
+          bgGradient={bgGradient}
+          insight={item.matchmakerInsight}
           onPressInsight={onPressInsight}
           onPressLike={onPressLike}
           onPressShare={onPressShare}
@@ -837,15 +688,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         />
       );
     },
-    [
-      curatedForYou?.categories,
-      insightGradient,
-      insightsList,
-      onPressInsight,
-      onPressLike,
-      onPressShare,
-      onPressUnlike,
-    ]
+    [onPressInsight, onPressLike, onPressShare, onPressUnlike]
   );
 
   // const onPressVoiceInsight = useCallback(() => {
@@ -1028,7 +871,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
         (category) => (category.profiles?.length ?? 0) > 0
       ),
       withoutProfiles: categories.filter(
-        (category) => (category.profiles?.length ?? 0) > 0
+        (category) =>
+          (category.profiles?.length ?? 0) === 0 && !!category.matchmakerInsight
       ),
     };
   }, [curatedForYou?.categories]);
@@ -1128,6 +972,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const onSubmitInsightFeedback = useCallback((feedback: string) => {
     console.log('====>>>', feedback);
+    // updateInsightFeedback({
+    //   insightId: insight.id,
+    //   interactionStatus: 'RELATABLE',
+    // });
     insightFeedbackSheetRef.current?.dismiss();
     // TODO: call api to submit insight feedback and onSuccess show toast
     // TODO: remove when set api call
@@ -1417,8 +1265,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
         snapPoints={['84%']}
       >
         <ViewAllCategoryProfiles
-          insight={insightsList[selectedCategoryIndex]}
+          insight={selectedCategory?.matchmakerInsight}
           profiles={selectedCategory?.profiles ?? []}
+          isHideLikeAndUnlike={myInsights.some(
+            (pi) => pi.id === selectedCategory?.matchmakerInsight?.id
+          )}
           onPressInsight={onPressInsight}
           onPressLike={onPressLike}
           onPressProfile={onPressProfile}
@@ -1433,6 +1284,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
         <MatchMakerShareContent
           insight={selectedInsightShare}
           onPressAddToProfile={onPressAddInsight}
+          onPressLike={onPressThatsMe}
+          onPressUnlike={onPressUnlike}
         />
       </BottomSheet>
       <Modal
