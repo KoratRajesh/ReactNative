@@ -20,6 +20,7 @@ interface Props {
   onPressShare?: (insight: MemeInsight) => void;
   containerStyle?: StyleProp<ViewStyle>;
   variant?: 'compact' | 'expanded';
+  isHideLikeAndUnlike: boolean;
 }
 
 const DEFAULT_GRADIENT = ['#273A47', '#736E64'] as [
@@ -36,6 +37,7 @@ const MatchMakerInsightCard = ({
   onPressShare,
   containerStyle,
   variant = 'compact',
+  isHideLikeAndUnlike,
 }: Props) => {
   const gradient = useMemo(
     () =>
@@ -85,12 +87,16 @@ const MatchMakerInsightCard = ({
           From our conversation
         </StyledText>
         <View style={styles.actionButtonsContainer}>
-          <Pressable style={styles.actionButton} onPress={onTapUnlike}>
-            <UnlikeIcon strokeColor={colors.greenShades.gShadesGreen_9} />
-          </Pressable>
-          <Pressable style={styles.actionButton} onPress={onTapLike}>
-            <LikeIcon strokeColor={colors.greenShades.gShadesGreen_9} />
-          </Pressable>
+          {!isHideLikeAndUnlike ? (
+            <>
+              <Pressable style={styles.actionButton} onPress={onTapUnlike}>
+                <UnlikeIcon strokeColor={colors.greenShades.gShadesGreen_9} />
+              </Pressable>
+              <Pressable style={styles.actionButton} onPress={onTapLike}>
+                <LikeIcon strokeColor={colors.greenShades.gShadesGreen_9} />
+              </Pressable>
+            </>
+          ) : null}
           {onPressShare ? (
             <Pressable
               style={styles.actionButton}

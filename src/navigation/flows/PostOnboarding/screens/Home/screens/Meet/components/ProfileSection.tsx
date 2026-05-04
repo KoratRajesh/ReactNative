@@ -36,6 +36,7 @@ interface Props {
   onPressUnlike: (insight: MemeInsight) => void;
   onPressLike: (insight: MemeInsight) => void;
   onPressShare: (insight: MemeInsight) => void;
+  isHideLikeAndUnlike: boolean;
 }
 
 const screenWidth = Dimensions.get('window').width - 64;
@@ -77,6 +78,7 @@ const ProfileSection = ({
   onPressUnlike,
   onPressSeeAll,
   onPressShare,
+  isHideLikeAndUnlike,
 }: Props) => {
   const isEmpty = profiles.length === 0;
   const { displayProfiles, showSeeAll } = useMemo(() => {
@@ -141,6 +143,7 @@ const ProfileSection = ({
           </View>
           <MatchMakerInsightCard
             insight={insight}
+            isHideLikeAndUnlike={isHideLikeAndUnlike}
             onPress={onPressInsight}
             onPressLike={onPressLike}
             onPressUnlike={onPressUnlike}

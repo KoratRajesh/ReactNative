@@ -11,6 +11,7 @@ import { useAuth } from '@hooks/auth';
 import { useQueryClient } from '@providers';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { MemeInsightQueryData } from './usePaginatedMemeInsightsQuery';
+import { OracleCuratedForYouQueryData } from '../matchData/useOracleCuratedForYouQuery';
 
 type InsightFeedbackApi = typeof insightFeedback;
 type ApiParams = Parameters<InsightFeedbackApi>[0];
@@ -41,42 +42,57 @@ const useInsightFeedbackMutation = ({
       });
     },
     onMutate: (data) => {
-      const insightTypes: ('ALL' | 'NOT_REACTED')[] = ['ALL', 'NOT_REACTED'];
-      insightTypes.forEach((type) => {
-        queryClient.setQueryData<MemeInsightQueryData>(
-          QueryKeyGenerator.MemeInsightsData(type),
-          (prev) => {
-            if (!prev) return prev;
-            const updateStatus = (list: MemeInsight[]) =>
-              list.map((i) => {
-                if (i.id === data.insightId) {
-                  return {
-                    ...i,
-                    status: data.interactionStatus,
-                  };
-                }
-                return i;
-              });
+      const updateStatus = (list: MemeInsight[]) =>
+        list.map((i) => {
+          if (i.id === data.insightId) {
             return {
-              ...prev,
-              pages: prev.pages.map((page) => ({
-                ...page,
-                insights: {
-                  all:
-                    type === 'ALL'
-                      ? updateStatus(page.insights.all)
-                      : page.insights.all,
-                  relatable: page.insights.relatable,
-                  notReacted:
-                    type === 'NOT_REACTED'
-                      ? updateStatus(page.insights.notReacted)
-                      : page.insights.notReacted,
-                },
-              })),
+              ...i,
+              status: data.interactionStatus,
             };
           }
-        );
-      });
+          return i;
+        });
+
+      // Update all types of meme insights (ALL, RELATABLE, NOT_REACTED, with/without fromMatchmaker)
+      queryClient.setQueriesData<MemeInsightQueryData>(
+        { queryKey: ['memeInsights'] },
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            pages: prev.pages.map((page) => ({
+              ...page,
+              insights: {
+                all: updateStatus(page.insights.all),
+                relatable: updateStatus(page.insights.relatable),
+                notReacted: updateStatus(page.insights.notReacted),
+              },
+            })),
+          };
+        }
+      );
+
+      // Update Oracle Curated For You insights
+      queryClient.setQueryData<OracleCuratedForYouQueryData>(
+        QueryKeyGenerator.OracleCuratedForYou(),
+        (oldData) => {
+          if (!oldData || !oldData.categories) return oldData;
+
+          return {
+            ...oldData,
+            categories: oldData.categories.map((category) => ({
+              ...category,
+              matchmakerInsight:
+                category.matchmakerInsight?.id === data.insightId
+                  ? {
+                      ...category.matchmakerInsight,
+                      status: data.interactionStatus,
+                    }
+                  : category.matchmakerInsight,
+            })),
+          };
+        }
+      );
     },
     onSuccess: (data, variables, context) => {
       if (onSuccess) {

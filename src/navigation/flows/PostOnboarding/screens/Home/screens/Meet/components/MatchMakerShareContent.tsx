@@ -1,5 +1,5 @@
 import { memo, useRef, useCallback } from 'react';
-import { ArrowIcon, StyledText } from '@components';
+import { ArrowIcon, LikeIcon, StyledText, UnlikeIcon } from '@components';
 import { colors } from '@foundation';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import ViewShot, { captureRef } from 'react-native-view-shot';
@@ -12,14 +12,28 @@ import {
   shareToWhatsapp,
 } from '@hooks/memeData/useShareMemeMutation/utils';
 import { DmMessageCardView } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/ReferralBottomSheet/ReferralBottomSheet';
+import { useFetchMyProfileMemeInsightsQuery } from '@hooks';
 
 interface Props {
   insight?: MemeInsight | null;
   onPressAddToProfile: () => void;
+  onPressLike?: (insight: MemeInsight) => void;
+  onPressUnlike?: (insight: MemeInsight) => void;
 }
 
-const MatchMakerShareContent = ({ insight, onPressAddToProfile }: Props) => {
+const MatchMakerShareContent = ({
+  insight,
+  onPressAddToProfile,
+  onPressLike,
+  onPressUnlike,
+}: Props) => {
   const shareInsightRef = useRef<ViewShot>(null);
+  const isRelatable = insight?.status === 'RELATABLE';
+  const isNotRelatable = insight?.status === 'NOT_RELATABLE';
+  const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => data.insights ?? [],
+  });
+  const isAddedInProfile = myInsights.some((pi) => pi.id === insight?.id);
 
   const captureAndShare = useCallback(
     async (platform: 'stories' | 'whatsapp' | 'more') => {
@@ -63,10 +77,22 @@ const MatchMakerShareContent = ({ insight, onPressAddToProfile }: Props) => {
     [insight]
   );
 
-  const title = 'Share'; // 'You related!'
+  const title = isRelatable && !isAddedInProfile ? 'You related!' : 'Share';
+
+  const onTasteLikeIt = useCallback(() => {
+    if (!insight) return;
+    onPressLike?.(insight);
+  }, [onPressLike, insight]);
+
+  const onTasteNotLikeIt = useCallback(() => {
+    if (!insight) return;
+    onPressUnlike?.(insight);
+  }, [onPressUnlike, insight]);
+
   if (!insight) return null;
 
-  const showAddToProfile = true;
+  const shoRelateButtons = !isNotRelatable && !isRelatable;
+  const showAddToProfile = !isAddedInProfile && isRelatable;
 
   return (
     <View style={styles.container}>
@@ -81,7 +107,7 @@ const MatchMakerShareContent = ({ insight, onPressAddToProfile }: Props) => {
         </ViewShot>
       </View>
       <View style={styles.actionsContainer}>
-        {!showAddToProfile ? (
+        {showAddToProfile ? (
           <Pressable
             style={styles.addToProfileButton}
             onPress={onPressAddToProfile}
@@ -90,19 +116,12 @@ const MatchMakerShareContent = ({ insight, onPressAddToProfile }: Props) => {
               + Add to my profile
             </StyledText>
           </Pressable>
-        ) : (
+        ) : shoRelateButtons ? (
           <View style={styles.socialButtonsRow}>
-            <ActionButtons
-              label={'Stories'}
-              platform="insta"
-              onPress={() => captureAndShare('stories')}
-            />
-            <ActionButtons
-              platform="whatsapp"
-              onPress={() => captureAndShare('whatsapp')}
-            />
+            <ActionButtons type="not_me" onPress={onTasteNotLikeIt} />
+            <ActionButtons type="thats_me" onPress={onTasteLikeIt} />
           </View>
-        )}
+        ) : null}
         <View style={styles.socialButtonsRow}>
           <DmMessageCardView
             label={'Stories'}
@@ -134,17 +153,20 @@ const MatchMakerShareContent = ({ insight, onPressAddToProfile }: Props) => {
 
 const ActionButtons = memo(
   ({
-    platform,
+    type,
     onPress,
-    label,
   }: {
-    platform: 'insta' | 'whatsapp';
+    type: 'not_me' | 'thats_me';
     onPress?: () => void;
-    label?: string;
   }) => {
-    const title = label || (platform === 'insta' ? 'Insta DM' : 'WhatsApp');
+    const title = type === 'not_me' ? 'Not me' : 'That’s me';
     return (
       <Pressable style={styles.actionButtonWrap} onPress={onPress}>
+        {type === 'not_me' ? (
+          <UnlikeIcon strokeColor={colors.semantics.cinnamonRedRed_1} />
+        ) : (
+          <LikeIcon strokeColor={colors.semantics.aquaGreenGreen_1} />
+        )}
         <StyledText style={styles.actionButtonTitle} variant="h4">
           {title}
         </StyledText>
@@ -161,6 +183,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.common.white_11,
     borderRadius: 16,
+    flexDirection: 'row',
     flex: 1,
     gap: 12,
     height: 52,

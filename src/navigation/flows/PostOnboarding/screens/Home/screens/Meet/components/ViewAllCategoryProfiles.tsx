@@ -15,6 +15,7 @@ interface Props {
   onPressUnlike: (insight: MemeInsight) => void;
   onPressInsight: (insight: MemeInsight) => void;
   onPressShare: (insight: MemeInsight) => void;
+  isHideLikeAndUnlike: boolean;
 }
 
 const GAP = 16;
@@ -30,6 +31,7 @@ const ViewAllCategoryProfiles = ({
   onPressUnlike,
   onPressInsight,
   onPressShare,
+  isHideLikeAndUnlike,
 }: Props) => {
   const insightHeader = useMemo(
     () => (
@@ -43,6 +45,7 @@ const ViewAllCategoryProfiles = ({
         ) : null}
         <MatchMakerInsightCard
           insight={insight}
+          isHideLikeAndUnlike={isHideLikeAndUnlike}
           variant="expanded"
           onPress={onPressInsight}
           onPressLike={onPressLike}
@@ -51,7 +54,14 @@ const ViewAllCategoryProfiles = ({
         />
       </View>
     ),
-    [insight, onPressLike, onPressUnlike, onPressInsight, onPressShare]
+    [
+      insight,
+      onPressLike,
+      onPressUnlike,
+      onPressInsight,
+      onPressShare,
+      isHideLikeAndUnlike,
+    ]
   );
 
   const renderItem = useCallback(

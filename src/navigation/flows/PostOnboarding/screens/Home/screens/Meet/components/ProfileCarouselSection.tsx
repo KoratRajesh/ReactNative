@@ -26,6 +26,7 @@ const DEFAULT_BG_GRADIENT = ['#313F36', '#000000'] as [
 interface Props {
   insight?: MemeInsight | null;
   bgGradient?: string[];
+  onPressShare: (insight: MemeInsight) => void;
   onPressInsight: (insight: MemeInsight) => void;
   onPressUnlike: (insight: MemeInsight) => void;
   onPressLike: (insight: MemeInsight) => void;
@@ -37,6 +38,7 @@ const ProfileCarouselSection = ({
   onPressInsight,
   onPressUnlike,
   onPressLike,
+  onPressShare,
 }: Props) => {
   const gradient = useMemo(
     () =>
@@ -57,6 +59,11 @@ const ProfileCarouselSection = ({
     if (!insight) return;
     onPressUnlike(insight);
   }, [insight, onPressUnlike]);
+
+  const onTapShare = useCallback(() => {
+    if (!insight) return;
+    onPressShare(insight);
+  }, [insight, onPressShare]);
 
   return (
     <View style={styles.container}>
@@ -79,7 +86,7 @@ const ProfileCarouselSection = ({
       </View>
       <View style={styles.insightContentContainer}>
         <View style={styles.shareWrap}>
-          <Pressable style={styles.shareButton}>
+          <Pressable style={styles.shareButton} onPress={onTapShare}>
             <ShareIcon color={colors.background.tidalGreen} size={14} />
             <StyledText style={styles.shareText} variant="b2-m">
               Share
