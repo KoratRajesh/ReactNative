@@ -745,12 +745,20 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       <ScreenFrame screenName="Edit profile screen">
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
-            <View style={styles.titleWrapper}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: dimensions[2],
+              }}
+            >
               <TopNavIconButton
                 icon={<BackWithShaftIcon size={dimensions[5]} />}
                 onPress={navigateToPreviousScreen}
               />
-              <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>
+              <View style={styles.titleWrapper}>
+                <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>
+              </View>
             </View>
           </View>
           {/* {(data?.badges?.length ?? 0) >

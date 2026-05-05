@@ -24,6 +24,8 @@ const supportedPlatforms = {
   WhatsApp: 'whatsapp',
 };
 
+let cachedDmPlatforms: PlatformList | null = null;
+
 const ReferralBottomSheet = ({
   source,
   heading,
@@ -59,13 +61,9 @@ const ReferralBottomSheet = ({
   const { data: message } = useFetchReferralCard({
     select: (data) => data.shareMessage,
   });
-  const [installedPlatformsData, setInstalledPlatformsData] = useState<{
-    list: PlatformList;
-    isInitialized: boolean;
-  }>({
-    list: [],
-    isInitialized: false,
-  });
+  const [dmPlatforms, setDmPlatforms] = useState<PlatformList>(
+    cachedDmPlatforms ?? []
+  );
   const [showLoader, setShowLoader] = useState(false);
 
   const pressHandler = useCallback(
@@ -111,29 +109,25 @@ const ReferralBottomSheet = ({
   );
 
   useEffect(() => {
+    if (cachedDmPlatforms !== null) return;
+
     const checkPlatforms = async () => {
-      const installedPlatformList: PlatformList = [];
+      const list: PlatformList = [];
       for (const platform of SHAREABLE_PLATFORM_LIST) {
         const isInstalled = await checkIsAppInstalled(platform);
-        if (isInstalled) {
-          const platforms = ['Instagram_Direct', 'WhatsApp'];
-          if (platforms.includes(platform.name)) {
-            installedPlatformList.push(platform);
-          }
+        if (
+          isInstalled &&
+          supportedPlatforms[platform.name as keyof typeof supportedPlatforms]
+        ) {
+          list.push(platform);
         }
       }
-      setInstalledPlatformsData({
-        isInitialized: true,
-        list: installedPlatformList,
-      });
+      cachedDmPlatforms = list;
+      setDmPlatforms(list);
     };
 
     checkPlatforms();
   }, []);
-
-  const dmPlatforms = installedPlatformsData.list.filter(
-    (platform) => supportedPlatforms[platform.name]
-  );
 
   const onPressMore = async () => {
     setShowLoader(true);
@@ -251,12 +245,16 @@ const ReferralBottomSheet = ({
             ) : null}
           </View>
         </View>
-        {installedPlatformsData.isInitialized && dmPlatforms.length > 0 ? (
+        {dmPlatforms.length > 0 ? (
           <View style={styles.dmCards}>
             {dmPlatforms.map((platform) => (
               <DmMessageCardView
                 key={platform.name}
-                platform={supportedPlatforms[platform.name]}
+                platform={
+                  supportedPlatforms[
+                    platform.name as keyof typeof supportedPlatforms
+                  ] as 'insta' | 'whatsapp'
+                }
                 onPress={() => pressHandler(platform)}
               />
             ))}

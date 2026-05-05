@@ -38,9 +38,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   titleWrapper: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[2],
+    // alignItems: 'center',
+    // flexDirection: 'row',
+    // gap: dimensions[2],
+    flex: 1,
+    justifyContent: 'center',
   },
   wrapper: {
     flex: 1,

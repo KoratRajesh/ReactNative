@@ -845,7 +845,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
         }}
       >
         <BlurView
-          experimentalBlurMethod="dimezisBlurView"
+          blurMethod="dimezisBlurView"
           intensity={50}
           style={styles.geneiBlurView}
           tint="dark"
@@ -1267,6 +1267,7 @@ const MessagesView = React.memo(
       height: shimmerHeight.value,
       opacity: shimmerOpacity.value,
       overflow: 'hidden',
+      marginTop: dimensions[10],
     }));
     const [
       isConversationStarterTabLoading,
