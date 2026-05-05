@@ -1,16 +1,12 @@
 import Animated, {
   runOnJS,
-  useAnimatedGestureHandler,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { Dimensions, Platform, StyleSheet, View } from 'react-native';
-import {
-  PanGestureHandler,
-  PinchGestureHandler,
-} from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { Props } from './types';
 import ViewShot from 'react-native-view-shot';
@@ -48,6 +44,9 @@ const InstagramLikeImageCropper = (props: Props) => {
     scale: useSharedValue(initialScale ?? 1),
     opacity: useSharedValue(1),
   };
+  const panStartX = useSharedValue(0);
+  const panStartY = useSharedValue(0);
+  const pinchStartScale = useSharedValue(1);
   useEffect(() => {
     translation.opacity.value = 0;
     const _imageRatio = image.height / image.width;
@@ -186,32 +185,29 @@ const InstagramLikeImageCropper = (props: Props) => {
     }
   };
 
-  const panGestureHandler = useAnimatedGestureHandler({
-    onStart: (_, ctx) => {
-      ctx.startX = translation.x.value;
-      ctx.startY = translation.y.value;
-    },
-    onActive: (event, ctx) => {
-      translation.x.value = ctx.startX + event.translationX;
-      translation.y.value = ctx.startY + event.translationY;
-    },
-    onEnd: () => {
+  const panGesture = Gesture.Pan()
+    .onBegin(() => {
+      panStartX.value = translation.x.value;
+      panStartY.value = translation.y.value;
+    })
+    .onUpdate((event) => {
+      translation.x.value = panStartX.value + event.translationX;
+      translation.y.value = panStartY.value + event.translationY;
+    })
+    .onEnd(() => {
       runOnJS(onEnd)();
-    },
-  });
-  const pinchGestureHandler = useAnimatedGestureHandler({
-    onStart: (_, ctx) => {
-      ctx.startScale = translation.scale.value;
-      ctx.startX = translation.x.value;
-      ctx.startY = translation.y.value;
-    },
-    onActive: (event, ctx) => {
-      translation.scale.value = ctx.startScale * event.scale;
-    },
-    onEnd: () => {
+    });
+  const pinchGesture = Gesture.Pinch()
+    .onBegin(() => {
+      pinchStartScale.value = translation.scale.value;
+    })
+    .onUpdate((event) => {
+      translation.scale.value = pinchStartScale.value * event.scale;
+    })
+    .onEnd(() => {
       runOnJS(onEnd)();
-    },
-  });
+    });
+  const composed = Gesture.Simultaneous(panGesture, pinchGesture);
   const panStyle = useAnimatedStyle(() => {
     return {
       transform: [
@@ -230,35 +226,22 @@ const InstagramLikeImageCropper = (props: Props) => {
   return (
     <View style={[styles.container, { width, height }]}>
       <ViewShot ref={viewShotRef}>
-        <PinchGestureHandler
-          maxPointers={2}
-          minPointers={2}
-          onGestureEvent={pinchGestureHandler}
-        >
+        <GestureDetector gesture={composed}>
           <Animated.View style={[{ height, width }, pinchStyle]}>
             <Animated.View style={{ width, height }}>
-              <PanGestureHandler
-                maxPointers={1}
-                minPointers={1}
-                onGestureEvent={panGestureHandler}
-              >
-                <Animated.View style={{ height, width }}>
-                  <Animated.View
-                    style={[
-                      { width: imageWidth, height: imageHeight },
-                      panStyle,
-                    ]}
-                  >
-                    <Animated.Image
-                      source={{ uri: image.uri }}
-                      style={{ width: imageWidth, height: imageHeight }}
-                    />
-                  </Animated.View>
+              <Animated.View style={{ height, width }}>
+                <Animated.View
+                  style={[{ width: imageWidth, height: imageHeight }, panStyle]}
+                >
+                  <Animated.Image
+                    source={{ uri: image.uri }}
+                    style={{ width: imageWidth, height: imageHeight }}
+                  />
                 </Animated.View>
-              </PanGestureHandler>
+              </Animated.View>
             </Animated.View>
           </Animated.View>
-        </PinchGestureHandler>
+        </GestureDetector>
       </ViewShot>
       <>
         {grid && height && gridVerticalNum

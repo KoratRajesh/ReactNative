@@ -315,15 +315,14 @@ const MediaBottomSheet = ({
       setReferenceImage(res ?? '');
     });
   }, []);
-
   return (
     <BottomSheetModal
       ref={bottomSheetModalRef}
       enableDismissOnClose={false}
+      enableDynamicSizing={false}
       enableHandlePanningGesture={false}
       enablePanDownToClose={false}
       handleComponent={null}
-      handleHeight={0}
       index={bottomSheetIndex.current}
       snapPoints={snapPoints}
       animationConfigs={{

@@ -1,6 +1,5 @@
 import { Dimensions, StyleSheet } from 'react-native';
 import Animated, {
-  useAnimatedGestureHandler,
   useAnimatedStyle,
   useAnimatedReaction,
   scrollTo,
@@ -10,9 +9,9 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import {
+  Gesture,
+  GestureDetector,
   HandlerStateChangeEvent,
-  PanGestureHandler,
-  PanGestureHandlerGestureEvent,
 } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -57,6 +56,8 @@ const Item = ({
     (Object.keys(positions.value).length / cardInRow) * (cardHeight + gap);
   const isGestureActive = useSharedValue(false);
   const isScaleActive = useSharedValue(false);
+  const startX = useSharedValue(0);
+  const startY = useSharedValue(0);
 
   const position = useMemo(() => {
     return getPosition(
@@ -95,33 +96,25 @@ const Item = ({
     }
   );
 
-  const onGestureEvent = useAnimatedGestureHandler<
-    PanGestureHandlerGestureEvent,
-    { x: number; y: number }
-  >({
-    onStart: (_, ctx) => {
-      // id is the item that is being dragged
-      // dont allow drag start if we're done editing
+  const panGesture = Gesture.Pan()
+    .activateAfterLongPress(300)
+    .enabled(isEditingEnabled)
+    .onStart(() => {
       if (isEditingEnabled && id.length > 0) {
-        ctx.x = translateX.value;
-        ctx.y = translateY.value;
+        startX.value = translateX.value;
+        startY.value = translateY.value;
         isGestureActive.value = true;
-      }
-    },
-    onActive: (event, ctx) => {
-      const { translationX, translationY } = event;
-      // dont allow drag if we're done editing
-      if (isEditingEnabled && id.length > 0) {
-        if (!isScaleActive.value) {
-          if (onActivated) {
-            runOnJS(onActivated)({
-              nativeEvent: event,
-            } as unknown as HandlerStateChangeEvent);
-          }
+        if (onActivated) {
+          runOnJS(onActivated)({} as HandlerStateChangeEvent);
         }
         isScaleActive.value = true;
-        translateX.value = ctx.x + translationX;
-        translateY.value = ctx.y + translationY;
+      }
+    })
+    .onUpdate((event) => {
+      const { translationX, translationY } = event;
+      if (isEditingEnabled && id.length > 0) {
+        translateX.value = startX.value + translationX;
+        translateY.value = startY.value + translationY;
         const swappablePositions = Object.keys(positions.value).filter(
           (item) => item.length > 0
         );
@@ -164,8 +157,8 @@ const Item = ({
           const diff = Math.min(lowerBound - translateY.value, lowerBound);
           scrollY.value -= diff;
           scrollTo(scrollView, 0, scrollY.value, false);
-          ctx.y -= diff;
-          translateY.value = ctx.y + translationY;
+          startY.value -= diff;
+          translateY.value = startY.value + translationY;
         }
         if (translateY.value > upperBound) {
           const diff = Math.min(
@@ -174,12 +167,12 @@ const Item = ({
           );
           scrollY.value += diff;
           scrollTo(scrollView, 0, scrollY.value, false);
-          ctx.y += diff;
-          translateY.value = ctx.y + translationY;
+          startY.value += diff;
+          translateY.value = startY.value + translationY;
         }
       }
-    },
-    onEnd: () => {
+    })
+    .onEnd(() => {
       const newPosition = getPosition(
         positions.value[id]!,
         cardAspectRatio,
@@ -193,8 +186,7 @@ const Item = ({
       isScaleActive.value = false;
       translateX.value = withTiming(newPosition.x, animationConfig);
       translateY.value = withTiming(newPosition.y, animationConfig);
-    },
-  });
+    });
   const style = useAnimatedStyle(() => {
     const yValue = Number.isFinite(translateY.value) ? translateY.value : 0;
     const xValue = Number.isFinite(translateX.value) ? translateX.value : 0;
@@ -212,16 +204,11 @@ const Item = ({
   });
   return (
     <Animated.View style={style}>
-      <PanGestureHandler
-        activateAfterLongPress={300}
-        enabled={isEditingEnabled}
-        onActivated={onActivated}
-        onGestureEvent={onGestureEvent}
-      >
+      <GestureDetector gesture={panGesture}>
         <Animated.View style={StyleSheet.absoluteFill}>
           {children}
         </Animated.View>
-      </PanGestureHandler>
+      </GestureDetector>
     </Animated.View>
   );
 };

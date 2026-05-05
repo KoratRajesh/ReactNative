@@ -8,12 +8,13 @@ import type {
   MnOQueryArgs,
   MnOQueryResult,
 } from './types';
-import { Logger, QueryKeyGenerator } from '@utils';
+import { Logger } from '@utils';
 
 import { sortChatRoomList } from './utils';
 
+import type { ChatRoom } from '@types';
 import Constants from 'expo-constants';
-import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import { useSignInStatus } from '../../auth';
 import { useUserDetailsQuery } from '../../userDetails';
 import useChatRoomsV2Query from '../useChatRoomsV2Query';
@@ -43,23 +44,14 @@ function useChatListQuery({
 
   const chatRoomTypeValue = chatRoomType ?? 'both';
 
-  // Get all chatrooms from the cached data (populated by useChatRoomsV2Listener)
-  const { data: allChatrooms = [] } = useChatRoomsV2Query();
+  // Memoized selector — React Query re-runs it inside its observer whenever the
+  // ChatRoomsV2 cache changes. No useEffect + setQueryData needed, so no risk of
+  // infinite update loops.
+  const select = useCallback(
+    (allChatrooms: ChatRoom[]) => {
+      if (!userId) return [] as ChatRoom[];
 
-  /**
-   * Filters and sorts chatrooms from the cached data instead of fetching from Firestore.
-   * The listener (useChatRoomsV2Listener) keeps the cache up-to-date.
-   */
-  const chatListQuery = useQuery({
-    queryKey: QueryKeyGenerator.ChatRoomList(chatListType, chatRoomTypeValue),
-    queryFn: () => {
-      if (!userId) {
-        throw new Error('Failed to obtain user ID');
-      }
-
-      // Filter chatrooms based on chatListType and chatRoomType
-      const filteredChatrooms = allChatrooms.filter((room) => {
-        // Filter by list type
+      const filtered = allChatrooms.filter((room) => {
         const isArchived = room.archived?.includes(userId) ?? false;
         const isDeleted = room.invisibleToUserIds?.includes(userId) ?? false;
 
@@ -91,35 +83,40 @@ function useChatListQuery({
 
         if (!matchesListType) return false;
 
-        // Filter by room type (empty/nonEmpty/both)
-        if (chatRoomTypeValue === 'empty') {
-          return room.isEmpty;
-        } else if (chatRoomTypeValue === 'nonEmpty') {
-          return !room.isEmpty;
-        }
-        return true; // 'both'
+        if (chatRoomTypeValue === 'empty') return room.isEmpty;
+        if (chatRoomTypeValue === 'nonEmpty') return !room.isEmpty;
+        return true;
       });
 
-      const sortedChatRoomList = sortChatRoomList(filteredChatrooms);
-
-      return sortedChatRoomList;
+      return sortChatRoomList(filtered);
     },
+    [userId, chatListType, chatRoomTypeValue]
+  );
+
+  const result = useChatRoomsV2Query({ ...options, select } as Parameters<
+    typeof useChatRoomsV2Query
+  >[0]);
+
+  const wrappedResult = {
+    ...result,
     enabled: isSignedIn && !!userId,
     retry: REQUEST_RETRY_COUNT,
-    refetchOnWindowFocus: 'always',
-    onError: (error) => {
-      if (onError) {
-        onError(error);
-      }
+    // Refetch is intentionally a no-op: the Firestore listener keeps ChatRoomsV2
+    // up-to-date at all times. Calling the underlying queryFn would reset to []
+    // since the query is listener-driven, not fetch-driven.
+    refetch: () => Promise.resolve(result as never),
+  };
 
-      Logger.error({
-        error: new Error('Failed to fetch chatrooms list'),
-      });
-    },
-    ...options,
-  });
+  if (onError && result.isError) {
+    onError(result.error as Error);
+    Logger.error({ error: new Error('Failed to fetch chatrooms list') });
+  }
 
-  return chatListQuery;
+  return wrappedResult as unknown as
+    | ArchivedQueryResult
+    | FriendsQueryResult
+    | MnOQueryResult
+    | DeletedQueryResult;
 }
 
 export default useChatListQuery;
