@@ -125,7 +125,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
   );
-  AnalyticsManager.startRecording();
   useEffect(() => {
     const stepsCount = isMovieTvMusicEnabledInOnboarding ? 11 : 9;
 

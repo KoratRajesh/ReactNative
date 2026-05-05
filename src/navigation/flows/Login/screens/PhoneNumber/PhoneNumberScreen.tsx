@@ -57,7 +57,6 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
     });
   };
 
-  AnalyticsManager.startRecording();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   return (
     <BottomSheetProvider>
