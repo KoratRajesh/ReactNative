@@ -1,4 +1,5 @@
 export { default as animatedIconPropAdapter } from './animatedIconPropAdapter';
+export { startFrameMetricsTracking } from './frameMetrics';
 export { default as arraysContainSameItems } from './arraysContainSameItems';
 export { default as createTextMessage } from './createTextMessage';
 export { default as convertBase100ToHex } from './convertBase100ToHex';

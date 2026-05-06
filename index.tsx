@@ -1,7 +1,9 @@
 import './src/otel'; // Initialize OpenTelemetry SDK as early as possible
 import { registerCrashHandlers, startAppLifecycleTracking } from './src/otel';
+import { startFrameMetricsTracking } from './src/utils/frameMetrics';
 registerCrashHandlers();
 startAppLifecycleTracking();
+startFrameMetricsTracking();
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import {
   ChatMessageMedia,
