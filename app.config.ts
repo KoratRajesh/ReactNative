@@ -57,10 +57,10 @@ const config: ExpoConfig = {
     url: 'https://ota.schmooze.tech/manifest',
     enabled: true,
     requestHeaders: {
-      'expo-channel-name': 'production-v2',
+      'expo-channel-name': 'production',
     },
   },
-  runtimeVersion: '10.1.1',
+  runtimeVersion: '5.2.0',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',

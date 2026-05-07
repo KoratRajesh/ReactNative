@@ -9,7 +9,7 @@
     <key>EXUpdatesLaunchWaitMs</key>
     <integer>30000</integer>
     <key>EXUpdatesRuntimeVersion</key>
-    <string>10.1.1</string>
+    <string>5.2.0</string>
     <key>EXUpdatesSDKVersion</key>
     <string>50.0.20</string>
     <key>EXUpdatesURL</key>
@@ -17,7 +17,7 @@
     <key>EXUpdatesRequestHeaders</key>
     <dict>
       <key>expo-channel-name</key>
-      <string>production-v2</string>
+      <string>production</string>
     </dict>
   </dict>
 </plist>
