@@ -2,12 +2,12 @@ import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheet, BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
-  InterventionQueryData,
+  // InterventionQueryData,
   PendingMatchQueryData,
   useFetchInitData,
   useInitDataMutation,
-  useInterventionDataQuery,
-  useInterventionQueue,
+  // useInterventionDataQuery,
+  // useInterventionQueue,
   useMatchEquationQuery,
   usePendingMatches,
   useScreenshotMemeMutation,
@@ -65,7 +65,7 @@ const ContentContainer = ({
     usePendingMatches({
       select: (data) => data.pendingMatchList,
     });
-  const { processNextIntervention } = useInterventionQueue();
+  // const { processNextIntervention } = useInterventionQueue();
   const dataList = useMemo(() => {
     if (!data || !data.list) return [];
     return data.list;
@@ -76,9 +76,9 @@ const ContentContainer = ({
   const { updateMemeSwipeShortcutCount, memeSwipeCountAfterShortcut } =
     useShortcutTooltipNudge();
   //Free compliment logic start
-  const todayDateString = new Date().toISOString().split('T')[0];
-  const { data: configData } = useFetchInitData({});
   const { mutate: initData } = useInitDataMutation();
+  /*const { data: configData } = useFetchInitData({});
+  const todayDateString = new Date().toISOString().split('T')[0];
   const { data: interventionData } = useInterventionDataQuery();
   const handleFreeComplimentNotifTap = useCallback(() => {
     const shownDate =
@@ -152,11 +152,11 @@ const ContentContainer = ({
     handleFreeComplimentNotifTap,
     interventionData?.showFreeComplimentCard,
     queryClient,
-  ]);
+  ]);*/
   //Finish free compliment card logic
 
   //AI Companion Intro Card card logic
-  const isCreatedAfterNov18 = (profileCreatedAt: string): boolean => {
+  /*const isCreatedAfterNov18 = (profileCreatedAt: string): boolean => {
     const createdTimestamp = Date.parse(profileCreatedAt);
     if (isNaN(createdTimestamp)) return false;
     const NOV_18_2025_UTC = Date.UTC(2025, 10, 18);
@@ -223,7 +223,7 @@ const ContentContainer = ({
 
   useEffect(() => {
     addAICompanionIntroCard();
-  }, [addAICompanionIntroCard]);
+  }, [addAICompanionIntroCard]);*/
 
   const backgroundTime = useRef(new Date());
   const { data: config } = useFetchInitData({
@@ -447,38 +447,50 @@ const ContentContainer = ({
 
   const handleLocalMemeCard = useCallback(
     (action: MemeSwipeAction, bucket: string) => {
-      if (bucket === 'free_compliment_card') {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.freeComplimentCard,
-          eventName: 'reacted',
-          properties: {
-            action: action,
-          },
-        });
-      } else if (bucket === 'profile_rating_intro_card') {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.IntroProfileRating,
-          eventName: 'reacted',
-          properties: {
-            action: action,
-          },
-        });
-      } else if (bucket === 'shortcut_intro_card') {
+      // if (bucket === 'free_compliment_card') {
+      //   AnalyticsManager.logEvent({
+      //     eventType: EventEnum.freeComplimentCard,
+      //     eventName: 'reacted',
+      //     properties: {
+      //       action: action,
+      //     },
+      //   });
+      // } else if (bucket === 'profile_rating_intro_card') {
+      //   AnalyticsManager.logEvent({
+      //     eventType: EventEnum.IntroProfileRating,
+      //     eventName: 'reacted',
+      //     properties: {
+      //       action: action,
+      //     },
+      //   });
+      // } else
+      if (bucket === 'shortcut_intro_card') {
         //
       } else if (bucket === 'expand_match_filter_card') {
         //
       } else if (bucket === 'poke_intro_card') {
-        //
-      } else if (bucket === 'boost_intro_card') {
-        //
-      } else if (bucket === 'ai_for_profile_card') {
         initData({
-          aiForProfileIntroCardShown: true,
+          poke: {
+            showPokeIntro: true,
+            previousPokeDate: config?.poke?.previousPokeDate ?? 0,
+            showPokeNotificationNudge:
+              config?.poke?.showPokeNotificationNudge ?? false,
+          },
         });
-      } else if (bucket === 'ai_companion_intro_card') {
+      } else if (bucket === 'boost_intro_card') {
+        initData({
+          boostProfileIntroCardShown: true,
+        });
+        // } else if (bucket === 'ai_for_profile_card') {
+        //   initData({
+        //     aiForProfileIntroCardShown: true,
+        //   });
+        // } else if (bucket === 'ai_companion_intro_card') {
         //
       } else if (bucket === 'global_ai_search_card') {
-        // not required for now
+        initData({
+          globalAiSearchCardShown: true,
+        });
       } else if (bucket === 'blind_date_survey_card') {
         //
       } else if (bucket === 'religion_selection_card') {
@@ -512,7 +524,13 @@ const ContentContainer = ({
         }
       );
     },
-    [initData, queryClient, updateUserDetails]
+    [
+      config?.poke?.previousPokeDate,
+      config?.poke?.showPokeNotificationNudge,
+      initData,
+      queryClient,
+      updateUserDetails,
+    ]
   );
 
   const swipeHandler = useCallback(
@@ -534,14 +552,14 @@ const ContentContainer = ({
 
       const fireCommonMutation = () => {
         if (
-          args.data.bucket === 'free_compliment_card' ||
-          args.data.bucket === 'profile_rating_intro_card' ||
+          // args.data.bucket === 'free_compliment_card' ||
+          // args.data.bucket === 'profile_rating_intro_card' ||
           args.data.bucket === 'shortcut_intro_card' ||
           args.data.bucket === 'expand_match_filter_card' ||
           args.data.bucket === 'poke_intro_card' ||
           args.data.bucket === 'boost_intro_card' ||
-          args.data.bucket === 'ai_for_profile_card' ||
-          args.data.bucket === 'ai_companion_intro_card' ||
+          // args.data.bucket === 'ai_for_profile_card' ||
+          // args.data.bucket === 'ai_companion_intro_card' ||
           args.data.bucket === 'religion_selection_card' ||
           args.data.bucket === 'intrest_selection_card' ||
           args.data.bucket === 'global_ai_search_card' ||

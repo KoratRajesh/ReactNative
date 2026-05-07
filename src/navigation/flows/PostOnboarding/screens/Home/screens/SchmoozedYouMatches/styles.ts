@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.arcticBlue,
     borderBottomLeftRadius: borderRadii.md,
     borderTopLeftRadius: borderRadii.md,
-    bottom: dimensions[5],
+    bottom: dimensions[20],
     justifyContent: 'center',
     padding: dimensions[1.5],
     paddingRight: dimensions[3],

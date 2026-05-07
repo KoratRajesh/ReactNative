@@ -66,6 +66,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
+const EMPTY_PENDING_MATCHES: MatchProfile[] = [];
 
 const MeetScreen = ({ navigation, route }: Props) => {
   const source = route.params?.source || 'nav_bar';
@@ -78,7 +79,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     useCallback(() => {
       return () => {
         if (visibilityContext) {
-          visibilityContext.translateY.value = withTiming(1, { duration: 300 });
+          visibilityContext.translateY.value = withTiming(0, { duration: 300 });
         }
       };
     }, [visibilityContext])
@@ -543,7 +544,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
           <RevealedProfilesButton
             count={revealedProfilesCount}
             pendingMatches={
-              revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+              revealPendingMatches?.pages?.[0]?.pendingMatches ??
+              EMPTY_PENDING_MATCHES
             }
             onPress={onPressRevealedProfiles}
           />
@@ -744,7 +746,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
   );
   const listData = useMemo(() => {
     return curatedForYou?.categories ?? [];
-  }, [curatedForYou]);
+  }, [curatedForYou?.categories]);
 
   const { mutate: updateOracleFeedbackMutation, isLoading: isFeedbackLoading } =
     useOracleFeedbackMutation({
@@ -869,7 +871,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
             style={styles.bgImage}
           />
           <View style={styles.headerWrapper}>
-            <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
+            <OutlinedText variant="h2-pro">Personal matchmaker</OutlinedText>
             <Pressable style={styles.settingsIcon} onPress={onPressSettings}>
               <SettingsIcon color={colors.common.white} size={16} />
             </Pressable>
@@ -887,7 +889,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
                     <RevealedProfilesButton
                       count={revealedProfilesCount}
                       pendingMatches={
-                        revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+                        revealPendingMatches?.pages?.[0]?.pendingMatches ??
+                        EMPTY_PENDING_MATCHES
                       }
                       onPress={onPressRevealedProfiles}
                     />
@@ -896,13 +899,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
                     when={state != 'NO_MATCHES'}
                     fallback={
                       <ScrollView
-                        contentContainerStyle={{
-                          paddingBottom: 80,
-                        }}
-                        style={{
-                          flex: 1,
-                          gap: 12,
-                        }}
+                        contentContainerStyle={styles.scrollContentPadding}
+                        style={styles.noMatchScrollStyle}
                       >
                         <NoMatchesState
                           isNotifyClicked={isNotifyClicked}
@@ -940,9 +938,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
                           }
                         >
                           <AnimatedScrollView
-                            contentContainerStyle={{ paddingBottom: 80 }}
+                            contentContainerStyle={styles.scrollContentPadding}
                             scrollEventThrottle={16}
-                            style={{ flex: 1 }}
+                            style={styles.flexOne}
                             onScroll={scrollHandler}
                           >
                             {footerComponent}
@@ -951,9 +949,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
                       }
                     >
                       <AnimatedScrollView
-                        contentContainerStyle={{ paddingBottom: 80 }}
+                        contentContainerStyle={styles.scrollContentPadding}
                         scrollEventThrottle={16}
-                        style={{ flex: 1 }}
+                        style={styles.flexOne}
                         onScroll={scrollHandler}
                       >
                         <CuratingProfilesView />
@@ -1025,37 +1023,39 @@ const MeetScreen = ({ navigation, route }: Props) => {
   );
 };
 
-const RevealedProfilesButton = ({
-  onPress,
-  count,
-  pendingMatches,
-}: {
-  onPress: () => void;
-  count: number;
-  pendingMatches: MatchProfile[];
-}) => {
-  return (
-    <Pressable style={styles.revealedProfilesButton} onPress={onPress}>
-      <View style={styles.revealedProfilesLeftContent}>
-        {pendingMatches?.slice(0, 2).map((match, index) => (
-          <FastImage
-            key={match.otherUserProfile.userId}
-            source={{
-              uri: match.otherUserProfile.userMedia[0]?.photoUrl,
-            }}
-            style={[
-              styles.revealedProfileAvatar,
-              index === 1 && styles.revealedProfileAvatarOverlap,
-            ]}
-          />
-        ))}
-        <StyledText style={styles.revealedProfilesText} variant="b2-m">
-          {`Revealed profiles (${count})`}
-        </StyledText>
-      </View>
-      <ArrowIcon color={colors.background.blueDisabled} size={14} />
-    </Pressable>
-  );
-};
+const RevealedProfilesButton = memo(
+  ({
+    onPress,
+    count,
+    pendingMatches,
+  }: {
+    onPress: () => void;
+    count: number;
+    pendingMatches: MatchProfile[];
+  }) => {
+    return (
+      <Pressable style={styles.revealedProfilesButton} onPress={onPress}>
+        <View style={styles.revealedProfilesLeftContent}>
+          {pendingMatches?.slice(0, 2).map((match, index) => (
+            <FastImage
+              key={match.otherUserProfile.userId}
+              source={{
+                uri: match.otherUserProfile.userMedia[0]?.photoUrl,
+              }}
+              style={[
+                styles.revealedProfileAvatar,
+                index === 1 && styles.revealedProfileAvatarOverlap,
+              ]}
+            />
+          ))}
+          <StyledText style={styles.revealedProfilesText} variant="b2-m">
+            {`Revealed profiles (${count})`}
+          </StyledText>
+        </View>
+        <ArrowIcon color={colors.background.blueDisabled} size={14} />
+      </Pressable>
+    );
+  }
+);
 
 export default memo(MeetScreen);

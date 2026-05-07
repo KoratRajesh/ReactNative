@@ -87,18 +87,33 @@ const MatchMakerIntroCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
       welcomeData?.onboardingFlowInit,
     ]
   );
+  const animationStartedRef = useRef(false);
+  const analyticsFiredRef = useRef(false);
 
   useEffect(() => {
-    if (isFirstCard) {
-      logEvent('Matchmaker Appeared');
+    if (isFirstCard && !animationStartedRef.current) {
+      animationStartedRef.current = true;
       Animated.timing(progressAnim, {
         toValue: 0,
         duration: duration,
         useNativeDriver: false,
       }).start();
     }
-    return () => progressAnim.stopAnimation();
-  }, [isFirstCard, progressAnim, duration, logEvent]);
+  }, [isFirstCard, progressAnim, duration]);
+
+  useEffect(() => {
+    return () => {
+      progressAnim.stopAnimation();
+    };
+  }, [progressAnim]);
+
+  useEffect(() => {
+    if (isFirstCard && !analyticsFiredRef.current) {
+      analyticsFiredRef.current = true;
+      console.log('========');
+      logEvent('Matchmaker Appeared');
+    }
+  }, [isFirstCard, logEvent]);
 
   const navigation = useNavigation<NavigationProp>();
 

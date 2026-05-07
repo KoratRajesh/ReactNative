@@ -1,11 +1,7 @@
 import { ArrowDivider, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions, gradients } from '@foundation';
-import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useShortcutConfigInfo,
-} from '@hooks';
+import { colors, dimensions } from '@foundation';
+import { useFetchAvailableItems, useShortcutConfigInfo } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
@@ -24,7 +20,8 @@ import PremiumProUpsell from '../PremiumProUpsell';
  * Needs refactoring with proper abstraction
  */
 
-const headerGradient = ['#EDF6FF', '#B5DDF7'];
+const headerGradient = ['#EDF6FF', '#B5DDF7'] as const;
+const headerGradientSub = ['#E1F5A2', '#8DCFA3'] as const;
 
 const PricingItem = ({
   skus, // all skus for the current group type
@@ -37,14 +34,14 @@ const PricingItem = ({
   isScreenSelected,
   nudgeData,
 }: Props) => {
-  const { data: isWomensDayCampaignActive } = useFetchInitData({
-    select: (data) => data.isWomensDayCampaignActive,
-  });
+  // const { data: isWomensDayCampaignActive } = useFetchInitData({
+  //   select: (data) => data.isWomensDayCampaignActive,
+  // });
   const type = skus[0].type;
   const groupType = useMemo(() => skus[0].groupType, [skus]);
 
   const gradientColors =
-    groupType === 'SUBSCRIPTION' ? gradients.tidalGradient : headerGradient;
+    groupType === 'SUBSCRIPTION' ? headerGradientSub : headerGradient;
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[24]),
@@ -61,7 +58,7 @@ const PricingItem = ({
       : false;
   }, [selectedplan]);
 
-  const offerTextNode = (isItemSelected: boolean) => {
+  /*const offerTextNode = (isItemSelected: boolean) => {
     if (!isWomensDayCampaignActive || type === 'CONSUMABLE' || isOfferActive) {
       return null;
     }
@@ -79,7 +76,11 @@ const PricingItem = ({
         Offer ends on 08-Mar-25
       </StyledText>
     );
-  };
+  };*/
+
+  const hasAnyInfoContent = useMemo(() => {
+    return skus?.some((item) => !!item?.lastPurchasedText) ?? false;
+  }, [skus]);
 
   const { eligiblePlans } = useShortcutConfigInfo();
   const showRocketUpsellCard = useMemo(() => {
@@ -195,9 +196,10 @@ const PricingItem = ({
         <PriceCard
           discountPercentage={item.discountPercentage}
           flow="pricing"
+          forceShowInfoWrapper={hasAnyInfoContent}
           groupType={groupType}
           isSelected={isItemSelected}
-          offerTextComponent={offerTextNode(isItemSelected)}
+          // offerTextComponent={offerTextNode(isItemSelected)}
           plan={item}
           type={type}
           isOfferActive={
@@ -280,7 +282,7 @@ const PricingItem = ({
             <ScrollView
               bounces
               horizontal
-              scrollEnabled={skus.length > 1}
+              scrollEnabled={skus.length > 3}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={[
                 styles.pricingWrapper,

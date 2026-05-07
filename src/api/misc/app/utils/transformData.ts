@@ -440,6 +440,12 @@ const transformInitData = (rawData: Init_Raw) => {
       undoTipsShown: rawData.user_app_config.undoTipsShown ?? false,
       shownQuickThingsInMMChat:
         rawData.user_app_config.shownQuickThingsInMMChat ?? false,
+      meetTabClickedDate: rawData.user_app_config.meetTabClickedDate ?? false,
+      shortcutTabClickedDate:
+        rawData.user_app_config.shortcutTabClickedDate ?? false,
+      hideAiSearchStar: rawData.user_app_config.hideAiSearchStar ?? false,
+      globalAiSearchCardShown:
+        rawData.user_app_config.globalAiSearchCardShown ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

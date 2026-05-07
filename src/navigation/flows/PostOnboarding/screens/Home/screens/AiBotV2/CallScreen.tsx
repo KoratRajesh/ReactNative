@@ -5,7 +5,6 @@ import {
   Linking,
   Modal,
   Platform,
-  ScrollView,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -55,7 +54,7 @@ import { AIBotV2StackParamList } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Audio } from 'expo-av';
-import { CallTimeEnded } from './components';
+import { CallTimeEnded, TwoLineStreamingText } from './components';
 import CryptoJS from 'crypto-js';
 import { EventRegister } from 'react-native-event-listeners';
 import FastImage from '@d11/react-native-fast-image';
@@ -193,23 +192,9 @@ const CallScreenContent = () => {
   const prevAppStateRef = useRef<AppStateStatus>('active');
   const isConnectedAtleastOnceRef = useRef(false);
   const [subtitle, setSubtitle] = useState('');
-  const subtitleScrollRef = useRef<ScrollView>(null);
-  const subtitleScrollIntervalRef = useRef<ReturnType<
-    typeof setInterval
-  > | null>(null);
-  // Queue-based subtitle streaming: buffer accumulates all incoming chunks,
-  // a single interval drains it char-by-char so nothing is ever skipped.
-  const subtitleBufferRef = useRef('');
-  const subtitleCharIndexRef = useRef(0);
-  const isBotSpeakingForSubtitleRef = useRef(false);
-  const subtitleStreamIntervalRef = useRef<ReturnType<
-    typeof setInterval
-  > | null>(null);
+  const pendingTextRef = useRef('');
   const startTime = useRef<number>(0);
   const initialAvailableCallDurationInSecondsRef = useRef<number>(0);
-  const subtitleTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined
-  );
   const backgroundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
@@ -289,68 +274,6 @@ const CallScreenContent = () => {
       });
     };
     handleSelectedLanguage();
-  }, []);
-
-  const startSubtitleStreamRef = useRef(() => {
-    if (subtitleStreamIntervalRef.current) return;
-    // Cancel any pending clear timeout — new text is still incoming.
-    if (subtitleTimeoutRef.current) {
-      clearTimeout(subtitleTimeoutRef.current);
-      subtitleTimeoutRef.current = undefined;
-    }
-    subtitleStreamIntervalRef.current = setInterval(() => {
-      const buf = subtitleBufferRef.current;
-      const idx = subtitleCharIndexRef.current;
-      if (idx < buf.length) {
-        subtitleCharIndexRef.current = idx + 1;
-        setSubtitle(buf.slice(0, subtitleCharIndexRef.current));
-      } else if (!isBotSpeakingForSubtitleRef.current) {
-        // Bot has stopped and buffer is drained — stop the interval.
-        if (subtitleStreamIntervalRef.current) {
-          clearInterval(subtitleStreamIntervalRef.current);
-          subtitleStreamIntervalRef.current = null;
-        }
-        if (subtitleTimeoutRef.current) {
-          clearTimeout(subtitleTimeoutRef.current);
-        }
-        subtitleTimeoutRef.current = setTimeout(() => {
-          subtitleBufferRef.current = '';
-          subtitleCharIndexRef.current = 0;
-          setSubtitle('');
-        }, 1500);
-      }
-    }, 25);
-  });
-
-  const clearSubtitleStreamRef = useRef(() => {
-    if (subtitleStreamIntervalRef.current) {
-      clearInterval(subtitleStreamIntervalRef.current);
-      subtitleStreamIntervalRef.current = null;
-    }
-    if (subtitleTimeoutRef.current) {
-      clearTimeout(subtitleTimeoutRef.current);
-    }
-    subtitleBufferRef.current = '';
-    subtitleCharIndexRef.current = 0;
-    isBotSpeakingForSubtitleRef.current = false;
-    setSubtitle('');
-  });
-
-  // Auto-scroll subtitle to bottom every 2s while bot is speaking
-  useEffect(() => {
-    if (subtitleScrollIntervalRef.current) {
-      clearInterval(subtitleScrollIntervalRef.current);
-      subtitleScrollIntervalRef.current = null;
-    }
-    subtitleScrollIntervalRef.current = setInterval(() => {
-      subtitleScrollRef.current?.scrollToEnd({ animated: true });
-    }, 1000);
-    return () => {
-      if (subtitleScrollIntervalRef.current) {
-        clearInterval(subtitleScrollIntervalRef.current);
-        subtitleScrollIntervalRef.current = null;
-      }
-    };
   }, []);
 
   const checkAndUpdateRemainingTime = useCallback(() => {
@@ -481,22 +404,21 @@ const CallScreenContent = () => {
 
     const onBotStartedSpeaking = () => {
       setIsBotSpeaking(true);
-      isBotSpeakingForSubtitleRef.current = true;
-      clearSubtitleStreamRef.current();
+      pendingTextRef.current = '';
+      setSubtitle('');
     };
 
     const onBotStoppedSpeaking = () => {
       setIsBotSpeaking(false);
-      // Signal the interval to stop once it drains the remaining buffer.
-      isBotSpeakingForSubtitleRef.current = false;
+      pendingTextRef.current = '';
+      setSubtitle('');
     };
 
     const onBotTtsText = (data: { text?: string }) => {
-      if (data.text) {
-        subtitleBufferRef.current +=
-          (subtitleBufferRef.current ? ' ' : '') + data.text;
-        startSubtitleStreamRef.current();
-      }
+      const text = data.text?.trim();
+      if (!text) return;
+      pendingTextRef.current += (pendingTextRef.current ? ' ' : '') + text;
+      setSubtitle(pendingTextRef.current);
     };
 
     const onBotOutput = (data: { text?: string; spoken?: boolean }) => {
@@ -531,7 +453,8 @@ const CallScreenContent = () => {
 
     const onUserStartedSpeaking = () => {
       checkAndUpdateRemainingTimeRef.current();
-      clearSubtitleStreamRef.current();
+      pendingTextRef.current = '';
+      setSubtitle('');
     };
 
     const onUserTranscript = (data: { final?: boolean; text?: string }) => {
@@ -905,9 +828,6 @@ const CallScreenContent = () => {
 
   const handleCleanupBeforeRemove = useCallback(async () => {
     try {
-      if (subtitleTimeoutRef.current) {
-        clearTimeout(subtitleTimeoutRef.current);
-      }
       console.log('>>Disconnecting call in handleCleanupBeforeRemove');
       pcClientRef.current?.disconnect();
       if (isConnectedAtleastOnceRef.current) {
@@ -1180,16 +1100,15 @@ const CallScreenContent = () => {
         />
       ) : (
         !!subtitle.length && (
-          <ScrollView
-            ref={subtitleScrollRef}
-            contentContainerStyle={styles.callScreenSubtitleContentContainer}
-            showsVerticalScrollIndicator={false}
-            style={[styles.callScreenSubtitleContainer, { maxHeight: 75 }]}
-          >
-            <StyledText style={styles.callScreenSubtitleText} variant="b1-m">
-              {subtitle}
-            </StyledText>
-          </ScrollView>
+          <TwoLineStreamingText
+            delay={330}
+            subtitle={subtitle}
+            textStyle={styles.callScreenSubtitleText}
+            containerStyle={{
+              ...styles.callScreenSubtitleContainer,
+              padding: dimensions[4],
+            }}
+          />
         )
       )}
       <View style={getBottomContainerStyle()}>

@@ -530,6 +530,12 @@ const NewAiProfileRevealView = ({
     logPurchaseScreenEvents,
   ]);
 
+  const hasAnyInfoContent = useMemo(() => {
+    return (
+      item?.productDetails?.some((item) => !!item?.lastPurchasedText) ?? false
+    );
+  }, [item?.productDetails]);
+
   const renderedPlans = useMemo(() => {
     return item?.productDetails.map((sku) => {
       const isItemSelected = selectedPlans.some(
@@ -543,6 +549,7 @@ const NewAiProfileRevealView = ({
           <PriceCard
             discountText={sku.discountText}
             flow="pricing"
+            forceShowInfoWrapper={hasAnyInfoContent}
             groupType={sku.groupType}
             isSelected={isItemSelected}
             plan={sku}
@@ -567,7 +574,7 @@ const NewAiProfileRevealView = ({
         </View>
       );
     });
-  }, [item?.productDetails, onSelectPlan, selectedPlans]);
+  }, [item?.productDetails, onSelectPlan, selectedPlans, hasAnyInfoContent]);
   const { bottom } = useSafeAreaInsets();
   const templateDetails = useMemo(() => {
     return item?.templateDetails;

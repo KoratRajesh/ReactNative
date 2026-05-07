@@ -9,7 +9,6 @@ const HomeScreenRoutes = [
   'SchmoozedYou',
   'Meet',
   'AiSearch',
-  'AIBot',
   'Shortcut',
   'ChatList',
 ] as const;

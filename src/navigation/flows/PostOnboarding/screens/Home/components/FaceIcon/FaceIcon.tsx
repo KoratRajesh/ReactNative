@@ -21,25 +21,30 @@ const fillBlueColor = colors.primary.blueShadesBlue_8;
 const strokeGreenColor = colors.greenShades.gShadesGreen_4;
 const strokeBlueColor = colors.primary.yaleBlue;
 
-const FaceIcon = ({ isActive }: TabBarIconProps) => {
+const FaceIcon = ({ isActive, theme }: TabBarIconProps) => {
   const circleRef = useRef(null); // Ref for AnimatedCircle
   const ellipseLeftRef = useRef(null); // Ref for left eye Ellipse
   const ellipseRightRef = useRef(null); // Ref for right eye Ellipse
   const pathRef = useRef(null); // Ref for AnimatedPath
 
   const activeAnimation = useTabBarIconAnimation({ isActive });
+  const isDark = theme === 'dark';
+
+  const inactiveColor = isDark ? '#95A4B2' : strokeGreenColor;
+  const activeColor = isDark ? '#EBFFAF' : strokeBlueColor;
+  const activeFillColor = isDark ? colors.common.transparent : fillBlueColor;
 
   const faceColorProps = useAnimatedProps(() => {
     return {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [fillColor, fillBlueColor]
+        [fillColor, activeFillColor]
       ),
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [strokeGreenColor, strokeBlueColor]
+        [inactiveColor, activeColor]
       ),
     };
   });
@@ -56,12 +61,15 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.common.transparent, colors.common.white]
+        [
+          colors.common.transparent,
+          isDark ? colors.common.transparent : colors.common.white,
+        ]
       ),
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [strokeGreenColor, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });
@@ -80,20 +88,19 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         ref={ellipseLeftRef}
         animatedProps={eyeProps}
         cx={7.5}
-        fill={!isActive ? strokeGreenColor : colors.primary.yaleBlue}
+        fill={!isActive ? inactiveColor : activeColor}
         rx={1.5}
       />
       <AnimatedEllipse
         ref={ellipseRightRef}
         animatedProps={eyeProps}
         cx={16.5}
-        fill={!isActive ? strokeGreenColor : colors.primary.yaleBlue}
+        fill={!isActive ? inactiveColor : activeColor}
         rx={1.5}
       />
       <AnimatedPath
         ref={pathRef}
         animatedProps={smileProps}
-        stroke={colors.primary.yaleBlue}
         strokeLinecap={isActive ? undefined : 'round'}
         strokeWidth={1.2}
         d={

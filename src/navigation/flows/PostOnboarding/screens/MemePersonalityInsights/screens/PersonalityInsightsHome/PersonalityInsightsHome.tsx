@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
-
+import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
   FlatList,
   Modal,
+  Platform,
   Pressable,
   TouchableOpacity,
   View,
@@ -41,8 +42,8 @@ import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
-import { LoaderModal } from '../../../Home/components';
-import LottieView from 'lottie-react-native';
+// import { LoaderModal } from '../../../Home/components';
+// import LottieView from 'lottie-react-native';
 import PersonalityInsightsShareSheet from '../../components/PersonalityInsightsShareSheet';
 import { Props } from './types';
 import Toast from 'react-native-toast-message';
@@ -87,7 +88,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
 
   const [loading, setLoading] = useState(false);
 
-  const loaderRef = useRef<LottieView>(null);
+  // const loaderRef = useRef<LottieView>(null);
 
   const whatIsItSheetRef = useRef<BottomSheetRef>(null);
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -341,12 +342,14 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
       return;
     }
     setLoading(true);
-    loaderRef.current?.play();
+    // loaderRef.current?.play();
     await new Promise((resolve) => setTimeout(resolve, 2000));
 
     captureRef(shareInsightRef, {
       format: 'png',
-      quality: 1,
+      quality: 0.8,
+      result: 'tmpfile',
+      ...(Platform.OS === 'android' && { pixelRatio: 2 }),
     }).then(
       async (uri) => {
         console.log('Image saved to:', uri);
@@ -389,6 +392,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
       },
       (error) => {
         console.error('Snapshot failed:', error);
+        setLoading(false);
       }
     );
   }, [shareUrlMutate]);
@@ -396,7 +400,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
   const onTapShareWithFriends = useCallback(
     (insight: MemeInsight) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      console.log('insight selected', insight);
+      // console.log('insight selected', insight);
       setSelectedInsight(insight);
       insightDataRef.current = insight;
       setTimeout(() => {
@@ -560,7 +564,16 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
         }}
       />
       <Modal transparent visible={loading}>
-        <LoaderModal ref={loaderRef} />
+        <View style={styles.loaderWrapper}>
+          <View style={styles.backgroundWrapper} />
+          <AnimatedLottieView
+            autoPlay
+            cacheComposition
+            loop
+            source={require('@lottie/common/loader.json')}
+            style={styles.lottie}
+          />
+        </View>
       </Modal>
     </ScreenFrame>
   );

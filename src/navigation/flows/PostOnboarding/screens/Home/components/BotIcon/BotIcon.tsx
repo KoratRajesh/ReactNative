@@ -14,7 +14,7 @@ import { useTabBarIconAnimation } from '../../hooks';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 
-const BotIcon = ({ isActive }: TabBarIconProps) => {
+const BotIcon = ({ isActive, theme }: TabBarIconProps) => {
   const mainPathRef = useRef(null); // Ref for main body Path
   const mouthPathRef = useRef(null); // Ref for mouth Path
   const headPathRef = useRef(null); // Ref for head Path
@@ -27,17 +27,25 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
   // const hideAIBotNewTag = useMemo(() => {
   //   return configData?.userAppConfig?.hideAIBotNewTag ?? false;
   // }, [configData?.userAppConfig?.hideAIBotNewTag]);
+
+  const isDark = theme === 'dark';
+  const inactiveColor = isDark ? '#95A4B2' : colors.greenShades.gShadesGreen_4;
+  const activeColor = isDark ? '#EBFFAF' : colors.primary.yaleBlue;
+  const activeFillColor = isDark
+    ? colors.common.transparent
+    : colors.primary.blueShadesBlue_8;
+
   const shapeProps = useAnimatedProps(() => {
     return {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.common.transparent, colors.primary.blueShadesBlue_8]
+        [colors.common.transparent, activeFillColor]
       ),
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });
@@ -47,7 +55,7 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });

@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { PlusWithBgIcon, PrimaryButton, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -154,6 +155,15 @@ const PaymentSuccessWithInfoModal = ({
 
   useEffect(() => {
     lottieRef.current?.play();
+  }, []);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    }, 1000);
+    return () => {
+      clearTimeout(timeout);
+    };
   }, []);
 
   const onAnimationFinish = () => {
