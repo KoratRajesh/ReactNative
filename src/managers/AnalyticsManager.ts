@@ -1,4 +1,5 @@
 import * as Crypto from 'expo-crypto';
+
 import { Adjust, AdjustEvent } from 'react-native-adjust';
 import {
   AnalyticsUserProperties,
@@ -6,6 +7,7 @@ import {
   MixpanelProperties,
 } from './types';
 import { AppState, Platform } from 'react-native';
+import { SeverityNumber, getOtelUserAttributes, otelLog } from '../otel';
 import { StorageKeys, UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { checkInstalledApps, getDeviceKey } from '@utils';
 
@@ -15,7 +17,6 @@ import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
 // import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
-import { getOtelUserAttributes, otelLog, SeverityNumber } from '../otel';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
@@ -114,13 +115,12 @@ class AnalyticsManager {
     eventName,
     properties,
   }: MixpanelProperties) => {
-    return;
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (!authToken) return;
-    const isOnboardingCompleted = primitiveStorage.getBoolean(
-      StorageKeys.IsOnboardingComplete
-    );
-    if (!isOnboardingCompleted) return;
+    // const isOnboardingCompleted = primitiveStorage.getBoolean(
+    //   StorageKeys.IsOnboardingComplete
+    // );
+    // if (!isOnboardingCompleted) return;
     const { deviceKey } = await getDeviceKey();
     const combinedProperties = {
       session_id: this.sessionId,
@@ -128,10 +128,10 @@ class AnalyticsManager {
       deviceTimestamp: new Date().getTime(),
       ...properties,
     };
-    this.mixpanel.track(`${eventType} : ${eventName}`, combinedProperties);
-    if (this.eventCount % 5 == 0) {
-      this.mixpanel.flush();
-    }
+    // this.mixpanel.track(`${eventType} : ${eventName}`, combinedProperties);
+    // if (this.eventCount % 5 == 0) {
+    //   this.mixpanel.flush();
+    // }
 
     const otelAttributes: Record<string, string | number | boolean> = {
       'event.type': eventType,
