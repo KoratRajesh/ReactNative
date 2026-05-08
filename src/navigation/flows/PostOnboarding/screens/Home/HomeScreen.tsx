@@ -5,16 +5,6 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
-  // AIBotFlow,
-  AISearchScreen,
-  ChatListScreen,
-  MeetScreen,
-  MemeSwipeScreen,
-  SchmoozedYouMatchesScreen,
-  ShortcutScreen,
-} from './screens';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -22,26 +12,6 @@ import {
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
-import {
-  BottomTabNavigationOptions,
-  createBottomTabNavigator,
-} from '@react-navigation/bottom-tabs';
-import {
-  ChatInterventionContent,
-  EditProfileIntervention,
-  NotificationIntervention,
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-  UpdateProfileIntervention,
-} from '../../interventions';
-import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
-import {
-  EmailSuccessSheet,
-  MailNotificationPromptSheet,
-  ReferredModal,
-  SecureEmailSheet,
-} from '../../components';
-import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAiProfileFeatureStatus,
@@ -61,33 +31,63 @@ import {
   useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import {
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  EmailSuccessSheet,
+  MailNotificationPromptSheet,
+  ReferredModal,
+  SecureEmailSheet,
+} from '../../components';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+  UpdateProfileIntervention,
+} from '../../interventions';
+import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
+import {
+  // AIBotFlow,
+  AISearchScreen,
+  ChatListScreen,
+  MeetScreen,
+  MemeSwipeScreen,
+  SchmoozedYouMatchesScreen,
+  ShortcutScreen,
+} from './screens';
+import type { HomeScreenTabParamList, Props } from './types';
 
-import Constants from 'expo-constants';
-import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenIntervention/EditProfileHiddenIntervention';
-import { InitData } from '@types';
-import { Modal } from 'react-native';
-import { PauseModeModal } from '@navigation/flows/Common';
-import { PreferenceTypes } from '../Preferences/types';
-import { QueryKeyGenerator } from '@utils';
-import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { TabBarVisibilityProvider } from './providers/TabBarVisibilityProvider';
-import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { colors } from '@foundation';
 import { getPostById } from '@api';
-import { navigate } from '@navigation/NavigationService';
-import { useIsFocused } from '@react-navigation/native';
+import { colors } from '@foundation';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { PauseModeModal } from '@navigation/flows/Common';
+import { navigate } from '@navigation/NavigationService';
 import { useQueryClient } from '@providers';
+import { useIsFocused } from '@react-navigation/native';
+import { InitData } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import Constants from 'expo-constants';
+import { Modal } from 'react-native';
+import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenIntervention/EditProfileHiddenIntervention';
+import { PreferenceTypes } from '../Preferences/types';
+import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
+import { TabBarVisibilityProvider } from './providers/TabBarVisibilityProvider';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -216,16 +216,6 @@ const HomeScreen = ({ navigation }: Props) => {
     }
   };
 
-  const { data: categorySeeds = [], isSuccess } = useMemeSeedsQueryV2({
-    select: (data) => data.data.memeVibeSeeds,
-  });
-  const selectedTopicsCount = useMemo(() => {
-    if (!categorySeeds) return 0;
-    return categorySeeds
-      .flatMap((item) => item.topics)
-      .filter((seed) => seed.isFollowed).length;
-  }, [categorySeeds]);
-
   const hasUploadedPhoto = useMemo(() => {
     return (
       (userInfo?.userMedia.filter(
@@ -233,6 +223,17 @@ const HomeScreen = ({ navigation }: Props) => {
       ).length ?? 0) > 0
     );
   }, [userInfo?.userMedia]);
+
+  const { data: categorySeeds = [], isSuccess } = useMemeSeedsQueryV2({
+    select: (data) => data.data.memeVibeSeeds,
+    enabled: !!userAppConfig?.memeVibeModalShown && hasUploadedPhoto,
+  });
+  const selectedTopicsCount = useMemo(() => {
+    if (!categorySeeds) return 0;
+    return categorySeeds
+      .flatMap((item) => item.topics)
+      .filter((seed) => seed.isFollowed).length;
+  }, [categorySeeds]);
 
   useEffect(() => {
     if (

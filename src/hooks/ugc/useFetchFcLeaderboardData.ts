@@ -1,14 +1,14 @@
+import { fetchUgcFcLeaderboardData } from '@api/v1/ugc';
+import { useFetchInitData } from '@hooks/misc';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth';
-import { fetchUgcFcLeaderboardData } from '@api/v1/ugc';
 import useFetchUgcProfile from './useFetchUgcProfile';
-import { useFetchInitData } from '@hooks/misc';
 
 type ApiReturnType = Awaited<ReturnType<typeof fetchUgcFcLeaderboardData>>;
 

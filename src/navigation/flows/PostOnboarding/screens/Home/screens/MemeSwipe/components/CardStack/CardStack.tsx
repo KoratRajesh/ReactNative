@@ -1,12 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
+import { useFetchReferralCard, useShortcutConfigInfo } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
-import { Dimensions, View } from 'react-native';
 import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   ReactNode,
@@ -19,7 +14,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useFetchReferralCard, useShortcutConfigInfo } from '@hooks';
+import { Dimensions, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 
 // import AICompanionIntroCard from '../AICompanionIntroCard';
 // import AiProfileIntroCard from '../AiProfileIntroCard';
@@ -29,29 +29,29 @@ import { CompleteProfileCard } from '../CompleteProfileCard';
 import { CuratedProfilesCard } from '../CuratedProfilesCard';
 import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
 // import FreeComplimentsCard from '../FreeComplimentsCard';
+import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
 import GlobalAiSearchIntroCard from '../../../Shortcut/components/GlobalAiSearchIntroCard';
+import type { MemeSwipeAction } from '../../types';
 import { InterestSelectionCard } from '../intrests';
 import LastMemeCard from '../LastMemeCard';
 import MemeCard from '../MemeCard';
 import MemeExhaustionShortcutCard from '../MemeExhaustionShortcutCard';
 import MemeOfficerHiringCard from '../MemeOfficerHiringCard';
-import type { MemeSwipeAction } from '../../types';
 import PersonalityInsightsIntroCard from '../PersonalityInsightsIntroCard';
-import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
 // import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
-import PromoCard from '../PromoCard';
-import PromoteReferralCard from '../PromoteReferralCard';
-import type { Props } from './types';
-import ReligionSelectionCard from '../Religion/Religion';
-import SexualWellnessCard from '../SexualWellnessCard';
 import { ShortcutIntroCard } from '../../../Shortcut/components';
 import { SwipeHandlerProvider } from '../../providers';
 import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
+import { MatchMakerIntroCard } from '../MatchMakerIntroCard';
+import PromoCard from '../PromoCard';
+import PromoteReferralCard from '../PromoteReferralCard';
+import ReligionSelectionCard from '../Religion/Religion';
+import SexualWellnessCard from '../SexualWellnessCard';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
-import { MatchMakerIntroCard } from '../MatchMakerIntroCard';
+import type { Props } from './types';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -96,7 +96,9 @@ const CardStack = ({
   >({});
 
   const { eligiblePlans } = useShortcutConfigInfo();
-  const { data: referralCardData } = useFetchReferralCard();
+  const { data: referralCardData } = useFetchReferralCard({
+    enabled: false,
+  });
   // Memoize callback generators to prevent recreation on each render
   const createHandlers = useCallback(
     (itemData: MemeSwipeableItem | PromoSwipeableItem) => {

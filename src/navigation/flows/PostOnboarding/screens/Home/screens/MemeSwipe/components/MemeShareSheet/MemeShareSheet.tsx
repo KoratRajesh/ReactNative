@@ -36,7 +36,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     };
 
     const referralSheetRef = useRef<BottomSheetRef>(null);
-    const { data: referralCardData } = useFetchReferralCard();
+    const { data: referralCardData } = useFetchReferralCard({
+      enabled: !!data,
+    });
     const onTapReferEarn = () => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.ShareBottomSheet,

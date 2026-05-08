@@ -34,6 +34,7 @@ import {
   MatchFeedbackScreen,
   MatchFUEScreen,
   MatchLocationScreen,
+  MatchMakerProfileChatScreen,
   MatchProfileScreen,
   MediaPreviewsScreen,
   MemePersonalityInsights,
@@ -41,23 +42,22 @@ import {
   NotificationCenter,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
+  PhotoCaptionScreen,
   PokeComplimentScreen,
+  ProfileCompletionScreen,
   ProfileVerificationScreen,
+  ProfileVoiceInputIntro,
   ReactToMatchScreen,
   RejectedPhotoBlocker,
   RelateScreen,
+  RevealOraclePendingMatchesScreen,
   SchmoozeGuideScreen,
   SharedScreen,
   SuggestionScreen,
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
-  PhotoCaptionScreen,
   VoiceInputScreen,
-  RevealOraclePendingMatchesScreen,
-  ProfileVoiceInputIntro,
-  ProfileCompletionScreen,
-  MatchMakerProfileChatScreen,
 } from './screens';
 
 import {
@@ -70,8 +70,8 @@ import {
 import { startAnrWatchdog, stopAnrWatchdog } from '../../../otel';
 
 import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
-import { ReferralBottomSheet } from './screens/UserProfile/screens/UserProfileOverview/components';
 import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
+import { ReferralBottomSheet } from './screens/UserProfile/screens/UserProfileOverview/components';
 
 import {
   ChatRoom,
@@ -114,6 +114,8 @@ import {
   useAvailableCommunitiesQuery,
   // useBehaviourScore,
   useChatRoomsV2Listener,
+  useChatRoomsV2Query,
+  useCheckInstalledApps,
   useCurrentIntervention,
   useFetchAllFlowsProducts,
   useFetchAvailableItems,
@@ -126,6 +128,7 @@ import {
   useInterventionQueue,
   useNotificationChannelQuery,
   useNotificationReadMutation,
+  useOracleCuratedForYouQuery,
   usePaginatedShortcutMatchQuery,
   usePendingMatches,
   usePurchaseDropOffTriggerMutation,
@@ -143,9 +146,6 @@ import {
   useVerifyPendingPurchasesMutation,
   useWeMetMutation,
   type InterventionQueryData,
-  useChatRoomsV2Query,
-  useOracleCuratedForYouQuery,
-  useCheckInstalledApps,
 } from '@hooks';
 
 import {
@@ -178,6 +178,7 @@ import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
 
+import FastImage from '@d11/react-native-fast-image';
 import { constants } from '@foundation';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import usePaginatedMemeInsightsQuery, {
@@ -201,7 +202,6 @@ import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useRealm } from '@realm/react';
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from '@d11/react-native-fast-image';
 
 import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
@@ -226,6 +226,7 @@ import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 
 import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
 import { EventRegister } from 'react-native-event-listeners';
+import { AIBotFlow } from './screens/Home/screens';
 import { CurrentLocationModal } from './screens/Home/screens/MemeSwipe/components';
 import {
   AISearchScreen,
@@ -235,7 +236,6 @@ import {
 import { TravelPassExpiredModal } from './screens/MatchLocation/components';
 import { OneDayOffer } from './screens/Monetization/components';
 import { RevealPendingMatchesScreen } from './screens/RevealPendingMatches';
-import { AIBotFlow } from './screens/Home/screens';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const IMAGE_CACHE_CLEAR_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
@@ -629,7 +629,7 @@ const PostOnboardingFlow = () => {
   useInterventionFirebaseListener();
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
-    enabled: true,
+    enabled: false,
   });
 
   const [showMissingPhotoBlocker, setShowMissingPhotoBlocker] = useState(false);
@@ -663,7 +663,9 @@ const PostOnboardingFlow = () => {
   const showCurrentLocationModalRef = useRef(false);
 
   const authToken = useAuth((auth) => auth.token);
-  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
+  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery({
+    enabled: false,
+  });
   const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
   const { data: navigationState } = useNavigationStateQuery({
     select: (data) => data.state,
@@ -689,6 +691,7 @@ const PostOnboardingFlow = () => {
 
   const { refetch: refetchServerTimestamp } = useServerTimestampQuery();
   const { refetch: refetchAllProducts } = useFetchAllFlowsProducts({
+    enabled: false,
     flowNames: [
       ProductFlow.ExhaustionFlowCompliment,
       ProductFlow.ExhaustionFlowSupervibe,

@@ -7,6 +7,7 @@ import {
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getShortcutPendingMatches } from '@api';
+import { useUserDetailsQuery } from '@hooks/userDetails';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import useSchmoozedYouDataHandler from './useSchmoozedYouDataHandler';
 
@@ -16,9 +17,12 @@ export type ShortcutProfilesQueryData = {
   pages: APIResponse[];
 };
 
-const usePaginatedShortcutMatchQuery = () => {
+const usePaginatedShortcutMatchQuery = ({
+  enabled = true,
+}: { enabled?: boolean } = {}) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
+  const { data: userData } = useUserDetailsQuery({});
   const { addProfilesToCache } = useSchmoozedYouDataHandler();
   const limit = 50;
   if (!authToken) {
@@ -47,7 +51,7 @@ const usePaginatedShortcutMatchQuery = () => {
       }
       return totalFetched ?? undefined;
     },
-    enabled: isSignedIn,
+    enabled: isSignedIn && enabled && userData.gender === 'Male',
     staleTime: Infinity,
     cacheTime: Infinity,
     refetchOnReconnect: false,

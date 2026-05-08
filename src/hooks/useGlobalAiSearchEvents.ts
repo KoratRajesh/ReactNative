@@ -14,7 +14,9 @@ const useGlobalAiSearchEvents = (source?: string) => {
     () => revealPendingMatchesData?.pages?.[0]?.pendingMatchesCountTotal ?? 0,
     [revealPendingMatchesData?.pages]
   );
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const { data: profilesList } = usePaginatedShortcutMatchQuery({
+    enabled: false,
+  });
   const shortcutProfiles = useMemo(() => {
     if (!profilesList?.pages?.length) return [];
     return profilesList.pages.flatMap((p) => p.pendingMatchList ?? []);

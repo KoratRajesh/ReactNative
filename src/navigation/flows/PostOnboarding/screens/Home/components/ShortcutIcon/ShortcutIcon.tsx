@@ -1,15 +1,15 @@
-import Svg, { Path } from 'react-native-svg';
+import { Show } from '@components';
 import { borderRadii, colors } from '@foundation';
+import { useFetchInitData, usePaginatedShortcutMatchQuery } from '@hooks';
+import { useMemo } from 'react';
 import { View } from 'react-native';
-import { TabBarIconProps } from '../types';
 import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { useTabBarIconAnimation } from '../../hooks';
-import { useMemo } from 'react';
-import { Show } from '@components';
-import { useFetchInitData, usePaginatedShortcutMatchQuery } from '@hooks';
+import { TabBarIconProps } from '../types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const border1 = '#E3F1B5';
@@ -17,12 +17,15 @@ const border2 = '#364546';
 
 const ShortcutIcon = ({ isActive, theme }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
   const { data: configData } = useFetchInitData({});
-  const totalProfiles = profilesList?.pages[0]?.pendingMatchesTotalCount ?? 0;
+
   const today = useMemo(() => new Date().toISOString().split('T')[0], []);
   const isClickedToday =
     configData?.userAppConfig?.shortcutTabClickedDate === today;
+  const { data: profilesList } = usePaginatedShortcutMatchQuery({
+    enabled: !isClickedToday,
+  });
+  const totalProfiles = profilesList?.pages[0]?.pendingMatchesTotalCount ?? 0;
   const isDark = theme === 'dark';
   const inactiveColor = isDark ? '#95A4B2' : colors.greenShades.gShadesGreen_4;
   const activeColor = isDark ? '#EBFFAF' : colors.primary.yaleBlue;
