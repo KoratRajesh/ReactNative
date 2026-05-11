@@ -14,7 +14,7 @@ import {
   useDeleteAccountMutation,
   useFetchAvailableItems,
   useFetchInitData,
-  useSessionDetailMutation,
+  useSessionHeartbeatMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
@@ -43,7 +43,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
   const { mutateAsync } = useDeleteAccountMutation({});
   const { data } = useFetchInitData();
   const { data: availableItems } = useFetchAvailableItems();
-  const { mutate } = useSessionDetailMutation({});
+  const { mutate } = useSessionHeartbeatMutation({});
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const purchasedAnyItems =
     availableItems?.hasPremium ||

@@ -914,7 +914,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         </BottomSheet>
       </ScreenFrame>
       {shouldShowBoostProfileInfoCard ? (
-        <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
+        <BoostProfileInfoCard theme="dark" onClickBoost={onClickBoostProfile} />
       ) : null}
       <Show
         when={showDiscountOfferCard}

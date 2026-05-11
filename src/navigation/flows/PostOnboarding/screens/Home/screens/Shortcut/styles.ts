@@ -43,8 +43,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   blurListWrap: {
-    paddingBottom: 600,
-    paddingTop: dimensions[4],
+    paddingBottom: dimensions[20],
   },
   blurProfileInfoWrap: {
     alignItems: 'center',
@@ -81,6 +80,12 @@ const styles = StyleSheet.create({
     padding: dimensions[2],
   },
   boostInfoHeaderInside: { flexDirection: 'row', gap: 2 },
+  boostProfileInfoCardWrap: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
+    paddingBottom: 20,
+  },
   bottomInfo: { alignItems: 'center', gap: 32 },
   buttonWrapper: {
     alignItems: 'center',
@@ -103,13 +108,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   chipText: { color: colors.monoVariants.chillGrey_5 },
+  dividerWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: dimensions[4],
+    width: '100%',
+  },
   floatingAiSearchCta: {
     alignContent: 'center',
     alignSelf: 'flex-end',
     backgroundColor: colors.background.arcticBlue,
     borderBottomLeftRadius: 12,
     borderTopLeftRadius: 12,
-    bottom: dimensions[5],
+    bottom: dimensions[20],
     justifyContent: 'center',
     padding: dimensions[1.5],
     position: 'absolute',
@@ -131,17 +142,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   getProfilesWrap: { alignItems: 'center', gap: 12, height: 80 },
-  getShortcut: {
-    alignSelf: 'center',
-    backgroundColor: colors.background.white,
-    borderColor: colors.primary.yaleBlue,
-    borderRadius: borderRadii.full,
-    borderWidth: borderWidths.normal,
-    marginBottom: dimensions[3],
-    paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[2],
-  },
-  getShortcutText: { color: colors.primary.yaleBlue },
   gradient: {
     ...StyleSheet.absoluteFillObject,
     transform: [{ rotate: '180deg' }],
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    backgroundColor: colors.background.arcticBlue,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     elevation: 4,
     flexDirection: 'row',
     gap: dimensions[3],
@@ -184,6 +184,7 @@ const styles = StyleSheet.create({
   },
   headerImage: {
     height: 66,
+    marginTop: dimensions[2],
   },
   headerNoBg: {
     alignItems: 'center',
@@ -212,6 +213,7 @@ const styles = StyleSheet.create({
   },
   infoHeaderWrap: {
     gap: dimensions[4],
+    marginBottom: dimensions[4],
   },
   infoText: {
     color: colors.typography.onyx,
@@ -245,7 +247,7 @@ const styles = StyleSheet.create({
   listHeaderIcon: { aspectRatio: 1, height: 20 },
   listSeparator: { height: 16 },
   listWrap: {
-    paddingBottom: dimensions[5],
+    paddingBottom: dimensions[20],
     paddingHorizontal: dimensions[5],
   },
   lockIconWrap: {
@@ -352,6 +354,25 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: dimensions[2],
     top: dimensions[2],
+  },
+  searchBar: {
+    alignItems: 'center',
+    backgroundColor: colors.background.white,
+    borderRadius: borderRadii['2xl'],
+    flexDirection: 'row',
+    flex: 1,
+    minWidth: '100%',
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[2],
+  },
+  searchWidgetContainer: {
+    alignItems: 'center',
+    borderRadius: 20,
+    justifyContent: 'center',
+    marginTop: dimensions[4],
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[3],
+    width: '100%',
   },
   seeMoreProfiles: {
     backgroundColor: colors.primary.blueShadesBlue_11,

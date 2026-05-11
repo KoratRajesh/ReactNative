@@ -112,8 +112,8 @@ missingDimensionStrategy "store", "play"
         targetSdkVersion rootProject.ext.targetSdkVersion
 //        targetSdkVersion rootProject.ext.targetSdkVersion
 
-        versionCode 439
-        versionName "5.1.2"
+        versionCode 441
+        versionName "5.1.3"
 
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'

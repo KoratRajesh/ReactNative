@@ -15,6 +15,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Animated, { withTiming } from 'react-native-reanimated';
+import {
+  useOptionalTabBarVisibility,
+  useTabBarScrollHandler,
+} from '../../../../providers/TabBarVisibilityProvider';
 import { SHOW_LANGUAGE_SELECTION_KEY } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { borderRadii, colors, constants, dimensions } from '@foundation';
@@ -34,11 +39,25 @@ import type { Props } from './types';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
 import styles from './styles';
 import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { useFocusEffect } from '@react-navigation/native';
+const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
 const MatchesTab = ({
   maxVisibleConversations,
   setShowLinearGradient,
 }: Props) => {
+  const visibilityContext = useOptionalTabBarVisibility();
+  const scrollHandler = useTabBarScrollHandler();
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(0, { duration: 300 });
+        }
+      };
+    }, [visibilityContext])
+  );
+
   const [showAskAiFloatingButton, setShowAskAiFloatingButton] = useState(false);
   const chatRoomSheetRef = useRef<BottomModalRef>(undefined);
   const { data: userId = -1 } = useUserDetailsQuery({
@@ -133,15 +152,17 @@ const MatchesTab = ({
           source="matchesTab"
         />
       </BottomSheet>
-      <ScrollView
+      <AnimatedScrollView
         contentContainerStyle={styles.wrapper}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
+        onScroll={scrollHandler}
       >
         <ConversationsSection maxVisibleCount={maxVisibleConversations} />
-      </ScrollView>
+      </AnimatedScrollView>
       {!!showAskAiFloatingButton && (
         <AskAiFloatingButton onPress={openChatRoomsSheet} />
       )}
@@ -326,7 +347,7 @@ const AskAiFloatingButton = React.memo(
           paddingVertical: dimensions[2],
           paddingHorizontal: dimensions[3],
           position: 'absolute',
-          bottom: dimensions[5],
+          bottom: dimensions[20],
           right: dimensions[4],
           backgroundColor: colors.primary.blueShadesBlue_3,
           borderRadius: borderRadii.lg,

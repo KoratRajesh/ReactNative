@@ -21,7 +21,7 @@ import {
 import {
   InterventionQueryData,
   LocalIntervention,
-  useAiProfileFeatureStatus,
+  // useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -56,7 +56,7 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 // import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+// import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
 // import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
@@ -72,7 +72,7 @@ const MIN_MEMES_COUNT: number =
 // TODO: remove this context provider later
 
 const MemeSwipeScreen = () => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
   const wrapperStyle = useMemo(
@@ -692,7 +692,7 @@ const MemeSwipeScreen = () => {
     addBehaviorScoreCard();
   }, [addBehaviorScoreCard]);*/
 
-  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+  /*const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
   const addAiForProfileIntroCard = useCallback(() => {
     if (
@@ -750,7 +750,7 @@ const MemeSwipeScreen = () => {
 
   useEffect(() => {
     addAiForProfileIntroCard();
-  }, [addAiForProfileIntroCard]);
+  }, [addAiForProfileIntroCard]);*/
 
   //Shortcut Tab Introduction
   const shortcutTabVisible = useShortcutTabVisible();
@@ -948,7 +948,12 @@ const MemeSwipeScreen = () => {
       <ScreenFrame>
         <View style={[styles.wrapper, wrapperStyle]}>
           <Header />
-          <View style={styles.contentWrapper}>
+          <View
+            style={[
+              styles.contentWrapper,
+              { paddingBottom: 44 + Math.max(bottom, 24) },
+            ]}
+          >
             <ContentContainer
               closeOptionsBottomSheet={closeOptionsBottomSheet}
               residualTime={residualTime}

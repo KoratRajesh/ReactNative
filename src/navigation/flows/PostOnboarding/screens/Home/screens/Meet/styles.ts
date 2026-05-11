@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[3],
   },
+  flexOne: { flex: 1 },
   footerText: {
     alignItems: 'center',
     alignSelf: 'center',
@@ -97,6 +98,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 20,
   },
+  noMatchScrollStyle: { flex: 1, gap: 12 },
   reactedAllprofilesWrap: {
     alignItems: 'center',
     flexDirection: 'column',
@@ -143,6 +145,7 @@ const styles = StyleSheet.create({
     transform: [{ scaleX: -1 }],
     width: 8,
   },
+  scrollContentPadding: { paddingBottom: 80 },
   settingModal: {
     backgroundColor: colors.primary.blueShadesBlue_0,
     borderRadius: dimensions[8],

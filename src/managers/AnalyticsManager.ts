@@ -17,6 +17,7 @@ import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
 // import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
+import { getOtelUserAttributes, otelLog, SeverityNumber } from '../otel';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
@@ -43,7 +44,7 @@ class AnalyticsManager {
 
   static initializeMixpanel = async () => {
     if (!this.mixPanelInitialised) {
-      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, false);
       AnalyticsManager.mixpanel.init();
       this.mixPanelInitialised = true;
     }
@@ -53,9 +54,9 @@ class AnalyticsManager {
       StorageKeys.IsOnboardingComplete
     );
 
-    const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+    // const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (isOnboardingCompleted) {
-      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, !!authToken);
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, false);
       AnalyticsManager.mixpanel.init();
       this.mixPanelInitialised = true;
     }
@@ -121,6 +122,7 @@ class AnalyticsManager {
     eventName,
     properties,
   }: MixpanelProperties) => {
+    return;
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (!authToken) return;
     const isOnboardingCompleted = primitiveStorage.getBoolean(
@@ -148,6 +150,24 @@ class AnalyticsManager {
     if (this.eventCount % 5 == 0) {
       this.mixpanel.flush();
     }
+
+    const otelAttributes: Record<string, string | number | boolean> = {
+      'event.type': eventType,
+      'event.name': eventName,
+      ...getOtelUserAttributes(),
+    };
+    for (const [k, v] of Object.entries(combinedProperties)) {
+      if (
+        typeof v === 'string' ||
+        typeof v === 'number' ||
+        typeof v === 'boolean'
+      ) {
+        otelAttributes[k] = v;
+      } else if (v !== null && v !== undefined) {
+        otelAttributes[k] = JSON.stringify(v);
+      }
+    }
+    otelLog(`${eventType} : ${eventName}`, SeverityNumber.INFO, otelAttributes);
   };
 
   static resetProperties = () => {
@@ -208,6 +228,7 @@ class AnalyticsManager {
   };
 
   static startRecording = () => {
+    return;
     // if (this.startedRecording) return;
     this.startedRecording = true;
     RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings

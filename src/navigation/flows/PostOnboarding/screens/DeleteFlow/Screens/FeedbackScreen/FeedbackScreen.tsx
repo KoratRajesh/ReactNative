@@ -23,7 +23,7 @@ import {
   useDeleteAccountMutation,
   useFetchAvailableItems,
   useFetchInitData,
-  useSessionDetailMutation,
+  useSessionHeartbeatMutation,
 } from '@hooks';
 import { showDeleteAlert } from '../utils';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
@@ -58,7 +58,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
     paddingHorizontal: dimensions[5],
     flex: 1,
   };
-  const { mutate } = useSessionDetailMutation({});
+  const { mutate } = useSessionHeartbeatMutation({});
   let descText = '';
 
   switch (type) {

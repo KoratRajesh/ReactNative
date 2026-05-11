@@ -12,6 +12,11 @@ import { convertBase100ToHex } from '@utils';
 const styles = StyleSheet.create({
   allInsiteTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   allInsiteWrap: { gap: 12 },
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.common.black,
+    opacity: 0.6,
+  },
   bgImage: {
     bottom: 0,
     left: 0,
@@ -104,6 +109,12 @@ const styles = StyleSheet.create({
   listItem: {
     paddingVertical: dimensions[5],
   },
+  loaderWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
+  lottie: { aspectRatio: 1, height: dimensions[15] },
   menuWrapper: {
     elevation: dimensions[1],
     flexDirection: 'row',

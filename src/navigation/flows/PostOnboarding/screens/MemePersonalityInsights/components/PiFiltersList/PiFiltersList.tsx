@@ -31,7 +31,7 @@ import PiListFooterCard from '../PiListFooterCard';
 import PiListHeaderCard from '../PiListHeaderCard';
 import ShareWithFriendsButton from '../ShareWithFriendsButton';
 import styles from './styles';
-import { getInsightsType, Props } from './types';
+import { getInsightsType, MemoizedPiListItemProps, Props } from './types';
 
 const { height } = Dimensions.get('window');
 
@@ -451,15 +451,13 @@ const PiFiltersList = memo(
                   index > 0 && { paddingTop: dimensions[10] },
                 ]}
               >
-                <PersonalityInsightsMainCard
-                  eventProperties={commonMixpanelProperties}
+                <MemoizedPiListItem
+                  commonMixpanelProperties={commonMixpanelProperties}
                   insight={filteredData[index - 1]}
-                  onTapAddMore={onTapAddMoreInsight}
-                  onTapRemove={() => onTapRemove(filteredData[index - 1]?.id)}
-                  onTapShareButton={onTapShareWithFriends}
-                  onThatsMeSuccess={() =>
-                    onTapAddInsight(filteredData[index - 1])
-                  }
+                  onTapAddInsight={onTapAddInsight}
+                  onTapAddMoreInsight={onTapAddMoreInsight}
+                  onTapRemove={onTapRemove}
+                  onTapShareWithFriends={onTapShareWithFriends}
                 />
               </View>
             ) : item === 'loading' ? (
@@ -553,11 +551,11 @@ const PiFiltersList = memo(
               maxToRenderPerBatch={3}
               removeClippedSubviews={Platform.OS === 'android'}
               renderItem={renderItem}
-              scrollEventThrottle={8}
+              scrollEventThrottle={16}
               showsVerticalScrollIndicator={false}
               snapToAlignment="start"
               snapToOffsets={offsets.length > 0 ? offsets : undefined}
-              windowSize={5}
+              windowSize={3}
               contentContainerStyle={{
                 paddingTop: 0,
                 paddingBottom: height - (Platform.OS === 'ios' ? 580 : 550),
@@ -639,6 +637,40 @@ const PiFiltersList = memo(
           />
         </Modal>
       </>
+    );
+  }
+);
+
+const MemoizedPiListItem = memo(
+  ({
+    insight,
+    commonMixpanelProperties,
+    onTapAddMoreInsight,
+    onTapRemove,
+    onTapShareWithFriends,
+    onTapAddInsight,
+  }: MemoizedPiListItemProps) => {
+    const handleRemove = useCallback(() => {
+      if (insight?.id) {
+        onTapRemove(insight.id);
+      }
+    }, [insight?.id, onTapRemove]);
+
+    const handleThatsMeSuccess = useCallback(() => {
+      if (insight) {
+        onTapAddInsight(insight);
+      }
+    }, [insight, onTapAddInsight]);
+
+    return (
+      <PersonalityInsightsMainCard
+        eventProperties={commonMixpanelProperties}
+        insight={insight}
+        onTapAddMore={onTapAddMoreInsight}
+        onTapRemove={handleRemove}
+        onTapShareButton={onTapShareWithFriends}
+        onThatsMeSuccess={handleThatsMeSuccess}
+      />
     );
   }
 );

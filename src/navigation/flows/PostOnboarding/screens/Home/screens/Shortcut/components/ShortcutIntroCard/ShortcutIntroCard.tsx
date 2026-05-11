@@ -38,7 +38,7 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
       eventName: 'SC Clicked CTA',
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate('Shortcut');
+    navigation.navigate('Shortcut', {});
   };
 
   return (
@@ -50,30 +50,28 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
           style={styles.topGradientBg}
         />
         <FastImage
-          resizeMode="contain"
+          resizeMode="cover"
           source={require('@images/shortcut/shortcut-intro-card-top.webp')}
           style={styles.headerImage}
         />
         <View style={styles.infoWrap}>
-          <View style={{ gap: 2, alignItems: 'center' }}>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/shortcut/shortcut-card-icon.webp')}
-              style={styles.icon}
-            />
-            <StyledText style={styles.introducingText} variant={'b1'}>
-              Introducing
-            </StyledText>
-            <StyledText style={styles.shortCutTitle} variant={'h-bold'}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/shortcut/shortcut-card-icon.webp')}
+            style={styles.icon}
+          />
+          <View style={{ alignItems: 'center', gap: 8 }}>
+            <StyledText style={styles.shortCutTitle} variant={'h1'}>
               SHORTCUT
             </StyledText>
+            <StyledText style={styles.infoText}>
+              Skip the meme swiping. Directly see profile suggestions.
+            </StyledText>
           </View>
-          <StyledText style={styles.infoText}>
-            Skip the meme swiping. Directly see profile suggestions.
-          </StyledText>
           <PrimaryButton
             label="See 10 profiles"
             size="lg"
+            variant="white"
             onPress={onPressSeeProfiles}
           />
         </View>

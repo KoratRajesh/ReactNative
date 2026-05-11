@@ -355,6 +355,7 @@ type PostOnboardingFlowStackParamList = {
       | 'CTA'
       | 'Nav Bar'
       | 'Meme Swipe'
+      | 'Shortcut - Placeholder'
       | 'Schmoozed You';
     query?: string;
   };

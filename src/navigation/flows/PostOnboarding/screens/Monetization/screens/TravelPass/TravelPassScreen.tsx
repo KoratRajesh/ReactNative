@@ -498,6 +498,10 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
     paddingBottom: dimensions[3],
   };
 
+  const hasAnyInfoContent = useMemo(() => {
+    return baseplans?.some((item) => !!item?.lastPurchasedText) ?? false;
+  }, [baseplans]);
+
   const renderedPlans = purchaseProducts?.productDetails?.map((item) => {
     const isItemSelected =
       selectedBasePlan?.basePlanIdentifier === item.basePlanIdentifier;
@@ -505,6 +509,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
       <View key={item.basePlanIdentifier}>
         <PriceCard
           flow="pricing"
+          forceShowInfoWrapper={hasAnyInfoContent}
           groupType={item.groupType}
           isSelected={isItemSelected}
           plan={item}

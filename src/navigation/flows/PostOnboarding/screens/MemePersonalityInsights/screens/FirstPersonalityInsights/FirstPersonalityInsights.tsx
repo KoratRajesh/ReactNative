@@ -25,7 +25,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { convertBase100ToHex } from '@utils';
 import LottieView from 'lottie-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, View, ViewStyle } from 'react-native';
+import { Modal, Platform, Pressable, View, ViewStyle } from 'react-native';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -189,7 +189,9 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     captureRef(shareInsightRef, {
       format: 'png',
-      quality: 1,
+      quality: 0.8,
+      result: 'tmpfile',
+      ...(Platform.OS === 'android' && { pixelRatio: 2 }),
     }).then(
       async (uri) => {
         console.log('Image saved to:', uri);

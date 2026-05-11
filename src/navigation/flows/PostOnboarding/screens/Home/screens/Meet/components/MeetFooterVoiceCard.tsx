@@ -7,7 +7,7 @@ import {
 } from '@components';
 import { StyleSheet, View } from 'react-native';
 import { colors, dimensions, GTMaruFont } from '@foundation';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import ToDoList from './ToDoList';
 
@@ -126,7 +126,7 @@ const MeetFooterVoiceCard = ({
   );
 };
 
-export default MeetFooterVoiceCard;
+export default memo(MeetFooterVoiceCard);
 
 const styles = StyleSheet.create({
   arrowDivider: {

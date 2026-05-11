@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import type { ChatRoomUser, DBMessage, Message, MessageRaw } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -233,33 +232,33 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                       initialSequenceNumber.current !== -1 &&
                       messageUpdate.senderSeqNum !== nextSequenceNumber
                     ) {
-                      AnalyticsManager.logEvent({
-                        eventType: EventEnum.Chatroom,
-                        eventName: 'Sequence Number Mismatch',
-                        properties: {
-                          chatRoomId,
-                          messageId: messageUpdate.messageId,
-                          senderId: otherUserData?.userId,
-                          expectedSequenceNumber: nextSequenceNumber,
-                          receivedSequenceNumber: messageUpdate.senderSeqNum,
-                          messageType: messageUpdate.type,
-                        },
-                      });
+                      // AnalyticsManager.logEvent({
+                      //   eventType: EventEnum.Chatroom,
+                      //   eventName: 'Sequence Number Mismatch',
+                      //   properties: {
+                      //     chatRoomId,
+                      //     messageId: messageUpdate.messageId,
+                      //     senderId: otherUserData?.userId,
+                      //     expectedSequenceNumber: nextSequenceNumber,
+                      //     receivedSequenceNumber: messageUpdate.senderSeqNum,
+                      //     messageType: messageUpdate.type,
+                      //   },
+                      // });
                     }
                     initialSequenceNumber.current = messageUpdate.senderSeqNum;
                     //todo amir this is only for testing remove this after srinivas approves
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.Chatroom,
-                      eventName: 'Sequence Number',
-                      properties: {
-                        chatRoomId,
-                        messageId: messageUpdate.messageId,
-                        senderId: otherUserData?.userId,
-                        receivedSequenceNumber: messageUpdate.senderSeqNum,
-                        expectedSequenceNumber: nextSequenceNumber,
-                        messageType: messageUpdate.type,
-                      },
-                    });
+                    // AnalyticsManager.logEvent({
+                    //   eventType: EventEnum.Chatroom,
+                    //   eventName: 'Sequence Number',
+                    //   properties: {
+                    //     chatRoomId,
+                    //     messageId: messageUpdate.messageId,
+                    //     senderId: otherUserData?.userId,
+                    //     receivedSequenceNumber: messageUpdate.senderSeqNum,
+                    //     expectedSequenceNumber: nextSequenceNumber,
+                    //     messageType: messageUpdate.type,
+                    //   },
+                    // });
                   }
                 }
                 // Otherwise, update the message in query cache.

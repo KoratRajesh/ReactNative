@@ -129,13 +129,13 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
           alignSelf: 'center',
         }}
       >
-        <View style={{ gap: 8, alignItems: 'center' }}>
+        <View style={{ gap: 8, alignItems: 'center', paddingBottom: 8 }}>
           <OutlinedText
             outlineColor={outlineColor}
             outlineThickness={2.4}
             shadowVariant="xl"
             style={{ color: colors.background.tidalGreen }}
-            variant="h-bold"
+            variant="h1-pro"
           >
             Profile Boost
           </OutlinedText>
@@ -146,13 +146,14 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
             color: colors.common.white,
           }}
         >
-          {'Get more Visibility -> Likes -> Matches'}
+          {'Get more Visibility → Likes → Matches'}
         </StyledText>
         <View style={{ height: dimensions[8] }} />
         <PrimaryButton
-          icon={<ProfileBoostIcon />}
+          icon={<ProfileBoostIcon color={colors.primary.yaleBlue} />}
           label="Boost now for 6 hours"
           size="lg"
+          variant="white"
           onPress={() => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MemeCard,
