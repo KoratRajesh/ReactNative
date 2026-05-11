@@ -118,6 +118,7 @@ import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
 import { FlashListRef } from '@shopify/flash-list';
 import GeneiV2 from './components/Genie/GeneiV2';
+import { BlurTargetView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 import { PreferenceTypes } from '../../../Preferences/types';
@@ -227,6 +228,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   });
   const newGenieViewRef =
     useRef<import('./components/Genie/GeneiV2').GeneiV2Ref>(null);
+  const blurTargetRef = useRef<View>(null);
   const { mutateAsync: activateReadReceipts } =
     useActivateChatroomReadReceiptMutation({});
 
@@ -1868,6 +1870,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             </View>
 
             <View style={{ flex: 1 }}>
+              <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
               <KeyboardAdjustableFrame
                 keyboardGap={4}
                 style={styles.keyboardFrame}
@@ -1994,6 +1997,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   <Show
                     fallback={
                       <CatfishNew
+                        blurTarget={blurTargetRef}
                         onClickIgnore={onClickIgnore}
                         onClickReport={onReportCatfish}
                       />
@@ -2047,11 +2051,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </Show>
                 </Show>
               </KeyboardAdjustableFrame>
+              </BlurTargetView>
               {isDeleted === false && isSchmoozeStoriesChatRoom === false && (
-                <Animated.View style={genieAnimatedStyle}>
+                <Animated.View style={[genieAnimatedStyle, { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }]}>
                   <GeneiV2
                     ref={newGenieViewRef}
                     actionType={actionType}
+                    blurTarget={blurTargetRef}
                     chatRoomId={chatRoomId}
                     clearAiHelperCallback={clearAiHelperCallback}
                     lastMessage={lastMessage}

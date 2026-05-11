@@ -55,6 +55,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     const closeAllSheets = () => {
       searchMatchesRef.current?.dismiss();
       setTimeout(() => {
+        if (ref && typeof ref !== 'function') {
+          ref.current?.dismiss();
+        }
         onDismiss();
         if (onSubmit) {
           onSubmit();

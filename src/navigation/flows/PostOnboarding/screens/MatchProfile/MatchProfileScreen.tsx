@@ -295,7 +295,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               }}
             >
               <BlurView
-                experimentalBlurMethod="dimezisBlurView"
+                blurMethod="dimezisBlurView"
                 tint="light"
                 style={{
                   position: 'absolute',

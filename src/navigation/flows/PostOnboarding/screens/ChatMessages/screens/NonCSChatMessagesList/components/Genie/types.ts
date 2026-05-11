@@ -2,6 +2,8 @@ import { ChatRoomUser, DateStampMessage, Message, OtherProfile } from '@types';
 
 import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
 import { BottomModalRef } from '@components';
+import { RefObject } from 'react';
+import { View } from 'react-native';
 
 type AskAiBottomSheetProps = {
   userName?: string;
@@ -58,6 +60,7 @@ export type NewGenieViewProps = {
     | 'long_press_message'
     | 'u2_profile';
   logGeneiDebuggingEvent: () => void; //for debugging only we have to remove it later
+  blurTarget?: RefObject<View | null>;
 };
 
 export type AiListHeaderProps = {

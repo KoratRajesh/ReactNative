@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
 import { borderRadii, colors } from '@foundation';
-import { useMemo, useRef, useState } from 'react';
+import { RefObject, useMemo, useRef, useState } from 'react';
 
 import { BlurView } from 'expo-blur';
 import Bullets from '@components/oasis/Carousel/Bullets';
@@ -34,6 +34,7 @@ const AIComplimentSection = ({
   isVerified,
   matchUserId,
   navigateToComplimentScreen,
+  blurTarget,
 }: {
   matchAge: number;
   matchName: string;
@@ -41,6 +42,7 @@ const AIComplimentSection = ({
   isVerified: boolean;
   matchUserId: number;
   navigateToComplimentScreen: (section: string) => void;
+  blurTarget?: RefObject<View | null>;
 }) => {
   const [enabled, setEnabled] = useState(false);
   const sharedActiveIndex = useSharedValue(0);
@@ -156,7 +158,8 @@ const AIComplimentSection = ({
         }}
       >
         <BlurView
-          experimentalBlurMethod="dimezisBlurView"
+          blurMethod="dimezisBlurView"
+          blurTarget={blurTarget}
           intensity={100}
           style={styles.blurContainer}
           tint="default"

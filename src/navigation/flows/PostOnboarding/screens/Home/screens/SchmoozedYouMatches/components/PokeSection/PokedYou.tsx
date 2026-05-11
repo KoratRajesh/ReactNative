@@ -10,10 +10,10 @@ import { MatchProfile, SyMiniViewProfile } from '@api/v3/matches/types';
 import { colors, dimensions } from '@foundation';
 import { gradientColors, gradientProps, styles } from './styles';
 
-import { BlurView } from 'expo-blur';
+import { BlurTargetView, BlurView } from 'expo-blur';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
+import React, { useRef } from 'react';
 import { getAge } from '@utils';
 import { ActiveTag } from '../MatchMetaData/MatchMetaData';
 
@@ -64,127 +64,16 @@ const PokedYou = ({
         contentContainerStyle={styles.pokedYouScrollContent}
         showsHorizontalScrollIndicator={false}
       >
-        {data.slice(0, 6).map((item, index) => {
-          const shouldRenderBlurView = index >= 5;
-          const isVerified = item.otherUserProfile.isProfileVerified;
-          return (
-            <React.Fragment
-              key={item.otherUserProfile.userId + index.toString()}
-            >
-              {index > 0 && index < data.length && (
-                <View key={index.toString()} style={{ width: dimensions[4] }} />
-              )}
-              <Pressable
-                onPress={() => {
-                  if (shouldRenderBlurView) {
-                    return;
-                  }
-                  navigateToMatchScreen(index, item);
-                }}
-              >
-                <ImageBackground
-                  key={item.otherUserProfile.userId + index.toString()}
-                  imageStyle={styles.pokedYouImageStyle}
-                  style={styles.pokedYouImageBackground}
-                  source={{
-                    uri: item.otherUserProfile.profilePhotoUrl,
-                  }}
-                >
-                  <Show fallback={null} when={shouldRenderBlurView}>
-                    <ItemBlurView
-                      seeAllPokedYou={seeAllPokedYou}
-                      totalProfiles={data.length}
-                    />
-                  </Show>
-
-                  <LinearGradient
-                    colors={gradientColors.pokedYouImage}
-                    style={styles.pokedYouImageGradient}
-                    {...gradientProps.pokedYouImage}
-                  >
-                    <View style={styles.imageSpacer} />
-                    <View>
-                      <View style={styles.pokedYouNameContainer}>
-                        <StyledText style={styles.nameText} variant="h3">
-                          {item.otherUserProfile.firstName},{' '}
-                          {getAge(new Date(item.otherUserProfile.dob))}
-                        </StyledText>
-                        <Show when={isVerified}>
-                          <FastImage
-                            source={require('@images/profile-verification-screen/verified-icon.webp')}
-                            style={styles.verifiedIcon}
-                          />
-                        </Show>
-                      </View>
-
-                      <ScrollView
-                        horizontal
-                        nestedScrollEnabled
-                        contentContainerStyle={styles.tagsScrollContent}
-                        scrollEventThrottle={16}
-                        showsHorizontalScrollIndicator={false}
-                      >
-                        {!!item.otherUserProfile?.activityStatus && (
-                          <ActiveTag
-                            title={item.otherUserProfile.activityStatus || ''}
-                          />
-                        )}
-                        {(item.matchProfileHighlights || []).map(
-                          (_item, index) => {
-                            return (
-                              <Pressable
-                                key={_item.text}
-                                style={[
-                                  styles.tagItem,
-                                  !item.otherUserProfile?.activityStatus &&
-                                  !index
-                                    ? styles.tagItemFirst
-                                    : styles.tagItemNotFirst,
-                                  styles.pokedYouTagItemBlack,
-                                ]}
-                              >
-                                {!!_item.iconUrl && (
-                                  <FastImage
-                                    source={{ uri: _item.iconUrl }}
-                                    style={{
-                                      height: dimensions[3],
-                                      width: dimensions[3],
-                                    }}
-                                  />
-                                )}
-                                <StyledText
-                                  style={styles.tagText}
-                                  variant="c1-m"
-                                >
-                                  {_item.text}
-                                </StyledText>
-                              </Pressable>
-                            );
-                          }
-                        )}
-                      </ScrollView>
-                    </View>
-
-                    <View style={styles.pokedYouMessageContainer}>
-                      <StyledText
-                        numberOfLines={3}
-                        style={{ color: colors.primary.blueShadesBlue_1 }}
-                        variant="b2-m"
-                      >
-                        {item.matchUserActions.pokeNote}
-                      </StyledText>
-                    </View>
-                    {/* {item.isOracleMatch ? (
-                      <View style={styles.matchMakerTag}>
-                        <MatchMakerIcon size={12} />
-                      </View>
-                    ) : null} */}
-                  </LinearGradient>
-                </ImageBackground>
-              </Pressable>
-            </React.Fragment>
-          );
-        })}
+        {data.slice(0, 6).map((item, index) => (
+          <PokedYouCard
+            key={item.otherUserProfile.userId + index.toString()}
+            data={data}
+            index={index}
+            item={item}
+            navigateToMatchScreen={navigateToMatchScreen}
+            seeAllPokedYou={seeAllPokedYou}
+          />
+        ))}
       </ScrollView>
     </View>
   );
@@ -192,16 +81,140 @@ const PokedYou = ({
 
 export default React.memo(PokedYou);
 
+const PokedYouCard = ({
+  item,
+  index,
+  data,
+  seeAllPokedYou,
+  navigateToMatchScreen,
+}: {
+  item: SyMiniViewProfile;
+  index: number;
+  data: SyMiniViewProfile[];
+  seeAllPokedYou: () => void;
+  navigateToMatchScreen: (index: number, item?: MatchProfile) => void;
+}) => {
+  const blurTargetRef = useRef<View>(null);
+  const shouldRenderBlurView = index >= 5;
+  const isVerified = item.otherUserProfile.isProfileVerified;
+  return (
+    <>
+      {index > 0 && index < data.length && (
+        <View style={{ width: dimensions[4] }} />
+      )}
+      <Pressable
+        onPress={() => {
+          if (shouldRenderBlurView) {
+            return;
+          }
+          navigateToMatchScreen(index, item);
+        }}
+      >
+        <BlurTargetView ref={blurTargetRef} style={styles.pokedYouImageBackground}>
+          <ImageBackground
+            imageStyle={styles.pokedYouImageStyle}
+            style={styles.pokedYouImageBackground}
+            source={{
+              uri: item.otherUserProfile.profilePhotoUrl,
+            }}
+          >
+            <LinearGradient
+              colors={gradientColors.pokedYouImage}
+              style={styles.pokedYouImageGradient}
+              {...gradientProps.pokedYouImage}
+            >
+              <View style={styles.imageSpacer} />
+              <View>
+                <View style={styles.pokedYouNameContainer}>
+                  <StyledText style={styles.nameText} variant="h3">
+                    {item.otherUserProfile.firstName},{' '}
+                    {getAge(new Date(item.otherUserProfile.dob))}
+                  </StyledText>
+                  <Show when={isVerified}>
+                    <FastImage
+                      source={require('@images/profile-verification-screen/verified-icon.webp')}
+                      style={styles.verifiedIcon}
+                    />
+                  </Show>
+                </View>
+
+                <ScrollView
+                  horizontal
+                  nestedScrollEnabled
+                  contentContainerStyle={styles.tagsScrollContent}
+                  scrollEventThrottle={16}
+                  showsHorizontalScrollIndicator={false}
+                >
+                  {!!item.otherUserProfile?.activityStatus && (
+                    <ActiveTag
+                      title={item.otherUserProfile.activityStatus || ''}
+                    />
+                  )}
+                  {(item.matchProfileHighlights || []).map((_item, idx) => (
+                    <Pressable
+                      key={_item.text}
+                      style={[
+                        styles.tagItem,
+                        !item.otherUserProfile?.activityStatus && !idx
+                          ? styles.tagItemFirst
+                          : styles.tagItemNotFirst,
+                        styles.pokedYouTagItemBlack,
+                      ]}
+                    >
+                      {!!_item.iconUrl && (
+                        <FastImage
+                          source={{ uri: _item.iconUrl }}
+                          style={{
+                            height: dimensions[3],
+                            width: dimensions[3],
+                          }}
+                        />
+                      )}
+                      <StyledText style={styles.tagText} variant="c1-m">
+                        {_item.text}
+                      </StyledText>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              </View>
+
+              <View style={styles.pokedYouMessageContainer}>
+                <StyledText
+                  numberOfLines={3}
+                  style={{ color: colors.primary.blueShadesBlue_1 }}
+                  variant="b2-m"
+                >
+                  {item.matchUserActions.pokeNote}
+                </StyledText>
+              </View>
+            </LinearGradient>
+          </ImageBackground>
+        </BlurTargetView>
+        <Show fallback={null} when={shouldRenderBlurView}>
+          <ItemBlurView
+            blurTarget={blurTargetRef}
+            seeAllPokedYou={seeAllPokedYou}
+            totalProfiles={data.length}
+          />
+        </Show>
+      </Pressable>
+    </>
+  );
+};
+
 const ItemBlurView = ({
   seeAllPokedYou,
   totalProfiles,
+  blurTarget,
 }: {
   seeAllPokedYou: () => void;
   totalProfiles: number;
+  blurTarget?: React.RefObject<View | null>;
 }) => {
   return (
     <BlurView
-      experimentalBlurMethod="dimezisBlurView"
+      blurMethod="dimezisBlurView"
+      blurTarget={blurTarget}
       style={styles.blurView}
       tint="dark"
     >

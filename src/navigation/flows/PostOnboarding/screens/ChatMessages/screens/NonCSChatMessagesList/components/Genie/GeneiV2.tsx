@@ -123,6 +123,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       clearAiHelperCallback,
       source,
       logGeneiDebuggingEvent,
+      blurTarget,
     },
     ref
   ) => {
@@ -846,6 +847,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
       >
         <BlurView
           blurMethod="dimezisBlurView"
+          blurTarget={blurTarget}
           intensity={50}
           style={styles.geneiBlurView}
           tint="dark"

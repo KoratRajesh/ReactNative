@@ -1691,7 +1691,7 @@ const NewGenieView = forwardRef<
           >
             {!!messages.length && (
               <BlurView
-                experimentalBlurMethod="dimezisBlurView"
+                blurMethod="dimezisBlurView"
                 intensity={Platform.OS === 'ios' ? 10 : 1}
                 tint="default"
                 style={{

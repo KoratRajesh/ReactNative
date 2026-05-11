@@ -1,7 +1,7 @@
 import { Chip, PrimaryButton, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useEffect, useState } from 'react';
+import React, { RefObject, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { BlurView } from 'expo-blur';
@@ -21,6 +21,7 @@ type Props = {
   onLangugageSave?: () => void;
   isSettingLanguage?: boolean;
   onClose: () => void;
+  blurTarget?: RefObject<View | null>;
 };
 
 const LanguageSelectorModal = React.memo(
@@ -31,6 +32,7 @@ const LanguageSelectorModal = React.memo(
     languages,
     isSettingLanguage,
     onClose,
+    blurTarget,
   }: Props) => {
     const [showList, setShowList] = useState(false);
     useEffect(() => {
@@ -69,7 +71,8 @@ const LanguageSelectorModal = React.memo(
         <Pressable style={styles.bgWrap} onPress={onClose}>
           <LinearGradient colors={gradientColors} style={styles.bgWrap} />
           <BlurView
-            experimentalBlurMethod="dimezisBlurView"
+            blurMethod="dimezisBlurView"
+            blurTarget={blurTarget}
             intensity={16}
             style={styles.bgWrap}
             tint="dark"

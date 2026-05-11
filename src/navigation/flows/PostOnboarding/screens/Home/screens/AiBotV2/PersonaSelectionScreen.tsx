@@ -338,8 +338,8 @@ const PersonaSelectionScreen = () => {
           >
             {Platform.OS === 'ios' && (
               <BlurView
+                blurMethod="dimezisBlurView"
                 blurReductionFactor={10}
-                experimentalBlurMethod="dimezisBlurView"
                 intensity={10}
                 style={styles.blurViewStyle}
               />

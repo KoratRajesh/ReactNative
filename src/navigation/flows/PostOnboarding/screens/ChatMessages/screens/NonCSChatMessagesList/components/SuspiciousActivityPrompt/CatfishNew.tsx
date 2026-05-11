@@ -3,7 +3,7 @@ import { WarningIcon } from '@components/oasis/Icon/utils';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import React, { useEffect } from 'react';
+import React, { RefObject, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -13,11 +13,13 @@ import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/compo
 interface Props {
   onClickIgnore: () => void;
   onClickReport: () => Promise<void>;
+  blurTarget?: RefObject<View | null>;
 }
 
 const CatfishNew = ({
   onClickIgnore: _onClickIgnore,
   onClickReport,
+  blurTarget,
 }: Props) => {
   const { isLoading } = useBlockUserMutation({});
   const [userReported, setUserReported] = React.useState(false);
@@ -70,7 +72,8 @@ const CatfishNew = ({
     <>
       <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
         <BlurView
-          experimentalBlurMethod="dimezisBlurView"
+          blurMethod="dimezisBlurView"
+          blurTarget={blurTarget}
           style={StyleSheet.absoluteFill}
           tint="dark"
         />

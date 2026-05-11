@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
+import { RefObject } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -27,6 +28,7 @@ interface SelectionMenuProps {
   isMenuOpen: boolean;
   isMenuRendered: boolean;
   toggleMenu: () => void;
+  blurTarget?: RefObject<View | null>;
   onPressPeopleFinder: (action: 'search' | 'card') => void;
   onPressMatchMaker: (
     interview_type: 'about_me' | 'ideal_match',
@@ -295,6 +297,7 @@ const SelectionMenu: React.FC<SelectionMenuProps> = ({
   animatedCardsContainerStyle,
   leftCardAnimatedStyle,
   rightCardAnimatedStyle,
+  blurTarget,
 }) => {
   if (!isMenuRendered) return null;
 
@@ -305,7 +308,8 @@ const SelectionMenu: React.FC<SelectionMenuProps> = ({
     >
       <Pressable style={StyleSheet.absoluteFill} onPress={toggleMenu}>
         <BlurView
-          experimentalBlurMethod="dimezisBlurView"
+          blurMethod="dimezisBlurView"
+          blurTarget={blurTarget}
           intensity={25}
           style={styles.bgGradient}
           tint="light"

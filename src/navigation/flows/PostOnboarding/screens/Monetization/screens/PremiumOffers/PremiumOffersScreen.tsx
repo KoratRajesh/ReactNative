@@ -649,7 +649,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
                 <View style={styles.offInfoWrap}>
                   <View style={styles.premiumIconWrap}>
                     <BlurView
-                      experimentalBlurMethod="dimezisBlurView"
+                      blurMethod="dimezisBlurView"
                       intensity={10}
                       style={styles.overlay}
                       tint="systemChromeMaterialLight"

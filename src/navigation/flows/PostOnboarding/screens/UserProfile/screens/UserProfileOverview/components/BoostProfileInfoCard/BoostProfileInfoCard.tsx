@@ -1,20 +1,22 @@
 import { ClockIcon, PrimaryButton, Show, StyledText } from '@components';
 import { useProfileBoostQuery, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useEffect, useState } from 'react';
+import { RefObject, useEffect, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { BlurView } from 'expo-blur';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import styles from './styles';
 
 const BoostProfileInfoCard = ({
   onClickBoost,
   title,
+  blurTarget,
 }: {
   onClickBoost: () => void;
   title?: string;
+  blurTarget?: RefObject<View | null>;
 }) => {
   const { data: profileBoostData } = useProfileBoostQuery({});
   const { data: profilePhoto } = useUserDetailsQuery({
@@ -46,7 +48,8 @@ const BoostProfileInfoCard = ({
 
   return (
     <BlurView
-      experimentalBlurMethod="dimezisBlurView"
+      blurMethod="dimezisBlurView"
+      blurTarget={blurTarget}
       style={styles.blurViewWrap}
     >
       <Pressable
