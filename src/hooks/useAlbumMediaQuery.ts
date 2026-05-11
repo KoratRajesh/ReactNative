@@ -53,21 +53,30 @@ const useAlbumMediaQuery = ({
         });
         const list = [] as GalleryMediaItem[];
 
-        for (const a of data.assets) {
-          const asset = {
-            id: a.id,
-            fileName: a.filename,
-            uri: a.uri,
-            height: a.height,
-            width: a.width,
-          };
-          if (Platform.OS === 'ios') {
-            const hash = a.uri.replace('ph://', '').split('/')[0];
-            const ext = 'jpg';
-            const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
-            asset.uri = changedUri;
+        if (Platform.OS === 'ios') {
+          const assetInfos = await Promise.all(
+            data.assets.map((a) => MediaLibrary.getAssetInfoAsync(a))
+          );
+          for (let i = 0; i < data.assets.length; i++) {
+            const a = data.assets[i];
+            list.push({
+              id: a.id,
+              fileName: a.filename,
+              uri: assetInfos[i].localUri ?? a.uri,
+              height: a.height,
+              width: a.width,
+            });
           }
-          list.push(asset);
+        } else {
+          for (const a of data.assets) {
+            list.push({
+              id: a.id,
+              fileName: a.filename,
+              uri: a.uri,
+              height: a.height,
+              width: a.width,
+            });
+          }
         }
         return {
           assets: list,

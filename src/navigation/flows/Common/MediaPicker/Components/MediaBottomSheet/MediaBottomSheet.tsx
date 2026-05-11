@@ -4,6 +4,7 @@ import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ActivityIndicator,
   Dimensions,
+  Image,
   Linking,
   Pressable,
   StyleSheet,
@@ -36,7 +37,6 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { GalleryMediaItem } from '@hooks';
-import { Image } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { ReduceMotion } from 'react-native-reanimated';

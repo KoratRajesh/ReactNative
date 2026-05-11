@@ -1,9 +1,9 @@
-import { InfoIcon, PrimaryButton, StyledText, TextInput } from '@components';
+import { InfoIcon, PrimaryButton, StyledText } from '@components';
 import { Keyboard, View, TextInput as RNTextInput } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 import { useRef, useState } from 'react';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { colors } from '@foundation';
 
 const MAX_LENGTH: number = 20;
@@ -42,29 +42,20 @@ const AddYourOwnInterest = ({ onPressSave, onError }: Props) => {
     }
   };
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
-
-  const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
-  };
-  const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
-  };
-
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h4">Add a custom interest</StyledText>
       <View style={styles.insideContent}>
         <View style={styles.inputRow}>
           <View style={styles.emojiButton}>
-            <TextInput
+            <BottomSheetTextInput
               style={styles.emojiInput}
               value={emoji}
               onChangeText={onEmojiInputChange}
             />
           </View>
           <View style={styles.inputContainer}>
-            <TextInput
+            <BottomSheetTextInput
               ref={inputRef}
               autoFocus
               maxLength={MAX_LENGTH}
@@ -72,9 +63,7 @@ const AddYourOwnInterest = ({ onPressSave, onError }: Props) => {
               placeholder={'Calligraphy'}
               style={styles.textInput}
               value={interest}
-              onBlur={blurHandler}
               onChangeText={onChangeText}
-              onFocus={focusHandler}
             />
             <View
               style={[

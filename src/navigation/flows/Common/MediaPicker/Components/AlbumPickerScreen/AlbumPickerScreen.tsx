@@ -4,7 +4,6 @@ import {
   ActivityIndicator,
   Image,
   Linking,
-  Platform,
   Pressable,
   View,
 } from 'react-native';
@@ -75,16 +74,11 @@ const AlbumPickerScreen = () => {
           return null;
         }
 
-        let assetUri = a.assets[0].uri;
-        if (Platform.OS === 'ios') {
-          const hash = a.assets[0].uri.replace('ph://', '').split('/')[0];
-          const ext = 'jpg';
-          const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
-          assetUri = changedUri;
-        }
+        const info = await MediaLibrary.getAssetInfoAsync(a.assets[0]);
+        const assetUri = info.localUri ?? a.assets[0].uri;
 
         return {
-          albumAsset: a.assets.length > 0 ? assetUri ?? '' : '',
+          albumAsset: a.assets.length > 0 ? assetUri : '',
           albumId: album.id,
           albumName: album.title,
           count: album.assetCount,
