@@ -444,6 +444,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const onPressUnlike = useCallback(
     (insight: MemeInsight) => {
+      setSelectedInsightFeedback(insight);
       if (insight?.status === 'NOT_RELATABLE') {
         insightFeedbackSheetRef.current?.present();
         return;
@@ -602,6 +603,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const shareSheetRef = useRef<BottomSheetRef>(null);
   const [selectedInsightShare, setSelectedInsightShare] =
+    useState<MemeInsight | null>(null);
+  const [selectedInsightFeedback, setSelectedInsightFeedback] =
     useState<MemeInsight | null>(null);
   const [showAddInsightModal, setShowAddInsightModal] = useState(false);
 
@@ -970,21 +973,23 @@ const MeetScreen = ({ navigation, route }: Props) => {
     [isFeedbackLoading, logMeetScreenEvent, updateOracleFeedbackMutation]
   );
 
-  const onSubmitInsightFeedback = useCallback((feedback: string) => {
-    console.log('====>>>', feedback);
-    // updateInsightFeedback({
-    //   insightId: insight.id,
-    //   interactionStatus: 'RELATABLE',
-    // });
-    insightFeedbackSheetRef.current?.dismiss();
-    // TODO: call api to submit insight feedback and onSuccess show toast
-    // TODO: remove when set api call
-    Toast.show({
-      type: 'successToast',
-      text1: 'Feedback submitted!',
-      text2: 'Thanks for helping us improve',
-    });
-  }, []);
+  const onSubmitInsightFeedback = useCallback(
+    (feedback: string) => {
+      if (!selectedInsightFeedback) return;
+      updateInsightFeedback({
+        feedbackText: feedback.trim(),
+        insightId: selectedInsightFeedback.id,
+        interactionStatus: 'NOT_RELATABLE',
+      });
+      insightFeedbackSheetRef.current?.dismiss();
+      Toast.show({
+        type: 'successToast',
+        text1: 'Feedback submitted!',
+        text2: 'Thanks for helping us improve',
+      });
+    },
+    [selectedInsightFeedback, updateInsightFeedback]
+  );
 
   const onHideInsightDetailedFeedback = useCallback(() => {
     setShowInsightDetailedFeedback(false);
