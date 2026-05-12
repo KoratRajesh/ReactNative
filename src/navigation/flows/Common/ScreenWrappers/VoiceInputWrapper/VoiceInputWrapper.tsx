@@ -73,7 +73,7 @@ const sounds = {
   disconnectedSound: require('@assets/sounds/call_disconnected.mp3'),
 };
 
-const BOT_SERVER_URL = `https://vhagar.schmooze.tech/ai-voice/v1/bot/`;
+const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;
 const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
 
@@ -168,8 +168,6 @@ const VoiceInputWrapper = ({
 
   const { data: preferences, isFetched: isPreferencesFetched } =
     useMatchMakerPreferencesQuery();
-
-  console.log('VoiceInputWrapper rendered with preferences:', preferences);
 
   const introAnim = useSharedValue(0);
   const [isIntroFinished, setIsIntroFinished] = useState(false);
