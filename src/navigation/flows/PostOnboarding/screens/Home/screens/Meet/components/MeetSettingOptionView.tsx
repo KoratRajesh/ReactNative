@@ -1,16 +1,20 @@
-import { colors, dimensions } from '@foundation';
-import { ReloadIcon, StyledText } from '@components';
-import { FeedbackIcon } from '@components';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { ReloadIcon, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+
+import FastImage from '@d11/react-native-fast-image';
+import { FeedbackIcon } from '@components';
 import { memo } from 'react';
 
 const MeetSettingOptionView = ({
   onPressReset,
   onPressFeedback,
+  onPressChangeLanguage,
   isResetEnable,
 }: {
   onPressReset: () => void;
   onPressFeedback: () => void;
+  onPressChangeLanguage: () => void;
   isResetEnable: boolean;
 }) => {
   return (
@@ -34,6 +38,14 @@ const MeetSettingOptionView = ({
           >
             Reset Matchmaker voice data
           </StyledText>
+        </Pressable>
+        <View style={styles.divider} />
+        <Pressable style={styles.option} onPress={onPressChangeLanguage}>
+          <FastImage
+            source={require('@assets/images/user-profile-edit-screen/language.webp')}
+            style={{ aspectRatio: 1, width: 16 }}
+          />
+          <StyledText style={styles.optionText}>Language</StyledText>
         </Pressable>
         <View style={styles.divider} />
         <Pressable style={styles.option} onPress={onPressFeedback}>

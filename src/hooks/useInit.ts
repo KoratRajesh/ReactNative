@@ -239,7 +239,6 @@ const useInit = () => {
 
     return () => {
       unsubscribeNetInfo();
-      AnalyticsManager.stopRecording();
     };
   }, []);
 

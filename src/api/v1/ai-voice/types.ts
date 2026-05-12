@@ -23,10 +23,20 @@ type MatchMakerChatTurnResponse = {
   exchange_count: number;
 };
 
+interface UpdateMatchMakerPreferencesPayload extends BasePayload {
+  language: string;
+}
+
+type MatchMakerPreferencesResponse = {
+  language: string;
+};
+
 export {
   MatchMakerChatStartPayload,
   MatchMakerChatTurnPayload,
   MatchMakerChatEndPayload,
   MatchMakerChatStartResponse,
   MatchMakerChatTurnResponse,
+  UpdateMatchMakerPreferencesPayload,
+  MatchMakerPreferencesResponse,
 };
