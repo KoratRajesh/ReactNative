@@ -1,33 +1,26 @@
-import { Chip, PrimaryButton, StyledText } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, TouchableOpacity, View } from 'react-native';
+import { PrimaryButton, StyledText } from '@components';
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import styles from './styles';
-import { BlurView } from 'expo-blur';
+import { colors, dimensions } from '@foundation';
 
-const gradientColors = [
-  '#07273F3D',
-  '#07273F66',
-  '#07273F99',
-  '#051928D9',
-  '#041420',
-] as const;
+import FastImage from '@d11/react-native-fast-image';
+import { convertBase100ToHex } from '@utils';
+import styles from './styles';
 
 type Props = {
-  onLanguageListChage?: (languages: string[]) => void;
-  selectedLanguages?: string[];
+  onLanguageChange?: (language: string) => void;
+  selectedLanguage?: string;
   languages: string[];
-  onLangugageSave?: () => void;
+  onLanguageSave?: () => void;
   isSettingLanguage?: boolean;
   onClose: () => void;
 };
 
 const LanguageSelectorModal = React.memo(
   ({
-    onLanguageListChage,
-    selectedLanguages,
-    onLangugageSave,
+    onLanguageChange,
+    selectedLanguage,
+    onLanguageSave,
     languages,
     isSettingLanguage,
     onClose,
@@ -41,39 +34,27 @@ const LanguageSelectorModal = React.memo(
     }, []);
 
     const onPressChip = (language: string) => {
-      if (
-        language?.toLowerCase() === 'english' &&
-        selectedLanguages?.findIndex(
-          (lang) => lang?.toLowerCase() === 'english'
-        ) !== -1
-      ) {
-        return;
-      }
-      if (
-        selectedLanguages &&
-        selectedLanguages?.length >= 2 &&
-        selectedLanguages?.findIndex(
-          (lang) => lang?.toLowerCase() === language?.toLowerCase()
-        ) === -1
-      ) {
-        return;
-      }
-      const newSelectedLanguages = selectedLanguages?.includes(language)
-        ? selectedLanguages.filter((lang) => lang != language)
-        : [...(selectedLanguages || []), language];
-      onLanguageListChage?.(newSelectedLanguages);
+      onLanguageChange?.(selectedLanguage === language ? '' : language);
     };
 
     return (
       <View style={styles.wrapper}>
         <Pressable style={styles.bgWrap} onPress={onClose}>
-          <LinearGradient colors={gradientColors} style={styles.bgWrap} />
+          <View
+            style={[
+              styles.bgWrap,
+              {
+                backgroundColor: colors.common.black + convertBase100ToHex(60),
+              },
+            ]}
+          />
+          {/* <LinearGradient colors={gradientColors} style={styles.bgWrap} />
           <BlurView
             experimentalBlurMethod="dimezisBlurView"
             intensity={16}
             style={styles.bgWrap}
             tint="dark"
-          />
+          /> */}
         </Pressable>
         <View style={styles.contentWrap}>
           <FastImage
@@ -87,30 +68,68 @@ const LanguageSelectorModal = React.memo(
                 style={styles.languageIcon}
               />
               <StyledText style={styles.title}>
-                Which languages do you talk in?
+                Which language are you most comfortable with?
               </StyledText>
             </View>
             <View style={[styles.languageList, { opacity: showList ? 1 : 0 }]}>
-              {languages.map((language) => {
-                const isSelected = selectedLanguages?.includes(language);
+              {languages.map((language, index) => {
+                const isSelected = selectedLanguage === language;
                 const onPress = () => onPressChip(language);
                 return (
-                  <Chip
-                    key={language}
-                    isSelected={isSelected || false}
-                    label={language}
-                    onPress={onPress}
-                  />
+                  <React.Fragment key={language}>
+                    {index > 0 ? (
+                      <View
+                        style={{
+                          paddingHorizontal: dimensions[4],
+
+                          height: 0.3,
+                          width: '100%',
+                          backgroundColor: colors.divider.dividerBlueDiv,
+                        }}
+                      />
+                    ) : null}
+                    <TouchableOpacity
+                      activeOpacity={0.7}
+                      style={styles.languageRow}
+                      onPress={onPress}
+                    >
+                      <View
+                        style={[
+                          styles.radioOuter,
+                          isSelected ? styles.radioOuterSelected : undefined,
+                        ]}
+                      >
+                        {isSelected ? <View style={styles.radioInner} /> : null}
+                      </View>
+                      <StyledText
+                        style={styles.languageLabelSelected}
+                        variant="b1-m"
+                      >
+                        {language}
+                      </StyledText>
+                    </TouchableOpacity>
+                  </React.Fragment>
                 );
               })}
             </View>
           </View>
+          {selectedLanguage === 'Others' ? (
+            <View style={styles.othersNotice}>
+              <StyledText style={styles.othersNoticeText} variant="b2">
+                {`Regional languages aren't available yet.\nEnglish will be used by default.`}
+              </StyledText>
+            </View>
+          ) : null}
           <PrimaryButton
             iconPosition="right"
             isDisabled={isSettingLanguage || false}
             isLoading={isSettingLanguage || false}
-            label="Save language"
-            onPress={onLangugageSave}
+            label={
+              selectedLanguage === 'Others'
+                ? 'Continue in English'
+                : 'Save language'
+            }
+            onPress={onLanguageSave}
           />
         </View>
       </View>
