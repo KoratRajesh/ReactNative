@@ -163,7 +163,7 @@ const config: ExpoConfig = {
 
   plugins: [
     'expo-font',
-    'expo-audio',
+    // 'expo-audio',
     'expo-asset',
     'expo-secure-store',
     '@react-native-firebase/app',

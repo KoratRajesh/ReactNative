@@ -4,6 +4,7 @@ import {
   Dimensions,
   LayoutChangeEvent,
   Modal,
+  Platform,
   Pressable,
   View,
 } from 'react-native';
@@ -58,7 +59,7 @@ import IncognitoModeOffNudgeCard from './IncognitoModeOffNudgeCard';
 import remoteConfig from '@react-native-firebase/remote-config';
 import SYEmptyAiProfileCard from '../SYEmptyAiProfileCard';
 import TryPersonalMatchMaker from '../TryPersonalMatchMaker';
-import { getRecordingPermissionsAsync } from 'expo-audio';
+import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const IncognitoOffModal = lazy(() =>
@@ -455,7 +456,9 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const logMeetScreenEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
-      const { status: value } = await getRecordingPermissionsAsync();
+      const micPermission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
+      const permStatus = await check(micPermission);
+      const value = permStatus === RESULTS.GRANTED ? 'granted' : permStatus;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchMakerWidget,
         eventName,

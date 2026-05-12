@@ -14,6 +14,7 @@ import { ActivityIndicator, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import styles from './styles';
 import type { Props } from './types';
+import { TextInput } from 'react-native-gesture-handler';
 
 const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   const [reason, setReason] = useState('');
@@ -39,7 +40,12 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
       setIsDeleting(false);
     }
   };
-
+  const textInpuRef = React.useRef<TextInput | null>(null);
+  React.useEffect(() => {
+    setTimeout(() => {
+      textInpuRef.current?.focus();
+    }, 1000);
+  }, []);
   return (
     <Animated.View style={[styles.bottomSheetWrapper, animatedPaddingStyle]}>
       <View style={styles.titleWrapper}>
@@ -51,7 +57,7 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
         <StyledText variant="h4">Other reason</StyledText>
       </View>
       <TextArea
-        autoFocus
+        ref={textInpuRef}
         maxLength={180}
         placeholder="Write your reason..."
         placeholderTextColor={colors.typography.tDisabled}

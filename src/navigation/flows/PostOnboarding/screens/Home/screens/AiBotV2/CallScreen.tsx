@@ -53,10 +53,7 @@ import { colors, dimensions } from '@foundation';
 import { AIBotV2StackParamList } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  getRecordingPermissionsAsync,
-  requestRecordingPermissionsAsync,
-} from 'expo-audio';
+import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { CallTimeEnded, TwoLineStreamingText } from './components';
 import CryptoJS from 'crypto-js';
 import { EventRegister } from 'react-native-event-listeners';
@@ -241,7 +238,7 @@ const CallScreenContent = () => {
   const selectedAgent = personaScreenData[selectedAgentIndex];
   const hasShownAlert = useRef(false);
   const [isMicMuted, setIsMicMuted] = useState(false);
-  const { play, stop } = useSound({
+  const { play, stop, SoundPlayer } = useSound({
     enabled: isInternetReachable && !isCallLimitExausted,
   });
   const selectedLanguageRef = useRef<string>('');
@@ -698,14 +695,19 @@ const CallScreenContent = () => {
           return;
         }
         sessionStartedRefCurrent.current = true;
-        const { status: existingStatus, canAskAgain } =
-          await getRecordingPermissionsAsync();
+        const micPermission =
+          Platform.OS === 'ios'
+            ? PERMISSIONS.IOS.MICROPHONE
+            : PERMISSIONS.ANDROID.RECORD_AUDIO;
+        const existingStatus = await check(micPermission);
         let finalStatus = existingStatus;
-        if (finalStatus !== 'granted' && canAskAgain) {
-          const requestedStatus = await requestRecordingPermissionsAsync();
-          finalStatus = requestedStatus.status;
+        if (
+          existingStatus !== RESULTS.GRANTED &&
+          existingStatus !== RESULTS.BLOCKED
+        ) {
+          finalStatus = await request(micPermission);
         }
-        if (finalStatus === 'granted') {
+        if (finalStatus === RESULTS.GRANTED) {
           if (isCallLimitExausted) {
             sessionStartedRefCurrent.current = false;
             return;
@@ -1201,6 +1203,7 @@ const CallScreenContent = () => {
           }}
         />
       </Modal>
+      {SoundPlayer}
     </LinearGradient>
   );
 };

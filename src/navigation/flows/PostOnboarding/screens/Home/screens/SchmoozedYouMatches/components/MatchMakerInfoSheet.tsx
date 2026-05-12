@@ -1,5 +1,5 @@
 import { ArrowIcon, HighlightedText, Show, StyledText } from '@components';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,7 +12,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { getRecordingPermissionsAsync } from 'expo-audio';
+import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
 
 const MatchMakerInfoSheet = ({
   onPress,
@@ -117,7 +117,9 @@ const MatchMakerInfoSheet = ({
 
   const logMeetScreenEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
-      const { status: value } = await getRecordingPermissionsAsync();
+      const micPermission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
+      const permStatus = await check(micPermission);
+      const value = permStatus === RESULTS.GRANTED ? 'granted' : permStatus;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchMakerWidget,
         eventName,

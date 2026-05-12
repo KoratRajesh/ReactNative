@@ -6678,11 +6678,6 @@ expo-atlas@^0.4.0:
     serve-static "^1.15.0"
     stream-json "^1.8.0"
 
-expo-audio@~55.0.13:
-  version "55.0.14"
-  resolved "https://registry.yarnpkg.com/expo-audio/-/expo-audio-55.0.14.tgz#2a2b8f420eb860f15f2de9ffaedf21156139a889"
-  integrity sha512-Biy6ffKXrnKHgcWSVWLKVdWLNhV/pj1JWJeotY6nDR6fVe8mjXQDCvi6EbaSFPdffVHym6UB2siKzWUNSnG+kQ==
-
 expo-auth-session@~55.0.14:
   version "55.0.15"
   resolved "https://registry.yarnpkg.com/expo-auth-session/-/expo-auth-session-55.0.15.tgz#6bc6d14e2d54fe6ddc6c6ec04428b9528a3d8970"
@@ -11035,6 +11030,11 @@ react-native-pager-view@8.0.0:
   version "8.0.0"
   resolved "https://registry.yarnpkg.com/react-native-pager-view/-/react-native-pager-view-8.0.0.tgz#9a6cc7d8239d97581840fe51691f07320d1ce4f7"
   integrity sha512-oAwlWT1lhTkIs9HhODnjNNl/owxzn9DP1MbP+az6OTUdgbmzA16Up83sBH8NRKwrH8rNm7iuWnX1qMqiiWOLhg==
+
+react-native-permissions@^5.1.0:
+  version "5.5.1"
+  resolved "https://registry.yarnpkg.com/react-native-permissions/-/react-native-permissions-5.5.1.tgz#c262a3727f94700bcf2984893021f9c180bb8320"
+  integrity sha512-nTKFoj47b6EXNqbbg+8VFwBWMpxF1/UTbrNBLpXkWpt005pH4BeFv/NwpcC1iNhToKBrxQD+5kI0z6+kTYoYWA==
 
 react-native-reanimated-carousel@^4.0.2:
   version "4.0.3"

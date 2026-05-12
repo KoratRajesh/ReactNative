@@ -31,7 +31,7 @@ import {
   OracleCuratedForYouCategorie,
   Profile,
 } from '@api/v3/matches/types';
-import { Modal, Pressable, View, ViewToken } from 'react-native';
+import { Modal, Platform, Pressable, View, ViewToken } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -51,7 +51,7 @@ import {
   useOptionalTabBarVisibility,
   useTabBarScrollHandler,
 } from '../../providers/TabBarVisibilityProvider';
-import { getRecordingPermissionsAsync } from 'expo-audio';
+import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import FastImage from '@d11/react-native-fast-image';
 import { MetaInfoStorageKeys } from '@storage/keys';
 import NoMatchesState from './components/NoMatchesState';
@@ -281,7 +281,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
       eventName: string,
       properties?: Record<string, unknown>
     ) => {
-      const { status: value } = await getRecordingPermissionsAsync();
+      const micPermission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
+      const permStatus = await check(micPermission);
+      const value = permStatus === RESULTS.GRANTED ? 'granted' : permStatus;
       AnalyticsManager.logEvent({
         eventType,
         eventName,

@@ -42,7 +42,7 @@ import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AnimatedLottieView from 'lottie-react-native';
-import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio';
+import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
 import { CallIcon } from '@components/oasis/Icon/utils';
 import CryptoJS from 'crypto-js';
@@ -234,7 +234,7 @@ const VoiceInputWrapper = ({
   >('idle');
 
   const [isInternetReachable, setIsInternetReachable] = useState(true);
-  const { play, stop } = useSound({
+  const { play, stop, SoundPlayer } = useSound({
     enabled: isInternetReachable,
   });
 
@@ -880,17 +880,15 @@ const VoiceInputWrapper = ({
 
   const requestMicrophonePermission = useCallback(async () => {
     try {
-      const { status: existingStatus, canAskAgain } =
-        await getRecordingPermissionsAsync();
+      const micPermission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
+      const existingStatus = await check(micPermission);
       let finalStatus = existingStatus;
-
-      if (finalStatus !== 'granted' && canAskAgain) {
-        const requestedStatus = await requestRecordingPermissionsAsync();
-        finalStatus = requestedStatus.status;
+      if (existingStatus !== RESULTS.GRANTED && existingStatus !== RESULTS.BLOCKED) {
+        finalStatus = await request(micPermission);
       }
 
-      if (finalStatus === 'granted') {
-        if (existingStatus !== 'granted') {
+      if (finalStatus === RESULTS.GRANTED) {
+        if (existingStatus !== RESULTS.GRANTED) {
           onMicrophoneAccess?.(true);
         }
         return true;
@@ -908,8 +906,9 @@ const VoiceInputWrapper = ({
 
   const onToggleMic = useCallback(async () => {
     if (sessionStatus === 'idle' && !hasNavigatedRef.current) {
-      const { status: value } = await getRecordingPermissionsAsync();
-      onTapToSpeak?.({ microphone_access_status: value });
+      const micPermission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
+      const permStatus = await check(micPermission);
+      onTapToSpeak?.({ microphone_access_status: permStatus === RESULTS.GRANTED ? 'granted' : permStatus });
       setSessionStatus('connecting');
       const hasPermission = await requestMicrophonePermission();
       if (hasPermission) {
@@ -1485,6 +1484,7 @@ const VoiceInputWrapper = ({
           onLangugageSave={onLangugageSave}
         />
       </Modal> */}
+      {SoundPlayer}
     </ScreenFrame>
   );
 };

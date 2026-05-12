@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OnboardingFlowStackParamList } from '../../types';
 import { StyleSheet } from 'react-native';
@@ -9,7 +9,7 @@ import {
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
-import { getRecordingPermissionsAsync } from 'expo-audio';
+import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { FlowName } from '@api/v1/auth/types';
 import MatchMakerChatWrapper from '@navigation/flows/Common/ScreenWrappers/MatchMakerChatWrapper/MatchMakerChatWrapper';
 
@@ -33,7 +33,9 @@ const MatchMakerOnboardingChatScreen = ({ navigation, route }: Props) => {
 
   const logEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
-      const { status: value } = await getRecordingPermissionsAsync();
+      const micPermission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
+      const permStatus = await check(micPermission);
+      const value = permStatus === RESULTS.GRANTED ? 'granted' : permStatus;
       AnalyticsManager.logEvent({
         eventType,
         eventName,

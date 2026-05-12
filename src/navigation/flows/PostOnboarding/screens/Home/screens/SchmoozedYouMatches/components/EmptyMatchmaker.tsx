@@ -1,5 +1,5 @@
 import { PrimaryButton, StyledText } from '@components';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { colors, dimensions, GTMaruFont } from '@foundation';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,7 +15,7 @@ import {
 import { SchmoozedYouMatchesScreenNavigationProp } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { getRecordingPermissionsAsync } from 'expo-audio';
+import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
 
 const EmptyMatchmaker = () => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
@@ -116,7 +116,9 @@ const EmptyMatchmaker = () => {
 
   const logMeetScreenEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
-      const { status: value } = await getRecordingPermissionsAsync();
+      const micPermission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
+      const permStatus = await check(micPermission);
+      const value = permStatus === RESULTS.GRANTED ? 'granted' : permStatus;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchMakerWidget,
         eventName,
