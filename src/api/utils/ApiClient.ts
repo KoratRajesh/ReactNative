@@ -6,14 +6,15 @@ import { NetworkError, NetworkErrorHandler } from '@utils';
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
 import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
-import { getOtelUserAttributes } from '../../otel';
 
-import { rotateRefreshToken } from '@api';
-import remoteConfig from '@react-native-firebase/remote-config';
-import CryptoJS from 'crypto-js';
 import Constants from 'expo-constants';
+import CryptoJS from 'crypto-js';
 import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
+import { getOtelUserAttributes } from '../../otel';
+import { registerOtelRefreshGetter } from '../../otel';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { rotateRefreshToken } from '@api';
 
 const rotateRefreshTokenResponse = {
   lastRotateRefreshAuthToken: '',
@@ -203,7 +204,6 @@ const getRefreshTokenClosure = () => {
 const fetchRefreshToken = getRefreshTokenClosure();
 export { fetchRefreshToken };
 
-import { registerOtelRefreshGetter } from '../../otel';
 registerOtelRefreshGetter(() => _runningTokenRefreshPromise);
 
 const getDefaultExpiryTime = (): number => {
@@ -364,6 +364,7 @@ const ApiClient = async <TResponse>(
     if (remoteBaseUrl && remoteBaseUrl.includes('https://')) {
       baseUrl = remoteBaseUrl;
     }
+    baseUrl = 'https://vhagar.schmooze.tech';
     apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
     const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>

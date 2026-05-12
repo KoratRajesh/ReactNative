@@ -37,9 +37,14 @@ import {
   StyledGradientText,
   StyledText,
 } from '@components';
+import { LanguageSelectorModal, TwoLineStreamingText } from './components';
 import { StorageKeys, primitiveStorage } from '@storage';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useMatchMakerPreferencesQuery,
+  useUpdateMatchMakerPreferencesMutation,
+} from '@hooks/ai-voice';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { Audio } from 'expo-av';
@@ -52,7 +57,6 @@ import NetInfo from '@react-native-community/netinfo';
 import { PipecatClient } from '@pipecat-ai/client-js';
 import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import Tip from '@components/oasis/Tooltip/Tip';
-import { TwoLineStreamingText } from './components';
 import type { VoiceInputWrapperProps } from './types';
 import { fetchRefreshToken } from '@api/utils/ApiClient';
 import getClientSignature from '@api/utils/getClientSignature';
@@ -69,7 +73,7 @@ const sounds = {
   disconnectedSound: require('@assets/sounds/call_disconnected.mp3'),
 };
 
-const BOT_SERVER_URL = `https://drogon.schmooze.tech/ai-voice/v1/bot/`;
+const BOT_SERVER_URL = `https://vhagar.schmooze.tech/ai-voice/v1/bot/`;
 const ANIMATION_DURATION = 500;
 const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
 
@@ -161,12 +165,22 @@ const VoiceInputWrapper = ({
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
+
+  const { data: preferences, isFetched: isPreferencesFetched } =
+    useMatchMakerPreferencesQuery();
+
+  console.log('VoiceInputWrapper rendered with preferences:', preferences);
+
   const introAnim = useSharedValue(0);
   const [isIntroFinished, setIsIntroFinished] = useState(false);
   const button1Title = 'Chat';
   const button2Title = 'Talk';
 
   const onPressTalkToRiya = () => {
+    if (!preferences?.language) {
+      setShowLanguageSelectionModal(true);
+      return;
+    }
     onTalkToRiyaPress?.({ selected_cta: button2Title });
     introAnim.value = withTiming(1, { duration: ANIMATION_DURATION });
     setTimeout(() => {
@@ -327,35 +341,35 @@ const VoiceInputWrapper = ({
     };
   }, []);
 
-  /*
   const [showLanguageSelectionModal, setShowLanguageSelectionModal] =
     useState(false);
-  const { mutate: setGenieLanguageMutation, isLoading: isSettingLanguage } =
-    useSetGenieLanguage();
-  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([
-    'English',
-  ]);
-  const { data: languages = [] } = useFetchInitData({
-    select: (data) => data.frequentlySelectedLanguages,
-  });
+  const [selectedLanguage, setSelectedLanguage] = useState(
+    preferences?.language ?? 'English'
+  );
 
-  const onLangugageSave = useCallback(async () => {
-    if (selectedLanguages && selectedLanguages.length > 0) {
-      setGenieLanguageMutation(
-        { languages: selectedLanguages },
-        {
-          onSuccess: () => {
-            setShowLanguageSelectionModal(false);
-          },
-        }
-      );
+  const { mutate: updatePreferences, isPending: isSettingLanguage } =
+    useUpdateMatchMakerPreferencesMutation({
+      onSuccess: () => setShowLanguageSelectionModal(false),
+    });
+
+  const startCallWithLanguage = (language: string) => {
+    if (language !== selectedLanguage) {
+      setSelectedLanguage(language);
     }
-  }, [selectedLanguages, setGenieLanguageMutation]);
-
-  const onPressLanguage = () => {
-    setShowLanguageSelectionModal(true);
+    updatePreferences({ language });
+    setShowLanguageSelectionModal(false);
+    onTalkToRiyaPress?.({ selected_cta: button2Title });
+    introAnim.value = withTiming(1, { duration: ANIMATION_DURATION });
+    setTimeout(() => {
+      setIsIntroFinished(true);
+      onToggleMicRef.current();
+      onIntroFinished?.();
+    }, ANIMATION_DURATION);
   };
-  */
+
+  const onLanguageSave = () => {
+    startCallWithLanguage(selectedLanguage);
+  };
 
   const pipecatClientRef = useRef<PipecatClient | null>(null);
   const lottieRef = useRef<AnimatedLottieView>(null);
@@ -436,19 +450,20 @@ const VoiceInputWrapper = ({
       playRef.current(sounds.ringingSound);
 
       const authToken = await ensureFreshAuthToken();
-      const apiPath = BOT_SERVER_URL + 'reconnect';
-      const processedData = JSON.stringify({
+      const apiPath = BOT_SERVER_URL + 'start_bot';
+      const requestBody = {
         interview_type: type,
         session_id: sessionId.current,
         resume: isResume,
         meeting_from_flow:
           flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
-      });
+        language: selectedLanguage,
+      };
 
       const requestConfig: AxiosRequestConfig = {
         url: apiPath,
         method: 'POST',
-        data: processedData,
+        data: JSON.stringify(requestBody),
         headers: {
           'Content-Type': 'application/json',
         } as unknown as AxiosHeaders,
@@ -470,15 +485,9 @@ const VoiceInputWrapper = ({
       if (!isMountedRef.current || hasNavigatedRef.current) return;
 
       const data = (await pipecatClientRef.current.startBot({
-        endpoint: BOT_SERVER_URL + 'reconnect',
+        endpoint: BOT_SERVER_URL + 'start_bot',
         headers: new Headers(headers),
-        requestData: {
-          interview_type: type,
-          session_id: sessionId.current,
-          resume: isResume || false,
-          meeting_from_flow:
-            flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
-        },
+        requestData: requestBody,
       })) as {
         session_id: string;
         room_url: string;
@@ -500,7 +509,7 @@ const VoiceInputWrapper = ({
         setSessionStatus('idle');
       }
     }
-  }, [type, isResume, flow, onError]);
+  }, [type, isResume, flow, selectedLanguage, onError]);
 
   const endCall = useCallback(async () => {
     if (!pipecatClientRef.current) return;
@@ -790,17 +799,18 @@ const VoiceInputWrapper = ({
 
       const authToken = await ensureFreshAuthToken();
       const apiPath = BOT_SERVER_URL + 'start_bot';
-      const processedData = JSON.stringify({
+      const requestBody = {
         interview_type: type,
         resume: isResume,
         meeting_from_flow:
           flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
-      });
+        language: selectedLanguage,
+      };
 
       const requestConfig: AxiosRequestConfig = {
         url: apiPath,
         method: 'POST',
-        data: processedData,
+        data: JSON.stringify(requestBody),
         headers: {
           'Content-Type': 'application/json',
         } as unknown as AxiosHeaders,
@@ -824,12 +834,7 @@ const VoiceInputWrapper = ({
       const data = (await pipecatClientRef.current.startBot({
         endpoint: BOT_SERVER_URL + 'start_bot',
         headers: new Headers(headers),
-        requestData: {
-          interview_type: type,
-          resume: isResume,
-          meeting_from_flow:
-            flow === 'onboarding' ? 'onboarding' : 'matchmaker_tab',
-        },
+        requestData: requestBody,
       })) as {
         session_id: string;
         room_url: string;
@@ -852,7 +857,7 @@ const VoiceInputWrapper = ({
         setSessionStatus('idle');
       }
     }
-  }, [type, isResume, flow, onError]);
+  }, [type, isResume, flow, selectedLanguage, onError]);
 
   const showPermissionDeniedAlert = useCallback(() => {
     Alert.alert(
@@ -925,6 +930,11 @@ const VoiceInputWrapper = ({
     requestMicrophonePermission,
     startCall,
   ]);
+
+  const onToggleMicRef = useRef(onToggleMic);
+  useEffect(() => {
+    onToggleMicRef.current = onToggleMic;
+  }, [onToggleMic]);
 
   const onPressTapToTalk = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -1009,16 +1019,20 @@ const VoiceInputWrapper = ({
   const startedRef = useRef(false);
 
   useEffect(() => {
-    if (startAutomatically) {
+    if (startAutomatically && isPreferencesFetched) {
       if (!startedRef.current) {
         startedRef.current = true;
-        setTimeout(() => {
-          onToggleMic();
-        }, 500);
+        if (!preferences?.language) {
+          setShowLanguageSelectionModal(true);
+        } else {
+          setTimeout(() => {
+            onToggleMic();
+          }, 500);
+        }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startAutomatically]);
+  }, [startAutomatically, isPreferencesFetched, preferences]);
 
   const renderStatus = () => {
     if (sessionStatus === 'connecting') {
@@ -1470,7 +1484,7 @@ const VoiceInputWrapper = ({
           </TouchableOpacity>
         </View>
       </CenterModal>
-      {/* <Modal
+      <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1478,13 +1492,13 @@ const VoiceInputWrapper = ({
       >
         <LanguageSelectorModal
           isSettingLanguage={isSettingLanguage}
-          languages={languages}
-          selectedLanguages={selectedLanguages}
-          onClose={() => setShowLanguageSelectionModal(false)}
-          onLanguageListChage={setSelectedLanguages}
-          onLangugageSave={onLangugageSave}
+          languages={['English', 'Hindi', 'Others']}
+          selectedLanguage={selectedLanguage}
+          onClose={() => startCallWithLanguage('English')}
+          onLanguageChange={setSelectedLanguage}
+          onLanguageSave={onLanguageSave}
         />
-      </Modal> */}
+      </Modal>
     </ScreenFrame>
   );
 };

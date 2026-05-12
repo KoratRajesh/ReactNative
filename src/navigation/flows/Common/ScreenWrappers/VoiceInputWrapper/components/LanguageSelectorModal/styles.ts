@@ -1,10 +1,12 @@
 import { borderRadii, colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bgWrap: StyleSheet.absoluteFillObject,
+  // eslint-disable-next-line react-native/no-color-literals
   contentWrap: {
-    backgroundColor: colors.background.arcticBlue,
+    backgroundColor: '#071C2C',
     borderRadius: borderRadii.lg,
     gap: dimensions[6],
     paddingBottom: dimensions[5],
@@ -27,14 +29,53 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[4],
   },
+  languageLabel: {
+    color: colors.typography.tDisabled,
+    flex: 1,
+  },
+  languageLabelSelected: {
+    color: colors.common.white,
+  },
   languageList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: dimensions[3],
+    flexDirection: 'column',
     marginTop: dimensions[4],
     minHeight: 80,
   },
-  title: { color: colors.primary.yaleBlue },
+  languageRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+    paddingVertical: dimensions[3],
+  },
+  othersNotice: {
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.md,
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[3],
+  },
+  othersNoticeText: {
+    color: colors.common.white,
+    textAlign: 'center',
+  },
+  radioInner: {
+    backgroundColor: colors.background.tidalGreen,
+    borderRadius: 5,
+    height: 10,
+    width: 10,
+  },
+  radioOuter: {
+    alignItems: 'center',
+    borderColor: colors.typography.tDisabled,
+    borderRadius: 10,
+    borderWidth: 2,
+    height: 20,
+    justifyContent: 'center',
+    width: 20,
+  },
+  radioOuterSelected: {
+    borderColor: colors.background.tidalGreen,
+  },
+  title: { color: colors.typography.tDisabled },
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',
