@@ -17,7 +17,7 @@ import { Props } from './types';
 import { colors } from '@foundation';
 import { debounce } from '@utils';
 import styles from './styles';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 const UserEditHandleSheet = ({ closeSheet }: Props) => {
   const [name, setName] = useState('');
@@ -45,15 +45,15 @@ const UserEditHandleSheet = ({ closeSheet }: Props) => {
 
   const inputRef = useRef<RNTextinput>(null);
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
 
-  const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
-  };
+  // const focusHandler = () => {
+  //   shouldHandleKeyboardEvents.value = true;
+  // };
 
-  const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
-  };
+  // const blurHandler = () => {
+  //   shouldHandleKeyboardEvents.value = false;
+  // };
 
   const onChangeText = (item: string) => {
     if (!firstEditRef.current) {
@@ -107,9 +107,9 @@ const UserEditHandleSheet = ({ closeSheet }: Props) => {
               onSuccess={onPressSave}
             />
           }
-          onBlur={blurHandler}
+          // onBlur={blurHandler}
           onChangeText={onChangeText}
-          onFocus={focusHandler}
+          // onFocus={focusHandler}
         />
       </View>
     </View>

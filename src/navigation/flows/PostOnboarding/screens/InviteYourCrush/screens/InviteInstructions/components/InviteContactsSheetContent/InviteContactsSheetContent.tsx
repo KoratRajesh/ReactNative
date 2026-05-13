@@ -2,7 +2,7 @@ import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 // import SelectablePersonTile from '../SelectablePersonTile';
 
@@ -30,12 +30,12 @@ const InviteContactsSheetContent = ({ onSelect }: Props) => {
   //   const hasSelectedContacts = selectedContacts.data.size > 0;
   const contactList = contactPages?.pages.flat(1) || [];
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // shouldHandleKeyboardEvents.value = false;
   };
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // shouldHandleKeyboardEvents.value = true;
   };
 
   const debouncedSetSearchTerm = debounce(

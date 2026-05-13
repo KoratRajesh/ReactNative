@@ -1,6 +1,6 @@
 import { BaseButton, SearchBar, Show, StyledText } from '@components';
 import { constants, dimensions } from '@foundation';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import {
   ContactListQueryPageItem,
   sortChatRoomList,
@@ -40,12 +40,12 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   });
   const hasSelectedContacts = selectedChatrooms.data.size > 0;
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // shouldHandleKeyboardEvents.value = false;
   };
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // shouldHandleKeyboardEvents.value = true;
   };
 
   const { data: matchChatrooms = [] } = useChatListQuery({

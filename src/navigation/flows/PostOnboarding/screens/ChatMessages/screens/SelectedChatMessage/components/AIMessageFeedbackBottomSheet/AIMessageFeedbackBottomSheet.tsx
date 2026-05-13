@@ -9,7 +9,7 @@ import TextArea from '@navigation/flows/PostOnboarding/screens/UserProfile/scree
 import { View } from 'react-native';
 import { colors } from '@foundation';
 import styles from './styles';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useState } from 'react';
 
 const AIMessageFeedbackBottomSheet = ({ onClose }) => {
@@ -24,12 +24,12 @@ const AIMessageFeedbackBottomSheet = ({ onClose }) => {
    * Based on Bottom sheet keyboard handling guide for custom text inputs.
    * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
    */
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // shouldHandleKeyboardEvents.value = true;
   };
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // shouldHandleKeyboardEvents.value = false;
   };
 
   return (

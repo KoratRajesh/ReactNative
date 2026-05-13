@@ -1,6 +1,6 @@
 import { Fragment, ReactNode, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { Portal } from '@gorhom/portal';
 
 import { OuterShadowView, SearchBar, Show, StyledText } from '@components';
@@ -28,12 +28,12 @@ const BottomSheetSearchBar = ({ onSelect }: Props) => {
    * Based on Bottom sheet keyboard handling guide for custom text inputs.
    * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
    */
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // shouldHandleKeyboardEvents.value = true;
   };
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // shouldHandleKeyboardEvents.value = false;
   };
 
   const renderedList: ReactNode[] = [];

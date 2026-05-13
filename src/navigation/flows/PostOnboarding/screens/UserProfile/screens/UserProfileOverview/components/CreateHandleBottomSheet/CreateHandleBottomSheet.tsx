@@ -12,7 +12,7 @@ import {
 import { QueryKeyGenerator, debounce } from '@utils';
 
 import type { Props } from './types';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { queryClient } from '@providers';
 import FastImage from '@d11/react-native-fast-image';
@@ -72,12 +72,12 @@ const CreateHandleBottomSheet = ({
     }
   };
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // shouldHandleKeyboardEvents.value = true;
   };
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // shouldHandleKeyboardEvents.value = false;
   };
 
   return (

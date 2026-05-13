@@ -34,7 +34,11 @@ import {
 } from '@hooks';
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
 import { PhotoData, Props } from './types';
-import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import {
+  ImageManipulator,
+  SaveFormat,
+  manipulateAsync,
+} from 'expo-image-manipulator';
 import { StackActions, useRoute } from '@react-navigation/native';
 import {
   borderRadii,
@@ -989,20 +993,44 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const mappedPhotos = useMemo(
-    () =>
-      processedPhotos.map((item) => ({
-        ...item,
-        id: item.matchedImagePath,
-        uri: item.matchedImagePath,
-        height: 0,
-        width: 0,
-        fileName: item.matchedImagePath,
-        score: item.score,
-        photoTimestamp: item.photoTimestamp,
-      })),
-    [processedPhotos]
-  );
+  const [mappedPhotos, setMappedPhotos] = useState<GalleryMediaItem[]>([]);
+  useEffect(() => {
+    const resolveUris = async () => {
+      const resolved = await Promise.all(
+        processedPhotos.map(async (item) => {
+          let uri = item.matchedImagePath;
+          if (
+            Platform.OS === 'ios' &&
+            (uri.startsWith('ph://') || uri.startsWith('assets-library://'))
+          ) {
+            try {
+              const imageRef = await ImageManipulator.manipulate(
+                uri
+              ).renderAsync();
+              const result = await imageRef.saveAsync({
+                format: SaveFormat.JPEG,
+              });
+              uri = result.uri;
+            } catch {
+              // keep original URI if conversion fails
+            }
+          }
+          return {
+            ...item,
+            id: item.matchedImagePath,
+            uri,
+            height: 0,
+            width: 0,
+            fileName: item.matchedImagePath,
+            score: item.score,
+            photoTimestamp: item.photoTimestamp,
+          };
+        })
+      );
+      setMappedPhotos(resolved);
+    };
+    resolveUris();
+  }, [processedPhotos]);
 
   return (
     <>
@@ -1141,9 +1169,12 @@ const AIPhotoPicker = ({ navigation }: Props) => {
                     >
                       <FastImage
                         source={{
-                          uri: referenceImage?.startsWith('file://')
-                            ? referenceImage
-                            : 'file://' + referenceImage,
+                          uri:
+                            referenceImage?.startsWith('file://') ||
+                            referenceImage?.startsWith('assets-library://') ||
+                            referenceImage?.startsWith('ph://')
+                              ? referenceImage
+                              : 'file://' + referenceImage,
                         }}
                         style={{
                           width: dimensions[5],
@@ -1411,9 +1442,12 @@ const LoadingView = React.memo(
         <FastImage
           style={styles.referenceImage}
           source={{
-            uri: referenceImage.startsWith('file://')
-              ? referenceImage
-              : 'file://' + referenceImage,
+            uri:
+              referenceImage.startsWith('file://') ||
+              referenceImage.startsWith('assets-library://') ||
+              referenceImage.startsWith('ph://')
+                ? referenceImage
+                : 'file://' + referenceImage,
           }}
         />
         <FastImage

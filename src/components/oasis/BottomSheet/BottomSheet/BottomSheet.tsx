@@ -9,7 +9,7 @@ import Backdrop from '../Backdrop';
 import { ReduceMotion } from 'react-native-reanimated';
 import Show from '../../Show';
 import { dimensions } from '@foundation';
-import React, { forwardRef, useImperativeHandle, useRef } from 'react';
+import React, { memo, useImperativeHandle, useRef } from 'react';
 import styles from './styles';
 import { useBottomSheetBackHandler } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,21 +18,22 @@ const animationConfig = {
   ...ANIMATION_CONFIGS,
   reduceMotion: ReduceMotion.Never,
 };
-const BottomSheet = forwardRef<Ref, Props>(
-  (
-    {
-      backdropOpacity,
-      children,
-      snapPoints,
-      pressBehaviour = 'close',
-      disableBottomPadding = false,
-      paddingBottom = dimensions[8],
-      autoClose = true,
-      elevation,
-      ...props
-    },
-    ref
-  ) => {
+
+// React 19 ref-as-prop pattern: avoids the memo(forwardRef(...)) combination
+// that breaks ref forwarding in React 19 + New Architecture (RN 0.83+).
+const BottomSheet = memo(
+  ({
+    ref,
+    backdropOpacity,
+    children,
+    snapPoints,
+    pressBehaviour = 'close',
+    disableBottomPadding = false,
+    paddingBottom = dimensions[8],
+    autoClose = true,
+    elevation,
+    ...props
+  }: Props & { ref?: React.Ref<Ref> }) => {
     const internalRef = useRef<Ref>(null);
     const { bottom } = useSafeAreaInsets();
     const { handleSheetPositionChange } =
@@ -81,4 +82,4 @@ const BottomSheet = forwardRef<Ref, Props>(
   }
 );
 
-export default React.memo(BottomSheet);
+export default BottomSheet;

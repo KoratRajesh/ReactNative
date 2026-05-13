@@ -342,9 +342,12 @@ const MediaBottomSheet = ({
             <Pressable onPress={onChangeReferencePress}>
               <FastImage
                 source={{
-                  uri: referenceImage.includes('file://')
-                    ? referenceImage
-                    : 'file://' + referenceImage,
+                  uri:
+                    referenceImage.includes('file://') ||
+                    referenceImage.includes('assets-library://') ||
+                    referenceImage.includes('ph://')
+                      ? referenceImage
+                      : 'file://' + referenceImage,
                 }}
                 style={{
                   height: 24,

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { Portal } from '@gorhom/portal';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
@@ -32,12 +32,12 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
    * Based on Bottom sheet keyboard handling guide for custom text inputs.
    * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
    */
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // shouldHandleKeyboardEvents.value = true;
   };
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // shouldHandleKeyboardEvents.value = false;
   };
 
   return (

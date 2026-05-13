@@ -332,7 +332,9 @@ const AiPhotoPickerInstructions: React.FC = () => {
             justifyContent: 'space-between',
           }}
         >
-          <OutlinedText variant="h2">{'Pick one photo'}</OutlinedText>
+          <View style={{ flex: 1 }}>
+            <OutlinedText variant="h2">{'Pick one photo'}</OutlinedText>
+          </View>
           <AiStepProgressInfo completePercent={33} title="1/3" />
         </View>
       </View>

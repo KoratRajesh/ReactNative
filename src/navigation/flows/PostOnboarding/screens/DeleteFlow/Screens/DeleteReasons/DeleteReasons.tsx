@@ -129,7 +129,13 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
               navigation.goBack();
             }}
           />
-          <OutlinedText>Delete account</OutlinedText>
+          <View
+            style={{
+              flex: 1,
+            }}
+          >
+            <OutlinedText>Delete account</OutlinedText>
+          </View>
         </View>
         <FlatList
           data={deleteReasons}

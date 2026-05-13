@@ -8,7 +8,7 @@ import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import styles from './styles';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useState } from 'react';
 
 const TextArea = ({
@@ -26,14 +26,14 @@ const TextArea = ({
     ? colors.typography.blueDisabled
     : colors.primary.yaleBlue;
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
     setIsFocused(true);
-    shouldHandleKeyboardEvents.value = true;
+    // shouldHandleKeyboardEvents.value = true;
   };
   const blurHandler = () => {
     setIsFocused(false);
-    shouldHandleKeyboardEvents.value = false;
+    // shouldHandleKeyboardEvents.value = false;
   };
 
   return (

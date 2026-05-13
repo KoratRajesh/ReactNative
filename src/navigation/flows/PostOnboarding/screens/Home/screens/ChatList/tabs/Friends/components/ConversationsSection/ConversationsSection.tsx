@@ -9,6 +9,7 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import {
+  sortChatRoomList,
   useAIBotV2Personas,
   useAppAssets,
   useChatListQuery,
@@ -16,7 +17,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import type { MatchActionType, UserSentMessage } from '@types';
-import { ReactNode, useCallback, useRef } from 'react';
+import { ReactNode, useCallback, useMemo, useRef } from 'react';
 import { Pressable, TouchableOpacity, View } from 'react-native';
 import {
   ChatRoomTile,
@@ -71,10 +72,22 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     });
   }, [navigation]);
 
-  const { data: chatrooms = [] } = useChatListQuery({
+  const { data: nonEmptychatrooms = [] } = useChatListQuery({
     chatListType: 'friends',
     chatRoomType: 'nonEmpty',
   });
+  const { data: emptyChatrooms = [] } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'empty',
+  });
+  const chatrooms = useMemo(
+    () =>
+      sortChatRoomList([
+        ...(nonEmptychatrooms || []),
+        ...(emptyChatrooms || []),
+      ]),
+    [nonEmptychatrooms, emptyChatrooms]
+  );
 
   const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;

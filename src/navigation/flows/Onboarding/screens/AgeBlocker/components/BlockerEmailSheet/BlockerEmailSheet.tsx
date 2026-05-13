@@ -2,7 +2,7 @@ import { BaseButton, StyledText, TextInput } from '@components';
 import { View } from 'react-native';
 import { Props } from './types';
 import { useCallback, useState } from 'react';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import Toast from 'react-native-toast-message';
 
 const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
@@ -12,13 +12,13 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
    * Based on Bottom sheet keyboard handling guide for custom text inputs.
    * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
    */
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
-  const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
-  };
-  const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
-  };
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const focusHandler = () => {
+  //   shouldHandleKeyboardEvents.value = true;
+  // };
+  // const blurHandler = () => {
+  //   shouldHandleKeyboardEvents.value = false;
+  // };
 
   const onPress = () => {
     const emailMatch = isEmailMatch(email);
@@ -44,9 +44,9 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
         <TextInput
           autoFocus
           defaultValue={defaultValue}
-          onBlur={blurHandler}
+          // onBlur={blurHandler}
           onChangeText={setEmail}
-          onFocus={focusHandler}
+          // onFocus={focusHandler}
         />
       </View>
       <View style={{ marginLeft: 'auto' }}>

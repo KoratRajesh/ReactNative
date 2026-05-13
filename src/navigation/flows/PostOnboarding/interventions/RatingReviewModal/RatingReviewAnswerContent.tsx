@@ -5,13 +5,12 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useRatingReviewMutation } from '@hooks';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import TextArea from '../../screens/UserProfile/screens/UserProfileEdit/components/TextArea';
 import Toast from 'react-native-toast-message';
-
+import { Keyboard } from 'react-native';
 const RatingReviewAnswerContent = ({
   onPressBack,
   reason,
@@ -20,17 +19,26 @@ const RatingReviewAnswerContent = ({
   reason: string;
 }) => {
   const [answer, setAnswer] = useState('');
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
-  const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
-  };
-  const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
-  };
   const handleTextChange = (text: string) => {
     setAnswer(text);
   };
+  useEffect(() => {
+    const keyboardShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const keyboardHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+    return () => {
+      keyboardShowListener.remove();
+      keyboardHideListener.remove();
+    };
+  }, []);
 
   const onSubmit = () => {
     mutate({
@@ -46,12 +54,19 @@ const RatingReviewAnswerContent = ({
   };
 
   const { mutate } = useRatingReviewMutation({});
-
+  console.log('>>keyboardHeight', keyboardHeight);
+  const textAreaRef = useRef<TextArea>(null);
+  useEffect(() => {
+    setTimeout(() => {
+      textAreaRef.current?.focus();
+    }, 500);
+  }, []);
   return (
     <View
       style={{
         padding: 16,
         gap: dimensions[3],
+        marginBottom: keyboardHeight + dimensions[3],
       }}
     >
       <View
@@ -68,15 +83,13 @@ const RatingReviewAnswerContent = ({
         <StyledText variant="h3">{`Your feedback matters`}</StyledText>
       </View>
       <TextArea
-        autoFocus
+        ref={textAreaRef}
         multiline
         blurOnSubmit={false}
         numberOfLines={3}
         placeholder={`Help us to improve`}
         placeholderTextColor={colors.typography.onyx}
-        onBlur={blurHandler}
         onChangeText={handleTextChange}
-        onFocus={focusHandler}
       />
       <View
         style={{

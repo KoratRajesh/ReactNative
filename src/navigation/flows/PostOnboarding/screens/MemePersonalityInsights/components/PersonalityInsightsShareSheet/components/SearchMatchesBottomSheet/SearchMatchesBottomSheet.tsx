@@ -17,7 +17,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, View } from 'react-native';
 
 import { constants, dimensions } from '@foundation';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { ChatRoom } from '@types';
 import { debounce } from '@utils';
 import { FlatList } from 'react-native-gesture-handler';
@@ -53,12 +53,12 @@ Props) => {
   });
   const hasSelectedContacts = selectedChatrooms.data.size > 0;
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // shouldHandleKeyboardEvents.value = false;
   };
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // shouldHandleKeyboardEvents.value = true;
   };
 
   const { data: matchChatrooms = [] } = useChatListQuery({
