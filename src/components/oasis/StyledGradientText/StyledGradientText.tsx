@@ -75,6 +75,7 @@ const StyledGradientText = ({
     >
       {/* Invisible text to reserve space in layout */}
       <Text
+        allowFontScaling={false}
         numberOfLines={numberOfLines}
         style={[fontStyle, { opacity: 0, paddingRight: buffer, textAlign }]}
         onTextLayout={handleTextLayout}

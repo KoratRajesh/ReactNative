@@ -170,9 +170,11 @@ const TabBar = ({ navigation, state }: Props) => {
     const prevIndex = prevIndexRef.current;
     prevIndexRef.current = nextIndex;
 
+    const springConfig = { damping: 30, stiffness: 200, mass: 1 };
+
     if (nextIndex === -1) {
-      activeIndex.value = withSpring(-1);
-      ghostIndex.value = withSpring(-1);
+      activeIndex.value = withSpring(-1, springConfig);
+      ghostIndex.value = withSpring(-1, springConfig);
       return;
     }
 
@@ -183,24 +185,17 @@ const TabBar = ({ navigation, state }: Props) => {
 
     if (isWrapForward) {
       // Slide out to the right
-      activeIndex.value = withSpring(
-        totalTabs,
-        { damping: 20, stiffness: 200 },
-        () => {
-          activeIndex.value = 0;
-        }
-      );
+      activeIndex.value = withSpring(totalTabs, springConfig, () => {
+        activeIndex.value = 0;
+      });
       // Slide in from the left
       ghostIndex.value = -1;
-      ghostIndex.value = withSpring(0, { damping: 20, stiffness: 200 }, () => {
+      ghostIndex.value = withSpring(0, springConfig, () => {
         ghostIndex.value = -1;
       });
     } else {
-      activeIndex.value = withSpring(nextIndex, {
-        damping: 20,
-        stiffness: 200,
-      });
-      ghostIndex.value = withSpring(-1);
+      activeIndex.value = withSpring(nextIndex, springConfig);
+      ghostIndex.value = withSpring(-1, springConfig);
     }
   }, [activeIndex, ghostIndex, currentRouteName, group1Routes, group2Routes]);
 
@@ -217,7 +212,7 @@ const TabBar = ({ navigation, state }: Props) => {
 
     return {
       transform: [{ translateX }],
-      opacity: withSpring(isVisible ? 1 : 0),
+      opacity: withSpring(isVisible ? 1 : 0, { damping: 30, stiffness: 200, mass: 1 }),
       width: dynamicWidth,
     };
   });
@@ -242,7 +237,7 @@ const TabBar = ({ navigation, state }: Props) => {
 
     return {
       transform: [{ translateX }],
-      opacity: withSpring(isVisible ? 1 : 0),
+      opacity: withSpring(isVisible ? 1 : 0, { damping: 30, stiffness: 200, mass: 1 }),
       width: dynamicWidth,
     };
   });

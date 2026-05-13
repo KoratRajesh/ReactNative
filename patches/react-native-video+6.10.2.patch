@@ -1,0 +1,17 @@
+diff --git a/node_modules/react-native-video/android/src/main/java/com/brentvatne/common/react/VideoEventEmitter.kt b/node_modules/react-native-video/android/src/main/java/com/brentvatne/common/react/VideoEventEmitter.kt
+index 02b2922..ea50f50 100644
+--- a/node_modules/react-native-video/android/src/main/java/com/brentvatne/common/react/VideoEventEmitter.kt
++++ b/node_modules/react-native-video/android/src/main/java/com/brentvatne/common/react/VideoEventEmitter.kt
+@@ -288,9 +288,11 @@ class VideoEventEmitter {
+         }
+     }
+ 
++    private abstract class VideoEvent(surfaceId: Int, viewId: Int) : Event<VideoEvent>(surfaceId, viewId)
++
+     private class EventBuilder(private val surfaceId: Int, private val viewId: Int, private val dispatcher: EventDispatcher) {
+         fun dispatch(event: EventTypes, paramsSetter: (WritableMap.() -> Unit)? = null) =
+-            dispatcher.dispatchEvent(object : Event<Event<*>>(surfaceId, viewId) {
++            dispatcher.dispatchEvent(object : VideoEvent(surfaceId, viewId) {
+                 override fun getEventName() = "top${event.eventName.removePrefix("on")}"
+                 override fun getEventData() = Arguments.createMap().apply(paramsSetter ?: {})
+             })

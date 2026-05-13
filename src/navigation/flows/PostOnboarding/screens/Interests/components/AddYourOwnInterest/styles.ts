@@ -20,6 +20,7 @@ const styles = StyleSheet.create({
     width: 44,
   },
   emojiInput: {
+    textAlign: 'center',
     width: 50,
   },
   infoIcon: {
@@ -30,16 +31,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   inputRow: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
-    width: '100%',
   },
   insideContent: {
     gap: dimensions[6],
     width: '100%',
   },
   textInput: {
-    flex: 1,
+    // flex: 1,
   },
   warningContainer: {
     flexDirection: 'row',

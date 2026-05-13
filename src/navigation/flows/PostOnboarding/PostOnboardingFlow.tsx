@@ -2751,7 +2751,7 @@ const PostOnboardingFlow = () => {
       .doc(`${user?.userId ?? 0}`);
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
-      if (!doc.exists()) return;
+      if (!doc?.exists?.()) return;
       const data = doc.data();
       if (!data || !user) return;
 
@@ -3937,7 +3937,13 @@ const PostOnboardingFlow = () => {
           if (archivedList?.includes(user?.userId ?? 0)) {
             isArchiveUnread = true;
           } else if (chatroom.type === 'FRIEND') {
-            isFriendUnread = true;
+            if (
+              !!lastMessageDetails &&
+              lastMessageDetails.createdAt > lastReadTime &&
+              lastMessageDetails.senderId !== user?.userId
+            ) {
+              isFriendUnread = true;
+            }
           } else {
             if (lastMessageDetails?.senderId === 18868) {
               isBooUnread = true;
@@ -3990,7 +3996,13 @@ const PostOnboardingFlow = () => {
         if (archivedList?.includes(user?.userId ?? 0)) {
           isArchiveUnread = true;
         } else if (chatroom.type === 'FRIEND') {
-          isFriendUnread = true;
+          if (
+            !!lastMessageDetails &&
+            lastMessageDetails.createdAt > lastReadTime &&
+            lastMessageDetails.senderId !== user?.userId
+          ) {
+            isFriendUnread = true;
+          }
         } else {
           if (lastMessageDetails?.senderId === 18868) {
             isBooUnread = true;

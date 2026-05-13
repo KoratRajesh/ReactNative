@@ -23,7 +23,9 @@ const Header = ({ title, navigateToPrevScreen }: Props) => {
         }
         onPress={navigateToPrevScreen}
       />
-      <OutlinedText variant="h2-pro">{title}</OutlinedText>
+      <View style={styles.titleWrapper}>
+        <OutlinedText variant="h2-pro">{title}</OutlinedText>
+      </View>
       <View style={{ height: 36, aspectRatio: 1 }} />
     </View>
   );

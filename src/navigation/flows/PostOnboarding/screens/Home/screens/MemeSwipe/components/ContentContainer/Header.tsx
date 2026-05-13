@@ -105,7 +105,7 @@ const Header = React.memo(
           return;
         }
         query.get().then((doc) => {
-          if (doc && doc.exists()) {
+          if (doc && doc?.exists?.()) {
             const data = doc.data() as HeaderDataPropsRaw;
             if (!data) {
               return;

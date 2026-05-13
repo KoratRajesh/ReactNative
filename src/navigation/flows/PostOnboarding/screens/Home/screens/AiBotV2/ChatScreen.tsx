@@ -22,6 +22,7 @@ import {
   TouchableOpacity,
   UIManager,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -154,6 +155,7 @@ const ChatScreen = () => {
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
   const { selectedAgentIndex } = route.params;
   const userName = userData?.firstName ?? '';
+  const { width: windowWidth } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
   const selectedAgent = personaScreenData?.[selectedAgentIndex];
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -572,18 +574,15 @@ const ChatScreen = () => {
                 style={styles.personaImage}
               />
               <View style={styles.listHeaderTextContainer}>
-                <View
-                  style={{ alignItems: 'center', justifyContent: 'center' }}
+                <StyledGradientText
+                  colors={['#4D630C', '#7BA300', '#4D630C']}
+                  end={{ x: 1, y: 0 }}
+                  start={{ x: 0, y: 0 }}
+                  style={{ textAlign: 'center', width: windowWidth - dimensions[4] * 4 }}
+                  variant="h2"
                 >
-                  <StyledGradientText
-                    colors={['#4D630C', '#7BA300', '#4D630C']}
-                    end={{ x: 1, y: 0 }}
-                    start={{ x: 0, y: 0 }}
-                    variant="h2"
-                  >
-                    Hi, {userName}
-                  </StyledGradientText>
-                </View>
+                  Hi, {userName}
+                </StyledGradientText>
                 <StyledText style={styles.listHeaderSubtitle} variant="b2">
                   {selectedAgent?.personalityDetails?.introduction}
                 </StyledText>
@@ -599,7 +598,7 @@ const ChatScreen = () => {
         </AnimatedRunningGradientBorder>
       </View>
     ),
-    [selectedAgent, userName]
+    [selectedAgent, userName, windowWidth]
   );
 
   const keyExtractor = useCallback(

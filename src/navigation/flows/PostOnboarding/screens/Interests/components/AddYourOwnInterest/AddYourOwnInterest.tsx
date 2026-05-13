@@ -2,9 +2,9 @@ import { InfoIcon, PrimaryButton, StyledText } from '@components';
 import { Keyboard, View, TextInput as RNTextInput } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
-import { colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const MAX_LENGTH: number = 20;
 const MIN_LENGTH: number = 3;
@@ -41,6 +41,11 @@ const AddYourOwnInterest = ({ onPressSave, onError }: Props) => {
       inputRef.current?.focus();
     }
   };
+  useEffect(() => {
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 1000);
+  }, []);
 
   return (
     <View style={styles.wrapper}>
@@ -54,10 +59,20 @@ const AddYourOwnInterest = ({ onPressSave, onError }: Props) => {
               onChangeText={onEmojiInputChange}
             />
           </View>
-          <View style={styles.inputContainer}>
+          <View
+            style={{
+              flex: 1,
+              paddingHorizontal: 4,
+              borderWidth: 1,
+              borderRadius: 4,
+              justifyContent: 'center',
+              backgroundColor: colors.monoVariants.chillGrey_1,
+              borderColor: colors.divider.dividerWhiteDiv,
+            }}
+          >
             <BottomSheetTextInput
               ref={inputRef}
-              autoFocus
+              // autoFocus
               maxLength={MAX_LENGTH}
               numberOfLines={1}
               placeholder={'Calligraphy'}
