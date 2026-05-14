@@ -35,7 +35,7 @@
     "eas-build-post-install": "cd android && ./gradlew generateCodegenArtifactsFromSchema || true && cd .."
   },
   "dependencies": {
-    "@_schmoozedating/expo-liveness-detection": "^1.0.0",
+    "@_schmoozedating/expo-liveness-detection": "1.0.0",
     "@aws-sdk/client-s3": "^3.654.0",
     "@aws-sdk/lib-storage": "^3.540.0",
     "@aws-sdk/s3-request-presigner": "^3.556.0",
@@ -115,7 +115,6 @@
     "react-native-get-random-values": "~1.11.0",
     "react-native-hyperlink": "^0.0.22",
     "react-native-iap": "15.2.0",
-    "react-native-image-crop-picker": "^0.41.2",
     "react-native-in-app-review": "^4.3.3",
     "react-native-inappbrowser-reborn": "^3.7.0",
     "react-native-installer-package-name": "^1.0.0",

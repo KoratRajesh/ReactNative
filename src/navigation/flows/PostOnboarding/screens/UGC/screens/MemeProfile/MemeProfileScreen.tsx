@@ -165,46 +165,30 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     });
   }, [navigation, route.params.canGoBack, tabIndex]);
 
-  const overLimitVideoSelect = useRef(false);
-  const onLargeVideoSelected = () => {
-    overLimitVideoSelect.current = true;
-  };
-  const onAddMemes = useCallback(async () => {
+  const onAddMemes = useCallback(() => {
     const isUploadingFirstTime = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
     const maxFiles = isUploadingFirstTime ? 1 : 1;
-    const images = await getMemeFromGallery({
+    getMemeFromGallery({
       multiSelection: false,
       maxFiles,
-      canUploadVideo: data?.ugcUser.permissions.uploads.video,
-      onLargeVideoSelected: onLargeVideoSelected,
+      onComplete: (images) => {
+        if (!images.length) return;
+        setTimeout(() => {
+          navigation.navigate('MemeTagging', {
+            images: images.slice(0, maxFiles),
+            initialTabCallback: (index) => {
+              setTabIndex(index);
+              ugcGridRef.current?.refetch();
+            },
+          });
+        }, 0);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.UGCMyMemeScreen,
+          eventName: 'Upload a meme',
+        });
+      },
     });
-    if (overLimitVideoSelect.current) {
-      sizeLimitSheetRef.current?.present();
-      setTimeout(() => {
-        overLimitVideoSelect.current = false;
-      }, 500);
-      return;
-    }
-    if (!images) return;
-    setTimeout(() => {
-      navigation.navigate('MemeTagging', {
-        images: images.slice(0, maxFiles),
-        initialTabCallback: (index) => {
-          setTabIndex(index);
-          ugcGridRef.current?.refetch();
-        },
-      });
-    }, 0);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCMyMemeScreen,
-      eventName: 'Upload a meme',
-    });
-  }, [
-    data?.ugcUser.permissions.uploads.video,
-    data?.ugcUser.state,
-    getMemeFromGallery,
-    navigation,
-  ]);
+  }, [data?.ugcUser.state, getMemeFromGallery, navigation]);
 
   const onPressDuplicate = useCallback(() => {
     duplicateSheetRef.current?.dismiss();

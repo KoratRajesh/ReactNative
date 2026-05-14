@@ -2,7 +2,7 @@
 # yarn lockfile v1
 
 
-"@_schmoozedating/expo-liveness-detection@^1.0.0":
+"@_schmoozedating/expo-liveness-detection@1.0.0":
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/@_schmoozedating/expo-liveness-detection/-/expo-liveness-detection-1.0.0.tgz#a65443bf8bc8054610485b9ac77fadf540597cc5"
   integrity sha512-A2+0k3yS9uTQiOAzCi0HHJI3/S6iWzNAXkAHUtYtTm/NGFFin5dsBZ3xvkzdiEusDwmf8QeHMar4zU3wZIRrmw==
@@ -10958,11 +10958,6 @@ react-native-iap@15.2.0:
   version "15.2.0"
   resolved "https://registry.yarnpkg.com/react-native-iap/-/react-native-iap-15.2.0.tgz#42ba1ae0604bf802b5e6b0d930003b4326f18e04"
   integrity sha512-p3DM+Dg/lOucKNGUAW6Ssh1NPz4e7HsYYI7wblo4aIHxqjw0giPagypRcdEXXpI9b9sNf2quw1AbYVdQQogt2A==
-
-react-native-image-crop-picker@^0.41.2:
-  version "0.41.6"
-  resolved "https://registry.yarnpkg.com/react-native-image-crop-picker/-/react-native-image-crop-picker-0.41.6.tgz#de2c00102f4c934848fa11ff2335f29f5dc6b3e3"
-  integrity sha512-oyEVkiJX1cnjYJolQluOqXxz9xhLHrv+pyCs7+jA87yaa110/0jv1UCqxjVjxueKug7zk/UnjG7i9Ks1cGyLpA==
 
 react-native-in-app-review@^4.3.3:
   version "4.4.2"

@@ -12,7 +12,6 @@ import type { Props } from './types';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'react-native';
-import ImageCropPicker from 'react-native-image-crop-picker';
 import compressImageToMaxSize from '@utils/media/compressImageToMaxSize';
 
 const MediaCaptionScreen = ({ navigation, route }: Props) => {
@@ -31,15 +30,15 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
-  const toCropper = useCallback(async () => {
-    const croppedImage = await ImageCropPicker.openCropper({
-      cropping: true,
-      freeStyleCropEnabled: true,
-      mediaType: 'photo',
-      path: route.params.localImage,
+  const toCropper = useCallback(() => {
+    navigation.navigate('MediaPicker', {
+      maxLimit: 1,
+      isOnboarding: false,
+      onSelectPhotos: (photos: string[]) => {
+        if (photos[0]) setLocalImage(photos[0]);
+      },
     });
-    setLocalImage(croppedImage.path);
-  }, [route.params.localImage]);
+  }, [navigation]);
   return (
     <ScreenFrame colors={gradients.primaryBlack}>
       <KeyboardAdjustableFrame keyboardGap={8}>

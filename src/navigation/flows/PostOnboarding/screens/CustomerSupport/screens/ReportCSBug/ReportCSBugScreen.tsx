@@ -11,9 +11,9 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { Modal, Platform, Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { colors, dimensions, gridSystem } from '@foundation';
-import { createTextMessage, getImageFromGallery } from '@utils';
+import { createTextMessage } from '@utils';
 import {
   useCSChatRoomIdQuery,
   useCreateCSTicket,
@@ -67,30 +67,15 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
     }
   };
 
-  const onPressAddScreenshot = async () => {
-    try {
-      const image = await getImageFromGallery({
-        cropperOptions: {
-          ...(Platform.OS === 'ios' && {
-            height: 800,
-            width: 800,
-          }),
-        },
-      });
-      if (!image) return;
-      const localPath = image.path;
-      // const type = 'CHAT_IMAGE';
-      // const data = await uploadImageToS3({
-      //   type,
-      //   filePath: localPath,
-      // });
-      setQueryFormData({
-        ...queryFormData,
-        imageUri: localPath,
-      });
-    } catch (error) {
-      console.log('error', error);
-    }
+  const onPressAddScreenshot = () => {
+    navigation.navigate('MediaPicker', {
+      maxLimit: 1,
+      isOnboarding: false,
+      onSelectPhotos: (photos: string[]) => {
+        if (!photos.length) return;
+        setQueryFormData((prev) => ({ ...prev, imageUri: photos[0] }));
+      },
+    });
   };
 
   const onPressSend = () => {

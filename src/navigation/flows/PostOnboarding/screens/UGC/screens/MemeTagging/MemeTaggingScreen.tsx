@@ -313,7 +313,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }
   };
 
-  const onAddPress = async (action?: 'add' | 'update') => {
+  const onAddPress = (action?: 'add' | 'update') => {
     const isUploadingFirstTime =
       ugcProfile?.defaultPublishSections.length === 0;
     const maxAllowed = isUploadingFirstTime ? 1 : 1;
@@ -321,39 +321,37 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       maxAllowed - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);
     const maxFiles = action === 'update' ? maxAllowed : maxToSelect;
 
-    const images = await getMemeFromGallery({
+    getMemeFromGallery({
       multiSelection: false,
       maxFiles,
-      canUploadVideo: ugcProfile?.permissions?.uploads.video,
-      onLargeVideoSelected: () => {},
+      onComplete: (images) => {
+        if (!images.length) return;
+
+        const mapCopy = new Map(memeTaaggingData?.ugcMemes);
+        if (action === 'update') {
+          mapCopy.delete(memeTaaggingData?.currentMeme.identifier as number);
+        }
+
+        const maxKey = Math.max(...Array.from(mapCopy.keys()), -1);
+
+        images.slice(0, maxToSelect).forEach((image, index) => {
+          const nextKey = maxKey + 1 + index;
+          mapCopy.set(nextKey, setInitialMemeData(image, nextKey));
+        });
+
+        const keysArray = Array.from(mapCopy.keys());
+        queryClient.setQueryData<MemeTaggingData>(
+          QueryKeyGenerator.MemeTaggingData(),
+          (previousData: MemeTaggingData) => {
+            return {
+              ...previousData,
+              ugcMemes: mapCopy,
+              currentMeme: mapCopy.get(keysArray[0]) as TagMemeItemData,
+            };
+          }
+        );
+      },
     });
-    if (!images) return;
-
-    const mapCopy = new Map(memeTaaggingData?.ugcMemes);
-    if (action === 'update') {
-      mapCopy.delete(memeTaaggingData?.currentMeme.identifier as number);
-    }
-
-    // Find the maximum key in the map
-    const maxKey = Math.max(...Array.from(mapCopy.keys()), -1);
-
-    images.slice(0, maxToSelect).forEach((image, index) => {
-      // Generate the next key by adding 1 to the maximum key
-      const nextKey = maxKey + 1 + index;
-      mapCopy.set(nextKey, setInitialMemeData(image, nextKey));
-    });
-
-    const keysArray = Array.from(mapCopy.keys());
-    queryClient.setQueryData<MemeTaggingData>(
-      QueryKeyGenerator.MemeTaggingData(),
-      (previousData: MemeTaggingData) => {
-        return {
-          ...previousData,
-          ugcMemes: mapCopy,
-          currentMeme: mapCopy.get(keysArray[0]) as TagMemeItemData,
-        };
-      }
-    );
   };
 
   const onPressRemoveLastMeme = () => {

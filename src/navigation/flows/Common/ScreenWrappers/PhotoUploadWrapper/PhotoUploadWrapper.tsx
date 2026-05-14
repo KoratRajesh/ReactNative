@@ -17,7 +17,6 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   InstagramMediaItem,
-  useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
@@ -33,13 +32,7 @@ import firestore, {
   FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
 import { InitData, UserMedia, UserProfile } from '@types';
-import {
-  Logger,
-  QueryKeyGenerator,
-  debounce,
-  getAge,
-  getProfilePicFromGallery,
-} from '@utils';
+import { Logger, QueryKeyGenerator, debounce, getAge } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Modal, Pressable, View } from 'react-native';
 import {
@@ -94,8 +87,6 @@ const PhotoUploadScreen = ({
   const [isRearranging, setIsRearranging] = useState(false);
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
-  const { data: configData } = useFetchInitData({});
-
   // const { data: availableItems } = useFetchAvailableItems({});
 
   const { data: userData } = useUserDetailsQuery({
@@ -177,108 +168,6 @@ const PhotoUploadScreen = ({
   const [isInstagramScreenVisible, setIsInstagramScreenVisible] =
     useState(false);
   // const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
-
-  const uploadImageAndUpdate = useCallback(
-    async (imagepath: string) => {
-      updatePhoto({
-        local: imagepath,
-        status: 'loading',
-        uuid: selectedPhoto?.uuid ?? '',
-      });
-      try {
-        const data = await uploadImageToS3({
-          type: 'USER_PIC',
-          filePath: imagepath,
-        });
-        if (!data) {
-          return;
-        }
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.OnboardingPictures,
-          eventName: 'Pictures Uploaded - S3',
-          properties: {
-            url: data.url,
-            source:
-              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
-            onboarding_mode: userData?.flowName,
-          },
-        });
-        updatePhoto({
-          local: imagepath,
-          status: 'success',
-          cloudinary: data.url,
-          uuid: selectedPhoto?.uuid ?? '',
-        });
-      } catch (error) {
-        addPhoto({
-          local: '',
-          status: 'failure',
-          uuid: selectedPhoto?.uuid ?? '',
-        });
-        crashlytics().recordError(error);
-      }
-    },
-    [
-      addPhoto,
-      selectedPhoto?.uuid,
-      updatePhoto,
-      userData?.flowName,
-      welcomeData?.onboardingFlowInit,
-    ]
-  );
-
-  const saveImageUriAndUpload = useCallback(
-    async (imagepath: string) => {
-      const uuid = Crypto.randomUUID();
-      addPhoto({
-        local: imagepath,
-        status: 'loading',
-        uuid,
-      });
-      try {
-        const data = await uploadImageToS3({
-          type: 'USER_PIC',
-          // base64: '',
-          filePath: imagepath,
-        });
-        if (!data) {
-          return;
-        }
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.OnboardingPictures,
-          eventName: 'Pictures Uploaded - S3',
-          properties: {
-            imageUrl: data.url,
-            source:
-              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
-            onboarding_mode: userData?.flowName,
-          },
-        });
-        addPhoto({
-          local: imagepath,
-          status: 'success',
-          cloudinary: data.url,
-          uuid,
-        });
-        if (flow === 'onboarding') {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.OnboardingPhotos,
-            eventName: 'Uploaded photo',
-            properties: {
-              from: 'gallery',
-              source:
-                welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
-              onboarding_mode: userData?.flowName,
-            },
-          });
-        }
-      } catch (error) {
-        crashlytics().recordError(error);
-        addPhoto({ local: '', status: 'failure', uuid });
-      }
-    },
-    [addPhoto, flow, userData?.flowName, welcomeData?.onboardingFlowInit]
-  );
 
   const firebaseListener = useCallback(
     (
@@ -531,25 +420,7 @@ const PhotoUploadScreen = ({
   ]);*/
 
   const galleryPress = useCallback(async () => {
-    if (configData?.isCustomMediaPickerEnabled) {
-      openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
-    } else {
-      try {
-        const profilePic = await getProfilePicFromGallery({});
-        if (!profilePic) return;
-        if (operation === 'ADD') {
-          await saveImageUriAndUpload(profilePic.path);
-        } else {
-          uploadImageAndUpdate(profilePic.path);
-        }
-      } catch (e) {
-        Logger.error({
-          error: new Error('Failed to obtain profile pic'),
-        });
-        crashlytics().recordError(e);
-      }
-    }
-    // bottomSheetRef.current?.dismiss();
+    openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     optionsBottomSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
@@ -560,11 +431,8 @@ const PhotoUploadScreen = ({
       },
     });
   }, [
-    configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
     operation,
-    saveImageUriAndUpload,
-    uploadImageAndUpdate,
     userData?.flowName,
     welcomeData?.onboardingFlowInit,
   ]);

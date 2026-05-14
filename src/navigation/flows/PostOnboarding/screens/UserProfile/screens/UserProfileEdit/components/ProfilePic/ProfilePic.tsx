@@ -7,12 +7,24 @@ import { EditIcon, IconButton } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { uploadImageToS3 } from '@api';
-import { obtainPicFromGallery } from '../../utils';
 
 import styles from './styles';
 import Toast from 'react-native-toast-message';
+import {
+  CompositeNavigationProp,
+  useNavigation,
+} from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import { UserProfileScreenStackParamList } from '../../../../types';
+
+type NavigationProp = CompositeNavigationProp<
+  NativeStackNavigationProp<PostOnboardingFlowStackParamList>,
+  NativeStackNavigationProp<UserProfileScreenStackParamList>
+>;
 
 const ProfilePic = () => {
+  const navigation = useNavigation<NavigationProp>();
   const { data: profilePic } = useUserDetailsQuery({
     select: (userData) => userData.userMedia[0],
     notifyOnChangeProps: ['data'],
@@ -29,17 +41,16 @@ const ProfilePic = () => {
   });
 
   const updatePic = () =>
-    obtainPicFromGallery({
-      aspectRatio: 1,
-      onImageSelect: async (image) => {
-        setLocalPicUrl(image.path);
-
-        // Upload image to s3.
+    navigation.navigate('MediaPicker', {
+      maxLimit: 1,
+      isOnboarding: false,
+      onSelectPhotos: async (photos: string[]) => {
+        if (!photos.length) return;
+        setLocalPicUrl(photos[0]);
         const imageUrl = await uploadImageToS3({
           type: 'USER_PIC',
-          filePath: image.path,
+          filePath: photos[0],
         });
-
         mutate({ profilePhoto: imageUrl?.url ?? '' });
       },
     });

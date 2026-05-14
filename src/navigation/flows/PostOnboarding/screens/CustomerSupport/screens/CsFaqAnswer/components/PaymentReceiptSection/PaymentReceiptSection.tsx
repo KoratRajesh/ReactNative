@@ -24,7 +24,6 @@ import { CsFaqAnswerNavigationProp } from '../../types';
 import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
-import { getImageFromGallery } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
@@ -89,26 +88,19 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
     }
   };
 
-  const onPress = async () => {
+  const onPress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.CustomerSupport,
       eventName: 'CTA: Payment receipt',
     });
-    try {
-      const image = await getImageFromGallery({
-        cropperOptions: {
-          ...(Platform.OS === 'ios' && {
-            height: 800,
-            width: 800,
-          }),
-        },
-      });
-      if (!image) return;
-      const localPath = image.path;
-      await handleSubmitImage(localPath);
-    } catch (error) {
-      console.log('error', error);
-    }
+    navigation.navigate('MediaPicker', {
+      maxLimit: 1,
+      isOnboarding: false,
+      onSelectPhotos: async (photos: string[]) => {
+        if (!photos.length) return;
+        await handleSubmitImage(photos[0]);
+      },
+    });
   };
 
   const onPressInfo = () => {

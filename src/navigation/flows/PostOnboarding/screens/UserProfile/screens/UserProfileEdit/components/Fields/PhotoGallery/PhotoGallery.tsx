@@ -47,12 +47,7 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
-import {
-  Logger,
-  QueryKeyGenerator,
-  debounce,
-  getProfilePicFromGallery,
-} from '@utils';
+import { Logger, QueryKeyGenerator, debounce } from '@utils';
 import {
   MainPhotoTag,
   UploadingOptionsModal,
@@ -83,7 +78,6 @@ import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import FastImage from '@d11/react-native-fast-image';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { Positions } from '@components/shared/SortableList/config';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import type { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
@@ -140,7 +134,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { data: configData } = useFetchInitData();
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       poseChallengeLog: data.poseChallengeLog,
@@ -799,17 +792,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     }
   }, [props.pendingAction, handleOnSaveUpdate, handleOnSaveAdd]);
 
-  const triggerUpload = useCallback(
-    async (profilePic: PickerImage) => {
-      navigateToPhotoCaption(
-        [profilePic.path],
-        operation === 'UPDATE' ? true : false,
-        'gallery'
-      );
-    },
-    [navigateToPhotoCaption, operation]
-  );
-
   const navigateToAiFlow = useCallback(
     async (showSuccess: boolean, onSave?: (photos: string[]) => void) => {
       if (
@@ -955,23 +937,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
       },
     });
-    if (configData?.isCustomMediaPickerEnabled) {
-      openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
-    } else {
-      try {
-        const profilePic = await getProfilePicFromGallery({});
-        if (!profilePic) {
-          return;
-        }
-        optionsBottomSheetRef.current?.dismiss();
-
-        await triggerUpload(profilePic);
-      } catch (error) {
-        Logger.error({
-          error: new Error('Failed to obtain profile pic'),
-        });
-      }
-    }
+    openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     optionsBottomSheetRef.current?.dismiss();
   }, [
     isLoading,
@@ -981,10 +947,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     isAiForProfileVisible,
     isAiTagOnPromptVisible,
     isAiTagOnPhotosVisible,
-    configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
     operation,
-    triggerUpload,
   ]);
 
   const cameraPress: () => void = async () => {
