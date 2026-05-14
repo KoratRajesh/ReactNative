@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import styles from './styles';
 
 const LivenessView = ({ sessionId, handleError, handleSuccess }: Props) => {
+  console.log('>>here LivenessView');
   return (
     <View style={styles.wrapper}>
       <ExpoLivenessDetectionView
@@ -11,8 +12,14 @@ const LivenessView = ({ sessionId, handleError, handleSuccess }: Props) => {
         disableStartView={!false}
         sessionId={sessionId}
         style={styles.wrapper}
-        onError={(event) => handleError(event?.nativeEvent.error)}
-        onSuccess={(event) => handleSuccess(event?.nativeEvent.sessionId)}
+        onError={(event) => {
+          console.log('>>liveness error', event?.nativeEvent.error);
+          handleError(event?.nativeEvent.error);
+        }}
+        onSuccess={(event) => {
+          console.log('>>liveness success', event?.nativeEvent.sessionId);
+          handleSuccess(event?.nativeEvent.sessionId);
+        }}
       />
       <View style={styles.topView} />
     </View>

@@ -1,8 +1,418 @@
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock b/node_modules/@_schmoozedating/expo-liveness-detection/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock
+index a803bb9..71c92d5 100644
+Binary files a/node_modules/@_schmoozedating/expo-liveness-detection/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock and b/node_modules/@_schmoozedating/expo-liveness-detection/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock differ
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/.gradle/buildOutputCleanup/cache.properties b/node_modules/@_schmoozedating/expo-liveness-detection/android/.gradle/buildOutputCleanup/cache.properties
+index dabcc19..12587d0 100644
+--- a/node_modules/@_schmoozedating/expo-liveness-detection/android/.gradle/buildOutputCleanup/cache.properties
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/.gradle/buildOutputCleanup/cache.properties
+@@ -1,2 +1,2 @@
+-#Sat May 10 21:58:52 IST 2025
+-gradle.version=8.10
++#Wed May 13 20:54:23 IST 2026
++gradle.version=8.9
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/.project b/node_modules/@_schmoozedating/expo-liveness-detection/android/.project
+new file mode 100644
+index 0000000..3f05b7f
+--- /dev/null
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/.project
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<projectDescription>
++	<name>_schmoozedating-expo-liveness-detection</name>
++	<comment>Project _schmoozedating-expo-liveness-detection created by Buildship.</comment>
++	<projects>
++	</projects>
++	<buildSpec>
++		<buildCommand>
++			<name>org.eclipse.jdt.core.javabuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++		<buildCommand>
++			<name>org.eclipse.buildship.core.gradleprojectbuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++	</buildSpec>
++	<natures>
++		<nature>org.eclipse.jdt.core.javanature</nature>
++		<nature>org.eclipse.buildship.core.gradleprojectnature</nature>
++	</natures>
++	<filteredResources>
++		<filter>
++			<id>1777876477612</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
++</projectDescription>
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/.project b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/.project
+new file mode 100644
+index 0000000..3f05b7f
+--- /dev/null
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/.project
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<projectDescription>
++	<name>_schmoozedating-expo-liveness-detection</name>
++	<comment>Project _schmoozedating-expo-liveness-detection created by Buildship.</comment>
++	<projects>
++	</projects>
++	<buildSpec>
++		<buildCommand>
++			<name>org.eclipse.jdt.core.javabuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++		<buildCommand>
++			<name>org.eclipse.buildship.core.gradleprojectbuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++	</buildSpec>
++	<natures>
++		<nature>org.eclipse.jdt.core.javanature</nature>
++		<nature>org.eclipse.buildship.core.gradleprojectnature</nature>
++	</natures>
++	<filteredResources>
++		<filter>
++			<id>1777876477612</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
++</projectDescription>
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/build.gradle b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/build.gradle
+new file mode 100644
+index 0000000..065d8e6
+--- /dev/null
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/build.gradle
+@@ -0,0 +1,103 @@
++plugins {
++    id 'com.android.library'
++    id 'org.jetbrains.kotlin.android'
++    id 'org.jetbrains.kotlin.plugin.compose' version '2.0.21'
++}
++
++group = 'expo.modules.livenessdetection'
++version = '0.1.0'
++
++def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
++apply from: expoModulesCorePlugin
++applyKotlinExpoModulesCorePlugin()
++useCoreDependencies()
++useExpoPublishing()
++
++// If you want to use the managed Android SDK versions from expo-modules-core, set this to true.
++// The Android SDK versions will be bumped from time to time in SDK releases and may introduce breaking changes in your module code.
++// Most of the time, you may like to manage the Android SDK versions yourself.
++def useManagedAndroidSdkVersions = false
++if (useManagedAndroidSdkVersions) {
++  useDefaultAndroidSdkVersions()
++} else {
++  buildscript {
++    // Simple helper that allows the root project to override versions declared by this library.
++    ext.safeExtGet = { prop, fallback ->
++      rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
++    }
++  }
++  project.android {
++    compileSdkVersion safeExtGet("compileSdkVersion", 34)
++    defaultConfig {
++      minSdkVersion safeExtGet("minSdkVersion", 24)
++      targetSdkVersion safeExtGet("targetSdkVersion", 34)
++    }
++  }
++}
++
++android {
++  namespace "expo.modules.livenessdetection"
++  compileSdkVersion safeExtGet("compileSdkVersion", 34)
++
++  defaultConfig {
++    minSdkVersion safeExtGet("minSdkVersion", 24)
++    targetSdkVersion safeExtGet("targetSdkVersion", 34)
++    versionCode 1
++    versionName "0.1.0"
++  }
++
++  compileOptions {
++    sourceCompatibility JavaVersion.VERSION_17
++    targetCompatibility JavaVersion.VERSION_17
++    // Enable core library desugaring
++    coreLibraryDesugaringEnabled true
++  }
++
++  kotlinOptions {
++    jvmTarget = '17'
++  }
++
++  buildFeatures {
++    compose true
++  }
++
++  composeOptions {
++    kotlinCompilerExtensionVersion "1.5.8"
++  }
++
++  lintOptions {
++    abortOnError false
++  }
++}
++
++dependencies {
++    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"
++
++    // Jetpack Compose
++    def composeBom = platform("androidx.compose:compose-bom:2024.02.00")
++    implementation composeBom
++    androidTestImplementation composeBom
++
++    implementation "androidx.compose.ui:ui"
++    implementation "androidx.compose.material3:material3"
++    implementation "androidx.compose.foundation:foundation"
++    implementation "androidx.compose.runtime:runtime"
++    implementation "androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0"
++    implementation "androidx.lifecycle:lifecycle-runtime-compose:2.7.0"
++
++    // Kotlin Coroutines
++    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3"
++
++    // Amplify Liveness (1.6.0+ uses LiteRT instead of TF Lite 2.0.0, fixing 16KB page size)
++    implementation "com.amplifyframework.ui:liveness:1.6.0"
++    implementation "com.amplifyframework:core:2.29.0"
++    implementation "com.amplifyframework:aws-api:2.29.0"
++    implementation "com.amplifyframework:aws-predictions:2.29.0"
++    implementation "com.amplifyframework:aws-api-appsync:2.29.0"
++    implementation "com.amplifyframework:aws-core:2.29.0"
++    implementation "com.amplifyframework:aws-auth-cognito:2.29.0"
++
++    // Expo and React Native dependencies
++    implementation project(':expo-modules-core')
++    implementation 'com.facebook.react:react-native:0.74.5'
++}
+\ No newline at end of file
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/build/generated/source/buildConfig/debug/expo/modules/livenessdetection/BuildConfig.class b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/build/generated/source/buildConfig/debug/expo/modules/livenessdetection/BuildConfig.class
+new file mode 100644
+index 0000000..c804e91
+Binary files /dev/null and b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/build/generated/source/buildConfig/debug/expo/modules/livenessdetection/BuildConfig.class differ
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/AndroidManifest.xml b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/AndroidManifest.xml
+new file mode 100644
+index 0000000..bdae66c
+--- /dev/null
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/AndroidManifest.xml
+@@ -0,0 +1,2 @@
++<manifest>
++</manifest>
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionModule.kt b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionModule.kt
+new file mode 100644
+index 0000000..13b186b
+--- /dev/null
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionModule.kt
+@@ -0,0 +1,29 @@
++package expo.modules.livenessdetection
++
++import expo.modules.kotlin.modules.Module
++import expo.modules.kotlin.modules.ModuleDefinition
++
++class ExpoLivenessDetectionModule : Module() {
++
++  override fun definition() = ModuleDefinition {
++
++    Name("ExpoLivenessDetection")
++
++    View(ExpoLivenessDetectionView::class) {
++      Events("onError","onSuccess")
++
++      Prop("sessionId") { view: ExpoLivenessDetectionView, prop: String ->
++        view.viewModel.updateSessionId(prop)
++      }
++
++      Prop("disableStartView") { view: ExpoLivenessDetectionView, prop: Boolean ->
++        view.viewModel.updateDisableStartView(prop)
++      }
++
++      Prop("awsRegion") { view: ExpoLivenessDetectionView, prop: String ->
++        view.viewModel.updateAwsRegion(prop)
++      }
++
++    }
++  }
++}
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionView.kt b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionView.kt
+new file mode 100644
+index 0000000..e74cc7e
+--- /dev/null
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionView.kt
+@@ -0,0 +1,55 @@
++package expo.modules.livenessdetection
++
++import android.content.Context
++import android.util.Log
++import androidx.compose.ui.platform.ComposeView
++import com.amplifyframework.AmplifyException
++import com.amplifyframework.auth.cognito.AWSCognitoAuthPlugin
++import com.amplifyframework.core.Amplify
++import expo.modules.kotlin.AppContext
++import expo.modules.kotlin.viewevent.EventDispatcher
++import expo.modules.kotlin.views.ExpoView
++
++class ExpoLivenessDetectionView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
++    val viewModel = FaceDetectorModel()
++
++    private val onError by EventDispatcher()
++    private val onSuccess by EventDispatcher()
++
++    internal val composeView = ComposeView(context).also {
++
++        it.layoutParams = LayoutParams(
++            LayoutParams.WRAP_CONTENT,
++            LayoutParams.WRAP_CONTENT
++        )
++
++        it.setContent {
++            FaceDetector(viewModel,onError = { onError(
++                mapOf("error" to it)
++            )},onSuccess = {
++                onSuccess(
++                    mapOf("sessionId" to it)
++                )
++            })
++        }
++
++
++        addView(it)
++    }
++    init {
++        if (!amplifyConfigured) {
++            try {
++                Amplify.addPlugin(AWSCognitoAuthPlugin())
++                Amplify.configure(context)
++                amplifyConfigured = true
++                Log.d("TAG", "Initialized Amplify finally")
++            } catch(error: AmplifyException) {
++                Log.e("TAG", "Could not initialize Amplify", error)
++            }
++        }
++    }
++
++    companion object {
++        private var amplifyConfigured = false
++    }
++}
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/FaceDetector.kt b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/FaceDetector.kt
+new file mode 100644
+index 0000000..484f4bf
+--- /dev/null
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/FaceDetector.kt
+@@ -0,0 +1,56 @@
++package expo.modules.livenessdetection
++
++
++import android.util.Log
++import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.fillMaxHeight
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.collectAsState
++import androidx.compose.runtime.getValue
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import com.amplifyframework.ui.liveness.ui.FaceLivenessDetector
++import com.amplifyframework.ui.liveness.ui.LivenessColorScheme
++
++@Composable
++fun FaceDetector(viewModel: FaceDetectorModel,onError: (String) -> Unit,onSuccess: (String) -> Unit) {
++    val sessionId: String by viewModel.sessionId.collectAsState()   // <-- add this
++    val disableStartView: Boolean by viewModel.disableStartView.collectAsState()   // <-- add this
++    val awsRegion: String by viewModel.awsRegion.collectAsState()   // <-- add this
++MaterialTheme(
++    colorScheme = LivenessColorScheme.default()
++) {
++    Column (
++        Modifier
++            .fillMaxWidth()
++            .fillMaxHeight(),
++        horizontalAlignment = Alignment.CenterHorizontally,
++        verticalArrangement = Arrangement.Center,
++    ) {
++        FaceLivenessDetector(
++            sessionId = sessionId,
++            region = awsRegion,
++            disableStartView = disableStartView,
++
++            onComplete = {
++                Log.i("MyApp", "Face Liveness flow is complete")
++                onSuccess(sessionId)
++                // The Face Liveness flow is complete and the session
++                // results are ready. Use your backend to retrieve the
++                // results for the Face Liveness session.
++            },
++            onError = { error ->
++                val errorMessage = error.toString()
++                Log.e("MyApp", "Error during Face Liveness flow: $errorMessage for session id $sessionId")
++                onError(errorMessage)
++                // An error occurred during the Face Liveness flow, such as
++                // time out or missing the required permissions.
++            }
++        )
++
++    }
++}
++}
+\ No newline at end of file
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/FaceDetectorModel.kt b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/FaceDetectorModel.kt
+new file mode 100644
+index 0000000..fa67f6f
+--- /dev/null
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/bin/src/main/java/expo/modules/livenessdetection/FaceDetectorModel.kt
+@@ -0,0 +1,29 @@
++package expo.modules.livenessdetection
++
++import androidx.lifecycle.ViewModel
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.StateFlow
++
++class FaceDetectorModel: ViewModel() {
++    private val _sessionId = MutableStateFlow("")
++    private val _disableStartView = MutableStateFlow(false)
++    private val _awsRegion = MutableStateFlow("")
++
++    val sessionId: StateFlow<String> get() = _sessionId
++
++    fun updateSessionId(newValue: String) {
++        _sessionId.value = newValue
++    }
++
++    val disableStartView: StateFlow<Boolean> get() = _disableStartView
++
++    fun updateDisableStartView(newValue: Boolean) {
++        _disableStartView.value = newValue
++    }
++
++    val awsRegion: StateFlow<String> get() = _awsRegion
++
++    fun updateAwsRegion(newValue: String) {
++        _awsRegion.value = newValue
++    }
++}
+\ No newline at end of file
 diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/build.gradle b/node_modules/@_schmoozedating/expo-liveness-detection/android/build.gradle
-index 2686874..065d8e6 100644
+index 2686874..70eccca 100644
 --- a/node_modules/@_schmoozedating/expo-liveness-detection/android/build.gradle
 +++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/build.gradle
-@@ -89,12 +89,12 @@
+@@ -88,14 +88,16 @@ dependencies {
+     // Kotlin Coroutines
      implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3"
  
 -    // Amplify Liveness
@@ -14,12 +424,57 @@ index 2686874..065d8e6 100644
 -    implementation "com.amplifyframework:aws-core:2.15.0"
 -    implementation "com.amplifyframework:aws-auth-cognito:2.15.0"
 +    // Amplify Liveness (1.6.0+ uses LiteRT instead of TF Lite 2.0.0, fixing 16KB page size)
++    // Amplify 2.34.0 uses aws-smithy-kotlin that properly supports OkHttp 5.3.x
++    // (2.29.0 used smithy 1.3.23 which referenced ConnectionListener removed in OkHttp 5.3.x)
 +    implementation "com.amplifyframework.ui:liveness:1.6.0"
-+    implementation "com.amplifyframework:core:2.29.0"
-+    implementation "com.amplifyframework:aws-api:2.29.0"
-+    implementation "com.amplifyframework:aws-predictions:2.29.0"
-+    implementation "com.amplifyframework:aws-api-appsync:2.29.0"
-+    implementation "com.amplifyframework:aws-core:2.29.0"
-+    implementation "com.amplifyframework:aws-auth-cognito:2.29.0"
++    implementation "com.amplifyframework:core:2.34.0"
++    implementation "com.amplifyframework:aws-api:2.34.0"
++    implementation "com.amplifyframework:aws-predictions:2.34.0"
++    implementation "com.amplifyframework:aws-api-appsync:2.34.0"
++    implementation "com.amplifyframework:aws-core:2.34.0"
++    implementation "com.amplifyframework:aws-auth-cognito:2.34.0"
  
      // Expo and React Native dependencies
+     implementation project(':expo-modules-core')
+diff --git a/node_modules/@_schmoozedating/expo-liveness-detection/android/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionView.kt b/node_modules/@_schmoozedating/expo-liveness-detection/android/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionView.kt
+index cc9365f..09764e0 100644
+--- a/node_modules/@_schmoozedating/expo-liveness-detection/android/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionView.kt
++++ b/node_modules/@_schmoozedating/expo-liveness-detection/android/src/main/java/expo/modules/livenessdetection/ExpoLivenessDetectionView.kt
+@@ -9,6 +9,7 @@ import com.amplifyframework.core.Amplify
+ import expo.modules.kotlin.AppContext
+ import expo.modules.kotlin.viewevent.EventDispatcher
+ import expo.modules.kotlin.views.ExpoView
++import java.util.concurrent.atomic.AtomicBoolean
+ 
+ class ExpoLivenessDetectionView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+     val viewModel = FaceDetectorModel()
+@@ -37,18 +38,18 @@ class ExpoLivenessDetectionView(context: Context, appContext: AppContext) : Expo
+         addView(it)
+     }
+     init {
+-        try {
+-            Amplify.addPlugin(AWSCognitoAuthPlugin())
+-            Amplify.configure(context)
+-            Amplify.Auth.fetchAuthSession(
+-                { Log.i("AmplifyQuickstart", "Auth session = $it") },
+-                { error -> Log.e("AmplifyQuickstart","Failed to fetch auth session", error)}
+-            )
+-            Log.d("TAG", "Initialized Amplify finally")
+-
+-        } catch(error: AmplifyException) {
+-            Log.e("TAG", "Could not initialize Amplify", error)
++        if (amplifyConfigured.compareAndSet(false, true)) {
++            try {
++                Amplify.addPlugin(AWSCognitoAuthPlugin())
++                Amplify.configure(context)
++                Log.d("TAG", "Initialized Amplify finally")
++            } catch(error: AmplifyException) {
++                Log.w("TAG", "Amplify already configured: ${error.message}")
++            }
+         }
+     }
+ 
++    companion object {
++        private val amplifyConfigured = AtomicBoolean(false)
++    }
+ }
