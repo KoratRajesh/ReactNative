@@ -180,7 +180,9 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
             size="md"
             onPress={navigateToPrevScreen}
           />
-          <OutlinedText variant="h2-pro">Match location</OutlinedText>
+          <View style={{ flex: 1 }}>
+            <OutlinedText variant="h2-pro">Match location</OutlinedText>
+          </View>
         </View>
         <Show
           when={!selectedLocation}

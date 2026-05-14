@@ -15,7 +15,7 @@ import Toast from 'react-native-toast-message';
 import { checkIsAppInstalled } from '@utils';
 import styles from './styles';
 
-const INITIALISED_PLATFORM_LIST = false;
+// const INITIALISED_PLATFORM_LIST = false;
 
 const PlatformSection = ({
   contentId,
@@ -74,7 +74,7 @@ const PlatformSection = ({
   useEffect(() => {
     const checkAllPlatforms = async () => {
       const installedPlatformList: PlatformList = [];
-
+      // await new Promise((resolve) => setTimeout(resolve, 1000));
       for (const platform of SHAREABLE_PLATFORM_LIST) {
         const isInstalled = await checkIsAppInstalled(platform);
         if (isInstalled) {
@@ -82,20 +82,21 @@ const PlatformSection = ({
         }
       }
 
-      setInstalledPlatformsData((data) => {
-        const list = [
-          ...installedPlatformList.slice(0, -1),
-          ...data.list,
-          installedPlatformList[installedPlatformList.length - 1],
-        ];
-        return {
-          isInitialized: true,
-          list,
-        };
-      });
+      const downloadItem: PlatformList[number] = {
+        id: null,
+        iosPackageName: null,
+        packageName: null,
+        name: 'Download',
+      };
+      const list = [
+        ...installedPlatformList.slice(0, -1),
+        downloadItem,
+        installedPlatformList[installedPlatformList.length - 1],
+      ].filter(Boolean) as PlatformList;
+      setInstalledPlatformsData({ isInitialized: true, list });
     };
     checkAllPlatforms();
-  }, [contentType, installedPlatformsData.isInitialized]);
+  }, []);
 
   return (
     <Show
@@ -150,7 +151,7 @@ const PlatformSection = ({
                 contentUrl,
                 memeId: contentId,
                 type: 'external',
-                platformId: item.id,
+                platformId: item.id ?? undefined,
                 platformName: item.name,
                 flow,
               });
