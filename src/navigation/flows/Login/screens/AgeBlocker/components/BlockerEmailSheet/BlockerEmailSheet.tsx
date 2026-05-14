@@ -2,7 +2,7 @@ import { BaseButton, StyledText, TextInput } from '@components';
 import { View } from 'react-native';
 import { Props } from './types';
 import { useCallback, useState } from 'react';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+// import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import Toast from 'react-native-toast-message';
 
 const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
