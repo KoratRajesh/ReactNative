@@ -299,6 +299,7 @@ const QueryKeyGenerator = {
     'start',
     interviewType,
   ],
+  MatchMakerPreferences: () => ['matchMaker', 'preferences'],
 } as const;
 
 export default QueryKeyGenerator;
