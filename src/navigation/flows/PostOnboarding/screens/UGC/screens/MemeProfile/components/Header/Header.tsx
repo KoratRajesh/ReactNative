@@ -137,8 +137,10 @@ const Header = ({
     isDismissingRef.current = true;
     setIsSheetPresented(false);
     uploadsDiscontinuedSheetRef.current?.dismiss();
-    discontinueNotice({});
-    updateNoticeAsShown();
+    setTimeout(() => {
+      discontinueNotice({});
+      updateNoticeAsShown();
+    }, 10);
   }, [discontinueNotice, updateNoticeAsShown]);
 
   useEffect(() => {
@@ -149,7 +151,6 @@ const Header = ({
     }
   }, [discontinuedSheetShown, hasMeme, hasMemeDataLoaded]);
 
-  console.log(isSheetPresented, 'isSheetPresented');
   useEffect(() => {
     if (isSheetPresented) {
       const backAction = () => true;
