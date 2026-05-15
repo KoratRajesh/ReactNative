@@ -832,7 +832,6 @@ const Card = forwardRef<EditCardRef, Props>(
                 />
               </Show>
               <UnfilledSections pressHandler={onPress} />
-              <View style={styles.sectionDivider} />
               <MemesField />
             </View>
           </View>

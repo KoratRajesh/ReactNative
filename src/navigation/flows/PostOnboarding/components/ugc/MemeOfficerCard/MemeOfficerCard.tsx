@@ -1,8 +1,8 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
 import { styles } from './styles';
-import { Divider, PlusIcon, Show, StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import type { Props } from './types';
 import {
   useFetchInitData,
@@ -13,7 +13,7 @@ import { BasicEmptyDataTile } from '@navigation/flows/PostOnboarding/screens/Use
 import UgcEntryCard from '../UgcEntryCard';
 import React, { useMemo } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 
 const MemeOfficerCard = ({
@@ -30,7 +30,7 @@ const MemeOfficerCard = ({
   const noUgcMemeUploaded = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
   const isFeaturedCreator = ugcProfile?.type === 'UGC_FEATURED_CREATOR';
 
-  const showCreateYourHandle = isFeaturedCreator && !ugcProfile?.handleName;
+  // const showCreateYourHandle = isFeaturedCreator && !ugcProfile?.handleName;
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -140,7 +140,7 @@ const MemeOfficerCard = ({
           >
             <View style={styles.container}>
               <UgcEntryCard isForEmpty onPress={onPressCard} />
-              <Show
+              {/* <Show
                 when={
                   totalMemeverseMemes === 0 &&
                   totalProfileMemes === 0 &&
@@ -152,7 +152,7 @@ const MemeOfficerCard = ({
                   <PlusIcon color={colors.primary.yaleBlue} size={16} />
                   <StyledText style={styles.addMemesText}>Add memes</StyledText>
                 </Pressable>
-              </Show>
+              </Show> */}
             </View>
           </Show>
         }

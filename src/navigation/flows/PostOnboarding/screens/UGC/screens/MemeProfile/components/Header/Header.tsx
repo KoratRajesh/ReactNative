@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, View } from 'react-native';
+import { BackHandler, Modal, View } from 'react-native';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -13,13 +13,27 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
 import MemeProfileOptionsModal from '../MemeProfileOptionsModal';
-import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
-import { useFetchUgcProfile, useUgcProfileMutation } from '@hooks';
+import {
+  CreateHandleBottomSheet,
+  UploadsDiscontinuedSheet,
+} from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import {
+  useFetchInitData,
+  useFetchUgcProfile,
+  useInitDataMutation,
+  useUgcDiscontinueNoticeMutation,
+  useUgcProfileMutation,
+} from '@hooks';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
 
-const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
+const Header = ({
+  navigateToPrevScreen,
+  tabIndex,
+  hasMeme,
+  hasMemeDataLoaded,
+}: Props) => {
   const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
   });
@@ -35,6 +49,8 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const editHandleRef = useRef<BottomSheetRef>(null);
   const privacySheetRef = useRef<BottomSheetRef>(null);
+  const uploadsDiscontinuedSheetRef = useRef<BottomSheetRef>(null);
+  const [isSheetPresented, setIsSheetPresented] = useState(false);
 
   const presentEditHandleSheet = () => {
     setHasChangedUsername(false);
@@ -103,6 +119,47 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
     },
     [privacySettings]
   );
+  const isDismissingRef = useRef(false);
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const discontinuedSheetShown = !!config?.ugcDiscontinuedSheetShown;
+
+  const { mutate: initData } = useInitDataMutation();
+  const { mutate: discontinueNotice } = useUgcDiscontinueNoticeMutation({});
+
+  const updateNoticeAsShown = useCallback(() => {
+    initData({ ugcDiscontinuedSheetShown: true });
+  }, [initData]);
+
+  const onDismissUploadsDiscontinuedSheet = useCallback(() => {
+    if (isDismissingRef.current) return;
+    isDismissingRef.current = true;
+    setIsSheetPresented(false);
+    uploadsDiscontinuedSheetRef.current?.dismiss();
+    discontinueNotice({});
+    updateNoticeAsShown();
+  }, [discontinueNotice, updateNoticeAsShown]);
+
+  useEffect(() => {
+    if (discontinuedSheetShown || !hasMemeDataLoaded) return;
+    if (hasMeme) {
+      setIsSheetPresented(true);
+      uploadsDiscontinuedSheetRef.current?.present();
+    }
+  }, [discontinuedSheetShown, hasMeme, hasMemeDataLoaded]);
+
+  console.log(isSheetPresented, 'isSheetPresented');
+  useEffect(() => {
+    if (isSheetPresented) {
+      const backAction = () => true;
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        backAction
+      );
+      return () => backHandler.remove();
+    }
+  }, [isSheetPresented]);
 
   const onDismissPrivacySheet = () => {
     if (privacySettings.size === 0) {
@@ -187,6 +244,16 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
           privacySettings={privacySettings}
           scope="global"
           onChange={onChange}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={uploadsDiscontinuedSheetRef}
+        autoClose={false}
+        enablePanDownToClose={false}
+        pressBehaviour={'none'}
+      >
+        <UploadsDiscontinuedSheet
+          onDismiss={onDismissUploadsDiscontinuedSheet}
         />
       </BottomSheet>
     </View>

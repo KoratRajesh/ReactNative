@@ -407,6 +407,8 @@ interface UserAppConfig {
   hideAiSearchStar: boolean;
   shownQuickThingsInMMChat: boolean;
   globalAiSearchCardShown: boolean;
+  ugcDiscontinuedSheetShown: boolean;
+  ugcDiscontinuedCardShown: boolean;
 }
 
 interface Chat {
