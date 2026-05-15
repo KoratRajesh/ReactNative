@@ -105,6 +105,10 @@ const MemeOfficerCard = ({
       : 'Featured Creator'
     : 'My memes';
 
+  const hideCard =
+    noUgcMemeUploaded || (totalMemeverseMemes === 0 && totalProfileMemes === 0);
+  if (hideCard) return null;
+
   return (
     <View
       style={[
