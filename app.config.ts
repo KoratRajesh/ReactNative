@@ -54,8 +54,11 @@ const config: ExpoConfig = {
 
   // OTA Update
   updates: {
-    fallbackToCacheTimeout: 30000,
-    url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
+    url: 'https://ota.schmooze.tech/manifest',
+    enabled: true,
+    requestHeaders: {
+      'expo-channel-name': 'production',
+    },
   },
   //100.0.0.1 is testing veriosn
   runtimeVersion: '100.0.0',
