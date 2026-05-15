@@ -23,7 +23,7 @@ import {
   LocalIntervention,
   // useAiProfileFeatureStatus,
   useFetchInitData,
-  useFetchUgcProfile,
+  useFetchMemesQuery,
   useInitDataMutation,
   useInterventionDataQuery,
   useInterventionQueue,
@@ -798,10 +798,24 @@ const MemeSwipeScreen = () => {
     memeOptionsSheetRef.current?.dismiss();
   }, []);
 
-  const { data: ugcUser } = useFetchUgcProfile({
-    select: (data) => data.ugcUser,
-    enabled: !!config && !config.ugcDiscontinuedCardShown,
+  const isDiscontinuedShown = config?.ugcDiscontinuedCardShown ?? false;
+  const isUgcTncAccepted = config?.ugcTncAccepted ?? false;
+  const { data: profileMemes } = useFetchMemesQuery({
+    publishSection: 1,
+    enabled: !!config && !isDiscontinuedShown && isUgcTncAccepted,
   });
+  const { data: memeverseData } = useFetchMemesQuery({
+    publishSection: 2,
+    enabled: !!config && !isDiscontinuedShown && isUgcTncAccepted,
+  });
+  const totalMemeverseMemes = useMemo(() => {
+    if (!memeverseData) return 0;
+    return memeverseData.pages[0].totalCount;
+  }, [memeverseData]);
+  const totalProfileMemes = useMemo(() => {
+    if (!profileMemes) return 0;
+    return profileMemes.pages[0].totalCount;
+  }, [profileMemes]);
   const ugcCard = useMemo<MemeSwipeableItem>(
     () => ({
       id: -115,
@@ -848,14 +862,27 @@ const MemeSwipeScreen = () => {
   useEffect(() => {
     if (!config) return;
     const discontinuedShown = config.ugcDiscontinuedCardShown ?? false;
-    if (discontinuedShown || !ugcUser) return;
-    const totalMemes = ugcUser.totalMemes ?? 0;
+    if (discontinuedShown) return;
+    if (config.ugcTncAccepted === false) {
+      initData({ ugcDiscontinuedCardShown: true });
+      return;
+    }
+    if (!profileMemes || !memeverseData) return;
+    const totalMemes = totalProfileMemes + totalMemeverseMemes;
     if (totalMemes === 0) {
       initData({ ugcDiscontinuedCardShown: true });
       return;
     }
     insertUgcDiscontinuationCard();
-  }, [config, initData, insertUgcDiscontinuationCard, ugcUser]);
+  }, [
+    config,
+    initData,
+    insertUgcDiscontinuationCard,
+    memeverseData,
+    profileMemes,
+    totalMemeverseMemes,
+    totalProfileMemes,
+  ]);
 
   // const { data: userInfo } = useUserDetailsQuery();
   // const showInsightIntroToolTip =
