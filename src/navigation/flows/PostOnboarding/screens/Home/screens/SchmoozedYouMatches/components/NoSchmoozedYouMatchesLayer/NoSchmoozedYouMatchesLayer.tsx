@@ -456,7 +456,10 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const logMeetScreenEvent = useCallback(
     async (eventName: string, properties?: Record<string, unknown>) => {
-      const micPermission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
+      const micPermission =
+        Platform.OS === 'ios'
+          ? PERMISSIONS.IOS.MICROPHONE
+          : PERMISSIONS.ANDROID.RECORD_AUDIO;
       const permStatus = await check(micPermission);
       const value = permStatus === RESULTS.GRANTED ? 'granted' : permStatus;
       AnalyticsManager.logEvent({

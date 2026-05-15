@@ -96,10 +96,10 @@ const AppWithProviders = () => {
           <PortalProvider>
             <GestureHandlerRootView style={{ flex: 1 }}>
                 <OtelErrorBoundary>
-                <StrictMode>
-                  <App />
-                  <Toast config={toastConfig} />
-                </StrictMode>
+                  <StrictMode>
+                    <App />
+                    <Toast config={toastConfig} />
+                  </StrictMode>
                 </OtelErrorBoundary>
             </GestureHandlerRootView>
           </PortalProvider>

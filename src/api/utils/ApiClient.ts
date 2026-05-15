@@ -14,6 +14,7 @@ import CryptoJS from 'crypto-js';
 import Constants from 'expo-constants';
 import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
+import { registerOtelRefreshGetter } from '../../otel';
 
 const rotateRefreshTokenResponse = {
   lastRotateRefreshAuthToken: '',
@@ -203,7 +204,6 @@ const getRefreshTokenClosure = () => {
 const fetchRefreshToken = getRefreshTokenClosure();
 export { fetchRefreshToken };
 
-import { registerOtelRefreshGetter } from '../../otel';
 registerOtelRefreshGetter(() => _runningTokenRefreshPromise);
 
 const getDefaultExpiryTime = (): number => {

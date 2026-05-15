@@ -48,11 +48,17 @@ import {
   useViewProfileMutation,
 } from '@hooks';
 import {
+  useMatchMakerPreferencesQuery,
+  useUpdateMatchMakerPreferencesMutation,
+} from '@hooks/ai-voice';
+import {
   useOptionalTabBarVisibility,
   useTabBarScrollHandler,
 } from '../../providers/TabBarVisibilityProvider';
+
 import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import FastImage from '@d11/react-native-fast-image';
+import { LanguageSelectorModal } from '@navigation/flows/Common/ScreenWrappers/VoiceInputWrapper/components';
 import { MetaInfoStorageKeys } from '@storage/keys';
 import NoMatchesState from './components/NoMatchesState';
 import { NotificationManager } from '@managers';
@@ -281,7 +287,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
       eventName: string,
       properties?: Record<string, unknown>
     ) => {
-      const micPermission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
+      const micPermission =
+        Platform.OS === 'ios'
+          ? PERMISSIONS.IOS.MICROPHONE
+          : PERMISSIONS.ANDROID.RECORD_AUDIO;
       const permStatus = await check(micPermission);
       const value = permStatus === RESULTS.GRANTED ? 'granted' : permStatus;
       AnalyticsManager.logEvent({
@@ -784,6 +793,25 @@ const MeetScreen = ({ navigation, route }: Props) => {
     ClickedCuratedNotifyMe.clicked
   );
 
+  const [languageModalVisible, setLanguageModalVisible] = useState(false);
+  const { data: matchMakerPreferences } = useMatchMakerPreferencesQuery();
+  const [selectedLanguage, setSelectedLanguage] = useState(
+    matchMakerPreferences?.language ?? 'English'
+  );
+  const { mutate: updatePreferences, isPending: isSettingLanguage } =
+    useUpdateMatchMakerPreferencesMutation({
+      onSuccess: () => setLanguageModalVisible(false),
+    });
+  const onLanguageSave = () =>
+    updatePreferences({ language: selectedLanguage });
+
+  const onPressChangeLanguage = useCallback(() => {
+    settingOptionModalRef.current?.dismiss();
+    setTimeout(() => {
+      setLanguageModalVisible(true);
+    }, 700);
+  }, []);
+
   useEffect(() => {
     if (curatedForYou?.shouldEnableNotify === true) {
       setIsNotifyClicked(false);
@@ -1007,6 +1035,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       >
         <MeetSettingOptionView
           isResetEnable={isResetEnable}
+          onPressChangeLanguage={onPressChangeLanguage}
           onPressFeedback={onPressFeedback}
           onPressReset={onPressReset}
         />
@@ -1021,6 +1050,23 @@ const MeetScreen = ({ navigation, route }: Props) => {
           onPressConfirm={onPressConfirmReset}
         />
       </CenterModal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={languageModalVisible}
+      >
+        <LanguageSelectorModal
+          isSettingLanguage={isSettingLanguage}
+          languages={['English', 'Hindi', 'Others']}
+          selectedLanguage={selectedLanguage}
+          onLanguageChange={setSelectedLanguage}
+          onLanguageSave={onLanguageSave}
+          onClose={() => {
+            setLanguageModalVisible(false);
+          }}
+        />
+      </Modal>
     </ScreenFrame>
   );
 };

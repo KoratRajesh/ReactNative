@@ -212,7 +212,11 @@ const TabBar = ({ navigation, state }: Props) => {
 
     return {
       transform: [{ translateX }],
-      opacity: withSpring(isVisible ? 1 : 0, { damping: 30, stiffness: 200, mass: 1 }),
+      opacity: withSpring(isVisible ? 1 : 0, {
+        damping: 30,
+        stiffness: 200,
+        mass: 1,
+      }),
       width: dynamicWidth,
     };
   });
@@ -237,7 +241,11 @@ const TabBar = ({ navigation, state }: Props) => {
 
     return {
       transform: [{ translateX }],
-      opacity: withSpring(isVisible ? 1 : 0, { damping: 30, stiffness: 200, mass: 1 }),
+      opacity: withSpring(isVisible ? 1 : 0, {
+        damping: 30,
+        stiffness: 200,
+        mass: 1,
+      }),
       width: dynamicWidth,
     };
   });
