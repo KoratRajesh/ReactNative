@@ -54,8 +54,11 @@ const config: ExpoConfig = {
 
   // OTA Update
   updates: {
-    fallbackToCacheTimeout: 30000,
-    url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
+    url: 'https://ota.schmooze.tech/manifest',
+    enabled: true,
+    requestHeaders: {
+      'expo-channel-name': 'production',
+    },
   },
   runtimeVersion: '5.2.0',
   // Device Properties
@@ -274,7 +277,7 @@ const config: ExpoConfig = {
     },
     giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
-    otaVersion: '.3',
+    otaVersion: '.2',
     // Data variables
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'
