@@ -65,6 +65,7 @@ const App = () => {
         backgroundColor={colors.common.transparent}
         barStyle="dark-content"
       />
+      <View style={{ height: 100, width: 200, backgroundColor: colors.red }} />
       <Show fallback={<HomePageLoadingView />} when={isInitComplete}>
         <DeepLinking>
           <Navigator />
