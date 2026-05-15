@@ -12,7 +12,7 @@ import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/compo
 import { ChatRoom } from '@types';
 import { debounce } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Modal, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

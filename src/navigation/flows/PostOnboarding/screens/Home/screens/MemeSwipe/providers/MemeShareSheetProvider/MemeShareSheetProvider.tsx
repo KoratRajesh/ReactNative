@@ -1,4 +1,4 @@
-import { createContext, useCallback, useRef, useState } from 'react';
+import { createContext, useCallback, useRef, useState, useEffect } from 'react';
 
 import { BottomSheetRef } from '@components';
 
@@ -25,8 +25,17 @@ const MemeShareSheetProvider = ({ SheetComponent, children }: Props) => {
 
   const queryClient = useQueryClient();
   const [sharedMeme, setSharedMeme] = useState<ShareableItem | null>(null);
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    };
+  }, []);
+
   const resetDataAndDismissSheet = useCallback(() => {
-    setTimeout(() => setSharedMeme(null), 50);
+    if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    dismissTimerRef.current = setTimeout(() => setSharedMeme(null), 50);
     queryClient.setQueryData(
       QueryKeyGenerator.MemeVideoPlay(),
       (prev: VideoPlayQueryData) => {
@@ -39,6 +48,10 @@ const MemeShareSheetProvider = ({ SheetComponent, children }: Props) => {
   }, [queryClient]);
   const setDataAndShowSheet = useCallback(
     (meme: ShareableItem) => {
+      if (dismissTimerRef.current) {
+        clearTimeout(dismissTimerRef.current);
+        dismissTimerRef.current = null;
+      }
       setSharedMeme(meme);
       bottomSheetRef.current?.present();
       queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {

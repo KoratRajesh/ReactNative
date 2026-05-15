@@ -97,7 +97,7 @@ const ImageSendButton = ({ onSend, onPress, onSelectPhotos }: Props) => {
     // if (configData?.isCustomMediaPickerEnabled) {
     navigation.navigate('MediaPicker', {
       maxLimit: 1,
-      freestyleCrop: true,
+      // freestyleCrop: true,
       isOnboarding: false,
       onSelectPhotos: async (photos: string[]) => {
         onSelectPhotos?.();

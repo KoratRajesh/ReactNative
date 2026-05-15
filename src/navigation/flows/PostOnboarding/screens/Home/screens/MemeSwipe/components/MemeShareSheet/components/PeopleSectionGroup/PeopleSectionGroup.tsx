@@ -45,34 +45,41 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   });
 
   const { data: matchChatrooms = [] } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
+    chatListType: 'matches',
     chatRoomType: 'nonEmpty',
   });
   const { data: friendChatrooms = [] } = useChatListQuery({
     chatListType: 'friends',
     chatRoomType: 'nonEmpty',
   });
-
+  const { data: rawChatrooms = [] } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'empty',
+  });
+  console.log('matchChatrooms', matchChatrooms);
+  console.log('friendChatrooms', friendChatrooms);
   const chatList = useMemo(
     () =>
       sortChatRoomList(
-        [...matchChatrooms, ...friendChatrooms].filter((chatroom) => {
-          const isVisible =
-            !chatroom?.invisibleToUserIds ||
-            chatroom.invisibleToUserIds.length === 0;
-          if (!isVisible) return false;
-          if (chatroom?.type !== 'MATCH') return true;
-          const msLeft =
-            ((chatroom as { expireAfter?: number })?.expireAfter ??
-              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-            Date.now();
-          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
-          const hasLastMessage = !!chatroom?.lastMessageDetails;
-          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-          return hasLastMessage || msLeft > 0;
-        })
+        [...matchChatrooms, ...friendChatrooms, ...rawChatrooms].filter(
+          (chatroom) => {
+            const isVisible =
+              !chatroom?.invisibleToUserIds ||
+              chatroom.invisibleToUserIds.length === 0;
+            if (!isVisible) return false;
+            if (chatroom?.type !== 'MATCH') return true;
+            const msLeft =
+              ((chatroom as { expireAfter?: number })?.expireAfter ??
+                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+              Date.now();
+            const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+            const hasLastMessage = !!chatroom?.lastMessageDetails;
+            if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+            return hasLastMessage || msLeft > 0;
+          }
+        )
       ),
-    [matchChatrooms, friendChatrooms, userId]
+    [matchChatrooms, friendChatrooms, rawChatrooms, userId]
   );
   const [selectedData, setSelectedData] = useReducer(reducer, {
     recents: new Map<number, RecentlySharedUser>(),

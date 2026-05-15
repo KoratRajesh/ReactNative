@@ -49,6 +49,7 @@ function useChatListQuery({
   // infinite update loops.
   const select = useCallback(
     (allChatrooms: ChatRoom[]) => {
+      console.log('>>allChatrooms', allChatrooms);
       if (!userId) return [] as ChatRoom[];
 
       const filtered = allChatrooms.filter((room) => {
@@ -66,6 +67,10 @@ function useChatListQuery({
           case 'friends':
             matchesListType =
               room.type === 'FRIEND' && !isArchived && !isDeleted;
+            break;
+          case 'matches':
+            matchesListType =
+              room.type === 'MATCH' && !isArchived && !isDeleted;
             break;
           case 'matchesAndOutreach':
             matchesListType =

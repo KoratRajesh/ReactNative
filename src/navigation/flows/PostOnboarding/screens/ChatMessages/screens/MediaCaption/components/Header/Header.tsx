@@ -1,16 +1,11 @@
-import {
-  BackWithShaftIcon,
-  CropIcon,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
+import { BackWithShaftIcon, TopNavIconButton } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 import { Props } from './types';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import styles from './styles';
 
-const Header = ({ navigateToPrevScreen, toCropper }: Props) => {
+const Header = ({ navigateToPrevScreen }: Props) => {
   return (
     <View style={styles.header}>
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
@@ -33,7 +28,7 @@ const Header = ({ navigateToPrevScreen, toCropper }: Props) => {
           onPress={navigateToPrevScreen}
         />
       </View>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         style={{ flexDirection: 'row', alignItems: 'center' }}
         onPress={toCropper}
       >
@@ -47,7 +42,7 @@ const Header = ({ navigateToPrevScreen, toCropper }: Props) => {
         >
           Crop
         </StyledText>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 };
