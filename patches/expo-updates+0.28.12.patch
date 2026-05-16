@@ -1,0 +1,96 @@
+diff --git a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/UpdatesPackage.kt b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/UpdatesPackage.kt
+index f697c98..b2501f2 100644
+--- a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/UpdatesPackage.kt
++++ b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/UpdatesPackage.kt
+@@ -5,7 +5,7 @@ import android.content.Context
+ import androidx.annotation.UiThread
+ import androidx.annotation.WorkerThread
+ import com.facebook.react.ReactActivity
+-import com.facebook.react.ReactNativeHost
++import com.facebook.react.ReactHost
+ import com.facebook.react.bridge.ReactContext
+ import com.facebook.react.devsupport.interfaces.DevSupportManager
+ import expo.modules.core.interfaces.ApplicationLifecycleListener
+@@ -55,12 +55,12 @@ class UpdatesPackage : Package {
+ 
+   override fun createReactActivityHandlers(activityContext: Context): List<ReactActivityHandler> {
+     val handler = object : ReactActivityHandler {
+-      override fun getDelayLoadAppHandler(activity: ReactActivity, reactNativeHost: ReactNativeHost): ReactActivityHandler.DelayLoadAppHandler? {
++      override fun getDelayLoadAppHandler(activity: ReactActivity, reactHost: ReactHost): ReactActivityHandler.DelayLoadAppHandler? {
+         if (!BuildConfig.EX_UPDATES_ANDROID_DELAY_LOAD_APP || isUsingCustomInit) {
+           return null
+         }
+         val context = activity.applicationContext
+-        val useDeveloperSupport = reactNativeHost.useDeveloperSupport
++        val useDeveloperSupport = reactHost.devSupportManager != null
+         if (!useDeveloperSupport || isUsingNativeDebug) {
+           return ReactActivityHandler.DelayLoadAppHandler { whenReadyRunnable ->
+             CoroutineScope(Dispatchers.IO).launch {
+diff --git a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RelaunchProcedure.kt b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RelaunchProcedure.kt
+index e668a62..fff0341 100644
+--- a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RelaunchProcedure.kt
++++ b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RelaunchProcedure.kt
+@@ -5,7 +5,6 @@ import android.content.Context
+ import com.facebook.react.ReactApplication
+ import com.facebook.react.bridge.JSBundleLoader
+ import expo.modules.core.interfaces.ReactNativeHostHandler
+-import expo.modules.rncompatibility.ReactNativeFeatureFlags
+ import expo.modules.updates.UpdatesConfiguration
+ import expo.modules.updates.db.DatabaseHolder
+ import expo.modules.updates.db.Reaper
+@@ -145,7 +144,7 @@ class RelaunchProcedure(
+     reactApplication: ReactApplication,
+     launchAssetFile: String
+   ) {
+-    if (ReactNativeFeatureFlags.enableBridgelessArchitecture) {
++    if (reactApplication.reactHost != null) {
+       return
+     }
+ 
+diff --git a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RestartReactAppExtensions.kt b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RestartReactAppExtensions.kt
+index 25c6e80..6d0ffa5 100644
+--- a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RestartReactAppExtensions.kt
++++ b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RestartReactAppExtensions.kt
+@@ -3,7 +3,6 @@ package expo.modules.updates.procedures
+ import android.app.Activity
+ import com.facebook.react.ReactApplication
+ import com.facebook.react.common.LifecycleState
+-import expo.modules.rncompatibility.ReactNativeFeatureFlags
+ 
+ /**
+  * An extension for [ReactApplication] to restart the app
+@@ -12,9 +11,8 @@ import expo.modules.rncompatibility.ReactNativeFeatureFlags
+  * @param reason The restart reason. Only used on bridgeless mode.
+  */
+ internal fun ReactApplication.restart(activity: Activity?, reason: String) {
+-  if (ReactNativeFeatureFlags.enableBridgelessArchitecture) {
+-    val reactHost = this.reactHost
+-    check(reactHost != null)
++  val reactHost = this.reactHost
++  if (reactHost != null) {
+     if (reactHost.lifecycleState != LifecycleState.RESUMED && activity != null) {
+       reactHost.onHostResume(activity)
+     }
+diff --git a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/StartupProcedure.kt b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/StartupProcedure.kt
+index 316dbd4..d3f18c1 100644
+--- a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/StartupProcedure.kt
++++ b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/StartupProcedure.kt
+@@ -1,8 +1,8 @@
+ package expo.modules.updates.procedures
+ 
+ import android.content.Context
++import com.facebook.react.ReactApplication
+ import com.facebook.react.devsupport.interfaces.DevSupportManager
+-import expo.modules.rncompatibility.ReactNativeFeatureFlags
+ import expo.modules.updates.UpdatesConfiguration
+ import expo.modules.updates.db.DatabaseHolder
+ import expo.modules.updates.db.entity.AssetEntity
+@@ -67,7 +67,7 @@ class StartupProcedure(
+ 
+   var emergencyLaunchException: Exception? = null
+     private set
+-  private val errorRecovery = ErrorRecovery(logger, ReactNativeFeatureFlags.enableBridgelessArchitecture)
++  private val errorRecovery by lazy { ErrorRecovery(logger, (context as? ReactApplication)?.reactHost != null) }
+   private var remoteLoadStatus = ErrorRecoveryDelegate.RemoteLoadStatus.IDLE
+ 
+   private val loaderTask = LoaderTask(

@@ -27,21 +27,22 @@ const App = () => {
 
   const onFetchUpdateAsync = async () => {
     try {
+      console.log('[OTA] updateId:', Updates.updateId);
+      console.log('[OTA] runtimeVersion:', Updates.runtimeVersion);
+      console.log('[OTA] channel:', Updates.channel);
+      console.log('[OTA] isEmbeddedLaunch:', Updates.isEmbeddedLaunch);
       const update = await Updates.checkForUpdateAsync();
-      console.log('>>update available', update.isAvailable);
+      console.log('[OTA] isAvailable:', update.isAvailable);
       if (update.isAvailable) {
-        await Updates.fetchUpdateAsync();
-
+        console.log('[OTA] Fetching...');
+        const fetchResult = await Updates.fetchUpdateAsync();
+        console.log('[OTA] isNew:', fetchResult.isNew);
+        console.log('[OTA] Reloading...');
         await Updates.reloadAsync();
-      } else {
-        // !__DEV__ &&
-        //   AnalyticsManager.logEvent({
-        //     eventType: EventEnum.NoUpdateAvailable,
-        //     eventName: 'no update found',
-        //   });
       }
     } catch (error) {
-      crashlytics().recordError(error);
+      console.log('[OTA] Error:', (error as Error)?.message ?? String(error));
+      crashlytics().recordError(error as Error);
     }
   };
 
