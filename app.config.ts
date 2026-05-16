@@ -60,8 +60,7 @@ const config: ExpoConfig = {
       'expo-channel-name': 'production',
     },
   },
-  //100.0.0.1 is testing veriosn
-  runtimeVersion: '100.0.0',
+  runtimeVersion: '101.0.0',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
