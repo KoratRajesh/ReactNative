@@ -54,13 +54,14 @@ const config: ExpoConfig = {
 
   // OTA Update
   updates: {
-    url: 'https://ota.schmooze.tech/manifest',
+    fallbackToCacheTimeout: 30000,
+    url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
     enabled: true,
     requestHeaders: {
       'expo-channel-name': 'production',
     },
   },
-  runtimeVersion: '100.0.2',
+  runtimeVersion: '100.0.3',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',

@@ -14,6 +14,7 @@ import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
 import com.google.firebase.messaging.FirebaseMessaging
 import expo.modules.ApplicationLifecycleDispatcher
+import expo.modules.updates.UpdatesController
 import com.webengage.WebengageBridge;
 import com.webengage.sdk.android.WebEngage
 import com.webengage.sdk.android.WebEngageActivityLifeCycleCallbacks
@@ -59,6 +60,11 @@ class MainApplication : Application(), ReactApplication {
                 webEngageConfig
             )
         )
+        if (BuildConfig.DEBUG) {
+            UpdatesController.initializeWithoutStarting(this,true)
+        } else {
+            UpdatesController.initialize(this)
+        }
         SoLoader.init(this, OpenSourceMergedSoMapping)
         if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
             // Load the native entry point for the new architecture

@@ -24,87 +24,24 @@ if (__DEV__) {
 }
 const App = () => {
   const isInitComplete = useInit();
-  const {
-    isUpdatePending,
-    downloadError,
-    checkError,
-    availableUpdate,
-    currentlyRunning,
-  } = Updates.useUpdates();
-
-  useEffect(() => {
-    console.warn(
-      `[OTA] running: id=${
-        currentlyRunning.updateId ?? 'embedded'
-      } isEmbedded=${currentlyRunning.isEmbeddedLaunch} channel=${
-        currentlyRunning.channel ?? 'none'
-      } rv=${currentlyRunning.runtimeVersion ?? 'none'}`
-    );
-    crashlytics().setAttributes({
-      ota_update_id: currentlyRunning.updateId ?? 'none',
-      ota_is_embedded: String(currentlyRunning.isEmbeddedLaunch),
-      ota_runtime_version: currentlyRunning.runtimeVersion ?? 'none',
-      ota_channel: currentlyRunning.channel ?? 'none',
-    });
-  }, [currentlyRunning]);
-
-  useEffect(() => {
-    if (checkError) {
-      console.error('[OTA] check error:', checkError.message);
-      crashlytics().setAttribute('ota_check_error', checkError.message);
-      crashlytics().recordError(
-        Object.assign(checkError, { name: 'OTA_CheckError' })
-      );
-    }
-  }, [checkError]);
-
-  useEffect(() => {
-    if (downloadError) {
-      console.error(
-        '[OTA] download error:',
-        downloadError.message,
-        'updateId:',
-        availableUpdate?.updateId ?? 'none'
-      );
-      crashlytics().setAttribute('ota_download_error', downloadError.message);
-      crashlytics().setAttribute(
-        'ota_available_update_id',
-        availableUpdate?.updateId ?? 'none'
-      );
-      crashlytics().recordError(
-        Object.assign(downloadError, { name: 'OTA_DownloadError' })
-      );
-    }
-  }, [downloadError, availableUpdate]);
-
-  useEffect(() => {
-    if (isUpdatePending) {
-      console.warn('[OTA] update pending, reloading...');
-      Updates.reloadAsync().catch((error) => {
-        console.error('[OTA] reload error:', (error as Error).message);
-        crashlytics().setAttribute(
-          'ota_reload_error',
-          (error as Error).message
-        );
-        crashlytics().recordError(error as Error);
-      });
-    }
-  }, [isUpdatePending]);
 
   const onFetchUpdateAsync = async () => {
     try {
       const update = await Updates.checkForUpdateAsync();
-      console.warn('[OTA] check result: isAvailable=', update.isAvailable);
+      console.log('>>update available', update.isAvailable);
       if (update.isAvailable) {
-        console.warn('[OTA] fetching update...');
         await Updates.fetchUpdateAsync();
-        console.warn('[OTA] fetch complete, reloading...');
+
         await Updates.reloadAsync();
+      } else {
+        // !__DEV__ &&
+        //   AnalyticsManager.logEvent({
+        //     eventType: EventEnum.NoUpdateAvailable,
+        //     eventName: 'no update found',
+        //   });
       }
     } catch (error) {
-      console.error('[OTA] fetch error:', (error as Error).message);
-      crashlytics().setAttribute('ota_fetch_error', (error as Error).message);
-      crashlytics().recordError(error as Error);
+      crashlytics().recordError(error);
     }
   };
 
@@ -128,13 +65,7 @@ const App = () => {
         backgroundColor={colors.common.transparent}
         barStyle="dark-content"
       />
-      <View
-        style={{
-          height: 200,
-          width: 200,
-          backgroundColor: colors.common.black,
-        }}
-      />
+      <View style={{ height: 200, width: 200, backgroundColor: colors.red }} />
       <Show fallback={<HomePageLoadingView />} when={isInitComplete}>
         <DeepLinking>
           <Navigator />
