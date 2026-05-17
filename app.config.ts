@@ -60,7 +60,7 @@ const config: ExpoConfig = {
       'expo-channel-name': 'production',
     },
   },
-  runtimeVersion: '100.0.1',
+  runtimeVersion: '100.0.2',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -169,6 +169,7 @@ const config: ExpoConfig = {
     // 'expo-audio',
     'expo-asset',
     'expo-secure-store',
+    'expo-updates',
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',
@@ -193,12 +194,6 @@ const config: ExpoConfig = {
       'react-native-iap',
       {
         paymentProvider: 'Play Store', // play ...
-      },
-    ],
-    [
-      'expo-contacts',
-      {
-        contactsPermission: `${APP_NAME} needs your contacts permission to share memes with your friends in your contact list and have fun together.`,
       },
     ],
     [

@@ -24,24 +24,27 @@ if (__DEV__) {
 }
 const App = () => {
   const isInitComplete = useInit();
+  const { isUpdatePending } = Updates.useUpdates();
+
+  // Apply a downloaded update as soon as it's ready, regardless of checkForUpdateAsync result.
+  // In expo-updates 55.x, checkForUpdateAsync() returns isAvailable=false when the pending update
+  // already matches the server version (CheckCompleteUnavailable), so we must track isUpdatePending directly.
+  useEffect(() => {
+    if (isUpdatePending) {
+      Updates.reloadAsync().catch((error) => {
+        crashlytics().recordError(error as Error);
+      });
+    }
+  }, [isUpdatePending]);
 
   const onFetchUpdateAsync = async () => {
     try {
-      console.log('[OTA] updateId:', Updates.updateId);
-      console.log('[OTA] runtimeVersion:', Updates.runtimeVersion);
-      console.log('[OTA] channel:', Updates.channel);
-      console.log('[OTA] isEmbeddedLaunch:', Updates.isEmbeddedLaunch);
       const update = await Updates.checkForUpdateAsync();
-      console.log('[OTA] isAvailable:', update.isAvailable);
       if (update.isAvailable) {
-        console.log('[OTA] Fetching...');
-        const fetchResult = await Updates.fetchUpdateAsync();
-        console.log('[OTA] isNew:', fetchResult.isNew);
-        console.log('[OTA] Reloading...');
-        await Updates.reloadAsync();
+        await Updates.fetchUpdateAsync();
+        // reloadAsync() will be triggered by the isUpdatePending effect above
       }
     } catch (error) {
-      console.log('[OTA] Error:', (error as Error)?.message ?? String(error));
       crashlytics().recordError(error as Error);
     }
   };
