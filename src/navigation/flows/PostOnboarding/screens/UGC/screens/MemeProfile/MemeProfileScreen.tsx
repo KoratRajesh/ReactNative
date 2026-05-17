@@ -1,16 +1,16 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+// import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import {
   ArrowIcon,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   DeleteMemeModal,
-  FloatingButton,
+  // FloatingButton,
   InfoIcon,
-  PlusIcon,
+  // PlusIcon,
   ScreenFrame,
   Show,
   StyledText,
@@ -395,10 +395,12 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     if (!memesData) return 0;
     return memesData.pages[0].totalCount;
   }, [memesData]);
+  const hasMeme = totalMemeverseMemes + totalProfileMemes > 0;
+  const hasMemeDataLoaded = !!memeverseData && !!memesData;
 
-  const noUgcMemeUploaded = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
+  // const noUgcMemeUploaded = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
   const isFeaturedCreator = data?.ugcUser.type === 'UGC_FEATURED_CREATOR';
-  const showFLoatingButton = useRef(true);
+  // const showFLoatingButton = useRef(true);
 
   const navigateLeaderboard = () => {
     AnalyticsManager.logEvent({
@@ -467,36 +469,36 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     </View>
   );
 
-  const onFloatingAddPress = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCMyMemeScreen,
-      eventName: 'Add memes',
-      properties: {
-        from: 'FAB',
-        selected_tab: tabIndex === 0 ? 'profile' : 'memeverse',
-      },
-    });
-    onAddMemes();
-  };
+  // const onFloatingAddPress = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.UGCMyMemeScreen,
+  //     eventName: 'Add memes',
+  //     properties: {
+  //       from: 'FAB',
+  //       selected_tab: tabIndex === 0 ? 'profile' : 'memeverse',
+  //     },
+  //   });
+  //   onAddMemes();
+  // };
 
-  const emptyViewOnAddMemes = (tab: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCMyMemeScreen,
-      eventName: 'Add memes',
-      properties: {
-        from: 'empty screen',
-        selected_tab: tab,
-      },
-    });
-    onAddMemes();
-  };
+  // const emptyViewOnAddMemes = (tab: string) => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.UGCMyMemeScreen,
+  //     eventName: 'Add memes',
+  //     properties: {
+  //       from: 'empty screen',
+  //       selected_tab: tab,
+  //     },
+  //   });
+  //   onAddMemes();
+  // };
 
-  const shouldShowFloatingButton = useMemo(() => {
-    if (noUgcMemeUploaded) return false;
-    if (tabIndex === 0 && totalProfileMemes === 0) return false;
-    if (tabIndex === 1 && totalMemeverseMemes === 0) return false;
-    return (showFLoatingButton.current = true);
-  }, [noUgcMemeUploaded, tabIndex, totalMemeverseMemes, totalProfileMemes]);
+  // const shouldShowFloatingButton = useMemo(() => {
+  //   if (noUgcMemeUploaded) return false;
+  //   if (tabIndex === 0 && totalProfileMemes === 0) return false;
+  //   if (tabIndex === 1 && totalMemeverseMemes === 0) return false;
+  //   return (showFLoatingButton.current = true);
+  // }, [noUgcMemeUploaded, tabIndex, totalMemeverseMemes, totalProfileMemes]);
 
   return (
     <BottomSheetProvider>
@@ -505,6 +507,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           <View style={styles.wrapper}>
             <View style={[styles.header, wrapperStyles]}>
               <Header
+                hasMeme={hasMeme}
+                hasMemeDataLoaded={hasMemeDataLoaded}
                 navigateToPrevScreen={navigateToPrevScreen}
                 tabIndex={tabIndex}
               />
@@ -515,9 +519,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               renderItem={renderItem}
               setTabIndex={setTabIndex}
               tabIndex={tabIndex}
-              onAddMemes={emptyViewOnAddMemes}
+              // onAddMemes={emptyViewOnAddMemes}
             />
-            <Show when={shouldShowFloatingButton}>
+            {/* <Show when={shouldShowFloatingButton}>
               <Animated.View
                 entering={FadeInDown}
                 exiting={FadeOutDown}
@@ -534,7 +538,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                   onPress={onFloatingAddPress}
                 />
               </Animated.View>
-            </Show>
+            </Show> */}
           </View>
         </Show>
       </ScreenFrame>

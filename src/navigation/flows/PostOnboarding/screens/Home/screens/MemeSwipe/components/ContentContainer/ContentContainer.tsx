@@ -509,6 +509,8 @@ const ContentContainer = ({
         initData({
           curatedProfilesIntroCardShown: true,
         });
+      } else if (bucket === 'ugc_discontinuation') {
+        initData({ ugcDiscontinuedCardShown: true });
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -566,6 +568,7 @@ const ContentContainer = ({
           args.data.bucket === 'curated_profiles_card' ||
           args.data.bucket === 'match_maker_intro' ||
           args.data.bucket === 'blind_date_survey_card' ||
+          args.data.bucket === 'ugc_discontinuation' ||
           (args.data.id <= -101 && args.data.id >= -200)
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);

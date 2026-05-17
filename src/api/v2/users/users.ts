@@ -43,4 +43,15 @@ const sendInstalledApps = async ({
   return response;
 };
 
-export { getNoAuthForceUpdateVersion, sendInstalledApps };
+const ugcDiscontinueNotice = async ({ authToken }: { authToken: string }) => {
+  const response = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/ugc-discontinue-notice`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response;
+};
+
+export { getNoAuthForceUpdateVersion, sendInstalledApps, ugcDiscontinueNotice };

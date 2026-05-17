@@ -2,9 +2,10 @@ import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import {
   ArrowIcon,
-  Divider,
+  // Divider,
   HighlightedText,
-  PlusIcon,
+  InfoIcon,
+  // PlusIcon,
   Show,
   StyledText,
 } from '@components';
@@ -41,111 +42,126 @@ const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
 
   return (
     <Pressable onPress={showCreateYourHandle ? null : onPress}>
-      <View style={styles.engagementView}>
-        <Show
-          when={isFeaturedCreator}
-          fallback={
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/UGCFlow/normal-avtar.webp')}
-              style={styles.badge}
-            />
-          }
-        >
+      <View>
+        <View style={styles.engagementView}>
           <Show
-            when={!!ugcProfile?.profilePhoto}
+            when={isFeaturedCreator}
             fallback={
               <FastImage
                 resizeMode="contain"
-                source={require('@images/UGCFlow/featured-avtar.webp')}
-                style={styles.creatorImageFrame}
+                source={require('@images/UGCFlow/normal-avtar.webp')}
+                style={styles.badge}
               />
-            }
-          >
-            <View style={styles.creatorImageWrapper}>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/UGCFlow/fc-frame.webp')}
-                style={styles.creatorImageFrame}
-              />
-              <FastImage
-                resizeMode="cover"
-                source={{ uri: ugcProfile?.profilePhoto ?? '' }}
-                style={styles.creatorPhoto}
-              />
-            </View>
-          </Show>
-        </Show>
-        <View style={[styles.infoText, isForEmpty ? {} : styles.infoMemeGap]}>
-          <Show
-            when={totalMemeverseMemes > 0}
-            fallback={
-              <View style={styles.uploadInfoWrap}>
-                <HighlightedText
-                  color={colors.primary.yaleBlue}
-                  colorVariant="b2-m"
-                  coloredWords={[`${totalProfileMemes}`]}
-                  normalColor={newColors.typography.typographyOnyxBlue}
-                  style={{ flex: 1 }}
-                  text={infoText}
-                  variant="b2-m"
-                />
-                <Show when={totalProfileMemes > 0}>
-                  <ArrowIcon color={colors.primary.yaleBlue} />
-                </Show>
-              </View>
             }
           >
             <Show
-              when={isFeaturedCreator}
+              when={!!ugcProfile?.profilePhoto}
               fallback={
-                <View style={styles.metricCardView}>
-                  <View style={styles.metricCard}>
-                    <StyledText variant="h4">{totalMemeverseMemes}</StyledText>
-                    <StyledText
-                      style={{ color: colors.typography.onyx }}
-                      variant="c1-m"
-                    >
-                      Memes
-                    </StyledText>
-                  </View>
-                  <View style={styles.metricCard}>
-                    <StyledText variant="h4">{rightSwipes}</StyledText>
-                    <StyledText
-                      style={{ color: colors.typography.onyx }}
-                      variant="c1-m"
-                    >
-                      Right Swipes
-                    </StyledText>
-                  </View>
-                </View>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/UGCFlow/featured-avtar.webp')}
+                  style={styles.creatorImageFrame}
+                />
               }
             >
-              <View style={styles.creatorInfoInside}>
-                <View style={styles.metricCardViewFc}>
-                  <View style={styles.metricCardFc}>
-                    <StyledText style={styles.countInfo} variant="h4">
-                      {totalMemeverseMemes}
-                    </StyledText>
-                    <StyledText style={styles.countInfoText} variant="c1-m">
-                      Total memes
-                    </StyledText>
-                  </View>
-                  <View style={styles.metricCardFc}>
-                    <StyledText style={styles.countInfo} variant="h4">
-                      {rightSwipes}
-                    </StyledText>
-                    <StyledText style={styles.countInfoText} variant="c1-m">
-                      Laughs earned
-                    </StyledText>
-                  </View>
-                </View>
+              <View style={styles.creatorImageWrapper}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/UGCFlow/fc-frame.webp')}
+                  style={styles.creatorImageFrame}
+                />
+                <FastImage
+                  resizeMode="cover"
+                  source={{ uri: ugcProfile?.profilePhoto ?? '' }}
+                  style={styles.creatorPhoto}
+                />
               </View>
             </Show>
           </Show>
+          <View style={[styles.infoText, isForEmpty ? {} : styles.infoMemeGap]}>
+            <Show
+              when={totalMemeverseMemes > 0}
+              fallback={
+                <View style={styles.uploadInfoWrap}>
+                  <HighlightedText
+                    color={colors.primary.yaleBlue}
+                    colorVariant="b2-m"
+                    coloredWords={[`${totalProfileMemes}`]}
+                    normalColor={newColors.typography.typographyOnyxBlue}
+                    style={{ flex: 1 }}
+                    text={infoText}
+                    variant="b2-m"
+                  />
+                  <Show when={totalProfileMemes > 0}>
+                    <ArrowIcon color={colors.primary.yaleBlue} />
+                  </Show>
+                </View>
+              }
+            >
+              <Show
+                when={isFeaturedCreator}
+                fallback={
+                  <View style={styles.metricCardView}>
+                    <View style={styles.metricCard}>
+                      <StyledText variant="h4">
+                        {totalMemeverseMemes}
+                      </StyledText>
+                      <StyledText
+                        style={{ color: colors.typography.onyx }}
+                        variant="c1-m"
+                      >
+                        Memes
+                      </StyledText>
+                    </View>
+                    <View style={styles.metricCard}>
+                      <StyledText variant="h4">{rightSwipes}</StyledText>
+                      <StyledText
+                        style={{ color: colors.typography.onyx }}
+                        variant="c1-m"
+                      >
+                        Right Swipes
+                      </StyledText>
+                    </View>
+                  </View>
+                }
+              >
+                <View style={styles.creatorInfoInside}>
+                  <View style={styles.metricCardViewFc}>
+                    <View style={styles.metricCardFc}>
+                      <StyledText style={styles.countInfo} variant="h4">
+                        {totalMemeverseMemes}
+                      </StyledText>
+                      <StyledText style={styles.countInfoText} variant="c1-m">
+                        Total memes
+                      </StyledText>
+                    </View>
+                    <View style={styles.metricCardFc}>
+                      <StyledText style={styles.countInfo} variant="h4">
+                        {rightSwipes}
+                      </StyledText>
+                      <StyledText style={styles.countInfoText} variant="c1-m">
+                        Laughs earned
+                      </StyledText>
+                    </View>
+                  </View>
+                </View>
+              </Show>
+            </Show>
+          </View>
+        </View>
+        <View style={styles.discontinuedView}>
+          <View style={{ transform: [{ rotate: '180deg' }] }}>
+            <InfoIcon color={colors.semantics.cinnamonRed} size={12} />
+          </View>
+          <StyledText
+            style={{ color: colors.semantics.cinnamonRed }}
+            variant="c1-m"
+          >
+            Uploads discontinued
+          </StyledText>
         </View>
       </View>
-      <Show when={showCreateYourHandle}>
+      {/* <Show when={showCreateYourHandle}>
         <>
           <Divider color={colors.divider.dividerWhiteDiv} />
           <Pressable style={styles.createYourHandleWrap} onPress={onPress}>
@@ -155,7 +171,7 @@ const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
             </StyledText>
           </Pressable>
         </>
-      </Show>
+      </Show> */}
     </Pressable>
   );
 };
