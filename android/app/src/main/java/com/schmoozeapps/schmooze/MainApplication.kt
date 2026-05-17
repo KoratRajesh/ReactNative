@@ -61,7 +61,7 @@ class MainApplication : Application(), ReactApplication {
             )
         )
         if (BuildConfig.DEBUG) {
-            UpdatesController.initializeWithoutStarting(this)
+            UpdatesController.initializeWithoutStarting(this,true)
         } else {
             UpdatesController.initialize(this)
         }
