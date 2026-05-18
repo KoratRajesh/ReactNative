@@ -336,7 +336,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 }
               >
                 <ReportMenuOption
-                  label={isCommunityChat ? 'Report' : 'Report & unmatch'}
+                  label={isCommunityChat ? 'Report' : 'Report'}
                   onPressReport={() => {
                     onPressReport();
                   }}
@@ -508,7 +508,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   >
                     <ReportMenuOption
                       aiHelperCallback={aiHelperCallback}
-                      label={isCommunityChat ? 'Report' : 'Report & unmatch'}
+                      label={isCommunityChat ? 'Report' : 'Report'}
                       message={message}
                       type={message.type}
                       onPressReport={() => {
