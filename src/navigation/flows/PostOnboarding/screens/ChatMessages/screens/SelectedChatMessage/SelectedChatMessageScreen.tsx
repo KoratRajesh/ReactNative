@@ -133,9 +133,10 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     }
   }, [navigation, onPressFeedback]);
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       setMenuOpacity(1);
-    }, 1000);
+    }, 50);
+    return () => clearTimeout(timer);
   }, []);
   const menuStyle = useMemo(() => {
     let top: number;
@@ -269,7 +270,8 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     const { height } = e.nativeEvent.layout;
     menuDebounceRef.current = setTimeout(() => {
       setMenuHeight(height);
-    }, 500);
+      setMenuOpacity(1);
+    }, 10);
   };
   const CommunityChatView = useMemo(
     () => (
