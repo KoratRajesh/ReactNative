@@ -167,6 +167,18 @@ class MainActivity : ReactActivity() {
   }
 
   /**
+   * Guard against NPE when window focus changes before the React host is ready.
+   * Mirrors the same defensive pattern used in onConfigurationChanged above.
+   */
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    try {
+      super.onWindowFocusChanged(hasFocus)
+    } catch (e: NullPointerException) {
+      // ReactHost not yet initialized — safe to ignore.
+    }
+  }
+
+  /**
     * Align the back button behavior with Android S
     * where moving root activities to background instead of finishing activities.
     * @see <a href="https://developer.android.com/reference/android/app/Activity#onBackPressed()">onBackPressed</a>
