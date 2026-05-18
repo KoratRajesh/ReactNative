@@ -23,6 +23,7 @@ export { default as GradientText } from './GradientText';
 export { default as GradientBorderView } from './GradientBorderView';
 export { default as AnimatedText } from './AnimatedText';
 export { default as StyledGradientText } from './StyledGradientText';
+export { default as ViewOnceNudge } from './ViewOnceNudge/ViewOnceNudge';
 
 // Named exports
 export * from './BlurView';

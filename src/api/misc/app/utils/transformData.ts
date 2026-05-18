@@ -450,6 +450,7 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.ugcDiscontinuedSheetShown ?? false,
       ugcDiscontinuedCardShown:
         rawData.user_app_config.ugcDiscontinuedCardShown ?? false,
+      viewOnceNudgeShown: rawData.user_app_config.viewOnceNudgeShown ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

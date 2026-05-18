@@ -2,9 +2,14 @@ import type { Media, MediaMessage, ReplyMediaMessage } from '@types';
 
 type BaseArgs = {
   content:
-    | Array<Pick<Media<'gif'>, 'mediaId' | 'type' | 'url'>>
-    | Array<Pick<Media<'image'>, 'type' | 'url' | 'caption'>>
-    | Array<Pick<Media<'video'>, 'caption' | 'mediaId' | 'type' | 'url'>>;
+    | Array<Pick<Media<'gif'>, 'mediaId' | 'type' | 'url' | 'isViewOnce'>>
+    | Array<Pick<Media<'image'>, 'type' | 'url' | 'caption' | 'isViewOnce'>>
+    | Array<
+        Pick<
+          Media<'video'>,
+          'caption' | 'mediaId' | 'type' | 'url' | 'isViewOnce'
+        >
+      >;
   width: number;
 };
 
