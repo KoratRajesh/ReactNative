@@ -3,15 +3,16 @@ import * as Haptics from 'expo-haptics';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { withTiming } from 'react-native-reanimated';
 import {
-  ArrowDivider,
   ArrowIcon,
   BottomSheet,
   BottomSheetRef,
+  CenterModal,
+  CenterModalRef,
   LoadingModal,
   OutlinedText,
   ScreenFrame,
+  SettingsIcon,
   Show,
-  StyledGradientText,
   StyledText,
 } from '@components';
 import { ClickedCuratedNotifyMe, Props } from './types';
@@ -19,8 +20,11 @@ import {
   CuratingProfilesView,
   MeetEmptyState,
   MeetFooterVoiceCard,
+  MeetSettingOptionView,
   MeetShimmerList,
   ProfileSection,
+  ResetConfirmationView,
+  VoiceInsightView,
 } from './components';
 import {
   MatchProfile,
@@ -37,18 +41,24 @@ import {
   useOracleCuratedForYouQuery,
   useOracleFeedbackMutation,
   useOracleNotifyMeMutation,
+  useOracleResetInputMutation,
   useOracleRevealPendingMatchMutation,
   useOracleRevealPendingMatchesPaginated,
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 import {
+  useMatchMakerPreferencesQuery,
+  useUpdateMatchMakerPreferencesMutation,
+} from '@hooks/ai-voice';
+import {
   useOptionalTabBarVisibility,
   useTabBarScrollHandler,
 } from '../../providers/TabBarVisibilityProvider';
+
 import { Audio } from 'expo-av';
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LanguageSelectorModal } from '@navigation/flows/Common/ScreenWrappers/VoiceInputWrapper/components';
 import { MetaInfoStorageKeys } from '@storage/keys';
 import NoMatchesState from './components/NoMatchesState';
 import { NotificationManager } from '@managers';
@@ -62,6 +72,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
+const EMPTY_PENDING_MATCHES: MatchProfile[] = [];
 
 const MeetScreen = ({ navigation, route }: Props) => {
   const source = route.params?.source || 'nav_bar';
@@ -74,7 +85,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     useCallback(() => {
       return () => {
         if (visibilityContext) {
-          visibilityContext.translateY.value = withTiming(1, { duration: 300 });
+          visibilityContext.translateY.value = withTiming(0, { duration: 300 });
         }
       };
     }, [visibilityContext])
@@ -84,7 +95,14 @@ const MeetScreen = ({ navigation, route }: Props) => {
     () => ({ paddingTop: Math.max(top, dimensions[12]) }),
     [top]
   );
-  const { data: curatedForYou, isLoading } = useOracleCuratedForYouQuery({});
+  const {
+    data: curatedForYou,
+    isLoading,
+    refetch,
+  } = useOracleCuratedForYouQuery({});
+  const matchmakerInsight = useMemo(() => {
+    return curatedForYou?.matchmakerInsight;
+  }, [curatedForYou?.matchmakerInsight]);
 
   const [showCuratingProfiles, setShowCuratingProfiles] = useState(
     primitiveStorage.getBoolean(MetaInfoStorageKeys.ShowCuratingProfiles) ??
@@ -118,6 +136,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+  const reset_count = curatedForYou?.resetCount ?? 0;
   const state = curatedForYou?.state ?? 'ALL_REACTED';
   //TODO: set condition for set true
   const showReactedtoallprofiles = state === 'ALL_REACTED';
@@ -127,6 +146,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems({});
   const { mutateAsync: revealMatchMutation, isLoading: revealMatchLoading } =
     useOracleRevealPendingMatchMutation({});
+  const { mutateAsync: resetInputMutation, isLoading: resetInputLoading } =
+    useOracleResetInputMutation({
+      onSuccess: () => refetch(),
+    });
   const { data: revealPendingMatches } = useOracleRevealPendingMatchesPaginated(
     {}
   );
@@ -142,6 +165,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const skipOpenedEventRef = useRef(false);
   const isFocusedLoggedRef = useRef(false);
   const isRevealingRef = useRef(false);
+  const settingOptionModalRef = useRef<CenterModalRef>(null);
+  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const isResetEnable = anyAboutMeData || anyIdealMatchData;
+
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
       isFocusedLoggedRef.current = false;
@@ -233,6 +260,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     };
   }, [anyAboutMeData, anyIdealMatchData, captureAboutMe, captureIdealMatch]);
 
+  // const is_reset_done = curatedForYou?.anyIdealMatchData ?? false;
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
       return 'about_me_started_not_finished';
@@ -278,15 +306,20 @@ const MeetScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
           match_maker_source: source,
           onboarding_mode: userData?.flowName,
+          insight_section_present:
+            matchmakerInsight !== undefined ? 'yes' : 'no',
+          reset_count,
           ...voiceAnalytics,
           ...(properties ?? {}),
-          // cta: <cta copy visible to the user>, <call, resume_call, text>
         },
       });
     },
     [
+      reset_count,
+      matchmakerInsight,
       userData?.flowName,
       matchmakerTextVariant,
       source,
@@ -369,6 +402,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
             flow: 'match_maker',
             matchmaker_onboarding_variant:
               matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+            cta_variant: matchmakerTextVariant,
+            reset_count,
             ...voiceAnalytics,
           }
         : {};
@@ -460,6 +495,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      reset_count,
       matchmakerTextVariant,
       voiceAnalytics,
       logMeetScreenEvent,
@@ -495,6 +531,18 @@ const MeetScreen = ({ navigation, route }: Props) => {
     navigation.navigate('RevealOraclePendingMatches');
   }, [logMeetScreenEvent, navigation]);
 
+  const onPressVoiceInsight = useCallback(() => {
+    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Insights CTA');
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {
+        targetInsightId: matchmakerInsight?.id,
+        fromMatchmaker: true,
+        source: 'Match Maker Result',
+      },
+    });
+  }, [logMeetScreenEvent, navigation, matchmakerInsight?.id]);
+
   const headerComponent = useMemo(
     () => (
       <View style={styles.headerContainer}>
@@ -502,37 +550,23 @@ const MeetScreen = ({ navigation, route }: Props) => {
           <RevealedProfilesButton
             count={revealedProfilesCount}
             pendingMatches={
-              revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+              revealPendingMatches?.pages?.[0]?.pendingMatches ??
+              EMPTY_PENDING_MATCHES
             }
             onPress={onPressRevealedProfiles}
           />
         </Show>
+        <Show when={matchmakerInsight !== undefined}>
+          <VoiceInsightView
+            insight={matchmakerInsight}
+            isLoading={isLoading}
+            onPress={onPressVoiceInsight}
+          />
+        </Show>
         <Show when={!showReactedtoallprofiles}>
-          <View style={styles.curatedTitleWrapper}>
-            <View style={{ opacity: 0.5 }}>
-              <ArrowDivider width={50} />
-            </View>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/common/green-leaf.webp')}
-              style={styles.leftLeaf}
-            />
-            <StyledGradientText
-              colors={['#E1F5A2', '#8DCFA3']}
-              style={styles.curatedTitleText}
-              variant="h2"
-            >
-              Curated profiles
-            </StyledGradientText>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/common/green-leaf.webp')}
-              style={styles.rightLeaf}
-            />
-            <View style={{ opacity: 0.5 }}>
-              <ArrowDivider width={50} />
-            </View>
-          </View>
+          <StyledText style={styles.curatedTitleText} variant="h2">
+            Curated profiles
+          </StyledText>
         </Show>
       </View>
     ),
@@ -541,6 +575,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
       onPressRevealedProfiles,
       revealPendingMatches?.pages,
       revealedProfilesCount,
+      onPressVoiceInsight,
+      matchmakerInsight,
+      isLoading,
     ]
   );
 
@@ -631,7 +668,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
   );
 
   const onPressHaveFeedback = useCallback(() => {
-    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA');
+    feedbackOpenSourceRef.current = 'Match Maker Result';
+    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA', {
+      source: feedbackOpenSourceRef.current,
+    });
     feedbackSheetRef.current?.present();
   }, [logMeetScreenEvent]);
 
@@ -663,6 +703,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         <Show
           when={showReactedtoallprofiles}
           fallback={
+            //TODO: hide when curating profiles loader
             <StyledText style={styles.footerText} variant="b2">
               ⌛ Curated profiles will refresh every day
             </StyledText>
@@ -683,6 +724,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
           isAnyIdealMatchData={anyIdealMatchData}
           isCaptureAboutMe={captureAboutMe}
           isCaptureIdealMatch={captureIdealMatch}
+          matchmakerTextVariant={matchmakerTextVariant}
           onPressCall={onPressFooterCall}
           onPressChat={onPressFooterChat}
           onSelectChip={onSelectFooterQuestion}
@@ -691,6 +733,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       </View>
     ),
     [
+      matchmakerTextVariant,
       onSelectFooterQuestion,
       captureAboutMe,
       captureIdealMatch,
@@ -709,7 +752,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
   );
   const listData = useMemo(() => {
     return curatedForYou?.categories ?? [];
-  }, [curatedForYou]);
+  }, [curatedForYou?.categories]);
 
   const { mutate: updateOracleFeedbackMutation, isLoading: isFeedbackLoading } =
     useOracleFeedbackMutation({
@@ -727,6 +770,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       if (isFeedbackLoading) return;
       logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback Submitted', {
         feedback,
+        source: feedbackOpenSourceRef.current,
       });
       feedbackSheetRef.current?.dismiss();
       updateOracleFeedbackMutation({
@@ -743,6 +787,25 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const [isNotifyClicked, setIsNotifyClicked] = useState(
     ClickedCuratedNotifyMe.clicked
   );
+
+  const [languageModalVisible, setLanguageModalVisible] = useState(false);
+  const { data: matchMakerPreferences } = useMatchMakerPreferencesQuery();
+  const [selectedLanguage, setSelectedLanguage] = useState(
+    matchMakerPreferences?.language ?? 'English'
+  );
+  const { mutate: updatePreferences, isPending: isSettingLanguage } =
+    useUpdateMatchMakerPreferencesMutation({
+      onSuccess: () => setLanguageModalVisible(false),
+    });
+  const onLanguageSave = () =>
+    updatePreferences({ language: selectedLanguage });
+
+  const onPressChangeLanguage = useCallback(() => {
+    settingOptionModalRef.current?.dismiss();
+    setTimeout(() => {
+      setLanguageModalVisible(true);
+    }, 700);
+  }, []);
 
   useEffect(() => {
     if (curatedForYou?.shouldEnableNotify === true) {
@@ -787,42 +850,57 @@ const MeetScreen = ({ navigation, route }: Props) => {
     }
   }, [authToken, handleGrant, logMeetScreenEvent]);
 
-  const showBetaVersionTag =
-    !isLoading &&
-    !hasCuratedProfiles &&
-    state !== 'NO_MATCHES' &&
-    !showCuratingProfiles &&
-    state === 'NO_DATA';
+  const onPressSettings = useCallback(() => {
+    settingOptionModalRef.current?.present();
+  }, []);
+
+  const onPressReset = useCallback(() => {
+    logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Reset CTA');
+    settingOptionModalRef.current?.dismiss();
+    confirmationModalRef.current?.present();
+  }, [logMeetScreenEvent]);
+
+  const feedbackOpenSourceRef = useRef<'Settings CTA' | 'Match Maker Result'>(
+    'Match Maker Result'
+  );
+  const onPressFeedback = useCallback(() => {
+    feedbackOpenSourceRef.current = 'Settings CTA';
+    logMeetScreenEvent(EventEnum.MatchMakerResult, 'Feedback CTA', {
+      source: feedbackOpenSourceRef.current,
+    });
+    settingOptionModalRef.current?.dismiss();
+    feedbackSheetRef.current?.present();
+  }, [logMeetScreenEvent]);
+
+  const onPressCancelReset = useCallback(() => {
+    confirmationModalRef.current?.dismiss();
+    logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Reset Confirmation Popup', {
+      action: 'cancel',
+    });
+  }, [logMeetScreenEvent]);
+
+  const onPressConfirmReset = useCallback(() => {
+    confirmationModalRef.current?.dismiss();
+    resetInputMutation();
+    logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Reset Confirmation Popup', {
+      action: 'confirm',
+    });
+  }, [logMeetScreenEvent, resetInputMutation]);
 
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
-        <LinearGradient
-          colors={['#050505', '#04111B', '#06292D']}
-          end={{ x: 0, y: 0 }}
-          start={{ x: 0, y: 1 }}
-          style={styles.bgOverlay}
-        />
-        <FastImage
-          source={require('@images/common/voice-input-bg.webp')}
-          style={styles.bgImage}
-        />
         <View style={[styles.header, wrapperStyle]}>
+          <FastImage
+            source={require('@images/common/mm-nav-glow.webp')}
+            style={styles.bgImage}
+          />
           <View style={styles.headerWrapper}>
-            <View style={styles.headingWrapper}>
-              <OutlinedText variant="h2-pro">Personal Matchmaker</OutlinedText>
-              {!showBetaVersionTag ? (
-                <StyledText style={styles.betaTag} variant="c1-m">
-                  BETA
-                </StyledText>
-              ) : null}
-            </View>
+            <OutlinedText variant="h2-pro">Personal matchmaker</OutlinedText>
+            <Pressable style={styles.settingsIcon} onPress={onPressSettings}>
+              <SettingsIcon color={colors.common.white} size={16} />
+            </Pressable>
           </View>
-          {showBetaVersionTag ? (
-            <StyledText style={styles.betaTag} variant="c1-m">
-              BETA Version
-            </StyledText>
-          ) : null}
         </View>
         <View style={styles.listWrapper}>
           {isLoading ? (
@@ -836,7 +914,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
                     <RevealedProfilesButton
                       count={revealedProfilesCount}
                       pendingMatches={
-                        revealPendingMatches?.pages?.[0]?.pendingMatches ?? []
+                        revealPendingMatches?.pages?.[0]?.pendingMatches ??
+                        EMPTY_PENDING_MATCHES
                       }
                       onPress={onPressRevealedProfiles}
                     />
@@ -845,13 +924,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
                     when={state != 'NO_MATCHES'}
                     fallback={
                       <ScrollView
-                        contentContainerStyle={{
-                          paddingBottom: 80,
-                        }}
-                        style={{
-                          flex: 1,
-                          gap: 12,
-                        }}
+                        contentContainerStyle={styles.scrollContentPadding}
+                        style={styles.noMatchScrollStyle}
                       >
                         <NoMatchesState
                           isNotifyClicked={isNotifyClicked}
@@ -862,6 +936,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
                           isAnyIdealMatchData={anyIdealMatchData}
                           isCaptureAboutMe={captureAboutMe}
                           isCaptureIdealMatch={captureIdealMatch}
+                          matchmakerTextVariant={matchmakerTextVariant}
                           onPressCall={onPressFooterCall}
                           onPressChat={onPressFooterChat}
                           onSelectChip={onSelectFooterQuestion}
@@ -880,6 +955,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
                               isAnyIdealMatchData={anyIdealMatchData}
                               isShowAboutMe={captureAboutMe}
                               isShowIdealMatch={captureIdealMatch}
+                              matchmakerTextVariant={matchmakerTextVariant}
                               onPressCall={onPressHeaderCall}
                               onPressChat={onPressHeaderChat}
                               onSelectChip={onSelectQuestion}
@@ -887,9 +963,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
                           }
                         >
                           <AnimatedScrollView
-                            contentContainerStyle={{ paddingBottom: 80 }}
+                            contentContainerStyle={styles.scrollContentPadding}
                             scrollEventThrottle={16}
-                            style={{ flex: 1 }}
+                            style={styles.flexOne}
                             onScroll={scrollHandler}
                           >
                             {footerComponent}
@@ -898,9 +974,9 @@ const MeetScreen = ({ navigation, route }: Props) => {
                       }
                     >
                       <AnimatedScrollView
-                        contentContainerStyle={{ paddingBottom: 80 }}
+                        contentContainerStyle={styles.scrollContentPadding}
                         scrollEventThrottle={16}
-                        style={{ flex: 1 }}
+                        style={styles.flexOne}
                         onScroll={scrollHandler}
                       >
                         <CuratingProfilesView />
@@ -943,45 +1019,86 @@ const MeetScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={!!revealMatchLoading}
+        visible={!!revealMatchLoading || !!resetInputLoading}
       >
         <LoadingModal />
+      </Modal>
+      <CenterModal
+        ref={settingOptionModalRef}
+        mainContainerStyle={styles.settingModalMainContainer}
+        wrapperStyle={styles.settingModal}
+      >
+        <MeetSettingOptionView
+          isResetEnable={isResetEnable}
+          onPressChangeLanguage={onPressChangeLanguage}
+          onPressFeedback={onPressFeedback}
+          onPressReset={onPressReset}
+        />
+      </CenterModal>
+      <CenterModal
+        ref={confirmationModalRef}
+        mainContainerStyle={styles.settingModalMainContainer}
+        wrapperStyle={styles.settingModal}
+      >
+        <ResetConfirmationView
+          onPressCancel={onPressCancelReset}
+          onPressConfirm={onPressConfirmReset}
+        />
+      </CenterModal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={languageModalVisible}
+      >
+        <LanguageSelectorModal
+          isSettingLanguage={isSettingLanguage}
+          languages={['English', 'Hindi', 'Others']}
+          selectedLanguage={selectedLanguage}
+          onLanguageChange={setSelectedLanguage}
+          onLanguageSave={onLanguageSave}
+          onClose={() => {
+            setLanguageModalVisible(false);
+          }}
+        />
       </Modal>
     </ScreenFrame>
   );
 };
 
-const RevealedProfilesButton = ({
-  onPress,
-  count,
-  pendingMatches,
-}: {
-  onPress: () => void;
-  count: number;
-  pendingMatches: MatchProfile[];
-}) => {
-  return (
-    <Pressable style={styles.revealedProfilesButton} onPress={onPress}>
-      <View style={styles.revealedProfilesLeftContent}>
-        {pendingMatches?.slice(0, 2).map((match, index) => (
-          <FastImage
-            key={match.otherUserProfile.userId}
-            source={{
-              uri: match.otherUserProfile.userMedia[0]?.photoUrl,
-            }}
-            style={[
-              styles.revealedProfileAvatar,
-              index === 1 && styles.revealedProfileAvatarOverlap,
-            ]}
-          />
-        ))}
-        <StyledText style={styles.revealedProfilesText} variant="b2-m">
-          {`Revealed profiles (${count})`}
-        </StyledText>
-      </View>
-      <ArrowIcon color={colors.background.blueDisabled} size={14} />
-    </Pressable>
-  );
-};
+const RevealedProfilesButton = memo(
+  ({
+    onPress,
+    count,
+    pendingMatches,
+  }: {
+    onPress: () => void;
+    count: number;
+    pendingMatches: MatchProfile[];
+  }) => {
+    return (
+      <Pressable style={styles.revealedProfilesButton} onPress={onPress}>
+        <View style={styles.revealedProfilesLeftContent}>
+          {pendingMatches?.slice(0, 2).map((match, index) => (
+            <FastImage
+              key={match.otherUserProfile.userId}
+              source={{
+                uri: match.otherUserProfile.userMedia[0]?.photoUrl,
+              }}
+              style={[
+                styles.revealedProfileAvatar,
+                index === 1 && styles.revealedProfileAvatarOverlap,
+              ]}
+            />
+          ))}
+          <StyledText style={styles.revealedProfilesText} variant="b2-m">
+            {`Revealed profiles (${count})`}
+          </StyledText>
+        </View>
+        <ArrowIcon color={colors.background.blueDisabled} size={14} />
+      </Pressable>
+    );
+  }
+);
 
 export default memo(MeetScreen);

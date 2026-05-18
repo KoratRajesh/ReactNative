@@ -1,5 +1,4 @@
 import * as DeviceInfo from 'react-native-device-info';
-import * as RNUxcam from 'react-native-ux-cam';
 import {
   AlbumPickerScreen,
   MediaPicker,
@@ -17,7 +16,7 @@ import {
   AdvancedFiltersScreen,
   AllChatsScreen,
   ArchivedChatsScreen,
-  BehaviorScoreScreen,
+  // BehaviorScoreScreen,
   CameraCaptureScreen,
   ChatMatchGuideScreen,
   ChatMessagesScreen,
@@ -64,8 +63,10 @@ import {
   AnalyticsManager,
   ContactsManager,
   EventEnum,
+  MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
+import { startAnrWatchdog, stopAnrWatchdog } from '../../../otel';
 
 import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import { ReferralBottomSheet } from './screens/UserProfile/screens/UserProfileOverview/components';
@@ -102,7 +103,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 
-import { ForceVerificationModal, SchmoozedYouIntroduction } from './components';
+import { ForceVerificationModal } from './components';
 
 import {
   LocalIntervention,
@@ -110,7 +111,7 @@ import {
   // MemeInsightData,
   useAuth,
   useAvailableCommunitiesQuery,
-  useBehaviourScore,
+  // useBehaviourScore,
   useChatRoomsV2Listener,
   useCurrentIntervention,
   useFetchAllFlowsProducts,
@@ -143,6 +144,7 @@ import {
   type InterventionQueryData,
   useChatRoomsV2Query,
   useOracleCuratedForYouQuery,
+  useCheckInstalledApps,
 } from '@hooks';
 
 import {
@@ -153,11 +155,7 @@ import {
 } from '@storage';
 
 import { queryClient, useQueryClient } from '@providers';
-import {
-  checkInstalledApps,
-  NotificationHandler,
-  QueryKeyGenerator,
-} from '@utils';
+import { NotificationHandler, QueryKeyGenerator } from '@utils';
 import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   endConnection,
@@ -186,7 +184,6 @@ import usePaginatedMemeInsightsQuery, {
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { FullGalleryAccess } from '@navigation/aiphotopicker';
@@ -202,15 +199,16 @@ import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useRealm } from '@realm/react';
 import AnimatedLottieView from 'lottie-react-native';
+import FastImage from '@d11/react-native-fast-image';
 
 import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import navigatorOptions from '../navigatorOptions';
-import {
-  behaviorScoreToast,
-  BehaviorScoreToastProvider,
-} from './screens/BehaviorScore/components/Toast';
+// import {
+//   behaviorScoreToast,
+//   BehaviorScoreToastProvider,
+// } from './screens/BehaviorScore/components/Toast';
 import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
 import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
@@ -238,6 +236,8 @@ import { RevealPendingMatchesScreen } from './screens/RevealPendingMatches';
 import { AIBotFlow } from './screens/Home/screens';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
+const IMAGE_CACHE_CLEAR_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
+
 const hideSYSuccessToast = [
   'SchmoozedYou',
   'ReactToMatch',
@@ -453,10 +453,10 @@ const screenConfig = [
       animation: 'slide_from_bottom',
     },
   },
-  {
-    name: 'BehaviorScore',
-    component: BehaviorScoreScreen,
-  },
+  // {
+  //   name: 'BehaviorScore',
+  //   component: BehaviorScoreScreen,
+  // },
   {
     name: 'AiPhotoPickerInstructions',
     component: AiPhotoPickerInstructions,
@@ -622,7 +622,7 @@ const PostOnboardingFlow = () => {
     dequeueIntervention,
     consumeIntervention,
   } = useInterventionQueue();
-  const { refetch: updateScore } = useBehaviourScore({ enabled: false });
+  // const { refetch: updateScore } = useBehaviourScore({ enabled: false });
   const { currentIntervention } = useCurrentIntervention();
   useInterventionFirebaseListener();
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
@@ -632,7 +632,8 @@ const PostOnboardingFlow = () => {
 
   const [showMissingPhotoBlocker, setShowMissingPhotoBlocker] = useState(false);
 
-  const { refetch: refetchPokeProfiles } = useToPokeProfiles();
+  const { refetch: refetchPokeProfiles, data: pokeProfiles } =
+    useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
@@ -662,9 +663,6 @@ const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
   const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
-  const { data: navigationState } = useNavigationStateQuery({
-    select: (data) => data.state,
-  });
 
   //
   const [oneDayOfferModalVisible, setOneDayOfferModalVisible] = useState(false);
@@ -700,6 +698,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.TravelPass,
     ],
   });
+  useCheckInstalledApps();
 
   const [dayOfferData, setDayOfferData] = useState<
     FetchFlowProductsResponse | undefined
@@ -983,10 +982,10 @@ const PostOnboardingFlow = () => {
     });
   }, [navigation]);
 
-  const openBehaviourScore = useCallback(() => {
-    behaviorScoreToast.hide();
-    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
-  }, [navigation]);
+  // const openBehaviourScore = useCallback(() => {
+  //   behaviorScoreToast.hide();
+  //   navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  // }, [navigation]);
   const insertRelegionSelectionCard = useCallback(() => {
     const bucket = 'religion_selection_card';
     const religionCard: MemeSwipeableItem = {
@@ -1070,51 +1069,56 @@ const PostOnboardingFlow = () => {
   //     insertRelegionSelectionCard();
   //   }, 1000);
   // }, [insertRelegionSelectionCard]);
+
+  const shorcutIntroMemecard = useCallback(() => {
+    const bucket = 'shortcut_intro_card';
+    const shortcutIntroCard: MemeSwipeableItem = {
+      id: -105,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: bucket,
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            shortcutIntroCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
   const shortcutActivity = useCallback(
     async (isForCreate: boolean) => {
       await refetchProfiles();
       if (isForCreate) {
         startTrackingShortcutTooltip();
-        const bucket = 'shortcut_intro_card';
-        const shortcutIntroCard: MemeSwipeableItem = {
-          id: -105,
-          hasAudio: false,
-          meta: '',
-          score: 0,
-          type: 'image',
-          tags: [],
-          bucket: bucket,
-          thumbnailUrl: '',
-          blurhash: '',
-          contentUrl: '',
-          isLastItem: false,
-          shareThumbnailUrl: '',
-          shareUrl: '',
-          isPromo: false,
-        };
-        client.setQueryData(
-          QueryKeyGenerator.SwipeableMemes(),
-          (oldData: SwipeableContentQueryData) => {
-            if (!oldData) return oldData;
-            if (oldData.list.some((item) => item.bucket === bucket)) {
-              return oldData;
-            }
-            const updatedList = oldData.list.filter(
-              (item) => item.bucket !== bucket
-            );
-            return {
-              ...oldData,
-              list: [
-                ...updatedList.slice(0, 1),
-                shortcutIntroCard,
-                ...updatedList.slice(1),
-              ],
-            };
-          }
-        );
+        shorcutIntroMemecard();
       }
     },
-    [client, refetchProfiles, startTrackingShortcutTooltip]
+    [refetchProfiles, shorcutIntroMemecard, startTrackingShortcutTooltip]
   );
 
   const handleGlobalAiSearchMemecard = useCallback(() => {
@@ -1152,7 +1156,7 @@ const PostOnboardingFlow = () => {
       }
     );
   }, [client]);
-  //Expand match filter Logic
+
   const addExpandMatchFilterCard = useCallback(() => {
     const bucket = 'expand_match_filter_card';
     const expandMatchFilterCard: MemeSwipeableItem = {
@@ -1235,17 +1239,175 @@ const PostOnboardingFlow = () => {
     );
   }, [client]);
 
+  const insertMatchMakerIntroCard = useCallback(() => {
+    const bucket = 'match_maker_intro';
+    const matchMakerIntroCard: MemeSwipeableItem = {
+      id: -115,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: bucket,
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            matchMakerIntroCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
+  const insertPokeIntroCard = useCallback(() => {
+    const bucket = 'poke_intro_card';
+    const pokeIntroCard: MemeSwipeableItem = {
+      id: -102,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: bucket,
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            pokeIntroCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
+  const insertBoostIntroCard = useCallback(() => {
+    const bucket = 'boost_intro_card';
+    const boostIntroCard: MemeSwipeableItem = {
+      id: -116,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: bucket,
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+        if (oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            boostIntroCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
   useEffect(() => {
+    if (!config || !user) return;
+    const daysSinceSignup = (config?.activityDateSet?.length ?? 1) - 1;
+    const sessionSwipeCount = MemeSwipeCountManager.swipeCount;
+    if (sessionSwipeCount !== 0) return;
+
+    // Priority 1: Matchmaker (Show as a 2nd meme card after onboarding)
     if (
-      curatedForYou?.categories &&
-      curatedForYou.categories.length > 0 &&
-      config &&
-      !config.curatedProfilesIntroCardShown &&
-      !config.matchMakerIntroShown
+      curatedForYou &&
+      !config?.curatedProfilesIntroCardShown &&
+      !config?.matchMakerIntroShown
     ) {
-      insertCuratedProfilesCard();
+      const hasCuratedProfiles = (curatedForYou?.categories?.length ?? 0) > 0;
+      if (hasCuratedProfiles) {
+        insertCuratedProfilesCard();
+      } else if (
+        curatedForYou.captureAboutMe ||
+        curatedForYou.captureIdealMatch
+      ) {
+        insertMatchMakerIntroCard();
+      }
     }
-  }, [curatedForYou, config, insertCuratedProfilesCard]);
+    // Priority 2: People finder (After D0, D1 show as first meme card)
+    else if (daysSinceSignup >= 2 && !config?.globalAiSearchCardShown) {
+      handleGlobalAiSearchMemecard();
+    }
+    // Priority 3: Poke (Have suggestions? New session on 2nd meme swipe)
+    else if (
+      (pokeProfiles?.totalPokeSuggestionCount ?? 0) > 0 &&
+      !config?.poke?.showPokeIntro
+    ) {
+      insertPokeIntroCard();
+    }
+    // Priority 4: Shortcut (After ~30th meme swipe, if shortcut profiles available) //BE trigger
+    // Priority 5: Boost (D2 -> 2nd meme)
+    else if (daysSinceSignup === 2 && !config?.boostProfileIntroCardShown) {
+      insertBoostIntroCard();
+    }
+  }, [
+    config,
+    curatedForYou,
+    handleGlobalAiSearchMemecard,
+    insertBoostIntroCard,
+    insertCuratedProfilesCard,
+    insertMatchMakerIntroCard,
+    insertPokeIntroCard,
+    pokeProfiles?.totalPokeSuggestionCount,
+    user,
+  ]);
 
   useEffect(() => {
     if (
@@ -1256,7 +1418,7 @@ const PostOnboardingFlow = () => {
       addExpandMatchFilterCard();
     }
   }, [addExpandMatchFilterCard, pendingMatchData?.showTravelPassCard]);
-  const showNudgeShortcutIntervention = useCallback(() => {
+  /*const showNudgeShortcutIntervention = useCallback(() => {
     setTimeout(() => {
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
@@ -1268,7 +1430,7 @@ const PostOnboardingFlow = () => {
         }
       );
     }, 8000);
-  }, [client]);
+  }, [client]);*/
 
   const showDropoffOfferTrigger = useCallback(
     async (interventionData: Intervention, type: 'normal' | 'd10') => {
@@ -1356,7 +1518,7 @@ const PostOnboardingFlow = () => {
     [navigation]
   );
 
-  const showBehaviourScoreToast = useCallback(
+  /*const showBehaviourScoreToast = useCallback(
     async (interventionData: Intervention) => {
       const oldScore =
         interventionData.modal_meta.other_meta?.old_bs_score || 0;
@@ -1484,7 +1646,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [client, openBehaviourScore, showNudgeShortcutIntervention, updateScore]
-  );
+  );*/
 
   const shortcutDropOoffOffer = useCallback(
     async (interventionData: Intervention) => {
@@ -1522,15 +1684,15 @@ const PostOnboardingFlow = () => {
         switch (interventionData.type) {
           case 'ADD_FREE_COMPLIMENT_CARD':
             {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showFreeComplimentCard: true,
-                  };
-                }
-              );
+              // client.setQueryData(
+              //   QueryKeyGenerator.Intervention(),
+              //   (data: InterventionQueryData) => {
+              //     return {
+              //       ...data,
+              //       showFreeComplimentCard: true,
+              //     };
+              //   }
+              // );
             }
             break;
           case 'SHOW_CHAT_INTERVENTION':
@@ -1969,6 +2131,7 @@ const PostOnboardingFlow = () => {
               createdAt: insightData?.created_at,
               isMothersDayInsight: insightData?.is_mothers_day_insight,
               promptId: insightData?.prompt_id ?? 1,
+              source: insightData?.source,
             } as MemeInsight;
             const addIfNotExists = (list: MemeInsight[]) => {
               const exists = list.some(
@@ -2077,12 +2240,12 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
           processNextIntervention();
           //TODO: Handle Next
-        } else if (interventionData.type === 'U1_AI_SEARCH') {
-          if (interventionData.subtype === 'SHOW_MEME_CARD_NUDGE') {
-            handleGlobalAiSearchMemecard();
-            consumeCurrentIntervention();
-            processNextIntervention();
-          }
+          // } else if (interventionData.type === 'U1_AI_SEARCH') {
+          //   if (interventionData.subtype === 'SHOW_MEME_CARD_NUDGE') {
+          //     handleGlobalAiSearchMemecard();
+          //     consumeCurrentIntervention();
+          //     processNextIntervention();
+          //   }
         } else if (interventionData.type == 'PROFILE_UPDATE_MEME_CARD') {
           if (interventionData.subtype === 'RELIGIOUS_BELIEF') {
             insertRelegionSelectionCard();
@@ -2141,6 +2304,15 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
           processNextIntervention();
         } else if (
+          interventionData.type == 'INSIGHTS' &&
+          interventionData.subtype == 'NEW_MATCHMAKER_GENERATED'
+        ) {
+          client.invalidateQueries({
+            queryKey: QueryKeyGenerator.MemeInsightsData(),
+          });
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (
           interventionData.type === 'RENEWAL_OFFER' &&
           interventionData.subtype === 'TRIGGER'
         ) {
@@ -2176,9 +2348,9 @@ const PostOnboardingFlow = () => {
             }
           );
           consumeCurrentIntervention();
-        } else if (interventionData.type === 'USER_BEHAVIOUR') {
-          showBehaviourScoreToast(interventionData);
-          consumeCurrentIntervention();
+          // } else if (interventionData.type === 'USER_BEHAVIOUR') {
+          //   showBehaviourScoreToast(interventionData);
+          //   consumeCurrentIntervention();
         } else if (interventionData.type === 'PREMIUM_NUDGE') {
           showPremiumNudge(interventionData);
           consumeCurrentIntervention();
@@ -2296,14 +2468,14 @@ const PostOnboardingFlow = () => {
       refetchInsights,
       snapchatMutate,
       shortcutActivity,
-      handleGlobalAiSearchMemecard,
+      // handleGlobalAiSearchMemecard,
       insertRelegionSelectionCard,
       insertIntrestSelectionCard,
       addExpandMatchFilterCard,
       onFreeComplimentAdd,
       refetchAllProducts,
       renewalOfferIntevation,
-      showBehaviourScoreToast,
+      // showBehaviourScoreToast,
       shortcutDropOoffOffer,
       showDropoffOfferTrigger,
       showDayOfferModal,
@@ -2574,6 +2746,8 @@ const PostOnboardingFlow = () => {
       .doc(`${user?.userId ?? 0}`);
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
+      if (!doc) return;
+      if (!doc.exists()) return;
       const data = doc.data();
       if (!data || !user) return;
 
@@ -2844,13 +3018,6 @@ const PostOnboardingFlow = () => {
     // });
   };
 
-  useEffect(() => {
-    const listener = AppState.addEventListener('memoryWarning', () => {
-      // FastImage.clearMemoryCache();
-    });
-    return () => listener.remove();
-  }, []);
-
   const onDismissNotMet = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.WemetIfYouMeet,
@@ -2969,8 +3136,8 @@ const PostOnboardingFlow = () => {
     flow: 'NORMAL',
   });
 
-  const [showSchmoozedYouIntroduction, setShowSchmoozedYouIntroduction] =
-    useState(false);
+  // const [showSchmoozedYouIntroduction, setShowSchmoozedYouIntroduction] =
+  //   useState(false);
 
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
@@ -2979,15 +3146,12 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
-      RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
-
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
     }
   }, [user?.obfuscatedReferrerId, user?.userId]);
 
   useEffect(() => {
-    checkInstalledApps();
     DeviceInfo.isEmulator().then((isEmulator) => {
       if (isEmulator) {
         AnalyticsManager.logEvent({
@@ -2996,13 +3160,7 @@ const PostOnboardingFlow = () => {
         });
       }
     });
-    DeviceInfo.getInstallerPackageName().then((installerPackageName) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.AppInfo,
-        eventName: 'Installer Package Name',
-        properties: { installerPackageName: installerPackageName },
-      });
-    });
+
     const timeout = setTimeout(() => {
       ContactsManager.syncContactsIfChanged(authToken ?? '');
     }, 1000 * 60);
@@ -3198,12 +3356,12 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
 
-  const handleFreeComplimentNotifKilledMode = useCallback(() => {
-    addIntervention({
-      type: 'ADD_FREE_COMPLIMENT_CARD',
-      is_local: true,
-    } as LocalIntervention);
-  }, [addIntervention]);
+  // const handleFreeComplimentNotifKilledMode = useCallback(() => {
+  //   addIntervention({
+  //     type: 'ADD_FREE_COMPLIMENT_CARD',
+  //     is_local: true,
+  //   } as LocalIntervention);
+  // }, [addIntervention]);
 
   const todayDateString = new Date().toISOString().split('T')[0];
   const handleFreeComplimentNotifTap = useCallback(() => {
@@ -3535,7 +3693,7 @@ const PostOnboardingFlow = () => {
 
         switch (type) {
           case 'ENGAGEMENT_FREE_COMPLIMENT':
-            handleFreeComplimentNotifKilledMode();
+            // handleFreeComplimentNotifKilledMode();
             break;
           case 'curated_screen':
             navigation.navigate('Home', {
@@ -3599,7 +3757,7 @@ const PostOnboardingFlow = () => {
     [
       handleChatRouting,
       handleCommunityChatRouting,
-      handleFreeComplimentNotifKilledMode,
+      // handleFreeComplimentNotifKilledMode,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
       navigateToSchmoozedYouMatches,
@@ -3775,9 +3933,10 @@ const PostOnboardingFlow = () => {
           } else if (chatroom.type === 'FRIEND') {
             isFriendUnread = true;
           } else {
-            isMatchUnread = true;
             if (lastMessageDetails?.senderId === 18868) {
               isBooUnread = true;
+            } else {
+              isMatchUnread = true;
             }
           }
         }
@@ -3830,9 +3989,10 @@ const PostOnboardingFlow = () => {
         } else if (chatroom.type === 'FRIEND') {
           isFriendUnread = true;
         } else {
-          isMatchUnread = true;
           if (lastMessageDetails?.senderId === 18868) {
             isBooUnread = true;
+          } else {
+            isMatchUnread = true;
           }
         }
       }
@@ -3869,8 +4029,6 @@ const PostOnboardingFlow = () => {
     });
     return unsubscribe;
   }, []);
-
-  const checkedForUXCam = useRef(false);
 
   useEffect(() => {
     checkForSchmoozedYouMatches(true);
@@ -4011,8 +4169,9 @@ const PostOnboardingFlow = () => {
   ]);
 
   useEffect(() => {
+    if (!authToken) return;
+    startAnrWatchdog();
     const listener = messaging().onTokenRefresh((token) => {
-      if (!authToken) return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.FcmRegisterRequest,
         eventName: 'notification register token refresh call',
@@ -4030,47 +4189,15 @@ const PostOnboardingFlow = () => {
       });
     });
 
-    return listener;
+    return () => {
+      stopAnrWatchdog();
+      listener();
+    };
   }, [authToken]);
 
   const { mutate } = useSessionStartMutation();
 
   const appState = useRef(AppState.currentState);
-
-  const startUxCamRecordingIfEligible = useCallback(async () => {
-    if (!navigationState?.routes) return;
-
-    // Get the current route (last route in the stack)
-    const currentRoute =
-      navigationState.routes[navigationState.routes.length - 1];
-
-    // Check if we're in ChatMessages screen
-    if (currentRoute.name === 'ChatMessages') {
-      // Get the nested state from ChatMessages
-      const chatMessagesState = currentRoute.state;
-
-      // Check if the current screen in ChatMessages is NonCSChatMessagesList
-      if (chatMessagesState?.routes && chatMessagesState.routes.length > 0) {
-        const currentChatScreen =
-          chatMessagesState.routes[chatMessagesState.index || 0];
-        const isInNonCSChatMessagesList =
-          currentChatScreen.name === 'NonCSChatMessagesList';
-
-        if (!isInNonCSChatMessagesList) {
-          if (user?.allowUxCamRecording ?? true)
-            AnalyticsManager.startRecording();
-        } else {
-          RNUxcam.default.pauseScreenRecording();
-        }
-      }
-    } else {
-      // Not in ChatMessages, so we can record
-
-      if (user?.allowUxCamRecording ?? true) AnalyticsManager.startRecording();
-    }
-
-    checkedForUXCam.current = true;
-  }, [navigationState, user?.allowUxCamRecording]);
 
   useEffect(() => {
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
@@ -4078,22 +4205,46 @@ const PostOnboardingFlow = () => {
     if (user?.userId) {
       AnalyticsManager.registerUserProperties({ user_id: user.userId });
     }
-    if (checkedForUXCam.current) return;
-    if (!navigationState) return;
-    checkedForUXCam.current = true;
-    Promise.resolve(() => setTimeout(() => {}, 2000)).then(() => {
-      startUxCamRecordingIfEligible();
-    });
-  }, [navigationState, startUxCamRecordingIfEligible, user?.userId]);
+  }, [user?.userId]);
+
+  // Release unobserved query cache and FastImage memory cache when the app
+  // moves to background. Reduces the chance of Hermes/libc SIGSEGV crashes
+  // on low-memory devices caused by memory pressure during GC.
+  const handleMemoryCacheManagement = useCallback(
+    (currentState: AppStateStatus, nextState: AppStateStatus) => {
+      // Clear unobserved query cache when moving to background
+      if (currentState === 'active' && nextState.match(/inactive|background/)) {
+        queryClient
+          .getQueryCache()
+          .getAll()
+          .filter((q) => q.getObserversCount() === 0)
+          .forEach((q) => queryClient.removeQueries({ queryKey: q.queryKey }));
+      }
+
+      // Clear FastImage memory cache once per day when app comes to foreground
+      if (currentState.match(/inactive|background/) && nextState === 'active') {
+        const now = Date.now();
+        const lastCleared =
+          primitiveStorage.getNumber(
+            MetaInfoStorageKeys.LastImageCacheClearTs
+          ) ?? 0;
+        if (now - lastCleared > IMAGE_CACHE_CLEAR_INTERVAL) {
+          FastImage.clearMemoryCache();
+          primitiveStorage.set(MetaInfoStorageKeys.LastImageCacheClearTs, now);
+        }
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      handleMemoryCacheManagement(appState.current, nextAppState);
+
       if (
         appState.current.match(/inactive|background/) &&
         nextAppState === 'active'
       ) {
-        checkedForUXCam.current = false;
-        startUxCamRecordingIfEligible();
         refetchServerTimestamp();
         const today = new Date().toISOString().split('T')[0];
         if (config && !config?.activityDateSet.includes(today)) {
@@ -4146,10 +4297,10 @@ const PostOnboardingFlow = () => {
     authToken,
     client,
     config,
+    handleMemoryCacheManagement,
     initMutate,
     mutate,
     notificationChannels?.channelGroups,
-    startUxCamRecordingIfEligible,
     refetchServerTimestamp,
   ]);
   // const timeout = useRef<number | undefined>(undefined);
@@ -4279,11 +4430,11 @@ const PostOnboardingFlow = () => {
     }
   };
 
-  const onPressSchmoozeTab = () => {
-    setShowSchmoozedYouIntroduction(false);
-    Toast.hide();
-    navigateToSchmoozedYouMatches();
-  };
+  // const onPressSchmoozeTab = () => {
+  //   setShowSchmoozedYouIntroduction(false);
+  //   Toast.hide();
+  //   navigateToSchmoozedYouMatches();
+  // };
 
   const onCloseInviteCrushModal = () => {
     setInviteCrushData((prev) => {
@@ -4333,12 +4484,12 @@ const PostOnboardingFlow = () => {
   );
 
   // Behaviour score intervention logic start
-  const sendEvent = (event: string) => {
+  /*const sendEvent = (event: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.BSTrigger,
       eventName: event,
     });
-  };
+  };*/
 
   const onPokeThemNow = () => {
     processNextIntervention();
@@ -4351,345 +4502,341 @@ const PostOnboardingFlow = () => {
   // Initialize chatrooms_v2 listener (singleton pattern ensures only one listener)
   useChatRoomsV2Listener();
   return (
-    <BehaviorScoreToastProvider>
-      <BottomSheetProvider>
-        <PostOnboardingFlowStack.Navigator
-          initialRouteName={'Home'}
-          screenOptions={navigatorOptions}
-        >
-          {screens}
-        </PostOnboardingFlowStack.Navigator>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={referrelRewardsData.showModal}
-        >
-          <ReferrelRewardsModal
-            body={referrelRewardsData.body2}
-            identifier={referrelRewardsData.identifier}
-            subtitle={referrelRewardsData.body}
-            title={referrelRewardsData.title}
-            onPokeThemNow={onPokeThemNow}
-            onClose={() => {
-              processNextIntervention();
-              setReferrelRewardsData({
-                ...referrelRewardsData,
-                showModal: false,
-              });
-            }}
-          />
-        </Modal>
-        <PaymentErrorModal
-          ref={errorModalRef}
-          errorMessage={paymentErrorData.body}
-          isModalVisible={paymentErrorData.showModal}
-          label="Retry"
-          onShow={() => errorModalRef.current?.play()}
-          onClose={() =>
-            onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
-          }
+    // <BehaviorScoreToastProvider>
+    <BottomSheetProvider>
+      <PostOnboardingFlowStack.Navigator
+        initialRouteName={'Home'}
+        screenOptions={navigatorOptions}
+      >
+        {screens}
+      </PostOnboardingFlowStack.Navigator>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={referrelRewardsData.showModal}
+      >
+        <ReferrelRewardsModal
+          body={referrelRewardsData.body2}
+          identifier={referrelRewardsData.identifier}
+          subtitle={referrelRewardsData.body}
+          title={referrelRewardsData.title}
+          onPokeThemNow={onPokeThemNow}
+          onClose={() => {
+            processNextIntervention();
+            setReferrelRewardsData({
+              ...referrelRewardsData,
+              showModal: false,
+            });
+          }}
         />
-        <Modal
-          statusBarTranslucent
-          transparent
-          visible={isReferralModalVisible.showModal}
-        >
-          <ReferredModal
-            body1={isReferralModalVisible.body}
-            body2={isReferralModalVisible.body2 || ''}
-            title={isReferralModalVisible.title}
-            onClose={() => {
+      </Modal>
+      <PaymentErrorModal
+        ref={errorModalRef}
+        errorMessage={paymentErrorData.body}
+        isModalVisible={paymentErrorData.showModal}
+        label="Retry"
+        onShow={() => errorModalRef.current?.play()}
+        onClose={() =>
+          onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
+        }
+      />
+      <Modal
+        statusBarTranslucent
+        transparent
+        visible={isReferralModalVisible.showModal}
+      >
+        <ReferredModal
+          body1={isReferralModalVisible.body}
+          body2={isReferralModalVisible.body2 || ''}
+          title={isReferralModalVisible.title}
+          onClose={() => {
+            setIsReferralModalVisible((prev) => ({
+              ...prev,
+              showModal: false,
+            }));
+            processNextIntervention();
+          }}
+          onInviteFriends={async () => {
+            if (isReferralModalVisible.showModal) {
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 showModal: false,
               }));
-              processNextIntervention();
-            }}
-            onInviteFriends={async () => {
-              if (isReferralModalVisible.showModal) {
-                setIsReferralModalVisible((prev) => ({
-                  ...prev,
-                  showModal: false,
-                }));
-                await new Promise((resolve) => setTimeout(resolve, 1000));
-              }
-              referralSheetRef.current?.present();
-            }}
-          />
-        </Modal>
-        <BottomSheet
-          ref={referralSheetRef}
-          paddingBottom={0}
-          onDismiss={processNextIntervention}
-        >
-          <ReferralBottomSheet
-            city={cityReferral.current}
-            source="Profile Landing Page"
-          />
-        </BottomSheet>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={chatroomCreatedData.showModal}
-        >
-          <ChatroomCreatedModal
-            data={chatroomCreatedData}
-            onDismiss={() => {
-              onChatroomCreatedModalDismiss();
-              processNextIntervention();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={externalChatroomData.modalMeta.showModal}
-        >
-          <ExternalModal
-            data={externalChatroomData.modalMeta}
-            onDismiss={() => {
-              onPressDismissExternalModal();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={oneDayOfferModalVisible}
-        >
-          <OneDayOffer
-            screenDetails={dayOfferData}
-            source="Profile Landing Page"
-            onPaymentSuccess={(type, label, didBuyAnything) => {
-              setOneDayOfferModalVisible(false);
-              processNextIntervention();
-              if (didBuyAnything) {
-                if (type === 'BOOST_PROFILE_1_DAY') {
-                  navigation.navigate('UserProfile', {
-                    screen: 'UserProfileOverview',
-                    params: {
-                      showBoostPurchaseSuccess: true,
-                    },
-                  });
-                }
-              }
-            }}
-            onTapClose={() => {
-              setOneDayOfferModalVisible(false);
-              processNextIntervention();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={purchaseDropoffModalVisible}
-        >
-          <ShortcutDropOff
-            screenDetails={shortcutDropOffData}
-            source="Shortcut drop off"
-            onTapClose={() => {
-              setPurchaseDropoffModalVisible(false);
-              processNextIntervention();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={inviteCrushData.showModal}
-        >
-          <InviteCrushModal
-            data={inviteCrushData}
-            onClose={() => {
-              onCloseInviteCrushModal();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showSchmoozedYouIntroduction}
-        >
-          <SchmoozedYouIntroduction
-            onClose={() => setShowSchmoozedYouIntroduction(false)}
-            onPressSchmoozeTab={() => {
-              onPressSchmoozeTab();
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showResetModal}
-        >
-          <ResetCompleteIntervention
-            onPressSelectVibe={() => {
-              onPressSelectVibe();
-            }}
-          />
-        </Modal>
-        <BottomSheet
-          ref={forceUpdateRef}
-          autoClose={false}
-          enableDismissOnClose={false}
-          enableHandlePanningGesture={false}
-          enablePanDownToClose={false}
-          pressBehaviour={
-            remoteConfig().getBoolean('isForceUpdateEnabled')
-              ? 'none'
-              : undefined
-          }
-        >
-          <ForceUpdateIntervention
-            header={forceUpdate?.header ?? ''}
-            moreText={forceUpdate?.moreText ?? ''}
-          />
-        </BottomSheet>
-        <BottomSheet
-          ref={weMetQuestionSheetRef}
-          onDismiss={onDismissQuestionSheet}
-        >
-          <WeMetQuestionSheet
-            name={weMetChatroomData?.name ?? ''}
-            profilePic={weMetChatroomData?.avatarUrl ?? ''}
-            variant={weMetVariant}
-            onPressFeedback={onPressMetFeedback}
-          />
-        </BottomSheet>
-        <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
-          <NotMetSheet
-            profilePic={weMetChatroomData?.avatarUrl}
-            onDismiss={onDismissNotMet}
-          />
-        </BottomSheet>
-        <BottomSheet ref={metFeedbackSheetRef}>
-          <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
-        </BottomSheet>
-        <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
-          <PauseAccountSheet
-            onPressDismiss={onDismissPause}
-            onPressPreferences={onPressPreferences}
-          />
-        </BottomSheet>
-        <BottomSheet ref={weMetGuideSheetRef}>
-          <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
-        </BottomSheet>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showProfileBoostEndedModal}
-        >
-          <ProfileBoostEndedModal
-            onDismiss={() => setShowProfileBoostEndedModal(false)}
-          />
-        </Modal>
-        {showForceVerifyModal ? (
-          <AnimatedView
-            style={{
-              flex: 1,
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-            }}
-          >
-            <ForceVerificationModal
-              navigateToProfileEdit={() => {
+              await new Promise((resolve) => setTimeout(resolve, 1000));
+            }
+            referralSheetRef.current?.present();
+          }}
+        />
+      </Modal>
+      <BottomSheet
+        ref={referralSheetRef}
+        paddingBottom={0}
+        onDismiss={processNextIntervention}
+      >
+        <ReferralBottomSheet
+          city={cityReferral.current}
+          source="Profile Landing Page"
+        />
+      </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={chatroomCreatedData.showModal}
+      >
+        <ChatroomCreatedModal
+          data={chatroomCreatedData}
+          onDismiss={() => {
+            onChatroomCreatedModalDismiss();
+            processNextIntervention();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={externalChatroomData.modalMeta.showModal}
+      >
+        <ExternalModal
+          data={externalChatroomData.modalMeta}
+          onDismiss={() => {
+            onPressDismissExternalModal();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={oneDayOfferModalVisible}
+      >
+        <OneDayOffer
+          screenDetails={dayOfferData}
+          source="Profile Landing Page"
+          onPaymentSuccess={(type, label, didBuyAnything) => {
+            setOneDayOfferModalVisible(false);
+            processNextIntervention();
+            if (didBuyAnything) {
+              if (type === 'BOOST_PROFILE_1_DAY') {
                 navigation.navigate('UserProfile', {
-                  screen: 'UserProfileEdit',
-                  params: { isFromForceVerification: true },
-                });
-              }}
-            />
-          </AnimatedView>
-        ) : null}
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isBlockerModalVisible}
-        >
-          <View style={{ flex: 1 }}>
-            <RejectedPhotoBlocker
-              onClickChallengeDismiss={() => {
-                setIsBlockerModalVisible(false);
-              }}
-              onClickCustomerSupport={() => {
-                navigation.navigate('ChatMessages', {
-                  screen: 'CsAdminMessages',
+                  screen: 'UserProfileOverview',
                   params: {
-                    messageList: [
-                      { type: 'text', content: rejectedMessageText },
-                    ],
-                    showMailBlocker: true,
+                    showBoostPurchaseSuccess: true,
                   },
                 });
-              }}
-              onClickIncognitoCallback={() => {
-                navigation.navigate('UserProfile', {
-                  screen: 'UserProfileIncognito',
-                });
-              }}
-              onClickUploadCallback={() => {
-                navigation.navigate('UserProfile', {
-                  screen: 'UserProfileEdit',
-                  params: { incognitoStatus: false },
-                });
-              }}
-            />
-          </View>
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showTravelPassIntro}
+              }
+            }
+          }}
+          onTapClose={() => {
+            setOneDayOfferModalVisible(false);
+            processNextIntervention();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={purchaseDropoffModalVisible}
+      >
+        <ShortcutDropOff
+          screenDetails={shortcutDropOffData}
+          source="Shortcut drop off"
+          onTapClose={() => {
+            setPurchaseDropoffModalVisible(false);
+            processNextIntervention();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={inviteCrushData.showModal}
+      >
+        <InviteCrushModal
+          data={inviteCrushData}
+          onClose={() => {
+            onCloseInviteCrushModal();
+          }}
+        />
+      </Modal>
+      {/* <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showSchmoozedYouIntroduction}
+      >
+        <SchmoozedYouIntroduction
+          onClose={() => setShowSchmoozedYouIntroduction(false)}
+          onPressSchmoozeTab={() => {
+            onPressSchmoozeTab();
+          }}
+        />
+      </Modal> */}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showResetModal}
+      >
+        <ResetCompleteIntervention
+          onPressSelectVibe={() => {
+            onPressSelectVibe();
+          }}
+        />
+      </Modal>
+      <BottomSheet
+        ref={forceUpdateRef}
+        autoClose={false}
+        enableDismissOnClose={false}
+        enableHandlePanningGesture={false}
+        enablePanDownToClose={false}
+        pressBehaviour={
+          remoteConfig().getBoolean('isForceUpdateEnabled') ? 'none' : undefined
+        }
+      >
+        <ForceUpdateIntervention
+          header={forceUpdate?.header ?? ''}
+          moreText={forceUpdate?.moreText ?? ''}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={weMetQuestionSheetRef}
+        onDismiss={onDismissQuestionSheet}
+      >
+        <WeMetQuestionSheet
+          name={weMetChatroomData?.name ?? ''}
+          profilePic={weMetChatroomData?.avatarUrl ?? ''}
+          variant={weMetVariant}
+          onPressFeedback={onPressMetFeedback}
+        />
+      </BottomSheet>
+      <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
+        <NotMetSheet
+          profilePic={weMetChatroomData?.avatarUrl}
+          onDismiss={onDismissNotMet}
+        />
+      </BottomSheet>
+      <BottomSheet ref={metFeedbackSheetRef}>
+        <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+      </BottomSheet>
+      <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
+        <PauseAccountSheet
+          onPressDismiss={onDismissPause}
+          onPressPreferences={onPressPreferences}
+        />
+      </BottomSheet>
+      <BottomSheet ref={weMetGuideSheetRef}>
+        <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
+      </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showProfileBoostEndedModal}
+      >
+        <ProfileBoostEndedModal
+          onDismiss={() => setShowProfileBoostEndedModal(false)}
+        />
+      </Modal>
+      {showForceVerifyModal ? (
+        <AnimatedView
+          style={{
+            flex: 1,
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+          }}
         >
-          <TravelPassExpiredModal
-            intervention={interventionRef.current}
-            onClose={() => {
-              setShowTravelPassIntro(false);
-              showTravelPassIntroRef.current = false;
-              processNextIntervention();
+          <ForceVerificationModal
+            navigateToProfileEdit={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { isFromForceVerification: true },
+              });
             }}
           />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showCurrentLocationModal}
-        >
-          <CurrentLocationModal
-            locationData={locationData}
-            onDismiss={() => {
-              processNextIntervention();
-              setShowCurrentLocationModal(false);
-              showCurrentLocationModalRef.current = false;
+        </AnimatedView>
+      ) : null}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isBlockerModalVisible}
+      >
+        <View style={{ flex: 1 }}>
+          <RejectedPhotoBlocker
+            onClickChallengeDismiss={() => {
+              setIsBlockerModalVisible(false);
+            }}
+            onClickCustomerSupport={() => {
+              navigation.navigate('ChatMessages', {
+                screen: 'CsAdminMessages',
+                params: {
+                  messageList: [{ type: 'text', content: rejectedMessageText }],
+                  showMailBlocker: true,
+                },
+              });
+            }}
+            onClickIncognitoCallback={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileIncognito',
+              });
+            }}
+            onClickUploadCallback={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { incognitoStatus: false },
+              });
             }}
           />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showHiddenProfileBlocker}
-        >
-          <HiddenProfileBlocker />
-        </Modal>
-      </BottomSheetProvider>
-    </BehaviorScoreToastProvider>
+        </View>
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showTravelPassIntro}
+      >
+        <TravelPassExpiredModal
+          intervention={interventionRef.current}
+          onClose={() => {
+            setShowTravelPassIntro(false);
+            showTravelPassIntroRef.current = false;
+            processNextIntervention();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showCurrentLocationModal}
+      >
+        <CurrentLocationModal
+          locationData={locationData}
+          onDismiss={() => {
+            processNextIntervention();
+            setShowCurrentLocationModal(false);
+            showCurrentLocationModalRef.current = false;
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showHiddenProfileBlocker}
+      >
+        <HiddenProfileBlocker />
+      </Modal>
+    </BottomSheetProvider>
+    // </BehaviorScoreToastProvider>
   );
 };
 

@@ -21,14 +21,14 @@ import {
 } from 'react';
 import { useFetchReferralCard, useShortcutConfigInfo } from '@hooks';
 
-import AICompanionIntroCard from '../AICompanionIntroCard';
-import AiProfileIntroCard from '../AiProfileIntroCard';
+// import AICompanionIntroCard from '../AICompanionIntroCard';
+// import AiProfileIntroCard from '../AiProfileIntroCard';
 import BlindDateSurveyCard from '../BlindDateSurveyCard';
 import BoostIntroCard from '../BoostIntroCard/BoostIntroCard';
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import { CuratedProfilesCard } from '../CuratedProfilesCard';
 import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
-import FreeComplimentsCard from '../FreeComplimentsCard';
+// import FreeComplimentsCard from '../FreeComplimentsCard';
 import GlobalAiSearchIntroCard from '../../../Shortcut/components/GlobalAiSearchIntroCard';
 import { InterestSelectionCard } from '../intrests';
 import LastMemeCard from '../LastMemeCard';
@@ -38,7 +38,7 @@ import MemeOfficerHiringCard from '../MemeOfficerHiringCard';
 import type { MemeSwipeAction } from '../../types';
 import PersonalityInsightsIntroCard from '../PersonalityInsightsIntroCard';
 import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
-import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
+// import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 import PromoCard from '../PromoCard';
 import PromoteReferralCard from '../PromoteReferralCard';
 import type { Props } from './types';
@@ -51,6 +51,8 @@ import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
+import { MatchMakerIntroCard } from '../MatchMakerIntroCard';
+import UgcDiscontinuationCard from '../UgcDiscontinuationCard/UgcDiscontinuationCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -358,16 +360,16 @@ const MemoizedCard = memo(
             />
           );
           break;
-        case 'free_compliment_card':
-          isSwipeDisabled = true;
-          enableAfterDelay = true;
-          renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
-          break;
-        case 'profile_rating_intro_card':
-          isSwipeDisabled = true;
-          enableAfterDelay = true;
-          renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
-          break;
+        // case 'free_compliment_card':
+        //   isSwipeDisabled = true;
+        //   enableAfterDelay = true;
+        //   renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
+        //   break;
+        // case 'profile_rating_intro_card':
+        //   isSwipeDisabled = true;
+        //   enableAfterDelay = true;
+        //   renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
+        //   break;
         case 'shortcut_intro_card':
           isSwipeDisabled = true;
           enableAfterDelay = true;
@@ -403,16 +405,16 @@ const MemoizedCard = memo(
           enableAfterDelay = true;
           renderedCard = <BoostIntroCard isFirstCard={isFirstCard} />;
           break;
-        case 'ai_for_profile_card':
-          isSwipeDisabled = true;
-          enableAfterDelay = true;
-          renderedCard = <AiProfileIntroCard isFirstCard={isFirstCard} />;
-          break;
-        case 'ai_companion_intro_card':
-          isSwipeDisabled = true;
-          enableAfterDelay = true;
-          renderedCard = <AICompanionIntroCard isFirstCard={isFirstCard} />;
-          break;
+        // case 'ai_for_profile_card':
+        //   isSwipeDisabled = true;
+        //   enableAfterDelay = true;
+        //   renderedCard = <AiProfileIntroCard isFirstCard={isFirstCard} />;
+        //   break;
+        // case 'ai_companion_intro_card':
+        //   isSwipeDisabled = true;
+        //   enableAfterDelay = true;
+        //   renderedCard = <AICompanionIntroCard isFirstCard={isFirstCard} />;
+        //   break;
         case 'blind_date_survey_card':
           isSwipeDisabled = true;
           enableAfterDelay = true;
@@ -422,6 +424,16 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <CuratedProfilesCard isFirstCard={isFirstCard} />;
+          break;
+        case 'match_maker_intro':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <MatchMakerIntroCard isFirstCard={isFirstCard} />;
+          break;
+        case 'ugc_discontinuation':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <UgcDiscontinuationCard isFirstCard={isFirstCard} />;
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';

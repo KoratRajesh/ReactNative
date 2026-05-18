@@ -1,8 +1,9 @@
-import { ModalProps } from 'react-native';
+import { ModalProps, StyleProp, ViewStyle } from 'react-native';
 export type Props = ModalProps & {
   children: React.ReactNode;
   dismissible?: boolean;
-  wrapperStyle?: Record<string, unknown>;
+  wrapperStyle?: StyleProp<ViewStyle>;
+  mainContainerStyle?: StyleProp<ViewStyle>;
 };
 export type CenterModalRef = {
   present: () => void;

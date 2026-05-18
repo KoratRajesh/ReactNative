@@ -59,6 +59,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import SYEmptyAiProfileCard from '../SYEmptyAiProfileCard';
 import TryPersonalMatchMaker from '../TryPersonalMatchMaker';
 import { Audio } from 'expo-av';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const IncognitoOffModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/components').then((module) => ({
@@ -74,6 +75,7 @@ const disablePressStates = new Set([
 ]);
 
 const NoSchmoozedYouMatchesLayer = () => {
+  const { bottom } = useSafeAreaInsets();
   const [
     animatedBottomSheetWrapperHeight,
     setAnimatedBottomSheetWrapperHeight,
@@ -433,6 +435,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+  const reset_count = curatedForYou?.resetCount ?? 0;
 
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
@@ -469,11 +472,14 @@ const NoSchmoozedYouMatchesLayer = () => {
             : 'Describe Match',
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
+          reset_count,
           ...(properties ?? {}),
         },
       });
     },
     [
+      reset_count,
       totalReveals,
       curatedForYou?.curationId,
       matchMakerState,
@@ -527,10 +533,9 @@ const NoSchmoozedYouMatchesLayer = () => {
       <SYEmptyAiProfileCard onPressAiProfile={onPressAiProfile} />
     ) : item === 'match-maker' ? (
       <TryPersonalMatchMaker
-        isAnyAboutMeData={anyAboutMeData}
-        isAnyIdealMatchData={anyIdealMatchData}
         isShowAboutMe={captureAboutMe}
         isShowIdealMatch={captureIdealMatch}
+        matchmakerTextVariant={matchmakerTextVariant}
         onCallPress={onMatchMakerCallPress}
         onChatPress={onMatchMakerChatPress}
       />
@@ -625,7 +630,10 @@ const NoSchmoozedYouMatchesLayer = () => {
       <Show
         when={nudgeCards.length > 0 && !pokeProfiles?.length}
         fallback={
-          <View style={{ flex: 1 }} onLayout={onLayoutWrapper}>
+          <View
+            style={{ flex: 1, paddingBottom: dimensions[10] }}
+            onLayout={onLayoutWrapper}
+          >
             <Animated.View
               style={[
                 styles.cardWrapper,
@@ -655,7 +663,7 @@ const NoSchmoozedYouMatchesLayer = () => {
               <Animated.View
                 style={{
                   position: 'absolute',
-                  bottom: 0,
+                  bottom: 24 + Math.max(bottom, 24) + 8,
                   left: 0,
                   right: 0,
                   transform: [{ translateY }],
@@ -678,7 +686,12 @@ const NoSchmoozedYouMatchesLayer = () => {
           </View>
         }
       >
-        <View style={styles.noMatchesWrapper}>
+        <View
+          style={[
+            styles.noMatchesWrapper,
+            { paddingBottom: 20 + Math.max(bottom, 24) },
+          ]}
+        >
           <View style={styles.noMatchesHeaderWrapper}>
             <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
               <View style={{ paddingTop: 20 }}>

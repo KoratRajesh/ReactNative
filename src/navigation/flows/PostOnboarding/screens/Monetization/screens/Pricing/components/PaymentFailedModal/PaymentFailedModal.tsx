@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { CrossIcon, HighlightedText, InfoIcon, StyledText } from '@components';
 import { useEffect, useRef } from 'react';
 import { Platform, Pressable, View } from 'react-native';
@@ -48,6 +49,12 @@ const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
   useEffect(() => {
     lottieRef.current?.play();
+    const timeout = setTimeout(() => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    }, 1000);
+    return () => {
+      clearTimeout(timeout);
+    };
   }, []);
 
   return (

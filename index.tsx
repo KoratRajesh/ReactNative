@@ -1,3 +1,7 @@
+import './src/otel'; // Initialize OpenTelemetry SDK as early as possible
+import { registerCrashHandlers, startAppLifecycleTracking } from './src/otel';
+registerCrashHandlers();
+startAppLifecycleTracking();
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import {
   ChatMessageMedia,
@@ -21,7 +25,7 @@ import { getDeviceKey } from '@utils';
 import messaging from '@react-native-firebase/messaging';
 import { registerRootComponent } from 'expo';
 // import { documentDirectory } from 'expo-file-system';
-import { toastConfig } from '@components';
+import { OtelErrorBoundary, toastConfig } from '@components';
 
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
@@ -63,7 +67,9 @@ const initSdk = async () => {
   Adjust.initSdk(adjustConfig);
 };
 
-initSdk();
+// Defer SDK init so it doesn't compete with Realm + React Native bridge
+// startup for native memory on low-RAM devices (reduces libc SIGABRT on start).
+setTimeout(initSdk, 0);
 // Adjust.requestAppTrackingAuthorization((status) => {
 //   Adjust.getIdfa((idfa) => {
 //     console.log('idfa', idfa);
@@ -71,16 +77,18 @@ initSdk();
 //   });
 // });
 
-Adjust.getIdfv((a) => {
-  console.log('idfv', a);
-});
+setTimeout(() => {
+  Adjust.getIdfv((a) => {
+    console.log('idfv', a);
+  });
 
-Adjust.processAndResolveDeeplink(
-  new AdjustDeeplink('url'),
-  function (resolvedLink) {
-    console.log(`Resolved link = ${resolvedLink}`);
-  }
-);
+  Adjust.processAndResolveDeeplink(
+    new AdjustDeeplink('url'),
+    function (resolvedLink) {
+      console.log(`Resolved link = ${resolvedLink}`);
+    }
+  );
+}, 0);
 messaging().setBackgroundMessageHandler(onMessageReceived);
 
 const AppWithProviders = () => {
@@ -101,10 +109,12 @@ const AppWithProviders = () => {
           <KeyboardProvider statusBarTranslucent>
             <PortalProvider>
               <GestureHandlerRootView style={{ flex: 1 }}>
-                <StrictMode>
-                  <App />
-                  <Toast config={toastConfig} />
-                </StrictMode>
+                <OtelErrorBoundary>
+                  <StrictMode>
+                    <App />
+                    <Toast config={toastConfig} />
+                  </StrictMode>
+                </OtelErrorBoundary>
               </GestureHandlerRootView>
             </PortalProvider>
           </KeyboardProvider>

@@ -310,13 +310,13 @@ const transformInitData = (rawData: Init_Raw) => {
       boostProfileIntroCardShown:
         rawData.user_app_config.boostProfileIntroCardShown ?? false,
       hideAIBotNewTag: rawData.user_app_config.hideAIBotNewTag ?? false,
-      behaviorScore: {
-        cardShownCount:
-          rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
-        cardShownDate:
-          rawData.user_app_config?.behaviorScore?.cardShownDate ?? '',
-        introShown: rawData.user_app_config?.behaviorScore?.introShown ?? false,
-      },
+      // behaviorScore: {
+      //   cardShownCount:
+      //     rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
+      //   cardShownDate:
+      //     rawData.user_app_config?.behaviorScore?.cardShownDate ?? '',
+      //   introShown: rawData.user_app_config?.behaviorScore?.introShown ?? false,
+      // },
       freeComplimentCardShownDate:
         rawData.user_app_config.freeComplimentCardShownDate ?? '',
       freeComplimentCardShownCount:
@@ -440,6 +440,16 @@ const transformInitData = (rawData: Init_Raw) => {
       undoTipsShown: rawData.user_app_config.undoTipsShown ?? false,
       shownQuickThingsInMMChat:
         rawData.user_app_config.shownQuickThingsInMMChat ?? false,
+      meetTabClickedDate: rawData.user_app_config.meetTabClickedDate ?? false,
+      shortcutTabClickedDate:
+        rawData.user_app_config.shortcutTabClickedDate ?? false,
+      hideAiSearchStar: rawData.user_app_config.hideAiSearchStar ?? false,
+      globalAiSearchCardShown:
+        rawData.user_app_config.globalAiSearchCardShown ?? false,
+      ugcDiscontinuedSheetShown:
+        rawData.user_app_config.ugcDiscontinuedSheetShown ?? false,
+      ugcDiscontinuedCardShown:
+        rawData.user_app_config.ugcDiscontinuedCardShown ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

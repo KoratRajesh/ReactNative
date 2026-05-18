@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import {
   AppRatingCard,
-  BehaviorScore,
+  // BehaviorScore,
   BoostProfileInfoCard,
   CancelAutoRenewalCard,
   DayOfferCard,
@@ -440,22 +440,22 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [isOfferActive]);
 
   // const showAiMode = true;
-  const navigateToBehaviorScore = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Behaviour score',
-    });
-    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
-  }, [navigation]);
+  // const navigateToBehaviorScore = useCallback(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.MyProfileScreen,
+  //     eventName: 'Behaviour score',
+  //   });
+  //   navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  // }, [navigation]);
 
-  const [bsCardY, setBsCardY] = useState<number>(0);
-  const [highlightMoreSection, setHighlightMoreSection] = useState(false);
+  // const [bsCardY, setBsCardY] = useState<number>(0);
+  // const [highlightMoreSection, setHighlightMoreSection] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
-  const onScrollBsSection = () => {
-    scrollRef.current?.scrollTo({ y: bsCardY - 8, animated: true });
-    setTimeout(() => setHighlightMoreSection(true), 500);
-    setTimeout(() => setHighlightMoreSection(false), 2500);
-  };
+  // const onScrollBsSection = () => {
+  //   scrollRef.current?.scrollTo({ y: bsCardY - 8, animated: true });
+  //   setTimeout(() => setHighlightMoreSection(true), 500);
+  //   setTimeout(() => setHighlightMoreSection(false), 2500);
+  // };
   const onDismissCancelAutoRenewal = () => {
     setIsCancelAutoRenewalVisible(false);
   };
@@ -481,18 +481,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       </View>
     );
 
-    const yourProfileRating = (
-      <View
-        key="your-profile-rating"
-        style={styles.viewSpacing}
-        onLayout={(e) => setBsCardY(e.nativeEvent.layout.y)}
-      >
-        <BehaviorScore
-          highlightedBorder={highlightMoreSection}
-          onPress={navigateToBehaviorScore}
-        />
-      </View>
-    );
+    // const yourProfileRating = (
+    //   <View
+    //     key="your-profile-rating"
+    //     style={styles.viewSpacing}
+    //     onLayout={(e) => setBsCardY(e.nativeEvent.layout.y)}
+    //   >
+    //     <BehaviorScore
+    //       highlightedBorder={highlightMoreSection}
+    //       onPress={navigateToBehaviorScore}
+    //     />
+    //   </View>
+    // );
 
     const referralCard = (
       <View key="referral-card" style={styles.viewSpacing}>
@@ -554,7 +554,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(cancelAutoRenewalCard);
     }
     list.push(personalityInsightsCard);
-    list.push(yourProfileRating);
+    // list.push(yourProfileRating);
     list.push(referralCard);
     list.push(<InstagramExploreCard key="instagram-explore-card" />);
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
@@ -578,8 +578,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [
     onPressCancelAutoRenewal,
     otherActiveRenewable,
-    highlightMoreSection,
-    navigateToBehaviorScore,
+    // highlightMoreSection,
+    // navigateToBehaviorScore,
     initData?.isUgcEnabled,
     initData?.showRatingCard,
     initData?.isInviteYourCrushFlowEnabled,
@@ -639,7 +639,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     { useNativeDriver: false }
   );
 
-  const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
+  // const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
   const bookmarkIntroShown =
     !!initData?.userAppConfig?.bookmarkIntro?.introModalShown;
   const bookmarkTooltipShown =
@@ -649,9 +649,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   );
 
   const hasSeenIntro =
-    (introShown &&
-      initialBookmarkIntroRef.current ===
-        (bookmarkIntroShown && !bookmarkTooltipShown)) ||
+    // introShown &&
+    initialBookmarkIntroRef.current ===
+      (bookmarkIntroShown && !bookmarkTooltipShown) ||
     initialBookmarkIntroRef.current !==
       (bookmarkIntroShown && !bookmarkTooltipShown);
 
@@ -872,7 +872,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 setProfileInfoHeight(e.nativeEvent.layout.height)
               }
             >
-              <ProfileInfoCard scrollBsSection={onScrollBsSection} />
+              {/* <ProfileInfoCard scrollBsSection={onScrollBsSection} /> */}
+              <ProfileInfoCard />
             </View>
             <SubscriptionBalanceNudges
               discount={offerdiscountPercentage}
@@ -913,7 +914,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         </BottomSheet>
       </ScreenFrame>
       {shouldShowBoostProfileInfoCard ? (
-        <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
+        <BoostProfileInfoCard theme="dark" onClickBoost={onClickBoostProfile} />
       ) : null}
       <Show
         when={showDiscountOfferCard}

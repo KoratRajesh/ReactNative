@@ -13,7 +13,7 @@ import {
   useAuth,
   useFetchAvailableItems,
   useFetchInitData,
-  useSessionDetailMutation,
+  useSessionHeartbeatMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -45,7 +45,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
     flex: 1,
     gap: dimensions[2],
   };
-  const { mutate } = useSessionDetailMutation({});
+  const { mutate } = useSessionHeartbeatMutation({});
   const { data: gif } = useAppAssets({
     select: (data) => data.other['pause-account.gif'],
   });

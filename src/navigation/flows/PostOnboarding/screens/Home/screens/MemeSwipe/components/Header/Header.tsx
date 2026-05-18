@@ -1,10 +1,10 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BotIcon,
-  InsightIcon,
+  // InsightIcon,
   OutlinedText,
   PreferenceIcon,
-  Show,
+  // Show,
   // TopNavIconButton,
 } from '@components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -20,7 +20,7 @@ import {
   // useAvailableNotificationCentreTopics,
   // useFetchInitData,
   useNotificationCenterQuery,
-  useShortcutTabVisible,
+  // useShortcutTabVisible,
   // useUserDetailsQuery,
 } from '@hooks';
 // import { useEffect, useMemo, useRef, useState } from 'react';
@@ -36,7 +36,7 @@ import { useNavigation } from '@react-navigation/native';
 
 const Header = () => {
   // const { data: initData } = useFetchInitData();
-  const shortcutTabVisible = useShortcutTabVisible();
+  // const shortcutTabVisible = useShortcutTabVisible();
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
 
@@ -71,22 +71,22 @@ const Header = () => {
     });
   };
 
-  const navigateToInsightsScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.TopNavBar,
-      eventName: 'Pressed on tab',
-      properties: {
-        screen: 'Meme Screen',
-        tab: 'Insights',
-      },
-    });
-    navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHome',
-      params: {
-        section: 'All',
-      },
-    });
-  };
+  // const navigateToInsightsScreen = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.TopNavBar,
+  //     eventName: 'Pressed on tab',
+  //     properties: {
+  //       screen: 'Meme Screen',
+  //       tab: 'Insights',
+  //     },
+  //   });
+  //   navigation.navigate('MemePersonalityInsights', {
+  //     screen: 'PersonalityInsightsHome',
+  //     params: {
+  //       source: 'Top Nav',
+  //     },
+  //   });
+  // };
 
   // const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   // const travelPassIntroShown =
@@ -376,7 +376,7 @@ const Header = () => {
             )
           )} */}
         {/* </Show> */}
-        <Show
+        {/* <Show
           when={shortcutTabVisible}
           fallback={
             <Pressable
@@ -389,11 +389,11 @@ const Header = () => {
               />
             </Pressable>
           }
-        >
-          <Pressable style={styles.iconContainer} onPress={navigateToAIBot}>
-            <BotIcon color={colors.primary.yaleBlue} size={dimensions[4.5]} />
-          </Pressable>
-        </Show>
+        > */}
+        <Pressable style={styles.iconContainer} onPress={navigateToAIBot}>
+          <BotIcon color={colors.primary.yaleBlue} size={dimensions[4.5]} />
+        </Pressable>
+        {/* </Show> */}
         <Pressable
           style={styles.iconContainer}
           onPress={navigateToMemePreferencesScreen}

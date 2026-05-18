@@ -1,13 +1,18 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
-import { TimeTrackerQueryData } from '@hooks';
+import { SessionHeartbeatMutationArgs, TimeTrackerQueryData } from '@hooks';
 import { UseMutateFunction } from '@tanstack/react-query';
 
 export type Props = {
   lastScreen: string;
   timeOfLastScreenEnter: number;
-  mutate: UseMutateFunction<unknown, unknown, unknown, unknown>;
+  mutate: UseMutateFunction<
+    unknown,
+    Error,
+    SessionHeartbeatMutationArgs,
+    unknown
+  >;
   sendEventToBackend: boolean;
   sendEventToMixpanel: boolean;
 };
@@ -16,7 +21,6 @@ export const logTimeOnMixpanel = async ({
   timeOfLastScreenEnter,
   mutate,
   sendEventToBackend,
-  sendEventToMixpanel,
 }: Props) => {
   const prevData =
     primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
@@ -41,20 +45,15 @@ export const logTimeOnMixpanel = async ({
 
   const timeSpent = currentTime - startTime;
   if (Object.keys(data).length === 0) {
-    const timeProperties: TimeTrackerQueryData = {
-      latestScreen: lastScreen,
-      sessionId: AnalyticsManager.sessionId,
-      timeSplitMap: {
-        [lastScreen]: timeSpent,
-      },
-      totalTime: timeSpent,
-    };
-    if (sendEventToMixpanel)
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.SessionDetails,
-        eventName: 'Screen vs time map',
-        properties: { timeProperties },
-      });
+    // const timeProperties: TimeTrackerQueryData = {
+    //   latestScreen: lastScreen,
+    //   sessionId: AnalyticsManager.sessionId,
+    //   timeSplitMap: {
+    //     [lastScreen]: timeSpent,
+    //   },
+    //   totalTime: timeSpent,
+    // };
+
     if (sendEventToBackend)
       mutate({
         latestScreen: lastScreen,
@@ -73,12 +72,12 @@ export const logTimeOnMixpanel = async ({
     newTimeMap[data.latestScreen] = newTimeMap[data.latestScreen]
       ? newTimeMap[data.latestScreen] + timeSpentOnLastScreen
       : timeSpentOnLastScreen;
-    const timeProperties: TimeTrackerQueryData = {
-      latestScreen: data.latestScreen,
-      sessionId: data.sessionId,
-      timeSplitMap: newTimeMap,
-      totalTime: timeSpent,
-    };
+    // const timeProperties: TimeTrackerQueryData = {
+    //   latestScreen: data.latestScreen,
+    //   sessionId: data.sessionId,
+    //   timeSplitMap: newTimeMap,
+    //   totalTime: timeSpent,
+    // };
     if (sendEventToBackend)
       mutate({
         latestScreen: data.latestScreen,
@@ -88,11 +87,11 @@ export const logTimeOnMixpanel = async ({
         sessionEndTime: currentTime,
         sessionStartTime: startTime,
       });
-    if (sendEventToMixpanel)
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.SessionDetails,
-        eventName: 'Screen vs time map',
-        properties: { timeProperties },
-      });
+    // if (sendEventToMixpanel)
+    //   AnalyticsManager.logEvent({
+    //     eventType: EventEnum.SessionDetails,
+    //     eventName: 'Screen vs time map',
+    //     properties: { timeProperties },
+    //   });
   }
 };

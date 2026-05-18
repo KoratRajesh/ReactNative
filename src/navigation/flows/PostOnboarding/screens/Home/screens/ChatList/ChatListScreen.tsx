@@ -9,7 +9,7 @@ import {
   useUpdateLastReadTimeMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
@@ -21,6 +21,8 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useOptionalTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
+import { withTiming } from 'react-native-reanimated';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
@@ -37,7 +39,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   });
   const tab = route.params?.tab ?? 'Matches';
   const { data: communityData } = useAvailableCommunitiesQuery({});
-  const showCommunityTab = (communityData?.data.length ?? 0) > 0;
+  const showCommunityTab = (communityData?.data?.length ?? 0) > 0;
   const TABS = getChatTabs(showCommunityTab);
 
   const pagerRef = useRef<PagerView>(null);
@@ -68,6 +70,13 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       setSelectedTab(newTab);
     }
   };
+
+  const visibilityContext = useOptionalTabBarVisibility();
+  useEffect(() => {
+    if (visibilityContext) {
+      visibilityContext.translateY.value = withTiming(0, { duration: 300 });
+    }
+  }, [selectedTab, visibilityContext]);
 
   const [isUnread, setIsUnread] = useState(false);
 
@@ -168,20 +177,24 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
-  const pagerChild = [
-    <View key="Matches" style={styles.card}>
-      <MatchesTab
-        maxVisibleConversations={MAX_CHATROOMS_VISIBLE}
-        setShowLinearGradient={setShowGradient}
-      />
-    </View>,
-    <View key="AI companion" style={styles.card}>
-      <AICompanionTab />
-    </View>,
-    <View key="Friends" style={styles.card}>
-      <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-    </View>,
-  ];
+  const pagerChild = useMemo(
+    () => [
+      <View key="Matches" style={styles.card}>
+        <MatchesTab
+          maxVisibleConversations={MAX_CHATROOMS_VISIBLE}
+          setShowLinearGradient={setShowGradient}
+        />
+      </View>,
+      <View key="AI companion" style={styles.card}>
+        <AICompanionTab />
+      </View>,
+      <View key="Friends" style={styles.card}>
+        <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+      </View>,
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -234,6 +247,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         <PagerView
           ref={pagerRef}
           initialPage={0}
+          overdrag={false}
           style={styles.cardContentWrapper}
           onPageSelected={onPageSelected}
         >

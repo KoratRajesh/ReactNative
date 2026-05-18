@@ -3,27 +3,24 @@ import Animated, {
   useAnimatedProps,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { useMemo, useRef } from 'react';
 
 import { StyledText } from '@components';
 import type { TabBarIconProps } from '../types';
 import { View } from 'react-native';
 import styles from './styles';
-import { useSchmoozedYouMatchesV2, useToPokeProfiles } from '@hooks';
+import { useSchmoozedYouMatchesV2 } from '@hooks';
 import { useTabBarIconAnimation } from '../../hooks';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
+const border1 = '#E3F1B5';
+const border2 = '#364546';
 
-const HeartIcon = ({ isActive }: TabBarIconProps) => {
-  const pathRef = useRef(null); // Ref for AnimatedPath
+const HeartIcon = ({ isActive, theme }: TabBarIconProps) => {
+  const pathRef = useRef(null);
   const activeAnimation = useTabBarIconAnimation({ isActive });
   const { data } = useSchmoozedYouMatchesV2();
-  const { data: pokeProfilesData } = useToPokeProfiles();
-  const pokeProfilesCount = useMemo(
-    () => pokeProfilesData?.suggestions?.length || 0,
-    [pokeProfilesData]
-  );
   const hasMatches = useMemo(() => {
     if (!data) return false;
     return data.bucketedSyMatches.some((bucket) => bucket.matches.length > 0);
@@ -33,20 +30,33 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
     data?.filterConfig.filters.find((filter) => filter.key === 'all')?.count ??
     0;
 
+  const isDark = theme === 'dark';
+  const inactiveColor = isDark ? '#95A4B2' : colors.greenShades.gShadesGreen_4;
+  const activeColor = isDark ? '#EBFFAF' : colors.primary.yaleBlue;
+  const activeFillColor = isDark
+    ? colors.common.transparent
+    : colors.primary.blueShadesBlue_8;
+
   const shapeProps = useAnimatedProps(() => {
     return {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.common.transparent, colors.primary.blueShadesBlue_8]
+        [colors.common.transparent, activeFillColor]
       ),
       stroke: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        [inactiveColor, activeColor]
       ),
     };
   });
+
+  const bgColor = isActive
+    ? border1
+    : isDark
+    ? border2
+    : colors.greenShades.gShadesGreen_8;
 
   return (
     <View style={{ aspectRatio: 1, width: 24 }}>
@@ -61,43 +71,21 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
         />
       </Svg>
       {hasMatches ? (
-        <View style={[styles.wrapper, { minWidth: count > 99 ? 30 : 20 }]}>
+        <View
+          style={[styles.wrapper, { minWidth: 14, backgroundColor: bgColor }]}
+        >
           <View style={styles.heartIcon}>
             <View>
               <StyledText
-                numberOfLines={1}
-                variant="c1-m"
+                variant="c2-m"
                 style={{
                   color: colors.common.white,
                 }}
               >
-                {count > 99 ? '99+' : count}
+                {count > 99 ? '99' : count}
               </StyledText>
             </View>
           </View>
-        </View>
-      ) : pokeProfilesCount ? (
-        <View
-          style={{
-            position: 'absolute',
-            backgroundColor: colors.greenShades.gShadesGreen_9,
-            borderRadius: borderRadii.full,
-            padding: 1.6,
-            height: dimensions[3],
-            width: dimensions[3],
-            right: -3,
-            top: -3,
-          }}
-        >
-          <View
-            style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: borderRadii.full,
-              backgroundColor: colors.semantics.cinnamonRed,
-              padding: 1.6,
-            }}
-          />
         </View>
       ) : null}
     </View>

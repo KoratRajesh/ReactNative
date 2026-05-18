@@ -1,5 +1,5 @@
 import type {
-  BehaviorScoreScreenStackParamList,
+  // BehaviorScoreScreenStackParamList,
   ChatMessagesScreenStackParamList,
   CsScreenStackParamList,
   DeleteFlowStackParamList,
@@ -310,7 +310,7 @@ type PostOnboardingFlowStackParamList = {
     undoFrom?: 'shortcut' | 'meme-swipe' | 'global-ai-search';
     aiSearchProfile?: MatchProfile;
   };
-  BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
+  // BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   AiPhotoPickerInstructions: {
     maxLimit: number;
     openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
@@ -355,6 +355,7 @@ type PostOnboardingFlowStackParamList = {
       | 'CTA'
       | 'Nav Bar'
       | 'Meme Swipe'
+      | 'Shortcut - Placeholder'
       | 'Schmoozed You';
     query?: string;
   };

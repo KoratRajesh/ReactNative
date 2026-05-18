@@ -24,8 +24,8 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { convertBase100ToHex } from '@utils';
 import LottieView from 'lottie-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, View, ViewStyle } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, Platform, Pressable, View, ViewStyle } from 'react-native';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -98,15 +98,53 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     setShowAddInsightModal(true);
   }, []);
 
+  const lastPage = useMemo(
+    () =>
+      insights?.pages?.length
+        ? insights.pages[insights.pages.length - 1]
+        : undefined,
+    [insights?.pages]
+  );
+
+  const commonMixpanelProperties = useMemo(
+    () => ({
+      source: 'First Personality Insights',
+      no_of_insights: allInsights.length,
+      is_empty_state: 'no',
+      remaining_swipe_count: lastPage?.remainingSwipeCount ?? 0,
+      first_insight_generated:
+        lastPage?.firstInsightGenerated ?? false ? 'yes' : 'no',
+    }),
+    [
+      allInsights.length,
+      lastPage?.firstInsightGenerated,
+      lastPage?.remainingSwipeCount,
+    ]
+  );
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          ...commonMixpanelProperties,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [commonMixpanelProperties]
+  );
+
   const onPressAddInsight = useCallback(
     async (insight: MemeInsight) => {
       setShowAddInsightModal(false);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MemeInsightCard,
-        eventName: 'Add to profile',
-        properties: {
-          promptId: insight.promptId,
-        },
+      logEvent(EventEnum.MemeInsightCard, 'Add to profile', {
+        promptId: insight.promptId,
       });
       const updatedInsights = [...myInsights, insight];
       await addRemoveInsight({ myInsights: updatedInsights });
@@ -115,7 +153,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
         text1: `Successfully added to your profile. Want to check it out?`,
       });
     },
-    [addRemoveInsight, myInsights]
+    [addRemoveInsight, logEvent, myInsights]
   );
 
   const closeButtonHandler = () => {
@@ -126,10 +164,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   const quesionButtonHandler = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     whatIsItSheetRef.current?.present();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MemeInsightFTUE,
-      eventName: 'Info icon',
-    });
+    logEvent(EventEnum.MemeInsightFTUE, 'Info icon');
   };
 
   const onTapShareWithFriends = (insight: MemeInsight) => {
@@ -154,7 +189,9 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     captureRef(shareInsightRef, {
       format: 'png',
-      quality: 1,
+      quality: 0.8,
+      result: 'tmpfile',
+      ...(Platform.OS === 'android' && { pixelRatio: 2 }),
     }).then(
       async (uri) => {
         console.log('Image saved to:', uri);
@@ -218,12 +255,8 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   }));
 
   const onTapRemove = (insightID: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MemeInsightCard,
-      eventName: 'Remove from profile',
-      properties: {
-        promptId: allInsights.length > 0 ? allInsights[0].promptId : 1,
-      },
+    logEvent(EventEnum.MemeInsightCard, 'Remove from profile', {
+      promptId: allInsights.length > 0 ? allInsights[0].promptId : 1,
     });
     onTapRemoveInsite(insightID);
   };
@@ -242,6 +275,11 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     [myInsights, addRemoveInsight]
   );
 
+  const onPressShareOutsideCard = () => {
+    logEvent(EventEnum.MemeInsightFTUE, 'Share outside card');
+    onTapShareWithFriends(allInsights[0]);
+  };
+
   return (
     <ScreenFrame>
       <FastImage
@@ -258,6 +296,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
               <PersonalityInsightsMainCard
                 showAnimation
                 showInfoIcon
+                eventProperties={commonMixpanelProperties}
                 insight={allInsights[0]}
                 onTapRemove={() => onTapRemove(allInsights[0]?.id)}
                 onTapShareButton={onTapShareWithFriends}
@@ -287,13 +326,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             <View style={styles.divider} />
             <Pressable
               style={styles.shareButton}
-              onPress={() => {
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.MemeInsightFTUE,
-                  eventName: 'Share outside card',
-                });
-                onTapShareWithFriends(allInsights[0]);
-              }}
+              onPress={onPressShareOutsideCard}
             >
               <ShareIcon
                 color={colors.typography.tDisabled}

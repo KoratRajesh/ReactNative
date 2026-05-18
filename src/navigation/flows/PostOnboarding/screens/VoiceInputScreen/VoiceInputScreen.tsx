@@ -22,7 +22,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
 
   const { data: config } = useFetchInitData();
   const matchmakerTextVariant = config?.matchmakerTextVariant ?? 'A';
-
+  const reset_count = oracleMatches?.resetCount ?? 0;
   const matchMakerState = useMemo(() => {
     if (!oracleMatches) return 'both_not_started';
     const {
@@ -61,6 +61,10 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           onboarding_mode: userData?.flowName,
           match_maker_source: matchMakerSource,
+          matchmaker_onboarding_variant:
+            matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
+          reset_count,
           // cta: <cta copy visible to the user>
           interview_type:
             type === 'about_me' ? 'Tell me about you' : 'Describe Match',
@@ -69,6 +73,8 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       });
     },
     [
+      reset_count,
+      matchmakerTextVariant,
       matchMakerSource,
       source,
       totalReveals,
@@ -106,6 +112,10 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
   const onPressStopCall = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Stop - Save Responses', props);
+      const duration = Number(props?.call_duration);
+      if (!isNaN(duration) && duration > 10) {
+        primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
+      }
     },
     [logEvent]
   );
@@ -142,7 +152,6 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
 
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
-      primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
       onNavigateNext();
       onSuccess?.(props ?? {});
       logEvent('Completed', props);
@@ -156,7 +165,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       flow={'profile'}
       isResume={oracleMatches?.state !== 'NO_DATA'}
       type={type}
-      variant={matchmakerTextVariant}
+      // variant={matchmakerTextVariant}
       onClose={onClose}
       onEndPress={onEndPress}
       onError={onError}

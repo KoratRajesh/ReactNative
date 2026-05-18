@@ -13,7 +13,6 @@ import {
   retryDelayCondition,
 } from '@utils';
 import type { Message, MessageRaw } from '@types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   addNewMessageToPages,
   deleteMessageFromPages,
@@ -202,23 +201,6 @@ const useSendMessageMutation = ({
         } catch (error) {
           console.log('>>error', error);
         }
-
-        const serverTimestampDelta =
-          primitiveStorage.getNumber(
-            MetaInfoStorageKeys.ServerTimestampDelta
-          ) ?? 0;
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.Chatroom,
-          eventName: 'Send to Firestore RTT',
-          properties: {
-            chatRoomId,
-            messageId: message.messageId,
-            sendAt: Date.now() + serverTimestampDelta,
-            type: 'send',
-            messageType: message.type,
-            isRetry,
-          },
-        });
 
         if (message.type === 'mediaReply' || message.type === 'textReply') {
           const parentMessageId = message.reply.messageId;

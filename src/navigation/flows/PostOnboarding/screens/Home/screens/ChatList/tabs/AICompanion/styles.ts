@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
-    paddingBottom: dimensions[4],
+    paddingBottom: dimensions[20],
     paddingTop: dimensions[2],
   },
   subtitle: {

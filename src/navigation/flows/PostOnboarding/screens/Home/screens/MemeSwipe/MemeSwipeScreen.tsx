@@ -21,16 +21,17 @@ import {
 import {
   InterventionQueryData,
   LocalIntervention,
-  useAiProfileFeatureStatus,
+  // useAiProfileFeatureStatus,
   useFetchInitData,
+  useFetchMemesQuery,
   useInitDataMutation,
   useInterventionDataQuery,
   useInterventionQueue,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
   usePendingMatches,
-  useShortcutTabVisible,
-  useShortcutTooltipNudge,
+  // useShortcutTabVisible,
+  // useShortcutTooltipNudge,
   useShouldShowMatchFeedback,
   useSwipeContentMutation,
   useSwipeableContent,
@@ -53,26 +54,27 @@ import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/compo
 import { NavigationProp } from './types';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
-import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
+// import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+// import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+// import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
-import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
+// import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { usePremiumOfferinterventionHandler } from './hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 // TODO: remove this context provider later
 
 const MemeSwipeScreen = () => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
   const wrapperStyle = useMemo(
@@ -188,26 +190,26 @@ const MemeSwipeScreen = () => {
 
   //Behavior Score Logic Start
   const { data: interventionData } = useInterventionDataQuery();
-  const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
-    useState(false);
-  const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
-  const [unidirectionalInfo, setUnidirectionalInfo] = useState<{
-    title: string;
-    info: string;
-    highlightedWords: string[];
-  }>({ title: '', info: '', highlightedWords: [] });
-  const [oldScore, setOldScore] = useState(0);
-  const openHowToUseSchmooze = useCallback(() => {
-    setIsUniDirectionalSwipeDetected(false);
-    navigation.navigate('BehaviorScore', { screen: 'HowToUseSchmooze' });
-  }, [navigation]);
-  const openBehaviorScore = useCallback(() => {
-    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
-  }, [navigation]);
+  // const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
+  //   useState(false);
+  // const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
+  // const [unidirectionalInfo, setUnidirectionalInfo] = useState<{
+  //   title: string;
+  //   info: string;
+  //   highlightedWords: string[];
+  // }>({ title: '', info: '', highlightedWords: [] });
+  // const [oldScore, setOldScore] = useState(0);
+  // const openHowToUseSchmooze = useCallback(() => {
+  //   setIsUniDirectionalSwipeDetected(false);
+  //   navigation.navigate('BehaviorScore', { screen: 'HowToUseSchmooze' });
+  // }, [navigation]);
+  // const openBehaviorScore = useCallback(() => {
+  //   navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  // }, [navigation]);
 
   const [showNudgeShortcut, setShowNudgeShortcut] = useState(false);
   const [shortcutNudgeTimerSecond, setShortcutNudgeTimerSecond] = useState(0);
-  const onCloseRushSwipeModal = useCallback(() => {
+  /*const onCloseRushSwipeModal = useCallback(() => {
     setIsRushedSwipesDetected(false);
     setTimeout(() => {
       if (interventionData?.showRushedSwipesDetected?.showShortcutNudge) {
@@ -230,7 +232,7 @@ const MemeSwipeScreen = () => {
   }, [
     interventionData?.showRushedSwipesDetected?.showShortcutNudge,
     queryClient,
-  ]);
+  ]);*/
   const openShortcutScreen = useCallback(() => {
     setShowNudgeShortcut(false);
     AnalyticsManager.logEvent({
@@ -307,44 +309,45 @@ const MemeSwipeScreen = () => {
           };
         }
       );
-    } else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
-      setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
-      setIsRushedSwipesDetected(true);
-      queryClient.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showRushedSwipesDetected: {
-              ...data.showRushedSwipesDetected,
-              showIntervention: false,
-            },
-          };
-        }
-      );
-    } else if (
-      interventionData?.showUnidirectionalSwipeDetected?.showIntervention
-    ) {
-      setUnidirectionalInfo({
-        title: interventionData?.showUnidirectionalSwipeDetected.title,
-        info: interventionData?.showUnidirectionalSwipeDetected.info,
-        highlightedWords:
-          interventionData?.showUnidirectionalSwipeDetected.highlightedWords,
-      });
-      setOldScore(interventionData?.showUnidirectionalSwipeDetected.oldScore);
-      setIsUniDirectionalSwipeDetected(true);
-      queryClient.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showUnidirectionalSwipeDetected: {
-              showIntervention: false,
-            },
-          };
-        }
-      );
     }
+    // else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
+    //   setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
+    //   setIsRushedSwipesDetected(true);
+    //   queryClient.setQueryData(
+    //     QueryKeyGenerator.Intervention(),
+    //     (data: InterventionQueryData) => {
+    //       return {
+    //         ...data,
+    //         showRushedSwipesDetected: {
+    //           ...data.showRushedSwipesDetected,
+    //           showIntervention: false,
+    //         },
+    //       };
+    //     }
+    //   );
+    // } else if (
+    //   interventionData?.showUnidirectionalSwipeDetected?.showIntervention
+    // ) {
+    //   setUnidirectionalInfo({
+    //     title: interventionData?.showUnidirectionalSwipeDetected.title,
+    //     info: interventionData?.showUnidirectionalSwipeDetected.info,
+    //     highlightedWords:
+    //       interventionData?.showUnidirectionalSwipeDetected.highlightedWords,
+    //   });
+    //   setOldScore(interventionData?.showUnidirectionalSwipeDetected.oldScore);
+    //   setIsUniDirectionalSwipeDetected(true);
+    //   queryClient.setQueryData(
+    //     QueryKeyGenerator.Intervention(),
+    //     (data: InterventionQueryData) => {
+    //       return {
+    //         ...data,
+    //         showUnidirectionalSwipeDetected: {
+    //           showIntervention: false,
+    //         },
+    //       };
+    //     }
+    //   );
+    // }
   }, [
     interventionData?.showUnidirectionalSwipeDetected,
     interventionData?.showRushedSwipesDetected,
@@ -520,7 +523,9 @@ const MemeSwipeScreen = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
-      params: {},
+      params: {
+        source: 'Snackbar',
+      },
     });
   }, [navigation]);
 
@@ -626,7 +631,7 @@ const MemeSwipeScreen = () => {
   //   navigateToInsight();
   // }, [navigateToInsight]);
 
-  const addBehaviorScoreCard = useCallback(() => {
+  /*const addBehaviorScoreCard = useCallback(() => {
     const bsData = appconfig?.userAppConfig?.behaviorScore;
     if (!bsData) return;
 
@@ -687,9 +692,9 @@ const MemeSwipeScreen = () => {
 
   useEffect(() => {
     addBehaviorScoreCard();
-  }, [addBehaviorScoreCard]);
+  }, [addBehaviorScoreCard]);*/
 
-  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+  /*const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
   const addAiForProfileIntroCard = useCallback(() => {
     if (
@@ -747,9 +752,10 @@ const MemeSwipeScreen = () => {
 
   useEffect(() => {
     addAiForProfileIntroCard();
-  }, [addAiForProfileIntroCard]);
+  }, [addAiForProfileIntroCard]);*/
 
   //Shortcut Tab Introduction
+  /*
   const shortcutTabVisible = useShortcutTabVisible();
   const { memeSwipeCountAfterShortcut } = useShortcutTooltipNudge();
 
@@ -786,10 +792,97 @@ const MemeSwipeScreen = () => {
     memeSwipeCountAfterShortcut,
     shortcutTabVisible,
   ]);
+  */
 
   const closeOptionsBottomSheet = useCallback(() => {
     memeOptionsSheetRef.current?.dismiss();
   }, []);
+
+  const isDiscontinuedShown = config?.ugcDiscontinuedCardShown ?? false;
+  const isUgcTncAccepted = config?.ugcTncAccepted ?? false;
+  const { data: profileMemes } = useFetchMemesQuery({
+    publishSection: 1,
+    enabled: !!config && !isDiscontinuedShown && isUgcTncAccepted,
+  });
+  const { data: memeverseData } = useFetchMemesQuery({
+    publishSection: 2,
+    enabled: !!config && !isDiscontinuedShown && isUgcTncAccepted,
+  });
+  const totalMemeverseMemes = useMemo(() => {
+    if (!memeverseData) return 0;
+    return memeverseData.pages[0].totalCount;
+  }, [memeverseData]);
+  const totalProfileMemes = useMemo(() => {
+    if (!profileMemes) return 0;
+    return profileMemes.pages[0].totalCount;
+  }, [profileMemes]);
+  const ugcCard = useMemo<MemeSwipeableItem>(
+    () => ({
+      id: -115,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'ugc_discontinuation',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    }),
+    []
+  );
+
+  const insertUgcDiscontinuationCard = useCallback(() => {
+    const bucket = 'ugc_discontinuation';
+    queryClient.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData || oldData.list.some((item) => item.bucket === bucket)) {
+          return oldData;
+        }
+        const filteredList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: [
+            ...filteredList.slice(0, 1),
+            ugcCard,
+            ...filteredList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [queryClient, ugcCard]);
+
+  useEffect(() => {
+    if (!config) return;
+    const discontinuedShown = config.ugcDiscontinuedCardShown ?? false;
+    if (discontinuedShown) return;
+    if (config.ugcTncAccepted === false) {
+      initData({ ugcDiscontinuedCardShown: true });
+      return;
+    }
+    if (!profileMemes || !memeverseData) return;
+    const totalMemes = totalProfileMemes + totalMemeverseMemes;
+    if (totalMemes === 0) {
+      initData({ ugcDiscontinuedCardShown: true });
+      return;
+    }
+    insertUgcDiscontinuationCard();
+  }, [
+    config,
+    initData,
+    insertUgcDiscontinuationCard,
+    memeverseData,
+    profileMemes,
+    totalMemeverseMemes,
+    totalProfileMemes,
+  ]);
 
   // const { data: userInfo } = useUserDetailsQuery();
   // const showInsightIntroToolTip =
@@ -918,11 +1011,11 @@ const MemeSwipeScreen = () => {
   //   () => setShowInsightIntroduction(false),
   //   []
   // );
-  const closeShortcutIntroduction = useCallback(
-    () => setShowShortcutIntroduction(false),
-    []
-  );
-  const closeUniDirectional = useCallback(
+  // const closeShortcutIntroduction = useCallback(
+  //   () => setShowShortcutIntroduction(false),
+  //   []
+  // );
+  /*const closeUniDirectional = useCallback(
     () => setIsUniDirectionalSwipeDetected(false),
     []
   );
@@ -933,7 +1026,7 @@ const MemeSwipeScreen = () => {
   const onPressRushedProgress = useCallback(() => {
     setIsRushedSwipesDetected(false);
     openBehaviorScore();
-  }, [openBehaviorScore]);
+  }, [openBehaviorScore]);*/
   const closeNudgeShortcut = useCallback(() => setShowNudgeShortcut(false), []);
   const onDismissTwoXModal = useCallback(() => {
     setShowTwoXMemeModal(false);
@@ -945,7 +1038,12 @@ const MemeSwipeScreen = () => {
       <ScreenFrame>
         <View style={[styles.wrapper, wrapperStyle]}>
           <Header />
-          <View style={styles.contentWrapper}>
+          <View
+            style={[
+              styles.contentWrapper,
+              { paddingBottom: 44 + Math.max(bottom, 24) },
+            ]}
+          >
             <ContentContainer
               closeOptionsBottomSheet={closeOptionsBottomSheet}
               residualTime={residualTime}
@@ -1033,7 +1131,7 @@ const MemeSwipeScreen = () => {
           onPressInsightTab={onPressInsightTab}
         />
       </Modal> */}
-      <Modal
+      {/* <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1043,8 +1141,8 @@ const MemeSwipeScreen = () => {
           onClose={closeShortcutIntroduction}
           onPressShortcutTab={onPressShortcutTab}
         />
-      </Modal>
-      <Modal
+      </Modal> */}
+      {/* <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1071,7 +1169,7 @@ const MemeSwipeScreen = () => {
           onClose={onCloseRushSwipeModal}
           onPressProgress={onPressRushedProgress}
         />
-      </Modal>
+      </Modal> */}
       <Modal
         statusBarTranslucent
         transparent

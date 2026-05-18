@@ -1,6 +1,6 @@
 import * as Linking from 'expo-linking';
+import { recordScreenAppeared, recordScreenDisappeared } from '../otel';
 
-import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
@@ -11,8 +11,8 @@ import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import {
   TimeTrackerQueryData,
   getCachedSessionDetails,
-  useFetchInitData,
-  useSessionDetailMutation,
+  useAuth,
+  useSessionHeartbeatMutation,
 } from '@hooks';
 import {
   addDeepLinkListener,
@@ -20,9 +20,10 @@ import {
   removeDeepLinkListener,
 } from '@utils/deepLinkingUtils';
 
+import { AnalyticsManager } from '@managers';
 import { EventRegister } from 'react-native-event-listeners';
 import { QueryKeyGenerator } from '@utils';
-import { logTimeOnMixpanel } from './helpers';
+// import { logTimeOnMixpanel } from './helpers';
 import { setNavigationRef } from './NavigationService';
 import { useQueryClient } from '@providers';
 
@@ -58,24 +59,106 @@ const DeepLinking = ({ children }: Props) => {
   const navigationRef = useRef(navigationRefVal);
   const queryClient = useQueryClient();
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Set the navigation reference for global navigation
   useEffect(() => {
     setNavigationRef(navigationRefVal);
   }, [navigationRefVal]);
 
-  const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const appState = useRef(AppState.currentState);
-  const { mutate } = useSessionDetailMutation({});
+  const authToken = useAuth((auth) => auth.token);
+  const { mutate } = useSessionHeartbeatMutation({});
+
+  const getSessionData = useCallback(
+    (now: number) => {
+      const elapsedSinceLastUpdate = now - routeNameRef.current.time;
+      const currentRoute = navigationRef.current?.getCurrentRoute();
+      const screenName = currentRoute?.name || routeNameRef.current.name;
+
+      const prevDataStr =
+        primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
+      let prevData: TimeTrackerQueryData = {} as TimeTrackerQueryData;
+      try {
+        prevData = JSON.parse(prevDataStr);
+      } catch (e) {
+        //
+      }
+
+      const prevMap = prevData?.timeSplitMap ?? {};
+      const prevScreenTime = prevMap[screenName] ?? 0;
+      const newScreenTime = prevScreenTime + elapsedSinceLastUpdate;
+
+      const totalTime = (prevData?.totalTime ?? 0) + elapsedSinceLastUpdate;
+      const timeSplitMap = {
+        ...prevMap,
+        [screenName]: newScreenTime,
+      };
+
+      const sessionStartTime =
+        primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ?? now;
+
+      return {
+        totalTime,
+        timeSplitMap,
+        screenName,
+        sessionStartTime,
+        newData: {
+          sessionId: AnalyticsManager.sessionId,
+          totalTime,
+          timeSplitMap,
+          latestScreen: screenName,
+        },
+      };
+    },
+    [navigationRef, routeNameRef]
+  );
+
+  // Stable ref for authToken so the interval callback always reads the latest value
+  // without needing to be recreated (prevents interval teardown on auth change)
+  const authTokenRef = useRef(authToken);
+  useEffect(() => {
+    authTokenRef.current = authToken;
+  }, [authToken]);
+
+  const startHeartbeatInterval = useCallback(() => {
+    if (intervalRef.current) return; // already running
+    intervalRef.current = setInterval(() => {
+      if (appState.current !== 'active' || routeNameRef.current.time === 0)
+        return;
+      const now = new Date().getTime();
+      const { totalTime, timeSplitMap, screenName, sessionStartTime, newData } =
+        getSessionData(now);
+      const sessionId = AnalyticsManager.sessionId;
+      if (!sessionId || !authTokenRef.current) return;
+      mutate({
+        sessionId,
+        totalTime,
+        latestScreen: screenName,
+        timeSplitMap,
+        sessionStartTime,
+        sessionEndTime: now,
+        retryAttempt: 0,
+      });
+      // Update storage and refs to maintain consistency
+      primitiveStorage.set(
+        MetaInfoStorageKeys.SessionTimeInfo,
+        JSON.stringify(newData)
+      );
+      routeNameRef.current.time = now;
+    }, 10000);
+  }, [getSessionData, mutate]);
+
   const onReady = useCallback(() => {
     if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
-      routeNameRef.current = {
-        name: navigationRef.current.getCurrentRoute()?.name || '',
-        time: new Date().getTime(),
-      };
+      const name = navigationRef.current.getCurrentRoute()?.name || '';
+      routeNameRef.current = { name, time: new Date().getTime() };
+      if (name) recordScreenAppeared(name);
+      // Start the heartbeat interval now that time is set
+      startHeartbeatInterval();
     }
-  }, []);
+  }, [startHeartbeatInterval]); // stable — no authToken/mutate deps needed
   const inValidateQuery = useCallback(() => {
     primitiveStorage.delete(MetaInfoStorageKeys.SessionTimeInfo);
   }, []);
@@ -84,42 +167,64 @@ const DeepLinking = ({ children }: Props) => {
       if (nextAppState === 'active') {
         const currentTime = new Date().getTime();
         primitiveStorage.set(MetaInfoStorageKeys.SessionStartTime, currentTime);
+        // Restart the interval when app comes back to foreground
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+          intervalRef.current = null;
+        }
         onReady();
         inValidateQuery();
+        if (!authToken) return;
         //send the cached session details to the backend
         const cached = getCachedSessionDetails();
         if (cached.length > 0) {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.SessionDetails,
-            eventName: 'Cached sessions found',
-            properties: {
-              no_of_cached_sessions: cached.length,
-            },
-          });
+          // AnalyticsManager.logEvent({
+          //   eventType: EventEnum.SessionDetails,
+          //   eventName: 'Cached sessions found',
+          //   properties: {
+          //     no_of_cached_sessions: cached.length,
+          //   },
+          // });
           cached.forEach((sessionDetail) => {
             mutate({ ...sessionDetail, isRetry: true });
           });
         }
       }
       if (appState.current === 'active' && nextAppState === 'background') {
-        logTimeOnMixpanel({
-          lastScreen: routeNameRef.current.name,
-          timeOfLastScreenEnter: routeNameRef.current.time,
-          mutate,
-          sendEventToBackend:
-            data?.sendSessionTimeTrackingEventToBackend ?? true,
-          sendEventToMixpanel:
-            data?.sendSessionTimeTrackingEventToMixpanel ?? true,
-        });
+        if (!authToken) return;
+        const now = new Date().getTime();
+        const {
+          totalTime,
+          timeSplitMap,
+          screenName,
+          sessionStartTime,
+          newData,
+        } = getSessionData(now);
+        const sessionId = AnalyticsManager.sessionId;
+
+        if (sessionId) {
+          mutate({
+            sessionId,
+            totalTime,
+            latestScreen: screenName,
+            timeSplitMap,
+            sessionStartTime,
+            sessionEndTime: now,
+            retryAttempt: 0,
+            event: 'background',
+          });
+
+          // Update storage and ref before backgrounding
+          primitiveStorage.set(
+            MetaInfoStorageKeys.SessionTimeInfo,
+            JSON.stringify(newData)
+          );
+          routeNameRef.current.time = now;
+        }
       }
+      appState.current = nextAppState;
     },
-    [
-      data?.sendSessionTimeTrackingEventToBackend,
-      data?.sendSessionTimeTrackingEventToMixpanel,
-      inValidateQuery,
-      mutate,
-      onReady,
-    ]
+    [authToken, getSessionData, inValidateQuery, mutate, onReady]
   );
   useEffect(() => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
@@ -127,11 +232,17 @@ const DeepLinking = ({ children }: Props) => {
       MetaInfoStorageKeys.SessionStartTime,
       new Date().getTime()
     );
+    // Start heartbeat on mount or when handleAppStateChange changes (e.g. login)
+    onReady();
     return () => {
       inValidateQuery();
       listener.remove();
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
     };
-  }, [handleAppStateChange, inValidateQuery]);
+  }, [handleAppStateChange, inValidateQuery, onReady]);
   const onStateChange = useCallback(async () => {
     queryClient.setQueryData(QueryKeyGenerator.NavigationState(), {
       state: {
@@ -149,11 +260,18 @@ const DeepLinking = ({ children }: Props) => {
     );
 
     if (previousRouteName !== currentRouteName) {
+      recordScreenDisappeared();
+      if (currentRouteName) recordScreenAppeared(currentRouteName);
       const timeOnLastScreen =
         new Date().getTime() - routeNameRef.current?.time;
       const prevData =
         primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
-      const prevDataObj: TimeTrackerQueryData = JSON.parse(prevData);
+      let prevDataObj: TimeTrackerQueryData = {} as TimeTrackerQueryData;
+      try {
+        prevDataObj = JSON.parse(prevData);
+      } catch (e) {
+        //
+      }
       const prevMap = prevDataObj?.timeSplitMap ?? {};
       const prevTime = prevMap[previousRouteName];
       const newTime = prevTime ? prevTime + timeOnLastScreen : timeOnLastScreen;
@@ -219,18 +337,19 @@ const DeepLinking = ({ children }: Props) => {
     console.log('DeepLinking.tsx', result, componentId);
     const navigation = navigationRef.current;
     const { name, data } = result; //eslint-disable-line @typescript-eslint/no-unused-vars
-    if (
-      name?.toLowerCase() == 'howtouseschmooze' ||
-      name?.toLowerCase() == 'howtoschmooze'
-    ) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate('BehaviorScore', {
-        screen: 'HowToUseSchmooze',
-        params: {
-          ...data,
-        },
-      });
-    } else if (name?.toLowerCase() === 'userprofileedit') {
+    // if (
+    //   name?.toLowerCase() == 'howtouseschmooze' ||
+    //   name?.toLowerCase() == 'howtoschmooze'
+    // ) {
+    //   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    //   (navigation as any).navigate('BehaviorScore', {
+    //     screen: 'HowToUseSchmooze',
+    //     params: {
+    //       ...data,
+    //     },
+    //   });
+    // } else
+    if (name?.toLowerCase() === 'userprofileedit') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (navigation as any).navigate('UserProfile', {
         screen: 'UserProfileEdit',

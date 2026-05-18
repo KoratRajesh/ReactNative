@@ -1,10 +1,11 @@
-import { AnalyticsManager, EventEnum } from '@managers';
+import * as Crypto from 'expo-crypto';
+
 import firestore, {
   FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
-import type { UserSentMessage } from '@types';
-import * as Crypto from 'expo-crypto';
+
 import { Alert } from 'react-native';
+import type { UserSentMessage } from '@types';
 
 interface Args {
   beforeMessage?: UserSentMessage;
@@ -91,23 +92,6 @@ const clearSessionId = async (chatRoomId: string) => {
 const getGenieChatroomsCountAndSendAnalytics = async (userId) => {
   if (!userId) {
     return;
-  }
-  try {
-    const countSnap = await firestore()
-      .collection('genie-chatrooms')
-      .where('user_id', '==', userId)
-      .count()
-      .get();
-    const count = countSnap.data().count;
-    AnalyticsManager.logEvent({
-      eventName: 'Number of chatrooms',
-      eventType: EventEnum.GENIE_CHATROOMS_COUNT,
-      properties: {
-        no_of_genie_chatrooms: count,
-      },
-    });
-  } catch (err) {
-    console.error(err.message);
   }
 };
 export {

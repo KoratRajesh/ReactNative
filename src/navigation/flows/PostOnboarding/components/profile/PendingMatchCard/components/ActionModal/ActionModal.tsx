@@ -11,7 +11,7 @@ import Reanimated, {
 import { styles } from './styles';
 import type { Props } from './types';
 import { CrossIcon, Show, StyledText } from '@components';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { EventEnum } from '@managers';
 import { colors } from '@foundation';
 import { useFetchAvailableItems, useFetchInitData } from '@hooks';
 
@@ -23,13 +23,13 @@ const gradientColors = [
   'rgba(0, 0, 0, 1)',
 ] as const;
 
-const borderColors = ['#A0AC7C', '#768253', '#4A542A'] as const;
-const bgColors = [
-  'rgba(256, 256, 256, 0)',
-  'rgba(256, 256, 256, 0)',
-  'rgba(256, 256, 256, 0.5)',
-  'rgba(256, 256, 256, 1)',
-] as const;
+// const borderColors = ['#A0AC7C', '#768253', '#4A542A'] as const;
+// const bgColors = [
+//   'rgba(256, 256, 256, 0)',
+//   'rgba(256, 256, 256, 0)',
+//   'rgba(256, 256, 256, 0.5)',
+//   'rgba(256, 256, 256, 1)',
+// ] as const;
 const pendingGradient = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0)',
@@ -51,10 +51,11 @@ const ActionModal = ({
   // showAICompliment = false,
   opacity,
   showClose = false,
+  logAction,
 }: Props) => {
   const { data: configData } = useFetchInitData({});
   const matchreactionFabVariant = configData?.matchreactionFabVariant ?? 'A';
-  const showNormal = matchreactionFabVariant === 'A';
+  // const showNormal = matchreactionFabVariant === 'A';
 
   const { data: availableItems } = useFetchAvailableItems();
   const totalCompliments = availableItems?.itemsAvailable?.compliment ?? 0;
@@ -75,16 +76,12 @@ const ActionModal = ({
   }, []);
 
   const callEvent = (section: string, properties: Record<string, unknown>) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ProfileRec,
-      eventName: 'quick action',
-      properties: {
-        type: isPendingMatchRec ? 'pending' : 'schmooze',
-        section,
-        ab_exp: 'quick_action_button',
-        ab_exp_var: matchreactionFabVariant,
-        ...properties,
-      },
+    logAction(EventEnum.ProfileRec, 'quick action', {
+      type: isPendingMatchRec ? 'pending' : 'schmooze',
+      section,
+      ab_exp: 'quick_action_button',
+      ab_exp_var: matchreactionFabVariant,
+      ...properties,
     });
   };
 
@@ -156,104 +153,102 @@ const ActionModal = ({
           <StyledText style={styles.likeThisProfileText}>
             LIKE THIS PROFILE?
           </StyledText>
-          {showNormal ? (
-            <>
-              <Pressable
-                style={styles.useFreeAiWrap}
-                onPress={() => {
-                  callEvent('Ai Compliment', {
-                    has_balance: totalCompliments > 0,
-                  });
-                  onPressButton(onComplimentPress);
-                }}
-              >
+          {/* {showNormal ? ( */}
+          <>
+            <Pressable
+              style={styles.useFreeAiWrap}
+              onPress={() => {
+                callEvent('Ai Compliment', {
+                  has_balance: totalCompliments > 0,
+                });
+                onPressButton(onComplimentPress);
+              }}
+            >
+              <LinearGradient
+                colors={['#A0AC7C', '#768253', '#4A542A']}
+                style={styles.bgOverlay}
+              />
+              <View style={styles.useFreeAiView}>
                 <LinearGradient
-                  colors={['#A0AC7C', '#768253', '#4A542A']}
+                  colors={['#0A5257', '#073641']}
                   style={styles.bgOverlay}
                 />
-                <View style={styles.useFreeAiView}>
-                  <LinearGradient
-                    colors={['#0A5257', '#073641']}
-                    style={styles.bgOverlay}
-                  />
 
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/common/Thunder3D.webp')}
+                  style={[styles.complimentIcon, { height: 24 }]}
+                />
+                <StyledText style={styles.useFreeAiText}>
+                  Use FREE AI Compliment
+                </StyledText>
+              </View>
+            </Pressable>
+            <View style={styles.pendingMatchRecWrap}>
+              <View style={styles.matchRecButtonsRow}>
+                <Pressable
+                  style={styles.button}
+                  onPress={() => {
+                    callEvent(showClose ? 'Close' : 'Snooze', {});
+                    const handler =
+                      showClose && onClosePress ? onClosePress : onSnoozePress;
+                    onPressButton(handler);
+                  }}
+                >
                   <FastImage
                     resizeMode="contain"
-                    source={require('@images/common/Thunder3D.webp')}
-                    style={[styles.complimentIcon, { height: 24 }]}
+                    style={styles.buttonIcon}
+                    source={
+                      showClose
+                        ? require('@images/match-recommendation-screen/close-circle.webp')
+                        : require('@images/match-recommendation-screen/snooze.webp')
+                    }
                   />
-                  <StyledText style={styles.useFreeAiText}>
-                    Use FREE AI Compliment
-                  </StyledText>
-                </View>
-              </Pressable>
-              <View style={styles.pendingMatchRecWrap}>
-                <View style={styles.matchRecButtonsRow}>
-                  <Pressable
-                    style={styles.button}
-                    onPress={() => {
-                      callEvent(showClose ? 'Close' : 'Snooze', {});
-                      const handler =
-                        showClose && onClosePress
-                          ? onClosePress
-                          : onSnoozePress;
-                      onPressButton(handler);
-                    }}
-                  >
-                    <FastImage
-                      resizeMode="contain"
-                      style={styles.buttonIcon}
-                      source={
-                        showClose
-                          ? require('@images/match-recommendation-screen/close-circle.webp')
-                          : require('@images/match-recommendation-screen/snooze.webp')
-                      }
-                    />
-                  </Pressable>
-                  <Pressable
-                    style={styles.button}
-                    onPress={() => {
-                      callEvent('Supervibe', {
-                        has_balance: totalSupervibes > 0,
-                      });
-                      onPressButton(onSupervibePress);
-                    }}
-                  >
-                    <FastImage
-                      resizeMode="contain"
-                      source={require('@images/match-recommendation-screen/super.webp')}
-                      style={[styles.buttonIcon, { width: 98 }]}
-                    />
-                    <Show when={totalSupervibes > 0}>
-                      <View
-                        style={[
-                          styles.supervibeBalance,
-                          { borderColor: colors.common.black },
-                        ]}
-                      >
-                        <StyledText style={styles.balance} variant="b2-m">
-                          {`${totalSupervibes} left`}
-                        </StyledText>
-                      </View>
-                    </Show>
-                  </Pressable>
-                  <Pressable
-                    style={styles.button}
-                    onPress={() => {
-                      callEvent('Schmooze', {});
-                      onPressButton(onSchmoozePress);
-                    }}
-                  >
-                    <FastImage
-                      resizeMode="contain"
-                      source={require('@images/match-recommendation-screen/schmooze.webp')}
-                      style={styles.buttonIcon}
-                    />
-                  </Pressable>
-                </View>
+                </Pressable>
+                <Pressable
+                  style={styles.button}
+                  onPress={() => {
+                    callEvent('Supervibe', {
+                      has_balance: totalSupervibes > 0,
+                    });
+                    onPressButton(onSupervibePress);
+                  }}
+                >
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/match-recommendation-screen/super.webp')}
+                    style={[styles.buttonIcon, { width: 98 }]}
+                  />
+                  <Show when={totalSupervibes > 0}>
+                    <View
+                      style={[
+                        styles.supervibeBalance,
+                        { borderColor: colors.common.black },
+                      ]}
+                    >
+                      <StyledText style={styles.balance} variant="b2-m">
+                        {`${totalSupervibes} left`}
+                      </StyledText>
+                    </View>
+                  </Show>
+                </Pressable>
+                <Pressable
+                  style={styles.button}
+                  onPress={() => {
+                    callEvent('Schmooze', {});
+                    onPressButton(onSchmoozePress);
+                  }}
+                >
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/match-recommendation-screen/schmooze.webp')}
+                    style={styles.buttonIcon}
+                  />
+                </Pressable>
               </View>
-            </>
-          ) : (
+            </View>
+          </>
+          {/* ) : (
             <>
               <View style={styles.compSuperWrap}>
                 <View style={styles.makeImpressWrap}>
@@ -375,7 +370,7 @@ const ActionModal = ({
                 </View>
               </View>
             </>
-          )}
+          )} */}
         </Reanimated.View>
       </View>
     </Show>

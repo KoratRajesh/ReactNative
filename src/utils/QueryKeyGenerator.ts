@@ -221,10 +221,13 @@ const QueryKeyGenerator = {
   CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
   BingelistData: () => ['bingelist', 'data'],
   SchmoozedYouFilterField: () => ['schmoozed-you', 'filter', 'field'],
-  MemeInsightsData: (insightsType?: 'RELATABLE' | 'ALL' | 'NOT_REACTED') => [
-    'memeInsights',
-    insightsType ?? 'ALL',
-  ],
+  MemeInsightsData: (
+    insightsType?: 'RELATABLE' | 'ALL' | 'NOT_REACTED',
+    fromMatchmaker?: boolean
+  ) =>
+    insightsType !== undefined || fromMatchmaker !== undefined
+      ? (['memeInsights', insightsType ?? 'ALL', fromMatchmaker] as const)
+      : (['memeInsights'] as const),
   MyProfileMemeInsights: () => ['meme', 'my-profile', 'insights'],
   InsightSnackbar: () => ['insight', 'snackbar'],
   UgcFcLeaderboard: () => ['ugc', 'fc', 'leaderboard'],
@@ -296,12 +299,7 @@ const QueryKeyGenerator = {
     'start',
     interviewType,
   ],
-  MatchMakerChatMessages: (interviewType: string) => [
-    'matchMaker',
-    'chat',
-    'messages',
-    interviewType,
-  ],
+  MatchMakerPreferences: () => ['matchMaker', 'preferences'],
 } as const;
 
 export default QueryKeyGenerator;

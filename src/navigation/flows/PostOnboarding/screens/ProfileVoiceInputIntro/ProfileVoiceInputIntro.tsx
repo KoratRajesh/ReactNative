@@ -59,6 +59,7 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
 
   const { data: availableItems } = useFetchAvailableItems();
   const { data: curatedForYou } = useOracleCuratedForYouQuery({});
+  const reset_count = curatedForYou?.resetCount ?? 0;
   const matchMakerState = useMemo(() => {
     if (!curatedForYou) return 'both_not_started';
     const {
@@ -97,10 +98,13 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
+          reset_count,
         },
       });
     },
     [
+      reset_count,
       matchmakerTextVariant,
       availableItems?.itemsAvailable?.u1AiSearchReveal,
       interviewType,
@@ -109,8 +113,15 @@ const PremiumNudgeScreen = ({ navigation, route }: Props) => {
   );
 
   const firstTimeRef = useRef(true);
+  const animationPlayedRef = useRef(false);
   useEffect(() => {
-    lottieRef.current?.play();
+    if (!animationPlayedRef.current) {
+      animationPlayedRef.current = true;
+      lottieRef.current?.play();
+    }
+  }, []);
+
+  useEffect(() => {
     if (firstTimeRef.current) {
       logEvent('Appeared');
       firstTimeRef.current = false;

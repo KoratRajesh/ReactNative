@@ -19,18 +19,21 @@ const mapInsights = (insights: MemeInsightRaw[] | null): MemeInsight[] =>
     createdAt: insight.created_at,
     profilePosition: insight.profile_position,
     isMothersDayInsight: insight.is_mothers_day_insight,
+    source: insight.source,
   })) ?? [];
 
 const getAllInsightsV2 = async ({
   cursor,
   direction,
   insights_type,
-  limit = 10,
+  limit = 20,
+  fromMatchmaker = false,
 }: FetchInsightsPayload) => {
   const params = new URLSearchParams();
   if (cursor) params.append('cursor', String(cursor));
   if (direction) params.append('direction', String(direction));
   if (insights_type) params.append('insights_type', String(insights_type));
+  if (fromMatchmaker) params.append('from_matchmaker', String(fromMatchmaker));
   params.append('limit', String(limit));
 
   const queryString = params.toString();

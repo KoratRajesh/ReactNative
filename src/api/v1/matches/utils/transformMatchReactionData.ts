@@ -112,6 +112,7 @@ const transformData = (data: ReactToMatchData) => {
                       compliment.meta?.userMemeInsights?.isMothersDayInsight ??
                       false,
                     prompt_id: compliment.meta?.userMemeInsights?.promptId ?? 1,
+                    source: compliment.meta?.userMemeInsights?.source ?? '',
                   }
                 : undefined,
             user_interests:

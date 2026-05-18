@@ -5,7 +5,6 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowIcon,
   BottomSheetRef,
@@ -450,7 +449,7 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [messages]);
-    const renderStartTime = useRef(Date.now());
+
     const initialRenderDone = useRef<boolean>(false);
     return (
       <>
@@ -486,15 +485,6 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
               onViewableItemsChanged={_onViewableItemsChanged}
               onLayout={() => {
                 if (messages?.length && !initialRenderDone.current) {
-                  const renderTime = Date.now() - renderStartTime.current;
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.Chatroom,
-                    eventName: 'Chatroom Open to Render Complete',
-                    properties: {
-                      chatRoomId,
-                      renderTime,
-                    },
-                  });
                   initialRenderDone.current = true;
                 }
               }}

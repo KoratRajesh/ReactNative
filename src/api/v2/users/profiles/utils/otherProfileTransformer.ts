@@ -137,6 +137,7 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
               createdAt: insight.created_at,
               profilePosition: insight.profile_position,
               isMothersDayInsight: insight.is_mothers_day_insight,
+              source: insight.source,
             };
           })
         : [],

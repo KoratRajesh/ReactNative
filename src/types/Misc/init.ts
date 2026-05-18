@@ -362,11 +362,11 @@ interface UserAppConfig {
   shownFreeComplimentAddedHeader: boolean;
   freeComplimentCardShownCount: number;
   freeComplimentCardShownDate: string;
-  behaviorScore: {
-    introShown: boolean;
-    cardShownDate: string;
-    cardShownCount: number;
-  };
+  // behaviorScore: {
+  //   introShown: boolean;
+  //   cardShownDate: string;
+  //   cardShownCount: number;
+  // };
   shownAskAiTooltipInNewMatch: boolean;
   shownShortcutTooltip: boolean;
   showShortcutIntro: boolean;
@@ -402,7 +402,13 @@ interface UserAppConfig {
   };
   syAdvancedFilterFTUEShown: boolean;
   undoTipsShown: boolean;
+  meetTabClickedDate: string;
+  shortcutTabClickedDate: string;
+  hideAiSearchStar: boolean;
   shownQuickThingsInMMChat: boolean;
+  globalAiSearchCardShown: boolean;
+  ugcDiscontinuedSheetShown: boolean;
+  ugcDiscontinuedCardShown: boolean;
 }
 
 interface Chat {

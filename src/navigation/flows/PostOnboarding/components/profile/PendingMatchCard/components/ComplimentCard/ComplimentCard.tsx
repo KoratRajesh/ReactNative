@@ -78,6 +78,7 @@ const ComplimentCard = ({ compliment, contentOpacity }: Props) => {
               highlightWords={compliment.meta?.userMemeInsights?.highlightWords}
               insightText={compliment.meta?.userMemeInsights?.insightText}
               pattern={compliment.meta?.userMemeInsights?.pattern}
+              source={compliment.meta?.userMemeInsights?.source}
               isMothersDayInsight={
                 compliment.meta?.userMemeInsights?.isMothersDayInsight
               }

@@ -33,11 +33,13 @@ import {
   LayoutChangeEvent,
   Modal,
   NativeScrollEvent,
-  NativeSyntheticEvent,
+  // NativeSyntheticEvent,
   Pressable,
   View,
 } from 'react-native';
 import Animated, {
+  runOnJS,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -90,6 +92,7 @@ import styles from './styles';
 import type { AdvancedFilterType, Props } from './types';
 import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
 import { PurchasableGroupTypes } from '@types';
+import { useOptionalTabBarVisibility } from '../../providers/TabBarVisibilityProvider';
 const UndoYourSnoozeModal = lazy(() =>
   import('../../../MatchRec/components').then((module) => ({
     default: module.UndoYourSnoozeModal,
@@ -101,6 +104,10 @@ const IncognitoOffModal = lazy(() =>
   }))
 );
 
+const AnimatedFlashList = Animated.createAnimatedComponent(
+  FlashList
+) as unknown as typeof FlashList;
+
 const NUM_COLS = 2;
 
 type SyFlatListItem = {
@@ -111,6 +118,17 @@ type SyFlatListItem = {
   flattenedIndex?: number;
 };
 const SchmoozedYouScreen = ({ navigation }: Props) => {
+  const visibilityContext = useOptionalTabBarVisibility();
+  const lastScrollYTabBar = useSharedValue(0);
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(0, { duration: 300 });
+        }
+      };
+    }, [visibilityContext])
+  );
   const [showFilterFTUENudge, setShowFilterFTUENudge] = useState(false);
   const { data: pokeProfilesData } = useToPokeProfiles();
   const { data: initData } = useFetchInitData();
@@ -138,7 +156,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   // Filter button animation logic
   const [textWidth, setTextWidth] = useState(0);
   const animatedWidth = useSharedValue(0);
-  const lastAnimationTime = useRef(0);
+  // const lastAnimationTime = useRef(0);
 
   // Track filter changes and show loader for 1 second
   // const prevSelectedChipRef = useRef(selectedChip);
@@ -671,6 +689,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
       )?.mixpanelKey;
       const noOfInterests = item?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInsights =
+        item?.otherUserProfile?.userMemeInsights?.length ?? 0;
       const myZodiac = user?.sunsign ?? '';
       const u2Zodiac = item?.otherUserProfile?.sunsign ?? '';
       const areZodiacsSame =
@@ -709,6 +729,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         undo_ab_exp_variant: undoVariant,
         undo_button_state: undoProfile ? 'enabled' : 'disabled',
         interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
         no_of_interests: noOfInterests,
         user_zodiac: myZodiac || 'not visible',
         other_user_zodiac: u2Zodiac || 'not visible',
@@ -963,92 +984,132 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   });
   const previousScrollY = useRef(0);
 
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
-    const currentScrollY = contentOffset.y;
-    const isScrollingDown = currentScrollY > previousScrollY.current;
+  const handleJSScroll = useCallback(
+    (event: NativeScrollEvent) => {
+      const { layoutMeasurement, contentOffset, contentSize } = event;
+      const currentScrollY = contentOffset.y;
+      const isScrollingDown = currentScrollY > previousScrollY.current;
 
-    // Check if user is near the bottom (500px threshold for smooth pagination)
-    const distanceFromBottom =
-      contentSize.height - (layoutMeasurement.height + contentOffset.y);
-    const isNearBottom = distanceFromBottom < 400;
+      // Check if user is near the bottom (500px threshold for smooth pagination)
+      const distanceFromBottom =
+        contentSize.height - (layoutMeasurement.height + contentOffset.y);
+      const isNearBottom = distanceFromBottom < 400;
 
-    // Trigger pagination when scrolling down and near bottom
-    // Only for users with unlimited likes - free users see locked matches
-    if (
-      isNearBottom &&
-      isScrollingDown &&
-      data?.bucketedSyMatches &&
-      data?.userHasUnlimitedLikes &&
-      !isPaginatingGlobalRef.current
-    ) {
-      for (const bucket of data.bucketedSyMatches) {
-        // Skip POKE and COMPLIMENTED buckets
-        if (bucket.name === 'POKE' || bucket.name === 'COMPLIMENTED') {
-          continue;
+      // Trigger pagination when scrolling down and near bottom
+      // Only for users with unlimited likes - free users see locked matches
+      if (
+        isNearBottom &&
+        isScrollingDown &&
+        data?.bucketedSyMatches &&
+        data?.userHasUnlimitedLikes &&
+        !isPaginatingGlobalRef.current
+      ) {
+        for (const bucket of data.bucketedSyMatches) {
+          // Skip POKE and COMPLIMENTED buckets
+          if (bucket.name === 'POKE' || bucket.name === 'COMPLIMENTED') {
+            continue;
+          }
+          // Skip if this bucket is already being paginated
+          if (paginatingBucketsRef.current.has(bucket.id)) {
+            continue;
+          }
+
+          const hasMoreAfter = bucket.hasMoreAfter;
+          // For unlimited users, just check if more data is available
+          if (hasMoreAfter) {
+            // Mark this bucket as being paginated
+            paginatingBucketsRef.current.add(bucket.id);
+
+            // Trigger pagination
+            isPaginatingGlobalRef.current = true;
+            setIsPaginating(true);
+            paginateBucket(bucket.id, 20).finally(() => {
+              isPaginatingGlobalRef.current = false;
+              setIsPaginating(false);
+            });
+
+            // Clear the flag after a delay to allow retry if needed
+            setTimeout(() => {
+              paginatingBucketsRef.current.delete(bucket.id);
+            }, 2000);
+
+            // BREAK after triggering the first eligible bucket to avoid firing multiple at once
+            break;
+          }
         }
-        // Skip if this bucket is already being paginated
-        if (paginatingBucketsRef.current.has(bucket.id)) {
-          continue;
-        }
+      }
 
-        const hasMoreAfter = bucket.hasMoreAfter;
-        // For unlimited users, just check if more data is available
-        if (hasMoreAfter) {
-          // Mark this bucket as being paginated
-          paginatingBucketsRef.current.add(bucket.id);
-
-          // Trigger pagination
-          isPaginatingGlobalRef.current = true;
-          setIsPaginating(true);
-          paginateBucket(bucket.id, 20).finally(() => {
-            isPaginatingGlobalRef.current = false;
-            setIsPaginating(false);
+      // Show locked matches sheet at absolute bottom
+      const isAtBottom =
+        layoutMeasurement.height + contentOffset.y >= contentSize.height - 20;
+      if (isAtBottom && hasSomeLockedMatches && isScrollingDown) {
+        if (!pokeProfiles?.length) {
+          moreMatchesSheetRef.current?.present();
+          const filter =
+            primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
+          logEvent(EventEnum.UnlimitedLikesBS, 'Appeared', {
+            filter,
+            screen: 'Schmoozed You',
           });
-
-          // Clear the flag after a delay to allow retry if needed
-          setTimeout(() => {
-            paginatingBucketsRef.current.delete(bucket.id);
-          }, 2000);
-
-          // BREAK after triggering the first eligible bucket to avoid firing multiple at once
-          break;
         }
       }
-    }
+      previousScrollY.current = currentScrollY;
+    },
+    [
+      data?.bucketedSyMatches,
+      data?.userHasUnlimitedLikes,
+      hasSomeLockedMatches,
+      logEvent,
+      paginateBucket,
+      pokeProfiles?.length,
+    ]
+  );
 
-    // Show locked matches sheet at absolute bottom
-    const isAtBottom =
-      layoutMeasurement.height + contentOffset.y >= contentSize.height - 20;
-    if (isAtBottom && hasSomeLockedMatches && isScrollingDown) {
-      if (!pokeProfiles?.length) {
-        moreMatchesSheetRef.current?.present();
-        const filter =
-          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) ?? 'all';
-        logEvent(EventEnum.UnlimitedLikesBS, 'Appeared', {
-          filter,
-          screen: 'Schmoozed You',
-        });
-      }
-    }
+  const handleScroll = useAnimatedScrollHandler({
+    onBeginDrag: (event) => {
+      lastScrollYTabBar.value = Math.max(0, event.contentOffset.y);
+    },
+    onScroll: (event) => {
+      const { contentOffset, layoutMeasurement, contentSize } = event;
+      const currentScrollY = contentOffset.y;
 
-    const now = Date.now();
-    const timeSinceLastAnimation = now - lastAnimationTime.current;
-    if (timeSinceLastAnimation >= 100 && textWidth > 0) {
-      const delta = currentScrollY - previousScrollY.current;
-      if (currentScrollY <= 0) {
-        animatedWidth.value = withTiming(textWidth, { duration: 200 });
-        lastAnimationTime.current = now;
-      } else if (delta > 5 && animatedWidth.value !== 0) {
-        animatedWidth.value = withTiming(0, { duration: 200 });
-        lastAnimationTime.current = now;
-      } else if (delta < -5 && animatedWidth.value !== textWidth) {
-        animatedWidth.value = withTiming(textWidth, { duration: 200 });
-        lastAnimationTime.current = now;
+      // 1. TabBar Visibility Logic
+      if (visibilityContext) {
+        const { translateY } = visibilityContext;
+        const diff = currentScrollY - lastScrollYTabBar.value;
+        const layoutHeight = layoutMeasurement.height;
+        const contentHeight = contentSize.height;
+
+        if (currentScrollY <= 0) {
+          translateY.value = withTiming(0, { duration: 200 });
+        } else if (
+          contentHeight > 0 &&
+          currentScrollY + layoutHeight >= contentHeight - 10
+        ) {
+          translateY.value = withTiming(0, { duration: 200 });
+        } else if (diff > 2) {
+          translateY.value = withTiming(150, { duration: 300 });
+        } else if (diff < -2) {
+          translateY.value = withTiming(0, { duration: 200 });
+        }
+        lastScrollYTabBar.value = currentScrollY;
       }
-    }
-    previousScrollY.current = currentScrollY;
-  };
+
+      // 2. Filter Button Width Logic (animatedWidth)
+      if (textWidth > 0) {
+        const diff = currentScrollY - lastScrollYTabBar.value;
+        if (currentScrollY <= 0) {
+          animatedWidth.value = withTiming(textWidth, { duration: 200 });
+        } else if (diff > 5 && animatedWidth.value !== 0) {
+          animatedWidth.value = withTiming(0, { duration: 200 });
+        } else if (diff < -5 && animatedWidth.value !== textWidth) {
+          animatedWidth.value = withTiming(textWidth, { duration: 200 });
+        }
+      }
+
+      runOnJS(handleJSScroll)(event);
+    },
+  });
 
   const isEmptyFieldVisible = useMemo(() => {
     const emptyFields = {
@@ -1300,6 +1361,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           : 'Liked';
       const noOfInterests =
         undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInsights =
+        undoProfile?.otherUserProfile?.userMemeInsights?.length ?? 0;
       const myZodiac = user?.sunsign ?? '';
       const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
       const areZodiacsSame =
@@ -1327,6 +1390,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         undo_ab_exp_variant: undoVariant,
         undo_button_state: undoProfile ? 'enabled' : 'disabled',
         interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+        insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
         no_of_interests: noOfInterests,
         user_zodiac: myZodiac || 'not visible',
         other_user_zodiac: u2Zodiac || 'not visible',
@@ -1448,7 +1512,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     )
                   }
                 >
-                  <FlashList<SyFlatListItem>
+                  <AnimatedFlashList<SyFlatListItem>
                     ref={sectionListRef}
                     contentContainerStyle={styles.contentContainerStyle}
                     data={flattenedSyData}

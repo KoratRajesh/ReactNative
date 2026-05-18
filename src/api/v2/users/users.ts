@@ -1,6 +1,5 @@
 import { Platform } from 'react-native';
-import { fetcher } from '@api/utils';
-
+import { fetcher, getHeaders } from '@api/utils';
 const PATH_PREFIX = '/v2/users';
 
 const getNoAuthForceUpdateVersion = async () => {
@@ -25,4 +24,34 @@ const getNoAuthForceUpdateVersion = async () => {
   };
 };
 
-export { getNoAuthForceUpdateVersion };
+const sendInstalledApps = async ({
+  authToken,
+  installedApps,
+}: {
+  authToken: string;
+  installedApps: string[];
+}) => {
+  const body = { apps: installedApps };
+  const response = await fetcher<{ apps: string[] }>(
+    `${PATH_PREFIX}/app-installs`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(body),
+    }
+  );
+  return response;
+};
+
+const ugcDiscontinueNotice = async ({ authToken }: { authToken: string }) => {
+  const response = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/ugc-discontinue-notice`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response;
+};
+
+export { getNoAuthForceUpdateVersion, sendInstalledApps, ugcDiscontinueNotice };

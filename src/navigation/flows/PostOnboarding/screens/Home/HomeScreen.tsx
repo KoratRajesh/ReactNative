@@ -5,7 +5,7 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
-  AIBotFlow,
+  // AIBotFlow,
   AISearchScreen,
   ChatListScreen,
   MeetScreen,
@@ -75,9 +75,9 @@ import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenInter
 import { InitData } from '@types';
 import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
-import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
+import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { TabBarVisibilityProvider } from './providers/TabBarVisibilityProvider';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
@@ -334,18 +334,7 @@ const HomeScreen = ({ navigation }: Props) => {
       }
     }, 2000);
   }, [closeNotificationIntervention, hasSignedUpViaEmail, userDetails]);
-  useEffect(() => {
-    setTimeout(() => {
-      const cachedData = primitiveStorage.getString('SWIPEABLE_MEMES_DATA');
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MEMES_IN_CACHE,
-        eventName: 'app open',
-        properties: {
-          cachedData: JSON.parse(cachedData ?? '{}'),
-        },
-      });
-    }, 100);
-  }, []);
+
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
@@ -1008,19 +997,19 @@ const HomeScreen = ({ navigation }: Props) => {
                   component={MemeSwipeScreen}
                   name="MemeSwipe"
                 />
-                <HomeScreenTabs.Screen
-                  component={SchmoozedYouMatchesScreen}
-                  name="SchmoozedYou"
-                />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
+                <HomeScreenTabs.Screen
+                  component={ShortcutScreen}
+                  name="Shortcut"
+                />
                 <HomeScreenTabs.Screen
                   component={AISearchScreen}
                   initialParams={{ source: 'GLOBAL' }}
                   name="AiSearch"
                 />
                 <HomeScreenTabs.Screen
-                  component={ShortcutScreen}
-                  name="Shortcut"
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYou"
                 />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
@@ -1040,17 +1029,17 @@ const HomeScreen = ({ navigation }: Props) => {
                   component={MemeSwipeScreen}
                   name="MemeSwipe"
                 />
-                <HomeScreenTabs.Screen
-                  component={SchmoozedYouMatchesScreen}
-                  name="SchmoozedYou"
-                />
                 <HomeScreenTabs.Screen component={MeetScreen} name="Meet" />
                 <HomeScreenTabs.Screen
                   component={AISearchScreen}
                   initialParams={{ source: 'GLOBAL' }}
                   name="AiSearch"
                 />
-                <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
+                {/* <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" /> */}
+                <HomeScreenTabs.Screen
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYou"
+                />
                 <HomeScreenTabs.Screen
                   component={ChatListScreen}
                   name="ChatList"

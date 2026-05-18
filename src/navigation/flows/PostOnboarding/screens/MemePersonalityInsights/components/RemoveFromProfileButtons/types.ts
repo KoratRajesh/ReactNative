@@ -1,3 +1,3 @@
 export interface Props {
-  onTapRemove: () => void;
+  onTapRemove?: () => void;
 }

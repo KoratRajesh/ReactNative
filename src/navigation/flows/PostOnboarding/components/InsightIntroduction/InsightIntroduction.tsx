@@ -71,14 +71,27 @@ const InsightIntroduction = ({
               variant={'b2-m'}
             />
           </View>
-          <StyledText style={styles.suggestionTextWrap}>
-            <StyledText style={styles.bullet} variant="c1">
-              ✦
-            </StyledText>{' '}
-            <StyledText style={styles.suggestionText} variant="c1-i">
-              Created by Schmooze, designed JUST for you!
+          {allInsights[0].source === 'matchmaker' ? (
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/chat-screen/dating-coach.webp')}
+                style={{ height: 14, aspectRatio: 1 }}
+              />
+              <StyledText style={styles.suggestionText} variant="c1-i">
+                Created by riya, designed just for you!
+              </StyledText>
+            </View>
+          ) : (
+            <StyledText style={styles.suggestionTextWrap}>
+              <StyledText style={styles.bullet} variant="c1">
+                ✦
+              </StyledText>{' '}
+              <StyledText style={styles.suggestionText} variant="c1-i">
+                Created by Schmooze, designed JUST for you!
+              </StyledText>
             </StyledText>
-          </StyledText>
+          )}
           <Show when={allInsights[0].isMothersDayInsight ?? false}>
             <View style={styles.motherDayTagWrap}>
               <StyledText style={styles.motherDayTagText} variant="c2-i">

@@ -1,5 +1,4 @@
 import * as Crypto from 'expo-crypto';
-import * as RNUxcam from 'react-native-ux-cam';
 
 import { Adjust, AdjustEvent } from 'react-native-adjust';
 import {
@@ -8,9 +7,11 @@ import {
   MixpanelProperties,
 } from './types';
 import { AppState, Platform } from 'react-native';
+import { SeverityNumber, getOtelUserAttributes, otelLog } from '../otel';
 import { StorageKeys, UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { checkInstalledApps, getDeviceKey } from '@utils';
 
+import DeviceInfo from 'react-native-device-info';
 import { Mixpanel } from 'mixpanel-react-native';
 import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
@@ -29,7 +30,6 @@ class AnalyticsManager {
   static dateTime = new Date();
   static eventCount = 0;
   static mixPanelInitialised = false;
-  static startedRecording = false;
   static deviceKey = '';
   static adjustInviteUrl = 'https://schmooze.go.link?adj_t=1kqbdl6e';
   static adjustURLMap = {
@@ -42,7 +42,7 @@ class AnalyticsManager {
 
   static initializeMixpanel = async () => {
     if (!this.mixPanelInitialised) {
-      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, false);
       AnalyticsManager.mixpanel.init();
       this.mixPanelInitialised = true;
     }
@@ -52,9 +52,9 @@ class AnalyticsManager {
       StorageKeys.IsOnboardingComplete
     );
 
-    const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+    // const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (isOnboardingCompleted) {
-      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, !!authToken);
+      AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, false);
       AnalyticsManager.mixpanel.init();
       this.mixPanelInitialised = true;
     }
@@ -83,7 +83,6 @@ class AnalyticsManager {
     if (this.mixpanel) {
       this.mixpanel.identify(user_id.toString());
     }
-    RNUxcam.default.setUserIdentity(user_id.toString());
     crashlytics().setUserId(user_id.toString());
     const installedApps = await checkInstalledApps();
     if (this.mixpanel) {
@@ -91,6 +90,13 @@ class AnalyticsManager {
         installedApps: installedApps,
       });
     }
+    DeviceInfo.getInstallerPackageName().then((installerPackageName) => {
+      if (this.mixpanel) {
+        this.mixpanel.getPeople().set({
+          installerPackageName,
+        });
+      }
+    });
     if (name) {
       if (this.mixpanel) {
         this.mixpanel.registerSuperProperties({
@@ -98,11 +104,7 @@ class AnalyticsManager {
         });
       }
       this.webEngage.user.setFirstName(name);
-      RNUxcam.default.setUserProperty('name', name);
-      crashlytics().setAttributes({
-        name,
-        sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
-      });
+      crashlytics().setAttributes({ name });
     }
 
     this.webEngage.user.login(user_id.toString());
@@ -115,31 +117,39 @@ class AnalyticsManager {
   }: MixpanelProperties) => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (!authToken) return;
-    const isOnboardingCompleted = primitiveStorage.getBoolean(
-      StorageKeys.IsOnboardingComplete
-    );
-    if (!isOnboardingCompleted) return;
+    // const isOnboardingCompleted = primitiveStorage.getBoolean(
+    //   StorageKeys.IsOnboardingComplete
+    // );
+    // if (!isOnboardingCompleted) return;
     const { deviceKey } = await getDeviceKey();
-    let uxCamUrl;
-    try {
-      uxCamUrl = (await RNUxcam.default.urlForCurrentSession()) ?? '';
-    } catch {
-      uxCamUrl = '';
-    }
-    if (!uxCamUrl) {
-      uxCamUrl = '';
-    }
     const combinedProperties = {
       session_id: this.sessionId,
-      sessionURL: uxCamUrl,
       device_key: deviceKey,
       deviceTimestamp: new Date().getTime(),
       ...properties,
     };
-    this.mixpanel.track(`${eventType} : ${eventName}`, combinedProperties);
-    if (this.eventCount % 5 == 0) {
-      this.mixpanel.flush();
+    // this.mixpanel.track(`${eventType} : ${eventName}`, combinedProperties);
+    // if (this.eventCount % 5 == 0) {
+    //   this.mixpanel.flush();
+    // }
+
+    const otelAttributes: Record<string, string | number | boolean> = {
+      'event.type': eventType,
+      'event.name': eventName,
+      ...getOtelUserAttributes(),
+    };
+    for (const [k, v] of Object.entries(combinedProperties)) {
+      if (
+        typeof v === 'string' ||
+        typeof v === 'number' ||
+        typeof v === 'boolean'
+      ) {
+        otelAttributes[k] = v;
+      } else if (v !== null && v !== undefined) {
+        otelAttributes[k] = JSON.stringify(v);
+      }
     }
+    otelLog(`${eventType} : ${eventName}`, SeverityNumber.INFO, otelAttributes);
   };
 
   static resetProperties = () => {
@@ -158,9 +168,8 @@ class AnalyticsManager {
     });
   };
 
-  static registerScreen = (screenName: string) => {
-    RNUxcam.default.tagScreenName(screenName);
-  };
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static registerScreen = (_screenName: string) => {};
 
   static checkSessionState = () => {
     // const currentDatetime = new Date();
@@ -197,24 +206,6 @@ class AnalyticsManager {
     //     });
     //   }
     // );
-  };
-
-  static startRecording = () => {
-    // if (this.startedRecording) return;
-    this.startedRecording = true;
-    RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings
-    const configuration: RNUxcam.Configuration = {
-      userAppKey: 'p7eufd3xbj3y4cf',
-      enableAutomaticScreenNameTagging: false,
-    };
-    if (Platform.OS == 'ios') {
-      configuration.enableAdvancedGestureRecognition = false;
-    }
-    RNUxcam.default.startWithConfiguration(configuration);
-  };
-
-  static stopRecording = () => {
-    RNUxcam.default.stopSessionAndUploadData();
   };
 
   static setWebengageDeviceOptIn = (isNotificationEnabled: boolean) => {

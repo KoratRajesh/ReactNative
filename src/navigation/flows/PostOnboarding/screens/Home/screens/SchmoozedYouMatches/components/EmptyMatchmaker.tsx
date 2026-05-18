@@ -30,6 +30,7 @@ const EmptyMatchmaker = () => {
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+  const reset_count = curatedForYou?.resetCount ?? 0;
 
   const showResumeAboutMe = anyAboutMeData && captureAboutMe;
   const showResumeIdealMatch = anyIdealMatchData && captureIdealMatch;
@@ -129,12 +130,15 @@ const EmptyMatchmaker = () => {
           match_maker_state: matchMakerState,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
+          reset_count,
           ...voiceAnalytics,
           ...(properties ?? {}),
         },
       });
     },
     [
+      reset_count,
       matchmakerTextVariant,
       curatedForYou?.curationId,
       matchMakerState,

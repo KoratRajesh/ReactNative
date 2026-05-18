@@ -51,6 +51,7 @@
     "@growthbook/growthbook-react": "^1.6.0",
     "@legendapp/list": "^2.0.19",
     "@notifee/react-native": "^9.1.8",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.214.0",
     "@pipecat-ai/client-js": "1.6.0",
     "@pipecat-ai/react-native-daily-transport": "1.5.0",
     "@ptomasroos/react-native-multi-slider": "^2.2.2",
@@ -123,6 +124,7 @@
     "react-native-keyboard-controller": "1.16.7",
     "react-native-mmkv": "3.2.0",
     "react-native-nitro-modules": "^0.33.2",
+    "react-native-open-telemetry": "^0.2.0",
     "react-native-otp-verify": "1.1.8",
     "react-native-pager-view": "^6.8.1",
     "react-native-reanimated": "^3.17.5",
@@ -188,7 +190,8 @@
   },
   "resolutions": {
     "use-latest-callback": "0.1.9",
-    "strip-ansi": "^6.0.1"
+    "strip-ansi": "^6.0.1",
+    "metro-cache-key": "0.82.5"
   },
   "eslintConfig": {
     "extends": [

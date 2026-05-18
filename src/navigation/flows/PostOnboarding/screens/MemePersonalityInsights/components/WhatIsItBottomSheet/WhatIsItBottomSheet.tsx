@@ -10,8 +10,8 @@ const WhatIsItBottomSheet = () => {
         <View style={styles.headerWrap}>
           <StyledText variant="h4">What is Schmooze personality?</StyledText>
           <StyledText style={styles.infoText} variant="b2-m">
-            Schmooze uses AI to analyse your meme swipe patterns and derive
-            insights from it
+            Schmooze uses AI to analyse your meme swipe, conversation with riya
+            and derive insights from it
           </StyledText>
         </View>
         <View style={styles.headerWrap}>

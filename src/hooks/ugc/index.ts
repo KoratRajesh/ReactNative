@@ -11,6 +11,7 @@ export { default as usePinMemeMutation } from './usePinMemeMutation';
 export { default as useSearchTagsQuery } from './useSearchTagsQuery';
 
 export { default as useUgcProfileMutation } from './useUgcProfileMutation';
+export { default as useUgcDiscontinueNoticeMutation } from './useUgcDiscontinueNoticeMutation';
 export { default as useUploadMemeMutation } from './useUploadMemeMutation';
 export { default as useUploadMemesFromGallery } from './useUploadMemesFromGallery';
 

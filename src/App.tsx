@@ -1,6 +1,5 @@
 import * as Updates from 'expo-updates';
 
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   LogBox,
   Platform,
@@ -29,17 +28,17 @@ const App = () => {
   const onFetchUpdateAsync = async () => {
     try {
       const update = await Updates.checkForUpdateAsync();
-
+      console.log('>>update available', update.isAvailable);
       if (update.isAvailable) {
         await Updates.fetchUpdateAsync();
 
         await Updates.reloadAsync();
       } else {
-        !__DEV__ &&
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.NoUpdateAvailable,
-            eventName: 'no update found',
-          });
+        // !__DEV__ &&
+        //   AnalyticsManager.logEvent({
+        //     eventType: EventEnum.NoUpdateAvailable,
+        //     eventName: 'no update found',
+        //   });
       }
     } catch (error) {
       crashlytics().recordError(error);

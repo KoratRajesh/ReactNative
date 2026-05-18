@@ -23,11 +23,13 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
+  // const is_reset_done = curatedForYou?.anyIdealMatchData ?? false;
 
   const totalReveals = useMemo(() => {
     return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
   }, [availableItems]);
 
+  const reset_count = curatedForYou?.resetCount ?? 0;
   const matchMakerState = useMemo(() => {
     if (anyAboutMeData && captureAboutMe) {
       return 'about_me_started_not_finished';
@@ -55,6 +57,7 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
           source,
           matchmaker_onboarding_variant:
             matchmakerTextVariant === 'B' ? 'call_and_chat' : 'only_call',
+          cta_variant: matchmakerTextVariant,
           flow: 'chat',
           is_ai_search_bought: totalReveals > 0,
           ai_search_balance: totalReveals,
@@ -63,11 +66,13 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
           match_maker_state: matchMakerState,
           onboarding_mode: userData?.flowName,
           match_maker_source: matchMakerSource,
+          reset_count,
           ...(properties ?? {}),
         },
       });
     },
     [
+      reset_count,
       matchMakerSource,
       matchMakerState,
       matchmakerTextVariant,
@@ -102,6 +107,10 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
   const onPressStopChat = useCallback(
     (props?: Record<string, unknown>) => {
       logEvent('Close - Save Responses', props);
+      const chatCount = Number(props?.chat_count);
+      if (!isNaN(chatCount) && chatCount > 2) {
+        primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
+      }
     },
     [logEvent]
   );
@@ -119,7 +128,6 @@ const MatchMakerProfileChatScreen = ({ navigation, route }: Props) => {
 
   const onSuccessCallback = useCallback(
     (props?: Record<string, unknown>) => {
-      primitiveStorage.set(MetaInfoStorageKeys.ShowCuratingProfiles, true);
       logEvent('Chat Completed', props);
       // if (props?.call_ended_by !== 'swipe_back') {
       if (navigation.canGoBack()) {

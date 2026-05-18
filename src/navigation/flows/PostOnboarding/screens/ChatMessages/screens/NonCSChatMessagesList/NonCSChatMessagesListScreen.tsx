@@ -30,6 +30,11 @@ import {
   View,
 } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import {
   BottomModal,
   BottomModalRef,
@@ -107,10 +112,14 @@ import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMe
 import AnimatedLottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BlockUserMeta } from '@api/v1/users/block/types';
+import CatfishNew from './components/SuspiciousActivityPrompt/CatfishNew';
 import Clipboard from '@react-native-clipboard/clipboard';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
 import { FlashListRef } from '@shopify/flash-list';
+import GeneiV2 from './components/Genie/GeneiV2';
+import { LinearGradient } from 'expo-linear-gradient';
+import LottieView from 'lottie-react-native';
 import { PreferenceTypes } from '../../../Preferences/types';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import type { Props } from './types';
@@ -124,15 +133,7 @@ import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import GeneiV2 from './components/Genie/GeneiV2';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
-import LottieView from 'lottie-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import CatfishNew from './components/SuspiciousActivityPrompt/CatfishNew';
+
 const MIN_BOTTOM_PADDING = dimensions[5];
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
@@ -528,13 +529,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       eventName: 'Chatroom Appeared',
       properties: { chatRoomId },
     });
-    return () => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ChatsScreen,
-        eventName: 'Chatroom Disappeared',
-        properties: { chatRoomId },
-      });
-    };
+    return () => {};
   }, [chatRoomId]);
 
   useEffect(() => {
@@ -1359,17 +1354,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     const timeoutId = setTimeout(() => {
       if (!openEventRef.current) {
         openEventRef.current = true;
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.ChatsScreen,
-          eventName: 'Chatroom Opened',
-          properties: {
-            chatRoomId,
-            is_poke: gratification_type == 'poke',
-            gratification_visible: gratification_type !== null,
-            gratification_type,
-            is_complimented: gratification_type == 'compliment',
-          },
-        });
+        // AnalyticsManager.logEvent({
+        //   eventType: EventEnum.ChatsScreen,
+        //   eventName: 'Chatroom Opened',
+        //   properties: {
+        //     chatRoomId,
+        //     is_poke: gratification_type == 'poke',
+        //     gratification_visible: gratification_type !== null,
+        //     gratification_type,
+        //     is_complimented: gratification_type == 'compliment',
+        //   },
+        // });
       }
     }, 1500);
     return () => clearTimeout(timeoutId);
@@ -1780,32 +1775,32 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     canBuyReadReceipt &&
     !showReadReceiptContainer &&
     !showSecondReadReceiptNudge;
-
-  const logGeneiDebuggingEvent = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.DEBUGGING_GENEI,
-      eventName: 'create chatroom api about to call',
-      properties: {
-        data: data,
-        otherUserData,
-        otherChatroomUser: otherChatroomUser?.[0],
-        selfData,
-        userList,
-        chatRoomId,
-        isDeleted,
-        isSchmoozeStoriesChatRoom,
-      },
-    });
-  }, [
-    chatRoomId,
-    data,
-    isDeleted,
-    isSchmoozeStoriesChatRoom,
-    otherChatroomUser,
-    otherUserData,
-    selfData,
-    userList,
-  ]);
+  const logGeneiDebuggingEvent = () => {};
+  // const logGeneiDebuggingEvent = useCallback(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.DEBUGGING_GENEI,
+  //     eventName: 'create chatroom api about to call',
+  //     properties: {
+  //       data: data,
+  //       otherUserData,
+  //       otherChatroomUser: otherChatroomUser?.[0],
+  //       selfData,
+  //       userList,
+  //       chatRoomId,
+  //       isDeleted,
+  //       isSchmoozeStoriesChatRoom,
+  //     },
+  //   });
+  // }, [
+  //   chatRoomId,
+  //   data,
+  //   isDeleted,
+  //   isSchmoozeStoriesChatRoom,
+  //   otherChatroomUser,
+  //   otherUserData,
+  //   selfData,
+  //   userList,
+  // ]);
   if (!otherUserData) {
     return null;
   }

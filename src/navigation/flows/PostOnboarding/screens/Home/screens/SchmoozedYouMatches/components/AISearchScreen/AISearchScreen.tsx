@@ -38,6 +38,8 @@ import {
 } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import Animated, {
+  runOnJS,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -131,6 +133,8 @@ const GLOBAL_AVAILABLE_WIDTH =
 const GLOBAL_ITEM_WIDTH = GLOBAL_AVAILABLE_WIDTH / GLOBAL_NUM_COLUMNS;
 const GLOBAL_ITEM_HEIGHT = GLOBAL_ITEM_WIDTH * 1.23;
 const AISearchScreen = ({ navigation, route }) => {
+  const { translateY } = useOptionalTabBarVisibility() || {};
+  const lastScrollYTabBar = useSharedValue(0);
   const { data: config } = useFetchInitData();
   const stickyPlaceholder = useRef(
     (() => {
@@ -361,7 +365,7 @@ const AISearchScreen = ({ navigation, route }) => {
       });
     },
   });
-  useEffect(() => {
+  /*useEffect(() => {
     EventRegister.addEventListener('SHOW_AI_SEARCH_TOAST', () => {
       const hasShownToast = primitiveStorage.getBoolean(
         MetaInfoStorageKeys.UnReactedRevealToastShown
@@ -385,7 +389,7 @@ const AISearchScreen = ({ navigation, route }) => {
     return () => {
       EventRegister.removeEventListener('SHOW_AI_SEARCH_TOAST');
     };
-  }, [navigation]);
+  }, [navigation]);*/
   // Hook for Global AI Search
 
   const isSearchHistoryAvailable = useMemo(() => {
@@ -492,6 +496,16 @@ const AISearchScreen = ({ navigation, route }) => {
   }, []);
 
   const visibilityContext = useOptionalTabBarVisibility();
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (visibilityContext) {
+          visibilityContext.translateY.value = withTiming(0, { duration: 300 });
+        }
+      };
+    }, [visibilityContext])
+  );
+
   const handleBack = useCallback(() => {
     if (!initialSearchView || isSearchFetching) {
       setInitialSearchView(true);
@@ -927,6 +941,50 @@ const AISearchScreen = ({ navigation, route }) => {
   const mainFlatListRef = useRef<FlatList>(null);
   const suggestionOpacity = useSharedValue(1);
   const suggestionMaxHeight = useSharedValue(1000);
+
+  const handleScroll = useAnimatedScrollHandler({
+    onBeginDrag: (event) => {
+      lastScrollYTabBar.value = Math.max(0, event.contentOffset.y);
+    },
+    onScroll: (event) => {
+      const { contentOffset, layoutMeasurement, contentSize } = event;
+      const currentScrollY = contentOffset.y;
+
+      // TabBar logic (same as MeetScreen/useTabBarScrollHandler)
+      if (translateY) {
+        const diff = currentScrollY - lastScrollYTabBar.value;
+        const layoutHeight = layoutMeasurement.height;
+        const contentHeight = contentSize.height;
+
+        if (currentScrollY <= 0) {
+          translateY.value = withTiming(0, { duration: 200 });
+        } else if (
+          contentHeight > 0 &&
+          currentScrollY + layoutHeight >= contentHeight - 10
+        ) {
+          translateY.value = withTiming(0, { duration: 200 });
+        } else if (diff > 2) {
+          translateY.value = withTiming(150, { duration: 300 });
+        } else if (diff < -2) {
+          translateY.value = withTiming(0, { duration: 200 });
+        }
+        lastScrollYTabBar.value = currentScrollY;
+      }
+
+      // Existing AISearch logic for search bar
+      const isOff = currentScrollY > searchBarBottomY.current;
+      if (isOff !== isSearchBarOffScreenRef.current) {
+        isSearchBarOffScreenRef.current = isOff;
+        runOnJS(setIsSearchBarOffScreen)(isOff);
+      }
+      const isRevealedOff =
+        revealedSectionBottomY.current > 0 &&
+        currentScrollY > revealedSectionBottomY.current;
+      if (isRevealedOff !== isRevealedSectionOffScreenRef.current) {
+        isRevealedSectionOffScreenRef.current = isRevealedOff;
+      }
+    },
+  });
   useEffect(() => {
     if (isSearchBarOffScreen) {
       suggestionOpacity.value = withTiming(0, { duration: 250 });
@@ -1223,6 +1281,8 @@ const AISearchScreen = ({ navigation, route }) => {
           : 'Liked';
       const noOfInterests =
         undoProfile?.otherUserProfile?.userInterests?.length ?? 0;
+      const noOfInsights =
+        undoProfile?.otherUserProfile?.userMemeInsights?.length ?? 0;
       const myZodiac = user?.sunsign ?? '';
       const u2Zodiac = undoProfile?.otherUserProfile?.sunsign ?? '';
       const areZodiacsSame =
@@ -1255,6 +1315,7 @@ const AISearchScreen = ({ navigation, route }) => {
           ai_search_type: source,
           source: sourceForEvent,
           interest_section_present: noOfInterests > 0 ? 'yes' : 'no',
+          insight_section_present: noOfInsights > 0 ? 'yes' : 'no',
           no_of_interests: noOfInterests,
           user_zodiac: myZodiac || 'not visible',
           other_user_zodiac: u2Zodiac || 'not visible',
@@ -1576,14 +1637,6 @@ const AISearchScreen = ({ navigation, route }) => {
                   backgroundColor: colors.background.arcticBlue,
                   paddingBottom: dimensions[4],
                   gap: dimensions[6],
-                  // elevation: 5,
-                  // shadowColor: SHADOW_COLOR,
-                  // shadowOffset: {
-                  //   width: 0,
-                  //   height: 0,
-                  // },
-                  // shadowOpacity: 0.32,
-                  // shadowRadius: 8,
                 },
                 source != 'GLOBAL'
                   ? {
@@ -1601,7 +1654,7 @@ const AISearchScreen = ({ navigation, route }) => {
               }}
             >
               <View style={styles.headerContainer}>
-                {(sourceForEvent !== 'Nav Bar Menu' || !initialSearchView) && (
+                {(sourceForEvent !== undefined || !initialSearchView) && (
                   <Pressable
                     onPress={() => {
                       if (initialSearchView) {
@@ -1809,12 +1862,12 @@ const AISearchScreen = ({ navigation, route }) => {
                   <Show
                     fallback={
                       source === 'GLOBAL' ? (
-                        <FlatList
+                        <Animated.FlatList
                           ref={mainFlatListRef}
                           data={profiles}
                           numColumns={NUM_COLUMNS}
                           renderItem={renderReveledProfiles}
-                          scrollEventThrottle={100}
+                          scrollEventThrottle={16}
                           showsVerticalScrollIndicator={false}
                           ListFooterComponent={
                             isFetchingNextPage ? (
@@ -2007,27 +2060,10 @@ const AISearchScreen = ({ navigation, route }) => {
                             item.otherUserProfile.userId.toString()
                           }
                           onEndReachedThreshold={0.5}
+                          onScroll={handleScroll}
                           onEndReached={() => {
                             if (hasNextPage && !isFetchingNextPage) {
                               fetchNextPage();
-                            }
-                          }}
-                          onScroll={(e) => {
-                            const scrollY = e.nativeEvent.contentOffset.y;
-                            const isOff = scrollY > searchBarBottomY.current;
-                            if (isOff !== isSearchBarOffScreenRef.current) {
-                              isSearchBarOffScreenRef.current = isOff;
-                              setIsSearchBarOffScreen(isOff);
-                            }
-                            const isRevealedOff =
-                              revealedSectionBottomY.current > 0 &&
-                              scrollY > revealedSectionBottomY.current;
-                            if (
-                              isRevealedOff !==
-                              isRevealedSectionOffScreenRef.current
-                            ) {
-                              isRevealedSectionOffScreenRef.current =
-                                isRevealedOff;
                             }
                           }}
                         />
@@ -2058,11 +2094,12 @@ const AISearchScreen = ({ navigation, route }) => {
                       }
                     >
                       {source === 'SCHMOOZED_YOU' ? (
-                        <FlatList
+                        <Animated.FlatList
                           ListFooterComponent={renderFooter()}
                           data={aiSearchResults}
                           numColumns={2}
                           renderItem={renderItem}
+                          scrollEventThrottle={16}
                           showsVerticalScrollIndicator={false}
                           ListHeaderComponent={
                             <StyledText style={styles.searchResultHeader}>
@@ -2082,6 +2119,7 @@ const AISearchScreen = ({ navigation, route }) => {
                           keyExtractor={(item) =>
                             item.otherUserProfile.userId.toString()
                           }
+                          onScroll={handleScroll}
                         />
                       ) : allProfilesReacted ? (
                         renderProfilesExaustedView()

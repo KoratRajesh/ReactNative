@@ -49,9 +49,10 @@ export { default as useOtherUserReplyOnProfileQuery } from './useOtherUserReplyO
 export { default as useRekogResultsMutation } from './useRekogResultsMutation';
 export { default as useSendSwiggyValentineRewardsMessage } from './useSendSwiggyValentineRewardsMessage';
 export {
-  default as useSessionDetailMutation,
+  default as useSessionHeartbeatMutation,
   getCachedSessionDetails,
-} from './useSessionDetailMutation';
+  type MutationArgs as SessionHeartbeatMutationArgs,
+} from './useSessionHeartbeatMutation';
 export { default as useToggleDatingIntentions } from './useToggleDatingIntentions';
 export { default as useToggleEmailNotification } from './useToggleEmailNotification';
 export { default as useUnderageSaveEmailPostLogin } from './useUnderageSaveEmailPostLogin';
@@ -62,3 +63,5 @@ export { default as useGetNearbyRegion } from './useGetNerbyRegion';
 export { default as useSaveMatchCityMutation } from './useSaveMatchCityMutation';
 export { default as useSerchMatchCitiesMutation } from './useSerchMatchCitiesMutation';
 export { default as useSaveInterestsMutation } from './useSaveInterestsMutation';
+export { default as useInstalledAppsMutation } from './useInstalledAppsMutation';
+export { default as useCheckInstalledApps } from './useCheckInstalledApps';

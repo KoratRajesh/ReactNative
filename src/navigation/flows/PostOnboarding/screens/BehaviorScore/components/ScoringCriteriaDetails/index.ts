@@ -1,1 +1,1 @@
-export { default } from './ScoringCriteriaDetails';
+// export { default } from './ScoringCriteriaDetails';
