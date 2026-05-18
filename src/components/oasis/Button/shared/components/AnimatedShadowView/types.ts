@@ -8,5 +8,6 @@ export interface Props extends ViewProps {
   borderRadius: number;
   children?: ReactNode;
   shadowOffset: SharedValue<{ x: number; y: number }>;
+  showShadow?: boolean;
   style?: Omit<ViewStyle, 'backgroundColor' | 'borderColor' | 'borderRadius'>;
 }

@@ -1,7 +1,10 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, { withTiming } from 'react-native-reanimated';
+import {
+  MatchProfile,
+  OracleCuratedForYouCategorie,
+  Profile,
+} from '@api/v3/matches/types';
 import {
   ArrowIcon,
   BottomSheet,
@@ -15,25 +18,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { ClickedCuratedNotifyMe, Props } from './types';
-import {
-  CuratingProfilesView,
-  MeetEmptyState,
-  MeetFooterVoiceCard,
-  MeetSettingOptionView,
-  MeetShimmerList,
-  ProfileSection,
-  ResetConfirmationView,
-  VoiceInsightView,
-} from './components';
-import {
-  MatchProfile,
-  OracleCuratedForYouCategorie,
-  Profile,
-} from '@api/v3/matches/types';
-import { Modal, Pressable, View, ViewToken } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAuth,
   useFetchAvailableItems,
@@ -51,25 +36,46 @@ import {
   useMatchMakerPreferencesQuery,
   useUpdateMatchMakerPreferencesMutation,
 } from '@hooks/ai-voice';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ImageBackground,
+  Modal,
+  Pressable,
+  View,
+  ViewToken,
+} from 'react-native';
+import Animated, { withTiming } from 'react-native-reanimated';
 import {
   useOptionalTabBarVisibility,
   useTabBarScrollHandler,
 } from '../../providers/TabBarVisibilityProvider';
+import {
+  CuratingProfilesView,
+  MeetEmptyState,
+  MeetFooterVoiceCard,
+  MeetSettingOptionView,
+  MeetShimmerList,
+  ProfileSection,
+  ResetConfirmationView,
+  VoiceInsightView,
+} from './components';
+import { ClickedCuratedNotifyMe, Props } from './types';
 
-import { Audio } from 'expo-av';
 import FastImage from '@d11/react-native-fast-image';
-import { LanguageSelectorModal } from '@navigation/flows/Common/ScreenWrappers/VoiceInputWrapper/components';
-import { MetaInfoStorageKeys } from '@storage/keys';
-import NoMatchesState from './components/NoMatchesState';
 import { NotificationManager } from '@managers';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import { ScrollView } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
-import { openNotificationSettings } from '@utils';
-import { primitiveStorage } from '@storage';
-import styles from './styles';
+import { LanguageSelectorModal } from '@navigation/flows/Common/ScreenWrappers/VoiceInputWrapper/components';
 import { useFocusEffect } from '@react-navigation/native';
+import { primitiveStorage } from '@storage';
+import { MetaInfoStorageKeys } from '@storage/keys';
+import { openNotificationSettings } from '@utils';
+import { Audio } from 'expo-av';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import NoMatchesState from './components/NoMatchesState';
+import styles from './styles';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 const EMPTY_PENDING_MATCHES: MatchProfile[] = [];
@@ -137,7 +143,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const anyAboutMeData = curatedForYou?.anyAboutMeData ?? false;
   const anyIdealMatchData = curatedForYou?.anyIdealMatchData ?? false;
   const reset_count = curatedForYou?.resetCount ?? 0;
-  const state = curatedForYou?.state ?? 'ALL_REACTED';
+  const state = 'NO_DATA' ?? 'ALL_REACTED';
   //TODO: set condition for set true
   const showReactedtoallprofiles = state === 'ALL_REACTED';
   const { data: isMatchMakerMonetizationEnabled } = useFetchInitData({
@@ -889,7 +895,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   return (
     <ScreenFrame>
-      <View style={styles.wrapper}>
+      <ImageBackground
+        source={require('@images/common/match-maker-background.webp')}
+        style={styles.wrapper}
+      >
         <View style={[styles.header, wrapperStyle]}>
           <FastImage
             source={require('@images/common/mm-nav-glow.webp')}
@@ -1003,7 +1012,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
             </Show>
           )}
         </View>
-      </View>
+      </ImageBackground>
       <BottomSheet ref={feedbackSheetRef}>
         <PIAccuracyFeedbackSheet
           baseButtonLabel="Send feedback"

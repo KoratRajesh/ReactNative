@@ -27,6 +27,7 @@ const AnimatedShadowView = ({
   borderColor,
   children,
   shadowOffset,
+  showShadow = true,
   style,
   borderRadius,
   ...props
@@ -68,17 +69,19 @@ const AnimatedShadowView = ({
 
   return (
     <Animated.View style={[styles.wrapper, style, wrapperStyle]} {...props}>
-      {/* Dark overlay */}
-      <View style={styles.darkOverlay} />
+      {showShadow ? <>
+          {/* Dark overlay */}
+          <View style={styles.darkOverlay} />
 
-      {/* Bright overlay */}
-      <Animated.View
-        style={[
-          styles.brightOverlay,
-          borderBottomRadiusStyle,
-          brightOverlayStyle,
-        ]}
-      />
+          {/* Bright overlay */}
+          <Animated.View
+            style={[
+              styles.brightOverlay,
+              borderBottomRadiusStyle,
+              brightOverlayStyle,
+            ]}
+          />
+        </> : null}
 
       {children}
     </Animated.View>

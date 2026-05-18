@@ -8,7 +8,15 @@ import {
 } from 'react-native';
 import type colorSchemes from './colorSchemes';
 
-type ButtonSize = 'xl' | 'lg' | 'md' | 'm2' | 'sm' | 'mdStreach' | 'lgStreach';
+type ButtonSize =
+  | 'xl'
+  | 'lg'
+  | 'md'
+  | 'm2'
+  | 'sm'
+  | 'mdStreach'
+  | 'lgStreach'
+  | 'mdLgStreach';
 
 interface Props extends AccessibilityProps {
   icon?: ReactNode;
@@ -29,6 +37,7 @@ interface Props extends AccessibilityProps {
   style?: ViewStyle;
   wrapperStyle?: StyleProp<ViewStyle>;
   borderRadius?: number;
+  noShadow?: boolean;
   _labelStyle?: StyleProp<TextStyle>;
 }
 

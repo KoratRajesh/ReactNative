@@ -56,6 +56,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[3],
   },
   buttonItem: { flex: 1 },
+  buttonNudgeWrap: {
+    alignItems: 'center',
+    position: 'relative',
+  },
   buttonRow: {
     flexDirection: 'row',
     gap: dimensions[2],
@@ -82,6 +86,16 @@ const styles = StyleSheet.create({
   },
   confirmationTitle: {
     textAlign: 'center',
+  },
+  connectedAvatarWrap: {
+    alignItems: 'center',
+    flex: 1,
+    gap: dimensions[3],
+    justifyContent: 'center',
+  },
+  connectedInsideWrap: {
+    flex: 1,
+    justifyContent: 'space-between',
   },
   connectingText: {
     color: colors.typography.blueDisabled_2,
@@ -126,7 +140,7 @@ const styles = StyleSheet.create({
     color: colors.typography.typoSecondary,
   },
   endText: {
-    color: colors.semantics.cinnamonRedRed_1,
+    color: colors.typography.typoWhite,
   },
   flex1: {
     flex: 1,
@@ -183,6 +197,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   insideWrap: {
+    backgroundColor: colors.background.lightBlack,
     justifyContent: 'center',
   },
   intro: {
@@ -220,6 +235,12 @@ const styles = StyleSheet.create({
     height: dimensions[15],
     justifyContent: 'center',
   },
+  micNudgeWrap: {
+    alignItems: 'center',
+    bottom: 92,
+    position: 'absolute',
+    width: 110,
+  },
   muteUnmuteIcon: {
     alignItems: 'center',
     aspectRatio: 1,
@@ -232,6 +253,11 @@ const styles = StyleSheet.create({
   pausedState: {
     flexDirection: 'row',
     gap: dimensions[15],
+  },
+  preConnectAvatarWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 85,
   },
   privateRecording: {
     alignItems: 'center',
@@ -274,7 +300,7 @@ const styles = StyleSheet.create({
   },
   shimmerContainer: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_0,
+    // backgroundColor: colors.primary.blueShadesBlue_0,
     borderRadius: borderRadii.md,
     gap: dimensions[2],
     justifyContent: 'center',
@@ -294,9 +320,37 @@ const styles = StyleSheet.create({
     color: colors.primary.blueShadesBlue_8,
     textAlign: 'center',
   },
+  speakerNudge: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.yaleBlue,
+    borderRadius: dimensions[2],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
+  speakerNudgeCaret: {
+    alignSelf: 'center',
+    borderLeftColor: colors.common.transparent,
+    borderLeftWidth: 6,
+    borderRightColor: colors.common.transparent,
+    borderRightWidth: 6,
+    borderTopColor: colors.primary.yaleBlue,
+    borderTopWidth: 6,
+    height: 0,
+    width: 0,
+  },
+  speakerNudgeText: {
+    color: colors.common.white,
+    textAlign: 'center',
+  },
+  speakerNudgeWrap: {
+    alignItems: 'center',
+    bottom: 92,
+    position: 'absolute',
+    width: 300,
+  },
   statusContainer: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_0,
+    // backgroundColor: colors.primary.blueShadesBlue_0,
     borderRadius: borderRadii.md,
     height: dimensions[15],
     justifyContent: 'center',
@@ -304,7 +358,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   statusText: {
-    color: colors.typography.blueDisabled_2,
+    alignSelf: 'center',
+    color: colors.typography.typoWhite,
   },
   stopIcon: {
     backgroundColor: colors.semantics.typoRed,
@@ -350,7 +405,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   title: {
-    color: colors.common.white,
+    color: colors.typography.tDisabled,
     textAlign: 'center',
   },
   wrapper: {

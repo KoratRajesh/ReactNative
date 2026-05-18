@@ -5,6 +5,7 @@ import {
   StyledGradientText,
   StyledText,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import {
   GTMaruFont,
   borderRadii,
@@ -12,9 +13,8 @@ import {
   colors,
   dimensions,
 } from '@foundation';
-import { StyleSheet, View } from 'react-native';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import FastImage from '@d11/react-native-fast-image';
+import { StyleSheet, View } from 'react-native';
 import { MeetEmptyStateProps } from '../types';
 import ToDoList from './ToDoList';
 
@@ -70,8 +70,7 @@ const MeetEmptyState = ({
     : '';
 
   const button1Title = 'Chat';
-  const button2Title = matchmakerTextVariant === 'B' ? 'Call her' : 'Talk';
-
+  const button2Title = matchmakerTextVariant === 'B' ? 'Call' : 'Talk';
   return (
     <View style={styles.wrapper}>
       <View style={styles.insideWrap}>
@@ -79,7 +78,7 @@ const MeetEmptyState = ({
           <View style={styles.contentIntroInsideWrap}>
             <FastImage
               resizeMode="contain"
-              source={require('@images/common/voice-ai-ring.webp')}
+              source={require('@images/common/match_maker_profile_picture.webp')}
               style={styles.botRiya}
             />
             {showResume ? (
@@ -126,23 +125,25 @@ const MeetEmptyState = ({
             <View style={styles.buttonRow}>
               <View style={styles.buttonItem}>
                 <PrimaryButton
+                  noShadow
                   borderWidth={0}
-                  icon={<ChatIcon color={colors.primary.yaleBlue} size={16} />}
+                  icon={<ChatIcon color={colors.common.white} size={16} />}
                   label={button1Title}
-                  size="md"
+                  size="mdLgStreach"
                   style={styles.buttonGap}
-                  variant="white"
+                  variant="whiteTranslucent"
                   onPress={onChatPress}
                 />
               </View>
               <View style={styles.buttonItem}>
                 <PrimaryButton
+                  noShadow
                   borderWidth={0}
                   icon={<PhoneIcon />}
                   label={button2Title}
-                  size="md"
+                  size="mdLgStreach"
                   style={styles.buttonGap}
-                  variant="aquaGreen"
+                  variant="aquaGreenTranslucent"
                   onPress={onCallPress}
                 />
               </View>
@@ -159,8 +160,8 @@ export default memo(MeetEmptyState);
 const styles = StyleSheet.create({
   botRiya: {
     alignSelf: 'center',
-    height: 160,
-    width: 178,
+    height: 180,
+    width: 150,
   },
   buttonContainer: {
     borderColor: colors.primary.blueShadesBlue_0,
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[6],
   },
   contentWrap: {
-    backgroundColor: colors.typography.vampireBlack,
+    // backgroundColor: colors.typography.vampireBlack,
     borderBottomLeftRadius: dimensions[5],
     borderBottomRightRadius: dimensions[5],
     borderColor: colors.primary.blueShadesBlue_0,
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
   },
   take2Min: {
     alignSelf: 'center',
-    backgroundColor: colors.common.white_8,
+    backgroundColor: colors.common.black_32,
     borderRadius: borderRadii.full,
     color: colors.typography.tDisabled,
     paddingHorizontal: dimensions[2],

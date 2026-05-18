@@ -39,6 +39,18 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: dimensions[7],
   },
+  mdLgStreachShadowView: {
+    alignItems: 'center',
+    height: 48,
+    justifyContent: 'center',
+    width: '100%',
+  },
+  mdLgStreachWrapper: {
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii['3xl'],
+    flex: 1,
+    height: dimensions[12],
+  },
   mdShadowView: {
     alignItems: 'center',
     height: '100%',

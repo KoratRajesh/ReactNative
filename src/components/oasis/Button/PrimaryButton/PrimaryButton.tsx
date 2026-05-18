@@ -27,6 +27,7 @@ const PrimaryButton = ({
   style = {},
   wrapperStyle,
   borderRadius,
+  noShadow = false,
   _labelStyle,
   ...props
 }: Props) => {
@@ -44,7 +45,7 @@ const PrimaryButton = ({
     bounceAnimation,
     isDisabled,
     size,
-    showShadow: !isDisabled,
+    showShadow: !isDisabled && !noShadow,
     contentColor: colors.contentColor,
     backgroundColor: colors.backgroundColor,
     disabledBackgroundColor: colors.disabledBackgroundColor,
@@ -63,7 +64,10 @@ const PrimaryButton = ({
   const textVariant =
     size === 'sm'
       ? 'b2-m'
-      : size === 'md' || size === 'm2' || size === 'mdStreach'
+      : size === 'md' ||
+        size === 'm2' ||
+        size === 'mdStreach' ||
+        size === 'mdLgStreach'
       ? 'b1-m'
       : 'h4';
   const labelStyle = {
@@ -77,7 +81,8 @@ const PrimaryButton = ({
   const borderMap = {
     xl: borderRadii.md,
     lg: borderRadii.md,
-    lgStreach: borderRadii.lg, //height is 44
+    lgStreach: borderRadii.lg,
+    mdLgStreach: borderRadii['3xl'], //height is 48
     md: 18, //height is 36
     mdStreach: 18, //height is 36
     m2: 16, //height is 28
@@ -88,6 +93,7 @@ const PrimaryButton = ({
     xl: 0,
     lg: 0,
     lgStreach: borderWidth ?? borderWidths.normal,
+    mdLgStreach: borderWidth ?? borderWidths.normal,
     m2: borderWidth ?? borderWidths.normal,
     md: borderWidth ?? borderWidths.normal,
     mdStreach: borderWidth ?? borderWidths.normal,
@@ -115,6 +121,7 @@ const PrimaryButton = ({
         backgroundColor={animatedBackgroundColor}
         borderColor={animatedBorderColor}
         shadowOffset={animatedShadowOffset}
+        showShadow={!noShadow}
         style={styles[`${size}ShadowView`]}
         borderRadius={
           isDisabled && size === 'm2' ? 0 : borderRadius ?? borderMap[size]

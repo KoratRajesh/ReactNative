@@ -1,4 +1,5 @@
 import { StyledText } from '@components';
+import { textVariants } from '@foundation';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -16,6 +17,7 @@ interface TwoLineStreamingTextProps {
   textStyle?: TextStyle;
   containerStyle?: ViewStyle;
   onAnimationComplete?: () => void;
+  variant?: keyof typeof textVariants;
 }
 
 interface LineData {
@@ -29,6 +31,7 @@ const TwoLineStreamingText: React.FC<TwoLineStreamingTextProps> = ({
   textStyle,
   containerStyle,
   onAnimationComplete,
+  variant = 'b2-m',
 }) => {
   const [displayedWords, setDisplayedWords] = useState<string[]>([]);
   const [visibleLines, setVisibleLines] = useState<LineData[]>([]);
@@ -178,7 +181,7 @@ const TwoLineStreamingText: React.FC<TwoLineStreamingTextProps> = ({
         <StyledText
           ref={index === 0 ? textRef : undefined}
           style={textStyle}
-          variant="b2-m"
+          variant={variant}
           onLayout={index === 0 ? handleTextLayout : undefined}
         >
           {line.words.join(' ')}

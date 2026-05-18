@@ -19,6 +19,7 @@ const colors = {
     whiteLight: '#DEEDF73D',
     whiteLightAndroid: '#DEEDF752',
     white_17: 'rgba(255, 255, 255, 0.17)',
+    black_32: '#00000052',
   },
   others: {
     paleBlue: '#D9EEFB',
@@ -44,6 +45,7 @@ const colors = {
     blueDisabled: '#D6E5EF',
     lightBlack: '#00000099',
     iconBackgorundPrimary: '#083858',
+    iconBackgroundSecondary: '#C9E6FA52',
     modalBackground: '#000000B3',
     greyish: '#C0D8E7',
     lightGreyish: '#D8ECF8',

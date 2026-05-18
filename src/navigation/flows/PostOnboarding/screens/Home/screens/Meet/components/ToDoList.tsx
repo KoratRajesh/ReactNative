@@ -1,5 +1,6 @@
 import { DashedLine, StyledText, TickIcon } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 const ToDoList = ({
@@ -50,9 +51,9 @@ const ToDoList = ({
   );
 };
 
-export default ToDoList;
+export default React.memo(ToDoList);
 
-const infoViewBg = '#EDF6FD1A';
+const infoViewBg = '#EDF6FD14';
 const greenBg = '#82A90C';
 const borderColor = '#D6E5EF80';
 

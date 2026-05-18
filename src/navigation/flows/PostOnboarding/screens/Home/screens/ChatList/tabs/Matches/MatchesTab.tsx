@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -7,7 +6,24 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { ConversationsSection, MatchesEmptyStates } from './components';
+import { borderRadii, colors, constants, dimensions } from '@foundation';
+import {
+  sortChatRoomList,
+  useAppAssets,
+  useChatListQuery,
+  useGenieEventParams,
+  useReferralNudgeTrigger,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { SHOW_LANGUAGE_SELECTION_KEY } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   FlatList,
   RefreshControl,
@@ -20,33 +36,17 @@ import {
   useOptionalTabBarVisibility,
   useTabBarScrollHandler,
 } from '../../../../providers/TabBarVisibilityProvider';
-import { SHOW_LANGUAGE_SELECTION_KEY } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { borderRadii, colors, constants, dimensions } from '@foundation';
-import {
-  sortChatRoomList,
-  useAppAssets,
-  useChatListQuery,
-  useGenieEventParams,
-  useReferralNudgeTrigger,
-  useUserDetailsQuery,
-} from '@hooks';
+import { ConversationsSection, MatchesEmptyStates } from './components';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
-import type { Props } from './types';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
+import { ChatRoom } from '@types';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
 import styles from './styles';
-import { useRealm } from '@realm/react';
-import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
-import { useFocusEffect } from '@react-navigation/native';
+import type { Props } from './types';
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
 const MatchesTab = ({

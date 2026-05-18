@@ -64,6 +64,24 @@ const colorSchemes = {
     loaderColor: colors.primary.yaleBlue,
     disabledLoaderColor: colors.typography.blueDisabled,
   },
+  whiteTranslucent: {
+    backgroundColor: '#FFFFFF52',
+    contentColor: colors.common.white,
+    disabledBackgroundColor: '#FFFFFF52',
+    pressedBackgroundColor: '#FFFFFF52',
+    disabledContentColor: colors.typography.blueDisabled,
+    loaderColor: colors.common.white,
+    disabledLoaderColor: colors.typography.blueDisabled,
+  },
+  aquaGreenTranslucent: {
+    backgroundColor: '#59FFAF52',
+    contentColor: colors.common.white,
+    disabledBackgroundColor: '#59FFAF52',
+    pressedBackgroundColor: '#59FFAF52',
+    disabledContentColor: colors.typography.onyx,
+    loaderColor: colors.common.white,
+    disabledLoaderColor: colors.typography.blueDisabled,
+  },
 } as const;
 
 export default colorSchemes;
