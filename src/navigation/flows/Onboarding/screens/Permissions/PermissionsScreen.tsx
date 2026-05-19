@@ -48,7 +48,7 @@ const PermissionsScreen = ({ navigation }: Props) => {
       },
     });
     navigation.navigate('VoiceInput', {
-      type: 'about_me',
+      type: 'ideal_match',
     });
   };
 
