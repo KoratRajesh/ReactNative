@@ -1,6 +1,7 @@
 import {
   EditIcon,
   PrimaryButton,
+  ReloadIcon,
   ScreenFrame,
   Show,
   StyledText,
@@ -8,12 +9,23 @@ import {
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const WRAPPER_WIDTH = SCREEN_WIDTH - 40;
+
+const rejectedStates = new Set([
+  'REJECTED',
+  'REJECTED__FACE_NOT_MATCH',
+  'REJECTED__POSE_NOT_MATCH',
+]);
+
+const underReviewStates = new Set([
+  'UNDER_REVIEW__POSE_NOT_MATCH',
+  'UNDER_REVIEW__FACE_NOT_MATCH',
+  'UNDER_REVIEW',
+]);
 
 const LGBTForceVerificationModal = ({
   navigateToProfileEdit,
@@ -84,13 +96,15 @@ const LGBTForceVerificationModal = ({
   }, [navigateToProfileEdit]);
 
   const isUnderReview = useMemo(
-    () =>
-      [
-        'UNDER_REVIEW__POSE_NOT_MATCH',
-        'UNDER_REVIEW__FACE_NOT_MATCH',
-        'UNDER_REVIEW',
-      ].includes(data?.verificationState ?? ''),
+    () => underReviewStates.has(data?.verificationState ?? ''),
     [data?.verificationState]
+  );
+
+  const showRetryButton = useMemo(
+    () =>
+      rejectedStates.has(data?.verificationState ?? '') &&
+      !data?.hasAnySuccessfulProfileVerification,
+    [data?.hasAnySuccessfulProfileVerification, data?.verificationState]
   );
 
   const photoUrl = useMemo(
@@ -101,7 +115,11 @@ const LGBTForceVerificationModal = ({
   return (
     <ScreenFrame>
       <View style={styles.container}>
-        <LinearGradient colors={['#071C2C', '#000000']} style={styles.bgWrap} />
+        <FastImage
+          resizeMode="cover"
+          source={require('@images/user-profile-edit-screen/complete_profile_men.webp')}
+          style={styles.bgWrap}
+        />
         <View style={styles.wrapper}>
           <FastImage
             resizeMode="cover"
@@ -132,10 +150,7 @@ const LGBTForceVerificationModal = ({
           </View>
           <View style={styles.infoCard}>
             <View style={styles.infoCardHeader}>
-              <StyledText
-                style={{ color: colors.typography.vampireBlack }}
-                variant="b2-m"
-              >
+              <StyledText style={{ color: colors.common.black }} variant="b2-m">
                 Is this you?
               </StyledText>
               <Pressable
@@ -189,12 +204,25 @@ const LGBTForceVerificationModal = ({
               <StyledText style={styles.takesText} variant="c1-m">
                 {`Takes <1 min`}
               </StyledText>
-              <PrimaryButton
-                isDisabled={isUnderReview}
-                label="Verify me"
-                size="lg"
-                onPress={onButtonPress}
-              />
+              <Show
+                when={showRetryButton}
+                fallback={
+                  <PrimaryButton
+                    isDisabled={isUnderReview}
+                    label="Verify me"
+                    size="lg"
+                    onPress={onButtonPress}
+                  />
+                }
+              >
+                <PrimaryButton
+                  icon={<ReloadIcon color={colors.common.white} />}
+                  isDisabled={isUnderReview}
+                  label="Verify again"
+                  size="lg"
+                  onPress={onButtonPress}
+                />
+              </Show>
             </View>
           </Show>
         </View>
@@ -225,7 +253,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   footer: {
-    marginTop: 12,
+    marginTop: 32,
     width: '100%',
   },
   haultContainer: {
@@ -248,7 +276,8 @@ const styles = StyleSheet.create({
   infoCard: {
     backgroundColor: colors.primary.blueShadesBlue_11,
     borderRadius: 12,
-    padding: 16,
+    gap: 12,
+    padding: 12,
     width: '100%',
   },
   infoCardHeader: {
@@ -274,14 +303,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary.blueShadesBlue_11,
     borderRadius: 12,
     flexDirection: 'row',
-    gap: 12,
+    gap: 8,
     marginTop: 20,
-    padding: 16,
+    padding: 8,
     width: '100%',
   },
   reviewIcon: {
-    height: 40,
-    width: 40,
+    height: 32,
+    width: 32,
   },
   reviewText: {
     color: colors.typography.vampireBlack,
