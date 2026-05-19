@@ -31,6 +31,7 @@ import type { AgeData } from './components';
 import { AgeInput } from './components';
 import { styles } from './styles';
 import { formatNumber } from './utils';
+import { FlowName } from '@api/v1/auth/types';
 
 const AgeFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -162,11 +163,16 @@ const AgeFormScreen = ({ navigation }: Props) => {
           AdjustEventTokenEnum.UnderageUser
         );
       } else {
-        navigation.navigate('Profession');
-        // navigation.navigate('NotificationPermission', { showProgress: true });
+        // navigation.navigate('MatchPreferences', { showProgress: true });
+        if (userData?.flowName === FlowName.DEFAULT) {
+          navigation.navigate('Profession');
+        } else {
+          navigation.navigate('MatchPreferences');
+        }
       }
     }
   }, [
+    userData?.flowName,
     config?.isUnderageFlowActive,
     facebookMutate,
     getFailedKeysWithValues,
