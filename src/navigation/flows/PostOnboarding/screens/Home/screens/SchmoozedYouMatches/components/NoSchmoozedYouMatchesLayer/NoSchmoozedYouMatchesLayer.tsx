@@ -8,19 +8,19 @@ import {
   View,
 } from 'react-native';
 import {
-  EditIcon,
-  PremiumIcon,
-  PrimaryButton,
+  // EditIcon,
+  // PremiumIcon,
+  // PrimaryButton,
   Show,
   StyledText,
-  VerifyIcon,
+  // VerifyIcon,
 } from '@components';
 import {
-  SYCommonEmptyProps,
-  SYEditProfileNudgeProps,
-  SYFallbackStateProps,
-  SYUpgradeNudgeProps,
-  SYVerifyProfileNudgeProps,
+  // SYCommonEmptyProps,
+  // SYEditProfileNudgeProps,
+  // SYFallbackStateProps,
+  // SYUpgradeNudgeProps,
+  // SYVerifyProfileNudgeProps,
   SyEmptyCard,
   SyEmptySectionEnum,
 } from './types';
@@ -38,7 +38,7 @@ import {
   useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
-  useIsMemeExhausted,
+  // useIsMemeExhausted,
   useOracleCuratedForYouQuery,
   useShortcutConfigInfo,
   useUserDetailsQuery,
@@ -49,17 +49,18 @@ import FastImage from '@d11/react-native-fast-image';
 import Carousel from 'react-native-reanimated-carousel';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { LinearGradient } from 'expo-linear-gradient';
-import SYEmptyBoostCard from '../SYEmptyBoostCard';
+// import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
 import styles from './styles';
 import { useToPokeProfiles } from '@hooks/poke';
 import IncognitoModeOffNudgeCard from './IncognitoModeOffNudgeCard';
 import remoteConfig from '@react-native-firebase/remote-config';
-import SYEmptyAiProfileCard from '../SYEmptyAiProfileCard';
+// import SYEmptyAiProfileCard from '../SYEmptyAiProfileCard';
 import TryPersonalMatchMaker from '../TryPersonalMatchMaker';
 import { Audio } from 'expo-av';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AiSearchCard from '../AiSearchCard';
 
 const IncognitoOffModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/components').then((module) => ({
@@ -67,12 +68,12 @@ const IncognitoOffModal = lazy(() =>
   }))
 );
 
-const disablePressStates = new Set([
-  'UNDER_REVIEW',
-  'UNDER_REVIEW__FACE_NOT_MATCH',
-  'UNDER_REVIEW__POSE_NOT_MATCH',
-  'VERIFIED',
-]);
+// const disablePressStates = new Set([
+//   'UNDER_REVIEW',
+//   'UNDER_REVIEW__FACE_NOT_MATCH',
+//   'UNDER_REVIEW__POSE_NOT_MATCH',
+//   'VERIFIED',
+// ]);
 
 const NoSchmoozedYouMatchesLayer = () => {
   const { bottom } = useSafeAreaInsets();
@@ -87,9 +88,9 @@ const NoSchmoozedYouMatchesLayer = () => {
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
   );
-  const carouselRef = useRef<ICarouselInstance>(null);
+  // const carouselRef = useRef<ICarouselInstance>(null);
   const emptyCarouselRef = useRef<ICarouselInstance>(null);
-  const [index, setIndex] = useState(0);
+  // const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
   const { data: hasPremium = false } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
@@ -193,11 +194,11 @@ const NoSchmoozedYouMatchesLayer = () => {
     pokeProfiles?.length,
   ]);
 
-  const imageUrl = useMemo(() => {
-    return userData?.userMedia?.[0]?.photoUrl ?? '';
-  }, [userData?.userMedia]);
+  // const imageUrl = useMemo(() => {
+  //   return userData?.userMedia?.[0]?.photoUrl ?? '';
+  // }, [userData?.userMedia]);
 
-  const onPressVerify = (from: 'button' | 'graphic') => {
+  /*const onPressVerify = (from: 'button' | 'graphic') => {
     logActionEvent('Verify yourself', { from });
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
     const verificationState = userData?.verificationState ?? 'NA';
@@ -221,34 +222,46 @@ const NoSchmoozedYouMatchesLayer = () => {
         screen: 'VerificationTodos',
       });
     }
-  };
+  };*/
 
   const [incognitoOffModal, setIncognitoOffModal] = useState(false);
-  const onPressSwipeMemes = () => {
-    logActionEvent('Swipe memes');
-    navigation.navigate('Home', { screen: 'MemeSwipe' });
-  };
+  // const onPressSwipeMemes = () => {
+  //   logActionEvent('Swipe memes');
+  //   navigation.navigate('Home', { screen: 'MemeSwipe' });
+  // };
 
   const cta_shown =
     (availableItems?.itemsAvailable?.boostProfile ?? 0) > 0
       ? 'Boost now'
       : 'Get Boost';
-  const onPressBoost = () => {
-    logActionEvent('Boost profile v2 Card', {
-      cta_shown,
-      exp_variant: coachButtonVariant,
-      cards_shown: emptyNudgeCards.length,
-    });
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: {
-        openBoostProfile: true,
-        source: 'Schmoozed You - Empty State',
-      },
+
+  const onPressSearch = () => {
+    // logActionEvent('AI for Profile Card', {
+    //   cards_shown: emptyNudgeCards.length,
+    //   exp_variant: coachButtonVariant,
+    // });
+    navigation.navigate('AiSearch', {
+      source: 'GLOBAL',
+      sourceForEvent: 'Empty Schmoozed You',
     });
   };
 
-  const logActionEvent = (
+  // const onPressBoost = () => {
+  //   logActionEvent('Boost profile v2 Card', {
+  //     cta_shown,
+  //     exp_variant: coachButtonVariant,
+  //     cards_shown: emptyNudgeCards.length,
+  //   });
+  //   navigation.navigate('UserProfile', {
+  //     screen: 'UserProfileOverview',
+  //     params: {
+  //       openBoostProfile: true,
+  //       source: 'Schmoozed You - Empty State',
+  //     },
+  //   });
+  // };
+
+  /*const logActionEvent = (
     eventName: string,
     properties?: Record<string, unknown>
   ) => {
@@ -257,9 +270,9 @@ const NoSchmoozedYouMatchesLayer = () => {
       eventName: eventName,
       properties: properties,
     });
-  };
+  };*/
 
-  const onPressEditProfile = useCallback(
+  /*const onPressEditProfile = useCallback(
     (from: 'button' | 'graphic') => {
       logActionEvent('Edit profile', { from });
       navigation.navigate('UserProfile', {
@@ -302,9 +315,9 @@ const NoSchmoozedYouMatchesLayer = () => {
         source: 'Empty Schmoozed You Tab',
       },
     });
-  };
+  };*/
 
-  const renderInfoCardItem = ({ item }: { item: SyEmptySectionEnum }) => {
+  /*const renderInfoCardItem = ({ item }: { item: SyEmptySectionEnum }) => {
     return item === 'upgrade' ? (
       <UpgradeNudgeView onPressUpgrade={onPressUpgrade} />
     ) : item === 'edit profile' ? (
@@ -336,9 +349,9 @@ const NoSchmoozedYouMatchesLayer = () => {
         },
       });
     }
-  };
+  };*/
 
-  const prevIndexRef = useRef(-1);
+  /*const prevIndexRef = useRef(-1);
   const onProgressChange = (_, absoluteProgress: number) => {
     const rawIndex = carouselRef.current?.getCurrentIndex?.();
     if (rawIndex === undefined || nudgeCards.length === 0) return;
@@ -358,7 +371,7 @@ const NoSchmoozedYouMatchesLayer = () => {
         if (item === 'verify yourself') logEmptyStateEvent('Verify yourself');
       }
     }
-  };
+  };*/
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
       if (!pokeProfilesAvailable) {
@@ -386,7 +399,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     [fallbackViewWrapperHeight, pokeProfilesAvailable]
   );
 
-  const onSuccessAIPlans = useCallback(
+  /*const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything) {
         navigation.navigate('UserProfile', {
@@ -421,7 +434,7 @@ const NoSchmoozedYouMatchesLayer = () => {
         },
       });
     }
-  };
+  };*/
 
   const matchMakerShownRef = useRef(false);
   const { data: config } = useFetchInitData();
@@ -527,10 +540,8 @@ const NoSchmoozedYouMatchesLayer = () => {
   }, [captureAboutMe, logMeetScreenEvent, navigation]);
 
   const renderEmptyCardItem = ({ item }: { item: SyEmptyCard }) => {
-    return item === 'boost' ? (
-      <SYEmptyBoostCard onPressBoost={onPressBoost} />
-    ) : item === 'ai-profile' ? (
-      <SYEmptyAiProfileCard onPressAiProfile={onPressAiProfile} />
+    return item === 'ai-search' ? (
+      <AiSearchCard onPressSearch={onPressSearch} />
     ) : item === 'match-maker' ? (
       <TryPersonalMatchMaker
         isShowAboutMe={captureAboutMe}
@@ -561,16 +572,16 @@ const NoSchmoozedYouMatchesLayer = () => {
   useEffect(() => {
     if (!isAiProfileLifetime) {
       if (captureAboutMe || captureIdealMatch) {
-        setEmptyNudgeCards(['match-maker', 'ai-profile']);
+        setEmptyNudgeCards(['match-maker', 'ai-search']);
         callEmptyMMApper();
       } else {
-        setEmptyNudgeCards(['ai-profile']);
+        setEmptyNudgeCards(['ai-search']);
       }
     } else if (captureAboutMe || captureIdealMatch) {
-      setEmptyNudgeCards(['match-maker']);
+      setEmptyNudgeCards(['match-maker', 'ai-search']);
       callEmptyMMApper();
     } else {
-      setEmptyNudgeCards(['boost']);
+      setEmptyNudgeCards(['ai-search']);
     }
   }, [
     callEmptyMMApper,
@@ -710,7 +721,7 @@ const NoSchmoozedYouMatchesLayer = () => {
               autoPlayInterval={5000}
               data={emptyNudgeCards}
               enabled={emptyNudgeCards.length > 1}
-              height={360}
+              height={326}
               renderItem={renderEmptyCardItem}
               width={Dimensions.get('screen').width}
               onProgressChange={onEmptyCardProgressChange}
@@ -816,7 +827,7 @@ const NoProfileYetHeader = () => {
   );
 };
 
-const VerifyProfileNudgeView = ({
+/*const VerifyProfileNudgeView = ({
   isFemale,
   imageUrl,
   onPressVerify,
@@ -856,9 +867,9 @@ const VerifyProfileNudgeView = ({
       }
     />
   );
-};
+};*/
 
-const EditProfileNudgeView = ({
+/*const EditProfileNudgeView = ({
   isFemale,
   imageUrl,
   onPressEditProfile,
@@ -905,9 +916,9 @@ const EditProfileNudgeView = ({
       }
     />
   );
-};
+};*/
 
-const UpgradeNudgeView = ({ onPressUpgrade }: SYUpgradeNudgeProps) => {
+/*const UpgradeNudgeView = ({ onPressUpgrade }: SYUpgradeNudgeProps) => {
   return (
     <CommonEmptyCard
       title="Want matches faster? Make sure your profile shows up on top with Premium."
@@ -934,9 +945,9 @@ const UpgradeNudgeView = ({ onPressUpgrade }: SYUpgradeNudgeProps) => {
       }
     />
   );
-};
+};*/
 
-const NoShortcutCard = ({
+/*const NoShortcutCard = ({
   onPressShortcut,
 }: {
   onPressShortcut: () => void;
@@ -972,9 +983,9 @@ const NoShortcutCard = ({
       }
     />
   );
-};
+};*/
 
-const FallbackEmptyState = ({
+/*const FallbackEmptyState = ({
   isFemale,
   onPressSwipeMemes,
   isConditionsChecked,
@@ -1036,9 +1047,9 @@ const FallbackEmptyState = ({
       </Show>
     </View>
   );
-};
+};*/
 
-const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
+/*const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
   return (
     <View style={styles.emptyCardWrap}>
       {header}
@@ -1055,6 +1066,6 @@ const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
       </View>
     </View>
   );
-};
+};*/
 
 export default NoSchmoozedYouMatchesLayer;

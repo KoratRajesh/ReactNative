@@ -193,9 +193,11 @@ export const SearchBottomTab = ({
 export const SearchWithBlueSparkle = ({
   color = '#0F5E92',
   size = 20,
+  starColor = '#0D3B5C',
 }: {
   color?: string;
   size?: number;
+  starColor?: string;
 }) => {
   return (
     <Svg fill="none" height={size} viewBox="0 0 20 20" width={size}>
@@ -218,8 +220,8 @@ export const SearchWithBlueSparkle = ({
           y1="6.53711"
           y2="-0.0253906"
         >
-          <Stop stopColor="#0D3B5C" />
-          <Stop offset="1" stopColor="#85C4EC" />
+          <Stop stopColor={starColor} />
+          <Stop offset="1" stopColor={starColor} />
         </LinearGradient>
         <ClipPath id="clip0_7918_11880">
           <Rect fill="white" height="20" width="20" />

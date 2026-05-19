@@ -2414,6 +2414,34 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
           processNextIntervention();
         } else if (
+          interventionData.type === 'MATCHMAKER' &&
+          interventionData.subtype === 'DAY2_INTRO'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showMatchMakerD2Intro: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'PEOPLE_FINDER' &&
+          interventionData.subtype === 'DAY2_INTRO'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showPeopleFinderD2Intro: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
+        } else if (
           interventionData.type === 'ORACLE' &&
           interventionData.subtype === 'CURATED_REFRESH'
         ) {

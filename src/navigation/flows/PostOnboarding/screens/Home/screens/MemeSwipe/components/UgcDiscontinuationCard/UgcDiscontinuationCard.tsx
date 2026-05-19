@@ -79,8 +79,7 @@ const UgcDiscontinuationCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
           Meme uploads discontinued
         </OutlinedText>
         <StyledText style={styles.description}>
-          {`At the moment, we are discontinuing meme uploads as we are working
-          on bringing you some exciting new features.`}
+          {`At the moment, we are discontinuing meme uploads as we are working on bringing you some exciting new features.`}
         </StyledText>
         <PrimaryButton
           label={'Go to your memes'}

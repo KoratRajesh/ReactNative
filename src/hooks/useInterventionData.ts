@@ -56,6 +56,8 @@ export type QueryData = {
     showIntervention: boolean;
     interviewType: 'about_me' | 'ideal_match';
   };
+  showMatchMakerD2Intro: boolean;
+  showPeopleFinderD2Intro: boolean;
 };
 interface Options<TData>
   extends Omit<

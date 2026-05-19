@@ -1,10 +1,4 @@
-import {
-  ChatIcon,
-  PhoneIcon,
-  PrimaryButton,
-  StyledGradientText,
-  StyledText,
-} from '@components';
+import { ChatIcon, PhoneIcon, PrimaryButton, StyledText } from '@components';
 import { GTMaruFont, colors, dimensions } from '@foundation';
 import { StyleSheet, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -32,7 +26,7 @@ const TryPersonalMatchMaker = ({
 
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.title}>Try Personal Matchmaker</StyledText>
+      <StyledText style={styles.title}>See curated profiles</StyledText>
       <View style={styles.contentWrap}>
         <LinearGradient
           colors={['#02090D', '#071C2C', '#082235']}
@@ -43,27 +37,14 @@ const TryPersonalMatchMaker = ({
           source={require('@images/common/voice-input-bg.webp')}
           style={styles.bgImage}
         />
-        <View style={styles.contentIntroInsideWrap}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/common/bot-riya.webp')}
-            style={styles.botRiya}
-          />
-          <View style={styles.introInfo}>
-            <StyledText style={styles.introTileText}>Hi I’m Riya 👋</StyledText>
-            <View style={styles.introSubtitleWrap}>
-              <StyledText style={styles.introTileText}>
-                I’ll help you find your
-              </StyledText>
-              <StyledGradientText
-                colors={['#E1F5A2', '#8DCFA3']}
-                style={styles.introSubtitleText}
-              >
-                BEST Match
-              </StyledGradientText>
-            </View>
-          </View>
-        </View>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/common/bot-riya.webp')}
+          style={styles.botRiya}
+        />
+        <StyledText style={styles.introTileText}>
+          {`Talk to Riya, she'll help you find your ideal match`}
+        </StyledText>
         <View style={styles.buttonRow}>
           <View style={styles.buttonItem}>
             <PrimaryButton
@@ -107,37 +88,21 @@ const styles = StyleSheet.create({
   botRiya: {
     alignSelf: 'center',
     aspectRatio: 1,
-    height: 120,
+    height: 152,
   },
   buttonItem: { flex: 1 },
   buttonRow: {
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  contentIntroInsideWrap: {
-    gap: dimensions[5],
-  },
   contentWrap: {
-    borderRadius: 20,
-    flex: 1,
-    gap: dimensions[5],
+    alignItems: 'center',
+    borderRadius: 24,
+    gap: 16,
+    height: 290,
     justifyContent: 'center',
     overflow: 'hidden',
-    paddingHorizontal: dimensions[5],
-    width: '100%',
-  },
-  introInfo: {
-    alignItems: 'center',
-    gap: dimensions[3],
-  },
-  introSubtitleText: {
-    fontFamily: GTMaruFont.Medium,
-    paddingBottom: 8,
-    textAlign: 'center',
-    width: '100%',
-  },
-  introSubtitleWrap: {
-    alignItems: 'center',
+    padding: dimensions[4],
   },
   introTileText: {
     color: colors.common.white,
@@ -152,7 +117,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     gap: dimensions[4],
-    height: 360,
     marginHorizontal: dimensions[5],
   },
 });
