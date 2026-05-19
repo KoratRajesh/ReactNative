@@ -37,7 +37,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
   ]);
 
   const onNavigateNext = useCallback(() => {
-    if (type === 'about_me') {
+    if (type === 'ideal_match') {
       navigation.navigate('NotificationPermission', { showProgress: true });
     } else {
       if (userData?.flowName === FlowName.LOW_EFFORT) {

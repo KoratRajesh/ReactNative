@@ -162,7 +162,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
           AdjustEventTokenEnum.UnderageUser
         );
       } else {
-        navigation.navigate('MatchPreferences');
+        navigation.navigate('Profession');
         // navigation.navigate('NotificationPermission', { showProgress: true });
       }
     }

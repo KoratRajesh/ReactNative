@@ -71,9 +71,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
           showProgress: true,
         });
       } else {
-        navigation.navigate('VoiceInput', {
-          type: 'about_me',
-        });
+        navigation.navigate('OnboardingLocation');
       }
     }
   };

@@ -76,7 +76,7 @@ const NotificationPermissionForAdUser = React.memo(
         navigation.navigate('MatchPreferences');
         return;
       }
-      navigation.navigate('Profession');
+      navigation.navigate('WatchlistPreferences');
     };
 
     const onPressAllow = async () => {
@@ -99,7 +99,7 @@ const NotificationPermissionForAdUser = React.memo(
         navigation.navigate('MatchPreferences');
         return;
       }
-      navigation.navigate('Profession');
+      navigation.navigate('WatchlistPreferences');
     };
     useEffect(() => {
       const navListener = navigation.addListener('beforeRemove', (e) => {
@@ -201,7 +201,7 @@ const NotificationPermission = React.memo(({ navigation, route }: Props) => {
         showPicker: false,
       });
     } else {
-      navigation.navigate('Profession');
+      navigation.navigate('WatchlistPreferences');
     }
   };
   // const { data: dob = '' } = useUserDetailsQuery({
@@ -232,7 +232,7 @@ const NotificationPermission = React.memo(({ navigation, route }: Props) => {
         showPicker: false,
       });
     } else {
-      navigation.navigate('Profession');
+      navigation.navigate('WatchlistPreferences');
     }
   };
   useEffect(() => {
