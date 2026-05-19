@@ -35,9 +35,19 @@ type InternalChatMessagesScreenStackParamList = {
   };
   MediaCaption: {
     localImage: string;
-    onSubmitCaption: (_imagePath: string, text: string) => void;
+    localImages?: string[];
+    isViewOnce?: boolean;
+    onSubmitCaption: (
+      _imagePath: string | string[],
+      text: string | string[],
+      isViewOnce: boolean
+    ) => void;
   };
-  MessageMedia: { media: Media<'image'> | Media<'video'> | Media<'image/b64'> };
+  MessageMedia: {
+    media: Media<'image'> | Media<'video'> | Media<'image/b64'>;
+    mediaList?: Media[];
+    initialIndex?: number;
+  };
   NonCSChatMessagesList: {
     chatRoomId: string;
     lastMessage?: Exclude<Message, DateStampMessage> | null;

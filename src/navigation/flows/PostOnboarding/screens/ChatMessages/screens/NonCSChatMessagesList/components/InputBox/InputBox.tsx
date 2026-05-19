@@ -208,15 +208,88 @@ const InputBox = ({
       scrollToBottom();
     }
   };
-  const onPressImageSend = (imagepath: string) => {
+  const onPressImageSend = (
+    imagepath: string | string[],
+    caption?: string | string[],
+    isViewOnce?: boolean
+  ) => {
+    if (typeof caption === 'string') {
+      sendImage(imagepath, caption, isViewOnce);
+      return;
+    }
+
+    if (Array.isArray(imagepath) && Array.isArray(caption)) {
+      interface ImageBatch {
+        paths: string[];
+        caption?: string;
+      }
+      const batches: ImageBatch[] = [];
+      let currentNoCaptionBatch: string[] = [];
+
+      for (let i = 0; i < imagepath.length; i++) {
+        const path = imagepath[i];
+        const cap = caption[i];
+        if (cap && cap.trim().length > 0) {
+          if (currentNoCaptionBatch.length > 0) {
+            batches.push({ paths: [...currentNoCaptionBatch] });
+            currentNoCaptionBatch = [];
+          }
+          batches.push({ paths: [path], caption: cap.trim() });
+        } else {
+          currentNoCaptionBatch.push(path);
+        }
+      }
+      if (currentNoCaptionBatch.length > 0) {
+        batches.push({ paths: [...currentNoCaptionBatch] });
+      }
+
+      batches.forEach((batch, idx) => {
+        setTimeout(() => {
+          sendImage(batch.paths, batch.caption, isViewOnce);
+        }, idx * 200);
+      });
+      return;
+    }
+
     navigation.navigate('MediaCaption', {
-      localImage: imagepath,
-      onSubmitCaption: (_imagePath, caption) => {
-        sendImage(_imagePath, caption);
+      localImage: Array.isArray(imagepath) ? imagepath[0] : imagepath,
+      localImages: Array.isArray(imagepath) ? imagepath : [imagepath],
+      isViewOnce,
+      onSubmitCaption: (_imagePath, _caption, _isViewOnce) => {
+        onPressImageSend(_imagePath, _caption, _isViewOnce);
       },
     });
   };
-  const sendImage = (localImagePath: string, caption?: string) => {
+
+  const localImagesPathsToContent = (
+    paths: string[],
+    caption?: string,
+    isViewOnce?: boolean
+  ) => {
+    return paths.map((url) => ({
+      url,
+      type: 'image' as const,
+      caption,
+      isViewOnce,
+    }));
+  };
+
+  const sendImage = (
+    localImagePath: string | string[],
+    caption?: string,
+    isViewOnce?: boolean
+  ) => {
+    const content = Array.isArray(localImagePath)
+      ? localImagesPathsToContent(localImagePath, caption, isViewOnce)
+      : [
+          {
+            url: localImagePath,
+            type: 'image' as const,
+            caption: caption,
+            isViewOnce: isViewOnce,
+          },
+        ];
+
     if (
       hasReply &&
       replyDetails.message.type === 'povReply' &&
@@ -224,7 +297,7 @@ const InputBox = ({
     ) {
       const message = createPovReplyMessage({
         meta: { ...replyDetails.message.meta },
-        content: [{ url: localImagePath, type: 'image' }],
+        content: content,
         senderId: selfUserId,
       });
 
@@ -236,14 +309,14 @@ const InputBox = ({
     }
     const message = replyDetails.message
       ? createMediaMessage({
-          content: [{ url: localImagePath, type: 'image', caption: caption }],
+          content: content,
           senderId: selfUserId,
           type: 'mediaReply',
           reply: replyDetails.message as TextMessage | MediaMessage,
           width: CHAT_BUBBLE_WIDTH,
         })
       : createMediaMessage({
-          content: [{ url: localImagePath, type: 'image', caption: caption }],
+          content: content,
           senderId: selfUserId,
           type: 'media',
           width: CHAT_BUBBLE_WIDTH,
@@ -342,7 +415,7 @@ const InputBox = ({
         boxContentStyle={{ paddingVertical: 6 }}
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
-            <ImageSendButton onSend={onPressImageSend} />
+            <ImageSendButton isMultiSelection onSend={onPressImageSend} />
             <Show when={!isBotChatroom}>
               <GifSendButton
                 chatRoomId={chatRoomId}
