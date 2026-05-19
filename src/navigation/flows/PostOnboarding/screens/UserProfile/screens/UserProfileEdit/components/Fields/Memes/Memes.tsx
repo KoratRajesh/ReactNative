@@ -86,8 +86,13 @@ const Memes = () => {
     });
   };
 
+  const hasMemes =
+    ugcUser?.state !== 'NO_UGC_MEME_UPLOADED' && ugcMemes.length > 0;
+  if (!hasMemes) return null;
+
   return (
     <View>
+      <View style={styles.sectionDivider} />
       <View style={styles.wrapper}>
         <StyledText variant="h3">My life in memes</StyledText>
         <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
@@ -95,7 +100,7 @@ const Memes = () => {
         </StyledText>
       </View>
       <Show
-        when={ugcUser?.state !== 'NO_UGC_MEME_UPLOADED' && ugcMemes.length > 0}
+        when={hasMemes}
         fallback={
           <MemeOfficerCard
             flow="edit_profile"

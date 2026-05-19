@@ -4,6 +4,8 @@ import {
   MatchMakerChatStartResponse,
   MatchMakerChatTurnPayload,
   MatchMakerChatTurnResponse,
+  MatchMakerPreferencesResponse,
+  UpdateMatchMakerPreferencesPayload,
 } from './types';
 import { fetcher, getHeaders } from '@api/utils';
 
@@ -51,4 +53,31 @@ const endMatchMakerChat = async (payload: MatchMakerChatEndPayload) => {
   return data;
 };
 
-export { startMatchMakerChat, sendMatchMakerTurn, endMatchMakerChat };
+const getMatchMakerPreferences = async (authToken: string) => {
+  return fetcher<MatchMakerPreferencesResponse>(
+    `/ai-voice/v1/bot/preferences`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+    }
+  );
+};
+
+const updateMatchMakerPreferences = async (
+  payload: UpdateMatchMakerPreferencesPayload
+) => {
+  const { authToken, ...rest } = payload;
+  return fetcher<{ success: boolean }>(`/ai-voice/v1/bot/preferences`, {
+    method: 'POST',
+    headers: getHeaders({ authToken }),
+    body: JSON.stringify(rest),
+  });
+};
+
+export {
+  startMatchMakerChat,
+  sendMatchMakerTurn,
+  endMatchMakerChat,
+  getMatchMakerPreferences,
+  updateMatchMakerPreferences,
+};

@@ -12,7 +12,7 @@ import {
   calculateItemWitdh,
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
-import { EyeIcon, PlusIcon, Show, StyledText } from '@components';
+import { EyeIcon, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
 import { Blurhash } from 'react-native-blurhash';
@@ -75,16 +75,16 @@ const UploadedMemeView = ({ data }: Props) => {
   //   await mutateAsync({ ugc_meme_ids: [data[currentIndex]?.ugcMemeId ?? 0] });
   // };
 
-  const onPressAddMeme = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGC,
-      eventName: 'Add Meme press',
-    });
-    navigation.navigate('UGC', {
-      screen: 'MemeProfile',
-      params: { canGoBack: true, openAddMeme: true },
-    });
-  };
+  // const onPressAddMeme = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.UGC,
+  //     eventName: 'Add Meme press',
+  //   });
+  //   navigation.navigate('UGC', {
+  //     screen: 'MemeProfile',
+  //     params: { canGoBack: true, openAddMeme: true },
+  //   });
+  // };
   const onPressViewAll = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGC,
@@ -153,12 +153,12 @@ const UploadedMemeView = ({ data }: Props) => {
             View all
           </StyledText>
         </Pressable>
-        <Pressable style={styles.headerButton} onPress={onPressAddMeme}>
+        {/* <Pressable style={styles.headerButton} onPress={onPressAddMeme}>
           <PlusIcon color={colors.primary.yaleBlue} />
           <StyledText style={styles.title} variant="b2-m">
             Add
           </StyledText>
-        </Pressable>
+        </Pressable> */}
       </View>
       <FlatList
         ref={flatListRef}

@@ -20,3 +20,4 @@ export { default as ImproveYourProfileCard } from './ImproveYourProfileCard';
 export { default as DayOfferCard } from './DayOfferCard';
 export { default as CancelAutoRenewalCard } from './CancelAutoRenewalCard';
 export { default as PremiumOfferCard } from './PremiumOfferCard';
+export { default as UploadsDiscontinuedSheet } from './UploadsDiscontinuedSheet';

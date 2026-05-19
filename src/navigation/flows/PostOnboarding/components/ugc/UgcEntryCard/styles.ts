@@ -40,6 +40,17 @@ const styles = StyleSheet.create({
     height: 40,
     position: 'absolute',
   },
+  discontinuedView: {
+    alignItems: 'center',
+    backgroundColor: colors.semantics.cinnamonRedRed_3,
+    borderRadius: 8,
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 16,
+    marginHorizontal: 16,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
   engagementView: {
     alignItems: 'center',
     flexDirection: 'row',

@@ -1,15 +1,14 @@
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { PlusIcon, Show, StyledText, BaseButton } from '@components';
+import { StyledText } from '@components';
 import styles from './styles';
 import { Props } from './types';
-import { colors, dimensions } from '@foundation';
 
 const MemeListFallback = ({
   title,
+  // showAddButton,
+  // onAddPress,
   subtitle,
-  showAddButton,
-  onAddPress,
 }: Props) => {
   return (
     <View style={styles.wrapper}>
@@ -26,7 +25,7 @@ const MemeListFallback = ({
           {subtitle}
         </StyledText>
       </View>
-      <Show when={showAddButton}>
+      {/* <Show when={showAddButton}>
         <View style={{ alignItems: 'center' }}>
           <BaseButton
             icon={<PlusIcon color={colors.common.white} size={dimensions[4]} />}
@@ -35,7 +34,7 @@ const MemeListFallback = ({
             onPress={onAddPress}
           />
         </View>
-      </Show>
+      </Show> */}
     </View>
   );
 };

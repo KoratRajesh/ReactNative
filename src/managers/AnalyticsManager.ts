@@ -1,5 +1,4 @@
 import * as Crypto from 'expo-crypto';
-import * as RNUxcam from 'react-native-ux-cam';
 
 import { Adjust, AdjustEvent } from 'react-native-adjust';
 import {
@@ -8,6 +7,7 @@ import {
   MixpanelProperties,
 } from './types';
 import { AppState, Platform } from 'react-native';
+import { SeverityNumber, getOtelUserAttributes, otelLog } from '../otel';
 import { StorageKeys, UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { checkInstalledApps, getDeviceKey } from '@utils';
 
@@ -17,7 +17,6 @@ import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
 // import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
-import { getOtelUserAttributes, otelLog, SeverityNumber } from '../otel';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
@@ -31,7 +30,6 @@ class AnalyticsManager {
   static dateTime = new Date();
   static eventCount = 0;
   static mixPanelInitialised = false;
-  static startedRecording = false;
   static deviceKey = '';
   static adjustInviteUrl = 'https://schmooze.go.link?adj_t=1kqbdl6e';
   static adjustURLMap = {
@@ -85,7 +83,6 @@ class AnalyticsManager {
     if (this.mixpanel) {
       this.mixpanel.identify(user_id.toString());
     }
-    RNUxcam.default.setUserIdentity(user_id.toString());
     crashlytics().setUserId(user_id.toString());
     const installedApps = await checkInstalledApps();
     if (this.mixpanel) {
@@ -107,11 +104,7 @@ class AnalyticsManager {
         });
       }
       this.webEngage.user.setFirstName(name);
-      RNUxcam.default.setUserProperty('name', name);
-      crashlytics().setAttributes({
-        name,
-        sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
-      });
+      crashlytics().setAttributes({ name });
     }
 
     this.webEngage.user.login(user_id.toString());
@@ -122,34 +115,23 @@ class AnalyticsManager {
     eventName,
     properties,
   }: MixpanelProperties) => {
-    return;
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
     if (!authToken) return;
-    const isOnboardingCompleted = primitiveStorage.getBoolean(
-      StorageKeys.IsOnboardingComplete
-    );
-    if (!isOnboardingCompleted) return;
+    // const isOnboardingCompleted = primitiveStorage.getBoolean(
+    //   StorageKeys.IsOnboardingComplete
+    // );
+    // if (!isOnboardingCompleted) return;
     const { deviceKey } = await getDeviceKey();
-    let uxCamUrl;
-    try {
-      uxCamUrl = (await RNUxcam.default.urlForCurrentSession()) ?? '';
-    } catch {
-      uxCamUrl = '';
-    }
-    if (!uxCamUrl) {
-      uxCamUrl = '';
-    }
     const combinedProperties = {
       session_id: this.sessionId,
-      sessionURL: uxCamUrl,
       device_key: deviceKey,
       deviceTimestamp: new Date().getTime(),
       ...properties,
     };
-    this.mixpanel.track(`${eventType} : ${eventName}`, combinedProperties);
-    if (this.eventCount % 5 == 0) {
-      this.mixpanel.flush();
-    }
+    // this.mixpanel.track(`${eventType} : ${eventName}`, combinedProperties);
+    // if (this.eventCount % 5 == 0) {
+    //   this.mixpanel.flush();
+    // }
 
     const otelAttributes: Record<string, string | number | boolean> = {
       'event.type': eventType,
@@ -186,9 +168,8 @@ class AnalyticsManager {
     });
   };
 
-  static registerScreen = (screenName: string) => {
-    RNUxcam.default.tagScreenName(screenName);
-  };
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static registerScreen = (_screenName: string) => {};
 
   static checkSessionState = () => {
     // const currentDatetime = new Date();
@@ -225,25 +206,6 @@ class AnalyticsManager {
     //     });
     //   }
     // );
-  };
-
-  static startRecording = () => {
-    return;
-    // if (this.startedRecording) return;
-    this.startedRecording = true;
-    RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings
-    const configuration: RNUxcam.Configuration = {
-      userAppKey: 'p7eufd3xbj3y4cf',
-      enableAutomaticScreenNameTagging: false,
-    };
-    if (Platform.OS == 'ios') {
-      configuration.enableAdvancedGestureRecognition = false;
-    }
-    RNUxcam.default.startWithConfiguration(configuration);
-  };
-
-  static stopRecording = () => {
-    RNUxcam.default.stopSessionAndUploadData();
   };
 
   static setWebengageDeviceOptIn = (isNotificationEnabled: boolean) => {
