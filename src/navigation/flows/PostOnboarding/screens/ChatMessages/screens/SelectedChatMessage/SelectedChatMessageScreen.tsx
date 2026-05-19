@@ -182,6 +182,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     return (
       <>
         <BubbleContent
+          isCommunityChat={isCommunityChat ?? false}
           message={message}
           otherUserName={otherUserName}
           selfId={data.userId}

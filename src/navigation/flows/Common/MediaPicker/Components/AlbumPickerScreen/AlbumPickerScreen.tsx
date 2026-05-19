@@ -129,10 +129,8 @@ const AlbumPickerScreen = () => {
       <View style={styles.header}>
         <TopNavIconButton
           colorScheme="white"
+          icon={<CrossIcon color={colors.common.white} size={dimensions[5]} />}
           size="md"
-          icon={
-            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-          }
           onPress={() => {
             navigation.goBack();
           }}

@@ -134,7 +134,7 @@ import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const MIN_BOTTOM_PADDING = dimensions[5];
+// const MIN_BOTTOM_PADDING = dimensions[5];
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const [actionType, setActionType] = useState<AIHelperCallbackEnum>();
@@ -144,7 +144,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: shownewGeneiView ? 0 : Math.max(MIN_BOTTOM_PADDING, bottom),
+    // paddingBottom: shownewGeneiView ? 0 : Math.max(MIN_BOTTOM_PADDING, bottom),
+    paddingBottom: shownewGeneiView ? 0 : bottom,
   };
   const wrapperTopStyle = {
     paddingTop: Math.max(dimensions[12], top),

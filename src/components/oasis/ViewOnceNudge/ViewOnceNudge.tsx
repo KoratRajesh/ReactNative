@@ -6,9 +6,13 @@ import FastImage from '@d11/react-native-fast-image';
 const ViewOnceNudge = ({
   isVisible,
   onClose,
+  isForInfo = false,
+  footerComponent,
 }: {
   isVisible: boolean;
   onClose: () => void;
+  isForInfo?: boolean;
+  footerComponent: React.ReactNode;
 }) => {
   return (
     <Modal
@@ -17,38 +21,70 @@ const ViewOnceNudge = ({
       animationType="fade"
       visible={isVisible}
     >
-      <View style={styles.wrapper}>
-        <Pressable style={styles.bgWrapper} onPress={onClose} />
-        <View style={styles.container}>
-          <Pressable style={styles.closeButton} onPress={onClose}>
-            <CrossIcon color={colors.primary.yaleBlue} size={24} />
-          </Pressable>
-          <View style={styles.iconContainer}>
-            <ViewOnceIcon size={48} />
-          </View>
-          <StyledText style={styles.title} variant="h2">
-            {`Send photos as “View once”`}
-          </StyledText>
-          <View style={styles.bulletContainer}>
-            <View style={styles.bulletRow}>
-              <View style={styles.bullet} />
-              <StyledText style={styles.bulletText}>
-                {`The photo disappears after it’s opened`}
-              </StyledText>
+      {isForInfo ? (
+        <View style={styles.wrapper1}>
+          <Pressable style={styles.bgWrapper} onPress={onClose} />
+          <View style={styles.container}>
+            <Pressable style={styles.closeButton} onPress={onClose}>
+              <CrossIcon color={colors.primary.yaleBlue} size={20} />
+            </Pressable>
+            <View style={styles.iconContainer}>
+              <ViewOnceIcon size={48} />
             </View>
-            <View style={styles.bulletRow}>
-              <View style={styles.bullet} />
-              <StyledText style={styles.bulletText}>
-                {`Others can’t save, share, copy, or screenshot it`}
-              </StyledText>
+            <StyledText style={styles.title} variant="h2">
+              {`This is a “View once” photo`}
+            </StyledText>
+            <View style={styles.bulletContainer}>
+              <View style={styles.bulletRow}>
+                <View style={styles.bullet} />
+                <StyledText style={styles.bulletText}>
+                  {`The photo disappears after it’s opened`}
+                </StyledText>
+              </View>
+              <View style={styles.bulletRow}>
+                <View style={styles.bullet} />
+                <StyledText style={styles.bulletText}>
+                  {`Others can’t save, share, copy, or screenshot it`}
+                </StyledText>
+              </View>
             </View>
           </View>
         </View>
-        <FastImage
-          source={require('@images/interventions/tooltip.webp')}
-          style={styles.tooltip}
-        />
-      </View>
+      ) : (
+        <View style={styles.wrapper2}>
+          <Pressable style={styles.bgWrapper} onPress={onClose} />
+          <View style={styles.container}>
+            <Pressable style={styles.closeButton} onPress={onClose}>
+              <CrossIcon color={colors.primary.yaleBlue} size={20} />
+            </Pressable>
+            <View style={styles.iconContainer}>
+              <ViewOnceIcon size={48} />
+            </View>
+            <StyledText style={styles.title} variant="h2">
+              {`Send photos as “View once”`}
+            </StyledText>
+            <View style={styles.bulletContainer}>
+              <View style={styles.bulletRow}>
+                <View style={styles.bullet} />
+                <StyledText style={styles.bulletText}>
+                  {`The photo disappears after it’s opened`}
+                </StyledText>
+              </View>
+              <View style={styles.bulletRow}>
+                <View style={styles.bullet} />
+                <StyledText style={styles.bulletText}>
+                  {`Others can’t save, share, copy, or screenshot it`}
+                </StyledText>
+              </View>
+            </View>
+          </View>
+          <FastImage
+            source={require('@images/interventions/tooltip.webp')}
+            style={styles.tooltip}
+          />
+          {footerComponent}
+        </View>
+      )}
     </Modal>
   );
 };
@@ -67,7 +103,7 @@ const styles = StyleSheet.create({
     width: 6,
   },
   bulletContainer: {
-    gap: dimensions[4],
+    gap: 4,
     width: '100%',
   },
   bulletRow: {
@@ -78,7 +114,6 @@ const styles = StyleSheet.create({
   bulletText: {
     color: colors.typography.onyx,
     flex: 1,
-    lineHeight: 22,
   },
   closeButton: {
     padding: 4,
@@ -89,9 +124,10 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
-    gap: dimensions[6],
+    gap: dimensions[4],
+    marginHorizontal: dimensions[5],
     overflow: 'hidden',
-    padding: dimensions[8],
+    padding: dimensions[4],
     paddingBottom: dimensions[6],
   },
   iconContainer: {
@@ -107,17 +143,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   tooltip: {
+    alignSelf: 'flex-end',
     aspectRatio: 1,
-    bottom: dimensions[15],
     height: 20,
-    position: 'absolute',
-    right: 80,
+    marginBottom: 4,
+    marginRight: 84,
+    marginTop: -4,
   },
-  wrapper: {
+  wrapper1: {
     flex: 1,
     justifyContent: 'flex-end',
-    paddingBottom: dimensions[18],
-    paddingHorizontal: dimensions[4],
+    paddingBottom: dimensions[10],
+  },
+  wrapper2: {
+    flex: 1,
+    justifyContent: 'flex-end',
   },
 });
 
