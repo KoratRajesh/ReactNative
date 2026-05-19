@@ -73,6 +73,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.black + convertBase100ToHex(24),
     justifyContent: 'center',
   },
+  viewOnceWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
 });
 
 export default styles;

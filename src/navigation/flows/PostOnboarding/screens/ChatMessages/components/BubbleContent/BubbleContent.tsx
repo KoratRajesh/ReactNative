@@ -5,12 +5,13 @@ import {
   PersonalityInsightMsgCard,
 } from './components';
 // import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
-import { PlayIcon, Show, StyledText } from '@components';
+import { PlayIcon, Show, StyledText, ViewOnceIcon } from '@components';
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { useAuth, useLinkPreviewData } from '@hooks';
 import type {
   Compliment,
   ComplimentSections,
+  Media,
   ReplyMediaMessage,
   ReplyTextMessage,
 } from '@types';
@@ -34,7 +35,10 @@ import BubbleReplyTag from '../BubbleReplyTag';
 import GifComponent from '../Gif';
 import styles from './styles';
 import type { Props } from './types';
-
+import MediaAlbum from '../MediaAlbum/MediaAlbum';
+import { useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '../UserSentMessage/types';
+const CHAT_BUBBLE_WIDTH = gridSystem.nestedGrid.getWidthByColumns(5);
 const aspectRatios = {
   ARTISTS: 1,
   PHOTO_DUMP: 3 / 4,
@@ -92,6 +96,7 @@ const BubbleContent = ({
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
   const realm = useRealm();
+  const navigation = useNavigation<NavigationProp>();
 
   const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
     { height: 0, width: 0 }
@@ -196,7 +201,7 @@ const BubbleContent = ({
                   aspectRatio,
                   width: '100%',
                   overflow: 'hidden',
-                  borderRadius: 8,
+                  borderRadius: 12,
                 }
               : styles.media
           }
@@ -230,13 +235,13 @@ const BubbleContent = ({
                     ),
                     width: landscap ? 280 : 260,
                     overflow: 'hidden',
-                    borderRadius: 8,
+                    borderRadius: 12,
                   }
                 : {
                     aspectRatio,
                     width: '100%',
                     overflow: 'hidden',
-                    borderRadius: 8,
+                    borderRadius: 12,
                   }
               : styles.media
           }
@@ -250,6 +255,29 @@ const BubbleContent = ({
     () => message.senderId === selfId,
     [message.senderId, selfId]
   );
+
+  const renderViewOnceContent = useCallback(
+    (_messageContent: Media, type: 'Photo' | 'Video') => {
+      const isOpened = !!message.viewOnceOpenedAt;
+      return (
+        <View style={styles.viewOnceWrapper}>
+          <ViewOnceIcon isOpened={isOpened} size={20} />
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: isOpened
+                ? colors.typography.tDisabled
+                : colors.typography.vampireBlack,
+            }}
+          >
+            {isOpened ? 'Opened' : type}
+          </StyledText>
+        </View>
+      );
+    },
+    [message.viewOnceOpenedAt]
+  );
+
   const isReplyVisible = useMemo(
     () =>
       message.type === 'mediaReply' ||
@@ -896,7 +924,7 @@ const BubbleContent = ({
                           ? colors.monoVariants.chillGrey_1
                           : colors.greenShades.matchRecCard,
                       padding: 8,
-                      borderRadius: 8,
+                      borderRadius: 12,
                       overflow: 'hidden',
                     }}
                   >
@@ -974,6 +1002,22 @@ const BubbleContent = ({
       }
       case 'media':
       case 'mediaReply': {
+        if (message.content.length > 1) {
+          renderedMessage = (
+            <MediaAlbum
+              content={message.content}
+              width={CHAT_BUBBLE_WIDTH}
+              onPressItem={(index) => {
+                navigation.navigate('MessageMedia', {
+                  media: message.content[index],
+                  mediaList: message.content,
+                  initialIndex: index,
+                });
+              }}
+            />
+          );
+          break;
+        }
         const messageContent = message.content[0];
 
         switch (messageContent.type) {
@@ -986,6 +1030,10 @@ const BubbleContent = ({
           }
 
           case 'image': {
+            if (messageContent.isViewOnce) {
+              renderedMessage = renderViewOnceContent(messageContent, 'Photo');
+              break;
+            }
             renderedMessage = renderFastImage(
               messageContent,
               imageSize,
@@ -1001,6 +1049,10 @@ const BubbleContent = ({
             break;
           }
           case 'image/b64': {
+            if (messageContent.isViewOnce) {
+              renderedMessage = renderViewOnceContent(messageContent, 'Photo');
+              break;
+            }
             renderedMessage = renderBase64Image(
               messageContent,
               imageSize,
@@ -1017,6 +1069,10 @@ const BubbleContent = ({
           }
 
           case 'video': {
+            if (messageContent.isViewOnce) {
+              renderedMessage = renderViewOnceContent(messageContent, 'Video');
+              break;
+            }
             renderedMessage = (
               <>
                 {renderFastImage(
@@ -1479,7 +1535,8 @@ const BubbleContent = ({
       {renderedMessage}
       {typeof message.content !== 'string' &&
       message.content.length > 0 &&
-      message.content[0].caption ? (
+      message.content[0].caption &&
+      !message.content[0].isViewOnce ? (
         <StyledText style={{ paddingVertical: 4 }} variant="b2-m">
           {message.content[0].caption}
         </StyledText>

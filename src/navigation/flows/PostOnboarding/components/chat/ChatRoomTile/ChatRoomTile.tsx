@@ -1,5 +1,12 @@
 import type { MessageIconsRowProps, Props } from './types';
-import { PlayIcon, ReplyFillIcon, Show, StyledText, Tag } from '@components';
+import {
+  PlayIcon,
+  ReplyFillIcon,
+  Show,
+  StyledText,
+  Tag,
+  ViewOnceIcon,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 
 import FastImage, { Source } from '@d11/react-native-fast-image';
@@ -250,7 +257,10 @@ const MessageIconsRow = React.memo(
         (lastMessageDetails.content[0].type === 'image' ||
           lastMessageDetails.content[0].type === 'image/b64');
 
-      return { isMediaMessage, isImageMessage };
+      const isViewOnce =
+        isMediaMessage && !!lastMessageDetails.content[0].isViewOnce;
+      const isOpened = !!lastMessageDetails.viewOnceOpenedAt;
+      return { isMediaMessage, isImageMessage, isViewOnce, isOpened };
     }, [lastMessageDetails]);
 
     const shouldShowIcons = isSentBySelf || messageInfo.isMediaMessage;
@@ -269,19 +279,24 @@ const MessageIconsRow = React.memo(
           </View>
         </Show>
         <Show when={messageInfo.isMediaMessage}>
-          <Show
-            when={messageInfo.isImageMessage}
-            fallback={
+          <Show when={messageInfo.isViewOnce}>
+            <ViewOnceIcon isOpened={messageInfo.isOpened} size={16} />
+          </Show>
+          <Show when={!messageInfo.isViewOnce}>
+            <Show
+              when={messageInfo.isImageMessage}
+              fallback={
+                <FastImage
+                  source={require('@images/common/video-icon.webp')}
+                  style={styles.messageTextIcon}
+                />
+              }
+            >
               <FastImage
-                source={require('@images/common/video-icon.webp')}
+                source={require('@images/common/image-icon.webp')}
                 style={styles.messageTextIcon}
               />
-            }
-          >
-            <FastImage
-              source={require('@images/common/image-icon.webp')}
-              style={styles.messageTextIcon}
-            />
+            </Show>
           </Show>
         </Show>
       </View>

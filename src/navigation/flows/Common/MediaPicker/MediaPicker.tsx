@@ -6,15 +6,21 @@ import {
   BottomSheetProvider,
   CrossIcon,
   ForwardIcon,
+  IconButton,
   Show,
   StyledText,
+  ViewOnceIcon,
+  ViewOnceNudge,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions, gridSystem } from '@foundation';
 import {
   GalleryMediaItem,
   useAiProfileFeatureStatus,
   useAiProfileVisibilityBits,
   useAlbumMediaQuery,
+  useFetchInitData,
+  useInitDataMutation,
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
@@ -24,6 +30,9 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ChatMessagesScreenStackParamList } from '../../PostOnboarding/screens/ChatMessages/types';
+
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -65,7 +74,10 @@ const HEIGHT = ORIGINAL_HEIGHT * SCALE;
 
 const MediaPicker = () => {
   const route = useRoute();
-  const navigation = useNavigation();
+  const navigation =
+    useNavigation<
+      NativeStackNavigationProp<ChatMessagesScreenStackParamList>
+    >();
   const { bottom, top } = useSafeAreaInsets();
   const { data: userData } = useUserDetailsQuery();
   const { data: welcomeData } = useWelcomeApiQuery();
@@ -88,6 +100,23 @@ const MediaPicker = () => {
   const [selectedItem, setSelectedItem] = useState<
     SelectedGalleryMediaItem | undefined
   >();
+  const [isViewOnce, setIsViewOnce] = useState(false);
+  const { data: initData } = useFetchInitData();
+  const [showViewOnceModal, setShowViewOnceModal] = useState(false);
+  const { mutate } = useInitDataMutation();
+
+  useEffect(() => {
+    const hasShownNudgeServer = initData?.userAppConfig?.viewOnceNudgeShown;
+    // const hasShownNudgeServer = false;
+    if (hasShownNudgeServer === false && selectedItems.length > 0) {
+      setShowViewOnceModal(true);
+      mutate({ viewOnceNudgeShown: true });
+    }
+  }, [
+    initData?.userAppConfig?.viewOnceNudgeShown,
+    mutate,
+    selectedItems.length,
+  ]);
 
   // Refs
   const getAlbumCountRef = useRef(0);
@@ -343,40 +372,62 @@ const MediaPicker = () => {
 
   const handleItemSelection = useCallback(
     (item: GalleryMediaItem) => {
-      const isItemSelected = selectedItems.some((i) => i.id === item.id);
-      const isNewItemWhenHavingSelection =
-        selectedItem && selectedItem.id !== item.id && isItemSelected;
-
-      if (isNewItemWhenHavingSelection) {
-        updateSelectedItemPosition();
-        const existingItem = selectedItems.find((i) => i.id === item.id);
-        if (existingItem) {
-          setSelectedItem(existingItem);
-        }
-      } else if (isItemSelected) {
-        const filteredList = selectedItems.filter((a) => a.id !== item.id);
-        setSelectedItems(filteredList);
-        setSelectedItem(
-          filteredList.length > 0
-            ? filteredList[filteredList.length - 1]
-            : undefined
+      setSelectedItems((prev) => {
+        const isItemSelected = prev.some(
+          (i) => i.id === item.id || (i.uri && i.uri === item.uri)
         );
-      } else {
-        if (selectedItems.length >= maxLimit) {
-          showLimitToast();
-          return;
+        const isCurrentFocused =
+          selectedItem?.id === item.id ||
+          (selectedItem?.uri && selectedItem?.uri === item.uri);
+        if (isItemSelected) {
+          if (isCurrentFocused || freestyleCrop) {
+            // Deselecting the item
+            const filteredList = prev.filter(
+              (a) => a.id !== item.id && a.uri !== item.uri
+            );
+            if (filteredList.length === 0 && isViewOnce) {
+              setIsViewOnce(false);
+            }
+            setSelectedItem(
+              filteredList.length > 0
+                ? filteredList[filteredList.length - 1]
+                : undefined
+            );
+            return filteredList;
+          } else {
+            // Switching focus to another already selected item
+            updateSelectedItemPosition();
+            const existingItem = prev.find(
+              (i) => i.id === item.id || i.uri === item.uri
+            );
+            if (existingItem) {
+              setSelectedItem(existingItem);
+            }
+            return prev;
+          }
+        } else {
+          // Selecting a new item
+          if (isViewOnce && prev.length >= 1) {
+            return prev;
+          }
+          if (prev.length >= maxLimit) {
+            showLimitToast();
+            return prev;
+          }
+          const newItem = item as SelectedGalleryMediaItem;
+          setSelectedItem(newItem);
+          return [...prev, newItem];
         }
-        const newItem = item as SelectedGalleryMediaItem;
-        setSelectedItems((prev) => [...prev, newItem]);
-        setSelectedItem(newItem);
-      }
+      });
     },
     [
-      selectedItems,
-      selectedItem,
+      freestyleCrop,
+      isViewOnce,
       maxLimit,
-      updateSelectedItemPosition,
+      selectedItem?.id,
+      selectedItem?.uri,
       showLimitToast,
+      updateSelectedItemPosition,
     ]
   );
 
@@ -431,7 +482,7 @@ const MediaPicker = () => {
       },
     });
 
-    onSelectImages([...convertedUrls]);
+    onSelectImages([...convertedUrls], undefined, isViewOnce);
     if (flow === 'ai_photo_picker') {
       navigation.dispatch(StackActions.pop(POP_PAGES));
     } else {
@@ -448,6 +499,7 @@ const MediaPicker = () => {
     isAiTagOnPromptVisible,
     isAiTagOnPhotosVisible,
     onSelectImages,
+    isViewOnce,
     flow,
     navigation,
   ]);
@@ -498,13 +550,8 @@ const MediaPicker = () => {
                 <Pressable style={styles.closeButton} onPress={handleGoBack}>
                   <CrossIcon color={colors.common.white} size={dimensions[5]} />
                 </Pressable>
-                <StyledText
-                  variant="h3"
-                  style={{
-                    color: colors.monoVariants.chillGrey_3,
-                  }}
-                >
-                  Select Photos
+                <StyledText style={{ color: colors.common.white }} variant="h3">
+                  {`${selectedItems.length} selected`}
                 </StyledText>
 
                 {!freestyleCrop && (
@@ -665,23 +712,96 @@ const MediaPicker = () => {
                 {/* </View> */}
               </View>
               <MediaBottomSheet
+                isShowRadioSelection
                 currentSelectedItem={selectedItem}
                 data={assets}
                 fetchMoreItems={fetchMoreItems}
                 freestyleCrop={freestyleCrop}
                 handleSavePress={handleSavePress}
                 isFetchingNextPage={isFetchingNextPage}
+                isViewOnce={isViewOnce}
                 maxLimit={maxLimit}
                 preSelectedPhotos={!!selectedPhotos?.length}
                 selectedItems={selectedItems}
                 setAlbum={setSelectedAlbum}
                 onSelectItem={handleItemSelection}
+              >
+                <Show when={selectedItems.length > 0}>
+                  <FooterView
+                    handleSavePress={handleSavePress}
+                    isViewOnce={isViewOnce}
+                    setIsViewOnce={setIsViewOnce}
+                    totalItems={selectedItems.length}
+                  />
+                </Show>
+              </MediaBottomSheet>
+              <ViewOnceNudge
+                isVisible={showViewOnceModal}
+                footerComponent={
+                  <FooterView
+                    handleSavePress={() => setShowViewOnceModal(false)}
+                  />
+                }
+                onClose={() => setShowViewOnceModal(false)}
               />
             </>
           </Show>
         </View>
       </GestureHandlerRootView>
     </BottomSheetProvider>
+  );
+};
+
+const FooterView = ({
+  totalItems = 0,
+  isViewOnce = false,
+  handleSavePress,
+  setIsViewOnce,
+}: {
+  totalItems?: number;
+  isViewOnce?: boolean;
+  handleSavePress: () => void;
+  setIsViewOnce?: (value: boolean) => void;
+}) => {
+  const onPress = () => {
+    if (totalItems > 1) {
+      return;
+    }
+    setIsViewOnce?.(!isViewOnce);
+  };
+
+  return (
+    <View style={styles.footer}>
+      <Pressable style={styles.captionBar} onPress={handleSavePress}>
+        <StyledText
+          variant="b2-m"
+          style={{
+            color: colors.typography.tDisabled,
+            flex: 1,
+          }}
+        >
+          Add a caption...
+        </StyledText>
+        <Pressable onPress={onPress}>
+          <ViewOnceIcon
+            isActive={isViewOnce}
+            isDisabled={totalItems > 1}
+            size={24}
+          />
+        </Pressable>
+      </Pressable>
+      <IconButton
+        size="xl"
+        icon={
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/chat-screen/send-white.webp')}
+            style={{ height: 24, width: 24 }}
+          />
+        }
+        onPress={handleSavePress}
+      />
+    </View>
   );
 };
 
