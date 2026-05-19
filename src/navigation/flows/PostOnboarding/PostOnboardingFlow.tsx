@@ -34,6 +34,7 @@ import {
   MatchFUEScreen,
   MatchLocationScreen,
   MatchMakerProfileChatScreen,
+  MatchMakerSettingsScreen,
   MatchProfileScreen,
   MediaPreviewsScreen,
   MemePersonalityInsights,
@@ -562,6 +563,10 @@ const screenConfig = [
   {
     name: 'MatchMakerProfileChat',
     component: MatchMakerProfileChatScreen,
+  },
+  {
+    name: 'MatchMakerSettings',
+    component: MatchMakerSettingsScreen,
   },
 ] as const;
 

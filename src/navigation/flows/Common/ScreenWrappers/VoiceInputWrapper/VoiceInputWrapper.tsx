@@ -1,6 +1,8 @@
 import * as Haptics from 'expo-haptics';
 
 import {
+  BottomSheet,
+  BottomSheetRef,
   CenterModal,
   CenterModalRef,
   ChatIcon,
@@ -44,6 +46,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import CallDisconnectReasonBottomSheet from '../../../PostOnboarding/screens/Home/screens/Meet/components/CallDisconnectReasonBottomSheet';
 import { LanguageSelectorModal, TwoLineStreamingText } from './components';
 
 import { fetchRefreshToken } from '@api/utils/ApiClient';
@@ -53,7 +56,9 @@ import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
 import SpeakerIcon from '@components/oasis/Icon/Speaker';
 import { CallIcon } from '@components/oasis/Icon/utils';
 import FastImage from '@d11/react-native-fast-image';
+import { useOracleFeedbackMutation } from '@hooks';
 import { useSound } from '@hooks/useSound';
+import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { PipecatClient } from '@pipecat-ai/client-js';
 import { RNDailyTransport } from '@pipecat-ai/react-native-daily-transport';
 import NetInfo from '@react-native-community/netinfo';
@@ -63,9 +68,9 @@ import { Audio } from 'expo-av';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import styles from './styles';
 import type { VoiceInputWrapperProps } from './types';
-
 const sounds = {
   ringingSound: require('@assets/sounds/Ringing.mp3'),
   connectedSound: require('@assets/sounds/call_connected.mp3'),
@@ -193,7 +198,7 @@ const VoiceInputWrapper = ({
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
-
+  const [showCallDisconnectSheet, setShowCallDisconnectSheet] = useState(false);
   const { data: preferences, isFetched: isPreferencesFetched } =
     useMatchMakerPreferencesQuery();
 
@@ -1118,7 +1123,34 @@ const VoiceInputWrapper = ({
   const onTapChat = useCallback(async () => {
     onPressChat?.({ selected_cta: button1Title });
   }, [onPressChat, button1Title]);
-
+  const { mutate: updateOracleFeedbackMutation, isLoading: isFeedbackLoading } =
+    useOracleFeedbackMutation({
+      onSuccess: () => {
+        Toast.show({
+          type: 'successToast',
+          text1: 'Feedback submitted!',
+          text2: 'Thanks for helping us improve',
+        });
+      },
+    });
+  const feedbackSheetRef = useRef<BottomSheetRef>(null);
+  const endCallAfterFeedbackRef = useRef(false);
+  const onSubmitFeedback = useCallback(
+    (feedback: string) => {
+      if (isFeedbackLoading) return;
+      feedbackSheetRef.current?.dismiss();
+      updateOracleFeedbackMutation({
+        payload: {
+          feedback_text: feedback.trim(),
+        },
+      });
+      if (endCallAfterFeedbackRef.current) {
+        endCallAfterFeedbackRef.current = false;
+        onSave('end_call');
+      }
+    },
+    [isFeedbackLoading, onSave, updateOracleFeedbackMutation]
+  );
   return (
     <ScreenFrame screenName="VoiceInput">
       <ImageBackground
@@ -1602,6 +1634,41 @@ const VoiceInputWrapper = ({
           onLanguageSave={onLanguageSave}
         />
       </Modal>
+      <CallDisconnectReasonBottomSheet
+        isVisible={showCallDisconnectSheet}
+        primaryCtaPressed={(reason) => {
+          setShowCallDisconnectSheet(false);
+          if (reason === 'Facing technical issues') {
+            endCallAfterFeedbackRef.current = true;
+            feedbackSheetRef.current?.present();
+          } else if (
+            reason === "I'm outside & can't talk right now" ||
+            reason === 'I prefer texting'
+          ) {
+            onSave('end_call').then(() =>
+              onPressChat?.({ selected_cta: button1Title })
+            );
+          } else {
+            onSave('end_call');
+          }
+        }}
+        secondayCtaPressed={() => {
+          setShowCallDisconnectSheet(false);
+          onSave('end_call');
+        }}
+        onClose={() => setShowCallDisconnectSheet(false)}
+      />
+      <BottomSheet ref={feedbackSheetRef}>
+        <PIAccuracyFeedbackSheet
+          baseButtonLabel="Send feedback"
+          isLoading={isFeedbackLoading}
+          placeholder="Help us improve"
+          showSubtitle={false}
+          title="Share your feedback"
+          titleVariant={'h4'}
+          onSubmit={onSubmitFeedback}
+        />
+      </BottomSheet>
     </ScreenFrame>
   );
 };

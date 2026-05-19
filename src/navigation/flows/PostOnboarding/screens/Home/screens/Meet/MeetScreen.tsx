@@ -857,8 +857,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
   }, [authToken, handleGrant, logMeetScreenEvent]);
 
   const onPressSettings = useCallback(() => {
-    settingOptionModalRef.current?.present();
-  }, []);
+    navigation.navigate('MatchMakerSettings');
+  }, [navigation]);
 
   const onPressReset = useCallback(() => {
     logMeetScreenEvent(EventEnum.MatchMakerScreen, 'Reset CTA');

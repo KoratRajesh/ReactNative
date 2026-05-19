@@ -1,9 +1,6 @@
-import * as Haptics from 'expo-haptics';
 import {
-  CenterModal,
-  CenterModalRef,
+  BottomSheet,
   CrossIcon,
-  Divider,
   LanguageIcon,
   LockIcon,
   ScreenFrame,
@@ -11,15 +8,31 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { LeftAngleTriangle2 } from '@components/shapes/Triangle/Triangle';
+import FastImage, { Source } from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Modal,
-  Platform,
-  Pressable,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+  useEndMatchMakerChatMutation,
+  useFetchInitData,
+  useInitDataMutation,
+  useOracleFeedbackMutation,
+  useSendMatchMakerTurnMutation,
+  useStartMatchMakerChatQuery,
+  useUserDetailsQuery,
+} from '@hooks';
+import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
+import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { ReplyProvider } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
+import ChatExitConfirmation from '@navigation/flows/PostOnboarding/screens/Home/screens/Meet/components/ChatExitConfirmation';
+import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import { useNavigation } from '@react-navigation/native';
+import { FlashList, FlashListRef } from '@shopify/flash-list';
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Modal, Platform, Pressable, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -29,27 +42,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import styles from './styles';
-import FastImage, { Source } from '@d11/react-native-fast-image';
-import { FlashList, FlashListRef } from '@shopify/flash-list';
-import {
-  useSendMatchMakerTurnMutation,
-  useStartMatchMakerChatQuery,
-  useUserDetailsQuery,
-  useEndMatchMakerChatMutation,
-  useFetchInitData,
-  useInitDataMutation,
-} from '@hooks';
-import { LeftAngleTriangle2 } from '@components/shapes/Triangle/Triangle';
 import { Props } from './types';
-import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-import { ReplyProvider } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
-import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
-import { useNavigation } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
-import AnimatedLottieView from 'lottie-react-native';
-
 const thinkingPhrases = [
   'Riya is thinking',
   'Riya is understanding',
@@ -184,7 +179,7 @@ const MatchMakerChatWrapper = ({
     }
   };
 
-  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const [showChatExitSheet, setShowChatExitSheet] = useState(false);
   const closeActionRef = useRef('');
 
   const onPressEndCall = useCallback(
@@ -198,7 +193,7 @@ const MatchMakerChatWrapper = ({
         chat_close_action: closeActionRef.current,
       };
       onEndPress?.(properties);
-      confirmationModalRef.current?.present();
+      setShowChatExitSheet(true);
     },
     [messages, onEndPress]
   );
@@ -212,7 +207,7 @@ const MatchMakerChatWrapper = ({
       chat_close_action: closeActionRef.current,
     };
     onStopContinueChat?.(properties);
-    confirmationModalRef.current?.dismiss();
+    setShowChatExitSheet(false);
   };
 
   const onSave = useCallback(
@@ -270,7 +265,7 @@ const MatchMakerChatWrapper = ({
   }, [navigation, onPressEndCall]);
 
   const onPressSaveMyResponses = useCallback(async () => {
-    confirmationModalRef.current?.dismiss();
+    setShowChatExitSheet(false);
     const chat_count = messages.length;
     const user_chat_count = messages.filter((m) => m.type === 'USER').length;
     const properties = {
@@ -488,7 +483,34 @@ const MatchMakerChatWrapper = ({
   const handleChangeChatMessage = useCallback((text: string) => {
     setChatMessage(text);
   }, []);
-
+  const { mutate: updateOracleFeedbackMutation, isLoading: isFeedbackLoading } =
+    useOracleFeedbackMutation({
+      onSuccess: () => {
+        Toast.show({
+          type: 'successToast',
+          text1: 'Feedback submitted!',
+          text2: 'Thanks for helping us improve',
+        });
+      },
+    });
+  const feedbackSheetRef = useRef<BottomSheetRef>(null);
+  const endChatAfterFeedbackRef = useRef(false);
+  const onSubmitFeedback = useCallback(
+    (feedback: string) => {
+      if (isFeedbackLoading) return;
+      feedbackSheetRef.current?.dismiss();
+      updateOracleFeedbackMutation({
+        payload: {
+          feedback_text: feedback.trim(),
+        },
+      });
+      if (endChatAfterFeedbackRef.current) {
+        endChatAfterFeedbackRef.current = false;
+        onPressSaveMyResponses();
+      }
+    },
+    [isFeedbackLoading, onPressSaveMyResponses, updateOracleFeedbackMutation]
+  );
   return (
     <ReplyProvider>
       <ScreenFrame
@@ -603,33 +625,31 @@ const MatchMakerChatWrapper = ({
             )}
           </View>
         </Modal>
-        <CenterModal
-          ref={confirmationModalRef}
-          wrapperStyle={styles.confirmationModal}
-        >
-          <StyledText style={styles.confirmationTitle} variant="h3">
-            Leaving this chat?
-          </StyledText>
-          <View style={styles.confirmationOptions}>
-            <TouchableOpacity
-              style={styles.confirmationOption}
-              onPress={onPressSaveMyResponses}
-            >
-              <StyledText style={styles.confirmationOptionText}>
-                Yes, save my anwser
-              </StyledText>
-            </TouchableOpacity>
-            <Divider color={colors.divider.dividerWhiteDiv} />
-            <TouchableOpacity
-              style={styles.confirmationOption}
-              onPress={onPressKeepTalking}
-            >
-              <StyledText style={styles.confirmationOptionText}>
-                Continue chatting
-              </StyledText>
-            </TouchableOpacity>
-          </View>
-        </CenterModal>
+        <ChatExitConfirmation
+          isVisible={showChatExitSheet}
+          secondayCtaPressed={onPressSaveMyResponses}
+          primaryCtaPressed={(reason) => {
+            setShowChatExitSheet(false);
+            if (reason === 'Facing technical issues') {
+              endChatAfterFeedbackRef.current = true;
+              feedbackSheetRef.current?.present();
+            } else {
+              onPressSaveMyResponses();
+            }
+          }}
+          onClose={onPressKeepTalking}
+        />
+        <BottomSheet ref={feedbackSheetRef}>
+          <PIAccuracyFeedbackSheet
+            baseButtonLabel="Send feedback"
+            isLoading={isFeedbackLoading}
+            placeholder="Help us improve"
+            showSubtitle={false}
+            title="Share your feedback"
+            titleVariant={'h4'}
+            onSubmit={onSubmitFeedback}
+          />
+        </BottomSheet>
       </ScreenFrame>
     </ReplyProvider>
   );

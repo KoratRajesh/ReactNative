@@ -32,6 +32,7 @@ const colors = {
     handleColor: '#CBE4F5',
     queenBlue: '#456B84',
     darkSlateBlue: '#435768',
+    black40: '#05050566',
   },
   background: {
     arcticBlue: '#DEEDF7',

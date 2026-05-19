@@ -420,6 +420,7 @@ type PostOnboardingFlowStackParamList = {
     matchMakerSource?: string;
   };
   ProfileVoiceInputIntro: { interviewType: 'about_me' | 'ideal_match' };
+  MatchMakerSettings: undefined;
   MatchMakerProfileChat: {
     type: 'about_me' | 'ideal_match';
     source:
