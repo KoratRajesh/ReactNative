@@ -76,7 +76,11 @@ const NotificationPermissionForAdUser = React.memo(
         navigation.navigate('MatchPreferences');
         return;
       }
-      navigation.navigate('Profession');
+      if (userData?.flowName === FlowName.DEFAULT) {
+        navigation.navigate('WatchlistPreferences');
+      } else {
+        navigation.navigate('Profession');
+      }
     };
 
     const onPressAllow = async () => {
@@ -99,7 +103,11 @@ const NotificationPermissionForAdUser = React.memo(
         navigation.navigate('MatchPreferences');
         return;
       }
-      navigation.navigate('Profession');
+      if (userData?.flowName === FlowName.DEFAULT) {
+        navigation.navigate('WatchlistPreferences');
+      } else {
+        navigation.navigate('Profession');
+      }
     };
     useEffect(() => {
       const navListener = navigation.addListener('beforeRemove', (e) => {
@@ -201,7 +209,11 @@ const NotificationPermission = React.memo(({ navigation, route }: Props) => {
         showPicker: false,
       });
     } else {
-      navigation.navigate('Profession');
+      if (userData?.flowName === FlowName.DEFAULT) {
+        navigation.navigate('WatchlistPreferences');
+      } else {
+        navigation.navigate('Profession');
+      }
     }
   };
   // const { data: dob = '' } = useUserDetailsQuery({
@@ -232,7 +244,11 @@ const NotificationPermission = React.memo(({ navigation, route }: Props) => {
         showPicker: false,
       });
     } else {
-      navigation.navigate('Profession');
+      if (userData?.flowName === FlowName.DEFAULT) {
+        navigation.navigate('WatchlistPreferences');
+      } else {
+        navigation.navigate('Profession');
+      }
     }
   };
   useEffect(() => {

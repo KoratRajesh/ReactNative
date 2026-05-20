@@ -60,7 +60,7 @@ const config: ExpoConfig = {
       'expo-channel-name': 'production',
     },
   },
-  runtimeVersion: '5.2.1',
+  runtimeVersion: '5.2.2',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
