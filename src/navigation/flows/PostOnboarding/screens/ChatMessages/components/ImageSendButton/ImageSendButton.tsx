@@ -113,6 +113,7 @@ const ImageSendButton = ({
       maxLimit: isMultiSelection ? 10 : 1,
       freestyleCrop: true,
       isOnboarding: false,
+      showMultipleSelection: isMultiSelection,
       onSelectPhotos: async (
         photos: string[],
         caption?: string,

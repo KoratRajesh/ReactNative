@@ -88,6 +88,8 @@ const MediaPicker = () => {
   const selectedPhotos = route.params?.['selectedPhotos'] || null;
   const flow = route.params?.['flow'] || 'gallery';
   const freestyleCrop = route.params?.['freestyleCrop'] ?? false;
+  const showMultipleSelection =
+    route.params?.['showMultipleSelection'] ?? false;
 
   // State
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(
@@ -107,12 +109,16 @@ const MediaPicker = () => {
 
   useEffect(() => {
     const hasShownNudgeServer = initData?.userAppConfig?.viewOnceNudgeShown;
-    // const hasShownNudgeServer = false;
-    if (hasShownNudgeServer === false && selectedItems.length > 0) {
+    if (
+      hasShownNudgeServer === false &&
+      selectedItems.length > 0 &&
+      showMultipleSelection
+    ) {
       setShowViewOnceModal(true);
       mutate({ viewOnceNudgeShown: true });
     }
   }, [
+    showMultipleSelection,
     initData?.userAppConfig?.viewOnceNudgeShown,
     mutate,
     selectedItems.length,
@@ -712,13 +718,13 @@ const MediaPicker = () => {
                 {/* </View> */}
               </View>
               <MediaBottomSheet
-                isShowRadioSelection
                 currentSelectedItem={selectedItem}
                 data={assets}
                 fetchMoreItems={fetchMoreItems}
                 freestyleCrop={freestyleCrop}
                 handleSavePress={handleSavePress}
                 isFetchingNextPage={isFetchingNextPage}
+                isShowRadioSelection={showMultipleSelection}
                 isViewOnce={isViewOnce}
                 maxLimit={maxLimit}
                 preSelectedPhotos={!!selectedPhotos?.length}
@@ -726,8 +732,8 @@ const MediaPicker = () => {
                 setAlbum={setSelectedAlbum}
                 onSelectItem={handleItemSelection}
               >
-                <Show when={selectedItems.length > 0}>
-                  <FooterView
+                <Show when={selectedItems.length > 0 && showMultipleSelection}>
+                  <CaptionFooterView
                     handleSavePress={handleSavePress}
                     isViewOnce={isViewOnce}
                     setIsViewOnce={setIsViewOnce}
@@ -738,7 +744,7 @@ const MediaPicker = () => {
               <ViewOnceNudge
                 isVisible={showViewOnceModal}
                 footerComponent={
-                  <FooterView
+                  <CaptionFooterView
                     handleSavePress={() => setShowViewOnceModal(false)}
                   />
                 }
@@ -752,7 +758,7 @@ const MediaPicker = () => {
   );
 };
 
-const FooterView = ({
+export const CaptionFooterView = ({
   totalItems = 0,
   isViewOnce = false,
   handleSavePress,

@@ -227,6 +227,7 @@ type PostOnboardingFlowStackParamList = {
     onSelectPhotos: (photos: string[]) => void | Promise<void>;
     isOnboarding: boolean;
     freestyleCrop?: boolean;
+    showMultipleSelection?: boolean;
   };
   CameraCapture: { callback: (uri: string) => void; compress?: number };
   MemeSwipeFUE: { showRelate: boolean };
