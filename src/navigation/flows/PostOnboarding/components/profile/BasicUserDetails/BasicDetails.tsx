@@ -14,6 +14,7 @@ const BasicDetails = ({
   style,
   isVerified,
   distance,
+  gender,
   onClickVerifiedBadge,
   showActiveStatus,
 }: Props) => {
@@ -27,6 +28,11 @@ const BasicDetails = ({
     <PronounChip key={item} pronoun={item} />
   ));
 
+  const verifiedIcon =
+    gender === 'Non-Binary'
+      ? require('@images/profile-verification-screen/lgbt-verified.webp')
+      : require('@images/profile-verification-screen/verified-icon.webp');
+
   return (
     <View style={[styles.wrapper, style]}>
       <View style={styles.namePronounsWrapper}>
@@ -37,7 +43,7 @@ const BasicDetails = ({
           <Show when={isVerified}>
             <Pressable onPress={onPressVerify}>
               <FastImage
-                source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
+                source={verifiedIcon}
                 style={{
                   height: 20,
                   width: 20,

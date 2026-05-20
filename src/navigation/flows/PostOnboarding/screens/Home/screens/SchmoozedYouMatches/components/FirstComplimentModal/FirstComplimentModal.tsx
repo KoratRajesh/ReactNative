@@ -42,6 +42,7 @@ const FirstComplimentModal = ({
         >
           <BasicUserDetails
             age={getAge(new Date(otherUserProfile?.dob ?? ''))}
+            gender={otherUserProfile?.gender}
             isVerified={otherUserProfile?.isProfileVerified ?? false}
             name={otherUserProfile?.firstName ?? ''}
             pronouns={otherUserProfile?.pronouns}

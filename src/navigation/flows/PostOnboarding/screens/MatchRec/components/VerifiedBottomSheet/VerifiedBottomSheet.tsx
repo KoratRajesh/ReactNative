@@ -14,7 +14,11 @@ const VerifiedBottomSheet = ({ onPressVerify }) => {
         autoPlay
         cacheComposition
         loop
-        source={require('@lottie/profile-verification/get-verified.json')}
+        source={
+          user?.gender === 'Non-Binary'
+            ? require('@lottie/profile-verification/lgbt-verified.webp')
+            : require('@lottie/profile-verification/get-verified.json')
+        }
         style={{
           height: dimensions[20],
           width: dimensions[20],

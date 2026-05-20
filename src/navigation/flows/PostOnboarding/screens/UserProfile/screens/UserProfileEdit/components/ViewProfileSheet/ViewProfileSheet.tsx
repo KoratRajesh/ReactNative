@@ -128,6 +128,7 @@ const ViewProfileSheet = ({
           >
             <BasicUserDetails
               age={getAge(new Date(data.dob)) ?? 0}
+              gender={data.gender}
               isVerified={data.isProfileVerified}
               name={data.firstName}
               pronouns={data.pronouns}
