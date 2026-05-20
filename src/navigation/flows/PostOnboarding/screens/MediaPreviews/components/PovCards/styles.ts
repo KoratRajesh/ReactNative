@@ -154,6 +154,36 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  storyBarBg: {
+    backgroundColor: 'rgba(255,255,255,0.35)',
+    borderRadius: 2,
+    flex: 1,
+    height: 2,
+    overflow: 'hidden',
+  },
+  storyBarFill: {
+    backgroundColor: colors.common.white,
+    borderRadius: 2,
+    height: '100%',
+  },
+  storyBarsRow: {
+    flexDirection: 'row',
+    gap: 4,
+    marginBottom: dimensions[2],
+    paddingHorizontal: dimensions[1],
+  },
+  tapZone: {
+    flex: 1,
+    height: '100%',
+  },
+  tapZonesRow: {
+    bottom: 0,
+    flexDirection: 'row',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   videoView: { flex: 1 },
   wrapper: {
     flex: 1,

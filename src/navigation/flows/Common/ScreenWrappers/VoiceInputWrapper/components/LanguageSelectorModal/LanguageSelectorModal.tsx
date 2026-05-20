@@ -1,7 +1,7 @@
-import { Pressable, TouchableOpacity, View } from 'react-native';
 import { PrimaryButton, StyledText } from '@components';
-import React, { useEffect, useState } from 'react';
 import { colors, dimensions } from '@foundation';
+import React, { useEffect, useState } from 'react';
+import { Pressable, TouchableOpacity, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
 import { convertBase100ToHex } from '@utils';
@@ -68,7 +68,7 @@ const LanguageSelectorModal = React.memo(
                 style={styles.languageIcon}
               />
               <StyledText style={styles.title}>
-                Which language are you most comfortable with?
+                Select your preferred language
               </StyledText>
             </View>
             <View style={[styles.languageList, { opacity: showList ? 1 : 0 }]}>

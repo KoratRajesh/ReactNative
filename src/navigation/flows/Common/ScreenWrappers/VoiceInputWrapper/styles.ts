@@ -410,6 +410,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
+    backgroundColor: colors.common.darkBackground_90,
     flex: 1,
   },
 });

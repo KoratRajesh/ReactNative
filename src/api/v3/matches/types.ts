@@ -1,7 +1,7 @@
 import { ComplimentRaw, Gender, Prompt, UserInterestRaw } from '@types';
 
-import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -209,6 +209,7 @@ interface PovRaw {
   card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
   card_details: CardDetailsRaw;
   thumbnail_url: string;
+  type: 'DEFAULT' | 'MATCH_MAKER';
 }
 
 export interface MatchDetailsRaw {

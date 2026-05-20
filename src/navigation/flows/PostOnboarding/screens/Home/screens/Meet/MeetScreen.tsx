@@ -38,14 +38,9 @@ import {
 } from '@hooks/ai-voice';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ImageBackground,
-  Modal,
-  Pressable,
-  View,
-  ViewToken,
-} from 'react-native';
+import { Modal, Pressable, StyleSheet, View, ViewToken } from 'react-native';
 import Animated, { withTiming } from 'react-native-reanimated';
+import { ResizeMode, Video } from 'react-native-video';
 import {
   useOptionalTabBarVisibility,
   useTabBarScrollHandler,
@@ -895,124 +890,137 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   return (
     <ScreenFrame>
-      <ImageBackground
-        source={require('@images/common/match-maker-background.webp')}
-        style={styles.wrapper}
-      >
-        <View style={[styles.header, wrapperStyle]}>
-          <FastImage
-            source={require('@images/common/mm-nav-glow.webp')}
-            style={styles.bgImage}
-          />
-          <View style={styles.headerWrapper}>
-            <OutlinedText variant="h2-pro">Personal matchmaker</OutlinedText>
-            <Pressable style={styles.settingsIcon} onPress={onPressSettings}>
-              <SettingsIcon color={colors.common.white} size={16} />
-            </Pressable>
+      <View style={styles.wrapper}>
+        <Video
+          disableFocus
+          muted
+          repeat
+          ignoreSilentSwitch="ignore"
+          paused={false}
+          resizeMode={ResizeMode.COVER}
+          source={require('@assets/videos/match-maker-background.mp4')}
+          style={StyleSheet.absoluteFillObject}
+        />
+        <View
+          style={{ backgroundColor: colors.common.darkBackground_90, flex: 1 }}
+        >
+          <View style={[styles.header, wrapperStyle]}>
+            <FastImage
+              source={require('@images/common/mm-nav-glow.webp')}
+              style={styles.bgImage}
+            />
+            <View style={styles.headerWrapper}>
+              <OutlinedText variant="h2-pro">Personal matchmaker</OutlinedText>
+              <Pressable style={styles.settingsIcon} onPress={onPressSettings}>
+                <SettingsIcon color={colors.common.white} size={16} />
+              </Pressable>
+            </View>
           </View>
-        </View>
-        <View style={styles.listWrapper}>
-          {isLoading ? (
-            <MeetShimmerList />
-          ) : (
-            <Show
-              when={hasCuratedProfiles}
-              fallback={
-                <View style={styles.emptyStateWrapper}>
-                  <Show when={revealedProfilesCount > 0}>
-                    <RevealedProfilesButton
-                      count={revealedProfilesCount}
-                      pendingMatches={
-                        revealPendingMatches?.pages?.[0]?.pendingMatches ??
-                        EMPTY_PENDING_MATCHES
-                      }
-                      onPress={onPressRevealedProfiles}
-                    />
-                  </Show>
-                  <Show
-                    when={state != 'NO_MATCHES'}
-                    fallback={
-                      <ScrollView
-                        contentContainerStyle={styles.scrollContentPadding}
-                        style={styles.noMatchScrollStyle}
-                      >
-                        <NoMatchesState
-                          isNotifyClicked={isNotifyClicked}
-                          onPressNotifyMe={onPressNotifyMe}
-                        />
-                        <MeetFooterVoiceCard
-                          isAnyAboutMeData={anyAboutMeData}
-                          isAnyIdealMatchData={anyIdealMatchData}
-                          isCaptureAboutMe={captureAboutMe}
-                          isCaptureIdealMatch={captureIdealMatch}
-                          matchmakerTextVariant={matchmakerTextVariant}
-                          onPressCall={onPressFooterCall}
-                          onPressChat={onPressFooterChat}
-                          onSelectChip={onSelectFooterQuestion}
-                        />
-                      </ScrollView>
-                    }
-                  >
+          <View style={styles.listWrapper}>
+            {isLoading ? (
+              <MeetShimmerList />
+            ) : (
+              <Show
+                when={hasCuratedProfiles}
+                fallback={
+                  <View style={styles.emptyStateWrapper}>
+                    <Show when={revealedProfilesCount > 0}>
+                      <RevealedProfilesButton
+                        count={revealedProfilesCount}
+                        pendingMatches={
+                          revealPendingMatches?.pages?.[0]?.pendingMatches ??
+                          EMPTY_PENDING_MATCHES
+                        }
+                        onPress={onPressRevealedProfiles}
+                      />
+                    </Show>
                     <Show
-                      when={showCuratingProfiles}
+                      when={state != 'NO_MATCHES'}
                       fallback={
-                        <Show
-                          when={state !== 'NO_DATA'}
-                          fallback={
-                            <MeetEmptyState
-                              isAnyAboutMeData={anyAboutMeData}
-                              isAnyIdealMatchData={anyIdealMatchData}
-                              isShowAboutMe={captureAboutMe}
-                              isShowIdealMatch={captureIdealMatch}
-                              matchmakerTextVariant={matchmakerTextVariant}
-                              onPressCall={onPressHeaderCall}
-                              onPressChat={onPressHeaderChat}
-                              onSelectChip={onSelectQuestion}
-                            />
-                          }
+                        <ScrollView
+                          contentContainerStyle={styles.scrollContentPadding}
+                          style={styles.noMatchScrollStyle}
                         >
-                          <AnimatedScrollView
-                            contentContainerStyle={styles.scrollContentPadding}
-                            scrollEventThrottle={16}
-                            style={styles.flexOne}
-                            onScroll={scrollHandler}
-                          >
-                            {footerComponent}
-                          </AnimatedScrollView>
-                        </Show>
+                          <NoMatchesState
+                            isNotifyClicked={isNotifyClicked}
+                            onPressNotifyMe={onPressNotifyMe}
+                          />
+                          <MeetFooterVoiceCard
+                            isAnyAboutMeData={anyAboutMeData}
+                            isAnyIdealMatchData={anyIdealMatchData}
+                            isCaptureAboutMe={captureAboutMe}
+                            isCaptureIdealMatch={captureIdealMatch}
+                            matchmakerTextVariant={matchmakerTextVariant}
+                            onPressCall={onPressFooterCall}
+                            onPressChat={onPressFooterChat}
+                            onSelectChip={onSelectFooterQuestion}
+                          />
+                        </ScrollView>
                       }
                     >
-                      <AnimatedScrollView
-                        contentContainerStyle={styles.scrollContentPadding}
-                        scrollEventThrottle={16}
-                        style={styles.flexOne}
-                        onScroll={scrollHandler}
+                      <Show
+                        when={showCuratingProfiles}
+                        fallback={
+                          <Show
+                            when={state !== 'NO_DATA'}
+                            fallback={
+                              <MeetEmptyState
+                                isAnyAboutMeData={anyAboutMeData}
+                                isAnyIdealMatchData={anyIdealMatchData}
+                                isShowAboutMe={captureAboutMe}
+                                isShowIdealMatch={captureIdealMatch}
+                                matchmakerTextVariant={matchmakerTextVariant}
+                                onPressCall={onPressHeaderCall}
+                                onPressChat={onPressHeaderChat}
+                                onSelectChip={onSelectQuestion}
+                              />
+                            }
+                          >
+                            <AnimatedScrollView
+                              scrollEventThrottle={16}
+                              style={styles.flexOne}
+                              contentContainerStyle={
+                                styles.scrollContentPadding
+                              }
+                              onScroll={scrollHandler}
+                            >
+                              {footerComponent}
+                            </AnimatedScrollView>
+                          </Show>
+                        }
                       >
-                        <CuratingProfilesView />
-                        {footerComponent}
-                      </AnimatedScrollView>
+                        <AnimatedScrollView
+                          contentContainerStyle={styles.scrollContentPadding}
+                          scrollEventThrottle={16}
+                          style={styles.flexOne}
+                          onScroll={scrollHandler}
+                        >
+                          <CuratingProfilesView />
+                          {footerComponent}
+                        </AnimatedScrollView>
+                      </Show>
                     </Show>
-                  </Show>
-                </View>
-              }
-            >
-              <Animated.FlatList
-                ListFooterComponent={footerComponent}
-                ListHeaderComponent={headerComponent}
-                contentContainerStyle={styles.listContent}
-                data={listData}
-                keyExtractor={keyExtractor}
-                renderItem={renderSection}
-                scrollEventThrottle={16}
-                showsVerticalScrollIndicator={false}
-                viewabilityConfig={viewabilityConfig}
-                onScroll={scrollHandler}
-                onViewableItemsChanged={onViewableItemsChanged}
-              />
-            </Show>
-          )}
+                  </View>
+                }
+              >
+                <Animated.FlatList
+                  ListFooterComponent={footerComponent}
+                  ListHeaderComponent={headerComponent}
+                  contentContainerStyle={styles.listContent}
+                  data={listData}
+                  keyExtractor={keyExtractor}
+                  renderItem={renderSection}
+                  scrollEventThrottle={16}
+                  showsVerticalScrollIndicator={false}
+                  viewabilityConfig={viewabilityConfig}
+                  onScroll={scrollHandler}
+                  onViewableItemsChanged={onViewableItemsChanged}
+                />
+              </Show>
+            )}
+          </View>
         </View>
-      </ImageBackground>
+      </View>
       <BottomSheet ref={feedbackSheetRef}>
         <PIAccuracyFeedbackSheet
           baseButtonLabel="Send feedback"

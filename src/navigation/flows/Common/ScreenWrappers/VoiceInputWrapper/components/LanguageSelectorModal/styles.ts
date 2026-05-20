@@ -49,9 +49,12 @@ const styles = StyleSheet.create({
   },
   othersNotice: {
     backgroundColor: colors.common.black,
-    borderRadius: borderRadii.md,
+    borderTopLeftRadius: borderRadii.md,
+    borderTopRightRadius: borderRadii.md,
+    marginBottom: -dimensions[8],
+    paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
+    paddingTop: dimensions[3],
   },
   othersNoticeText: {
     color: colors.common.white,

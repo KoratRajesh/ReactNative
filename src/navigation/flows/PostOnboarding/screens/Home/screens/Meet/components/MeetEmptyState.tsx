@@ -6,13 +6,7 @@ import {
   StyledText,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import {
-  GTMaruFont,
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-} from '@foundation';
+import { GTMaruFont, borderRadii, colors, dimensions } from '@foundation';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { MeetEmptyStateProps } from '../types';
@@ -165,7 +159,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     borderColor: colors.primary.blueShadesBlue_0,
-    borderTopWidth: 1,
+    // borderTopWidth: 1,
     bottom: 0,
     gap: dimensions[5],
     height: 68,
@@ -193,7 +187,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary.blueShadesBlue_0,
     borderTopLeftRadius: dimensions[10],
     borderTopRightRadius: dimensions[10],
-    borderWidth: borderWidths.normal,
+    // borderWidth: borderWidths.normal,
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],

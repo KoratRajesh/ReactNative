@@ -9,16 +9,17 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import useVideoPlayQuery, {
   VideoPlayQueryData,
 } from '@hooks/useVideoPlayQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
   Easing,
+  ImageBackground,
   Pressable,
   StyleSheet,
   View,
@@ -26,6 +27,7 @@ import {
 import { TabView } from 'react-native-tab-view';
 import { ResizeMode, VideoRef } from 'react-native-video';
 
+import { IPov } from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
 import { BothVibeGradientHeader } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
 import { useQueryClient } from '@providers';
@@ -310,7 +312,34 @@ const PovCards = memo(
       },
       [currentIndex, logSwipeEvent]
     );
-
+    const renderMatchMakerItem = useCallback(
+      ({ item: povItem }: { item: IPov }) => {
+        return (
+          <ImageBackground
+            imageStyle={{ borderRadius: borderRadii.md }}
+            source={require('@images/common/match-maker-background.webp')}
+            style={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: dimensions[4],
+              padding: dimensions[10],
+            }}
+          >
+            <StyledText
+              variant="h2-i"
+              style={{
+                color: colors.greenShades.gShadesGreen_10,
+                textAlign: 'center',
+              }}
+            >
+              {povItem.prompt}
+            </StyledText>
+          </ImageBackground>
+        );
+      },
+      []
+    );
     return (
       <View style={styles.wrapper}>
         <LinearGradient
@@ -319,18 +348,32 @@ const PovCards = memo(
           style={styles.screenBgGradient}
         />
         <View style={[styles.headerView, wrapperStyle]}>
+          <View style={styles.storyBarsRow}>
+            {listToRender.map((item, i) => (
+              <View
+                key={`story-bar-${item.postId ?? i}`}
+                style={styles.storyBarBg}
+              >
+                <View
+                  style={[
+                    styles.storyBarFill,
+                    { width: i <= currentIndex ? '100%' : '0%' },
+                  ]}
+                />
+              </View>
+            ))}
+          </View>
           <View style={styles.headerInside}>
             <Pressable style={styles.closeButtonWrap} onPress={onTapClose}>
               <CrossIcon color={colors.background.white} size={dimensions[6]} />
             </Pressable>
-            <Show when={listToRender.length > 1}>
-              <StyledText style={styles.insightsCount} variant="b2-m">{`${
-                currentIndex + 1
-              }/${listToRender.length}`}</StyledText>
-            </Show>
           </View>
         </View>
-        <BothVibeGradientHeader />
+        {listToRender[currentIndex]?.type === 'MATCH_MAKER' ? (
+          <MatchMakerHeader />
+        ) : (
+          <BothVibeGradientHeader />
+        )}
         <View style={styles.cardsView}>
           <View style={styles.carouselWrap}>
             <View
@@ -348,11 +391,19 @@ const PovCards = memo(
                   );
                   const item = listToRender[itemIndex];
                   return (
-                    <View style={{ flex: 1 }}>{renderItem({ item })}</View>
+                    <View style={{ flex: 1 }}>
+                      {item.type === 'MATCH_MAKER'
+                        ? renderMatchMakerItem({ item })
+                        : renderItem({ item })}
+                    </View>
                   );
                 }}
                 onIndexChange={onIndexChange}
               />
+              <View pointerEvents="box-none" style={styles.tapZonesRow}>
+                <Pressable style={styles.tapZone} onPress={onPressPrev} />
+                <Pressable style={styles.tapZone} onPress={onPressNext} />
+              </View>
             </View>
           </View>
         </View>
@@ -427,3 +478,41 @@ const PovCards = memo(
 PovCards.displayName = 'PovCards';
 
 export default PovCards;
+const MatchMakerHeader = React.memo(() => {
+  return (
+    <View>
+      <LinearGradient
+        end={{ x: 1, y: 0.5 }}
+        locations={[0, 0.05, 0.2505, 0.5023, 0.7533, 0.95, 1]}
+        start={{ x: 0, y: 0.5 }}
+        colors={[
+          'rgba(255,255,255,0)',
+          'rgba(245,245,245,0)',
+          'rgba(229,229,229,0.0448)',
+          'rgba(255,255,255,0.1024)',
+          'rgba(229,229,229,0.0448)',
+          'rgba(245,245,245,0)',
+          'rgba(255,255,255,0)',
+        ]}
+      >
+        <StyledText
+          style={{ textAlign: 'center', color: colors.typography.typoWhite }}
+          variant="b2-m"
+        >
+          FROM RIYA
+        </StyledText>
+      </LinearGradient>
+      <FastImage
+        source={require('@images/common/riya-beta.webp')}
+        style={{
+          width: 60,
+          aspectRatio: 1,
+          alignSelf: 'center',
+          marginTop: dimensions[3],
+        }}
+      />
+    </View>
+  );
+});
+
+MatchMakerHeader.displayName = 'MatchMakerHeader';

@@ -1,11 +1,13 @@
 import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { ImageBackground, Pressable, View } from 'react-native';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { ReplyButtonView } from '../..';
 import { ComplimentSectionContext } from '../../CardContent/CardContent';
 import ComplimentSection from '../../ComplimentSection';
 import {
@@ -17,8 +19,6 @@ import {
 } from './components';
 import { styles } from './styles';
 import type { Props } from './types';
-import { ReplyButtonView } from '../..';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const POV_INFO_BG = ['#194649', '#13233B'] as const;
 const assetMap = {
@@ -192,7 +192,7 @@ const HumorMatchCard = ({
       },
     };
   }, [listToRender]);
-
+  const currentSelectedPov = listToRender[currentInsight];
   return (
     <>
       <View style={styles.wrapper}>
@@ -256,43 +256,91 @@ const HumorMatchCard = ({
             onPressIn={onHoldCard}
             onPressOut={onReleaseCard}
           >
-            <LinearGradient
-              colors={POV_INFO_BG}
-              locations={[0, 1]}
-              style={
-                showComplimentSection || showReplyButton
-                  ? styles.bothVibeGradientNormal
-                  : styles.bothVibeGradientRound
-              }
-            >
-              <BothVibeGradientHeader />
-              <Show when={!!likeSectionButton}>
-                <View style={styles.likeThumbIconWrap}>
-                  {likeSectionButton}
+            {currentSelectedPov.type === 'MATCH_MAKER' ? (
+              <ImageBackground
+                source={require('@images/common/match-maker-background.webp')}
+                imageStyle={{
+                  borderTopLeftRadius: borderRadii.md,
+                  borderTopRightRadius: borderRadii.md,
+                }}
+                style={[
+                  showComplimentSection || showReplyButton
+                    ? styles.bothVibeGradientNormal
+                    : styles.bothVibeGradientRound,
+                  { gap: dimensions[6] },
+                ]}
+              >
+                <BothVibeGradientHeader />
+                <Show when={!!likeSectionButton}>
+                  <View style={styles.likeThumbIconWrap}>
+                    {likeSectionButton}
+                  </View>
+                </Show>
+                <View style={styles.stackCardsWrap}>
+                  <StackCardsSliderView
+                    isCardLongPressed={isCardLongPressed}
+                    isPovCardVisible={!isPreviewOpen && isPovCardVisible}
+                    povDetails={povDetails}
+                    setCurrentInsight={setCurrentInsight}
+                    variant={variant}
+                    version={version}
+                    onPress={onTapStackCard}
+                  />
                 </View>
-              </Show>
-              <View style={styles.stackCardsWrap}>
-                <StackCardsSliderView
-                  isCardLongPressed={isCardLongPressed}
-                  isPovCardVisible={!isPreviewOpen && isPovCardVisible}
-                  povDetails={povDetails}
-                  setCurrentInsight={setCurrentInsight}
-                  variant={variant}
-                  version={version}
-                  onPress={onTapStackCard}
-                />
-              </View>
-              <Show when={showPreview}>
-                <CommonMemeStack
-                  images={listToRender
-                    .map((p) =>
-                      p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
-                    )
-                    .slice(0, 3)}
-                  onTapCommonMeme={onTapCommonMeme}
-                />
-              </Show>
-            </LinearGradient>
+                <Show when={showPreview}>
+                  <CommonMemeStack
+                    images={listToRender
+                      .map((p) =>
+                        p.contentType === 'image'
+                          ? p.contentUrl
+                          : p.thumbnailUrl
+                      )
+                      .slice(0, 3)}
+                    onTapCommonMeme={onTapCommonMeme}
+                  />
+                </Show>
+              </ImageBackground>
+            ) : (
+              <LinearGradient
+                colors={POV_INFO_BG}
+                locations={[0, 1]}
+                style={
+                  showComplimentSection || showReplyButton
+                    ? styles.bothVibeGradientNormal
+                    : styles.bothVibeGradientRound
+                }
+              >
+                <BothVibeGradientHeader />
+                <Show when={!!likeSectionButton}>
+                  <View style={styles.likeThumbIconWrap}>
+                    {likeSectionButton}
+                  </View>
+                </Show>
+                <View style={styles.stackCardsWrap}>
+                  <StackCardsSliderView
+                    isCardLongPressed={isCardLongPressed}
+                    isPovCardVisible={!isPreviewOpen && isPovCardVisible}
+                    povDetails={povDetails}
+                    setCurrentInsight={setCurrentInsight}
+                    variant={variant}
+                    version={version}
+                    onPress={onTapStackCard}
+                  />
+                </View>
+                <Show when={showPreview}>
+                  <CommonMemeStack
+                    images={listToRender
+                      .map((p) =>
+                        p.contentType === 'image'
+                          ? p.contentUrl
+                          : p.thumbnailUrl
+                      )
+                      .slice(0, 3)}
+                    onTapCommonMeme={onTapCommonMeme}
+                  />
+                </Show>
+              </LinearGradient>
+            )}
           </Pressable>
         </Show>
         <Show

@@ -32,7 +32,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -43,6 +43,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import Video, { ResizeMode } from 'react-native-video';
 import styles from './styles';
 import { Props } from './types';
 const thinkingPhrases = [
@@ -518,7 +519,20 @@ const MatchMakerChatWrapper = ({
         screenName="match-maker-chat"
       >
         <View style={styles.wrapper}>
-          <KeyboardAdjustableFrame keyboardGap={8}>
+          <Video
+            disableFocus
+            muted
+            repeat
+            ignoreSilentSwitch="ignore"
+            paused={false}
+            resizeMode={ResizeMode.COVER}
+            source={require('@assets/videos/match-maker-background.mp4')}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <KeyboardAdjustableFrame
+            keyboardGap={8}
+            style={{ backgroundColor: colors.common.darkBackground_90 }}
+          >
             <FastImage
               source={require('@images/common/voice-input-bg.webp')}
               style={styles.bgImage}

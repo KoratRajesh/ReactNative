@@ -20,6 +20,7 @@ const colors = {
     whiteLightAndroid: '#DEEDF752',
     white_17: 'rgba(255, 255, 255, 0.17)',
     black_32: '#00000052',
+    darkBackground_90: '#030B1290',
   },
   others: {
     paleBlue: '#D9EEFB',

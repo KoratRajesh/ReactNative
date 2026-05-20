@@ -30,11 +30,11 @@ import {
   ActivityIndicator,
   Alert,
   BackHandler,
-  ImageBackground,
   Linking,
   Modal,
   Platform,
   Pressable,
+  StyleSheet,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -46,6 +46,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import Video, { ResizeMode } from 'react-native-video';
 import CallDisconnectReasonBottomSheet from '../../../PostOnboarding/screens/Home/screens/Meet/components/CallDisconnectReasonBottomSheet';
 import { LanguageSelectorModal, TwoLineStreamingText } from './components';
 
@@ -1014,7 +1015,7 @@ const VoiceInputWrapper = ({
       call_duration: duration,
       session_id: sessionId.current,
     });
-    confirmationModalRef.current?.present();
+    setShowCallDisconnectSheet(true);
   }, [onEndPress]);
 
   const handleClose = useCallback(() => {
@@ -1153,16 +1154,17 @@ const VoiceInputWrapper = ({
   );
   return (
     <ScreenFrame screenName="VoiceInput">
-      <ImageBackground
-        source={require('@images/common/match-maker-background.webp')}
-        style={styles.wrapper}
-      >
-        <LinearGradient colors={['#071F31', '#06131E']} style={styles.bgWrap} />
-        <FastImage
-          source={require('@images/common/voice-input-bg.webp')}
-          style={styles.bgImage}
-        />
-
+      <Video
+        disableFocus
+        muted
+        repeat
+        ignoreSilentSwitch="ignore"
+        paused={false}
+        resizeMode={ResizeMode.COVER}
+        source={require('@assets/videos/match-maker-background.mp4')}
+        style={StyleSheet.absoluteFillObject}
+      />
+      <View style={styles.wrapper}>
         <Animated.View style={[styles.header, wrapperStyle]}>
           {flow === 'profile' ? (
             <Pressable style={styles.headerIcon} onPress={handleClose}>
@@ -1548,7 +1550,7 @@ const VoiceInputWrapper = ({
             </Pressable>
           </Animated.View>
         ) : null}
-      </ImageBackground>
+      </View>
       <Modal
         statusBarTranslucent
         transparent

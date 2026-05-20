@@ -50,6 +50,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       : null,
     matchCompatibility: {
       pov: match.match_compatibility.pov.map((raw) => ({
+        type: raw.type,
         contentBlurhash: raw.content_blurhash,
         cardDetails: {
           commonInsights: raw.card_details.common_insights,
