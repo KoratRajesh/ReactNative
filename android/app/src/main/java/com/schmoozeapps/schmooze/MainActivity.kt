@@ -77,8 +77,27 @@ class MainActivity : ReactActivity() {
    * rendering of the component.
    */
   override fun getMainComponentName(): String = "main"
+
+  override fun onResume() {
+    try {
+      super.onResume()
+    } catch (e: NullPointerException) {
+      // mReactDelegate not yet set by ReactActivityDelegateWrapper reflection —
+      // can happen when the activity is resumed before the bridge initializes.
+    }
+  }
+
   override fun onNewIntent(intent: Intent) {
-    super.onNewIntent(intent)
+    // ReactDelegate may not be initialized when Android restores the activity
+    // from a killed state and immediately delivers a pending Intent (e.g. a
+    // push notification tap). super.onNewIntent calls mDelegate.onNewIntent,
+    // and R8 on release builds can strip the null-guard inside RN internals.
+    // Same pattern already applied to onConfigurationChanged above.
+    try {
+      super.onNewIntent(intent)
+    } catch (e: NullPointerException) {
+      // Delegate not yet ready — intent routing will resume on next lifecycle event
+    }
     setIntent(intent)
   }
 

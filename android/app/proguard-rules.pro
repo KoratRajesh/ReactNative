@@ -64,3 +64,18 @@
 }
 -keep public class MyObjectBox { *; }
 -keep class io.objectbox.android.AndroidObjectBrowser { *; }
+
+# react-native-image-crop-picker — R8 shrinks the TurboModule and package class
+# causing TurboModuleRegistry.getEnforcing('RNCImageCropPicker') to throw at runtime.
+-keep class com.reactnative.ivpusic.imagepicker.** { *; }
+
+# ReactActivityDelegateWrapper (expo) uses reflection to set mReactDelegate.
+# Without these rules R8 renames ReactDelegate → com.facebook.react.w and
+# mReactDelegate becomes null, crashing onResume / onNewIntent.
+-keep class com.facebook.react.ReactDelegate { *; }
+-keepclassmembers class com.facebook.react.ReactActivityDelegate {
+    private com.facebook.react.ReactDelegate mReactDelegate;
+}
+-keepclassmembers class com.facebook.react.ReactActivity {
+    private final com.facebook.react.ReactActivityDelegate mDelegate;
+}
