@@ -1,14 +1,13 @@
 import {
   BotIcon,
   EditIcon,
-  PlusIcon,
+  HighlightedText,
   PrimaryButton,
   Show,
   StyledText,
-  TopNavIconButton,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
@@ -19,7 +18,6 @@ import styles from './styles';
 const EditProfileIntervention = ({
   onClose,
   onClickEdit,
-  onAddQuickly,
   onPressPickPrompt,
 }) => {
   const { data } = useUserDetailsQuery();
@@ -41,21 +39,17 @@ const EditProfileIntervention = ({
     if (data?.gender === 'Male') {
       return {
         title:
-          'Complete your profile to rank higher and get seen first by potential matches.',
-        highlightedText: [],
+          'Complete your profile to rank higher and get seen first by potential matches',
+        highlightedText: ['Complete your profile'],
       };
     } else {
       return {
         title:
-          'Complete your profile to attract the people who match your vibe.',
-        highlightedText: [],
+          'Complete your profile to attract the people who match your vibe',
+        highlightedText: ['Complete your profile'],
       };
     }
   }, [data?.gender]);
-
-  const onPressAddImage = () => {
-    onAddQuickly();
-  };
 
   const showAiMode = true;
   const addPromt = useMemo(() => {
@@ -90,58 +84,57 @@ const EditProfileIntervention = ({
     );
   }, [onPressPickPrompt, showAiMode]);
 
-  const userPhotos = useMemo(() => {
-    const photoItems = allPhotos.map((photo, index) => (
-      <FastImage
-        key={photo.photoUrl}
-        source={{ uri: photo.photoUrl }}
-        style={[
-          styles.avatar,
-          {
-            transform: [{ translateX: -index * dimensions[14] }],
-          },
-        ]}
-      />
-    ));
-    photoItems.push(
-      <View
-        key="add-photo"
-        style={[
-          styles.avatar,
-          {
-            transform: [{ translateX: -allPhotos.length * dimensions[14] }],
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: borderRadii.lg,
-            overflow: 'hidden',
-            padding: 4,
-            gap: 8,
-          },
-        ]}
-      >
-        <LinearGradient
-          colors={['#093B5D', '#03253A']}
-          style={styles.gradientBg}
-        />
-        <BotIcon color={colors.background.tidalGreen} size={20} />
-        <StyledText
-          style={{ color: colors.background.tidalGreen }}
-          variant="c1-m"
-        >
-          ADD QUICKLY
-        </StyledText>
-        <TopNavIconButton
-          showShadow
-          withBackground
-          icon={<PlusIcon color={colors.primary.yaleBlue} size={12} />}
-          size="sm"
-          onPress={onAddQuickly}
-        />
+  const userPhoto = useMemo(() => {
+    return data && data.userMedia.length > 0 ? data.userMedia[0]?.photoUrl : '';
+  }, [data]);
+
+  if (showPhotosList)
+    return (
+      <View style={styles.wrapper}>
+        <Pressable style={styles.outerWrapper} onPress={onClose} />
+        <View style={styles.contentWrapper2}>
+          <View style={{ height: 246, width: '100%' }}>
+            <FastImage
+              resizeMode="cover"
+              source={{ uri: userPhoto }}
+              style={styles.profileImage}
+            />
+            <LinearGradient
+              colors={['#00000000', '#00000000', '#000000AB']}
+              locations={[0.75, 0.88, 1]}
+              style={styles.gradientBg}
+            />
+            <View style={styles.complitionInfo}>
+              {/* <BlurView intensity={50} style={styles.bgWrap} tint="light" /> */}
+              <LinearGradient
+                colors={['#F5FFD6', '#B5DDF7']}
+                style={[styles.gradientBg, { opacity: 0.5 }]}
+              />
+              <StyledText style={styles.complitionInfoText}>
+                {`${percentCompleteLabel} completed`}
+              </StyledText>
+            </View>
+          </View>
+          <View style={styles.descriptionInfo}>
+            <HighlightedText
+              color={colors.primary.blueShadesBlue_4}
+              colorVariant="h4"
+              coloredWords={result.highlightedText}
+              normalColor={colors.typography.vampireBlack}
+              style={styles.descriptionText}
+              text={result.title}
+              variant="h4"
+            />
+            <PrimaryButton
+              icon={<EditIcon color={colors.common.white} strokeWidth={1.2} />}
+              label="Edit profile"
+              onPress={onClickEdit}
+            />
+          </View>
+        </View>
       </View>
     );
 
-    return photoItems;
-  }, [allPhotos, onAddQuickly]);
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.outerWrapper} onPress={onClose} />
@@ -149,15 +142,7 @@ const EditProfileIntervention = ({
         <View style={styles.imageTile}>
           <View style={styles.circleWrapper}>
             <View style={styles.imageWrapper}>
-              <FastImage
-                style={styles.image}
-                source={{
-                  uri:
-                    (data && data.userMedia.length > 0
-                      ? data.userMedia[0]?.photoUrl
-                      : '') ?? '',
-                }}
-              />
+              <FastImage source={{ uri: userPhoto }} style={styles.image} />
             </View>
             <View style={styles.tagWrapper}>
               <StyledText style={styles.progressText} variant="b2-b">
@@ -169,20 +154,7 @@ const EditProfileIntervention = ({
         <StyledText style={styles.descriptionText} variant="h3">
           {result.title}
         </StyledText>
-        <Show
-          fallback={<Show when={totalPromts < 1}>{addPromt}</Show>}
-          when={showPhotosList}
-        >
-          <Pressable
-            style={[
-              styles.avatarRow,
-              { width: 96 + (allPhotos.length + 1) * 30 },
-            ]}
-            onPress={onPressAddImage}
-          >
-            {userPhotos}
-          </Pressable>
-        </Show>
+        <Show when={totalPromts < 1}>{addPromt}</Show>
         <Show
           when={showNudge}
           fallback={
