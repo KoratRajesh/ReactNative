@@ -313,6 +313,7 @@ const MemeSwipeScreen = () => {
       );
     } else if (interventionData?.showMatchMakerD2Intro) {
       setShowMatchMakerD2Nudge(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       queryClient.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
@@ -324,6 +325,7 @@ const MemeSwipeScreen = () => {
       );
     } else if (interventionData?.showPeopleFinderD2Intro) {
       setShowPeopleFinderD2Nudge(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       queryClient.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
