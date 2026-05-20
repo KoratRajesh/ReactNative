@@ -1,5 +1,6 @@
 import { ResizeMode, Video, VideoRef } from 'react-native-video';
 import {
+  ArrowIcon,
   BackWithShaftIcon,
   MuteIcon,
   PauseIcon,
@@ -83,6 +84,22 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const touchY = useRef(0);
+  const flatListRef = useRef<FlatList<Media>>(null);
+  const onTapBackward = () => {
+    if (currentIndex > 0) {
+      const nextIndex = currentIndex - 1;
+      setCurrentIndex(nextIndex);
+      flatListRef.current?.scrollToIndex({ index: nextIndex, animated: true });
+    }
+  };
+
+  const onTapForward = () => {
+    if (currentIndex < items.length - 1) {
+      const nextIndex = currentIndex + 1;
+      setCurrentIndex(nextIndex);
+      flatListRef.current?.scrollToIndex({ index: nextIndex, animated: true });
+    }
+  };
 
   const onMomentumScrollEnd = (
     event: NativeSyntheticEvent<NativeScrollEvent>
@@ -189,6 +206,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         <View style={styles.mediaWrapper}>
           {isMultiMedia ? (
             <FlatList
+              ref={flatListRef}
               horizontal
               pagingEnabled
               data={items}
@@ -236,6 +254,40 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </View>
         ) : null}
+        <Show when={items?.length > 1}>
+          <View style={styles.footerView}>
+            <Pressable
+              disabled={currentIndex === 0}
+              style={[
+                styles.prevBtn,
+                {
+                  opacity: currentIndex !== 0 ? 1 : 0,
+                },
+              ]}
+              onPress={onTapBackward}
+            >
+              <ArrowIcon
+                color={colors.background.tidalGreen}
+                size={dimensions[4]}
+              />
+            </Pressable>
+            <Pressable
+              disabled={currentIndex >= items?.length - 1}
+              style={[
+                styles.nextBtn,
+                {
+                  opacity: currentIndex < items?.length - 1 ? 1 : 0,
+                },
+              ]}
+              onPress={onTapForward}
+            >
+              <ArrowIcon
+                color={colors.background.tidalGreen}
+                size={dimensions[4]}
+              />
+            </Pressable>
+          </View>
+        </Show>
       </View>
       <ViewOnceNudge
         isForInfo

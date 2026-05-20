@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 import { convertBase100ToHex } from '@utils';
 
@@ -22,6 +22,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  footerView: {
+    flexDirection: 'row',
+    height: dimensions[18],
+    justifyContent: 'center',
+    paddingTop: dimensions[2],
+  },
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -35,6 +41,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
+  },
+  nextBtn: {
+    backgroundColor: colors.common.black,
+    borderColor: colors.typography.onyx,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    padding: dimensions[2],
+    position: 'absolute',
+    right: dimensions[5],
+    top: dimensions[2.5],
+  },
+  prevBtn: {
+    backgroundColor: colors.common.black,
+    borderColor: colors.typography.onyx,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    left: dimensions[5],
+    padding: dimensions[2],
+    position: 'absolute',
+    top: dimensions[2.5],
+    transform: [{ scaleX: -1 }],
   },
   videoControlWrapper: {
     alignItems: 'center',
