@@ -1,0 +1,31 @@
+diff --git a/node_modules/realm/binding/android/CMakeLists.txt b/node_modules/realm/binding/android/CMakeLists.txt
+--- a/node_modules/realm/binding/android/CMakeLists.txt
++++ b/node_modules/realm/binding/android/CMakeLists.txt
+@@ -29,7 +29,8 @@
+ set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
+ set(CMAKE_CXX_FLAGS_RELEASE "-DNDEBUG -Oz")
+
+-target_link_options(realm-js-android-binding PUBLIC -fvisibility=hidden)
++target_compile_options(realm-js-android-binding PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
+
+ target_include_directories(realm-js-android-binding PRIVATE
+     "${CMAKE_CURRENT_SOURCE_DIR}/.."
+@@ -52,6 +53,7 @@
+ target_link_libraries(realm-js-android-binding
+     ${android-lib}
+     ${log-lib}
++    -lc++_shared
+     Realm::Storage
+     Realm::QueryParser
+     Realm::ObjectStore
+diff --git a/node_modules/realm/binding/android/build.gradle b/node_modules/realm/binding/android/build.gradle
+--- a/node_modules/realm/binding/android/build.gradle
++++ b/node_modules/realm/binding/android/build.gradle
+@@ -43,6 +43,7 @@
+     namespace 'io.realm.react'
+     compileSdkVersion rootProject.hasProperty('compileSdkVersion') ? rootProject.compileSdkVersion : 28
+     buildToolsVersion rootProject.hasProperty('buildToolsVersion') ? rootProject.buildToolsVersion : '28.0.3'
++    ndkVersion "27.1.12297006"
+     buildFeatures {
+         prefab = true
+     }

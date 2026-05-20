@@ -78,7 +78,12 @@ class MainActivity : ReactActivity() {
    */
   override fun getMainComponentName(): String = "main"
   override fun onNewIntent(intent: Intent) {
-    super.onNewIntent(intent)
+    try {
+      super.onNewIntent(intent)
+    } catch (e: NullPointerException) {
+      // ReactDelegate not yet initialized (can happen in singleTask relaunch before
+      // the bridge is ready). Store the intent so the app can handle it once ready.
+    }
     setIntent(intent)
   }
 

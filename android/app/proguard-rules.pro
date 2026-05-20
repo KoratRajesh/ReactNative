@@ -54,3 +54,14 @@
 }
 -keep public class MyObjectBox { *; }
 -keep class io.objectbox.android.AndroidObjectBrowser { *; }
+
+# ReactActivityDelegateWrapper (expo) uses reflection to access mReactDelegate.
+# Expo's own keep rule uses an unqualified type name which R8 may not resolve
+# correctly in release builds, leaving mReactDelegate null and crashing onNewIntent.
+-keep class com.facebook.react.ReactDelegate { *; }
+-keepclassmembers class com.facebook.react.ReactActivityDelegate {
+    private com.facebook.react.ReactDelegate mReactDelegate;
+}
+-keepclassmembers class com.facebook.react.ReactActivity {
+    private final com.facebook.react.ReactActivityDelegate mDelegate;
+}

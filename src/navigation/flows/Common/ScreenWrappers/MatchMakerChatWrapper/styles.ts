@@ -157,6 +157,12 @@ const styles = StyleSheet.create({
     opacity: 0.5,
     ...StyleSheet.absoluteFillObject,
   },
+  inputActions: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
   sendButton: {
     alignSelf: 'center',
   },

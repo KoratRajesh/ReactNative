@@ -3,6 +3,7 @@ import {
   CrossIcon,
   LanguageIcon,
   LockIcon,
+  MicOnIcon,
   ScreenFrame,
   SendIcon,
   Show,
@@ -44,6 +45,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import Video, { ResizeMode } from 'react-native-video';
+import VoiceMessageBar from './components/VoiceMessageBar';
 import styles from './styles';
 import { Props } from './types';
 const thinkingPhrases = [
@@ -288,6 +290,7 @@ const MatchMakerChatWrapper = ({
   }, [endChat, messages, onPressStopChat, onSave, sessionId]);
 
   const [chatMessage, setChatMessage] = useState('');
+  const [showVoiceBar, setShowVoiceBar] = useState(false);
 
   const scrollToEnd = useCallback((animated = true) => {
     setTimeout(() => {
@@ -569,24 +572,51 @@ const MatchMakerChatWrapper = ({
                 when={showAnalyse}
                 fallback={
                   <View style={styles.footer}>
-                    <ChatInputBox
-                      ref={textInputRef}
-                      placeholder="Write answer"
-                      otherRenderedMessageOptions={
-                        <Pressable
-                          style={styles.sendButton}
-                          onPress={onPressSend}
-                        >
-                          <SendIcon
-                            color={colors.common.white}
-                            fillColor={colors.divider.dividerBlueDiv}
-                            size={26}
+                    {showVoiceBar ? (
+                      <VoiceMessageBar
+                        onDelete={() => setShowVoiceBar(false)}
+                        onSendSuccess={(url) => {
+                          console.log('Audio uploaded to AWS:', url);
+                          setShowVoiceBar(false);
+                        }}
+                      />
+                    ) : (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: dimensions[3],
+                        }}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <ChatInputBox
+                            ref={textInputRef}
+                            placeholder="Write answer"
+                            onChangeText={handleChangeChatMessage}
+                            onSend={onPressSend}
                           />
-                        </Pressable>
-                      }
-                      onChangeText={handleChangeChatMessage}
-                      onSend={onPressSend}
-                    />
+                        </View>
+                        <View>
+                          <Pressable
+                            hitSlop={8}
+                            style={styles.sendButton}
+                            onPress={() => setShowVoiceBar(true)}
+                          >
+                            <MicOnIcon color={colors.common.white} size={26} />
+                          </Pressable>
+                          <Pressable
+                            style={styles.sendButton}
+                            onPress={onPressSend}
+                          >
+                            <SendIcon
+                              color={colors.common.white}
+                              fillColor={colors.divider.dividerBlueDiv}
+                              size={26}
+                            />
+                          </Pressable>
+                        </View>
+                      </View>
+                    )}
                   </View>
                 }
               >
