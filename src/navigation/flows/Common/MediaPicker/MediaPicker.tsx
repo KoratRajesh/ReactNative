@@ -557,7 +557,9 @@ const MediaPicker = () => {
                   <CrossIcon color={colors.common.white} size={dimensions[5]} />
                 </Pressable>
                 <StyledText style={{ color: colors.common.white }} variant="h3">
-                  {`${selectedItems.length} selected`}
+                  {selectedItems.length > 0 && showMultipleSelection
+                    ? `${selectedItems.length} selected`
+                    : 'Select Photos'}
                 </StyledText>
 
                 {!freestyleCrop && (
