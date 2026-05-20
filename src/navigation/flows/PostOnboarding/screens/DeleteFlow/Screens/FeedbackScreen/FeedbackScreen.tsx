@@ -1,9 +1,10 @@
 import {
   ArrowIcon,
   BackWithShaftIcon,
-  BaseButton,
   DeleteIcon,
+  Divider,
   LoadingModal,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
@@ -14,7 +15,7 @@ import styles from './styles';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
-import { Footer, TextArea } from '../../Components';
+import { Footer, TextArea, NoGoodMatchesActionCard } from '../../Components';
 import { useEffect, useRef, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { Bubble } from '../../../ChatMessages/components';
@@ -121,6 +122,30 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const onPressSearch = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.DeleteAccountPopUp,
+    //   eventName: 'Search People CTA',
+    //   properties: { reason_of_deletion: reason },
+    // });
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Home', params: { screen: 'AiSearch' } }],
+    });
+  };
+
+  const onPressMatchmaker = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.DeleteAccountPopUp,
+    //   eventName: 'Matchmaker CTA',
+    //   properties: { reason_of_deletion: reason },
+    // });
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Home', params: { screen: 'Meet' } }],
+    });
+  };
+
   const realm = useRealm();
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
   const onPressDelete = async () => {
@@ -196,49 +221,20 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         <Show
           when={!submittedFeedback}
           fallback={
-            <View
-              style={{
-                gap: dimensions[6],
-                backgroundColor: colors.common.white,
-                width: '100%',
-                padding: 16,
-                marginTop: 12,
-                alignItems: 'center',
-                borderRadius: 12,
-              }}
-            >
+            <View style={styles.feedbackReceived}>
               <FastImage
                 source={require('@images/delete-screen/feedback-submitted.webp')}
-                style={{
-                  height: 92,
-                  width: 92,
-                }}
+                style={styles.imageWrapper}
               />
-              <StyledText
-                variant="h3"
-                style={{
-                  color: colors.typography.vampireBlack,
-                  textAlign: 'center',
-                }}
-              >
+              <StyledText style={styles.feedbackReceivedText} variant="h3">
                 Feedback received
               </StyledText>
-              <StyledText
-                style={{
-                  textAlign: 'center',
-                }}
-              >
+              <StyledText style={styles.centerText}>
                 Thank you for sharing details. We will work to address this soon
                 and give you a better experience in a few days!
               </StyledText>
               <Show when={type === 'MATCHES'}>
-                <View
-                  style={{
-                    width: '100%',
-                    height: 1.2,
-                    backgroundColor: colors.divider.dividerWhiteDiv,
-                  }}
-                />
+                <View style={styles.divider} />
               </Show>
               <Show when={type === 'MATCHES'}>
                 <InfoContainer type={type} onPress={onPressTooltip} />
@@ -246,87 +242,92 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             </View>
           }
         >
-          <View style={styles.wrapper}>
-            <View
-              style={{
-                gap: dimensions[3],
-                backgroundColor: colors.common.white,
-                width: '100%',
-                paddingHorizontal: 16,
-                paddingVertical: 20,
-                borderRadius: 20,
-              }}
-            >
-              <StyledText
-                variant="h3"
-                style={{
-                  textAlign: 'center',
-                }}
-              >
-                {type === 'BUGS' ? 'Report Bugs' : `Help us improve?`}
-              </StyledText>
-              <StyledText
-                style={{
-                  textAlign: 'center',
-                  marginBottom: 12,
-                  color: colors.typography.onyx,
-                }}
-              >
-                {descText}
-              </StyledText>
-              <TextArea
-                isSingleLine
-                autoFocus={type === 'OTHERS'}
-                blurOnSubmit={false}
-                isTextEmpty={feedback?.length === 0 ?? true}
-                placeholder="Write your feedback"
-                placeholderTextColor={colors.typography.tDisabled}
-                showButton={type !== 'OTHERS'}
-                onChangeText={setFeedback}
-                onPress={onPress}
+          {type === 'NO_GOOD_MATCHES' ? (
+            <View>
+              <NoGoodMatchesActionCard
+                onPressMatchmaker={onPressMatchmaker}
+                onPressSearch={onPressSearch}
               />
-              <Show when={type === 'OTHERS'}>
-                <View style={{ marginTop: 12 }}>
-                  <BaseButton
-                    isDisabled={feedback.length === 0}
-                    label="Delete my account"
-                    icon={
-                      <DeleteIcon
-                        fillColor={colors.common.transparent}
-                        strokeWidth={2.4}
-                        color={
-                          feedback.length === 0
-                            ? colors.typography.blueDisabled
-                            : colors.common.white
-                        }
-                      />
-                    }
-                    onPress={onPressDelete}
-                  />
+              <View style={styles.dividerRow}>
+                <View style={{ flex: 1 }}>
+                  <Divider color={colors.divider.dividerBlueDiv} />
                 </View>
-              </Show>
-              <Show when={type !== 'OTHERS'}>
-                <View
-                  style={{
-                    height: 1.2,
-                    marginBottom: 12,
-                    marginTop: 12,
-                    backgroundColor: colors.divider.dividerWhiteDiv,
-                  }}
+                <StyledText>or</StyledText>
+                <View style={{ flex: 1 }}>
+                  <Divider color={colors.divider.dividerBlueDiv} />
+                </View>
+              </View>
+              <View style={{ gap: 24 }}>
+                <View style={{ gap: 12 }}>
+                  <StyledText style={{ textAlign: 'center' }} variant="h3">
+                    You can also help us improve?
+                  </StyledText>
+                  <StyledText style={styles.onyxText}>
+                    Please share any details that can help us understand what
+                    you didn’t like about the matches you were shown.
+                  </StyledText>
+                </View>
+                <TextArea
+                  isSingleLine
+                  showButton
+                  blurOnSubmit={false}
+                  isTextEmpty={feedback.length === 0}
+                  placeholder="Write your feedback"
+                  placeholderTextColor={colors.typography.tDisabled}
+                  onChangeText={setFeedback}
+                  onPress={onPress}
                 />
-              </Show>
-              <Show when={type !== 'OTHERS'}>
-                <InfoContainer type={type} onPress={onPressTooltip} />
-              </Show>
+              </View>
             </View>
-          </View>
+          ) : (
+            <View style={styles.wrapper}>
+              <View style={styles.commonWrapperStyle}>
+                <StyledText style={styles.centerText} variant="h3">
+                  {type === 'BUGS' ? 'Report Bugs' : `Help us improve?`}
+                </StyledText>
+                <StyledText style={styles.descText}>{descText}</StyledText>
+                <TextArea
+                  isSingleLine
+                  autoFocus={type === 'OTHERS'}
+                  blurOnSubmit={false}
+                  isTextEmpty={feedback.length === 0}
+                  placeholder="Write your feedback"
+                  placeholderTextColor={colors.typography.tDisabled}
+                  showButton={type !== 'OTHERS'}
+                  onChangeText={setFeedback}
+                  onPress={onPress}
+                />
+                <Show when={type === 'OTHERS'}>
+                  <View style={{ marginTop: 12 }}>
+                    <PrimaryButton
+                      isDisabled={feedback.length === 0}
+                      label="Delete my account"
+                      icon={
+                        <DeleteIcon
+                          fillColor={colors.common.transparent}
+                          strokeWidth={2.4}
+                          color={
+                            feedback.length === 0
+                              ? colors.typography.blueDisabled
+                              : colors.common.white
+                          }
+                        />
+                      }
+                      onPress={onPressDelete}
+                    />
+                  </View>
+                </Show>
+                <Show when={type !== 'OTHERS'}>
+                  <View style={styles.divider1} />
+                </Show>
+                <Show when={type !== 'OTHERS'}>
+                  <InfoContainer type={type} onPress={onPressTooltip} />
+                </Show>
+              </View>
+            </View>
+          )}
         </Show>
-
-        <View
-          style={{
-            flex: 1,
-          }}
-        />
+        <View style={{ flex: 1 }} />
       </View>
       <Show when={type !== 'OTHERS'}>
         {/* <BaseButton
@@ -387,22 +388,11 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
 const InfoContainer = ({ type, onPress }) => {
   if (type === 'MATCHES') {
     return (
-      <View
-        style={{
-          flexDirection: 'row',
-
-          // justifyContent: 'space-between',
-          gap: 8,
-          alignItems: 'flex-end',
-        }}
-      >
+      <View style={styles.matchesInfoContainer}>
         <FastImage
           resizeMode="contain"
           source={require('@images/common/schmooze-boo-button.webp')}
-          style={{
-            width: 44,
-            height: 44,
-          }}
+          style={{ width: 44, height: 44 }}
         />
         <Bubble
           isSentBySelf={false}
@@ -412,7 +402,7 @@ const InfoContainer = ({ type, onPress }) => {
             backgroundColor: colors.greenShades.gShadesGreen_8,
           }}
         >
-          <StyledText style={{}}>
+          <StyledText>
             1000’s of users join Schmooze every day. Stick around a few days and
             see who you find?
           </StyledText>
@@ -421,42 +411,20 @@ const InfoContainer = ({ type, onPress }) => {
     );
   }
   return (
-    <Pressable
-      style={{
-        borderRadius: 12,
-        padding: 12,
-        gap: 8,
-        flexDirection: 'row',
-        backgroundColor: colors.monoVariants.chillGrey_1,
-        alignItems: 'center',
-      }}
-      onPress={onPress}
-    >
+    <Pressable style={styles.infoContainer} onPress={onPress}>
       <FastImage
         resizeMode="contain"
         source={require('@images/delete-screen/feedback-info.webp')}
-        style={{
-          width: 32,
-          height: 32,
-        }}
+        style={{ width: 32, height: 32 }}
       />
-
-      <StyledText
-        style={{
-          flex: 1,
-        }}
-      >
+      <StyledText style={{ flex: 1 }}>
         {type == 'MEMES'
           ? `Update meme vibe to see the memes you like. `
           : type === 'BUGS'
           ? 'Talk to us? We’ll work on the resolving the bug asap!'
           : ''}
         {type === 'MEMES' ? (
-          <StyledText
-            style={{
-              color: colors.primary.yaleBlue,
-            }}
-          >
+          <StyledText style={{ color: colors.primary.yaleBlue }}>
             Try now?
           </StyledText>
         ) : null}

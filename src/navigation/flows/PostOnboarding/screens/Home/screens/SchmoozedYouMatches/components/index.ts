@@ -24,3 +24,4 @@ export { default as SYListFooter } from './SYListFooter/SYListFooter';
 export { default as MatchMakerInfoSheet } from './MatchMakerInfoSheet';
 export { default as EmptyMatchmaker } from './EmptyMatchmaker';
 export { default as TryPersonalMatchMaker } from './TryPersonalMatchMaker';
+export { default as AiSearchCard } from './AiSearchCard';

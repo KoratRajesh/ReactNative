@@ -356,7 +356,8 @@ type PostOnboardingFlowStackParamList = {
       | 'Nav Bar'
       | 'Meme Swipe'
       | 'Shortcut - Placeholder'
-      | 'Schmoozed You';
+      | 'Schmoozed You'
+      | 'Empty Schmoozed You';
     query?: string;
   };
   NewAiProfileRevealView: {
@@ -416,6 +417,7 @@ type PostOnboardingFlowStackParamList = {
       | 'Match Maker Result'
       | 'Schmoozed You'
       | 'Match Maker Widget'
+      | 'Meme Screen Nudge'
       | 'SY - Matchmaker - Empty State';
     matchMakerSource?: string;
   };
@@ -428,6 +430,7 @@ type PostOnboardingFlowStackParamList = {
       | 'Match Maker Result'
       | 'Schmoozed You'
       | 'Match Maker Widget'
+      | 'Meme Screen Nudge'
       | 'SY - Matchmaker - Empty State';
     onClose?: () => void;
     onSuccess?: () => void;

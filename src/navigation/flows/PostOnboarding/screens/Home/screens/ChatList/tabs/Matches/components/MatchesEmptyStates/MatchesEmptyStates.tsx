@@ -13,6 +13,7 @@ import {
 } from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
+  ChAICompanionNudgeProps,
   ChAIForProfileNudgeProps,
   ChCommonEmptyProps,
   ChComplimentNudgeProps,
@@ -23,7 +24,7 @@ import {
   ChVerifyProfileNudgeProps,
   Props,
 } from './types';
-import { Dimensions, Pressable, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -43,6 +44,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
 import { useRealm } from '@realm/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -52,6 +54,7 @@ const disablePressStates = new Set([
 ]);
 
 const MatchesEmptyStates = ({ hasOutreach }: Props) => {
+  const { bottom } = useSafeAreaInsets();
   const carouselRef = useRef<ICarouselInstance>(null);
   const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
@@ -114,15 +117,15 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   useEffect(() => {
     const cards: ChEmptySectionEnum[] = [];
     if (isFemale) {
-      if (!isProfileComplete) cards.push('edit profile');
-      if (!isProfileVerified) cards.push('verify yourself');
-    } else {
-      if (isEligibleForShortcut) cards.push('shortcut');
-      if (!hasPremium && !hasCompliments) cards.push('compliments');
+      cards.push('ai_companion');
       if (isEligibleForAIForProfile) cards.push('ai_for_profile');
-      if (!hasPremium && !hasSuperlike) cards.push('supervibes');
       if (!isProfileVerified) cards.push('verify yourself');
       if (!isProfileComplete) cards.push('edit profile');
+    } else {
+      cards.push('ai_companion');
+      if (isEligibleForAIForProfile) cards.push('ai_for_profile');
+      if (!hasPremium && !hasCompliments) cards.push('compliments');
+      if (!hasPremium && !hasSuperlike) cards.push('supervibes');
     }
     setNudgeCards(cards.slice(0, 3));
     isConditionsChecked.current = true;
@@ -239,7 +242,12 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   };
 
   const renderInfoCardItem = ({ item }: { item: ChEmptySectionEnum }) => {
-    return item === 'compliments' ? (
+    return item === 'ai_companion' ? (
+      <AICompanionNudgeView
+        isFemale={isFemale}
+        onPressUpgrade={(from) => onPressUpgrade('COMPLIMENT', from)}
+      />
+    ) : item === 'compliments' ? (
       <ComplimentsNudgeView
         onPressUpgrade={(from) => onPressUpgrade('COMPLIMENT', from)}
       />
@@ -331,7 +339,12 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   };
 
   return (
-    <View style={styles.noMatchesWrapper}>
+    <View
+      style={[
+        styles.noMatchesWrapper,
+        { paddingBottom: 20 + Math.max(bottom, 24) },
+      ]}
+    >
       <Show when={hasOutreach}>
         <SchmoozeBooHeader />
       </Show>
@@ -348,13 +361,23 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         }
       >
         <View style={styles.cardWrapper}>
+          <View style={{ gap: 0, paddingBottom: 12 }}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@assets/images/chat-list-screen/no-chats.webp')}
+              style={styles.fallbackIcon}
+            />
+            <StyledText style={styles.fallbackInfo} variant="b1">
+              No matches right now
+            </StyledText>
+          </View>
           <Carousel
             ref={carouselRef}
             autoPlay={nudgeCards.length > 1}
             autoPlayInterval={5000}
             data={nudgeCards}
             enabled={nudgeCards.length > 1}
-            height={320}
+            height={290}
             renderItem={renderInfoCardItem}
             width={Dimensions.get('screen').width}
             containerStyle={{
@@ -374,10 +397,9 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
                     {
                       backgroundColor:
                         i === index
-                          ? colors.primary.yaleBlue
-                          : colors.typography.vampireBlack,
-                      opacity: i === index ? 1 : 0.2,
-                      width: i === index ? 6 : 4,
+                          ? colors.typography.blueDisabled_2
+                          : colors.divider.dividerBlueDiv,
+                      width: i === index ? 12 : 6,
                     },
                   ]}
                 />
@@ -386,7 +408,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
           )}
         </View>
       </Show>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         style={{
           marginBottom: dimensions[4],
           overflow: 'hidden',
@@ -426,7 +448,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
             Talk with AI Companion
           </StyledText>
         </LinearGradient>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 };
@@ -535,6 +557,43 @@ const SchmoozeBooHeader = () => {
   );
 };
 
+const AICompanionNudgeView = ({
+  isFemale,
+  onPressUpgrade,
+}: ChAICompanionNudgeProps) => {
+  return (
+    <CommonEmptyCard
+      button={
+        <PrimaryButton
+          borderWidth={0}
+          icon={<VerifyIcon />}
+          label="Try for free"
+          size="md"
+          onPress={() => onPressUpgrade('button')}
+        />
+      }
+      header={
+        <View style={styles.nudgeMaskWrap}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/schmoozed-you-matches-screen/ai-companion.webp')}
+            style={styles.nudgeImage}
+          />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={() => onPressUpgrade('graphic')}
+          />
+        </View>
+      }
+      title={
+        isFemale
+          ? 'Choose your AI companion. It’s a judgment-free zone.'
+          : 'Choose your AI companion. It’s a judgment-free zone.'
+      }
+    />
+  );
+};
+
 const VerifyProfileNudgeView = ({
   isFemale,
   imageUrl,
@@ -544,6 +603,7 @@ const VerifyProfileNudgeView = ({
     <CommonEmptyCard
       button={
         <PrimaryButton
+          borderWidth={0}
           icon={<VerifyIcon />}
           label="Verify yourself"
           size="md"
@@ -591,6 +651,7 @@ const EditProfileNudgeView = ({
     <CommonEmptyCard
       button={
         <PrimaryButton
+          borderWidth={0}
           icon={<EditIcon color={colors.common.white} size={12} />}
           label="Edit profile"
           size="md"
@@ -629,9 +690,10 @@ const EditProfileNudgeView = ({
 const ComplimentsNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
   return (
     <CommonEmptyCard
-      title="Compliment their profile for higher chances of getting Schmoozed back"
+      title="Compliment her and stand out amongst her matches"
       button={
         <PrimaryButton
+          borderWidth={0}
           icon={<ComplimentStrokeIcon size={16} />}
           label="Get compliments"
           size="md"
@@ -661,6 +723,7 @@ const SupervibesNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
       title="Want to be noticed? Send them a Supervibe to be the first like they see."
       button={
         <PrimaryButton
+          borderWidth={0}
           label="Get Supervibes"
           size="md"
           icon={
@@ -694,6 +757,7 @@ const ShortcutNudgeView = ({ onPressShortcut }: ChShortcutNudgeProps) => {
       title="Your vibe match could be in the next Shortcut batch"
       button={
         <PrimaryButton
+          borderWidth={0}
           label="Get shortcut"
           size="md"
           icon={
@@ -734,10 +798,11 @@ const AIForProfileNudgeView = ({
     : require('@images/schmoozed-you-matches-screen/ai_for_profile_empty_women.webp');
   return (
     <CommonEmptyCard
-      title="Users with great profile get 5x more matches"
+      title="Dating Coach will improve in your bio & photos"
       button={
         <PrimaryButton
-          label="Get AI for profile"
+          borderWidth={0}
+          label="Try AI for profile "
           size="md"
           onPress={onPressAIForProfile}
         />
@@ -845,6 +910,7 @@ const FallbackEmptyState = ({
                   : `Keep swiping memes to get a match and chat with them here`}
               </StyledText>
               <PrimaryButton
+                borderWidth={0}
                 label="Swipe memes"
                 size="md"
                 onPress={onPressSwipeMemes}

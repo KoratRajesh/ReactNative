@@ -19,7 +19,7 @@ type HomeScreenTabParamList = {
   MemeSwipe: undefined;
   SchmoozedYou: undefined;
   AIBot: { screen?: string; params?: object } | undefined;
-  AiSearch: { source?: string; sourceForEvent?: string };
+  AiSearch: { source?: string; sourceForEvent?: string; query?: string };
   Shortcut: { paymentSuccessGroupType?: PurchasableGroupTypes };
   Meet: {
     source?:

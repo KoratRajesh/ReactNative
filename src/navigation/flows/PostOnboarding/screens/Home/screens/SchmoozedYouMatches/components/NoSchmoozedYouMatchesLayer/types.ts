@@ -6,7 +6,7 @@ export type SyEmptySectionEnum =
   | 'verify yourself'
   | 'shortcut';
 
-export type SyEmptyCard = 'boost' | 'ai-profile' | 'match-maker';
+export type SyEmptyCard = 'boost' | 'ai-profile' | 'match-maker' | 'ai-search';
 
 export type SYCommonEmptyProps = {
   title: string;
