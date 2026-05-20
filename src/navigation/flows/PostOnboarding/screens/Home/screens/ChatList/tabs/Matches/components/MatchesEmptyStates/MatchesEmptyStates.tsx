@@ -45,6 +45,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { primitiveStorage, MetaInfoStorageKeys } from '@storage';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -113,19 +114,29 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const isConditionsChecked = useRef(false);
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-
+  const isFocused = useIsFocused();
   useEffect(() => {
+    const hasTriedCompanion =
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.HasTriedAiCompanion) ??
+      false;
+    const hasClickedCompanionCTA =
+      primitiveStorage.getBoolean(
+        MetaInfoStorageKeys.HasAiCompanionNudgeCtaClicked
+      ) ?? false;
     const cards: ChEmptySectionEnum[] = [];
+    if (isEligibleForAIForProfile) cards.push('ai_for_profile');
     if (isFemale) {
-      cards.push('ai_companion');
-      if (isEligibleForAIForProfile) cards.push('ai_for_profile');
       if (!isProfileVerified) cards.push('verify yourself');
       if (!isProfileComplete) cards.push('edit profile');
     } else {
-      cards.push('ai_companion');
-      if (isEligibleForAIForProfile) cards.push('ai_for_profile');
       if (!hasPremium && !hasCompliments) cards.push('compliments');
       if (!hasPremium && !hasSuperlike) cards.push('supervibes');
+    }
+    if (!hasTriedCompanion) {
+      const insertIndex = hasClickedCompanionCTA
+        ? Math.min(2, cards.length)
+        : 0;
+      cards.splice(insertIndex, 0, 'ai_companion');
     }
     setNudgeCards(cards.slice(0, 3));
     isConditionsChecked.current = true;
@@ -138,6 +149,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     isFemale,
     isProfileComplete,
     isProfileVerified,
+    isFocused,
   ]);
 
   const imageUrl = useMemo(() => {
@@ -195,6 +207,24 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     [hasOutreach, navigation]
   );
 
+  const onPressTryAiCompanion = useCallback(
+    (from: 'button' | 'graphic') => {
+      logActionEvent('Try ai companion', {
+        from,
+        has_schmooze_stories_chatroom: hasOutreach,
+      });
+      primitiveStorage.set(
+        MetaInfoStorageKeys.HasAiCompanionNudgeCtaClicked,
+        true
+      );
+      navigation.navigate('PersonaSelectionScreen', {
+        screen: 'PersonaSelectionScreen',
+        params: { isRoot: false },
+      });
+    },
+    [hasOutreach, navigation]
+  );
+
   const onPressUpgrade = useCallback(
     (groupType: 'COMPLIMENT' | 'SUPERLIKE', from: 'button' | 'graphic') => {
       logActionEvent(
@@ -244,8 +274,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const renderInfoCardItem = ({ item }: { item: ChEmptySectionEnum }) => {
     return item === 'ai_companion' ? (
       <AICompanionNudgeView
-        isFemale={isFemale}
-        onPressUpgrade={(from) => onPressUpgrade('COMPLIMENT', from)}
+        onPressTry={(from) => onPressTryAiCompanion(from)}
       />
     ) : item === 'compliments' ? (
       <ComplimentsNudgeView
@@ -301,7 +330,6 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     });
   };
 
-  const isFocused = useIsFocused();
   const logEmptyStateEvent = (cta_shown: string) => {
     if (isFocused) {
       AnalyticsManager.logEvent({
@@ -557,19 +585,17 @@ const SchmoozeBooHeader = () => {
   );
 };
 
-const AICompanionNudgeView = ({
-  isFemale,
-  onPressUpgrade,
-}: ChAICompanionNudgeProps) => {
+const AICompanionNudgeView = ({ onPressTry }: ChAICompanionNudgeProps) => {
   return (
     <CommonEmptyCard
+      title={'Choose your AI companion. It’s a judgment-free zone.'}
       button={
         <PrimaryButton
           borderWidth={0}
           icon={<VerifyIcon />}
           label="Try for free"
           size="md"
-          onPress={() => onPressUpgrade('button')}
+          onPress={() => onPressTry('button')}
         />
       }
       header={
@@ -581,14 +607,9 @@ const AICompanionNudgeView = ({
           />
           <Pressable
             style={styles.overlayButton}
-            onPress={() => onPressUpgrade('graphic')}
+            onPress={() => onPressTry('graphic')}
           />
         </View>
-      }
-      title={
-        isFemale
-          ? 'Choose your AI companion. It’s a judgment-free zone.'
-          : 'Choose your AI companion. It’s a judgment-free zone.'
       }
     />
   );

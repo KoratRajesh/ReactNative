@@ -43,8 +43,7 @@ export type ChVerifyProfileNudgeProps = {
 };
 
 export type ChAICompanionNudgeProps = {
-  onPressUpgrade: (from: 'button' | 'graphic') => void;
-  isFemale: boolean;
+  onPressTry: (from: 'button' | 'graphic') => void;
 };
 
 export type ChFallbackStateProps = {
