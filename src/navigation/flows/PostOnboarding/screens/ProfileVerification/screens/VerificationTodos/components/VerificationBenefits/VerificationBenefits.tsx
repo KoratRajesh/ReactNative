@@ -68,7 +68,7 @@ const PhotoGuidelines = ({
         style={styles.lottie}
         source={
           isNonBinary
-            ? require('@lottie/profile-verification/lgbt-verified.webp')
+            ? require('@lottie/profile-verification/lgbt-verified.json')
             : require('@lottie/profile-verification/get-verified.json')
         }
       />

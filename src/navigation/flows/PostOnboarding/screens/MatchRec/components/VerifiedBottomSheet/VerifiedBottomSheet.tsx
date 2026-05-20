@@ -16,7 +16,7 @@ const VerifiedBottomSheet = ({ onPressVerify }) => {
         loop
         source={
           user?.gender === 'Non-Binary'
-            ? require('@lottie/profile-verification/lgbt-verified.webp')
+            ? require('@lottie/profile-verification/lgbt-verified.json')
             : require('@lottie/profile-verification/get-verified.json')
         }
         style={{
