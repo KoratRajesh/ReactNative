@@ -1,12 +1,13 @@
 import { ChatIcon, PhoneIcon, StyledText } from '@components';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { memo } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { BlurView } from 'expo-blur';
 import { useOracleCuratedForYouQuery } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import { convertBase100ToHex } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const callBg = '#59FFAF' + convertBase100ToHex(24);
 const MatchAiProfileNudge = ({
@@ -20,14 +21,45 @@ const MatchAiProfileNudge = ({
   const captureAboutMe = curatedForYou?.captureAboutMe ?? false;
   const captureIdealMatch = curatedForYou?.captureIdealMatch ?? false;
 
+  const logScreenEvent = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AISearchOptionsNudge,
+        eventName,
+        properties: {
+          source: 'Snooze Button',
+          type: 'Matchmaker',
+          ...(properties ?? {}),
+        },
+      });
+    },
+    []
+  );
+
+  const openEventRef = useRef(false);
+  useEffect(() => {
+    if (!openEventRef.current) {
+      openEventRef.current = true;
+      logScreenEvent('Appeared');
+    }
+  }, [logScreenEvent]);
+
   if (!captureAboutMe && !captureIdealMatch) {
     return null;
   }
   const onChatPress = () => {
+    logScreenEvent('Clicked', {
+      cta: 'chat',
+      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+    });
     onPress('chat', captureAboutMe ? 'about_me' : 'ideal_match');
   };
 
   const onCallPress = () => {
+    logScreenEvent('Clicked', {
+      cta: 'talk',
+      interview_type: captureAboutMe ? 'about_me' : 'ideal_match',
+    });
     onPress('call', captureAboutMe ? 'about_me' : 'ideal_match');
   };
 

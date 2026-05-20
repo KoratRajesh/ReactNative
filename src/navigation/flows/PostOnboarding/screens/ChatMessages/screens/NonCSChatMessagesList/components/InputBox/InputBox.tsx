@@ -213,6 +213,15 @@ const InputBox = ({
     caption?: string | string[],
     isViewOnce?: boolean
   ) => {
+    const photoCount = Array.isArray(imagepath) ? imagepath.length : 1;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Send Photo',
+      properties: {
+        type: isViewOnce ? 'view_once' : 'save_in_chat',
+        no_of_photos: photoCount,
+      },
+    });
     if (typeof caption === 'string') {
       sendImage(imagepath, caption, isViewOnce);
       return;
@@ -322,6 +331,15 @@ const InputBox = ({
           width: CHAT_BUBBLE_WIDTH,
         });
     if (onSendMessage) onSendMessage(message.messageId);
+
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Photo Sent',
+      properties: {
+        type: isViewOnce ? 'view_once' : 'save_in_chat',
+        no_of_photos: content.length,
+      },
+    });
 
     if (isBotChatroom) {
       aiBotMutate({

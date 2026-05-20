@@ -362,6 +362,8 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         if (item === 'compliments') logEmptyStateEvent('Get compliments');
         if (item === 'supervibes') logEmptyStateEvent('Get supervibes');
         if (item === 'verify yourself') logEmptyStateEvent('Verify yourself');
+        if (item === 'ai_companion') logEmptyStateEvent('Try for free');
+        if (item === 'ai_for_profile') logEmptyStateEvent('Try AI for profile');
       }
     }
   };

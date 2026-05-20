@@ -582,7 +582,6 @@ const MemeSwipeScreen = () => {
   const onPressMatchMakerNudge = useCallback(
     (action: 'chat' | 'call', type: 'about_me' | 'ideal_match') => {
       onCloseD2Nudge();
-      //logMeetScreenEvent('Clicked', { selected_cta: 'Chat' / 'Talk directly'  });
       setTimeout(() => {
         navigation.navigate(
           action === 'chat' ? 'MatchMakerProfileChat' : 'ProfileVoiceInput',
@@ -606,7 +605,6 @@ const MemeSwipeScreen = () => {
 
   const onPressNudgeSearch = useCallback(
     (query?: string) => {
-      //logMeetScreenEvent('Clicked', { query });
       onCloseD2Nudge();
       navigation.navigate('AiSearch', {
         source: 'GLOBAL',

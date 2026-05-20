@@ -123,11 +123,15 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressSearch = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.DeleteAccountPopUp,
-    //   eventName: 'Search People CTA',
-    //   properties: { reason_of_deletion: reason },
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteAccountScreen,
+      eventName: 'CTA Click',
+      properties: {
+        reason_of_deletion: reason,
+        cta_shown: 'Matchmaker, People Finder',
+        cta_clicked: 'People Finder',
+      },
+    });
     navigation.reset({
       index: 0,
       routes: [{ name: 'Home', params: { screen: 'AiSearch' } }],
@@ -135,11 +139,15 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressMatchmaker = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.DeleteAccountPopUp,
-    //   eventName: 'Matchmaker CTA',
-    //   properties: { reason_of_deletion: reason },
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteAccountScreen,
+      eventName: 'CTA Click',
+      properties: {
+        reason_of_deletion: reason,
+        cta_shown: 'Matchmaker, People Finder',
+        cta_clicked: 'Matchmaker',
+      },
+    });
     navigation.reset({
       index: 0,
       routes: [{ name: 'Home', params: { screen: 'Meet' } }],

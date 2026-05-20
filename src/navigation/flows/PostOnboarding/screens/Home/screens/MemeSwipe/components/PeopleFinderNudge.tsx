@@ -1,7 +1,7 @@
 import { StyledText } from '@components';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import { SearchWithBlueSparkle } from '@components/oasis/Icon/Search/SearchIcon';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,6 +9,7 @@ import {
   useFetchInitData,
   usePendingMatchSearchSuggestionsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PeopleFinderNudge = ({
   onPressSearch,
@@ -38,6 +39,37 @@ const PeopleFinderNudge = ({
     }
   }, [placeholdersList]);
 
+  const logScreenEvent = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AISearchOptionsNudge,
+        eventName,
+        properties: {
+          source: 'Snooze Button',
+          type: 'People Finder',
+          ...(properties ?? {}),
+        },
+      });
+    },
+    []
+  );
+
+  const openEventRef = useRef(false);
+  useEffect(() => {
+    if (!openEventRef.current) {
+      openEventRef.current = true;
+      logScreenEvent('Appeared');
+    }
+  }, [logScreenEvent]);
+
+  const onPress = useCallback(
+    (query?: string) => {
+      logScreenEvent('Clicked', { cta: 'search', search_query: query });
+      onPressSearch(query);
+    },
+    [logScreenEvent, onPressSearch]
+  );
+
   return (
     <View style={styles.wrapper}>
       <BlurView
@@ -65,7 +97,7 @@ const PeopleFinderNudge = ({
             <Pressable
               key={index.toString() + item}
               style={styles.suggestionTile}
-              onPress={() => onPressSearch(item)}
+              onPress={() => onPress(item)}
             >
               <SearchWithBlueSparkle
                 color={colors.typography.blueDisabled_2}
@@ -80,7 +112,7 @@ const PeopleFinderNudge = ({
         </ScrollView>
         <Pressable
           style={styles.searchBox}
-          onPress={() => onPressSearch('search_box')}
+          onPress={() => onPress('search_box')}
         >
           <StyledText style={styles.searchBoxText} variant="b2">
             {placeholder}

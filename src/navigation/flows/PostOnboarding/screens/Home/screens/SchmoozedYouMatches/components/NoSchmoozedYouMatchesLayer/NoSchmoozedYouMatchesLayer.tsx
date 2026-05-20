@@ -603,6 +603,8 @@ const NoSchmoozedYouMatchesLayer = () => {
                 ? cta_shown
                 : emptyNudgeCards[ind] === 'match-maker'
                 ? 'chat, talk directly'
+                : emptyNudgeCards[ind] === 'ai-search'
+                ? 'People Finder'
                 : 'Try Now'
               : cta_shown,
           exp_variant: coachButtonVariant,
