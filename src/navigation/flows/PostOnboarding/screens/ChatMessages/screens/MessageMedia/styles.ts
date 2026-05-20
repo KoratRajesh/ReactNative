@@ -11,14 +11,11 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   captionWrapper: {
-    alignContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(60),
     bottom: 0,
-    justifyContent: 'flex-start',
-    paddingBottom: 24,
-    paddingHorizontal: 20,
-    paddingTop: 40,
+    padding: 20,
+    paddingHorizontal: 16,
     position: 'absolute',
     width: '100%',
   },
@@ -26,11 +23,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: dimensions[18],
     justifyContent: 'center',
-    paddingTop: dimensions[2],
+    paddingTop: dimensions[3],
   },
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
+    paddingBottom: 12,
     paddingHorizontal: 20,
   },
   image: {
@@ -75,7 +73,6 @@ const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: colors.typography.vampireBlack,
     flex: 1,
-    gap: dimensions[2.5],
   },
 });
 

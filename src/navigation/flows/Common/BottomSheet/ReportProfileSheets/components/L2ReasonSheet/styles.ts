@@ -4,6 +4,7 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   bottomBtnWrapper: {
+    gap: 8,
     paddingBottom: dimensions[5],
   },
   description: { color: colors.typography.onyx },
@@ -31,6 +32,11 @@ const styles = StyleSheet.create({
   text: {
     color: colors.typography.onyx,
     flex: 1,
+  },
+  unmatchText: {
+    alignSelf: 'center',
+    color: colors.semantics.cinnamonRedRed_1,
+    padding: 6,
   },
   wrapper: {
     flex: 1,

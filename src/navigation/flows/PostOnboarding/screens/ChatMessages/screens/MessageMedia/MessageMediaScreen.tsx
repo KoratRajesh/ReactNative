@@ -32,11 +32,10 @@ import type { Media } from '@types';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 
 const MessageMediaScreen = ({ navigation, route }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const authToken = useAuth((auth) => auth.token);
   const wrapperStyle = {
-    paddingBottom: Math.max(dimensions[8], bottom),
-    paddingTop: Math.max(top, dimensions[14]),
+    paddingTop: Math.max(top, dimensions[12]),
   };
   const [isMuted, setIsMuted] = useState(false);
   const { media, mediaList, initialIndex = 0 } = route.params;
@@ -154,7 +153,9 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         </Show>
         {item.caption ? (
           <View style={styles.captionWrapper}>
-            <StyledText style={{ color: colors.common.white }}>
+            <StyledText
+              style={{ color: colors.common.white, textAlign: 'center' }}
+            >
               {item.caption}
             </StyledText>
           </View>
@@ -166,7 +167,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
   return (
     <>
       <View
-        style={[styles.wrapper, wrapperStyle]}
+        style={styles.wrapper}
         onTouchStart={(e) => (touchY.current = e.nativeEvent.pageY)}
         onTouchEnd={(e) => {
           if (touchY.current - e.nativeEvent.pageY < -20) {
@@ -174,7 +175,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           }
         }}
       >
-        <View style={styles.headerWrapper}>
+        <View style={[styles.headerWrapper, wrapperStyle]}>
           <Pressable style={styles.backBtn} onPress={dismissScreen}>
             <BackWithShaftIcon
               color={colors.common.white}
@@ -254,7 +255,10 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </View>
         ) : null}
-        <Show when={items?.length > 1}>
+        <Show
+          fallback={<View style={{ height: dimensions[5] }} />}
+          when={items?.length > 1}
+        >
           <View style={styles.footerView}>
             <Pressable
               disabled={currentIndex === 0}

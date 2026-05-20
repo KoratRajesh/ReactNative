@@ -9,6 +9,7 @@ export type ReportSheetRef = {
 export type Props = {
   flow: ReportFlowType;
   reportProfile: (data: ReportFnProps) => void;
+  onPressUnmatch?: () => void;
 };
 
 export type ReportFnProps = {

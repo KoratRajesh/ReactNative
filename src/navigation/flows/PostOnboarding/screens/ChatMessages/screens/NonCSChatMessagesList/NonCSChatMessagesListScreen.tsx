@@ -1898,6 +1898,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   showReceiptNudgeOnLastMsg={showLastMessageReadReceiptNudge}
                   showTimerHeader={showTimerHeader}
                   usermatchType={route.params.usermatchType}
+                  onPressUnmatch={onPressUnmatch}
                   onReportProfile={onReportProfile}
                 />
 

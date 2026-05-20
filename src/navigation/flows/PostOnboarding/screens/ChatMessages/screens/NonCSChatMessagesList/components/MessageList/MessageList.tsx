@@ -56,6 +56,7 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
       isReadReceiptEnabled,
       scrollToIndexOrOffset,
       onReportProfile,
+      onPressUnmatch,
       openPickupLineSheet,
       usermatchType,
       showAiPickupline,
@@ -533,6 +534,7 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
           ref={reportProfileRef}
           flow="message"
           reportProfile={reportProfile}
+          onPressUnmatch={onPressUnmatch}
         />
       </>
     );
