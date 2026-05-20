@@ -62,7 +62,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Persona } from '@api/v1/ai-bot/types';
 import { QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
-import { primitiveStorage } from '@storage';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -399,6 +399,7 @@ const PersonaSelectionScreen = () => {
         carouselRef.current?.scrollTo({ index, animated: true });
         return;
       }
+      primitiveStorage.set(MetaInfoStorageKeys.HasTriedAiCompanion, true);
       navigation.navigate('ChatScreen', {
         chatroomId: '',
         selectedAgentIndex: selectedAgentIndex,
@@ -478,6 +479,7 @@ const PersonaSelectionScreen = () => {
     handleSelectedLanguage();
   }, []);
   const handleCalling = useCallback(() => {
+    primitiveStorage.set(MetaInfoStorageKeys.HasTriedAiCompanion, true);
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIBotV2,
       eventName: 'Persona Card Clicked',
