@@ -28,16 +28,13 @@ import {
   useInterventionDataQuery,
   useInterventionQueue,
   useMatchEquationQuery,
-  useMatchFeedbackNudge,
   usePendingMatches,
   // useShortcutTabVisible,
   // useShortcutTooltipNudge,
-  useShouldShowMatchFeedback,
   useSwipeContentMutation,
   useSwipeableContent,
   useUserDetailsMutation,
   useUserDetailsQuery,
-  useViewProfileMutation,
 } from '@hooks';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
@@ -47,7 +44,6 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import BookmarkPopupView from './components/BookmarkPopupView';
 import Constants from 'expo-constants';
 import FastImage from '@d11/react-native-fast-image';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
 import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
@@ -529,68 +525,7 @@ const MemeSwipeScreen = () => {
     });
   }, [navigation]);
 
-  //Match Feedback logic start
-  const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
-  const shownUserIdsRef = useRef<Set<number>>(new Set());
-  const { matchFeedbackNudgeData, updateRemainingCount, setShownModalUserId } =
-    useMatchFeedbackNudge();
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
-  const { mutate: viewProfileMutate } = useViewProfileMutation({
-    onSettled: () => updateRemainingCount(),
-  });
-  const { refetch: checkMatch } = useShouldShowMatchFeedback({
-    otherUserId: selectedUserId,
-  });
   const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
-
-  const onPressHelpUsKnowType = useCallback(async () => {
-    whatDidYouLikeSheetRef.current?.dismiss();
-    const currentId = matchFeedbackNudgeData?.profile?.userId ?? selectedUserId;
-    if (currentId) {
-      setTimeout(() => {
-        navigation.navigate('MatchFeedback', {
-          from: 'PR',
-          userId: currentId,
-        });
-      }, 100);
-    }
-  }, [matchFeedbackNudgeData?.profile?.userId, selectedUserId, navigation]);
-
-  const checkShouldShowModal = useCallback(async () => {
-    const response = await checkMatch();
-    if (response.data && selectedUserId) {
-      shownUserIdsRef.current.add(selectedUserId);
-      whatDidYouLikeSheetRef.current?.present();
-      setShownModalUserId();
-      viewProfileMutate({
-        payload: {
-          flow_name: 'MATCH_FEEDBACK_VIEW',
-          other_user_ids: [selectedUserId],
-        },
-      });
-    } else {
-      setSelectedUserId(null);
-    }
-  }, [checkMatch, selectedUserId, setShownModalUserId, viewProfileMutate]);
-
-  useEffect(() => {
-    if (selectedUserId && !shownUserIdsRef.current.has(selectedUserId)) {
-      checkShouldShowModal();
-    }
-  }, [checkShouldShowModal, selectedUserId]);
-
-  useEffect(() => {
-    const currentId = matchFeedbackNudgeData?.profile?.userId;
-    const shownModalUserId = matchFeedbackNudgeData?.shownModalUserId;
-    if (
-      currentId &&
-      !shownUserIdsRef.current.has(currentId) &&
-      (shownModalUserId === undefined || currentId !== shownModalUserId)
-    ) {
-      setSelectedUserId(currentId);
-    }
-  }, [matchFeedbackNudgeData]);
-  // Feedback logic end
 
   //Insight Tab Introduction
   const { mutate: initData } = useInitDataMutation();
@@ -1105,14 +1040,6 @@ const MemeSwipeScreen = () => {
         <MemeReasonBottomSheet />
       </BottomSheet>
       <NewInsightSnackbar openFullScreen={openMemeInsights} />
-      <BottomSheet ref={whatDidYouLikeSheetRef}>
-        <MatchRecFeedbackSheet
-          from="PR"
-          photoUrl={matchFeedbackNudgeData?.profile?.photoUrl ?? ''}
-          userName={matchFeedbackNudgeData?.profile?.name ?? ''}
-          onPressHelpUsKnowType={onPressHelpUsKnowType}
-        />
-      </BottomSheet>
       {/* <InsightTooltip /> */}
       {/* <Show when={showInsightIntroToolTip}>
         <InsightIntroTooltip

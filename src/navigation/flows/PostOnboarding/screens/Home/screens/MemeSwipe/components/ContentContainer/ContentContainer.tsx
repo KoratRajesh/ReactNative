@@ -1,13 +1,12 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheet, BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import { MemeSwipeAction, NavigationProp } from '../../types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
-  // InterventionQueryData,
   PendingMatchQueryData,
   useFetchInitData,
   useInitDataMutation,
-  // useInterventionDataQuery,
-  // useInterventionQueue,
   useMatchEquationQuery,
   usePendingMatches,
   useScreenshotMemeMutation,
@@ -19,8 +18,7 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { MemeSwipeAction, NavigationProp } from '../../types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Props, ReligionState } from './types';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -32,13 +30,12 @@ import Constants from 'expo-constants';
 import FeedHeaderWidgetV2 from '../FeedHeaderWidgetV2';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-import { Props, ReligionState } from './types';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
-import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -237,22 +234,14 @@ const ContentContainer = ({
 
     const parent = 'meme-swipe';
     if (pendingMatches && (pendingMatches.pendingMatchList?.length ?? 0) > 0) {
-      if (!config?.matchFUEShown) {
-        navigation.navigate('MatchFUE');
-      } else {
-        navigation.navigate('MatchSuggestion', { type: 'pending', parent });
-      }
+      navigation.navigate('MatchSuggestion', { type: 'pending', parent });
     } else if (
       pendingMatches &&
       (pendingMatches.schmoozedYouList?.length ?? 0) > 0
     ) {
-      if (!config?.matchFUEShown) {
-        navigation.navigate('MatchFUE');
-      } else {
-        navigation.navigate('MatchSuggestion', { type: 'schmooze', parent });
-      }
+      navigation.navigate('MatchSuggestion', { type: 'schmooze', parent });
     }
-  }, [config?.matchFUEShown, navigation, queryClient]);
+  }, [navigation, queryClient]);
 
   const { data: matchEquationData, isFetching: matchEquationFetching } =
     useMatchEquationQuery();
