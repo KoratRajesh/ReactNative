@@ -26,7 +26,7 @@ import { useCallback, useRef, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import styles from './styles';
-import { useAuth } from '@hooks';
+import { useAuth, useScreenCapture } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Media } from '@types';
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -81,6 +81,8 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
   const onPressViewOnce = useCallback(() => {
     setShowViewOnceModal(true);
   }, []);
+
+  useScreenCapture(!!currentMedia?.isViewOnce);
 
   const touchY = useRef(0);
   const flatListRef = useRef<FlatList<Media>>(null);

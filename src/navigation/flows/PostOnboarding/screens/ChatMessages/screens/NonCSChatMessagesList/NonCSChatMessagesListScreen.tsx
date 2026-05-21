@@ -1009,6 +1009,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         properties: {
           chatRoomId,
           reason: data.l1Reason,
+          type: flow,
         },
       });
       const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
