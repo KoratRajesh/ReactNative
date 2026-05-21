@@ -31,7 +31,8 @@ const ImageSendButton = ({
   onSend,
   onPress,
   onSelectPhotos,
-  isMultiSelection,
+  multiplePhotosEnabled,
+  viewOnceEnabled,
 }: UpdatedProps) => {
   const navigation = useNavigation<NavigationProp>();
   const sendImageFromGallery = useCallback(() => {
@@ -110,10 +111,11 @@ const ImageSendButton = ({
     optionsBottomSheetRef.current?.dismiss();
     // if (configData?.isCustomMediaPickerEnabled) {
     navigation.navigate('MediaPicker', {
-      maxLimit: isMultiSelection ? 10 : 1,
+      maxLimit: multiplePhotosEnabled ? 10 : 1,
       freestyleCrop: true,
       isOnboarding: false,
-      showMultipleSelection: isMultiSelection,
+      showMultipleSelection: multiplePhotosEnabled,
+      viewOncePhotoEnabled: viewOnceEnabled,
       onSelectPhotos: async (
         photos: string[],
         caption?: string,
@@ -146,7 +148,13 @@ const ImageSendButton = ({
         });
       }
     }*/
-  }, [navigation, onSelectPhotos, onSend, isMultiSelection]);
+  }, [
+    navigation,
+    multiplePhotosEnabled,
+    viewOnceEnabled,
+    onSelectPhotos,
+    onSend,
+  ]);
 
   return (
     <>

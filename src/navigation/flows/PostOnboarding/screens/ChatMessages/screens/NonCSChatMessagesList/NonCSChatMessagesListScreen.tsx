@@ -99,6 +99,7 @@ import {
   useFetchInitData,
   useGenieActionMutation,
   useGenieEventParams,
+  useChatFeaturesQuery,
   useHideReadReceiptContainerMutation,
   useIgnoreCatfishMutation,
   useInitDataMutation,
@@ -430,6 +431,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
   const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
+  const { data: chatFeatures } = useChatFeaturesQuery({
+    chatRoomId,
+    otherUserId: otherUserData?.userId ?? -1,
+  });
 
   const rematchInfo = useMemo(() => {
     const activatedRematch = data?.activatedRematch as
@@ -2045,6 +2050,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                         profileSectionReply={profileReplyInfo}
                         scrollToBottom={scrollToBottom}
                         selfUserId={selfUserId}
+                        multiplePhotosEnabled={
+                          chatFeatures?.multiple_photos_enabled ?? false
+                        }
+                        viewOnceEnabled={
+                          chatFeatures?.view_once_photo_enabled ?? false
+                        }
                         onChangeText={onChangeText}
                         onClearProfileSctionReply={onPressRemoveProfileReply}
                         onMessageSend={onPressRemoveProfileReply}

@@ -6,5 +6,6 @@ export interface Props {
   ) => void;
   onPress?: () => void;
   onSelectPhotos?: () => void;
-  isMultiSelection?: boolean;
+  multiplePhotosEnabled?: boolean;
+  viewOnceEnabled?: boolean;
 }

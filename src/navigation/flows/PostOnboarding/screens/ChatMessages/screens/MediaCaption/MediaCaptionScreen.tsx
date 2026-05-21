@@ -37,11 +37,11 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
   );
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [captions, setCaptions] = useState<Record<number, string>>({});
+  const viewOnceEnabled = route.params?.viewOnceEnabled ?? false;
   const [isViewOnce, setIsViewOnce] = useState(
     route.params.isViewOnce || false
   );
 
-  console.log(route.params.localImages);
   const { onSubmitCaption } = route.params;
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(48, top),
@@ -144,6 +144,7 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     const hasShownNudgeServer = initData?.userAppConfig?.viewOnceNudgeShown;
     if (
+      viewOnceEnabled &&
       hasShownNudgeServer === false &&
       localImages.length > 0 &&
       !hasShownNudgeRef.current
@@ -152,7 +153,12 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
       setShowViewOnceModal(true);
       mutate({ viewOnceNudgeShown: true });
     }
-  }, [initData?.userAppConfig?.viewOnceNudgeShown, mutate, localImages.length]);
+  }, [
+    viewOnceEnabled,
+    initData?.userAppConfig?.viewOnceNudgeShown,
+    mutate,
+    localImages.length,
+  ]);
 
   const handleCloseViewOnceModal = useCallback(() => {
     setShowViewOnceModal(false);
@@ -197,17 +203,19 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
                 placeholder="Add a caption..."
                 value={captions[focusedIndex] || ''}
                 otherRenderedMessageOptions={
-                  <Pressable
-                    disabled={localImages.length > 1}
-                    style={styles.viewOnceButton}
-                    onPress={() => setIsViewOnce(!isViewOnce)}
-                  >
-                    <ViewOnceIcon
-                      isActive={isViewOnce}
-                      isDisabled={localImages.length > 1}
-                      size={24}
-                    />
-                  </Pressable>
+                  viewOnceEnabled ? (
+                    <Pressable
+                      disabled={localImages.length > 1}
+                      style={styles.viewOnceButton}
+                      onPress={() => setIsViewOnce(!isViewOnce)}
+                    >
+                      <ViewOnceIcon
+                        isActive={isViewOnce}
+                        isDisabled={localImages.length > 1}
+                        size={24}
+                      />
+                    </Pressable>
+                  ) : undefined
                 }
                 onSend={() => {}}
                 onChangeText={(newText) => {

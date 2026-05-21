@@ -25,7 +25,7 @@ import {
   useSendAIBotMessageMutation,
   useSendMessageMutation,
 } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
@@ -63,6 +63,8 @@ const InputBox = ({
   hideAIAssistant = false,
   onMessageSend,
   coachButtonVariant = 'A',
+  viewOnceEnabled,
+  multiplePhotosEnabled,
 }: Props) => {
   const { getCommonProperties } = useGenieEventParams({
     chatRoomId,
@@ -264,6 +266,7 @@ const InputBox = ({
       localImage: Array.isArray(imagepath) ? imagepath[0] : imagepath,
       localImages: Array.isArray(imagepath) ? imagepath : [imagepath],
       isViewOnce,
+      viewOnceEnabled,
       onSubmitCaption: (_imagePath, _caption, _isViewOnce) => {
         onPressImageSend(_imagePath, _caption, _isViewOnce);
       },
@@ -433,7 +436,11 @@ const InputBox = ({
         boxContentStyle={{ paddingVertical: 6 }}
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
-            <ImageSendButton isMultiSelection onSend={onPressImageSend} />
+            <ImageSendButton
+              multiplePhotosEnabled={multiplePhotosEnabled}
+              viewOnceEnabled={viewOnceEnabled}
+              onSend={onPressImageSend}
+            />
             <Show when={!isBotChatroom}>
               <GifSendButton
                 chatRoomId={chatRoomId}
@@ -509,4 +516,4 @@ const InputBox = ({
   );
 };
 
-export default InputBox;
+export default memo(InputBox);

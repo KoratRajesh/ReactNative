@@ -37,6 +37,7 @@ type InternalChatMessagesScreenStackParamList = {
     localImage: string;
     localImages?: string[];
     isViewOnce?: boolean;
+    viewOnceEnabled?: boolean;
     onSubmitCaption: (
       _imagePath: string | string[],
       text: string | string[],

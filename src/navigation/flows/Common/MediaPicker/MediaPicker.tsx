@@ -89,6 +89,7 @@ const MediaPicker = () => {
   const freestyleCrop = route.params?.['freestyleCrop'] ?? false;
   const showMultipleSelection =
     route.params?.['showMultipleSelection'] ?? false;
+  const viewOnceEnabled = route.params?.['viewOncePhotoEnabled'] ?? false;
 
   // State
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(
@@ -110,6 +111,7 @@ const MediaPicker = () => {
   useEffect(() => {
     const hasShownNudgeServer = initData?.userAppConfig?.viewOnceNudgeShown;
     if (
+      viewOnceEnabled &&
       hasShownNudgeServer === false &&
       selectedItems.length > 0 &&
       showMultipleSelection &&
@@ -120,6 +122,7 @@ const MediaPicker = () => {
       mutate({ viewOnceNudgeShown: true });
     }
   }, [
+    viewOnceEnabled,
     showMultipleSelection,
     initData?.userAppConfig?.viewOnceNudgeShown,
     mutate,
@@ -717,6 +720,7 @@ const MediaPicker = () => {
                   <CaptionFooterView
                     handleSavePress={handleSavePress}
                     isViewOnce={isViewOnce}
+                    isViewOnceEnabled={viewOnceEnabled}
                     setIsViewOnce={setIsViewOnce}
                     totalItems={selectedItems.length}
                   />
@@ -745,11 +749,13 @@ export const CaptionFooterView = ({
   isViewOnce = false,
   handleSavePress,
   setIsViewOnce,
+  isViewOnceEnabled = true,
 }: {
   totalItems?: number;
   isViewOnce?: boolean;
   handleSavePress: () => void;
   setIsViewOnce?: (value: boolean) => void;
+  isViewOnceEnabled?: boolean;
 }) => {
   const onPress = () => {
     if (totalItems > 1) {
@@ -762,13 +768,15 @@ export const CaptionFooterView = ({
     <View style={styles.footer}>
       <Pressable style={styles.captionBar} onPress={handleSavePress}>
         <StyledText style={styles.captionText}>Add a caption...</StyledText>
-        <Pressable onPress={onPress}>
-          <ViewOnceIcon
-            isActive={isViewOnce}
-            isDisabled={totalItems > 1}
-            size={24}
-          />
-        </Pressable>
+        {isViewOnceEnabled ? (
+          <Pressable onPress={onPress}>
+            <ViewOnceIcon
+              isActive={isViewOnce}
+              isDisabled={totalItems > 1}
+              size={24}
+            />
+          </Pressable>
+        ) : null}
       </Pressable>
       <TopNavIconButton
         showShadow
