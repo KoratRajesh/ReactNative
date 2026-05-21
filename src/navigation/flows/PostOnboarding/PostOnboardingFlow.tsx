@@ -876,12 +876,12 @@ const PostOnboardingFlow = () => {
     if (!user) return false;
     const isNonBinary = user.gender === 'Non-Binary';
     const isVerified = user.verificationState === 'VERIFIED';
-    const isUnderReview = [
-      'UNDER_REVIEW__POSE_NOT_MATCH',
-      'UNDER_REVIEW__FACE_NOT_MATCH',
-      'UNDER_REVIEW',
-    ].includes(user.verificationState ?? '');
-    return isNewUser && isNonBinary && !isVerified && !isUnderReview;
+    // const isUnderReview = [
+    //   'UNDER_REVIEW__POSE_NOT_MATCH',
+    //   'UNDER_REVIEW__FACE_NOT_MATCH',
+    //   'UNDER_REVIEW',
+    // ].includes(user.verificationState ?? '');
+    return isNewUser && isNonBinary && !isVerified;
   }, [isNewUser, user]);
 
   // 1. Logic for NEW Non-Binary users: Force verification immediately

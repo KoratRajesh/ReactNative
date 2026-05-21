@@ -1009,7 +1009,9 @@ const CommonEmptyCard = ({ title, header, button }: ChCommonEmptyProps) => {
             justifyContent: 'center',
           }}
         >
-          <StyledText style={styles.emptyCardTitle}>{title}</StyledText>
+          <StyledText style={styles.emptyCardTitle} variant="b2-m">
+            {title}
+          </StyledText>
         </View>
         {button}
       </View>
