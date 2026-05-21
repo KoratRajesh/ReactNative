@@ -1,15 +1,14 @@
-import { PrimaryButton, ScreenFrame, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PrimaryButton, ScreenFrame, Show, StyledText } from '@components';
 import { ProfessionCard, ProfessionInput } from './components';
 import { Props, RenderProfessions } from './types';
-
-import { FlowName } from '@api/v1/auth/types';
+import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery, useWelcomeApiQuery } from '@hooks';
+
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
@@ -59,9 +58,7 @@ const ProfessionWrapper = ({
       />
     );
   });
-  const isAdUser =
-    userData?.flowName === FlowName.EXPLORE_MODE ||
-    userData?.flowName === FlowName.LOW_EFFORT;
+
   const getTitle = () => {
     return <StyledText variant="h2">What are you doing currently?</StyledText>;
   };
@@ -87,7 +84,7 @@ const ProfessionWrapper = ({
           selectedProfession={selectedProfession}
           setName={nameSetter}
         />
-        <Show when={!isAdUser ? Boolean(selectedProfession) : true}>
+        <Show when={Boolean(selectedProfession)}>
           <View
             style={[
               styles.buttonWrapper,
