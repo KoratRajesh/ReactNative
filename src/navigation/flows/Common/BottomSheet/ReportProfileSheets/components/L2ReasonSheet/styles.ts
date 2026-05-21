@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   },
   unmatchText: {
     alignSelf: 'center',
-    color: colors.semantics.cinnamonRedRed_1,
+    color: colors.semantics.cinnamonRed,
     padding: 6,
   },
   wrapper: {

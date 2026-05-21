@@ -673,9 +673,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     reportProfileRef.current?.openL1Sheet();
   }, []);
   const onPressUnmatch = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Unmatch Button',
+      properties: { chatRoomId },
+    });
     bottomMenuSheetRef.current?.dismiss();
     unmatchSheetRef.current?.present();
-  }, []);
+  }, [chatRoomId]);
 
   const onUnmatch = useCallback(
     async ({ isDelete }) => {
