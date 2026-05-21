@@ -242,6 +242,20 @@ const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const IMAGE_CACHE_CLEAR_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 
+const BLOCKER_EXEMPT_SCREENS = [
+  'UserProfile',
+  'ProfileVerification',
+  'MediaPicker',
+  'CameraCapture',
+  'AiPhotoPickerInstructions',
+  'ScanPhotos',
+  'CsAdminMessages',
+  'AlbumPicker',
+  'FullGalleryAccess',
+  'AIPlansScreen',
+  'UserProfileEdit',
+];
+
 const hideSYSuccessToast = [
   'SchmoozedYou',
   'ReactToMatch',
@@ -663,6 +677,7 @@ const PostOnboardingFlow = () => {
   // Refs to track modal visibility synchronously (prevent race conditions from batched state updates)
   const showTravelPassIntroRef = useRef(false);
   const showCurrentLocationModalRef = useRef(false);
+  const currentRouteRef = useRef<string>('Home');
 
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
@@ -857,19 +872,24 @@ const PostOnboardingFlow = () => {
     ? config.activityDateSet.length - 1
     : -1;
   const isNewUser = daysSinceSignup === 0 || daysSinceSignup === 1;
-  // 1. Logic for NEW Non-Binary users: Force verification immediately
-  useEffect(() => {
-    const isNonBinary = user?.gender === 'Non-Binary';
-    const isVerified = user?.verificationState === 'VERIFIED';
+  const getShouldShowLGBTVerification = useCallback(() => {
+    if (!user) return false;
+    const isNonBinary = user.gender === 'Non-Binary';
+    const isVerified = user.verificationState === 'VERIFIED';
     const isUnderReview = [
       'UNDER_REVIEW__POSE_NOT_MATCH',
       'UNDER_REVIEW__FACE_NOT_MATCH',
       'UNDER_REVIEW',
-    ].includes(user?.verificationState ?? '');
-    if (isNewUser && isNonBinary && !isVerified && !isUnderReview) {
+    ].includes(user.verificationState ?? '');
+    return isNewUser && isNonBinary && !isVerified && !isUnderReview;
+  }, [isNewUser, user]);
+
+  // 1. Logic for NEW Non-Binary users: Force verification immediately
+  useEffect(() => {
+    if (getShouldShowLGBTVerification()) {
       setShowLGBTForceVerificationModal(true);
     }
-  }, [isNewUser, user?.gender, user?.verificationState]);
+  }, [getShouldShowLGBTVerification, user]);
 
   // 2. Logic for OLD Non-Binary users: Triggered via event from Edit Profile screen
   useEffect(() => {
@@ -2560,7 +2580,10 @@ const PostOnboardingFlow = () => {
   );
 
   useEffect(() => {
-    if (user?.shouldForceVerify) {
+    const isExemptScreen = BLOCKER_EXEMPT_SCREENS.includes(
+      currentRouteRef.current
+    );
+    if (user?.shouldForceVerify && !isExemptScreen) {
       setShowForceVerifyModal(true);
     }
 
@@ -2679,8 +2702,18 @@ const PostOnboardingFlow = () => {
         setIsBlockerModalVisible(true);
         muteVideoPlay();
       }
+      if (getShouldShowLGBTVerification() && !showLGBTForceVerificationModal) {
+        setShowLGBTForceVerificationModal(true);
+        muteVideoPlay();
+      }
     },
-    [isBlockerModalVisible, muteVideoPlay, showForceVerifyModal]
+    [
+      isBlockerModalVisible,
+      muteVideoPlay,
+      showForceVerifyModal,
+      showLGBTForceVerificationModal,
+      getShouldShowLGBTVerification,
+    ]
   );
 
   const handleStateCase = useCallback(
@@ -2691,6 +2724,7 @@ const PostOnboardingFlow = () => {
         currentRoute.params?.screen ||
         currentRoute.state?.routes?.[currentRoute.state?.index ?? 0]?.name;
 
+      currentRouteRef.current = currentRoute.name;
       if (
         currentRoute.name === 'ChatMessages' &&
         nestedScreenName === 'CsAdminMessages'
@@ -2699,23 +2733,11 @@ const PostOnboardingFlow = () => {
         return;
       }
 
-      if (
-        [
-          'UserProfile',
-          'ProfileVerification',
-          'MediaPicker',
-          'CameraCapture',
-          'AiPhotoPickerInstructions',
-          'ScanPhotos',
-          'CsAdminMessages',
-          'AlbumPicker',
-          'FullGalleryAccess',
-          'AIPlansScreen',
-        ].includes(currentRoute.name)
-      ) {
+      if (BLOCKER_EXEMPT_SCREENS.includes(currentRoute.name)) {
         setShowHiddenProfileBlocker(false);
         setShowForceVerifyModal(false);
         setIsBlockerModalVisible(false);
+        setShowLGBTForceVerificationModal(false);
         return;
       }
 
@@ -2746,6 +2768,15 @@ const PostOnboardingFlow = () => {
         }
         return;
       }
+
+      if (getShouldShowLGBTVerification()) {
+        if (!showLGBTForceVerificationModal) {
+          setShowLGBTForceVerificationModal(true);
+          muteVideoPlay();
+        }
+        return;
+      }
+
       if (showMissingPhotoBlocker) {
         setShowHiddenProfileBlocker(true);
         return;
@@ -2758,6 +2789,8 @@ const PostOnboardingFlow = () => {
       muteVideoPlay,
       showForceVerifyModal,
       showMissingPhotoBlocker,
+      showLGBTForceVerificationModal,
+      getShouldShowLGBTVerification,
     ]
   );
 
@@ -2784,6 +2817,7 @@ const PostOnboardingFlow = () => {
     isBlockerModalVisible,
     navigation,
     showForceVerifyModal,
+    showLGBTForceVerificationModal,
     user,
   ]);
 
@@ -2889,7 +2923,7 @@ const PostOnboardingFlow = () => {
               if (!prev) return prev;
               const firebaseVerificationState = data.verification_state;
               const keysForToast = [
-                'verification_state',
+                'verificationState',
                 'humanFaceReviewState',
               ];
 
@@ -4843,6 +4877,7 @@ const PostOnboardingFlow = () => {
       >
         <LGBTForceVerificationModal
           navigateToProfileEdit={routeToProfileVerification}
+          onDismiss={() => setShowLGBTForceVerificationModal(false)}
         />
       </Modal>
       <Modal

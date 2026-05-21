@@ -8,9 +8,12 @@ import {
 } from '@components';
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const WRAPPER_WIDTH = SCREEN_WIDTH - 40;
@@ -27,71 +30,80 @@ const underReviewStates = new Set([
   'UNDER_REVIEW',
 ]);
 
+const disablePressStates = new Set([
+  'UNDER_REVIEW',
+  'UNDER_REVIEW__FACE_NOT_MATCH',
+  'UNDER_REVIEW__POSE_NOT_MATCH',
+  'VERIFIED',
+]);
+
+const imageMap = {
+  BG_WRAP_IMAGE: require('@images/user-profile-edit-screen/complete_profile_men.webp'),
+  GRADIENT_IMAGE: require('@images/profile-verification-screen/lgbt-top-gradient.webp'),
+  BADGE_IMAGE: require('@images/profile-verification-screen/lgbt-verified-3.webp'),
+  PENDING_ICON: require('@images/profile-verification-screen/pending-icon.webp'),
+};
+
 const LGBTForceVerificationModal = ({
   navigateToProfileEdit,
+  onDismiss,
 }: {
   navigateToProfileEdit: () => void;
+  onDismiss: () => void;
 }) => {
   const { data } = useUserDetailsQuery();
   const retryVerificationAfterTs = data?.retryVerificationAfterTs ?? 0;
 
-  const state = data?.verificationState ?? 'NA';
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
+  const hasPhoto = (data?.userMedia?.length ?? 0) > 0;
+  const onButtonPress = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerifyProfileNudge,
+      eventName: 'Clicked',
+      properties: { flow: 'lgbt_verification_flow' },
+    });
 
-  const [retryVerificationText, setRetryVerificationText] = useState('');
-
-  const [isVerificationOnHault, setIsVerificationOnHault] = useState(
-    retryVerificationAfterTs > Date.now() &&
-      ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)
-  );
-
-  // Function to calculate the time difference
-  const calculateTimeDiff = useCallback((timestamp: number) => {
-    const diffMs = Math.max(0, timestamp - Date.now());
-    const hours = Math.floor(diffMs / 3600000);
-    const minutes = Math.floor((diffMs % 3600000) / 60000);
-    const seconds = Math.floor((diffMs % 60000) / 1000);
-
-    if (diffMs <= 0) return ''; // No need to show text once the timer is done
-
-    if (hours > 0) return `${hours} hr${hours > 1 ? 's' : ''}`;
-    if (minutes > 0)
-      return `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
-        seconds !== 1 ? 's' : ''
-      }`;
-    return `${seconds} sec${seconds !== 1 ? 's' : ''}`;
-  }, []);
-
-  // Manage the countdown logic with `useEffect`
-  useEffect(() => {
-    if (retryVerificationAfterTs <= Date.now()) {
-      setIsVerificationOnHault(false);
+    if (!hasPhoto) {
+      onDismiss();
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { addPhoto: true, isFromForceVerification: true },
+      });
       return;
     }
-
-    const updateCountdown = () => {
-      const timeDiffText = calculateTimeDiff(retryVerificationAfterTs);
-      if (timeDiffText) {
-        setRetryVerificationText(
-          `Your attempt to verify your photo has failed, please try again after ${timeDiffText}`
-        );
-        setIsVerificationOnHault(true);
-      } else {
-        setIsVerificationOnHault(false); // Countdown completed
-      }
-    };
-
-    updateCountdown(); // Initial call to set the text immediately
-
-    const intervalId = setInterval(updateCountdown, 1000); // Update every second
-
-    return () => clearInterval(intervalId); // Cleanup on unmount
-  }, [retryVerificationAfterTs, calculateTimeDiff]);
-
-  const onButtonPress = useCallback(() => {
-    navigateToProfileEdit();
-  }, [navigateToProfileEdit]);
+    const verificationState = data?.verificationState ?? 'NA';
+    const hasVerified = data?.hasAnySuccessfulProfileVerification;
+    const shouldBlockVerification =
+      (retryVerificationAfterTs > Date.now() &&
+        ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(verificationState)) ||
+      hasVerified ||
+      ['REJECTED__POSE_NOT_MATCH', 'REJECTED__FACE_NOT_MATCH'].includes(
+        verificationState
+      );
+    if (shouldBlockVerification || disablePressStates.has(verificationState)) {
+      navigateToProfileEdit();
+    } else {
+      onDismiss();
+      navigation.navigate('ProfileVerification', {
+        screen: 'VerificationTodos',
+      });
+    }
+  }, [
+    hasPhoto,
+    data?.verificationState,
+    data?.hasAnySuccessfulProfileVerification,
+    retryVerificationAfterTs,
+    navigation,
+    navigateToProfileEdit,
+    onDismiss,
+  ]);
 
   const onPressEdit = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerifyProfileNudge,
+      eventName: 'Edit Photo',
+      properties: { flow: 'lgbt_verification_flow' },
+    });
     navigateToProfileEdit();
   }, [navigateToProfileEdit]);
 
@@ -117,13 +129,13 @@ const LGBTForceVerificationModal = ({
       <View style={styles.container}>
         <FastImage
           resizeMode="cover"
-          source={require('@images/user-profile-edit-screen/complete_profile_men.webp')}
+          source={imageMap.BG_WRAP_IMAGE}
           style={styles.bgWrap}
         />
         <View style={styles.wrapper}>
           <FastImage
             resizeMode="cover"
-            source={require('@images/profile-verification-screen/lgbt-top-gradient.webp')}
+            source={imageMap.GRADIENT_IMAGE}
             style={styles.lgbtTopGradient}
           />
           <StyledText style={styles.title} variant="h3">
@@ -142,15 +154,12 @@ const LGBTForceVerificationModal = ({
               }}
             />
             <View style={styles.badgeWrapper}>
-              <FastImage
-                source={require('@images/profile-verification-screen/lgbt-verified-3.webp')}
-                style={styles.badge}
-              />
+              <FastImage source={imageMap.BADGE_IMAGE} style={styles.badge} />
             </View>
           </View>
           <View style={styles.infoCard}>
             <View style={styles.infoCardHeader}>
-              <StyledText style={{ color: colors.common.black }} variant="b2-m">
+              <StyledText style={styles.infoCardHeaderTitle} variant="b2-m">
                 Is this you?
               </StyledText>
               <Pressable
@@ -159,39 +168,23 @@ const LGBTForceVerificationModal = ({
                 style={styles.editButton}
                 onPress={onPressEdit}
               >
-                <StyledText
-                  style={{ color: colors.primary.yaleBlue, marginRight: 4 }}
-                  variant="b2-m"
-                >
+                <StyledText style={styles.editPhotoText} variant="b2-m">
                   Edit photo
                 </StyledText>
                 <EditIcon size={12} />
               </Pressable>
             </View>
-            <StyledText
-              style={{ color: colors.typography.onyx, marginTop: 8 }}
-              variant="b2-m"
-            >
+            <StyledText style={styles.ensureText} variant="b2-m">
               Ensure you pick your photo, face clearly visible with good
               lighting, no blurring
             </StyledText>
           </View>
-          <Show when={isVerificationOnHault}>
-            <View style={styles.haultContainer}>
-              <StyledText
-                style={{ color: colors.typography.onyx, textAlign: 'center' }}
-                variant="b2-m"
-              >
-                {retryVerificationText}
-              </StyledText>
-            </View>
-          </Show>
           <Show
             when={!isUnderReview}
             fallback={
               <View style={styles.reviewCard}>
                 <FastImage
-                  source={require('@images/profile-verification-screen/pending-icon.webp')}
+                  source={imageMap.PENDING_ICON}
                   style={styles.reviewIcon}
                 />
                 <StyledText style={styles.reviewText} variant="b2-m">
@@ -252,17 +245,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
   },
+  editPhotoText: {
+    color: colors.primary.yaleBlue,
+    marginRight: 4,
+  },
+  ensureText: {
+    color: colors.typography.onyx,
+    marginTop: 8,
+  },
   footer: {
     marginTop: 32,
-    width: '100%',
-  },
-  haultContainer: {
-    backgroundColor: colors.background.tidalGreen,
-    borderColor: colors.greenShades.matchRecCard,
-    borderRadius: 12,
-    borderWidth: 1.2,
-    marginBottom: 20,
-    padding: 12,
     width: '100%',
   },
   imageContainer: {
@@ -284,6 +276,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  infoCardHeaderTitle: {
+    color: colors.common.black,
   },
   lgbtTopGradient: {
     height: 90,
