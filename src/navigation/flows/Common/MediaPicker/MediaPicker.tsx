@@ -6,9 +6,9 @@ import {
   BottomSheetProvider,
   CrossIcon,
   ForwardIcon,
-  IconButton,
   Show,
   StyledText,
+  TopNavIconButton,
   ViewOnceIcon,
   ViewOnceNudge,
 } from '@components';
@@ -32,7 +32,6 @@ import {
 } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChatMessagesScreenStackParamList } from '../../PostOnboarding/screens/ChatMessages/types';
-
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -106,14 +105,17 @@ const MediaPicker = () => {
   const { data: initData } = useFetchInitData();
   const [showViewOnceModal, setShowViewOnceModal] = useState(false);
   const { mutate } = useInitDataMutation();
+  const hasShownNudgeRef = useRef(false);
 
   useEffect(() => {
     const hasShownNudgeServer = initData?.userAppConfig?.viewOnceNudgeShown;
     if (
       hasShownNudgeServer === false &&
       selectedItems.length > 0 &&
-      showMultipleSelection
+      showMultipleSelection &&
+      !hasShownNudgeRef.current
     ) {
+      hasShownNudgeRef.current = true;
       setShowViewOnceModal(true);
       mutate({ viewOnceNudgeShown: true });
     }
@@ -123,6 +125,10 @@ const MediaPicker = () => {
     mutate,
     selectedItems.length,
   ]);
+
+  const handleCloseViewOnceModal = useCallback(() => {
+    setShowViewOnceModal(false);
+  }, []);
 
   // Refs
   const getAlbumCountRef = useRef(0);
@@ -292,15 +298,7 @@ const MediaPicker = () => {
             onCropped(data);
           }}
         />
-        <StyledText
-          variant="b2-m"
-          style={{
-            textAlign: 'center',
-            height: 42,
-            paddingTop: 12,
-            color: colors.typography.tDisabled,
-          }}
-        >
+        <StyledText style={styles.zoomInstructionText} variant="b2-m">
           Zoom in or out to adjust photo
         </StyledText>
       </View>
@@ -515,25 +513,12 @@ const MediaPicker = () => {
   }, [navigation]);
   return (
     <BottomSheetProvider>
-      <GestureHandlerRootView
-        style={{
-          flex: 1,
-        }}
-      >
+      <GestureHandlerRootView style={{ flex: 1 }}>
         <View style={[styles.wrapper, wrapperStyle]}>
           <Show
             when={isPermissionAllowed}
             fallback={
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flex: 1,
-                  padding: 20,
-                  gap: dimensions[3],
-                  height: '100%',
-                }}
-              >
+              <View style={styles.permissionInfo}>
                 <StyledText
                   style={{
                     textAlign: 'center',
@@ -564,13 +549,7 @@ const MediaPicker = () => {
 
                 {!freestyleCrop && (
                   <Pressable
-                    style={{
-                      right: 20,
-                      position: 'absolute',
-                      flexDirection: 'row',
-                      gap: dimensions[1],
-                      alignItems: 'center',
-                    }}
+                    style={styles.saveButton}
                     onPress={handleSavePress}
                   >
                     <StyledText
@@ -747,10 +726,11 @@ const MediaPicker = () => {
                 isVisible={showViewOnceModal}
                 footerComponent={
                   <CaptionFooterView
-                    handleSavePress={() => setShowViewOnceModal(false)}
+                    handleSavePress={handleCloseViewOnceModal}
+                    setIsViewOnce={handleCloseViewOnceModal}
                   />
                 }
-                onClose={() => setShowViewOnceModal(false)}
+                onClose={handleCloseViewOnceModal}
               />
             </>
           </Show>
@@ -781,15 +761,7 @@ export const CaptionFooterView = ({
   return (
     <View style={styles.footer}>
       <Pressable style={styles.captionBar} onPress={handleSavePress}>
-        <StyledText
-          variant="b2-m"
-          style={{
-            color: colors.typography.tDisabled,
-            flex: 1,
-          }}
-        >
-          Add a caption...
-        </StyledText>
+        <StyledText style={styles.captionText}>Add a caption...</StyledText>
         <Pressable onPress={onPress}>
           <ViewOnceIcon
             isActive={isViewOnce}
@@ -798,13 +770,16 @@ export const CaptionFooterView = ({
           />
         </Pressable>
       </Pressable>
-      <IconButton
+      <TopNavIconButton
+        showShadow
+        withBackground
+        colorScheme="blue"
         size="xl"
         icon={
           <FastImage
             resizeMode="contain"
             source={require('@images/chat-screen/send-white.webp')}
-            style={{ height: 24, width: 24 }}
+            style={styles.sendIcon}
           />
         }
         onPress={handleSavePress}

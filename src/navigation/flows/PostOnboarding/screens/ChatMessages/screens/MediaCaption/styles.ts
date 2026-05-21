@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   chatInputWrapper: {
     paddingBottom: 24,
     paddingHorizontal: 8,
-    paddingTop: 12,
+    paddingTop: 8,
     width: '100%',
   },
   deleteBadgeWrapper: {
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   inputRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: 12,
   },
   mainImage: {
     flex: 1,

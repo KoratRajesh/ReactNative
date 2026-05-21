@@ -1,7 +1,20 @@
-import { FlatList, Image, Pressable, View, ViewStyle } from 'react-native';
+import {
+  FlatList,
+  Image,
+  Platform,
+  Pressable,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { colors, gradients } from '@foundation';
-import { useCallback, useRef, useState } from 'react';
-import { DeleteIcon, IconButton, ScreenFrame, ViewOnceIcon } from '@components';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  DeleteIcon,
+  ScreenFrame,
+  TopNavIconButton,
+  ViewOnceIcon,
+  ViewOnceNudge,
+} from '@components';
 
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
@@ -13,6 +26,8 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import compressImageToMaxSize from '@utils/media/compressImageToMaxSize';
+import { CaptionFooterView } from '@navigation/flows/Common/MediaPicker/MediaPicker';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 
 const MediaCaptionScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -121,6 +136,27 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
       </Pressable>
     );
   };
+  const [showViewOnceModal, setShowViewOnceModal] = useState(false);
+  const { data: initData } = useFetchInitData();
+  const { mutate } = useInitDataMutation();
+  const hasShownNudgeRef = useRef(false);
+
+  useEffect(() => {
+    const hasShownNudgeServer = initData?.userAppConfig?.viewOnceNudgeShown;
+    if (
+      hasShownNudgeServer === false &&
+      localImages.length > 0 &&
+      !hasShownNudgeRef.current
+    ) {
+      hasShownNudgeRef.current = true;
+      setShowViewOnceModal(true);
+      mutate({ viewOnceNudgeShown: true });
+    }
+  }, [initData?.userAppConfig?.viewOnceNudgeShown, mutate, localImages.length]);
+
+  const handleCloseViewOnceModal = useCallback(() => {
+    setShowViewOnceModal(false);
+  }, []);
 
   return (
     <ScreenFrame colors={gradients.primaryBlack}>
@@ -146,7 +182,12 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
             source={{ uri: localImages[focusedIndex] }}
             style={styles.mainImage}
           />
-          <View style={[styles.chatInputWrapper, { paddingBottom: bottom }]}>
+          <View
+            style={[
+              styles.chatInputWrapper,
+              { paddingBottom: bottom + (Platform.OS == 'ios' ? 0 : 4) },
+            ]}
+          >
             <View style={styles.inputRow}>
               <ChatInputBox
                 ref={textInputRef}
@@ -164,7 +205,7 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
                     <ViewOnceIcon
                       isActive={isViewOnce}
                       isDisabled={localImages.length > 1}
-                      size={20}
+                      size={24}
                     />
                   </Pressable>
                 }
@@ -177,7 +218,10 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
                   }));
                 }}
               />
-              <IconButton
+              <TopNavIconButton
+                showShadow
+                withBackground
+                colorScheme="blue"
                 size="xl"
                 icon={
                   <FastImage
@@ -210,6 +254,16 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
           </View>
         </View>
       </KeyboardAdjustableFrame>
+      <ViewOnceNudge
+        isVisible={showViewOnceModal}
+        footerComponent={
+          <CaptionFooterView
+            handleSavePress={handleCloseViewOnceModal}
+            setIsViewOnce={handleCloseViewOnceModal}
+          />
+        }
+        onClose={handleCloseViewOnceModal}
+      />
     </ScreenFrame>
   );
 };

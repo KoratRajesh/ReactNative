@@ -1,5 +1,5 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   captionBar: {
@@ -11,6 +11,10 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     height: 48,
     paddingHorizontal: dimensions[3],
+  },
+  captionText: {
+    color: colors.typography.tDisabled,
+    flex: 1,
   },
   closeButton: {
     backgroundColor: colors.common.black,
@@ -25,7 +29,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.black,
     flexDirection: 'row',
     gap: dimensions[3],
-    paddingBottom: dimensions[6],
+    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
     paddingHorizontal: dimensions[2],
     paddingTop: dimensions[2],
   },
@@ -36,6 +40,21 @@ const styles = StyleSheet.create({
     marginBottom: dimensions[3],
     paddingHorizontal: dimensions[4],
   },
+  permissionInfo: {
+    alignItems: 'center',
+    flex: 1,
+    gap: dimensions[3],
+    height: '100%',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  saveButton: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+    position: 'absolute',
+    right: 20,
+  },
   sendButton: {
     alignItems: 'center',
     backgroundColor: colors.primary.yaleBlue,
@@ -44,9 +63,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 48,
   },
+  sendIcon: { height: 24, width: 24 },
   wrapper: {
     backgroundColor: colors.common.black,
     flex: 1,
+  },
+  zoomInstructionText: {
+    color: colors.typography.tDisabled,
+    height: 42,
+    paddingTop: 12,
+    textAlign: 'center',
   },
 });
 
