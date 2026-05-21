@@ -107,14 +107,6 @@ const useUpdateLastReadTimeMutation = ({
                   : false;
               shouldUpdateLastReadInfo =
                 msgCreatedAt > existingCreatedAt && !msgIsDeleted;
-              console.log(
-                '>>shouldUpdateLastReadtime',
-                shouldUpdateLastReadInfo,
-                lastMessageOfOtherUser,
-                chatRoomId,
-                otherUserId,
-                existingLastReadInfo
-              );
             } catch (error) {
               console.log('>>err', error);
             }

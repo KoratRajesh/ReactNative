@@ -1712,8 +1712,13 @@ const FooterComponent = React.memo(
                   {chatMessage.length == 0 ? (
                     <Pressable>
                       <ImageSendButton
+                        multiplePhotosEnabled={false}
+                        viewOnceEnabled={false}
                         onSend={(imagePath) => {
-                          sendImage(imagePath);
+                          const path = Array.isArray(imagePath)
+                            ? imagePath[0]
+                            : imagePath;
+                          if (path) sendImage(path);
                         }}
                       />
                     </Pressable>

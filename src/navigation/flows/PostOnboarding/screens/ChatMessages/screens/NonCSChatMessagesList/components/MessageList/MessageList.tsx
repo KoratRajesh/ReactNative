@@ -582,10 +582,10 @@ const MessageItem = React.memo(
     mostRecentDeliveredMessageId,
     lastReadTime,
   }: MessageItemProps) => {
-    console.log('>>mostRecentSeenMessageId', {
-      mostRecentSeenMessageId,
-      mostRecentDeliveredMessageId,
-    });
+    // console.log('>>mostRecentSeenMessageId', {
+    //   mostRecentSeenMessageId,
+    //   mostRecentDeliveredMessageId,
+    // });
     // Clone the message to avoid mutating the cached object
     const jsonMessage = useMemo(
       () => ({ ...item.jsonMessage } as ChatMessage),

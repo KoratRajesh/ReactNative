@@ -217,7 +217,16 @@ const InputBox = ({
         ref={textInputRef}
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
-            <ImageSendButton onSend={onPressImageSend} />
+            <ImageSendButton
+              multiplePhotosEnabled={false}
+              viewOnceEnabled={false}
+              onSend={(localImagePath) => {
+                const path = Array.isArray(localImagePath)
+                  ? localImagePath[0]
+                  : localImagePath;
+                if (path) onPressImageSend(path);
+              }}
+            />
             <GifSendButton
               chatRoomId={chatRoomId ?? ''}
               reply={replyDetails.message}
