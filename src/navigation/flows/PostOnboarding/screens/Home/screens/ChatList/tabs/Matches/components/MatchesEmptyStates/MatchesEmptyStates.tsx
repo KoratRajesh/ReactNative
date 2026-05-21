@@ -211,7 +211,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
 
   const onPressTryAiCompanion = useCallback(
     (from: 'button' | 'graphic') => {
-      logActionEvent('Try ai companion', {
+      logActionEvent('Try AI Companion', {
         from,
         has_schmooze_stories_chatroom: hasOutreach,
       });
