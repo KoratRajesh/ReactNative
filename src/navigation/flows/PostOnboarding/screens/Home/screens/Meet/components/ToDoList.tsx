@@ -54,7 +54,7 @@ const ToDoList = ({
 export default React.memo(ToDoList);
 
 const infoViewBg = '#EDF6FD14';
-const greenBg = '#82A90C';
+const greenBg = '#19784A';
 const borderColor = '#D6E5EF80';
 
 const styles = StyleSheet.create({

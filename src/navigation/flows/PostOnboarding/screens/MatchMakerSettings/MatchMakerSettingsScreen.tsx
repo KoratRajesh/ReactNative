@@ -1,5 +1,4 @@
 import {
-  BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
   CenterModal,
@@ -12,6 +11,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
+import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
@@ -23,6 +23,9 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LanguageSelectorModal } from '@navigation/flows/Common/ScreenWrappers/VoiceInputWrapper/components';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { primitiveStorage } from '@storage';
+import { MetaInfoStorageKeys } from '@storage/keys';
+import { convertBase100ToHex } from '@utils';
 import { memo, useCallback, useRef, useState } from 'react';
 import {
   Pressable,
@@ -61,7 +64,24 @@ const MatchMakerSettingsScreen = ({ navigation }: Props) => {
       onSuccess: () => setLanguageModalVisible(false),
     });
 
-  const { mutateAsync: resetInputMutation } = useOracleResetInputMutation({});
+  const { mutate: resetInputMutation } = useOracleResetInputMutation({
+    onSuccess: () => {
+      primitiveStorage.delete(MetaInfoStorageKeys.MatchMakerLastUsedCta);
+      Toast.show({
+        type: 'successToast',
+        text1: "Riya's memory has been reset",
+        text2: 'Start a new conversation to help Riya learn about you again',
+      });
+      navigation.goBack();
+    },
+    onError: () => {
+      Toast.show({
+        type: 'warningToast',
+        text1: 'Something went wrong',
+        text2: 'Please try again',
+      });
+    },
+  });
 
   const eraseModalRef = useRef<CenterModalRef>(null);
   const [memoryToErase, setMemoryToErase] = useState<string | null>(null);
@@ -130,11 +150,12 @@ const MatchMakerSettingsScreen = ({ navigation }: Props) => {
         style={{ backgroundColor: colors.primary.blueShadesBlue_0, flex: 1 }}
       >
         <View style={[styles.header, { paddingTop: top + dimensions[3] }]}>
-          <Pressable hitSlop={12} onPress={() => navigation.goBack()}>
-            <BackWithShaftIcon
-              color={colors.common.white}
-              size={dimensions[5]}
-            />
+          <Pressable
+            hitSlop={12}
+            style={styles.headerIcon}
+            onPress={() => navigation.goBack()}
+          >
+            <BackWithShaft color={colors.common.white} size={16} />
           </Pressable>
           <StyledText style={styles.headerTitle} variant="b-ultra">
             Matchmaker settings
@@ -161,13 +182,14 @@ const MatchMakerSettingsScreen = ({ navigation }: Props) => {
               <View
                 key={index}
                 style={{
-                  padding: dimensions[2],
+                  padding: dimensions[3],
                   backgroundColor: colors.others.black40,
                   marginTop: dimensions[4],
                   borderRadius: borderRadii.sm,
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: dimensions[2],
+                  justifyContent: 'space-between',
                 }}
               >
                 <StyledText
@@ -196,7 +218,7 @@ const MatchMakerSettingsScreen = ({ navigation }: Props) => {
             </View>
           </View>
           <View style={{ marginHorizontal: dimensions[5] }}>
-            <Divider color={colors.primary.blueShadesBlue_1} />
+            <Divider color={colors.primary.blueShadesBlue_1} opacity={0.3} />
           </View>
           <View style={styles.optionsSection}>
             <Pressable style={styles.optionRow} onPress={onPressLanguage}>
@@ -249,8 +271,7 @@ const MatchMakerSettingsScreen = ({ navigation }: Props) => {
               {`Erase this from ${'Riya'}'s memory?`}
             </StyledText>
             <StyledText style={styles.eraseBody} variant="b2-m">
-              {`This will affect how Riya picks profiles for you. You will need to restart the conversation to share similar details with
-              Riya again.`}
+              {`This will affect how Riya picks profiles for you. You will need to restart the conversation to share similar details with Riya again.`}
             </StyledText>
             <View style={styles.eraseActions}>
               <Pressable style={styles.eraseKeepBtn} onPress={onCancelErase}>
@@ -311,10 +332,11 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.primary.blueShadesBlue_1,
     height: 1,
+    opacity: 0.3,
   },
   eraseActions: {
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[4],
     marginTop: dimensions[5],
   },
   eraseBody: {
@@ -334,7 +356,7 @@ const styles = StyleSheet.create({
   },
   eraseModal: {
     alignItems: 'center',
-    padding: dimensions[5],
+    padding: dimensions[2],
   },
   eraseRemoveBtn: {
     alignItems: 'center',
@@ -356,6 +378,15 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[4],
   },
+  headerIcon: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    borderColor: colors.common.white + convertBase100ToHex(20),
+    borderRadius: borderRadii.full,
+    borderWidth: 1,
+    height: dimensions[8],
+    justifyContent: 'center',
+  },
   headerSpacer: {
     width: 16,
   },
@@ -368,7 +399,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[4],
     marginHorizontal: dimensions[4],
     marginTop: dimensions[4],
-    paddingHorizontal: dimensions[4],
+    // paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[4],
   },
   memorySectionHeader: {

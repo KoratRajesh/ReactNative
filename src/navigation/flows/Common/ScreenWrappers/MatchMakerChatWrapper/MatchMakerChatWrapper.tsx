@@ -5,10 +5,10 @@ import {
   LockIcon,
   MicOnIcon,
   ScreenFrame,
-  SendIcon,
   Show,
   StyledText,
 } from '@components';
+import BackWithShaft from '@components/oasis/Icon/BackWithShaft';
 import { LeftAngleTriangle2 } from '@components/shapes/Triangle/Triangle';
 import FastImage, { Source } from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
@@ -38,6 +38,7 @@ import Animated, {
   FadeIn,
   FadeOut,
   LinearTransition,
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -48,6 +49,7 @@ import Video, { ResizeMode } from 'react-native-video';
 import VoiceMessageBar from './components/VoiceMessageBar';
 import styles from './styles';
 import { Props } from './types';
+
 const thinkingPhrases = [
   'Riya is thinking',
   'Riya is understanding',
@@ -63,7 +65,7 @@ type MatchMakerChatListItem = {
   senderAvatar?: Source;
 };
 
-const leftTriangle = <LeftAngleTriangle2 color={'#264A67'} size={12} />;
+const leftTriangle = <LeftAngleTriangle2 color={'#213443'} size={12} />;
 const rightTriangle = <LeftAngleTriangle2 color={'#050505'} size={12} />;
 
 const MatchMakerChatWrapper = ({
@@ -291,6 +293,7 @@ const MatchMakerChatWrapper = ({
 
   const [chatMessage, setChatMessage] = useState('');
   const [showVoiceBar, setShowVoiceBar] = useState(false);
+  const [voiceBarMounted, setVoiceBarMounted] = useState(false);
 
   const scrollToEnd = useCallback((animated = true) => {
     setTimeout(() => {
@@ -309,7 +312,7 @@ const MatchMakerChatWrapper = ({
     <View style={styles.headerView}>
       <View style={styles.headerTitleWrap}>
         <StyledText style={styles.headerTitle} variant="c1-m">
-          Quick things to know:
+          Things to know:
         </StyledText>
         <Pressable onPress={onPressCloseHeader}>
           <CrossIcon color={colors.divider.dividerGreenDiv} size={16} />
@@ -353,6 +356,43 @@ const MatchMakerChatWrapper = ({
 
   const animatedProgressStyle = useAnimatedStyle(() => ({
     width: `${progress.value}%`,
+  }));
+
+  // ── Voice / chat input cross-fade ──────────────────────────────────────────
+
+  const voiceBarOpacity = useSharedValue(0);
+  const voiceBarY = useSharedValue(14);
+  const chatInputOpacity = useSharedValue(1);
+  const chatInputY = useSharedValue(0);
+
+  useEffect(() => {
+    if (showVoiceBar) {
+      chatInputOpacity.value = 0;
+      chatInputY.value = -8;
+      voiceBarOpacity.value = 0;
+      voiceBarY.value = 14;
+      setVoiceBarMounted(true);
+      voiceBarOpacity.value = withTiming(1, { duration: 220 });
+      voiceBarY.value = withTiming(0, { duration: 220 });
+    } else {
+      chatInputOpacity.value = withTiming(1, { duration: 220 });
+      chatInputY.value = withTiming(0, { duration: 220 });
+      voiceBarOpacity.value = withTiming(0, { duration: 180 }, () => {
+        runOnJS(setVoiceBarMounted)(false);
+      });
+      voiceBarY.value = withTiming(10, { duration: 180 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showVoiceBar]);
+
+  const voiceBarAnimStyle = useAnimatedStyle(() => ({
+    opacity: voiceBarOpacity.value,
+    transform: [{ translateY: voiceBarY.value }],
+  }));
+
+  const chatInputAnimStyle = useAnimatedStyle(() => ({
+    opacity: chatInputOpacity.value,
+    transform: [{ translateY: chatInputY.value }],
   }));
 
   const analysingPreferenceView = () => (
@@ -543,10 +583,12 @@ const MatchMakerChatWrapper = ({
             <View style={[styles.header, headerWrapper]}>
               <View style={styles.headerWrapper}>
                 <Pressable
-                  style={styles.closeButton}
-                  onPress={() => onPressEndCall(false)}
+                  style={styles.headerIcon}
+                  onPress={() => {
+                    onPressEndCall(false);
+                  }}
                 >
-                  <CrossIcon color={colors.common.white} size={dimensions[5]} />
+                  <BackWithShaft color={colors.common.white} size={16} />
                 </Pressable>
                 <StyledText style={styles.title}>{title}</StyledText>
               </View>
@@ -572,51 +614,50 @@ const MatchMakerChatWrapper = ({
                 when={showAnalyse}
                 fallback={
                   <View style={styles.footer}>
-                    {showVoiceBar ? (
-                      <VoiceMessageBar
-                        onDelete={() => setShowVoiceBar(false)}
-                        onSendSuccess={(url) => {
-                          console.log('Audio uploaded to AWS:', url);
-                          setShowVoiceBar(false);
-                        }}
-                      />
-                    ) : (
-                      <View
-                        style={{
+                    {voiceBarMounted ? (
+                      <Animated.View
+                        style={[StyleSheet.absoluteFill, voiceBarAnimStyle]}
+                      >
+                        <VoiceMessageBar
+                          onDelete={() => setShowVoiceBar(false)}
+                          onSendSuccess={(url) => {
+                            console.log('Audio uploaded to AWS:', url);
+                            setShowVoiceBar(false);
+                          }}
+                        />
+                      </Animated.View>
+                    ) : null}
+                    <Animated.View
+                      pointerEvents={showVoiceBar ? 'none' : 'auto'}
+                      style={[
+                        {
                           flexDirection: 'row',
                           alignItems: 'center',
                           gap: dimensions[3],
+                          width: '100%',
+                        },
+                        chatInputAnimStyle,
+                      ]}
+                    >
+                      <ChatInputBox
+                        ref={textInputRef}
+                        placeholder="Write answer"
+                        onChangeText={handleChangeChatMessage}
+                        onSend={onPressSend}
+                      />
+                      <Pressable
+                        hitSlop={8}
+                        style={styles.sendButton}
+                        onPress={() => {
+                          Haptics.impactAsync(
+                            Haptics.ImpactFeedbackStyle.Medium
+                          );
+                          setShowVoiceBar(true);
                         }}
                       >
-                        <View style={{ flex: 1 }}>
-                          <ChatInputBox
-                            ref={textInputRef}
-                            placeholder="Write answer"
-                            onChangeText={handleChangeChatMessage}
-                            onSend={onPressSend}
-                          />
-                        </View>
-                        <View>
-                          <Pressable
-                            hitSlop={8}
-                            style={styles.sendButton}
-                            onPress={() => setShowVoiceBar(true)}
-                          >
-                            <MicOnIcon color={colors.common.white} size={26} />
-                          </Pressable>
-                          <Pressable
-                            style={styles.sendButton}
-                            onPress={onPressSend}
-                          >
-                            <SendIcon
-                              color={colors.common.white}
-                              fillColor={colors.divider.dividerBlueDiv}
-                              size={26}
-                            />
-                          </Pressable>
-                        </View>
-                      </View>
-                    )}
+                        <MicOnIcon color={colors.common.white} size={26} />
+                      </Pressable>
+                    </Animated.View>
                   </View>
                 }
               >
@@ -672,16 +713,15 @@ const MatchMakerChatWrapper = ({
         <ChatExitConfirmation
           isVisible={showChatExitSheet}
           secondayCtaPressed={onPressSaveMyResponses}
-          primaryCtaPressed={(reason) => {
+          primaryCtaPressed={() => {
             setShowChatExitSheet(false);
-            if (reason === 'Facing technical issues') {
-              endChatAfterFeedbackRef.current = true;
-              feedbackSheetRef.current?.present();
-            } else {
-              onPressSaveMyResponses();
-            }
+            onPressSaveMyResponses();
           }}
           onClose={onPressKeepTalking}
+          onTechnicalIssuePressed={() => {
+            endChatAfterFeedbackRef.current = true;
+            feedbackSheetRef.current?.present();
+          }}
         />
         <BottomSheet ref={feedbackSheetRef}>
           <PIAccuracyFeedbackSheet
@@ -741,7 +781,6 @@ const TypingMessage = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [message, isAI, isLast, isAnalysing]);
-
   return (
     <StyledText
       variant="b2"

@@ -10,6 +10,7 @@ import {
   StyledText,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const REASONS = [
   { id: 1, title: 'I’m busy & will chat later' },
@@ -23,6 +24,7 @@ type Props = {
   primaryCtaPressed: (reason: string) => void;
   secondayCtaPressed: () => void;
   onClose: () => void;
+  onTechnicalIssuePressed: () => void;
 };
 
 const CallDisconnectReasonBottomSheet = ({
@@ -30,6 +32,7 @@ const CallDisconnectReasonBottomSheet = ({
   primaryCtaPressed,
   secondayCtaPressed,
   onClose,
+  onTechnicalIssuePressed,
 }: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -67,10 +70,13 @@ const CallDisconnectReasonBottomSheet = ({
         <Pressable style={styles.keepTalking} onPress={onClose}>
           <View
             style={{
-              borderWidth: 1,
-              borderColor: colors.divider.dividerBlueDiv,
-              padding: dimensions[1],
+              alignItems: 'center',
+              aspectRatio: 1,
+              borderColor: colors.common.white + convertBase100ToHex(20),
               borderRadius: borderRadii.full,
+              borderWidth: 1,
+              height: dimensions[8],
+              justifyContent: 'center',
             }}
           >
             <CrossIcon color={colors.background.tidalGreen} />
@@ -81,22 +87,45 @@ const CallDisconnectReasonBottomSheet = ({
         </Pressable>
         <View style={styles.sheet}>
           <StyledText style={styles.title} variant="h3">
-            You are ending this call early. Let us know why?
+            You are ending this chat early. Let us know why?
           </StyledText>
 
           {REASONS.map((reason, index) => (
             <View key={reason.id}>
               <Pressable
                 style={styles.row}
-                onPress={() => setSelectedId(reason.id)}
+                onPress={() => {
+                  if (reason.id === 4) {
+                    onClose();
+                    onTechnicalIssuePressed();
+                    return;
+                  }
+                  setSelectedId(reason.id);
+                }}
               >
-                <Radio isSelected={selectedId === reason.id} />
-                <StyledText style={styles.reasonText} variant="b1-m">
+                <Radio
+                  isSelected={selectedId === reason.id}
+                  color={
+                    selectedId === reason.id
+                      ? colors.background.tidalGreen
+                      : undefined
+                  }
+                />
+                <StyledText
+                  variant="b1-m"
+                  style={{
+                    ...styles.reasonText,
+                    color:
+                      selectedId === reason.id
+                        ? colors.background.tidalGreen
+                        : colors.common.white,
+                  }}
+                >
                   {reason.title}
                 </StyledText>
               </Pressable>
               {index < REASONS.length - 1 && (
-                <Divider color={colors.divider.dividerBlueDiv} />
+                <Divider color={colors.divider.dividerBlueDiv} opacity={0.1} />
               )}
             </View>
           ))}

@@ -5,10 +5,12 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
-import { StyleSheet, View } from 'react-native';
-import { colors, dimensions, GTMaruFont } from '@foundation';
-import { memo, useEffect, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
+import { primitiveStorage } from '@storage';
+import { MetaInfoStorageKeys } from '@storage/keys';
+import { memo, useEffect, useState } from 'react';
+import { ImageBackground, StyleSheet, View } from 'react-native';
 import ToDoList from './ToDoList';
 
 const MeetFooterVoiceCard = ({
@@ -18,7 +20,6 @@ const MeetFooterVoiceCard = ({
   isCaptureAboutMe,
   isAnyAboutMeData,
   isAnyIdealMatchData,
-  matchmakerTextVariant,
 }: {
   onPressCall: (type: 'ideal_match' | 'about_me') => void;
   onPressChat: (type: 'ideal_match' | 'about_me') => void;
@@ -29,6 +30,25 @@ const MeetFooterVoiceCard = ({
   onSelectChip?: (type: 'ideal_match' | 'about_me') => void;
   matchmakerTextVariant: string;
 }) => {
+  const [lastUsedCta, setLastUsedCta] = useState<'chat' | 'call' | undefined>(
+    primitiveStorage.getString(MetaInfoStorageKeys.MatchMakerLastUsedCta) as
+      | 'chat'
+      | 'call'
+      | undefined
+  );
+
+  useEffect(() => {
+    const listener = primitiveStorage.addOnValueChangedListener((key) => {
+      if (key === MetaInfoStorageKeys.MatchMakerLastUsedCta) {
+        setLastUsedCta(
+          primitiveStorage.getString(
+            MetaInfoStorageKeys.MatchMakerLastUsedCta
+          ) as 'chat' | 'call' | undefined
+        );
+      }
+    });
+    return () => listener.remove();
+  }, []);
   const [selectedChip, setSelectedChip] = useState<'ideal_match' | 'about_me'>(
     isCaptureIdealMatch ? 'ideal_match' : 'about_me'
   );
@@ -47,15 +67,16 @@ const MeetFooterVoiceCard = ({
   const showResumeAboutMe = isAnyAboutMeData && isCaptureAboutMe;
   const showResumeIdealMatch = isAnyIdealMatchData && isCaptureIdealMatch;
   const showResume = showResumeAboutMe || showResumeIdealMatch;
-  const button1Title = 'Chat';
-  const button2Title = matchmakerTextVariant === 'B' ? 'Call her' : 'Talk';
+  const button1Title = showResume && lastUsedCta === 'chat' ? 'Resume' : 'Chat';
+  const button2Title = showResume && lastUsedCta === 'call' ? 'Resume' : 'Call';
 
   const title = showResumeAboutMe
-    ? 'Looks like you didn’t finish. Complete chat to get BEST Match'
+    ? 'Want to find your best match? '
     : showResumeIdealMatch
-    ? `Just a few more answers to unlock your matches`
-    : `Now tell Riya about your ideal match`;
+    ? `Now let’s talk about your ideal match`
+    : `Now let’s talk about you`;
 
+  const subTitle = showResumeAboutMe ? 'Let’s continue our chat!' : '';
   const infoList = [
     { title: 'Start talking', isCompleted: true },
     { title: 'Complete the call', isCompleted: false },
@@ -63,10 +84,14 @@ const MeetFooterVoiceCard = ({
   ];
 
   const onChatPress = () => {
+    primitiveStorage.set(MetaInfoStorageKeys.MatchMakerLastUsedCta, 'chat');
+    setLastUsedCta('chat');
     onPressChat(selectedChip);
   };
 
   const onCallPress = () => {
+    primitiveStorage.set(MetaInfoStorageKeys.MatchMakerLastUsedCta, 'call');
+    setLastUsedCta('call');
     onPressCall(selectedChip);
   };
 
@@ -75,15 +100,21 @@ const MeetFooterVoiceCard = ({
       <View style={styles.arrowDivider}>
         <ArrowDivider width={150} />
       </View>
-      <View style={styles.contentWrap}>
+      <ImageBackground
+        source={require('@images/common/match-maker-background.webp')}
+        style={styles.contentWrap}
+        imageStyle={{
+          borderRadius: borderRadii['2xl'],
+        }}
+      >
         <View style={styles.coachContainer}>
           <FastImage
             resizeMode="contain"
-            source={require('@images/common/riya-beta.webp')}
+            source={require('@images/common/match_maker_profile_picture.webp')}
             style={styles.coachImage}
           />
           <StyledText
-            variant="h3"
+            variant="b1-m"
             style={{
               fontSize: showResume ? 14 : 17,
               color: colors.typography.tDisabled,
@@ -92,6 +123,12 @@ const MeetFooterVoiceCard = ({
             }}
           >
             {title}
+            <StyledText
+              style={{ color: colors.background.tidalGreen }}
+              variant="b1-m"
+            >
+              {subTitle}
+            </StyledText>
           </StyledText>
         </View>
         {showResume ? <ToDoList list={infoList} /> : null}
@@ -99,29 +136,31 @@ const MeetFooterVoiceCard = ({
           <View style={styles.buttonRow}>
             <View style={styles.buttonItem}>
               <PrimaryButton
+                noShadow
                 borderWidth={0}
-                icon={<ChatIcon color={colors.primary.yaleBlue} size={16} />}
+                icon={<ChatIcon color={colors.common.white} size={16} />}
                 label={button1Title}
-                size="md"
-                style={{ gap: 6 }}
-                variant="white"
+                size="mdLgStreach"
+                style={styles.buttonGap}
+                variant="whiteTranslucent"
                 onPress={onChatPress}
               />
             </View>
             <View style={styles.buttonItem}>
               <PrimaryButton
+                noShadow
                 borderWidth={0}
                 icon={<PhoneIcon />}
                 label={button2Title}
-                size="md"
-                style={{ gap: 6 }}
-                variant="aquaGreen"
+                size="mdLgStreach"
+                style={styles.buttonGap}
+                variant="aquaGreenTranslucent"
                 onPress={onCallPress}
               />
             </View>
           </View>
         </View>
-      </View>
+      </ImageBackground>
     </View>
   );
 };
@@ -132,7 +171,7 @@ const styles = StyleSheet.create({
   arrowDivider: {
     alignItems: 'center',
     opacity: 0.5,
-    paddingBottom: dimensions[5],
+    paddingBottom: dimensions[6],
   },
   buttonContainer: {
     borderColor: colors.primary.blueShadesBlue_0,
@@ -146,32 +185,36 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  buttonGap: { gap: 6 },
   buttonItem: { flex: 1 },
   buttonRow: {
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[3],
   },
   coachContainer: {
     gap: dimensions[5],
   },
   coachImage: {
     alignSelf: 'center',
-    aspectRatio: 1,
-    height: 60,
+    aspectRatio: 96 / 80,
+    borderRadius: borderRadii.lg,
+    height: 96,
   },
   contentWrap: {
-    backgroundColor: colors.typography.vampireBlack,
-    borderRadius: 20,
-    borderTopLeftRadius: 40,
-    borderTopRightRadius: 40,
+    borderColor: colors.primary.blueShadesBlue_1,
+    borderRadius: borderRadii['2xl'],
     borderWidth: 1,
     gap: dimensions[5],
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
-    paddingBottom: 84,
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[5],
     padding: dimensions[4],
+    paddingBottom: 84,
+    paddingTop: dimensions[6],
   },
-  wrapper: { flex: 1, gap: 8, paddingVertical: dimensions[3] },
+  wrapper: {
+    flex: 1,
+    gap: 8,
+    overflow: 'hidden',
+    paddingVertical: dimensions[3],
+  },
 });

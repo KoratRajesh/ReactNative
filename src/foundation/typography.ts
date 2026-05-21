@@ -199,6 +199,12 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 12,
   },
+  'h-pro': {
+    fontSize: 16.95,
+    fontFamily: GTMaruFont.Bold,
+    letterSpacing: 0,
+    lineHeight: 23.93,
+  },
   'h-ultra': {
     fontSize: 28,
     fontFamily: GTMaruFont.Black,

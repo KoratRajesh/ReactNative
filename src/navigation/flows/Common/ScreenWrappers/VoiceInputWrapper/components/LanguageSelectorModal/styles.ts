@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
-    paddingVertical: dimensions[3],
+    paddingVertical: dimensions[4],
   },
   othersNotice: {
     backgroundColor: colors.common.black,
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',
-    paddingBottom: dimensions[7],
+    paddingBottom: dimensions[10],
     paddingHorizontal: dimensions[5],
   },
 });

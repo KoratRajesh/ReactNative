@@ -359,6 +359,7 @@ export type ProfileRaw = {
   revealed: boolean;
   pronouns: string[];
   location_text: string;
+  pov: string;
 };
 export type GlobalAISerchHistoryResponseRaw = {
   search_history: SearchHistoryRaw[];

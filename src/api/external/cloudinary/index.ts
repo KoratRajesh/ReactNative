@@ -1,2 +1,2 @@
 export { uploadInstagramImageToCloudinary } from './cloudinary';
-export { uploadImageToS3 } from './s3';
+export { uploadAudioToS3, uploadImageToS3 } from './s3';

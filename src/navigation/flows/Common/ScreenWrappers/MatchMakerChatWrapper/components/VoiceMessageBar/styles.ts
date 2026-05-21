@@ -1,20 +1,22 @@
-import { borderRadii, colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-
-const PILL_BG = colors.primary.blueShadesBlue_1; // #0D3B5C
 
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 10,
+    justifyContent: 'space-between',
     paddingHorizontal: 4,
     paddingVertical: 6,
     width: '100%',
   },
+  dimmed: {
+    opacity: 0.4,
+  },
   pauseButton: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_2,
+    backgroundColor: colors.primary.blueShadesBlue_0,
     borderRadius: borderRadii.full,
     height: 36,
     justifyContent: 'center',
@@ -22,30 +24,21 @@ const styles = StyleSheet.create({
   },
   pill: {
     alignItems: 'center',
-    backgroundColor: PILL_BG,
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.full,
-    flex: 1,
     flexDirection: 'row',
     gap: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 6,
+    padding: dimensions[2],
+    width: 183,
   },
   sideButton: {
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 28,
   },
-  testButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
   timer: {
-    color: colors.common.white,
+    color: colors.primary.blueShadesBlue_8,
     minWidth: 34,
-  },
-  dimmed: {
-    opacity: 0.4,
   },
   waveBar: {
     backgroundColor: colors.common.white,

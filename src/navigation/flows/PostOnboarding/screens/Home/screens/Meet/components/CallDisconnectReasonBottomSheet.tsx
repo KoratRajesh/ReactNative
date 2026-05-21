@@ -25,6 +25,7 @@ type Props = {
   primaryCtaPressed: (reason: string) => void;
   secondayCtaPressed: () => void;
   onClose: () => void;
+  onTechnicalIssuePressed: () => void;
 };
 
 const CallDisconnectReasonBottomSheet = ({
@@ -32,6 +33,7 @@ const CallDisconnectReasonBottomSheet = ({
   primaryCtaPressed,
   secondayCtaPressed,
   onClose,
+  onTechnicalIssuePressed,
 }: Props) => {
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -61,7 +63,6 @@ const CallDisconnectReasonBottomSheet = ({
     },
     [getLabel]
   );
-  console.log('>>selectedId', selectedId, getLabel(selectedId));
   return (
     <Modal
       statusBarTranslucent
@@ -95,15 +96,38 @@ const CallDisconnectReasonBottomSheet = ({
             <View key={reason.id}>
               <Pressable
                 style={styles.row}
-                onPress={() => setSelectedId(reason.id)}
+                onPress={() => {
+                  if (reason.id === 5) {
+                    onClose();
+                    onTechnicalIssuePressed();
+                    return;
+                  }
+                  setSelectedId(reason.id);
+                }}
               >
-                <Radio isSelected={selectedId === reason.id} />
-                <StyledText style={styles.reasonText} variant="b1-m">
+                <Radio
+                  color={
+                    selectedId === reason.id
+                      ? colors.background.tidalGreen
+                      : undefined
+                  }
+                  isSelected={selectedId === reason.id}
+                />
+                <StyledText
+                  variant="b1-m"
+                  style={{
+                    ...styles.reasonText,
+                    color:
+                      selectedId === reason.id
+                        ? colors.background.tidalGreen
+                        : colors.common.white,
+                  }}
+                >
                   {reason.title}
                 </StyledText>
               </Pressable>
               {index < REASONS.length - 1 && (
-                <Divider color={colors.divider.dividerBlueDiv} />
+                <Divider color={colors.divider.dividerBlueDiv} opacity={0.1} />
               )}
             </View>
           ))}

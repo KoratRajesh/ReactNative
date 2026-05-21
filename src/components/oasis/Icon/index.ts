@@ -124,6 +124,7 @@ export { default as QuestionmarkIcon } from './Questionmark';
 export { default as ExitIcon } from './ExitIcon';
 
 export { default as GalleryIcon } from './Gallery';
+export { default as GreenTickIcon } from './GreenTick/GreenTickIcon';
 export { default as CameraIcon } from './Camera';
 export * from './utils';
 

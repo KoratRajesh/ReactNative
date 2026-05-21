@@ -317,7 +317,7 @@ const PovCards = memo(
         return (
           <ImageBackground
             imageStyle={{ borderRadius: borderRadii.md }}
-            source={require('@images/common/match-maker-background.webp')}
+            source={require('@images/common/riya-pov-bg.webp')}
             style={{
               flex: 1,
               alignItems: 'center',

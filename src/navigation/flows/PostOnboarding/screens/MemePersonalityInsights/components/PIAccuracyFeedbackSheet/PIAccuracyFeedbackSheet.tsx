@@ -9,11 +9,12 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { colors, dimensions } from '@foundation';
 import { useKeyboardInsets } from '@hooks';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { TextInput } from 'react-native-gesture-handler';
+import { KeyboardAdjustableFrame } from '../../../ChatMessages/components';
 import TextArea from '../TextArea';
 import styles from './styles';
 import type { Props } from './types';
-import { KeyboardAdjustableFrame } from '../../../ChatMessages/components';
 
 const FEEDBACK_MAX_LENGTH: number = 200;
 // Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -48,7 +49,12 @@ const PIAccuracyFeedbackSheet = ({
     Keyboard.dismiss();
     onSubmit(feedback);
   };
-
+  const textAreaRef = useRef<TextInput | null>(null);
+  useEffect(() => {
+    setTimeout(() => {
+      textAreaRef.current?.focus();
+    }, 1000);
+  }, []);
   const feedbackUi = (
     <Animated.View style={[styles.bottomSheet, animatedPaddingStyle]}>
       <View style={styles.bottomSheetContent}>
@@ -80,7 +86,7 @@ const PIAccuracyFeedbackSheet = ({
         </View>
         <View style={styles.bottomSheetBodyWrapper}>
           <TextArea
-            autoFocus
+            ref={textAreaRef}
             multiline
             blurOnSubmit={false}
             maxLength={FEEDBACK_MAX_LENGTH}

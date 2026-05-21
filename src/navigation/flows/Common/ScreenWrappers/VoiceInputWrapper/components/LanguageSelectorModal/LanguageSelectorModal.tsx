@@ -1,4 +1,4 @@
-import { PrimaryButton, StyledText } from '@components';
+import { LanguageIcon, PrimaryButton, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import React, { useEffect, useState } from 'react';
 import { Pressable, TouchableOpacity, View } from 'react-native';
@@ -63,10 +63,7 @@ const LanguageSelectorModal = React.memo(
           />
           <View>
             <View style={styles.header}>
-              <FastImage
-                source={require('@assets/images/user-profile-edit-screen/language.webp')}
-                style={styles.languageIcon}
-              />
+              <LanguageIcon color={colors.typography.tDisabled} />
               <StyledText style={styles.title}>
                 Select your preferred language
               </StyledText>
@@ -81,10 +78,10 @@ const LanguageSelectorModal = React.memo(
                       <View
                         style={{
                           paddingHorizontal: dimensions[4],
-
-                          height: 0.3,
+                          height: 1,
                           width: '100%',
-                          backgroundColor: colors.divider.dividerBlueDiv,
+                          backgroundColor: colors.primary.blueShadesBlue_1,
+                          opacity: 0.3,
                         }}
                       />
                     ) : null}
@@ -102,8 +99,13 @@ const LanguageSelectorModal = React.memo(
                         {isSelected ? <View style={styles.radioInner} /> : null}
                       </View>
                       <StyledText
-                        style={styles.languageLabelSelected}
                         variant="b1-m"
+                        style={{
+                          ...styles.languageLabelSelected,
+                          color: isSelected
+                            ? colors.background.tidalGreen
+                            : colors.typography.typoWhite,
+                        }}
                       >
                         {language}
                       </StyledText>

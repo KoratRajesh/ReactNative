@@ -1,7 +1,8 @@
+import { uploadAudioToS3 } from '@api';
 import { DeleteIcon, PauseIcon, PlayIcon, StyledText } from '@components';
-import SpeakerIcon from '@components/oasis/Icon/Speaker/SpeakerIcon';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { Audio } from 'expo-av';
+import * as Haptics from 'expo-haptics';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,42 +15,29 @@ import {
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import styles from './styles';
 
-const BAR_PHASES = [0, 0.8, 1.6, 2.4, 3.2, 0.4, 1.2, 2.0, 2.8, 0.6, 1.4, 2.2];
+const BAR_COUNT = 12;
 const MIN_BAR_H = 4;
 const MAX_BAR_H = 22;
+const RECORDING_OPTIONS = {
+  ...Audio.RecordingOptionsPresets.HIGH_QUALITY,
+  isMeteringEnabled: true,
+};
 
 // ─── Animated waveform bar ────────────────────────────────────────────────────
 
-const AnimatedBar = ({ phase, isPaused }: { phase: number; isPaused: boolean }) => {
-  const barHeight = useSharedValue(MIN_BAR_H + (MAX_BAR_H - MIN_BAR_H) * 0.5);
+const AnimatedBar = ({ height }: { height: number }) => {
+  const barH = useSharedValue(height);
 
   useEffect(() => {
-    const halfRange = (MAX_BAR_H - MIN_BAR_H) / 2;
-    const mid = MIN_BAR_H + halfRange;
-    const peak = Math.min(MAX_BAR_H, mid + halfRange * Math.abs(Math.sin(phase)));
-    const trough = Math.max(MIN_BAR_H, mid - halfRange * Math.abs(Math.cos(phase)));
-    const upDuration = 300 + Math.abs(Math.sin(phase * 1.3)) * 200;
-    const downDuration = 300 + Math.abs(Math.cos(phase * 0.9)) * 200;
+    barH.value = withTiming(height, { duration: 80 });
+  }, [height, barH]);
 
-    if (!isPaused) {
-      barHeight.value = withRepeat(
-        withSequence(
-          withTiming(peak, { duration: upDuration }),
-          withTiming(trough, { duration: downDuration })
-        ),
-        -1
-      );
-    }
-  }, [isPaused, barHeight, phase]);
-
-  const animStyle = useAnimatedStyle(() => ({ height: barHeight.value }));
+  const animStyle = useAnimatedStyle(() => ({ height: barH.value }));
   return <Animated.View style={[styles.waveBar, animStyle]} />;
 };
 
@@ -64,25 +52,6 @@ const SendArrowIcon = () => (
   </Svg>
 );
 
-// ─── AWS upload stub ──────────────────────────────────────────────────────────
-
-async function uploadAudioToAWS(uri: string): Promise<string> {
-  const formData = new FormData();
-  formData.append('file', {
-    uri,
-    type: 'audio/m4a',
-    name: `voice-${Date.now()}.m4a`,
-  } as unknown as Blob);
-
-  // TODO: replace with real presigned-URL flow
-  // const { uploadUrl, publicUrl } = await api.getAudioUploadUrl();
-  // await fetch(uploadUrl, { method: 'PUT', body: formData });
-  // return publicUrl;
-
-  await new Promise((res) => setTimeout(res, 600));
-  return `https://schmooze-audio.s3.amazonaws.com/voice-messages/${Date.now()}.m4a`;
-}
-
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface VoiceMessageBarProps {
@@ -90,25 +59,23 @@ export interface VoiceMessageBarProps {
   onSendSuccess?: (url: string) => void;
 }
 
-type Status = 'idle' | 'recording' | 'paused' | 'previewing' | 'preview_paused' | 'uploading';
+type Status = 'idle' | 'recording' | 'paused' | 'uploading';
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
   const [status, setStatus] = useState<Status>('idle');
   const [elapsed, setElapsed] = useState(0);
+  const [barHeights, setBarHeights] = useState<number[]>(() =>
+    Array(BAR_COUNT).fill(MIN_BAR_H)
+  );
 
   const recordingRef = useRef<Audio.Recording | null>(null);
-  const soundRef = useRef<Audio.Sound | null>(null);
-  const previewUriRef = useRef<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const isRecording = status === 'recording';
   const isPaused = status === 'paused';
-  const isPreviewing = status === 'previewing';
-  const isPreviewPaused = status === 'preview_paused';
   const isUploading = status === 'uploading';
-  const inPreviewMode = isPreviewing || isPreviewPaused;
 
   // ── Timer ──────────────────────────────────────────────────────────────────
 
@@ -140,7 +107,9 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
         {
           text: 'Settings',
           onPress: () =>
-            Platform.OS === 'ios' ? Linking.openURL('app-settings:') : Linking.openSettings(),
+            Platform.OS === 'ios'
+              ? Linking.openURL('app-settings:')
+              : Linking.openSettings(),
         },
       ]
     );
@@ -156,10 +125,13 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
       const granted = await requestPermission();
       if (!granted || !mounted) return;
 
-      await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
 
       const { recording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY
+        RECORDING_OPTIONS
       );
 
       if (!mounted) {
@@ -168,6 +140,18 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
       }
 
       recordingRef.current = recording;
+
+      // Drive bar heights from real-time microphone metering
+      recording.setOnRecordingStatusUpdate((s) => {
+        if (!s.isRecording) return;
+        const db = s.metering ?? -160;
+        // Map -60 dB (near-silence) → MIN_BAR_H, -5 dB (loud) → MAX_BAR_H
+        const normalized = Math.max(0, Math.min(1, (db + 60) / 55));
+        const h = MIN_BAR_H + normalized * (MAX_BAR_H - MIN_BAR_H);
+        setBarHeights((prev) => [...prev.slice(1), h]);
+      });
+      recording.setProgressUpdateInterval(100);
+
       setStatus('recording');
       startTimer();
     };
@@ -178,7 +162,6 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
       mounted = false;
       pauseTimer();
       recordingRef.current?.stopAndUnloadAsync().catch(() => {});
-      soundRef.current?.unloadAsync().catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -187,7 +170,7 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
 
   const handlePauseResume = useCallback(async () => {
     const rec = recordingRef.current;
-    if (!rec || isUploading || inPreviewMode) return;
+    if (!rec || isUploading) return;
 
     if (isRecording) {
       await rec.pauseAsync();
@@ -198,62 +181,8 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
       startTimer();
       setStatus('recording');
     }
-  }, [isRecording, isPaused, isUploading, inPreviewMode, pauseTimer, startTimer]);
-
-  // ── Test: stop recording → play back ──────────────────────────────────────
-
-  const handleTest = useCallback(async () => {
-    const rec = recordingRef.current;
-    if (!rec || isUploading || inPreviewMode) return;
-
-    pauseTimer();
-
-    // Stop recording to get the URI
-    await rec.stopAndUnloadAsync();
-    recordingRef.current = null;
-    const uri = rec.getURI();
-
-    if (!uri) {
-      console.error('No audio URI available for preview');
-      return;
-    }
-
-    previewUriRef.current = uri;
-
-    // Switch audio mode to playback
-    await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
-
-    const { sound } = await Audio.Sound.createAsync(
-      { uri },
-      { shouldPlay: true }
-    );
-
-    soundRef.current = sound;
-    setStatus('previewing');
-    setElapsed(0);
-
-    sound.setOnPlaybackStatusUpdate((playbackStatus) => {
-      if (!playbackStatus.isLoaded) return;
-      if (playbackStatus.didJustFinish) {
-        setStatus('preview_paused');
-      }
-    });
-  }, [isUploading, inPreviewMode, pauseTimer]);
-
-  // ── Pause / Resume playback ────────────────────────────────────────────────
-
-  const handlePlaybackPauseResume = useCallback(async () => {
-    const sound = soundRef.current;
-    if (!sound) return;
-
-    if (isPreviewing) {
-      await sound.pauseAsync();
-      setStatus('preview_paused');
-    } else if (isPreviewPaused) {
-      await sound.playAsync();
-      setStatus('previewing');
-    }
-  }, [isPreviewing, isPreviewPaused]);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  }, [isRecording, isPaused, isUploading, pauseTimer, startTimer]);
 
   // ── Delete ─────────────────────────────────────────────────────────────────
 
@@ -261,50 +190,30 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
     pauseTimer();
     await recordingRef.current?.stopAndUnloadAsync().catch(() => {});
     recordingRef.current = null;
-    await soundRef.current?.unloadAsync().catch(() => {});
-    soundRef.current = null;
-    previewUriRef.current = null;
     onDelete();
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   }, [pauseTimer, onDelete]);
 
   // ── Send ───────────────────────────────────────────────────────────────────
 
   const handleSend = useCallback(async () => {
     if (isUploading) return;
-
     pauseTimer();
-
-    // Stop any active sound playback
-    await soundRef.current?.stopAsync().catch(() => {});
-    await soundRef.current?.unloadAsync().catch(() => {});
-    soundRef.current = null;
-
-    let uri = previewUriRef.current;
-
-    // If still recording, stop it now to get the URI
-    if (!uri) {
-      const rec = recordingRef.current;
-      if (!rec) return;
-      await rec.stopAndUnloadAsync();
-      recordingRef.current = null;
-      uri = rec.getURI();
-    }
-
-    if (!uri) {
-      console.error('No audio URI to upload');
-      return;
-    }
-
+    const rec = recordingRef.current;
+    if (!rec) return;
+    const uri = rec.getURI();
+    await rec.stopAndUnloadAsync();
+    recordingRef.current = null;
+    if (!uri) return;
     setStatus('uploading');
-
     try {
-      const url = await uploadAudioToAWS(uri);
-      console.log('Audio uploaded to AWS:', url);
+      const url = await uploadAudioToS3(uri);
       onSendSuccess?.(url);
     } catch (e) {
       console.error('Audio upload failed:', e);
-      setStatus('preview_paused');
+      setStatus('paused');
     }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   }, [isUploading, pauseTimer, onSendSuccess]);
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -312,12 +221,15 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
   const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
   const ss = String(elapsed % 60).padStart(2, '0');
 
-  const waveformFrozen = isPaused || isPreviewPaused || isUploading;
-
   return (
     <View style={styles.container}>
       {/* Delete */}
-      <Pressable disabled={isUploading} hitSlop={8} style={styles.sideButton} onPress={handleDelete}>
+      <Pressable
+        disabled={isUploading}
+        hitSlop={8}
+        style={styles.sideButton}
+        onPress={handleDelete}
+      >
         <DeleteIcon
           color={colors.semantics.cinnamonRedRed_1}
           fillColor="transparent"
@@ -328,24 +240,30 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
 
       {/* Pill */}
       <View style={styles.pill}>
-        {/* Pause / Resume (recording or playback) */}
+        {/* Pause / Resume */}
         <Pressable
           disabled={isUploading}
           hitSlop={6}
           style={styles.pauseButton}
-          onPress={inPreviewMode ? handlePlaybackPauseResume : handlePauseResume}
+          onPress={handlePauseResume}
         >
-          {isPaused || isPreviewPaused ? (
-            <PlayIcon color={colors.common.white} size={14} />
+          {isPaused ? (
+            <PlayIcon
+              color={colors.background.tidalGreen}
+              size={dimensions[4]}
+            />
           ) : (
-            <PauseIcon color={colors.common.white} size={14} />
+            <PauseIcon
+              color={colors.background.tidalGreen}
+              size={dimensions[4]}
+            />
           )}
         </Pressable>
 
         {/* Waveform */}
         <View style={styles.waveform}>
-          {BAR_PHASES.map((phase, i) => (
-            <AnimatedBar key={i} isPaused={waveformFrozen} phase={phase} />
+          {barHeights.map((h, i) => (
+            <AnimatedBar key={i} height={h} />
           ))}
         </View>
 
@@ -353,13 +271,6 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
         <StyledText style={styles.timer} variant="c1-m">
           {`${mm}:${ss}`}
         </StyledText>
-
-        {/* Test button — only visible when not in preview mode and not uploading */}
-        {!inPreviewMode && !isUploading ? (
-          <Pressable hitSlop={6} style={styles.testButton} onPress={handleTest}>
-            <SpeakerIcon color={colors.background.tidalGreen} size={18} />
-          </Pressable>
-        ) : null}
       </View>
 
       {/* Send */}
@@ -372,11 +283,23 @@ const VoiceMessageBar = ({ onDelete, onSendSuccess }: VoiceMessageBarProps) => {
         {isUploading ? (
           <ActivityIndicator color={colors.common.white} size="small" />
         ) : (
-          <SendArrowIcon />
+          <Svg
+            fill="none"
+            height={dimensions[6]}
+            viewBox="0 0 24 24"
+            width={dimensions[6]}
+          >
+            <Path
+              clipRule="evenodd"
+              d="M5.83832 11.8184C5.89028 11.8061 5.94447 11.7996 6.00018 11.7996H11.0002C11.3868 11.7996 11.7004 12.1132 11.7004 12.4998C11.7004 12.8864 11.3868 13.2 11.0002 13.2H6.00018C5.94002 13.2 5.88163 13.1924 5.8259 13.1781L2.62319 20.0284C2.0778 21.1949 3.29554 22.402 4.45726 21.8464L22.1029 13.4072C22.8751 13.0379 22.8847 11.9421 22.1192 11.5593L4.43168 2.71554C3.27944 2.13942 2.0405 3.32606 2.56641 4.50205L5.83832 11.8184Z"
+              fill={colors.common.white}
+              fillRule="evenodd"
+            />
+          </Svg>
         )}
       </Pressable>
     </View>
   );
 };
 
-export default VoiceMessageBar;
+export default React.memo(VoiceMessageBar);

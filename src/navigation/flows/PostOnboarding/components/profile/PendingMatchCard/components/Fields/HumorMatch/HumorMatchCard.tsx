@@ -2,6 +2,7 @@ import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { convertBase100ToHex } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useContext, useMemo, useRef, useState } from 'react';
@@ -258,7 +259,7 @@ const HumorMatchCard = ({
           >
             {currentSelectedPov.type === 'MATCH_MAKER' ? (
               <ImageBackground
-                source={require('@images/common/match-maker-background.webp')}
+                source={require('@images/common/riya-pov-bg.webp')}
                 imageStyle={{
                   borderTopLeftRadius: borderRadii.md,
                   borderTopRightRadius: borderRadii.md,
@@ -268,9 +269,34 @@ const HumorMatchCard = ({
                     ? styles.bothVibeGradientNormal
                     : styles.bothVibeGradientRound,
                   { gap: dimensions[6] },
+                  { paddingBottom: dimensions[18] },
                 ]}
               >
-                <BothVibeGradientHeader />
+                {currentSelectedPov.type === 'MATCH_MAKER' ? (
+                  <View
+                    style={{
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <FastImage
+                      source={require('@images/common/riya-beta.webp')}
+                      style={{ width: dimensions[6], aspectRatio: 1 }}
+                    />
+                    <StyledText
+                      variant="b2-m"
+                      style={{
+                        color:
+                          colors.background.white + convertBase100ToHex(36),
+                        marginTop: dimensions[2],
+                      }}
+                    >
+                      FROM RIYA
+                    </StyledText>
+                  </View>
+                ) : (
+                  <BothVibeGradientHeader />
+                )}
                 <Show when={!!likeSectionButton}>
                   <View style={styles.likeThumbIconWrap}>
                     {likeSectionButton}
@@ -287,18 +313,6 @@ const HumorMatchCard = ({
                     onPress={onTapStackCard}
                   />
                 </View>
-                <Show when={showPreview}>
-                  <CommonMemeStack
-                    images={listToRender
-                      .map((p) =>
-                        p.contentType === 'image'
-                          ? p.contentUrl
-                          : p.thumbnailUrl
-                      )
-                      .slice(0, 3)}
-                    onTapCommonMeme={onTapCommonMeme}
-                  />
-                </Show>
               </ImageBackground>
             ) : (
               <LinearGradient

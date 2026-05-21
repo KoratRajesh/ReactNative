@@ -1,5 +1,4 @@
 import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
 
 import { StyleSheet } from 'react-native';
 
@@ -23,13 +22,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   curatedTitleText: {
-    color: colors.greenShades.gShadesGreen_8,
-    paddingLeft: dimensions[5],
+    // borderWidth: 1,
+    // textAlign: 'center',
+    alignSelf: 'center',
+  },
+  curatedTitleWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
   },
   emptyStateWrapper: {
     flex: 1,
     gap: dimensions[3],
   },
+
   flexOne: { flex: 1 },
   footerText: {
     alignItems: 'center',
@@ -38,7 +45,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     color: colors.typography.blueDisabled,
     marginHorizontal: dimensions[5],
-    marginVertical: dimensions[5],
+    marginVertical: dimensions[6],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
     textAlign: 'center',
@@ -65,7 +72,7 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[4],
   },
   headerContainer: {
-    gap: dimensions[6],
+    gap: dimensions[2],
   },
   headerWrapper: {
     alignItems: 'center',
@@ -108,6 +115,7 @@ const styles = StyleSheet.create({
   reactedtoallprofiles: {
     color: colors.background.arcticBlue,
     marginBottom: dimensions[6],
+    marginTop: dimensions[4],
     paddingHorizontal: dimensions[7],
     textAlign: 'center',
   },
@@ -124,11 +132,12 @@ const styles = StyleSheet.create({
   },
   revealedProfilesButton: {
     alignItems: 'center',
-    backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(38),
+    backgroundColor: colors.typography.vampireBlack,
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginHorizontal: dimensions[5],
+    marginTop: dimensions[5],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],
   },

@@ -144,7 +144,6 @@ const POVInfoCard = ({
   );
 
   const carouselWidth = useMemo(() => Dimensions.get('screen').width - 40, []);
-
   return (
     <>
       <Pressable style={styles.card} onPress={onTapPOVCard}>

@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import {
   MatchProfile,
@@ -6,19 +7,22 @@ import {
   Profile,
 } from '@api/v3/matches/types';
 import {
+  ArrowDivider,
   ArrowIcon,
   BottomSheet,
   BottomSheetRef,
   CenterModal,
   CenterModalRef,
+  GreenTickIcon,
   LoadingModal,
   OutlinedText,
   ScreenFrame,
   SettingsIcon,
   Show,
+  StyledGradientText,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useAuth,
   useFetchAvailableItems,
@@ -38,7 +42,14 @@ import {
 } from '@hooks/ai-voice';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View, ViewToken } from 'react-native';
+import {
+  ImageBackground,
+  Modal,
+  Pressable,
+  StyleSheet,
+  View,
+  ViewToken,
+} from 'react-native';
 import Animated, { withTiming } from 'react-native-reanimated';
 import { ResizeMode, Video } from 'react-native-video';
 import {
@@ -53,7 +64,6 @@ import {
   MeetShimmerList,
   ProfileSection,
   ResetConfirmationView,
-  VoiceInsightView,
 } from './components';
 import { ClickedCuratedNotifyMe, Props } from './types';
 
@@ -63,10 +73,11 @@ import { LanguageSelectorModal } from '@navigation/flows/Common/ScreenWrappers/V
 import { useFocusEffect } from '@react-navigation/native';
 import { primitiveStorage } from '@storage';
 import { MetaInfoStorageKeys } from '@storage/keys';
-import { openNotificationSettings } from '@utils';
+import { convertKeysToCamel, openNotificationSettings } from '@utils';
 import { Audio } from 'expo-av';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import Toast from 'react-native-toast-message';
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import NoMatchesState from './components/NoMatchesState';
@@ -388,6 +399,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
 
   const onPressProfile = useCallback(
     async (profile: Profile) => {
+      //todo amir make changes here
       const cat = (curatedForYou?.categories ?? []).find((cat) =>
         cat.profiles.some((p) => p.userId === profile.userId)
       );
@@ -557,17 +569,55 @@ const MeetScreen = ({ navigation, route }: Props) => {
             onPress={onPressRevealedProfiles}
           />
         </Show>
-        <Show when={matchmakerInsight !== undefined}>
-          <VoiceInsightView
-            insight={matchmakerInsight}
-            isLoading={isLoading}
-            onPress={onPressVoiceInsight}
-          />
-        </Show>
         <Show when={!showReactedtoallprofiles}>
-          <StyledText style={styles.curatedTitleText} variant="h2">
-            Curated profiles
-          </StyledText>
+          <View style={{ marginTop: dimensions[4] }}>
+            <View style={styles.curatedTitleWrapper}>
+              <View style={{ opacity: 0.5 }}>
+                <ArrowDivider width={60} />
+              </View>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/common/green-leaf.webp')}
+                style={styles.leftLeaf}
+              />
+              <View
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transform: [{ translateX: dimensions[2.5] }],
+                }}
+              >
+                <StyledGradientText
+                  colors={['#E1F5A2', '#8DCFA3']}
+                  style={styles.curatedTitleText}
+                  variant="h3"
+                >
+                  Curated profiles
+                </StyledGradientText>
+              </View>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/common/green-leaf.webp')}
+                style={styles.rightLeaf}
+              />
+              <View style={{ opacity: 0.5 }}>
+                <ArrowDivider width={60} />
+              </View>
+            </View>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'center',
+            }}
+          >
+            <StyledText
+              style={{ color: colors.typography.tDisabled }}
+              variant="b2-i"
+            >
+              From Riya
+            </StyledText>
+          </View>
         </Show>
       </View>
     ),
@@ -576,9 +626,6 @@ const MeetScreen = ({ navigation, route }: Props) => {
       onPressRevealedProfiles,
       revealPendingMatches?.pages,
       revealedProfilesCount,
-      onPressVoiceInsight,
-      matchmakerInsight,
-      isLoading,
     ]
   );
 
@@ -637,6 +684,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
+      primitiveStorage.set(MetaInfoStorageKeys.MatchMakerLastUsedCta, 'chat');
       skipOpenedEventRef.current = true;
       setTimeout(() => {
         navigation.navigate('MatchMakerProfileChat', {
@@ -656,6 +704,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         interview_type:
           type === 'about_me' ? 'Tell me about you' : 'Describe Match',
       });
+      primitiveStorage.set(MetaInfoStorageKeys.MatchMakerLastUsedCta, 'call');
       skipOpenedEventRef.current = true;
       setTimeout(() => {
         navigation.navigate('ProfileVoiceInput', {
@@ -711,12 +760,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
           }
         >
           <View style={styles.reactedAllprofilesWrap}>
-            <FastImage
-              source={require('@images/common/GreenTick.webp')}
-              style={styles.greenTick}
-            />
+            <GreenTickIcon size={dimensions[11]} />
+            {/* todo amir make the time dynamic here */}
             <StyledText style={styles.reactedtoallprofiles} variant="b-ultra">
-              You are all caught up now. Refresh tomorrow for more
+              You are all caught up now. See more profiles in 23 hrs.
             </StyledText>
           </View>
         </Show>
@@ -734,15 +781,15 @@ const MeetScreen = ({ navigation, route }: Props) => {
       </View>
     ),
     [
-      matchmakerTextVariant,
-      onSelectFooterQuestion,
-      captureAboutMe,
-      captureIdealMatch,
       anyAboutMeData,
       anyIdealMatchData,
+      captureAboutMe,
+      captureIdealMatch,
       feedbackComponent,
+      matchmakerTextVariant,
       onPressFooterCall,
       onPressFooterChat,
+      onSelectFooterQuestion,
       showReactedtoallprofiles,
     ]
   );
@@ -887,20 +934,97 @@ const MeetScreen = ({ navigation, route }: Props) => {
       action: 'confirm',
     });
   }, [logMeetScreenEvent, resetInputMutation]);
-
+  const renderItem = useCallback(
+    ({ item }: { item: Profile; index: number }) => {
+      return (
+        <Pressable
+          style={{
+            borderWidth: 1,
+            borderColor: colors.primary.blueShadesBlue_1,
+            borderRadius: borderRadii.xl + 4,
+            overflow: 'hidden',
+          }}
+          onPress={onPressProfile.bind(null, item)}
+        >
+          <ImageBackground
+            source={require('@images/common/match-maker-background.webp')}
+          >
+            <ImageBackground
+              imageStyle={{ borderRadius: borderRadii.xl }}
+              source={{ uri: item.profilePhotoUrl }}
+              style={{ width: 280, aspectRatio: 1, overflow: 'hidden' }}
+            >
+              <LinearGradient
+                end={{ x: 0, y: 0 }}
+                locations={[0, 0.1507, 0.2185, 0.252, 1]}
+                start={{ x: 0, y: 1 }}
+                colors={[
+                  'rgba(0,0,0,0.9)',
+                  'rgba(0,0,0,0.4)',
+                  'rgba(0,0,0,0.1)',
+                  'rgba(0,0,0,0)',
+                  'rgba(0,0,0,0)',
+                ]}
+                style={[
+                  StyleSheet.absoluteFillObject,
+                  { borderRadius: borderRadii.md },
+                ]}
+              />
+              <StyledText
+                variant="h-pro"
+                style={{
+                  color: colors.common.white,
+                  position: 'absolute',
+                  bottom: dimensions[3],
+                  left: dimensions[3],
+                }}
+              >
+                {item.firstName}
+              </StyledText>
+            </ImageBackground>
+            <View style={{ padding: dimensions[4] }}>
+              <StyledText
+                numberOfLines={2}
+                variant="b2-i"
+                style={{
+                  color: colors.greenShades.gShadesGreen_10,
+                  maxWidth: 250,
+                }}
+              >
+                {item.pov ||
+                  'You both light up over food spots worth the drive.'}
+              </StyledText>
+            </View>
+          </ImageBackground>
+        </Pressable>
+      );
+    },
+    [onPressProfile]
+  );
+  const renderNextProfiles = useCallback(() => {
+    // todo amir complete this function after getting api
+    return null;
+  }, []);
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
-        <Video
-          disableFocus
-          muted
-          repeat
-          ignoreSilentSwitch="ignore"
-          paused={false}
-          resizeMode={ResizeMode.COVER}
-          source={require('@assets/videos/match-maker-background.mp4')}
-          style={StyleSheet.absoluteFillObject}
-        />
+        {hasCuratedProfiles ? (
+          <LinearGradient
+            colors={['#071F31', '#06131E']}
+            style={StyleSheet.absoluteFillObject}
+          />
+        ) : (
+          <Video
+            disableFocus
+            muted
+            repeat
+            ignoreSilentSwitch="ignore"
+            paused={false}
+            resizeMode={ResizeMode.COVER}
+            source={require('@assets/videos/match-maker-background.mp4')}
+            style={StyleSheet.absoluteFillObject}
+          />
+        )}
         <View
           style={{ backgroundColor: colors.common.darkBackground_90, flex: 1 }}
         >
@@ -1003,19 +1127,48 @@ const MeetScreen = ({ navigation, route }: Props) => {
                   </View>
                 }
               >
-                <Animated.FlatList
+                <ScrollView>
+                  {headerComponent}
+                  <Animated.FlatList
+                    // ListFooterComponent={footerComponent}
+                    // ListHeaderComponent={headerComponent}
+                    horizontal
+                    ListFooterComponent={renderNextProfiles}
+                    renderItem={renderItem}
+                    // showsVerticalScrollIndicator={false}
+                    // viewabilityConfig={viewabilityConfig}
+                    // onScroll={scrollHandler}
+                    // contentContainerStyle={styles.listContent}
+                    // data={listData}
+                    data={testProfiles}
+                    contentContainerStyle={{
+                      gap: dimensions[5],
+                      paddingHorizontal: dimensions[4],
+                      alignSelf: 'flex-start',
+                      marginTop: dimensions[4],
+                    }}
+                    scrollEventThrottle={16}
+                    // onViewableItemsChanged={onViewableItemsChanged}
+                    showsHorizontalScrollIndicator={false}
+                  />
+                  {footerComponent}
+                  <View style={{ height: 100 }} />
+                </ScrollView>
+                {/* <Animated.FlatList
                   ListFooterComponent={footerComponent}
                   ListHeaderComponent={headerComponent}
                   contentContainerStyle={styles.listContent}
-                  data={listData}
+                  // data={listData}
+                  data={testProfiles}
                   keyExtractor={keyExtractor}
-                  renderItem={renderSection}
+                  // renderItem={renderSection}
+                  renderItem={renderItem}
                   scrollEventThrottle={16}
                   showsVerticalScrollIndicator={false}
                   viewabilityConfig={viewabilityConfig}
                   onScroll={scrollHandler}
                   onViewableItemsChanged={onViewableItemsChanged}
-                />
+                /> */}
               </Show>
             )}
           </View>
@@ -1119,3 +1272,68 @@ const RevealedProfilesButton = memo(
 );
 
 export default memo(MeetScreen);
+
+const test_profiles = [
+  {
+    user_id: 4273945,
+    gender: 'Female',
+    first_name: 'Lakshita',
+    profile_photo_thumbnail_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_c1a74849-215f-43aa-a396-8b172c26e230.jpg',
+    profile_photo_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_c1a74849-215f-43aa-a396-8b172c26e230.jpg',
+    profile_photo_url_mini_view:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_c1a74849-215f-43aa-a396-8b172c26e230.jpg',
+    is_profile_verified: true,
+    dob: '2003-05-01',
+    pronouns: ['She/Her'],
+    location_text: '3 kms away',
+  },
+  {
+    user_id: 4304354,
+    gender: 'Female',
+    first_name: 'Pavi',
+    profile_photo_thumbnail_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_a2e364c8-b32f-4a4d-8935-5269baafa9cf.jpg',
+    profile_photo_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_a2e364c8-b32f-4a4d-8935-5269baafa9cf.jpg',
+    profile_photo_url_mini_view:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_a2e364c8-b32f-4a4d-8935-5269baafa9cf.jpg',
+    is_profile_verified: false,
+    dob: '2002-11-29',
+    pronouns: ['She/Her'],
+    location_text: '12 kms away',
+  },
+  {
+    user_id: 4269244,
+    gender: 'Female',
+    first_name: 'Khayal',
+    profile_photo_thumbnail_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_5ca7b904-2398-48e1-b94e-87b14c8a43b5.jpg',
+    profile_photo_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_5ca7b904-2398-48e1-b94e-87b14c8a43b5.jpg',
+    profile_photo_url_mini_view:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_5ca7b904-2398-48e1-b94e-87b14c8a43b5.jpg',
+    is_profile_verified: true,
+    dob: '1998-06-20',
+    pronouns: ['She/Her'],
+    location_text: '13 kms away',
+  },
+  {
+    user_id: 4180846,
+    gender: 'Female',
+    first_name: 'Sailee',
+    profile_photo_thumbnail_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_fd559f85-ef87-4145-be38-150863c6c2bc.jpg',
+    profile_photo_url:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_fd559f85-ef87-4145-be38-150863c6c2bc.jpg',
+    profile_photo_url_mini_view:
+      'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_fd559f85-ef87-4145-be38-150863c6c2bc.jpg',
+    is_profile_verified: false,
+    dob: '2002-09-09',
+    pronouns: ['She/Her'],
+    location_text: '5 kms away',
+  },
+];
+
+const testProfiles = convertKeysToCamel(test_profiles) as Profile[];

@@ -2,7 +2,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
-const aiBubbleColor = '#214867';
+const aiBubbleColor = '#213443';
 const styles = StyleSheet.create({
   aiBubble: {
     backgroundColor: aiBubbleColor,
@@ -122,6 +122,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: dimensions[2],
   },
+  headerIcon: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    borderColor: colors.common.white + convertBase100ToHex(20),
+    borderRadius: borderRadii.full,
+    borderWidth: 1,
+    height: dimensions[8],
+    justifyContent: 'center',
+  },
   headerTitle: {
     color: colors.divider.dividerGreenDiv,
     flex: 1,
@@ -149,6 +158,12 @@ const styles = StyleSheet.create({
     marginBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
+  inputActions: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
   listWrapper: {
     flex: 1,
   },
@@ -157,14 +172,12 @@ const styles = StyleSheet.create({
     opacity: 0.5,
     ...StyleSheet.absoluteFillObject,
   },
-  inputActions: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    flexDirection: 'row',
-    gap: 8,
-  },
   sendButton: {
     alignSelf: 'center',
+    backgroundColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    justifyContent: 'center',
+    padding: dimensions[3],
   },
   senderName: {
     color: colors.background.tidalGreen,

@@ -5,18 +5,18 @@ import {
   StyledText,
   TimerIcon,
 } from '@components';
+import FastImage, { Source } from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import { useOtherUserReplyOnProfileQuery, useUserDetailsQuery } from '@hooks';
+import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
+import { PovCardsPreview } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
+import LottieView from 'lottie-react-native';
 import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Dimensions, Keyboard, Pressable, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import FastImage, { Source } from '@d11/react-native-fast-image';
-import { useOtherUserReplyOnProfileQuery, useUserDetailsQuery } from '@hooks';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import styles from './styles';
 import { POVCardInfoProps, Props } from './types';
-import LottieView from 'lottie-react-native';
-import { PovCardsPreview } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
-import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
-import { colors } from '@foundation';
 
 const ChatHeaderCard = ({
   humorScore,
@@ -272,7 +272,7 @@ const POVCarouselCard = ({
   }, []);
 
   const headerText = useMemo(
-    () => (listToRender.length > 0 ? "HERE'S HOW BOTH VIBE!" : 'VIBE MATCH!'),
+    () => (listToRender.length > 0 ? "HERE'S HOW BOTH VIBE" : 'VIBE MATCH!'),
     [listToRender.length]
   );
 
@@ -287,7 +287,6 @@ const POVCarouselCard = ({
   );
 
   const carouselWidth = useMemo(() => Dimensions.get('screen').width - 64, []);
-
   return (
     <View style={styles.card}>
       <View style={styles.header}>

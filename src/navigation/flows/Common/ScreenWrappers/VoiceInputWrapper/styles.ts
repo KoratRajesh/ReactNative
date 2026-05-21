@@ -105,10 +105,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   contentInside: {
-    borderColor: colors.primary.blueShadesBlue_1,
+    borderColor: colors.primary.blueShadesBlue_0,
     borderRadius: dimensions[10],
     borderWidth: borderWidths.normal,
-    marginHorizontal: dimensions[5],
+    marginHorizontal: dimensions[4],
     overflow: 'hidden',
   },
   contentInsideWrap: {
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   headerIcon: {
     alignItems: 'center',
     aspectRatio: 1,
-    borderColor: colors.typography.blueDivText,
+    borderColor: colors.common.white + convertBase100ToHex(20),
     borderRadius: borderRadii.full,
     borderWidth: 1,
     height: dimensions[8],
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   },
   micNudgeWrap: {
     alignItems: 'center',
-    bottom: 92,
+    bottom: 104,
     position: 'absolute',
     width: 110,
   },
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   },
   speakerNudgeWrap: {
     alignItems: 'center',
-    bottom: 92,
+    bottom: 104,
     position: 'absolute',
     width: 300,
   },

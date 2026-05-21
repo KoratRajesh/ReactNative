@@ -1,7 +1,7 @@
 import { BellIcon, StyledText, TickIcon } from '@components';
-import { Dimensions, Pressable, View } from 'react-native';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
+import { Dimensions, Pressable, View } from 'react-native';
 
 const NoMatchesState = ({
   onPressNotifyMe,

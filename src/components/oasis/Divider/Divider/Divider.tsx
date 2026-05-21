@@ -7,9 +7,11 @@ import type { Props } from './types';
 const Divider = ({
   color = colors.monoVariants.chillGrey_2,
   axis = 'horizontal',
+  opacity,
 }: Props) => {
   const backgroundStyles: ViewStyle = {
     backgroundColor: color,
+    opacity,
   };
   const axisStyles: ViewStyle = {
     transform: axis === 'vertical' ? [{ rotateX: '-90deg' }] : undefined,

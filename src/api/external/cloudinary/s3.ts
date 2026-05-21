@@ -84,4 +84,35 @@ const uploadImageToS3 = async ({
   return { url: cdnUrl, awsId: key, filePath };
 };
 
-export { uploadImageToS3 };
+// TODO: change folder to 'chat-audio' and file_type to 'm4a' once the backend
+//       whitelist is updated to support audio file types (currently rejects m4a).
+//       Using 'mp4' as a workaround since m4a is an MPEG-4 audio-only container
+//       and the backend accepts mp4. Both formats share the same container spec.
+const AUDIO_FOLDER = 'chat';
+
+const uploadAudioToS3 = async (uri: string): Promise<string> => {
+  const params = new URLSearchParams({
+    folder: AUDIO_FOLDER,
+    file_type: 'mp4', // TODO: switch to 'm4a' when backend whitelist is updated
+    _nonce: Math.random().toString(36).slice(2),
+  });
+
+  const { upload_url, key } = await fetcher<{
+    upload_url: string;
+    key: string;
+  }>(`/media-svc/s3/presigned-upload/?${params.toString()}`);
+
+  const cleanPath = uri.replace('file://', '');
+  const base64Data = await RNFetchBlob.fs.readFile(cleanPath, 'base64');
+  const fileBuffer = Buffer.from(base64Data, 'base64');
+
+  await axios.put(upload_url, fileBuffer, {
+    headers: { 'x-amz-storage-class': 'INTELLIGENT_TIERING' },
+    maxBodyLength: Infinity,
+    maxContentLength: Infinity,
+  });
+
+  return `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${key.replaceAll('/', '_')}`;
+};
+
+export { uploadAudioToS3, uploadImageToS3 };

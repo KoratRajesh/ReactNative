@@ -418,6 +418,16 @@ const VoiceInputWrapper = ({
 
   const [connected, setConnected] = useState(false);
 
+  // Android defaults to earpiece for in-call audio; force loudspeaker on connect
+  useEffect(() => {
+    if (connected && Platform.OS === 'android') {
+      Audio.setAudioModeAsync({
+        playThroughEarpieceAndroid: !isSpeakerOn,
+      }).catch(console.error);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connected]);
+
   const pcClient = useMemo(
     () =>
       new PipecatClient({
@@ -660,6 +670,7 @@ const VoiceInputWrapper = ({
     };
 
     const onConnected = () => {
+      console.log('>>connected');
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       setConnected(true);
       if (sessionId.current) {
@@ -981,7 +992,14 @@ const VoiceInputWrapper = ({
 
   const onToggleSpeaker = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    setIsSpeakerOn((prev) => !prev);
+    const newSpeakerOn = !isSpeakerOn;
+    setIsSpeakerOn(newSpeakerOn);
+    if (Platform.OS === 'android') {
+      // playThroughEarpieceAndroid: false → loudspeaker, true → earpiece
+      Audio.setAudioModeAsync({
+        playThroughEarpieceAndroid: !newSpeakerOn,
+      }).catch(console.error);
+    }
   };
 
   const onStop = useCallback(() => {
@@ -1168,7 +1186,7 @@ const VoiceInputWrapper = ({
         <Animated.View style={[styles.header, wrapperStyle]}>
           {flow === 'profile' ? (
             <Pressable style={styles.headerIcon} onPress={handleClose}>
-              <BackWithShaft color={colors.common.white} size={18} />
+              <BackWithShaft color={colors.common.white} size={16} />
             </Pressable>
           ) : null}
         </Animated.View>
@@ -1179,10 +1197,6 @@ const VoiceInputWrapper = ({
             style={[
               styles.contentInside,
               connected && { flex: 1, marginBottom: dimensions[7] },
-              !isIntroFinished && {
-                borderBottomLeftRadius: 20,
-                borderBottomRightRadius: 20,
-              },
             ]}
           >
             <View style={[styles.insideWrap, connected && styles.flex1]}>
@@ -1343,7 +1357,7 @@ const VoiceInputWrapper = ({
                               />
                             </View>
                             <StyledText style={styles.infoText} variant="b2-m">
-                              {isMuted ? 'Unmute' : 'Mute'}
+                              {'Mute'}
                             </StyledText>
                           </Pressable>
                         </View>
@@ -1382,7 +1396,7 @@ const VoiceInputWrapper = ({
                               />
                             </View>
                             <StyledText style={styles.infoText} variant="b2-m">
-                              {isSpeakerOn ? 'Speaker' : 'Speaker off'}
+                              {'Speaker'}
                             </StyledText>
                           </Pressable>
                         </View>
@@ -1640,10 +1654,7 @@ const VoiceInputWrapper = ({
         isVisible={showCallDisconnectSheet}
         primaryCtaPressed={(reason) => {
           setShowCallDisconnectSheet(false);
-          if (reason === 'Facing technical issues') {
-            endCallAfterFeedbackRef.current = true;
-            feedbackSheetRef.current?.present();
-          } else if (
+          if (
             reason === "I'm outside & can't talk right now" ||
             reason === 'I prefer texting'
           ) {
@@ -1659,6 +1670,10 @@ const VoiceInputWrapper = ({
           onSave('end_call');
         }}
         onClose={() => setShowCallDisconnectSheet(false)}
+        onTechnicalIssuePressed={() => {
+          endCallAfterFeedbackRef.current = true;
+          feedbackSheetRef.current?.present();
+        }}
       />
       <BottomSheet ref={feedbackSheetRef}>
         <PIAccuracyFeedbackSheet
