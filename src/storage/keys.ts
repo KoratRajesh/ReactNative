@@ -129,6 +129,4 @@ export enum MetaInfoStorageKeys {
   MemeScreenShownWidgetKey = 'meta.memeScreenShownWidgetKey',
   ShowCuratingProfiles = 'meta.showCuratingProfiles',
   LastImageCacheClearTs = 'meta.lastImageCacheClearTs',
-  HasAiCompanionNudgeCtaClicked = 'meta.hasAiCompanionNudgeCtaClicked',
-  HasTriedAiCompanion = 'meta.hasTriedAiCompanion',
 }

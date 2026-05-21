@@ -34,6 +34,8 @@ import {
   useSchmoozedYouMatchesV2,
   useShortcutConfigInfo,
   useUserDetailsQuery,
+  useFetchInitData,
+  useInitDataMutation,
 } from '@hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -45,7 +47,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { primitiveStorage, MetaInfoStorageKeys } from '@storage';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -109,20 +110,19 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     purchaseData?.itemsAllocated.shortcutProfile,
     purchaseData?.itemsAvailable.shortcutProfile,
   ]);
-
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { mutate: mutateInitData } = useInitDataMutation();
   const [nudgeCards, setNudgeCards] = useState<ChEmptySectionEnum[]>([]);
   const isConditionsChecked = useRef(false);
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const isFocused = useIsFocused();
   useEffect(() => {
-    const hasTriedCompanion =
-      primitiveStorage.getBoolean(MetaInfoStorageKeys.HasTriedAiCompanion) ??
-      false;
+    const hasTriedCompanion = userAppConfig?.hasTriedAiCompanion ?? false;
     const hasClickedCompanionCTA =
-      primitiveStorage.getBoolean(
-        MetaInfoStorageKeys.HasAiCompanionNudgeCtaClicked
-      ) ?? false;
+      userAppConfig?.hasAiCompanionNudgeCtaClicked ?? false;
     const cards: ChEmptySectionEnum[] = [];
     if (isEligibleForAIForProfile) cards.push('ai_for_profile');
     if (isFemale) {
@@ -150,6 +150,8 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     isProfileComplete,
     isProfileVerified,
     isFocused,
+    userAppConfig?.hasTriedAiCompanion,
+    userAppConfig?.hasAiCompanionNudgeCtaClicked,
   ]);
 
   const imageUrl = useMemo(() => {
@@ -213,16 +215,20 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         from,
         has_schmooze_stories_chatroom: hasOutreach,
       });
-      primitiveStorage.set(
-        MetaInfoStorageKeys.HasAiCompanionNudgeCtaClicked,
-        true
-      );
+      if (!userAppConfig?.hasAiCompanionNudgeCtaClicked) {
+        mutateInitData({ hasAiCompanionNudgeCtaClicked: true });
+      }
       navigation.navigate('PersonaSelectionScreen', {
         screen: 'PersonaSelectionScreen',
         params: { isRoot: false },
       });
     },
-    [hasOutreach, navigation]
+    [
+      hasOutreach,
+      userAppConfig?.hasAiCompanionNudgeCtaClicked,
+      navigation,
+      mutateInitData,
+    ]
   );
 
   const onPressUpgrade = useCallback(
