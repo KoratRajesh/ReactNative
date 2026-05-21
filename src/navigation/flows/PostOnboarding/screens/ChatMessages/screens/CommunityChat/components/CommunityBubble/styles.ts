@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     borderWidth: CARD_BORDER,
     maxWidth: gridSystem.screenGrid.getWidthByColumns(5),
     minWidth: 64,
-    padding: 4,
+    padding: 8,
   },
 });
 

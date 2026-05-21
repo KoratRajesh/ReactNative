@@ -686,7 +686,10 @@ const BubbleContent = ({
           renderedMessage = (
             <View style={styles.profileSectionReply}>
               {renderedMedia}
-              <StyledText style={styles.text} variant="b2-m">
+              <StyledText
+                style={[styles.text, { paddingHorizontal: 4 }]}
+                variant="b2-m"
+              >
                 {message.content}
               </StyledText>
             </View>
@@ -1537,7 +1540,7 @@ const BubbleContent = ({
       message.content.length > 0 &&
       message.content[0].caption &&
       !message.content[0].isViewOnce ? (
-        <StyledText style={{ paddingVertical: 4 }} variant="b2-m">
+        <StyledText style={{ padding: 4 }} variant="b2-m">
           {message.content[0].caption}
         </StyledText>
       ) : null}

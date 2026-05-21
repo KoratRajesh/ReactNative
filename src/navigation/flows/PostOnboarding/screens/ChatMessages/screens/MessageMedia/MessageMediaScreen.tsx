@@ -196,7 +196,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
 
           {!isMultiMedia && currentMedia.isViewOnce ? (
             <Pressable
-              style={{ position: 'absolute', right: dimensions[5] }}
+              style={{ position: 'absolute', right: dimensions[5], bottom: 16 }}
               onPress={onPressViewOnce}
             >
               <ViewOnceIcon color={colors.common.white} size={20} />
