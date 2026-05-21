@@ -37,6 +37,10 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
   readReceiptPromptTimestamps?: Record<string, number>;
   seenPickupLineNudge?: number[];
   isInputDisabled?: boolean;
+  featureFlags?: {
+    viewOncePhrotoEnabled?: boolean;
+    multiplePhotosEnabled?: boolean;
+  };
 }
 
 export type { ChatRoomBase };

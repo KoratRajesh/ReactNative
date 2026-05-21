@@ -109,6 +109,10 @@ interface ChatRoomRaw {
   u1_match_action_type?: MatchActionType;
   expire_after?: number;
   activated_rematch?: Record<string, number>;
+  feature_flags?: {
+    view_once_photo_enabled?: boolean;
+    multiple_photos_enabled?: boolean;
+  };
 }
 
 export type { ChatRoomRaw };

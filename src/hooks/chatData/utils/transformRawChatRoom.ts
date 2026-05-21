@@ -66,6 +66,14 @@ function transformRawChatRoom(
     readReceiptPromptTimestamps: rawChatRoom.read_receipt_prompt_timestamps,
     seenPickupLineNudge: rawChatRoom.seen_pickup_line_nudge ?? [],
     isInputDisabled: rawChatRoom.is_input_disabled ?? false,
+    featureFlags: rawChatRoom.feature_flags
+      ? {
+          viewOncePhrotoEnabled:
+            rawChatRoom.feature_flags.view_once_photo_enabled,
+          multiplePhotosEnabled:
+            rawChatRoom.feature_flags.multiple_photos_enabled,
+        }
+      : undefined,
   } satisfies Omit<ChatRoomBase, 'type'>;
 
   const parsedLastMessage = rawChatRoom.last_message_details

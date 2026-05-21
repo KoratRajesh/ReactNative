@@ -8,6 +8,7 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from './auth';
 
 import { getChatFeatures } from '@api';
+import { useChatRoomsV2Query } from './chatData';
 
 type APIResponse = Awaited<ReturnType<typeof getChatFeatures>>;
 type QueryData = APIResponse;
@@ -31,11 +32,30 @@ const useChatFeaturesQuery = <T = QueryData>(
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
 
+  // Check if feature flags are already available on the chatroom Firestore document
+  const { data: chatroomsData } = useChatRoomsV2Query();
+  const chatroomFeatureFlags = chatroomsData?.find(
+    (room) => room.chatRoomId === chatRoomId
+  )?.featureFlags;
+  // Only call the API if the chatroom-level feature_flags are not present
+  const hasRoomLevelFlags =
+    chatroomFeatureFlags?.viewOncePhrotoEnabled !== undefined ||
+    chatroomFeatureFlags?.multiplePhotosEnabled !== undefined;
+
   const query = useQuery({
     queryKey: QueryKeyGenerator.ChatFeatures(chatRoomId),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
+      }
+      // If flags are present in chatroom data, use them directly — no API call needed
+      if (hasRoomLevelFlags && chatroomFeatureFlags) {
+        return {
+          view_once_photo_enabled:
+            chatroomFeatureFlags.viewOncePhrotoEnabled ?? false,
+          multiple_photos_enabled:
+            chatroomFeatureFlags.multiplePhotosEnabled ?? false,
+        } satisfies APIResponse;
       }
 
       const data = await getChatFeatures({
@@ -48,7 +68,7 @@ const useChatFeaturesQuery = <T = QueryData>(
     staleTime: Infinity,
     cacheTime: Infinity,
     enabled: isSignedIn && !!chatRoomId && !!otherUserId,
-    refetchOnReconnect: true,
+    refetchOnReconnect: !hasRoomLevelFlags,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {
       return retryCondition(count, error);
@@ -62,7 +82,7 @@ const useChatFeaturesQuery = <T = QueryData>(
       }
 
       Logger.error({
-        error: new Error('Failed to get contact suggestions'),
+        error: new Error('Failed to get chat features'),
       });
     },
     ...options,
