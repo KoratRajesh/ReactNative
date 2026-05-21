@@ -80,3 +80,4 @@ export { default as useShortcutTabVisible } from './useShortcutTabVisible';
 export { default as useShortcutTooltipNudge } from './useShortcutTooltipNudge';
 export { default as useWidgetEventsMutation } from './useWidgetEventsMutation';
 export { default as useSessionHeartbeatMutation } from './userDetails/useSessionHeartbeatMutation';
+export { default as useKeyboardVisible } from './useKeyboardVisible';

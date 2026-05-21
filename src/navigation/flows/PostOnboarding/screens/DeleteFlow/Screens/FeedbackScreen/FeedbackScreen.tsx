@@ -12,19 +12,23 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
 import { Footer, TextArea, NoGoodMatchesActionCard } from '../../Components';
 import { useEffect, useRef, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
-import { Bubble } from '../../../ChatMessages/components';
+import {
+  Bubble,
+  KeyboardAdjustableFrame,
+} from '../../../ChatMessages/components';
 import {
   useAuth,
   useDeleteAccountMutation,
   useFetchAvailableItems,
   useFetchInitData,
   useSessionHeartbeatMutation,
+  useKeyboardVisible,
 } from '@hooks';
 import { showDeleteAlert } from '../utils';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
@@ -50,6 +54,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
 
   const [isDeleting, setIsDeleting] = useState(false);
   const isFocused = useIsFocused();
+  const isKeyboardVisible = useKeyboardVisible();
 
   const { mutateAsync } = useDeleteAccountMutation({});
 
@@ -215,129 +220,137 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
   }, []);
   return (
     <ScreenFrame>
-      <View style={wrapperStyle}>
-        <View style={styles.header}>
-          <TopNavIconButton
-            colorScheme="white"
-            icon={<BackWithShaftIcon size={dimensions[5]} />}
-            size="md"
-            onPress={() => {
-              navigation.goBack();
-            }}
-          />
-        </View>
-        <Show
-          when={!submittedFeedback}
-          fallback={
-            <View style={styles.feedbackReceived}>
-              <FastImage
-                source={require('@images/delete-screen/feedback-submitted.webp')}
-                style={styles.imageWrapper}
-              />
-              <StyledText style={styles.feedbackReceivedText} variant="h3">
-                Feedback received
-              </StyledText>
-              <StyledText style={styles.centerText}>
-                Thank you for sharing details. We will work to address this soon
-                and give you a better experience in a few days!
-              </StyledText>
-              <Show when={type === 'MATCHES'}>
-                <View style={styles.divider} />
-              </Show>
-              <Show when={type === 'MATCHES'}>
-                <InfoContainer type={type} onPress={onPressTooltip} />
-              </Show>
-            </View>
-          }
+      <KeyboardAdjustableFrame keyboardGap={8}>
+        <ScrollView
+          bounces={false}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          {type === 'NO_GOOD_MATCHES' ? (
-            <View>
-              <NoGoodMatchesActionCard
-                onPressMatchmaker={onPressMatchmaker}
-                onPressSearch={onPressSearch}
+          <View style={wrapperStyle}>
+            <View style={styles.header}>
+              <TopNavIconButton
+                colorScheme="white"
+                icon={<BackWithShaftIcon size={dimensions[5]} />}
+                size="md"
+                onPress={() => {
+                  navigation.goBack();
+                }}
               />
-              <View style={styles.dividerRow}>
-                <View style={{ flex: 1 }}>
-                  <Divider color={colors.divider.dividerBlueDiv} />
-                </View>
-                <StyledText>or</StyledText>
-                <View style={{ flex: 1 }}>
-                  <Divider color={colors.divider.dividerBlueDiv} />
-                </View>
-              </View>
-              <View style={{ gap: 24 }}>
-                <View style={{ gap: 12 }}>
-                  <StyledText style={{ textAlign: 'center' }} variant="h3">
-                    You can also help us improve?
-                  </StyledText>
-                  <StyledText style={styles.onyxText}>
-                    Please share any details that can help us understand what
-                    you didn’t like about the matches you were shown.
-                  </StyledText>
-                </View>
-                <TextArea
-                  isSingleLine
-                  showButton
-                  blurOnSubmit={false}
-                  isTextEmpty={feedback.length === 0}
-                  placeholder="Write your feedback"
-                  placeholderTextColor={colors.typography.tDisabled}
-                  onChangeText={setFeedback}
-                  onPress={onPress}
-                />
-              </View>
             </View>
-          ) : (
-            <View style={styles.wrapper}>
-              <View style={styles.commonWrapperStyle}>
-                <StyledText style={styles.centerText} variant="h3">
-                  {type === 'BUGS' ? 'Report Bugs' : `Help us improve?`}
-                </StyledText>
-                <StyledText style={styles.descText}>{descText}</StyledText>
-                <TextArea
-                  isSingleLine
-                  autoFocus={type === 'OTHERS'}
-                  blurOnSubmit={false}
-                  isTextEmpty={feedback.length === 0}
-                  placeholder="Write your feedback"
-                  placeholderTextColor={colors.typography.tDisabled}
-                  showButton={type !== 'OTHERS'}
-                  onChangeText={setFeedback}
-                  onPress={onPress}
-                />
-                <Show when={type === 'OTHERS'}>
-                  <View style={{ marginTop: 12 }}>
-                    <PrimaryButton
-                      isDisabled={feedback.length === 0}
-                      label="Delete my account"
-                      icon={
-                        <DeleteIcon
-                          fillColor={colors.common.transparent}
-                          strokeWidth={2.4}
-                          color={
-                            feedback.length === 0
-                              ? colors.typography.blueDisabled
-                              : colors.common.white
-                          }
-                        />
-                      }
-                      onPress={onPressDelete}
+            <Show
+              when={!submittedFeedback}
+              fallback={
+                <View style={styles.feedbackReceived}>
+                  <FastImage
+                    source={require('@images/delete-screen/feedback-submitted.webp')}
+                    style={styles.imageWrapper}
+                  />
+                  <StyledText style={styles.feedbackReceivedText} variant="h3">
+                    Feedback received
+                  </StyledText>
+                  <StyledText style={styles.centerText}>
+                    Thank you for sharing details. We will work to address this
+                    soon and give you a better experience in a few days!
+                  </StyledText>
+                  <Show when={type === 'MATCHES'}>
+                    <View style={styles.divider} />
+                  </Show>
+                  <Show when={type === 'MATCHES'}>
+                    <InfoContainer type={type} onPress={onPressTooltip} />
+                  </Show>
+                </View>
+              }
+            >
+              {type === 'NO_GOOD_MATCHES' ? (
+                <View>
+                  <NoGoodMatchesActionCard
+                    onPressMatchmaker={onPressMatchmaker}
+                    onPressSearch={onPressSearch}
+                  />
+                  <View style={styles.dividerRow}>
+                    <View style={{ flex: 1 }}>
+                      <Divider color={colors.divider.dividerBlueDiv} />
+                    </View>
+                    <StyledText>or</StyledText>
+                    <View style={{ flex: 1 }}>
+                      <Divider color={colors.divider.dividerBlueDiv} />
+                    </View>
+                  </View>
+                  <View style={{ gap: 24 }}>
+                    <View style={{ gap: 12 }}>
+                      <StyledText style={{ textAlign: 'center' }} variant="h3">
+                        You can also help us improve?
+                      </StyledText>
+                      <StyledText style={styles.onyxText}>
+                        Please share any details that can help us understand
+                        what you didn’t like about the matches you were shown.
+                      </StyledText>
+                    </View>
+                    <TextArea
+                      isSingleLine
+                      showButton
+                      blurOnSubmit={false}
+                      isTextEmpty={feedback.length === 0}
+                      placeholder="Write your feedback"
+                      placeholderTextColor={colors.typography.tDisabled}
+                      onChangeText={setFeedback}
+                      onPress={onPress}
                     />
                   </View>
-                </Show>
-                <Show when={type !== 'OTHERS'}>
-                  <View style={styles.divider1} />
-                </Show>
-                <Show when={type !== 'OTHERS'}>
-                  <InfoContainer type={type} onPress={onPressTooltip} />
-                </Show>
-              </View>
-            </View>
-          )}
-        </Show>
-        <View style={{ flex: 1 }} />
-      </View>
-      <Show when={type !== 'OTHERS'}>
+                </View>
+              ) : (
+                <View style={styles.wrapper}>
+                  <View style={styles.commonWrapperStyle}>
+                    <StyledText style={styles.centerText} variant="h3">
+                      {type === 'BUGS' ? 'Report Bugs' : `Help us improve?`}
+                    </StyledText>
+                    <StyledText style={styles.descText}>{descText}</StyledText>
+                    <TextArea
+                      isSingleLine
+                      autoFocus={type === 'OTHERS'}
+                      blurOnSubmit={false}
+                      isTextEmpty={feedback.length === 0}
+                      placeholder="Write your feedback"
+                      placeholderTextColor={colors.typography.tDisabled}
+                      showButton={type !== 'OTHERS'}
+                      onChangeText={setFeedback}
+                      onPress={onPress}
+                    />
+                    <Show when={type === 'OTHERS'}>
+                      <View style={{ marginTop: 12 }}>
+                        <PrimaryButton
+                          isDisabled={feedback.length === 0}
+                          label="Delete my account"
+                          icon={
+                            <DeleteIcon
+                              fillColor={colors.common.transparent}
+                              strokeWidth={2.4}
+                              color={
+                                feedback.length === 0
+                                  ? colors.typography.blueDisabled
+                                  : colors.common.white
+                              }
+                            />
+                          }
+                          onPress={onPressDelete}
+                        />
+                      </View>
+                    </Show>
+                    <Show when={type !== 'OTHERS'}>
+                      <View style={styles.divider1} />
+                    </Show>
+                    <Show when={type !== 'OTHERS'}>
+                      <InfoContainer type={type} onPress={onPressTooltip} />
+                    </Show>
+                  </View>
+                </View>
+              )}
+            </Show>
+            <View style={{ flex: 1 }} />
+          </View>
+        </ScrollView>
+      </KeyboardAdjustableFrame>
+      <Show when={type !== 'OTHERS' && !isKeyboardVisible}>
         {/* <BaseButton
             label="Delete my account"
             icon={
