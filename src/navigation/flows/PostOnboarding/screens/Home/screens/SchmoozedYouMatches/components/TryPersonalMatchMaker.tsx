@@ -3,6 +3,7 @@ import { GTMaruFont, colors, dimensions } from '@foundation';
 import { StyleSheet, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { memo } from 'react';
 
 const TryPersonalMatchMaker = ({
   isShowIdealMatch,
@@ -74,7 +75,7 @@ const TryPersonalMatchMaker = ({
   );
 };
 
-export default TryPersonalMatchMaker;
+export default memo(TryPersonalMatchMaker);
 
 const styles = StyleSheet.create({
   bgImage: {

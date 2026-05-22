@@ -19,6 +19,7 @@ import {
   Dimensions,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  LayoutChangeEvent,
 } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
@@ -29,7 +30,7 @@ import styles from './styles';
 import { useAuth, useScreenCapture } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Media } from '@types';
-const SCREEN_WIDTH = Dimensions.get('window').width;
+const INITIAL_SCREEN_WIDTH = Dimensions.get('window').width;
 
 const MessageMediaScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -44,6 +45,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
   const items = isMultiMedia ? mediaList! : [media];
 
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const [screenWidth, setScreenWidth] = useState(INITIAL_SCREEN_WIDTH);
   const currentMedia = items[currentIndex];
   const isVideo = currentMedia.type === 'video';
   const dismissScreen = () => {
@@ -51,6 +53,16 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+
+  const onLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const { width } = event.nativeEvent.layout;
+      if (width && width !== screenWidth) {
+        setScreenWidth(width);
+      }
+    },
+    [screenWidth]
+  );
 
   console.log('media', media);
 
@@ -106,7 +118,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
     event: NativeSyntheticEvent<NativeScrollEvent>
   ) => {
     const newIndex = Math.round(
-      event.nativeEvent.contentOffset.x / SCREEN_WIDTH
+      event.nativeEvent.contentOffset.x / screenWidth
     );
     if (newIndex !== currentIndex) {
       setCurrentIndex(newIndex);
@@ -118,7 +130,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
     return (
       <View
         style={{
-          width: SCREEN_WIDTH,
+          width: screenWidth,
           height: '100%',
           justifyContent: 'center',
         }}
@@ -170,6 +182,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
     <>
       <View
         style={styles.wrapper}
+        onLayout={onLayout}
         onTouchStart={(e) => (touchY.current = e.nativeEvent.pageY)}
         onTouchEnd={(e) => {
           if (touchY.current - e.nativeEvent.pageY < -20) {
@@ -191,7 +204,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
                 style={{ color: colors.typography.typoSecondary }}
                 variant="b1"
               >
-                {`${currentIndex + 1}/${items.length} photos`}
+                {`${currentIndex + 1}/${items.length} media`}
               </StyledText>
             </View>
           ) : null}
@@ -218,8 +231,8 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
               renderItem={renderItem}
               showsHorizontalScrollIndicator={false}
               getItemLayout={(_, index) => ({
-                length: SCREEN_WIDTH,
-                offset: SCREEN_WIDTH * index,
+                length: screenWidth,
+                offset: screenWidth * index,
                 index,
               })}
               onMomentumScrollEnd={onMomentumScrollEnd}

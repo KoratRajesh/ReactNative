@@ -24,6 +24,7 @@ export { default as GradientBorderView } from './GradientBorderView';
 export { default as AnimatedText } from './AnimatedText';
 export { default as StyledGradientText } from './StyledGradientText';
 export { default as ViewOnceNudge } from './ViewOnceNudge/ViewOnceNudge';
+export { default as CaptionFooterView } from './CaptionFooterView/CaptionFooterView';
 
 // Named exports
 export * from './BlurView';

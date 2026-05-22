@@ -9,6 +9,7 @@ import {
 import { colors, gradients } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  CaptionFooterView,
   DeleteIcon,
   ScreenFrame,
   TopNavIconButton,
@@ -26,7 +27,6 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import compressImageToMaxSize from '@utils/media/compressImageToMaxSize';
-import { CaptionFooterView } from '@navigation/flows/Common/MediaPicker/MediaPicker';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
 
 const MediaCaptionScreen = ({ navigation, route }: Props) => {
@@ -62,15 +62,13 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
 
     // Shift captions
     const updatedCaptions: Record<number, string> = {};
-    setCaptions((prev) => {
-      newPhotos.forEach((_, i) => {
-        const oldIndex = i >= index ? i + 1 : i;
-        if (prev[oldIndex]) {
-          updatedCaptions[i] = prev[oldIndex];
-        }
-      });
-      return updatedCaptions;
+    newPhotos.forEach((_, i) => {
+      const oldIndex = i >= index ? i + 1 : i;
+      if (captions[oldIndex]) {
+        updatedCaptions[i] = captions[oldIndex];
+      }
     });
+    setCaptions(updatedCaptions);
 
     setLocalImages(newPhotos);
     const nextFocusedIndex =
@@ -121,15 +119,13 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
             <View style={styles.deleteOverlay} />
             <Pressable
               style={styles.deleteBadgeWrapper}
-              onPress={() => setFocusedIndex(index)}
+              onPress={() => onRemovePhoto(index)}
             >
-              <Pressable onPress={() => onRemovePhoto(index)}>
-                <DeleteIcon
-                  color={colors.common.white}
-                  fillColor={colors.common.transparent}
-                  size={20}
-                />
-              </Pressable>
+              <DeleteIcon
+                color={colors.common.white}
+                fillColor={colors.common.transparent}
+                size={20}
+              />
             </Pressable>
           </>
         ) : null}
@@ -151,18 +147,17 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
     ) {
       hasShownNudgeRef.current = true;
       setShowViewOnceModal(true);
-      mutate({ viewOnceNudgeShown: true });
     }
   }, [
     viewOnceEnabled,
     initData?.userAppConfig?.viewOnceNudgeShown,
-    mutate,
     localImages.length,
   ]);
 
   const handleCloseViewOnceModal = useCallback(() => {
     setShowViewOnceModal(false);
-  }, []);
+    mutate({ viewOnceNudgeShown: true });
+  }, [mutate]);
 
   return (
     <ScreenFrame colors={gradients.primaryBlack}>

@@ -2,6 +2,7 @@ import { View, StyleSheet, Pressable, Modal } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { StyledText, CrossIcon, ViewOnceIcon } from '@components';
 import FastImage from '@d11/react-native-fast-image';
+import { memo } from 'react';
 
 const ViewOnceNudge = ({
   isVisible,
@@ -161,4 +162,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ViewOnceNudge;
+export default memo(ViewOnceNudge);

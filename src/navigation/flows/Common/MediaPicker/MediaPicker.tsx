@@ -4,15 +4,13 @@ import * as MediaLibrary from 'expo-media-library';
 import {
   BaseButton,
   BottomSheetProvider,
+  CaptionFooterView,
   CrossIcon,
   ForwardIcon,
   Show,
   StyledText,
-  TopNavIconButton,
-  ViewOnceIcon,
   ViewOnceNudge,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions, gridSystem } from '@foundation';
 import {
   GalleryMediaItem,
@@ -119,19 +117,18 @@ const MediaPicker = () => {
     ) {
       hasShownNudgeRef.current = true;
       setShowViewOnceModal(true);
-      mutate({ viewOnceNudgeShown: true });
     }
   }, [
     viewOnceEnabled,
     showMultipleSelection,
     initData?.userAppConfig?.viewOnceNudgeShown,
-    mutate,
     selectedItems.length,
   ]);
 
   const handleCloseViewOnceModal = useCallback(() => {
     setShowViewOnceModal(false);
-  }, []);
+    mutate({ viewOnceNudgeShown: true });
+  }, [mutate]);
 
   // Refs
   const getAlbumCountRef = useRef(0);
@@ -741,58 +738,6 @@ const MediaPicker = () => {
         </View>
       </GestureHandlerRootView>
     </BottomSheetProvider>
-  );
-};
-
-export const CaptionFooterView = ({
-  totalItems = 0,
-  isViewOnce = false,
-  handleSavePress,
-  setIsViewOnce,
-  isViewOnceEnabled = true,
-}: {
-  totalItems?: number;
-  isViewOnce?: boolean;
-  handleSavePress: () => void;
-  setIsViewOnce?: (value: boolean) => void;
-  isViewOnceEnabled?: boolean;
-}) => {
-  const onPress = () => {
-    if (totalItems > 1) {
-      return;
-    }
-    setIsViewOnce?.(!isViewOnce);
-  };
-
-  return (
-    <View style={styles.footer}>
-      <Pressable style={styles.captionBar} onPress={handleSavePress}>
-        <StyledText style={styles.captionText}>Add a caption...</StyledText>
-        {isViewOnceEnabled ? (
-          <Pressable onPress={onPress}>
-            <ViewOnceIcon
-              isActive={isViewOnce}
-              isDisabled={totalItems > 1}
-              size={24}
-            />
-          </Pressable>
-        ) : null}
-      </Pressable>
-      <TopNavIconButton
-        showShadow
-        withBackground
-        colorScheme="blue"
-        size="xl"
-        icon={
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/chat-screen/send-white.webp')}
-            style={styles.sendIcon}
-          />
-        }
-        onPress={handleSavePress}
-      />
-    </View>
   );
 };
 

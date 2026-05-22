@@ -145,29 +145,50 @@ const useSendMessageMutation = ({
       // Await upload BEFORE enqueuing. This lets non-upload messages (e.g. text)
       // skip ahead in the queue while this message's media is still uploading —
       // matching Instagram/Facebook Messenger behaviour.
-      let uploadResults: UploadResult[] = [];
+      let uploadResults: (UploadResult | null)[] = [];
       if (
         message.type === 'mediaReply' &&
         message.content[0]?.type === 'image'
       ) {
-        uploadResults = await Promise.all(
+        const settled = await Promise.allSettled(
           message.content.map((c) => uploadImage(c.url))
         );
+        uploadResults = settled.map((res) => {
+          if (res.status === 'rejected') {
+            console.error('Image upload failed:', res.reason);
+            return null;
+          }
+          return res.value;
+        });
       } else if (
         message.type === 'media' &&
         message.content[0]?.type === 'image'
       ) {
-        uploadResults = await Promise.all(
+        const settled = await Promise.allSettled(
           message.content.map((c) => uploadImage(c.url))
         );
+        uploadResults = settled.map((res) => {
+          if (res.status === 'rejected') {
+            console.error('Image upload failed:', res.reason);
+            return null;
+          }
+          return res.value;
+        });
       } else if (
         message.type === 'povReply' &&
         typeof message.content !== 'string' &&
         message.content[0]?.type !== 'gif'
       ) {
-        uploadResults = await Promise.all(
+        const settled = await Promise.allSettled(
           message.content.map((c) => uploadImage(c.url))
         );
+        uploadResults = settled.map((res) => {
+          if (res.status === 'rejected') {
+            console.error('Image upload failed:', res.reason);
+            return null;
+          }
+          return res.value;
+        });
       }
 
       // If the 15s timeout fired during upload and evicted this message, bail out.

@@ -4,6 +4,7 @@ import { colors, dimensions } from '@foundation';
 import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { memo } from 'react';
 
 interface Props {
   onPressSearch: () => void;
@@ -100,4 +101,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default NoGoodMatchesActionCard;
+export default memo(NoGoodMatchesActionCard);
