@@ -197,15 +197,17 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         flow: data.flow,
       });
     }
-    shareMemeToCommunity({
-      communities: Array.from(selectedData.communities.values()).map(
-        (community) => ({
-          community_identifier: community.chatroomIdentifier,
-          chatroom_id: community.chatroomId,
-        })
-      ),
-      postId: data.id,
-    });
+    if (selectedData.communities.size > 0) {
+      shareMemeToCommunity({
+        communities: Array.from(selectedData.communities.values()).map(
+          (community) => ({
+            community_identifier: community.chatroomIdentifier,
+            chatroom_id: community.chatroomId,
+          })
+        ),
+        postId: data.id,
+      });
+    }
     Toast.show({
       type: 'successToast',
       text1: 'Woohoo!',
