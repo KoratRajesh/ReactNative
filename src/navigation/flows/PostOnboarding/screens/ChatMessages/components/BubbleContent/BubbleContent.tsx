@@ -4,7 +4,6 @@ import {
   CommonCompliment,
   PersonalityInsightMsgCard,
 } from './components';
-// import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import { PlayIcon, Show, StyledText, ViewOnceIcon } from '@components';
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { useAuth, useLinkPreviewData } from '@hooks';

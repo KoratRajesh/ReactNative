@@ -1,6 +1,7 @@
 import { colors, dimensions } from '@foundation';
 import { G, Path, Svg } from 'react-native-svg';
 import { View } from 'react-native';
+import { memo } from 'react';
 
 export type Props = {
   size?: number;
@@ -58,4 +59,4 @@ const ViewOnceIcon = ({
   );
 };
 
-export default ViewOnceIcon;
+export default memo(ViewOnceIcon);

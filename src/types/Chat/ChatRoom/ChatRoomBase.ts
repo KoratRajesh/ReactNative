@@ -38,7 +38,7 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
   seenPickupLineNudge?: number[];
   isInputDisabled?: boolean;
   featureFlags?: {
-    viewOncePhrotoEnabled?: boolean;
+    viewOncePhotoEnabled?: boolean;
     multiplePhotosEnabled?: boolean;
   };
 }

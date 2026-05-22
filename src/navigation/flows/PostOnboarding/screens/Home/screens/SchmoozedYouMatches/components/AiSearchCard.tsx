@@ -2,6 +2,7 @@ import { PrimaryButton, SearchIcon, StyledText } from '@components';
 import { GTMaruFont, colors, dimensions } from '@foundation';
 import { StyleSheet, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { memo } from 'react';
 
 const AiSearchCard = ({ onPressSearch }: { onPressSearch: () => void }) => {
   return (
@@ -37,7 +38,7 @@ const AiSearchCard = ({ onPressSearch }: { onPressSearch: () => void }) => {
   );
 };
 
-export default AiSearchCard;
+export default memo(AiSearchCard);
 
 const styles = StyleSheet.create({
   avtar: {

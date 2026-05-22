@@ -39,7 +39,7 @@ const useChatFeaturesQuery = <T = QueryData>(
   )?.featureFlags;
   // Only call the API if the chatroom-level feature_flags are not present
   const hasRoomLevelFlags =
-    chatroomFeatureFlags?.viewOncePhrotoEnabled !== undefined ||
+    chatroomFeatureFlags?.viewOncePhotoEnabled !== undefined ||
     chatroomFeatureFlags?.multiplePhotosEnabled !== undefined;
 
   const query = useQuery({
@@ -52,7 +52,7 @@ const useChatFeaturesQuery = <T = QueryData>(
       if (hasRoomLevelFlags && chatroomFeatureFlags) {
         return {
           view_once_photo_enabled:
-            chatroomFeatureFlags.viewOncePhrotoEnabled ?? false,
+            chatroomFeatureFlags.viewOncePhotoEnabled ?? false,
           multiple_photos_enabled:
             chatroomFeatureFlags.multiplePhotosEnabled ?? false,
         } satisfies APIResponse;

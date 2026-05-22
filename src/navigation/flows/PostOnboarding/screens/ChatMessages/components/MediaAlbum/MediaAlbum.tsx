@@ -1,4 +1,4 @@
-import React from 'react';
+import { memo } from 'react';
 import {
   View,
   StyleSheet,
@@ -17,11 +17,7 @@ interface MediaAlbumProps {
   onPressItem?: (index: number) => void;
 }
 
-const MediaAlbum: React.FC<MediaAlbumProps> = ({
-  content,
-  width,
-  onPressItem,
-}) => {
+const MediaAlbum = ({ content, width, onPressItem }: MediaAlbumProps) => {
   const count = content.length;
   const gap = 4;
   const albumWidth = width;
@@ -139,4 +135,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default MediaAlbum;
+export default memo(MediaAlbum);
