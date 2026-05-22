@@ -23,7 +23,7 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
       navigation.navigate('AppIntroVideo');
     } else {
       navigation.navigate('VoiceInput', {
-        type: 'ideal_match',
+        type: 'about_me',
       });
     }
   };

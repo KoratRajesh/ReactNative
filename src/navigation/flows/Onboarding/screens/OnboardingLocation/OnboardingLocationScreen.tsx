@@ -79,7 +79,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           navigation.navigate('AppIntroVideo');
         } else {
           navigation.navigate('VoiceInput', {
-            type: 'ideal_match',
+            type: 'about_me',
           });
         }
         // if (isAdUser) {
@@ -136,7 +136,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     ) {
       // navigation.navigate('MemeVibeInit');
       navigation.navigate('VoiceInput', {
-        type: 'ideal_match',
+        type: 'about_me',
       });
       return;
     }

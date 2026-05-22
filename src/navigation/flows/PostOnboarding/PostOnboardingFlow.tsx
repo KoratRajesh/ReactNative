@@ -1,5 +1,4 @@
 import * as DeviceInfo from 'react-native-device-info';
-import * as RNUxcam from 'react-native-ux-cam';
 import {
   AlbumPickerScreen,
   MediaPicker,
@@ -186,7 +185,6 @@ import usePaginatedMemeInsightsQuery, {
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { FullGalleryAccess } from '@navigation/aiphotopicker';
@@ -667,9 +665,6 @@ const PostOnboardingFlow = () => {
     enabled: false,
   });
   const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
-  const { data: navigationState } = useNavigationStateQuery({
-    select: (data) => data.state,
-  });
 
   //
   const [oneDayOfferModalVisible, setOneDayOfferModalVisible] = useState(false);
@@ -2754,6 +2749,7 @@ const PostOnboardingFlow = () => {
       .doc(`${user?.userId ?? 0}`);
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
+      if (!doc) return;
       if (!doc.exists()) return;
       const data = doc.data();
       if (!data || !user) return;
@@ -3153,8 +3149,6 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
-      RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
-
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
     }
@@ -4039,8 +4033,6 @@ const PostOnboardingFlow = () => {
     return unsubscribe;
   }, []);
 
-  const checkedForUXCam = useRef(false);
-
   useEffect(() => {
     checkForSchmoozedYouMatches(true);
   }, [checkForSchmoozedYouMatches]);
@@ -4210,54 +4202,13 @@ const PostOnboardingFlow = () => {
 
   const appState = useRef(AppState.currentState);
 
-  const startUxCamRecordingIfEligible = useCallback(async () => {
-    if (!navigationState?.routes) return;
-
-    // Get the current route (last route in the stack)
-    const currentRoute =
-      navigationState.routes[navigationState.routes.length - 1];
-
-    // Check if we're in ChatMessages screen
-    if (currentRoute.name === 'ChatMessages') {
-      // Get the nested state from ChatMessages
-      const chatMessagesState = currentRoute.state;
-
-      // Check if the current screen in ChatMessages is NonCSChatMessagesList
-      if (chatMessagesState?.routes && chatMessagesState.routes.length > 0) {
-        const currentChatScreen =
-          chatMessagesState.routes[chatMessagesState.index || 0];
-        const isInNonCSChatMessagesList =
-          currentChatScreen.name === 'NonCSChatMessagesList';
-
-        if (!isInNonCSChatMessagesList) {
-          if (user?.allowUxCamRecording ?? true)
-            AnalyticsManager.startRecording();
-        } else {
-          RNUxcam.default.pauseScreenRecording();
-        }
-      }
-    } else {
-      // Not in ChatMessages, so we can record
-
-      if (user?.allowUxCamRecording ?? true) AnalyticsManager.startRecording();
-    }
-
-    checkedForUXCam.current = true;
-  }, [navigationState, user?.allowUxCamRecording]);
-
   useEffect(() => {
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
     AnalyticsManager.initializeMixpanel();
     if (user?.userId) {
       AnalyticsManager.registerUserProperties({ user_id: user.userId });
     }
-    if (checkedForUXCam.current) return;
-    if (!navigationState) return;
-    checkedForUXCam.current = true;
-    Promise.resolve(() => setTimeout(() => {}, 2000)).then(() => {
-      startUxCamRecordingIfEligible();
-    });
-  }, [navigationState, startUxCamRecordingIfEligible, user?.userId]);
+  }, [user?.userId]);
 
   // Release unobserved query cache and FastImage memory cache when the app
   // moves to background. Reduces the chance of Hermes/libc SIGSEGV crashes
@@ -4297,8 +4248,6 @@ const PostOnboardingFlow = () => {
         appState.current.match(/inactive|background/) &&
         nextAppState === 'active'
       ) {
-        checkedForUXCam.current = false;
-        startUxCamRecordingIfEligible();
         refetchServerTimestamp();
         const today = new Date().toISOString().split('T')[0];
         if (config && !config?.activityDateSet.includes(today)) {
@@ -4355,7 +4304,6 @@ const PostOnboardingFlow = () => {
     initMutate,
     mutate,
     notificationChannels?.channelGroups,
-    startUxCamRecordingIfEligible,
     refetchServerTimestamp,
   ]);
   // const timeout = useRef<number | undefined>(undefined);

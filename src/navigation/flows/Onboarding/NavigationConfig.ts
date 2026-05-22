@@ -14,7 +14,7 @@ export const config = {
   },
   MemeLanguage: {
     [FlowName.DEFAULT]: {
-      screen: 'OnboardingLocation',
+      screen: 'Permissions',
     },
     [FlowName.EXPLORE_MODE]: {
       screen: 'OnboardingLocation',
@@ -41,7 +41,7 @@ export const config = {
   },
   Profession: {
     [FlowName.DEFAULT]: {
-      screen: 'WatchlistPreferences',
+      screen: 'MatchPreferences',
     },
     [FlowName.EXPLORE_MODE]: {
       screen: 'PhotoUpload',

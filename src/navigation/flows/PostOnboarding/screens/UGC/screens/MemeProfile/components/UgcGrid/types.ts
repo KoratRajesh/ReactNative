@@ -1,5 +1,5 @@
 import { NewUgcMeme } from '@types';
-import { Dispatch, SetStateAction } from 'react';
+import { Dispatch, JSX, SetStateAction } from 'react';
 import { Animated, FlatList } from 'react-native';
 export type Item = NewUgcMeme;
 export type RenderFooter = () => React.JSX.Element | null;

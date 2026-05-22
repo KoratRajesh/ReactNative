@@ -9,7 +9,13 @@ const LIMIT = 10;
 type FetchMemesAPI = typeof fetchUgcMemes;
 type MemesData = Awaited<ReturnType<FetchMemesAPI>>;
 
-const useFetchMemesQuery = ({ publishSection }: { publishSection: number }) => {
+const useFetchMemesQuery = ({
+  publishSection,
+  enabled = true,
+}: {
+  publishSection: number;
+  enabled?: boolean;
+}) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
   const { data: ugcTncAccepted = false } = useFetchInitData({
@@ -43,7 +49,7 @@ const useFetchMemesQuery = ({ publishSection }: { publishSection: number }) => {
       return nextPageIndex;
     },
     keepPreviousData: true,
-    enabled: isSignedIn && ugcTncAccepted,
+    enabled: isSignedIn && ugcTncAccepted && enabled,
     staleTime: Infinity,
     cacheTime: Infinity,
     refetchOnReconnect: false,

@@ -50,6 +50,7 @@ import SexualWellnessCard from '../SexualWellnessCard';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import TwoXProfilesCard from '../TwoXProfilesCard';
+import UgcDiscontinuationCard from '../UgcDiscontinuationCard/UgcDiscontinuationCard';
 import styles from './styles';
 import type { Props } from './types';
 
@@ -430,6 +431,11 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <MatchMakerIntroCard isFirstCard={isFirstCard} />;
+          break;
+        case 'ugc_discontinuation':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <UgcDiscontinuationCard isFirstCard={isFirstCard} />;
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';

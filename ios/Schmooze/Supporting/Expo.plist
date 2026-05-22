@@ -9,11 +9,11 @@
     <key>EXUpdatesLaunchWaitMs</key>
     <integer>30000</integer>
     <key>EXUpdatesRuntimeVersion</key>
-    <string>5.1.2</string>
+    <string>5.2.0</string>
     <key>EXUpdatesSDKVersion</key>
     <string>50.0.20</string>
     <key>EXUpdatesURL</key>
-    <string>https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c</string>
+    <string>https://ota.schmooze.tech/manifest</string>
     <key>EXUpdatesRequestHeaders</key>
     <dict>
       <key>expo-channel-name</key>
