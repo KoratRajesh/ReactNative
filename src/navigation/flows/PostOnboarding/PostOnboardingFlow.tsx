@@ -103,7 +103,11 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 
-import { ForceVerificationModal } from './components';
+import {
+  ForceVerificationModal,
+  LGBTForceVerificationModal,
+  ProfileVerificationSuccessModal,
+} from './components';
 
 import {
   LocalIntervention,
@@ -237,6 +241,20 @@ import { AIBotFlow } from './screens/Home/screens';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const IMAGE_CACHE_CLEAR_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
+
+const BLOCKER_EXEMPT_SCREENS = [
+  'UserProfile',
+  'ProfileVerification',
+  'MediaPicker',
+  'CameraCapture',
+  'AiPhotoPickerInstructions',
+  'ScanPhotos',
+  'CsAdminMessages',
+  'AlbumPicker',
+  'FullGalleryAccess',
+  'AIPlansScreen',
+  'UserProfileEdit',
+];
 
 const hideSYSuccessToast = [
   'SchmoozedYou',
@@ -659,6 +677,7 @@ const PostOnboardingFlow = () => {
   // Refs to track modal visibility synchronously (prevent race conditions from batched state updates)
   const showTravelPassIntroRef = useRef(false);
   const showCurrentLocationModalRef = useRef(false);
+  const currentRouteRef = useRef<string>('Home');
 
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
@@ -843,6 +862,55 @@ const PostOnboardingFlow = () => {
       )
     );
   };
+
+  const [showVerificationSuccessModal, setShowVerificationSuccessModal] =
+    useState(false);
+  //LGBT Force Verification
+  const [showLGBTForceVerificationModal, setShowLGBTForceVerificationModal] =
+    useState(false);
+  const daysSinceSignup = config?.activityDateSet
+    ? config.activityDateSet.length - 1
+    : -1;
+  const isNewUser = daysSinceSignup === 0 || daysSinceSignup === 1;
+  const getShouldShowLGBTVerification = useCallback(() => {
+    if (!user) return false;
+    const isNonBinary = user.gender === 'Non-Binary';
+    const isVerified = user.verificationState === 'VERIFIED';
+    // const isUnderReview = [
+    //   'UNDER_REVIEW__POSE_NOT_MATCH',
+    //   'UNDER_REVIEW__FACE_NOT_MATCH',
+    //   'UNDER_REVIEW',
+    // ].includes(user.verificationState ?? '');
+    return isNewUser && isNonBinary && !isVerified;
+  }, [isNewUser, user]);
+
+  // 1. Logic for NEW Non-Binary users: Force verification immediately
+  useEffect(() => {
+    if (getShouldShowLGBTVerification()) {
+      setShowLGBTForceVerificationModal(true);
+    }
+  }, [getShouldShowLGBTVerification, user]);
+
+  // 2. Logic for OLD Non-Binary users: Triggered via event from Edit Profile screen
+  useEffect(() => {
+    const eventName = 'LGBTForceVerification';
+    const listenerId = EventRegister.on(eventName, () => {
+      console.log('LGBTForceVerification event received');
+      setShowLGBTForceVerificationModal(true);
+    });
+    return () => {
+      if (typeof listenerId === 'string') {
+        EventRegister.rm(listenerId);
+      }
+    };
+  }, []);
+
+  // 3. Auto-dismissal when verified
+  useEffect(() => {
+    if (user?.verificationState === 'VERIFIED') {
+      setShowLGBTForceVerificationModal(false);
+    }
+  }, [user?.verificationState]);
 
   const handleFirstChatroom = (config, chatroomId: string, initMutate) => {
     if (config && config.firstChatroomId === 'NA') {
@@ -2414,6 +2482,34 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
           processNextIntervention();
         } else if (
+          interventionData.type === 'MATCHMAKER' &&
+          interventionData.subtype === 'DAY2_INTRO'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showMatchMakerD2Intro: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'PEOPLE_FINDER' &&
+          interventionData.subtype === 'DAY2_INTRO'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showPeopleFinderD2Intro: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
+        } else if (
           interventionData.type === 'ORACLE' &&
           interventionData.subtype === 'CURATED_REFRESH'
         ) {
@@ -2484,7 +2580,10 @@ const PostOnboardingFlow = () => {
   );
 
   useEffect(() => {
-    if (user?.shouldForceVerify) {
+    const isExemptScreen = BLOCKER_EXEMPT_SCREENS.includes(
+      currentRouteRef.current
+    );
+    if (user?.shouldForceVerify && !isExemptScreen) {
       setShowForceVerifyModal(true);
     }
 
@@ -2603,8 +2702,18 @@ const PostOnboardingFlow = () => {
         setIsBlockerModalVisible(true);
         muteVideoPlay();
       }
+      if (getShouldShowLGBTVerification() && !showLGBTForceVerificationModal) {
+        setShowLGBTForceVerificationModal(true);
+        muteVideoPlay();
+      }
     },
-    [isBlockerModalVisible, muteVideoPlay, showForceVerifyModal]
+    [
+      isBlockerModalVisible,
+      muteVideoPlay,
+      showForceVerifyModal,
+      showLGBTForceVerificationModal,
+      getShouldShowLGBTVerification,
+    ]
   );
 
   const handleStateCase = useCallback(
@@ -2615,6 +2724,7 @@ const PostOnboardingFlow = () => {
         currentRoute.params?.screen ||
         currentRoute.state?.routes?.[currentRoute.state?.index ?? 0]?.name;
 
+      currentRouteRef.current = currentRoute.name;
       if (
         currentRoute.name === 'ChatMessages' &&
         nestedScreenName === 'CsAdminMessages'
@@ -2623,23 +2733,11 @@ const PostOnboardingFlow = () => {
         return;
       }
 
-      if (
-        [
-          'UserProfile',
-          'ProfileVerification',
-          'MediaPicker',
-          'CameraCapture',
-          'AiPhotoPickerInstructions',
-          'ScanPhotos',
-          'CsAdminMessages',
-          'AlbumPicker',
-          'FullGalleryAccess',
-          'AIPlansScreen',
-        ].includes(currentRoute.name)
-      ) {
+      if (BLOCKER_EXEMPT_SCREENS.includes(currentRoute.name)) {
         setShowHiddenProfileBlocker(false);
         setShowForceVerifyModal(false);
         setIsBlockerModalVisible(false);
+        setShowLGBTForceVerificationModal(false);
         return;
       }
 
@@ -2670,6 +2768,15 @@ const PostOnboardingFlow = () => {
         }
         return;
       }
+
+      if (getShouldShowLGBTVerification()) {
+        if (!showLGBTForceVerificationModal) {
+          setShowLGBTForceVerificationModal(true);
+          muteVideoPlay();
+        }
+        return;
+      }
+
       if (showMissingPhotoBlocker) {
         setShowHiddenProfileBlocker(true);
         return;
@@ -2682,6 +2789,8 @@ const PostOnboardingFlow = () => {
       muteVideoPlay,
       showForceVerifyModal,
       showMissingPhotoBlocker,
+      showLGBTForceVerificationModal,
+      getShouldShowLGBTVerification,
     ]
   );
 
@@ -2708,6 +2817,7 @@ const PostOnboardingFlow = () => {
     isBlockerModalVisible,
     navigation,
     showForceVerifyModal,
+    showLGBTForceVerificationModal,
     user,
   ]);
 
@@ -2813,7 +2923,7 @@ const PostOnboardingFlow = () => {
               if (!prev) return prev;
               const firebaseVerificationState = data.verification_state;
               const keysForToast = [
-                'verification_state',
+                'verificationState',
                 'humanFaceReviewState',
               ];
 
@@ -2836,15 +2946,16 @@ const PostOnboardingFlow = () => {
                       },
                     });
                   }
-                  Toast.show({
-                    type: 'customToast',
-                    text1:
-                      'Verification successful. A badge will be added to your profile!',
+                  setShowVerificationSuccessModal(true);
+                  // Toast.show({
+                  //   type: 'customToast',
+                  //   text1:
+                  //     'Verification successful. A badge will be added to your profile!',
 
-                    props: {
-                      imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
-                    },
-                  });
+                  //   props: {
+                  //     imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
+                  //   },
+                  // });
                 } else if (negativeStates.includes(firebaseVerificationState)) {
                   Toast.show({
                     type: 'retryToast',
@@ -4463,6 +4574,32 @@ const PostOnboardingFlow = () => {
       };
     });
   };
+  const routeToProfileVerification = useCallback(() => {
+    setShowLGBTForceVerificationModal(false);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName:
+        user?.verificationState === 'REJECTED'
+          ? 'Retry Verification Button'
+          : 'Verify Profile Button',
+      properties: {
+        onboarding_mode: user?.flowName,
+        profile_completion_percentage: user?.profileCompletionPercentage,
+      },
+    });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { isFromForceVerification: true },
+    });
+    // navigation.navigate('ProfileVerification', {
+    //   screen: 'VerificationTodos',
+    // });
+  }, [
+    navigation,
+    user?.flowName,
+    user?.profileCompletionPercentage,
+    user?.verificationState,
+  ]);
 
   const screens = useMemo(
     () =>
@@ -4732,6 +4869,35 @@ const PostOnboardingFlow = () => {
       <BottomSheet ref={weMetGuideSheetRef}>
         <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
       </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showLGBTForceVerificationModal}
+      >
+        <LGBTForceVerificationModal
+          navigateToProfileEdit={routeToProfileVerification}
+          onDismiss={() => setShowLGBTForceVerificationModal(false)}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showVerificationSuccessModal}
+      >
+        <ProfileVerificationSuccessModal
+          isLGBT={user?.gender === 'Non-Binary'}
+          onClose={() => setShowVerificationSuccessModal(false)}
+          onPreviewProfile={() => {
+            setShowVerificationSuccessModal(false);
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+              params: { openSelfProfile: true },
+            });
+          }}
+        />
+      </Modal>
       <Modal
         statusBarTranslucent
         transparent

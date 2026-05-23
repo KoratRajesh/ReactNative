@@ -29,6 +29,8 @@ export interface Props {
   isEmptyChat?: boolean;
   onChangeText?: (text: string) => void;
   coachButtonVariant?: string;
+  viewOnceEnabled?: boolean;
+  multiplePhotosEnabled?: boolean;
 }
 
 export interface GifSendButtonProps extends Props {

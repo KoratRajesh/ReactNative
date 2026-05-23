@@ -35,6 +35,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
       onFocus,
       hideSendButton,
       boxContentStyle,
+      hideBorder,
       ...props
     },
     ref
@@ -148,6 +149,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
           ...(isBoxLessRounded ? styles.lessRoundedBox : null),
           ...(hasHeader ? styles.replyBox : null),
           ...{ borderColor: BORDER_COLOR },
+          ...(hideBorder ? { borderWidth: 0 } : null),
           ...(replyDetails?.message
             ? { borderRadius: dimensions[4], paddingLeft: 0, paddingRight: 0 }
             : {}),
@@ -194,7 +196,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
 
           {/* Right side icons */}
           {hideSendButton ? (
-            <View />
+            otherRenderedMessageOptions || <View />
           ) : (
             <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
               <Pressable

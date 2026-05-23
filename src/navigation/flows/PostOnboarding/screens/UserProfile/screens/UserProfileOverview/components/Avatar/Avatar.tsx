@@ -51,6 +51,7 @@ const Avatar = ({
 
       <NameAgeLabel
         age={age}
+        gender={data?.gender}
         isVerified={data?.isProfileVerified}
         name={data?.firstName ?? ''}
         onPress={onPress}
@@ -64,7 +65,13 @@ const NameAgeLabel = ({
   name,
   onPress,
   isVerified,
+  gender,
 }: NameAgeLabelProps) => {
+  const verifiedIcon =
+    gender === 'Non-Binary'
+      ? require('@images/profile-verification-screen/lgbt-verified.webp')
+      : require('@images/profile-verification-screen/verified-icon.webp');
+
   return (
     <Pressable
       style={{
@@ -78,7 +85,7 @@ const NameAgeLabel = ({
       </StyledText>
       <Show when={isVerified ?? false}>
         <FastImage
-          source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
+          source={verifiedIcon}
           style={{
             height: 20,
             width: 20,

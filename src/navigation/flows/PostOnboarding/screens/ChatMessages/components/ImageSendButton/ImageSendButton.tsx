@@ -18,7 +18,22 @@ type NavigationProp = CompositeNavigationProp<
   NativeStackNavigationProp<InternalChatMessagesScreenStackParamList>,
   NativeStackNavigationProp<PostOnboardingFlowStackParamList>
 >;
-const ImageSendButton = ({ onSend, onPress, onSelectPhotos }: Props) => {
+
+interface UpdatedProps extends Props {
+  onSend: (
+    localImagePath: string | string[],
+    caption?: string,
+    isViewOnce?: boolean
+  ) => void;
+}
+
+const ImageSendButton = ({
+  onSend,
+  onPress,
+  onSelectPhotos,
+  multiplePhotosEnabled,
+  viewOnceEnabled,
+}: UpdatedProps) => {
   const navigation = useNavigation<NavigationProp>();
   const sendImageFromGallery = useCallback(() => {
     onPress?.();
@@ -96,14 +111,26 @@ const ImageSendButton = ({ onSend, onPress, onSelectPhotos }: Props) => {
     optionsBottomSheetRef.current?.dismiss();
     // if (configData?.isCustomMediaPickerEnabled) {
     navigation.navigate('MediaPicker', {
-      maxLimit: 1,
+      maxLimit: multiplePhotosEnabled ? 10 : 1,
       freestyleCrop: true,
       isOnboarding: false,
-      onSelectPhotos: async (photos: string[]) => {
+      showMultipleSelection: multiplePhotosEnabled,
+      viewOncePhotoEnabled: viewOnceEnabled,
+      onSelectPhotos: async (
+        photos: string[],
+        caption?: string,
+        isViewOnce?: boolean
+      ) => {
         onSelectPhotos?.();
         if (photos.length > 0) {
           setTimeout(() => {
-            onSend(photos[0]);
+            if (!caption && !isViewOnce) {
+              onSend(photos, caption, isViewOnce);
+            } else {
+              photos.forEach((photo) => {
+                onSend(photo, caption, isViewOnce);
+              });
+            }
           }, 1000);
         }
       },
@@ -121,7 +148,13 @@ const ImageSendButton = ({ onSend, onPress, onSelectPhotos }: Props) => {
         });
       }
     }*/
-  }, [navigation, onSelectPhotos, onSend]);
+  }, [
+    navigation,
+    multiplePhotosEnabled,
+    viewOnceEnabled,
+    onSelectPhotos,
+    onSend,
+  ]);
 
   return (
     <>

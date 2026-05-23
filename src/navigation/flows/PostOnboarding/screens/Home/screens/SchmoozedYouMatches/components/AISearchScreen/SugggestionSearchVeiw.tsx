@@ -37,7 +37,7 @@ const SuggestionSearchView = ({
                 <StyledText
                   numberOfLines={1}
                   style={styles.placeholderText}
-                  variant="b1-m"
+                  variant="b2-m"
                 >
                   {placeholder}
                 </StyledText>

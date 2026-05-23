@@ -132,6 +132,7 @@ const ReactionContent = ({
     <>
       <View
         style={{
+          marginTop: 8,
           padding: 10,
           borderRadius: borderRadii.full,
           flexDirection: 'row',

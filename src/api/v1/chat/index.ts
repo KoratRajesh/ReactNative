@@ -6,3 +6,5 @@ export * from './read-receipt';
 export * from './we-met';
 export * from './update';
 export * from './rematch';
+export * from './view-once';
+export * from './chat';

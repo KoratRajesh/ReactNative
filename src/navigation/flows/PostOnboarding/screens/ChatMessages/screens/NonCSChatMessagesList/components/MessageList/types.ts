@@ -26,6 +26,7 @@ export interface Props {
     offset?: number;
   }) => void;
   onReportProfile?: (data: ReportFnProps, meta?: BlockUserMeta) => void;
+  onPressUnmatch?: () => void;
   openPickupLineSheet: () => void;
   usermatchType?: MatchActionType;
   rematchInfo?: string;

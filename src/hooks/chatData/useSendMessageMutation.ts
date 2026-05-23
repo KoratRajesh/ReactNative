@@ -145,23 +145,50 @@ const useSendMessageMutation = ({
       // Await upload BEFORE enqueuing. This lets non-upload messages (e.g. text)
       // skip ahead in the queue while this message's media is still uploading —
       // matching Instagram/Facebook Messenger behaviour.
-      let uploadResult: UploadResult | undefined;
+      let uploadResults: (UploadResult | null)[] = [];
       if (
         message.type === 'mediaReply' &&
         message.content[0]?.type === 'image'
       ) {
-        uploadResult = await uploadImage(message.content[0].url);
+        const settled = await Promise.allSettled(
+          message.content.map((c) => uploadImage(c.url))
+        );
+        uploadResults = settled.map((res) => {
+          if (res.status === 'rejected') {
+            console.error('Image upload failed:', res.reason);
+            return null;
+          }
+          return res.value;
+        });
       } else if (
         message.type === 'media' &&
         message.content[0]?.type === 'image'
       ) {
-        uploadResult = await uploadImage(message.content[0].url);
+        const settled = await Promise.allSettled(
+          message.content.map((c) => uploadImage(c.url))
+        );
+        uploadResults = settled.map((res) => {
+          if (res.status === 'rejected') {
+            console.error('Image upload failed:', res.reason);
+            return null;
+          }
+          return res.value;
+        });
       } else if (
         message.type === 'povReply' &&
         typeof message.content !== 'string' &&
         message.content[0]?.type !== 'gif'
       ) {
-        uploadResult = await uploadImage(message.content[0].url);
+        const settled = await Promise.allSettled(
+          message.content.map((c) => uploadImage(c.url))
+        );
+        uploadResults = settled.map((res) => {
+          if (res.status === 'rejected') {
+            console.error('Image upload failed:', res.reason);
+            return null;
+          }
+          return res.value;
+        });
       }
 
       // If the 15s timeout fired during upload and evicted this message, bail out.
@@ -241,14 +268,12 @@ const useSendMessageMutation = ({
               chatRoomId,
               message: {
                 ...message,
-                content: [
-                  {
-                    ...message.content[0],
-                    url: uploadResult?.url ?? '',
-                    awsPublicId: uploadResult?.awsId,
-                    thumbnailUrl: uploadResult?.url ?? '',
-                  },
-                ],
+                content: message.content.map((item, index) => ({
+                  ...item,
+                  url: uploadResults[index]?.url ?? '',
+                  awsPublicId: uploadResults[index]?.awsId,
+                  thumbnailUrl: uploadResults[index]?.url ?? '',
+                })),
               },
               isRetry: isRetry,
             });
@@ -279,14 +304,12 @@ const useSendMessageMutation = ({
               chatRoomId,
               message: {
                 ...message,
-                content: [
-                  {
-                    ...message.content[0],
-                    url: uploadResult?.url ?? '',
-                    awsPublicId: uploadResult?.awsId,
-                    thumbnailUrl: uploadResult?.url ?? '',
-                  },
-                ],
+                content: message.content.map((item, index) => ({
+                  ...item,
+                  url: uploadResults[index]?.url ?? '',
+                  awsPublicId: uploadResults[index]?.awsId,
+                  thumbnailUrl: uploadResults[index]?.url ?? '',
+                })),
               },
               isRetry: isRetry,
             });
@@ -308,14 +331,12 @@ const useSendMessageMutation = ({
             chatRoomId,
             message: {
               ...message,
-              content: [
-                {
-                  ...message.content[0],
-                  url: uploadResult?.url ?? '',
-                  awsPublicId: uploadResult?.awsId,
-                  thumbnailUrl: uploadResult?.url ?? '',
-                },
-              ],
+              content: message.content.map((item, index) => ({
+                ...item,
+                url: uploadResults[index]?.url ?? '',
+                awsPublicId: uploadResults[index]?.awsId,
+                thumbnailUrl: uploadResults[index]?.url ?? '',
+              })),
             },
             isRetry: isRetry,
           });

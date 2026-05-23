@@ -133,9 +133,10 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     }
   }, [navigation, onPressFeedback]);
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       setMenuOpacity(1);
-    }, 1000);
+    }, 50);
+    return () => clearTimeout(timer);
   }, []);
   const menuStyle = useMemo(() => {
     let top: number;
@@ -181,6 +182,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     return (
       <>
         <BubbleContent
+          isCommunityChat={isCommunityChat ?? false}
           message={message}
           otherUserName={otherUserName}
           selfId={data.userId}
@@ -269,7 +271,8 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     const { height } = e.nativeEvent.layout;
     menuDebounceRef.current = setTimeout(() => {
       setMenuHeight(height);
-    }, 500);
+      setMenuOpacity(1);
+    }, 10);
   };
   const CommunityChatView = useMemo(
     () => (
@@ -334,7 +337,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 }
               >
                 <ReportMenuOption
-                  label={isCommunityChat ? 'Report' : 'Report & unmatch'}
+                  label={isCommunityChat ? 'Report' : 'Report'}
                   onPressReport={() => {
                     onPressReport();
                   }}
@@ -506,7 +509,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   >
                     <ReportMenuOption
                       aiHelperCallback={aiHelperCallback}
-                      label={isCommunityChat ? 'Report' : 'Report & unmatch'}
+                      label={isCommunityChat ? 'Report' : 'Report'}
                       message={message}
                       type={message.type}
                       onPressReport={() => {

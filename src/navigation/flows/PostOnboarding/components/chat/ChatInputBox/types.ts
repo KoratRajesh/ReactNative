@@ -9,6 +9,7 @@ export interface Props extends TextInputProps {
   value?: string;
   hideSendButton?: boolean;
   boxContentStyle?: StyleProp<ViewStyle>;
+  hideBorder?: boolean;
 }
 
 export type ChatInputboxRef = {

@@ -8,6 +8,7 @@ interface ImageRaw {
   aws_public_id?: string;
   thumbnail_url: string;
   caption?: string;
+  is_view_once?: boolean;
 }
 
 interface GifRaw {
@@ -17,6 +18,7 @@ interface GifRaw {
   url: string;
   thumbnail_url: string;
   caption?: string;
+  is_view_once?: boolean;
 }
 
 interface VideoRaw {
@@ -26,12 +28,14 @@ interface VideoRaw {
   type: 'video';
   url: string;
   thumbnail_url: string;
+  is_view_once?: boolean;
 }
 interface ImageB64Raw {
   caption?: string;
   url: string;
   type: 'image/b64';
   base64?: string;
+  is_view_once?: boolean;
 }
 
 type MediaRaw = ImageRaw | GifRaw | VideoRaw | ImageB64Raw;

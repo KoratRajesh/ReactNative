@@ -1,6 +1,10 @@
 import { LinkIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useCommunityMessageReactionQuery, useFetchInitData } from '@hooks';
+import {
+  useCommunityMessageReactionQuery,
+  useFetchInitData,
+  useOpenViewOnceMutation,
+} from '@hooks';
 import { forwardRef, useCallback, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import type { NavigationProp, Props } from './types';
@@ -38,6 +42,7 @@ const UserSentMessage = forwardRef<View, Props>(
     const isSentBySelf = message.senderId === selfUserId;
     const givenDate = new Date(message.createdAt);
     const { data } = useFetchInitData();
+    const { mutate: openViewOnce } = useOpenViewOnceMutation();
     let hour: string | number = givenDate.getHours();
     hour = hour < 10 ? `0${hour}` : hour == 12 ? 12 : hour % 12;
 
@@ -86,16 +91,32 @@ const UserSentMessage = forwardRef<View, Props>(
           messageContent.type === 'image/b64' ||
           messageContent.type === 'video'
         ) {
+          if (
+            message.viewOnceOpenedAt ||
+            (messageContent.isViewOnce && isSentBySelf)
+          ) {
+            return;
+          }
+          if (messageContent.isViewOnce) {
+            openViewOnce({
+              chatroomId: chatRoomId,
+              messageId: message.messageId,
+            });
+          }
           navigation.navigate('MessageMedia', { media: messageContent });
         }
       }
     }, [
+      chatRoomId,
       message.content,
       message.isDeleted,
       message.messageId,
       message.meta?.matchUserActions?.compliments,
       message.type,
+      message.viewOnceOpenedAt,
+      isSentBySelf,
       navigation,
+      openViewOnce,
     ]);
 
     const TIME_COLOR = '#a1b565';

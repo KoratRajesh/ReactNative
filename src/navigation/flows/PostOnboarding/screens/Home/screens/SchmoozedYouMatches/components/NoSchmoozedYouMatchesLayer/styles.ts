@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.normal,
     flexDirection: 'row',
     gap: dimensions[1],
-    marginTop: dimensions[5],
+    marginTop: dimensions[3],
     overflow: 'hidden',
     padding: dimensions[2],
   },

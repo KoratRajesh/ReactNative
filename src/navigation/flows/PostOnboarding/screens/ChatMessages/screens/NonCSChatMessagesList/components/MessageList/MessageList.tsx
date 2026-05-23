@@ -56,6 +56,7 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
       isReadReceiptEnabled,
       scrollToIndexOrOffset,
       onReportProfile,
+      onPressUnmatch,
       openPickupLineSheet,
       usermatchType,
       showAiPickupline,
@@ -533,6 +534,7 @@ const MessageList = forwardRef<FlashListRef<DBMessageV2> | null, Props>(
           ref={reportProfileRef}
           flow="message"
           reportProfile={reportProfile}
+          onPressUnmatch={onPressUnmatch}
         />
       </>
     );
@@ -580,10 +582,10 @@ const MessageItem = React.memo(
     mostRecentDeliveredMessageId,
     lastReadTime,
   }: MessageItemProps) => {
-    console.log('>>mostRecentSeenMessageId', {
-      mostRecentSeenMessageId,
-      mostRecentDeliveredMessageId,
-    });
+    // console.log('>>mostRecentSeenMessageId', {
+    //   mostRecentSeenMessageId,
+    //   mostRecentDeliveredMessageId,
+    // });
     // Clone the message to avoid mutating the cached object
     const jsonMessage = useMemo(
       () => ({ ...item.jsonMessage } as ChatMessage),

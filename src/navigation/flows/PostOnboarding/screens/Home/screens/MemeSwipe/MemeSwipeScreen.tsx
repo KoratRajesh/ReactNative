@@ -11,11 +11,13 @@ import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
   ContentContainer,
   Header,
+  MatchAiProfileNudge,
   MemeCreatorInfoBottomSheet,
   MemeReasonBottomSheet,
   MemeShareSheet,
   MemeSourceInfoBottomSheet,
   MoreOptionsBottomSheet,
+  PeopleFinderNudge,
   ReportPostBottomSheet,
 } from './components';
 import {
@@ -309,6 +311,30 @@ const MemeSwipeScreen = () => {
           };
         }
       );
+    } else if (interventionData?.showMatchMakerD2Intro) {
+      setShowMatchMakerD2Nudge(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showMatchMakerD2Intro: false,
+          };
+        }
+      );
+    } else if (interventionData?.showPeopleFinderD2Intro) {
+      setShowPeopleFinderD2Nudge(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showPeopleFinderD2Intro: false,
+          };
+        }
+      );
     }
     // else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
     //   setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
@@ -349,6 +375,8 @@ const MemeSwipeScreen = () => {
     //   );
     // }
   }, [
+    interventionData?.showMatchMakerD2Intro,
+    interventionData?.showPeopleFinderD2Intro,
     interventionData?.showUnidirectionalSwipeDetected,
     interventionData?.showRushedSwipesDetected,
     queryClient,
@@ -542,6 +570,50 @@ const MemeSwipeScreen = () => {
     otherUserId: selectedUserId,
   });
   const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
+
+  const [showMatchMakerD2Nudge, setShowMatchMakerD2Nudge] = useState(false);
+  const [showPeopleFinderD2Nudge, setShowPeopleFinderD2Nudge] = useState(false);
+  const onCloseD2Nudge = useCallback(() => {
+    setShowMatchMakerD2Nudge(false);
+    setShowPeopleFinderD2Nudge(false);
+    processNextIntervention();
+  }, [processNextIntervention]);
+
+  const onPressMatchMakerNudge = useCallback(
+    (action: 'chat' | 'call', type: 'about_me' | 'ideal_match') => {
+      onCloseD2Nudge();
+      setTimeout(() => {
+        navigation.navigate(
+          action === 'chat' ? 'MatchMakerProfileChat' : 'ProfileVoiceInput',
+          {
+            type,
+            source: 'Meme Screen Nudge',
+            matchMakerSource: 'sy_empty_state',
+            onSuccess: () => {
+              setTimeout(() => {
+                navigation.navigate('Meet', {
+                  source: 'sy_empty_state',
+                });
+              }, 300);
+            },
+          }
+        );
+      }, 100);
+    },
+    [navigation, onCloseD2Nudge]
+  );
+
+  const onPressNudgeSearch = useCallback(
+    (query?: string) => {
+      onCloseD2Nudge();
+      navigation.navigate('AiSearch', {
+        source: 'GLOBAL',
+        sourceForEvent: 'Meme Swipe',
+        query,
+      });
+    },
+    [navigation, onCloseD2Nudge]
+  );
 
   const onPressHelpUsKnowType = useCallback(async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
@@ -1208,6 +1280,28 @@ const MemeSwipeScreen = () => {
           onPress={onSaveBelief}
         />
       </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showMatchMakerD2Nudge}
+      >
+        <MatchAiProfileNudge
+          onClose={onCloseD2Nudge}
+          onPress={onPressMatchMakerNudge}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPeopleFinderD2Nudge}
+      >
+        <PeopleFinderNudge
+          onClose={onCloseD2Nudge}
+          onPressSearch={onPressNudgeSearch}
+        />
+      </Modal>
     </MemeShareSheetProvider>
   );
 };

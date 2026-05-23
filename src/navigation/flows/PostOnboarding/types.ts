@@ -227,6 +227,8 @@ type PostOnboardingFlowStackParamList = {
     onSelectPhotos: (photos: string[]) => void | Promise<void>;
     isOnboarding: boolean;
     freestyleCrop?: boolean;
+    showMultipleSelection?: boolean;
+    viewOncePhotoEnabled?: boolean;
   };
   CameraCapture: { callback: (uri: string) => void; compress?: number };
   MemeSwipeFUE: { showRelate: boolean };
@@ -356,7 +358,8 @@ type PostOnboardingFlowStackParamList = {
       | 'Nav Bar'
       | 'Meme Swipe'
       | 'Shortcut - Placeholder'
-      | 'Schmoozed You';
+      | 'Schmoozed You'
+      | 'Empty Schmoozed You';
     query?: string;
   };
   NewAiProfileRevealView: {
@@ -416,6 +419,7 @@ type PostOnboardingFlowStackParamList = {
       | 'Match Maker Result'
       | 'Schmoozed You'
       | 'Match Maker Widget'
+      | 'Meme Screen Nudge'
       | 'SY - Matchmaker - Empty State';
     matchMakerSource?: string;
   };
@@ -428,6 +432,7 @@ type PostOnboardingFlowStackParamList = {
       | 'Match Maker Result'
       | 'Schmoozed You'
       | 'Match Maker Widget'
+      | 'Meme Screen Nudge'
       | 'SY - Matchmaker - Empty State';
     onClose?: () => void;
     onSuccess?: () => void;

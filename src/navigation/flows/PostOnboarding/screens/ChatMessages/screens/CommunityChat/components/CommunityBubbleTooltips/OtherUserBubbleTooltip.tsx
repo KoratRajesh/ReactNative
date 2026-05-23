@@ -16,7 +16,7 @@ const OtherUserBubbleTooltip = ({ size }: Props) => {
         <Path
           d="M240 20H53.4731C28.9674 20 18.0684 50.7994 37.1197 66.213L234 225.5"
           stroke="#C7DC84"
-          strokeWidth={30}
+          strokeWidth={24.5}
         />
         <Path d="M240 243L225.5 231.5L240 218V243Z" fill="#A1B565" />
       </Svg>
