@@ -11,17 +11,18 @@ import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
   ContentContainer,
   Header,
+  MatchAiProfileNudge,
   MemeCreatorInfoBottomSheet,
   MemeReasonBottomSheet,
   MemeShareSheet,
   MemeSourceInfoBottomSheet,
   MoreOptionsBottomSheet,
+  PeopleFinderNudge,
   ReportPostBottomSheet,
 } from './components';
 import {
   InterventionQueryData,
   LocalIntervention,
-  // useAiProfileFeatureStatus,
   useFetchInitData,
   useFetchMemesQuery,
   useInitDataMutation,
@@ -29,8 +30,6 @@ import {
   useInterventionQueue,
   useMatchEquationQuery,
   usePendingMatches,
-  // useShortcutTabVisible,
-  // useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
   useUserDetailsMutation,
@@ -53,6 +52,7 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 // import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 // import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 // import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
@@ -63,7 +63,6 @@ import styles from './styles';
 import { usePremiumOfferinterventionHandler } from './hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -305,6 +304,30 @@ const MemeSwipeScreen = () => {
           };
         }
       );
+    } else if (interventionData?.showMatchMakerD2Intro) {
+      setShowMatchMakerD2Nudge(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showMatchMakerD2Intro: false,
+          };
+        }
+      );
+    } else if (interventionData?.showPeopleFinderD2Intro) {
+      setShowPeopleFinderD2Nudge(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showPeopleFinderD2Intro: false,
+          };
+        }
+      );
     }
     // else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
     //   setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
@@ -345,6 +368,8 @@ const MemeSwipeScreen = () => {
     //   );
     // }
   }, [
+    interventionData?.showMatchMakerD2Intro,
+    interventionData?.showPeopleFinderD2Intro,
     interventionData?.showUnidirectionalSwipeDetected,
     interventionData?.showRushedSwipesDetected,
     queryClient,
@@ -526,6 +551,52 @@ const MemeSwipeScreen = () => {
   }, [navigation]);
 
   const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
+
+  const [showMatchMakerD2Nudge, setShowMatchMakerD2Nudge] = useState(false);
+  const [showPeopleFinderD2Nudge, setShowPeopleFinderD2Nudge] = useState(false);
+  const onCloseD2Nudge = useCallback(() => {
+    setShowMatchMakerD2Nudge(false);
+    setShowPeopleFinderD2Nudge(false);
+    processNextIntervention();
+  }, [processNextIntervention]);
+
+  const onPressMatchMakerNudge = useCallback(
+    (action: 'chat' | 'call', type: 'about_me' | 'ideal_match') => {
+      onCloseD2Nudge();
+      setTimeout(() => {
+        navigation.navigate(
+          action === 'chat' ? 'MatchMakerProfileChat' : 'ProfileVoiceInput',
+          {
+            type,
+            source: 'Meme Screen Nudge',
+            matchMakerSource: 'sy_empty_state',
+            onSuccess: () => {
+              setTimeout(() => {
+                navigation.navigate('Meet', {
+                  source: 'sy_empty_state',
+                });
+              }, 300);
+            },
+          }
+        );
+      }, 100);
+    },
+    [navigation, onCloseD2Nudge]
+  );
+
+  const onPressNudgeSearch = useCallback(
+    (query?: string) => {
+      onCloseD2Nudge();
+      navigation.navigate('AiSearch', {
+        source: 'GLOBAL',
+        sourceForEvent: 'Meme Swipe',
+        query,
+      });
+    },
+    [navigation, onCloseD2Nudge]
+  );
+
+  // Feedback logic end
 
   //Insight Tab Introduction
   const { mutate: initData } = useInitDataMutation();
@@ -1135,6 +1206,28 @@ const MemeSwipeScreen = () => {
           onPress={onSaveBelief}
         />
       </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showMatchMakerD2Nudge}
+      >
+        <MatchAiProfileNudge
+          onClose={onCloseD2Nudge}
+          onPress={onPressMatchMakerNudge}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPeopleFinderD2Nudge}
+      >
+        <PeopleFinderNudge
+          onClose={onCloseD2Nudge}
+          onPressSearch={onPressNudgeSearch}
+        />
+      </Modal>
     </MemeShareSheetProvider>
   );
 };

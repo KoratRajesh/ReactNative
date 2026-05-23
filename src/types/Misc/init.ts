@@ -409,6 +409,9 @@ interface UserAppConfig {
   globalAiSearchCardShown: boolean;
   ugcDiscontinuedSheetShown: boolean;
   ugcDiscontinuedCardShown: boolean;
+  viewOnceNudgeShown: boolean;
+  hasTriedAiCompanion: boolean;
+  hasAiCompanionNudgeCtaClicked: boolean;
 }
 
 interface Chat {

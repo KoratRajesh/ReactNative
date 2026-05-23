@@ -16,7 +16,7 @@ const SelfBubbleTooltip = ({ size }: Props) => {
         <Path
           d="M20 20H206.527C231.033 20 241.932 50.7994 222.88 66.213L26 225.5"
           stroke="#BDD5E5"
-          strokeWidth={30}
+          strokeWidth={24.5}
         />
         <Path d="M20 243L34.5 231.5L20 218V243Z" fill="#BDD5E5" />
       </Svg>

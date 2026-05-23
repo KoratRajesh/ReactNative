@@ -137,7 +137,7 @@ const BottomMenuSheetContent = ({
             color: colors.semantics.cinnamonRed,
           }}
         >
-          Report & Unmatch
+          Report profile
         </StyledText>
       </Pressable>
     </View>

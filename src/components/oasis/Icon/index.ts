@@ -144,3 +144,4 @@ export { default as MicOnIcon } from './MicOn';
 export { default as MatchMakerIcon } from './MatchMaker';
 export { default as PhoneIcon } from './Phone';
 export { default as AiSearchIcon } from './AiSearch';
+export { default as ViewOnceIcon } from './ViewOnceIcon';

@@ -60,6 +60,10 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
   const retryVerificationAfterTs = data?.retryVerificationAfterTs ?? 0;
 
   const retryVerificationIcon = iconMap['NA'];
+  const verifiedIcon =
+    data?.gender === 'Non-Binary'
+      ? require('@images/profile-verification-screen/lgbt-verified.webp')
+      : iconMap['VERIFIED'];
 
   const [isVerificationOnHault, setIsVerificationOnHault] = useState(
     retryVerificationAfterTs > Date.now() &&
@@ -128,7 +132,11 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
         <FastImage
           style={styles.icon}
           source={
-            isVerificationOnHault ? retryVerificationIcon : iconMap[state]
+            state === 'VERIFIED'
+              ? verifiedIcon
+              : isVerificationOnHault
+              ? retryVerificationIcon
+              : iconMap[state]
           }
         />
         <Show

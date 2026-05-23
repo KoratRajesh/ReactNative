@@ -1,7 +1,15 @@
-import { LayoutChangeEvent, Platform, TextStyle, View } from 'react-native';
+import {
+  NativeSyntheticEvent,
+  Platform,
+  StyleSheet,
+  TextLayoutEventData,
+  TextLayoutLine,
+  TextStyle,
+  View,
+} from 'react-native';
 import Svg, { Text as SvgText } from 'react-native-svg';
 import { colors, stroke, typographyShadows } from '@foundation';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 import type { Props } from './types';
 import type { ReactNode } from 'react';
@@ -109,42 +117,50 @@ const OutlinedTextIOS = React.memo(
     outlineThickness = stroke.lg,
     outlineColor = colors.common.black,
     variant = 'h2-pro',
+    shadowVariant,
     ...props
   }: Props) => {
     outlineThickness = (outlineThickness || 1) * 2.2;
-    const [textDimensions, setTextDimensions] = useState({
-      width: 0,
-      height: 0,
-    });
-    const textRef = useRef<Text>(null);
+    const [lines, setLines] = useState<TextLayoutLine[]>([]);
 
+    const flatStyle = StyleSheet.flatten(style) || {};
     const fontStyle = textVariants[variant] || {};
-    const fontSize = getSafeFontSize(style, fontStyle.fontSize || 20);
-    const fontFamily = style?.fontFamily || fontStyle.fontFamily || 'System';
-    const fontWeight = style?.fontWeight || '900';
+    const fontSize = getSafeFontSize(flatStyle, fontStyle.fontSize || 20);
+    const fontFamily = flatStyle.fontFamily || fontStyle.fontFamily || 'System';
+    const fontWeight = flatStyle.fontWeight || '900';
     const lineHeight =
-      style?.lineHeight || fontStyle.lineHeight || fontSize * 1.2;
-    const letterSpacing = style?.letterSpacing || 0.4;
+      flatStyle.lineHeight || fontStyle.lineHeight || fontSize * 1.2;
+    const letterSpacing = flatStyle.letterSpacing || 0.4;
     const textColor =
-      style?.color || styles.contentColorStyles?.color || colors.common.white;
-    const shadowColor = '#050505';
-    const shadowOffsetX = 1;
-    const shadowOpacity = 1;
+      flatStyle.color ||
+      styles.contentColorStyles?.color ||
+      colors.common.white;
 
-    const handleLayout = useCallback((e: LayoutChangeEvent) => {
-      const { width, height } = e.nativeEvent.layout;
-      setTextDimensions((prev) => {
-        if (prev.width !== width || prev.height !== height) {
-          return { width, height };
-        }
-        return prev;
-      });
-    }, []);
+    let shadowX = 0;
+    let shadowY = 0;
+    let shadowColor = '#050505';
+    let hasShadow = false;
+
+    if (shadowVariant) {
+      const shadowAttributes = typographyShadows[shadowVariant];
+      if (shadowAttributes) {
+        shadowX = shadowAttributes.x;
+        shadowY = shadowAttributes.y;
+        shadowColor = shadowAttributes.color || '#050505';
+        hasShadow = true;
+      }
+    }
+
+    const handleTextLayout = useCallback(
+      (e: NativeSyntheticEvent<TextLayoutEventData>) => {
+        setLines(e.nativeEvent.lines);
+      },
+      []
+    );
 
     return (
       <View style={[styles.wrapper, wrapperStyle]}>
         <Text
-          ref={textRef}
           allowFontScaling={false}
           style={[
             {
@@ -154,60 +170,76 @@ const OutlinedTextIOS = React.memo(
               lineHeight,
               letterSpacing,
               color: colors.common.transparent,
-              opacity: textDimensions.width > 0 ? 0 : 1,
               zIndex: -1,
             },
             style,
           ]}
-          onLayout={handleLayout}
+          onTextLayout={handleTextLayout}
         >
           {' ' + children + ' '}
         </Text>
 
-        {textDimensions.width > 0 && textDimensions.height > 0 && (
+        {lines.length > 0 && (
           <View
             style={{
               position: 'absolute',
               top: 0,
               left: 0,
-              width: textDimensions.width,
-              height: textDimensions.height,
+              right: 0,
+              bottom: 0,
               pointerEvents: 'none',
             }}
           >
-            <Svg
-              height={textDimensions.height}
-              width={textDimensions.width + 1}
-            >
-              <SvgText
-                fill={shadowColor}
-                fillOpacity={shadowOpacity}
-                fontFamily={fontFamily}
-                fontSize={fontSize}
-                fontWeight={fontWeight}
-                letterSpacing={letterSpacing}
-                stroke={outlineColor}
-                strokeWidth={outlineThickness}
-                textAnchor="start"
-                x={shadowOffsetX}
-                y={textDimensions.height / 2 + fontSize / 3}
-                {...props}
-              >
-                {' ' + children + ' '}
-              </SvgText>
-              <SvgText
-                fill={textColor}
-                fontFamily={fontFamily}
-                fontSize={fontSize}
-                fontWeight={fontWeight}
-                letterSpacing={letterSpacing}
-                textAnchor="start"
-                x={0}
-                y={textDimensions.height / 2 + fontSize / 3}
-                {...props}
-              >
-                {' ' + children + ' '}
-              </SvgText>
+            <Svg height="100%" style={{ overflow: 'visible' }} width="100%">
+              {lines.map((line, index) => (
+                <React.Fragment key={index}>
+                  {hasShadow && (
+                    <SvgText
+                      fill={shadowColor}
+                      fontFamily={fontFamily}
+                      fontSize={fontSize}
+                      fontWeight={fontWeight}
+                      letterSpacing={letterSpacing}
+                      stroke={shadowColor}
+                      strokeWidth={outlineThickness}
+                      textAnchor="start"
+                      x={line.x + shadowX}
+                      y={line.y + line.ascender + shadowY}
+                      {...props}
+                    >
+                      {line.text}
+                    </SvgText>
+                  )}
+                  <SvgText
+                    fill={outlineColor}
+                    fontFamily={fontFamily}
+                    fontSize={fontSize}
+                    fontWeight={fontWeight}
+                    letterSpacing={letterSpacing}
+                    stroke={outlineColor}
+                    strokeWidth={outlineThickness}
+                    textAnchor="start"
+                    x={line.x}
+                    y={line.y + line.ascender}
+                    {...props}
+                  >
+                    {line.text}
+                  </SvgText>
+                  <SvgText
+                    fill={textColor}
+                    fontFamily={fontFamily}
+                    fontSize={fontSize}
+                    fontWeight={fontWeight}
+                    letterSpacing={letterSpacing}
+                    textAnchor="start"
+                    x={line.x}
+                    y={line.y + line.ascender}
+                    {...props}
+                  >
+                    {line.text}
+                  </SvgText>
+                </React.Fragment>
+              ))}
             </Svg>
           </View>
         )}

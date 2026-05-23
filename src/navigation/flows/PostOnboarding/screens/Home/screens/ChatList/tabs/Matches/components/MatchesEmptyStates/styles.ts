@@ -3,22 +3,21 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  bullet: { aspectRatio: 1, borderRadius: 5, overflow: 'hidden' },
+  bullet: { borderRadius: 6, height: 6, overflow: 'hidden' },
   bulletsWrap: {
-    alignContent: 'center',
-    alignItems: 'center',
     flexDirection: 'row',
     gap: 4,
     justifyContent: 'center',
+    top: -6,
   },
   cardWrapper: {
     flex: 1,
-    gap: dimensions[3],
-    justifyContent: 'center',
+    gap: dimensions[4],
+    justifyContent: 'flex-end',
+    paddingBottom: dimensions[7],
   },
   emptyCardInside: {
     alignItems: 'center',
-    flex: 1,
     gap: dimensions[3],
   },
   emptyCardTitle: {
@@ -28,12 +27,12 @@ const styles = StyleSheet.create({
   },
   emptyCardWrap: {
     backgroundColor: colors.primary.blueShadesBlue_11,
-    borderRadius: borderRadii['1.5xl'],
+    borderRadius: 24,
     flex: 1,
-    gap: dimensions[5],
+    gap: dimensions[4],
     marginHorizontal: dimensions[5],
-    paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[3],
   },
   fallbackIcon: {
     alignSelf: 'center',
@@ -65,11 +64,10 @@ const styles = StyleSheet.create({
   },
   noMatchesWrapper: {
     flex: 1,
-    paddingBottom: dimensions[14],
     paddingHorizontal: dimensions[5],
   },
   nudgeImage: {
-    height: dimensions[40],
+    height: 152,
     width: '100%',
   },
   nudgeImageMask: {
@@ -79,7 +77,6 @@ const styles = StyleSheet.create({
   },
   nudgeMaskWrap: {
     alignItems: 'center',
-    height: 160,
   },
   overlayButton: {
     alignSelf: 'center',
@@ -115,6 +112,7 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.normal,
     flexDirection: 'row',
     gap: dimensions[2],
+    marginTop: dimensions[3],
     overflow: 'hidden',
     padding: dimensions[2],
   },

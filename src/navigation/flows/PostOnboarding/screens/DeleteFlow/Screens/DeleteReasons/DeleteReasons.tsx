@@ -54,7 +54,7 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
       case `I didn't get good matches`:
         navigation.navigate('Feedback', {
           reason: item.text,
-          type: 'MATCHES',
+          type: 'NO_GOOD_MATCHES',
         });
         break;
       case `I didn't like the memes`:

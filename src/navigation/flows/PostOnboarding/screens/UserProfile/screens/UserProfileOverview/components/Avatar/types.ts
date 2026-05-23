@@ -1,3 +1,4 @@
+import { Gender } from '@types';
 export interface Props {
   onPress?: () => void;
   avatarSize?: number;
@@ -9,4 +10,5 @@ export interface NameAgeLabelProps {
   name: string;
   onPress?: () => void;
   isVerified?: boolean;
+  gender?: Gender;
 }

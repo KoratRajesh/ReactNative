@@ -480,6 +480,7 @@ const CardContent = ({
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
               distance={matchDetails.distance}
+              gender={otherUserProfile.gender}
               isPokeProfile={isPokeProfile}
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
