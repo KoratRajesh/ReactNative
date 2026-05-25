@@ -63,17 +63,14 @@ import {
   useFetchInitData,
   useFetchSyBucketData,
   useInitDataMutation,
-  useMatchFeedbackNudge,
   useOracleCuratedForYouQuery,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useSchmoozedYouRefetch,
-  useShouldShowMatchFeedback,
   useToPokeProfiles,
   useUndoProfileQuery,
   useUserDetailsMutation,
   useUserDetailsQuery,
-  useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
@@ -87,7 +84,6 @@ import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { QueryKeyGenerator } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import styles from './styles';
 import type { AdvancedFilterType, Props } from './types';
 import { FilterWhiteIcon } from '@components/oasis/Icon/Filter/FilterIcon';
@@ -247,68 +243,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   });
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  //Match Feedback logic start
-  const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
-  const shownUserIdsRef = useRef<Set<number>>(new Set());
-  const { matchFeedbackNudgeData, updateRemainingCount, setShownModalUserId } =
-    useMatchFeedbackNudge();
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
-  const { mutate: viewProfileMutate } = useViewProfileMutation({
-    onSettled: () => updateRemainingCount(),
-  });
-  const { refetch: checkMatch } = useShouldShowMatchFeedback({
-    otherUserId: selectedUserId,
-  });
-
-  const onPressHelpUsKnowType = async () => {
-    whatDidYouLikeSheetRef.current?.dismiss();
-    const currentId = matchFeedbackNudgeData?.profile?.userId ?? selectedUserId;
-    if (currentId) {
-      setTimeout(() => {
-        skipOpenedEventRef.current = true;
-        navigation.navigate('MatchFeedback', {
-          from: 'SY',
-          userId: currentId,
-        });
-      }, 100);
-    }
-  };
-
-  const checkShouldShowModal = useCallback(async () => {
-    const response = await checkMatch();
-    if (response.data && selectedUserId) {
-      shownUserIdsRef.current.add(selectedUserId);
-      whatDidYouLikeSheetRef.current?.present();
-      setShownModalUserId();
-      viewProfileMutate({
-        payload: {
-          flow_name: 'MATCH_FEEDBACK_VIEW',
-          other_user_ids: [selectedUserId],
-        },
-      });
-    } else {
-      setSelectedUserId(null);
-    }
-  }, [checkMatch, selectedUserId, setShownModalUserId, viewProfileMutate]);
-
-  useEffect(() => {
-    if (selectedUserId && !shownUserIdsRef.current.has(selectedUserId)) {
-      checkShouldShowModal();
-    }
-  }, [checkShouldShowModal, selectedUserId]);
-
-  useEffect(() => {
-    const currentId = matchFeedbackNudgeData?.profile?.userId;
-    const shownModalUserId = matchFeedbackNudgeData?.shownModalUserId;
-    if (
-      currentId &&
-      !shownUserIdsRef.current.has(currentId) &&
-      (shownModalUserId === undefined || currentId !== shownModalUserId)
-    ) {
-      setSelectedUserId(currentId);
-    }
-  }, [matchFeedbackNudgeData]);
-  // Feedback logic end
 
   // Pagination logic - check when user returns from reacting to a match
   const isFocused = useIsFocused();
@@ -1627,14 +1561,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet
           onPressSeeWhoLikesYou={() => onPressSeeWhoLikesYou('more_matches')}
-        />
-      </BottomSheet>
-      <BottomSheet ref={whatDidYouLikeSheetRef}>
-        <MatchRecFeedbackSheet
-          from="SY"
-          photoUrl={matchFeedbackNudgeData?.profile?.photoUrl ?? ''}
-          userName={matchFeedbackNudgeData?.profile?.name ?? ''}
-          onPressHelpUsKnowType={onPressHelpUsKnowType}
         />
       </BottomSheet>
       <BottomSheet ref={matchMakerInfoSheetRef}>
