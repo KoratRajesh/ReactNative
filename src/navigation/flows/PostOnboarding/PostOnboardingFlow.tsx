@@ -57,6 +57,7 @@ import {
   ProfileVoiceInputIntro,
   ProfileCompletionScreen,
   MatchMakerProfileChatScreen,
+  MemeShareCaptionScreen,
 } from './screens';
 
 import {
@@ -580,6 +581,10 @@ const screenConfig = [
   {
     name: 'MatchMakerProfileChat',
     component: MatchMakerProfileChatScreen,
+  },
+  {
+    name: 'MemeShareCaption',
+    component: MemeShareCaptionScreen,
   },
 ] as const;
 
