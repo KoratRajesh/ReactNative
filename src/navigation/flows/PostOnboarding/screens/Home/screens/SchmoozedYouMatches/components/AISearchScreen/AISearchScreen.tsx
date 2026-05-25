@@ -31,6 +31,7 @@ import {
   Keyboard,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -132,6 +133,7 @@ const GLOBAL_AVAILABLE_WIDTH =
   ITEM_PADDING * 2 * GLOBAL_NUM_COLUMNS;
 const GLOBAL_ITEM_WIDTH = GLOBAL_AVAILABLE_WIDTH / GLOBAL_NUM_COLUMNS;
 const GLOBAL_ITEM_HEIGHT = GLOBAL_ITEM_WIDTH * 1.23;
+
 const AISearchScreen = ({ navigation, route }) => {
   const { translateY } = useOptionalTabBarVisibility() || {};
   const lastScrollYTabBar = useSharedValue(0);
@@ -484,17 +486,6 @@ const AISearchScreen = ({ navigation, route }) => {
     setSearchTerm(text);
   };
 
-  useEffect(() => {
-    if (route.params.query) {
-      isSuggestedQuery.current = true;
-      setSearchTerm(route.params.query);
-      new Promise((resolve) => setTimeout(resolve, 500)).then(() => {
-        handleSubmit();
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const visibilityContext = useOptionalTabBarVisibility();
   useFocusEffect(
     useCallback(() => {
@@ -551,51 +542,6 @@ const AISearchScreen = ({ navigation, route }) => {
     });
   }, [navigation, handleBack]);
 
-  const handleSubmit = (
-    {
-      isQuickAction = false,
-      query,
-    }: {
-      isQuickAction?: boolean;
-      query?: string;
-    } = { isQuickAction: false }
-  ) => {
-    const activeSearchTerm = query ?? searchTerm;
-    const quickActionEvent = isQuickAction
-      ? 'quick_action_button'
-      : 'manual_input';
-    isQuickActionButtonClicked.current = isQuickAction;
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AISearchScreen,
-      eventName: 'Search CTA',
-      properties: {
-        ...getCommonProperties(),
-        ai_search_type: source,
-        history_cta_visible: isSearchHistoryAvailable,
-        pokeProfiles: pokeProfiles?.length,
-        query: activeSearchTerm,
-        source: sourceForEvent,
-        search_type: quickActionEvent,
-        syProfiles: syGrid.reduce(
-          (acc, curr) => acc + (curr?.data?.length || 0),
-          0
-        ),
-        u2_pokes: u2_pokes_count,
-        unreacted_revealed_profiles:
-          revealPendingMatchesData?.pages?.[0]?.pendingMatchesCountTotal,
-      },
-    });
-    Keyboard.dismiss();
-    primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, activeSearchTerm);
-    setInitialSearchView(false);
-    setIsSearchBarOffScreen(false);
-    isSearchBarOffScreenRef.current = false;
-    searchBarBottomY.current = 0;
-    setSearchCount((prev) => prev + 1);
-    if (source === 'SCHMOOZED_YOU') {
-      saveSearchHistory(activeSearchTerm);
-    }
-  };
   const saveSearchHistory = useCallback(
     (searchTerm: string) => {
       if (source === 'GLOBAL') {
@@ -613,6 +559,86 @@ const AISearchScreen = ({ navigation, route }) => {
     },
     [searchHistory, source]
   );
+  const handleSubmit = useCallback(
+    (
+      {
+        isQuickAction = false,
+        query,
+      }: {
+        isQuickAction?: boolean;
+        query?: string;
+      } = { isQuickAction: false }
+    ) => {
+      const activeSearchTerm = query ?? searchTerm;
+      const quickActionEvent = isQuickAction
+        ? 'quick_action_button'
+        : 'manual_input';
+      isQuickActionButtonClicked.current = isQuickAction;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AISearchScreen,
+        eventName: 'Search CTA',
+        properties: {
+          ...getCommonProperties(),
+          ai_search_type: source,
+          history_cta_visible: isSearchHistoryAvailable,
+          pokeProfiles: pokeProfiles?.length,
+          query: activeSearchTerm,
+          source: sourceForEvent,
+          search_type: quickActionEvent,
+          syProfiles: syGrid.reduce(
+            (acc, curr) => acc + (curr?.data?.length || 0),
+            0
+          ),
+          u2_pokes: u2_pokes_count,
+          unreacted_revealed_profiles:
+            revealPendingMatchesData?.pages?.[0]?.pendingMatchesCountTotal,
+        },
+      });
+      Keyboard.dismiss();
+      primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, activeSearchTerm);
+      setInitialSearchView(false);
+      setIsSearchBarOffScreen(false);
+      isSearchBarOffScreenRef.current = false;
+      searchBarBottomY.current = 0;
+      setSearchCount((prev) => prev + 1);
+      if (source === 'SCHMOOZED_YOU') {
+        saveSearchHistory(activeSearchTerm);
+      }
+    },
+    [
+      getCommonProperties,
+      isSearchHistoryAvailable,
+      pokeProfiles?.length,
+      revealPendingMatchesData?.pages,
+      saveSearchHistory,
+      searchTerm,
+      source,
+      sourceForEvent,
+      syGrid,
+      u2_pokes_count,
+    ]
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      const query = route.params?.query;
+      if (query) {
+        navigation.setParams({ query: undefined });
+        if (query === 'search_box') {
+          setTimeout(() => {
+            EventRegister.emit('open_keyboard');
+          }, 500);
+        } else {
+          isSuggestedQuery.current = true;
+          setSearchTerm(query);
+          setTimeout(() => {
+            handleSubmit();
+          }, 500);
+        }
+      }
+    }, [route.params?.query, handleSubmit, navigation])
+  );
+
   const SendEventForInvalidBottomSheetEvents = useCallback(() => {
     logEvent(EventEnum.NoSearchResultsBottomSheet, 'Clicked', {
       ai_search_type: source,
@@ -1410,7 +1436,7 @@ const AISearchScreen = ({ navigation, route }) => {
       },
       {
         title: '👀 Looks & style',
-        subtitle: '(beard, glasses, aesthetic, height range)',
+        subtitle: '(beard, glasses, aesthetic, height)',
       },
       {
         title: '💼 Career & education',
@@ -1427,6 +1453,46 @@ const AISearchScreen = ({ navigation, route }) => {
     ],
     []
   );
+
+  const renderInspirationItem = useCallback(
+    (section: { title: string; subtitle: string }) => {
+      return (
+        <View key={section.title} style={styles.inspirationItem}>
+          <StyledText style={styles.inspirationItemTitle} variant="b2-m">
+            {section.title}
+          </StyledText>
+          <StyledText style={styles.inspirationItemSubtitle} variant="b2-ri">
+            {section.subtitle}
+          </StyledText>
+        </View>
+      );
+    },
+    []
+  );
+
+  const renderInspirationsV3 = useCallback(() => {
+    return (
+      <View style={styles.inspirationContainerV3}>
+        <View style={styles.inspirationHeader}>
+          <TipsIcon size={dimensions[4]} />
+          <StyledText style={styles.inspirationHeaderTitle} variant="b2-m">
+            Here are some search ideas:
+          </StyledText>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View style={styles.inspirationScrollContent}>
+            <View style={styles.inspirationRow}>
+              {sections.slice(0, 3).map(renderInspirationItem)}
+            </View>
+            <View style={styles.inspirationRow}>
+              {sections.slice(3, 6).map(renderInspirationItem)}
+            </View>
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }, [sections, renderInspirationItem]);
+
   const renderInspirationsV2 = useCallback(() => {
     return (
       <View style={styles.inspirationContainerV2}>
@@ -2035,24 +2101,6 @@ const AISearchScreen = ({ navigation, route }) => {
                                     Recently revealed profiles
                                   </StyledText>
                                 </View>
-                              ) : source === 'GLOBAL' &&
-                                initialSearchView &&
-                                !isKeyboardOpen &&
-                                revealedProfilesCount === 0 &&
-                                !isSearchFetching &&
-                                !matchExplored ? (
-                                <View
-                                  style={{
-                                    marginHorizontal: dimensions[4],
-                                    marginBottom: bottom + dimensions[8],
-                                    overflow: 'hidden',
-                                    backgroundColor:
-                                      colors.primary.blueShadesBlue_10,
-                                    borderRadius: borderRadii.md,
-                                  }}
-                                >
-                                  {renderInspirationsV2()}
-                                </View>
                               ) : null}
                             </>
                           }
@@ -2170,6 +2218,16 @@ const AISearchScreen = ({ navigation, route }) => {
               </Show>
             )}
           </View>
+          {source === 'GLOBAL' &&
+          initialSearchView &&
+          !isKeyboardOpen &&
+          revealedProfilesCount === 0 &&
+          !isSearchFetching &&
+          !matchExplored ? (
+            <View style={{ marginBottom: bottom + dimensions[6] }}>
+              {renderInspirationsV3()}
+            </View>
+          ) : null}
           {!matchExplored && source == 'SCHMOOZED_YOU' && (
             <Show when={initialSearchView}>
               <View
@@ -2353,6 +2411,40 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.md,
     gap: dimensions[4],
     padding: dimensions[4],
+  },
+  inspirationContainerV3: {
+    gap: dimensions[4],
+  },
+  inspirationHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: dimensions[5],
+  },
+  inspirationHeaderTitle: {
+    color: colors.primary.blueShadesBlue_3,
+  },
+  inspirationItem: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: 12,
+    gap: 4,
+    justifyContent: 'center',
+    padding: 8,
+    width: SCREEN_WIDTH * 0.7,
+  },
+  inspirationItemSubtitle: {
+    color: colors.typography.typoSecondary,
+  },
+  inspirationItemTitle: {
+    color: colors.typography.vampireBlack,
+  },
+  inspirationRow: {
+    flexDirection: 'row',
+    gap: dimensions[4],
+  },
+  inspirationScrollContent: {
+    gap: dimensions[4],
+    paddingHorizontal: dimensions[5],
   },
   inspirationSubtitle: {
     color: colors.typography.typoSecondary,

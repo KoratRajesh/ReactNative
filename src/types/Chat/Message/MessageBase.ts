@@ -42,6 +42,7 @@ interface MessageBase extends BaseAttributes {
     handle: string;
     profilePhoto: string;
   };
+  viewOnceOpenedAt?: number | null;
 }
 
 export type { MessageBase };

@@ -15,7 +15,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import styles from './styles';
 import type { Props } from './types';
 
-const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
+const OtherReasonsSheet = ({ onPressBack, onPressSubmit, flow }: Props) => {
   const [reason, setReason] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -62,7 +62,7 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
       <PrimaryButton
         isDisabled={!reason || isDeleting}
         isLoading={isDeleting}
-        label="Report Profile"
+        label={flow === 'message' ? 'Report' : 'Report Profile'}
         icon={
           <Show fallback={<ActivityIndicator />} when={!isDeleting}>
             <ReportIcon

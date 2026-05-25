@@ -9,7 +9,8 @@ export type ChEmptySectionEnum =
   | 'compliments'
   | 'supervibes'
   | 'verify yourself'
-  | 'edit profile';
+  | 'edit profile'
+  | 'ai_companion';
 
 export type ChCommonEmptyProps = {
   title: string;
@@ -39,6 +40,10 @@ export type ChVerifyProfileNudgeProps = {
   onPressVerify: (from: 'button' | 'graphic') => void;
   imageUrl: string;
   isFemale: boolean;
+};
+
+export type ChAICompanionNudgeProps = {
+  onPressTry: (from: 'button' | 'graphic') => void;
 };
 
 export type ChFallbackStateProps = {

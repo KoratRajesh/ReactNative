@@ -1948,7 +1948,17 @@ const FooterView = React.memo(
     return (
       <View style={styles.footerWrap}>
         <View style={styles.galleryButton}>
-          <ImageSendButton onPress={onPressImageUpload} onSend={onSendImage} />
+          <ImageSendButton
+            multiplePhotosEnabled={false}
+            viewOnceEnabled={false}
+            onPress={onPressImageUpload}
+            onSend={(localImagePath) => {
+              const path = Array.isArray(localImagePath)
+                ? localImagePath[0]
+                : localImagePath;
+              if (path) onSendImage?.(path);
+            }}
+          />
           {disabled ? <View style={styles.overlay} /> : null}
         </View>
         <TouchableOpacity

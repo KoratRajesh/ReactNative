@@ -49,6 +49,9 @@ const CommunityBubble = ({
         style={[
           styles.wrapper,
           isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper,
+          {
+            padding: ['media', 'profileSectionReply'].includes(type) ? 4 : 8,
+          },
           style,
           maxWidth ? { maxWidth } : null,
         ]}

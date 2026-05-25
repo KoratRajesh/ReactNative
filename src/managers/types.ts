@@ -435,4 +435,5 @@ export enum EventEnum {
   DEBUGGING_GENEI = 'Debugging genei',
   AISearchOptions = 'AI Search Options',
   InsightsScreen = 'Insights Screen',
+  AISearchOptionsNudge = 'AI Search Options Nudge',
 }

@@ -32,6 +32,7 @@ import {
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
+import { EventRegister } from 'react-native-event-listeners';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import Animated from 'react-native-reanimated';
@@ -485,6 +486,17 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToPreviousScreen = () => {
+    const isNonBinary = data?.gender === 'Non-Binary';
+    const isVerified = data?.verificationState === 'VERIFIED';
+    const isUnderReview = [
+      'UNDER_REVIEW__POSE_NOT_MATCH',
+      'UNDER_REVIEW__FACE_NOT_MATCH',
+      'UNDER_REVIEW',
+    ].includes(data?.verificationState ?? '');
+    if (isNonBinary && !isVerified && !isUnderReview) {
+      EventRegister.emit('LGBTForceVerification');
+      return;
+    }
     const differingFields: Partial<UserProfile> = {};
     for (const key of Object.keys(profileRef.current ?? {})) {
       if (data && profileRef.current && profileRef.current[key] !== data[key]) {

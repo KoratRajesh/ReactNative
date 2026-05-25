@@ -8,6 +8,7 @@ export interface Props {
     | 'Schmoozed You'
     | 'Match Maker Widget'
     | 'SY - Matchmaker - Empty State'
+    | 'Meme Screen Nudge'
     | 'Onboarding';
   onSuccess?: (properties?: Record<string, unknown>) => void;
   onFirstMessage?: () => void;

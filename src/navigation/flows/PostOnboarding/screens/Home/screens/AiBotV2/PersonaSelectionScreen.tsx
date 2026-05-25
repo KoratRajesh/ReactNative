@@ -50,6 +50,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useUserDetailsQuery,
+  useInitDataMutation,
 } from '@hooks';
 
 import { AIBotV2StackParamList } from './types';
@@ -113,6 +114,7 @@ const PersonaSelectionScreen = () => {
   const [allChatrooms, setAllChatrooms] = useState<AICompanionChatroom[]>([]);
   const translateXAnim = useRef(new Animated.Value(0)).current;
   const textOpacityAnim = useRef(new Animated.Value(1)).current;
+  const { mutate: mutateInitData } = useInitDataMutation();
   const { data: availableItems } = useFetchAvailableItems({});
   const availableCallDuration =
     availableItems?.itemsAvailable?.aiCallSecond ?? 0;
@@ -393,12 +395,20 @@ const PersonaSelectionScreen = () => {
       </Pressable>
     );
   };
+
+  const handleSetHasTried = useCallback(() => {
+    if (initData && !initData?.userAppConfig?.hasTriedAiCompanion) {
+      mutateInitData({ hasTriedAiCompanion: true });
+    }
+  }, [initData, mutateInitData]);
+
   const handleChatting = useCallback(
     (index?: number) => {
       if (!!index && index >= 0 && index !== selectedAgentIndex) {
         carouselRef.current?.scrollTo({ index, animated: true });
         return;
       }
+      handleSetHasTried();
       navigation.navigate('ChatScreen', {
         chatroomId: '',
         selectedAgentIndex: selectedAgentIndex,
@@ -420,7 +430,7 @@ const PersonaSelectionScreen = () => {
         },
       });
     },
-    [navigation, personaScreenData, selectedAgentIndex]
+    [navigation, personaScreenData, selectedAgentIndex, handleSetHasTried]
   );
 
   const client = useQueryClient();
@@ -478,6 +488,7 @@ const PersonaSelectionScreen = () => {
     handleSelectedLanguage();
   }, []);
   const handleCalling = useCallback(() => {
+    handleSetHasTried();
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIBotV2,
       eventName: 'Persona Card Clicked',
@@ -531,6 +542,7 @@ const PersonaSelectionScreen = () => {
     navigation,
     personaScreenData,
     selectedAgentIndex,
+    handleSetHasTried,
   ]);
   if (isLoadingPersonas) {
     return null;

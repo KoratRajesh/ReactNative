@@ -4,10 +4,12 @@ import * as MediaLibrary from 'expo-media-library';
 import {
   BaseButton,
   BottomSheetProvider,
+  CaptionFooterView,
   CrossIcon,
   ForwardIcon,
   Show,
   StyledText,
+  ViewOnceNudge,
 } from '@components';
 import { colors, dimensions, gridSystem } from '@foundation';
 import {
@@ -15,6 +17,8 @@ import {
   useAiProfileFeatureStatus,
   useAiProfileVisibilityBits,
   useAlbumMediaQuery,
+  useFetchInitData,
+  useInitDataMutation,
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
@@ -24,6 +28,8 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ChatMessagesScreenStackParamList } from '../../PostOnboarding/screens/ChatMessages/types';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -65,7 +71,10 @@ const HEIGHT = ORIGINAL_HEIGHT * SCALE;
 
 const MediaPicker = () => {
   const route = useRoute();
-  const navigation = useNavigation();
+  const navigation =
+    useNavigation<
+      NativeStackNavigationProp<ChatMessagesScreenStackParamList>
+    >();
   const { bottom, top } = useSafeAreaInsets();
   const { data: userData } = useUserDetailsQuery();
   const { data: welcomeData } = useWelcomeApiQuery();
@@ -76,6 +85,9 @@ const MediaPicker = () => {
   const selectedPhotos = route.params?.['selectedPhotos'] || null;
   const flow = route.params?.['flow'] || 'gallery';
   const freestyleCrop = route.params?.['freestyleCrop'] ?? false;
+  const showMultipleSelection =
+    route.params?.['showMultipleSelection'] ?? false;
+  const viewOnceEnabled = route.params?.['viewOncePhotoEnabled'] ?? false;
 
   // State
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(
@@ -88,6 +100,35 @@ const MediaPicker = () => {
   const [selectedItem, setSelectedItem] = useState<
     SelectedGalleryMediaItem | undefined
   >();
+  const [isViewOnce, setIsViewOnce] = useState(false);
+  const { data: initData } = useFetchInitData();
+  const [showViewOnceModal, setShowViewOnceModal] = useState(false);
+  const { mutate } = useInitDataMutation();
+  const hasShownNudgeRef = useRef(false);
+
+  useEffect(() => {
+    const hasShownNudgeServer = initData?.userAppConfig?.viewOnceNudgeShown;
+    if (
+      viewOnceEnabled &&
+      hasShownNudgeServer === false &&
+      selectedItems.length > 0 &&
+      showMultipleSelection &&
+      !hasShownNudgeRef.current
+    ) {
+      hasShownNudgeRef.current = true;
+      setShowViewOnceModal(true);
+    }
+  }, [
+    viewOnceEnabled,
+    showMultipleSelection,
+    initData?.userAppConfig?.viewOnceNudgeShown,
+    selectedItems.length,
+  ]);
+
+  const handleCloseViewOnceModal = useCallback(() => {
+    setShowViewOnceModal(false);
+    mutate({ viewOnceNudgeShown: true });
+  }, [mutate]);
 
   // Refs
   const getAlbumCountRef = useRef(0);
@@ -257,15 +298,7 @@ const MediaPicker = () => {
             onCropped(data);
           }}
         />
-        <StyledText
-          variant="b2-m"
-          style={{
-            textAlign: 'center',
-            height: 42,
-            paddingTop: 12,
-            color: colors.typography.tDisabled,
-          }}
-        >
+        <StyledText style={styles.zoomInstructionText} variant="b2-m">
           Zoom in or out to adjust photo
         </StyledText>
       </View>
@@ -343,40 +376,62 @@ const MediaPicker = () => {
 
   const handleItemSelection = useCallback(
     (item: GalleryMediaItem) => {
-      const isItemSelected = selectedItems.some((i) => i.id === item.id);
-      const isNewItemWhenHavingSelection =
-        selectedItem && selectedItem.id !== item.id && isItemSelected;
-
-      if (isNewItemWhenHavingSelection) {
-        updateSelectedItemPosition();
-        const existingItem = selectedItems.find((i) => i.id === item.id);
-        if (existingItem) {
-          setSelectedItem(existingItem);
-        }
-      } else if (isItemSelected) {
-        const filteredList = selectedItems.filter((a) => a.id !== item.id);
-        setSelectedItems(filteredList);
-        setSelectedItem(
-          filteredList.length > 0
-            ? filteredList[filteredList.length - 1]
-            : undefined
+      setSelectedItems((prev) => {
+        const isItemSelected = prev.some(
+          (i) => i.id === item.id || (i.uri && i.uri === item.uri)
         );
-      } else {
-        if (selectedItems.length >= maxLimit) {
-          showLimitToast();
-          return;
+        const isCurrentFocused =
+          selectedItem?.id === item.id ||
+          (selectedItem?.uri && selectedItem?.uri === item.uri);
+        if (isItemSelected) {
+          if (isCurrentFocused || freestyleCrop) {
+            // Deselecting the item
+            const filteredList = prev.filter(
+              (a) => a.id !== item.id && a.uri !== item.uri
+            );
+            if (filteredList.length === 0 && isViewOnce) {
+              setIsViewOnce(false);
+            }
+            setSelectedItem(
+              filteredList.length > 0
+                ? filteredList[filteredList.length - 1]
+                : undefined
+            );
+            return filteredList;
+          } else {
+            // Switching focus to another already selected item
+            updateSelectedItemPosition();
+            const existingItem = prev.find(
+              (i) => i.id === item.id || i.uri === item.uri
+            );
+            if (existingItem) {
+              setSelectedItem(existingItem);
+            }
+            return prev;
+          }
+        } else {
+          // Selecting a new item
+          if (isViewOnce && prev.length >= 1) {
+            return prev;
+          }
+          if (prev.length >= maxLimit) {
+            showLimitToast();
+            return prev;
+          }
+          const newItem = item as SelectedGalleryMediaItem;
+          setSelectedItem(newItem);
+          return [...prev, newItem];
         }
-        const newItem = item as SelectedGalleryMediaItem;
-        setSelectedItems((prev) => [...prev, newItem]);
-        setSelectedItem(newItem);
-      }
+      });
     },
     [
-      selectedItems,
-      selectedItem,
+      freestyleCrop,
+      isViewOnce,
       maxLimit,
-      updateSelectedItemPosition,
+      selectedItem?.id,
+      selectedItem?.uri,
       showLimitToast,
+      updateSelectedItemPosition,
     ]
   );
 
@@ -431,7 +486,7 @@ const MediaPicker = () => {
       },
     });
 
-    onSelectImages([...convertedUrls]);
+    onSelectImages([...convertedUrls], undefined, isViewOnce);
     if (flow === 'ai_photo_picker') {
       navigation.dispatch(StackActions.pop(POP_PAGES));
     } else {
@@ -448,6 +503,7 @@ const MediaPicker = () => {
     isAiTagOnPromptVisible,
     isAiTagOnPhotosVisible,
     onSelectImages,
+    isViewOnce,
     flow,
     navigation,
   ]);
@@ -457,25 +513,12 @@ const MediaPicker = () => {
   }, [navigation]);
   return (
     <BottomSheetProvider>
-      <GestureHandlerRootView
-        style={{
-          flex: 1,
-        }}
-      >
+      <GestureHandlerRootView style={{ flex: 1 }}>
         <View style={[styles.wrapper, wrapperStyle]}>
           <Show
             when={isPermissionAllowed}
             fallback={
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flex: 1,
-                  padding: 20,
-                  gap: dimensions[3],
-                  height: '100%',
-                }}
-              >
+              <View style={styles.permissionInfo}>
                 <StyledText
                   style={{
                     textAlign: 'center',
@@ -498,24 +541,15 @@ const MediaPicker = () => {
                 <Pressable style={styles.closeButton} onPress={handleGoBack}>
                   <CrossIcon color={colors.common.white} size={dimensions[5]} />
                 </Pressable>
-                <StyledText
-                  variant="h3"
-                  style={{
-                    color: colors.monoVariants.chillGrey_3,
-                  }}
-                >
-                  Select Photos
+                <StyledText style={{ color: colors.common.white }} variant="h3">
+                  {selectedItems.length > 0 && showMultipleSelection
+                    ? `${selectedItems.length} selected`
+                    : 'Select Photos'}
                 </StyledText>
 
                 {!freestyleCrop && (
                   <Pressable
-                    style={{
-                      right: 20,
-                      position: 'absolute',
-                      flexDirection: 'row',
-                      gap: dimensions[1],
-                      alignItems: 'center',
-                    }}
+                    style={styles.saveButton}
                     onPress={handleSavePress}
                   >
                     <StyledText
@@ -671,11 +705,33 @@ const MediaPicker = () => {
                 freestyleCrop={freestyleCrop}
                 handleSavePress={handleSavePress}
                 isFetchingNextPage={isFetchingNextPage}
+                isShowRadioSelection={showMultipleSelection}
+                isViewOnce={isViewOnce}
                 maxLimit={maxLimit}
                 preSelectedPhotos={!!selectedPhotos?.length}
                 selectedItems={selectedItems}
                 setAlbum={setSelectedAlbum}
                 onSelectItem={handleItemSelection}
+              >
+                <Show when={selectedItems.length > 0 && showMultipleSelection}>
+                  <CaptionFooterView
+                    handleSavePress={handleSavePress}
+                    isViewOnce={isViewOnce}
+                    isViewOnceEnabled={viewOnceEnabled}
+                    setIsViewOnce={setIsViewOnce}
+                    totalItems={selectedItems.length}
+                  />
+                </Show>
+              </MediaBottomSheet>
+              <ViewOnceNudge
+                isVisible={showViewOnceModal}
+                footerComponent={
+                  <CaptionFooterView
+                    handleSavePress={handleCloseViewOnceModal}
+                    setIsViewOnce={handleCloseViewOnceModal}
+                  />
+                }
+                onClose={handleCloseViewOnceModal}
               />
             </>
           </Show>

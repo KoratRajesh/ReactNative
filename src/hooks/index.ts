@@ -64,6 +64,7 @@ export {
 export { default as usePopulateChatInputQuery } from './usePopulateChatInputQuery';
 
 export { default as useChatAssistantDetailsQuery } from './useChatAssistantDetailsQuery';
+export { default as useChatFeaturesQuery } from './useChatFeaturesQuery';
 
 export { default as useReactionSheetQuery } from './useReactionSheet';
 
@@ -79,3 +80,4 @@ export { default as useShortcutTabVisible } from './useShortcutTabVisible';
 export { default as useShortcutTooltipNudge } from './useShortcutTooltipNudge';
 export { default as useWidgetEventsMutation } from './useWidgetEventsMutation';
 export { default as useSessionHeartbeatMutation } from './userDetails/useSessionHeartbeatMutation';
+export { default as useKeyboardVisible } from './useKeyboardVisible';

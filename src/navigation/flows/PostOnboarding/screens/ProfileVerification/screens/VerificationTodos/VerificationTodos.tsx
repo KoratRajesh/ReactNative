@@ -24,11 +24,18 @@ const VerificationTodos = ({ navigation }: Props) => {
     }
   };
 
+  const openPrivacyPolicy = async () => {
+    navigation.navigate('WebView', {
+      url: 'https://privacy-policy.schmooze.tech',
+      showBackButton: true,
+    });
+  };
+
   const renderItem = ({ index }) => {
     return (
       <View style={styles.itemWrapper}>
         <Show fallback={<PhotoGuidelines />} when={index === 0}>
-          <VerificationBenefits />
+          <VerificationBenefits openPrivacyPolicy={openPrivacyPolicy} />
         </Show>
       </View>
     );

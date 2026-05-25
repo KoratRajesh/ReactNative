@@ -6,4 +6,5 @@ export type Props = {
   onPressBack: () => void;
   openOtherSheet: () => void;
   onPressReport: (reason: string, isReport: boolean) => void;
+  onPressUnmatch?: () => void;
 };

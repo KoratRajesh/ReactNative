@@ -11,33 +11,29 @@ import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
   ContentContainer,
   Header,
+  MatchAiProfileNudge,
   MemeCreatorInfoBottomSheet,
   MemeReasonBottomSheet,
   MemeShareSheet,
   MemeSourceInfoBottomSheet,
   MoreOptionsBottomSheet,
+  PeopleFinderNudge,
   ReportPostBottomSheet,
 } from './components';
 import {
   InterventionQueryData,
   LocalIntervention,
-  // useAiProfileFeatureStatus,
   useFetchInitData,
   useFetchMemesQuery,
   useInitDataMutation,
   useInterventionDataQuery,
   useInterventionQueue,
   useMatchEquationQuery,
-  useMatchFeedbackNudge,
   usePendingMatches,
-  // useShortcutTabVisible,
-  // useShortcutTooltipNudge,
-  useShouldShowMatchFeedback,
   useSwipeContentMutation,
   useSwipeableContent,
   useUserDetailsMutation,
   useUserDetailsQuery,
-  useViewProfileMutation,
 } from '@hooks';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
@@ -47,7 +43,6 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import BookmarkPopupView from './components/BookmarkPopupView';
 import Constants from 'expo-constants';
 import FastImage from '@d11/react-native-fast-image';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
 import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
@@ -57,6 +52,7 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 // import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 // import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 // import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
@@ -67,7 +63,6 @@ import styles from './styles';
 import { usePremiumOfferinterventionHandler } from './hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -309,6 +304,30 @@ const MemeSwipeScreen = () => {
           };
         }
       );
+    } else if (interventionData?.showMatchMakerD2Intro) {
+      setShowMatchMakerD2Nudge(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showMatchMakerD2Intro: false,
+          };
+        }
+      );
+    } else if (interventionData?.showPeopleFinderD2Intro) {
+      setShowPeopleFinderD2Nudge(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showPeopleFinderD2Intro: false,
+          };
+        }
+      );
     }
     // else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
     //   setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
@@ -349,6 +368,8 @@ const MemeSwipeScreen = () => {
     //   );
     // }
   }, [
+    interventionData?.showMatchMakerD2Intro,
+    interventionData?.showPeopleFinderD2Intro,
     interventionData?.showUnidirectionalSwipeDetected,
     interventionData?.showRushedSwipesDetected,
     queryClient,
@@ -529,67 +550,52 @@ const MemeSwipeScreen = () => {
     });
   }, [navigation]);
 
-  //Match Feedback logic start
-  const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
-  const shownUserIdsRef = useRef<Set<number>>(new Set());
-  const { matchFeedbackNudgeData, updateRemainingCount, setShownModalUserId } =
-    useMatchFeedbackNudge();
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
-  const { mutate: viewProfileMutate } = useViewProfileMutation({
-    onSettled: () => updateRemainingCount(),
-  });
-  const { refetch: checkMatch } = useShouldShowMatchFeedback({
-    otherUserId: selectedUserId,
-  });
   const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
 
-  const onPressHelpUsKnowType = useCallback(async () => {
-    whatDidYouLikeSheetRef.current?.dismiss();
-    const currentId = matchFeedbackNudgeData?.profile?.userId ?? selectedUserId;
-    if (currentId) {
+  const [showMatchMakerD2Nudge, setShowMatchMakerD2Nudge] = useState(false);
+  const [showPeopleFinderD2Nudge, setShowPeopleFinderD2Nudge] = useState(false);
+  const onCloseD2Nudge = useCallback(() => {
+    setShowMatchMakerD2Nudge(false);
+    setShowPeopleFinderD2Nudge(false);
+    processNextIntervention();
+  }, [processNextIntervention]);
+
+  const onPressMatchMakerNudge = useCallback(
+    (action: 'chat' | 'call', type: 'about_me' | 'ideal_match') => {
+      onCloseD2Nudge();
       setTimeout(() => {
-        navigation.navigate('MatchFeedback', {
-          from: 'PR',
-          userId: currentId,
-        });
+        navigation.navigate(
+          action === 'chat' ? 'MatchMakerProfileChat' : 'ProfileVoiceInput',
+          {
+            type,
+            source: 'Meme Screen Nudge',
+            matchMakerSource: 'sy_empty_state',
+            onSuccess: () => {
+              setTimeout(() => {
+                navigation.navigate('Meet', {
+                  source: 'sy_empty_state',
+                });
+              }, 300);
+            },
+          }
+        );
       }, 100);
-    }
-  }, [matchFeedbackNudgeData?.profile?.userId, selectedUserId, navigation]);
+    },
+    [navigation, onCloseD2Nudge]
+  );
 
-  const checkShouldShowModal = useCallback(async () => {
-    const response = await checkMatch();
-    if (response.data && selectedUserId) {
-      shownUserIdsRef.current.add(selectedUserId);
-      whatDidYouLikeSheetRef.current?.present();
-      setShownModalUserId();
-      viewProfileMutate({
-        payload: {
-          flow_name: 'MATCH_FEEDBACK_VIEW',
-          other_user_ids: [selectedUserId],
-        },
+  const onPressNudgeSearch = useCallback(
+    (query?: string) => {
+      onCloseD2Nudge();
+      navigation.navigate('AiSearch', {
+        source: 'GLOBAL',
+        sourceForEvent: 'Meme Swipe',
+        query,
       });
-    } else {
-      setSelectedUserId(null);
-    }
-  }, [checkMatch, selectedUserId, setShownModalUserId, viewProfileMutate]);
+    },
+    [navigation, onCloseD2Nudge]
+  );
 
-  useEffect(() => {
-    if (selectedUserId && !shownUserIdsRef.current.has(selectedUserId)) {
-      checkShouldShowModal();
-    }
-  }, [checkShouldShowModal, selectedUserId]);
-
-  useEffect(() => {
-    const currentId = matchFeedbackNudgeData?.profile?.userId;
-    const shownModalUserId = matchFeedbackNudgeData?.shownModalUserId;
-    if (
-      currentId &&
-      !shownUserIdsRef.current.has(currentId) &&
-      (shownModalUserId === undefined || currentId !== shownModalUserId)
-    ) {
-      setSelectedUserId(currentId);
-    }
-  }, [matchFeedbackNudgeData]);
   // Feedback logic end
 
   //Insight Tab Introduction
@@ -1105,14 +1111,6 @@ const MemeSwipeScreen = () => {
         <MemeReasonBottomSheet />
       </BottomSheet>
       <NewInsightSnackbar openFullScreen={openMemeInsights} />
-      <BottomSheet ref={whatDidYouLikeSheetRef}>
-        <MatchRecFeedbackSheet
-          from="PR"
-          photoUrl={matchFeedbackNudgeData?.profile?.photoUrl ?? ''}
-          userName={matchFeedbackNudgeData?.profile?.name ?? ''}
-          onPressHelpUsKnowType={onPressHelpUsKnowType}
-        />
-      </BottomSheet>
       {/* <InsightTooltip /> */}
       {/* <Show when={showInsightIntroToolTip}>
         <InsightIntroTooltip
@@ -1208,6 +1206,28 @@ const MemeSwipeScreen = () => {
           onPress={onSaveBelief}
         />
       </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showMatchMakerD2Nudge}
+      >
+        <MatchAiProfileNudge
+          onClose={onCloseD2Nudge}
+          onPress={onPressMatchMakerNudge}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPeopleFinderD2Nudge}
+      >
+        <PeopleFinderNudge
+          onClose={onCloseD2Nudge}
+          onPressSearch={onPressNudgeSearch}
+        />
+      </Modal>
     </MemeShareSheetProvider>
   );
 };

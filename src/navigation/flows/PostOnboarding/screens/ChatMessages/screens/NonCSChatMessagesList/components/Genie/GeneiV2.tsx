@@ -2734,9 +2734,16 @@ const ChatInputBox = React.memo(
               />
               {chatMessage.trim().length === 0 && !replyMessage ? (
                 <ImageSendButton
+                  multiplePhotosEnabled={false}
+                  viewOnceEnabled={false}
                   onPress={onPressImageIcon}
                   onSelectPhotos={onSelectPhotos}
-                  onSend={onSendImage ?? (() => {})}
+                  onSend={(localImagePath) => {
+                    const path = Array.isArray(localImagePath)
+                      ? localImagePath[0]
+                      : localImagePath;
+                    if (path) onSendImage?.(path);
+                  }}
                 />
               ) : (
                 <TouchableOpacity

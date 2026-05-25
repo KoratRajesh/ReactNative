@@ -62,6 +62,7 @@ const transformRawMessage = ({
           profilePhoto: rawMessage.sender_meta.profile_photo,
         }
       : undefined,
+    viewOnceOpenedAt: rawMessage.view_once_opened_at,
   } satisfies Omit<MessageBase, 'type'>;
 
   switch (rawMessage.type) {
@@ -427,12 +428,14 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         type: data.type,
         url: data.url,
         thumbnailUrl: data.thumbnail_url ?? data.url,
+        isViewOnce: data.is_view_once,
       } satisfies Media<'gif'>;
     } else if (data.type === 'image/b64') {
       return {
         url: '',
         type: data.type,
         base64: data.base64,
+        isViewOnce: data.is_view_once,
       } satisfies Media<'image/b64'>;
     } else if (data.type === 'image') {
       return {
@@ -449,6 +452,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
               width: mediaPreviewWidth,
             })
           : data.thumbnail_url,
+        isViewOnce: data.is_view_once,
       } satisfies Media<'image'>;
     } else {
       return {
@@ -458,6 +462,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         thumbnailUrl: data.thumbnail_url ?? '',
         type: 'video',
         url: data.url,
+        isViewOnce: data.is_view_once,
       } satisfies Media<'video'>;
     }
   });

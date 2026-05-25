@@ -16,7 +16,7 @@ type Props = {
 };
 
 const FIELD_TITLES: Record<ProfileCompletionFieldType, string> = {
-  photos: 'Upload your precious simle',
+  photos: 'Upload your precious smile',
   pronoun: 'Select your pronouns',
   work: 'Add your work',
   college: 'Add your College',

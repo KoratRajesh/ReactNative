@@ -99,6 +99,7 @@ import {
   useFetchInitData,
   useGenieActionMutation,
   useGenieEventParams,
+  useChatFeaturesQuery,
   useHideReadReceiptContainerMutation,
   useIgnoreCatfishMutation,
   useInitDataMutation,
@@ -134,7 +135,7 @@ import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const MIN_BOTTOM_PADDING = dimensions[5];
+// const MIN_BOTTOM_PADDING = dimensions[5];
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const [actionType, setActionType] = useState<AIHelperCallbackEnum>();
@@ -144,7 +145,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: shownewGeneiView ? 0 : Math.max(MIN_BOTTOM_PADDING, bottom),
+    // paddingBottom: shownewGeneiView ? 0 : Math.max(MIN_BOTTOM_PADDING, bottom),
+    paddingBottom: shownewGeneiView ? 0 : bottom,
   };
   const wrapperTopStyle = {
     paddingTop: Math.max(dimensions[12], top),
@@ -429,6 +431,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
   const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
+  const { data: chatFeatures } = useChatFeaturesQuery({
+    chatRoomId,
+    otherUserId: otherUserData?.userId ?? -1,
+  });
 
   const rematchInfo = useMemo(() => {
     const activatedRematch = data?.activatedRematch as
@@ -672,9 +678,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     reportProfileRef.current?.openL1Sheet();
   }, []);
   const onPressUnmatch = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Unmatch Button',
+      properties: { chatRoomId },
+    });
     bottomMenuSheetRef.current?.dismiss();
     unmatchSheetRef.current?.present();
-  }, []);
+  }, [chatRoomId]);
 
   const onUnmatch = useCallback(
     async ({ isDelete }) => {
@@ -1008,6 +1019,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         properties: {
           chatRoomId,
           reason: data.l1Reason,
+          type: flow,
         },
       });
       const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
@@ -1897,6 +1909,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   showReceiptNudgeOnLastMsg={showLastMessageReadReceiptNudge}
                   showTimerHeader={showTimerHeader}
                   usermatchType={route.params.usermatchType}
+                  onPressUnmatch={onPressUnmatch}
                   onReportProfile={onReportProfile}
                 />
 
@@ -2037,6 +2050,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                         profileSectionReply={profileReplyInfo}
                         scrollToBottom={scrollToBottom}
                         selfUserId={selfUserId}
+                        multiplePhotosEnabled={
+                          chatFeatures?.multiple_photos_enabled ?? false
+                        }
+                        viewOnceEnabled={
+                          chatFeatures?.view_once_photo_enabled ?? false
+                        }
                         onChangeText={onChangeText}
                         onClearProfileSctionReply={onPressRemoveProfileReply}
                         onMessageSend={onPressRemoveProfileReply}

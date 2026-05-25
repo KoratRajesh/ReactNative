@@ -170,7 +170,16 @@ const InputBox = forwardRef<AiInputRef, Props>(
             ref={textInputRef}
             otherRenderedMessageOptions={
               <View style={styles.imageIconWrapper}>
-                <ImageSendButton onSend={sendImage} />
+                <ImageSendButton
+                  multiplePhotosEnabled={false}
+                  viewOnceEnabled={false}
+                  onSend={(imagePath) => {
+                    const path = Array.isArray(imagePath)
+                      ? imagePath[0]
+                      : imagePath;
+                    if (path) sendImage(path);
+                  }}
+                />
                 <Show when={!isBotChatroom}>
                   <GifSendButton
                     chatRoomId={chatRoomId}

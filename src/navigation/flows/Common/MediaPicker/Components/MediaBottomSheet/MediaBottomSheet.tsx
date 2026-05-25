@@ -1,4 +1,5 @@
 import * as MediaLibrary from 'expo-media-library';
+import * as Haptics from 'expo-haptics';
 
 import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -63,6 +64,9 @@ type Props = {
   // eslint-disable-next-line react/boolean-prop-naming
   freestyleCrop?: boolean;
   handleSavePress: () => void;
+  children?: React.ReactNode;
+  isShowRadioSelection?: boolean;
+  isViewOnce?: boolean;
 };
 
 interface ComponentProps {
@@ -73,6 +77,8 @@ interface ComponentProps {
   currentlySelected: boolean;
   selectedItemsId?: string[];
   freestyleCrop?: boolean;
+  isShowRadioSelection?: boolean;
+  isDisabled?: boolean;
 }
 
 const width = Dimensions.get('screen').width / 4;
@@ -85,6 +91,8 @@ const Component = memo<ComponentProps>(
     selectedIndex,
     currentlySelected,
     freestyleCrop,
+    isShowRadioSelection,
+    isDisabled,
   }) => {
     return (
       <Pressable
@@ -94,7 +102,13 @@ const Component = memo<ComponentProps>(
             // borderColor: isSelected ? colors.background.tidalGreen : colors.common.black,
           }
         }
-        onPress={onSelect}
+        onPress={() => {
+          if (isDisabled) {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            return;
+          }
+          onSelect();
+        }}
       >
         <Image
           resizeMode={FastImage.resizeMode.cover}
@@ -113,17 +127,19 @@ const Component = memo<ComponentProps>(
             bottom: 0,
             left: 0,
             right: 0,
-            backgroundColor: currentlySelected
-              ? colors.common.black + convertBase100ToHex(40)
+            backgroundColor: isDisabled
+              ? colors.common.black + convertBase100ToHex(50)
+              : isSelected
+              ? colors.common.black + convertBase100ToHex(50)
               : colors.common.transparent,
           }}
         >
           <View
             style={{
-              backgroundColor: !currentlySelected
+              backgroundColor: !isSelected
                 ? colors.common.black
                 : colors.background.tidalGreen,
-              width: !currentlySelected ? 0.4 : 2,
+              width: !isSelected ? 0.4 : 2,
               height: Dimensions.get('screen').width / 4,
               position: 'absolute',
               left: 0,
@@ -146,10 +162,10 @@ const Component = memo<ComponentProps>(
           />
           <View
             style={{
-              backgroundColor: !currentlySelected
+              backgroundColor: !isSelected
                 ? colors.common.black
                 : colors.background.tidalGreen,
-              height: !currentlySelected ? 0.4 : 2,
+              height: !isSelected ? 0.4 : 2,
               width: '100%',
               position: 'absolute',
               top: 0,
@@ -157,10 +173,10 @@ const Component = memo<ComponentProps>(
           />
           <View
             style={{
-              backgroundColor: !currentlySelected
+              backgroundColor: !isSelected
                 ? colors.common.black
                 : colors.background.tidalGreen,
-              height: !currentlySelected ? 0.4 : 2,
+              height: !isSelected ? 0.4 : 2,
               width: '100%',
               position: 'absolute',
               bottom: 0,
@@ -168,46 +184,48 @@ const Component = memo<ComponentProps>(
           />
         </View>
 
-        {!freestyleCrop && (
-          <Show
-            when={!isSelected}
-            fallback={
-              <View
-                style={{
-                  backgroundColor: colors.background.tidalGreen,
-                  borderRadius: borderRadii.full,
-                  position: 'absolute',
-                  top: 4,
-                  right: 4,
-                  height: 20,
-                  width: 20,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
+        {!isDisabled &&
+          (!freestyleCrop ||
+            (isShowRadioSelection && (
+              <Show
+                when={!isSelected}
+                fallback={
+                  <View
+                    style={{
+                      backgroundColor: colors.background.tidalGreen,
+                      borderRadius: borderRadii.full,
+                      position: 'absolute',
+                      top: 4,
+                      right: 4,
+                      height: 20,
+                      width: 20,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <StyledText
+                      style={{ color: colors.primary.yaleBlue }}
+                      variant="b2-m"
+                    >
+                      {selectedIndex + 1}
+                    </StyledText>
+                  </View>
+                }
               >
-                <StyledText
-                  style={{ color: colors.primary.yaleBlue }}
-                  variant="b2-m"
-                >
-                  {selectedIndex + 1}
-                </StyledText>
-              </View>
-            }
-          >
-            <View
-              style={{
-                position: 'absolute',
-                top: 4,
-                right: 4,
-                height: 20,
-                width: 20,
-                borderRadius: 9999,
-                borderWidth: 2,
-                borderColor: colors.common.white,
-              }}
-            />
-          </Show>
-        )}
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 4,
+                    right: 4,
+                    height: 20,
+                    width: 20,
+                    borderRadius: 9999,
+                    borderWidth: 2,
+                    borderColor: colors.common.white,
+                  }}
+                />
+              </Show>
+            )))}
       </Pressable>
     );
   }
@@ -232,6 +250,9 @@ const MediaBottomSheet = ({
   onChangeReferencePress,
   freestyleCrop,
   handleSavePress,
+  children,
+  isShowRadioSelection,
+  isViewOnce = false,
 }: Props) => {
   const bottomSheetIndex = useRef(0);
   const navigation = useNavigation<NavigationProp>();
@@ -262,7 +283,7 @@ const MediaBottomSheet = ({
   useEffect(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-  const renderItem = useCallback(
+  /*const renderItem = useCallback(
     ({ item }: { item: GalleryMediaItem }) => (
       <Component
         key={item.id}
@@ -296,12 +317,48 @@ const MediaBottomSheet = ({
       />
     ),
     [currentSelectedItem?.id, freestyleCrop, onSelectItem, selectedItems]
+  );*/
+  const renderItem = useCallback(
+    ({ item }: { item: GalleryMediaItem }) => {
+      const isSelected =
+        selectedItems.filter((i) => i.id === item.id).length > 0;
+      const isDisabled = isViewOnce && selectedItems.length > 0 && !isSelected;
+
+      return (
+        <Component
+          key={item.id}
+          currentlySelected={currentSelectedItem?.id === item.id}
+          freestyleCrop={freestyleCrop}
+          isDisabled={isDisabled}
+          isSelected={isSelected}
+          isShowRadioSelection={isShowRadioSelection}
+          item={item}
+          selectedIndex={selectedItems.map((i) => i.id).indexOf(item.id)}
+          onSelect={() => {
+            if (bottomSheetIndex.current === 1) {
+              bottomSheetModalRef.current?.snapToIndex(0);
+              bottomSheetIndex.current = 0;
+            }
+            onSelectItem(item);
+          }}
+        />
+      );
+    },
+    [
+      currentSelectedItem?.id,
+      freestyleCrop,
+      onSelectItem,
+      selectedItems,
+      isShowRadioSelection,
+      isViewOnce,
+    ]
   );
+
   useEffect(() => {
-    if (selectedItems?.length === 1 && freestyleCrop) {
+    if (selectedItems?.length === 1 && freestyleCrop && maxLimit === 1) {
       handleSavePress();
     }
-  }, [freestyleCrop, handleSavePress, selectedItems?.length]);
+  }, [freestyleCrop, handleSavePress, maxLimit, selectedItems?.length]);
   const getItemLayout = useCallback((data: unknown, index: number) => {
     return {
       length: width,
@@ -522,6 +579,7 @@ const MediaBottomSheet = ({
             />
           </Show>
         </View>
+        {children}
       </View>
     </BottomSheetModal>
   );

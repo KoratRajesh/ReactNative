@@ -138,7 +138,16 @@ const InputBox = ({ chatRoomId }: Props) => {
           ref={textInputRef}
           otherRenderedMessageOptions={
             <View style={styles.imageIconWrapper}>
-              <ImageSendButton onSend={sendImage} />
+              <ImageSendButton
+                multiplePhotosEnabled={false}
+                viewOnceEnabled={false}
+                onSend={(localImagePath) => {
+                  const path = Array.isArray(localImagePath)
+                    ? localImagePath[0]
+                    : localImagePath;
+                  if (path) sendImage(path);
+                }}
+              />
             </View>
           }
           onSend={sendMessage}

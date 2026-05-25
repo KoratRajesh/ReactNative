@@ -16,6 +16,7 @@ const parseContent = (
                 media_id: mediaItem.mediaId,
                 type: mediaItem.type,
                 url: mediaItem.url,
+                is_view_once: mediaItem.isViewOnce,
               };
             case 'image':
               return {
@@ -25,6 +26,7 @@ const parseContent = (
                 cloudinary_public_id: mediaItem.cloudinaryPublicId,
                 thumbnail_url: mediaItem.thumbnailUrl,
                 caption: mediaItem.caption,
+                is_view_once: mediaItem.isViewOnce,
               };
             case 'video':
               return {
@@ -33,6 +35,7 @@ const parseContent = (
                 is_deleted: mediaItem.isDeleted,
                 type: mediaItem.type,
                 url: mediaItem.url,
+                is_view_once: mediaItem.isViewOnce,
               };
           }
         }),
@@ -62,6 +65,7 @@ const parseContent = (
                       media_id: mediaItem.mediaId,
                       type: mediaItem.type,
                       url: mediaItem.url,
+                      is_view_once: mediaItem.isViewOnce,
                     };
                   case 'image':
                     return {
@@ -70,6 +74,7 @@ const parseContent = (
                       url: mediaItem.url,
                       cloudinary_public_id: mediaItem.cloudinaryPublicId,
                       thumbnail_url: mediaItem.thumbnailUrl,
+                      is_view_once: mediaItem.isViewOnce,
                     };
                   case 'video':
                     return {
@@ -78,6 +83,7 @@ const parseContent = (
                       is_deleted: mediaItem.isDeleted,
                       type: mediaItem.type,
                       url: mediaItem.url,
+                      is_view_once: mediaItem.isViewOnce,
                     };
                 }
               })

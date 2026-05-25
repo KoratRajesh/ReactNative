@@ -14,7 +14,7 @@ import { ReportReason } from '@types';
 import { useFetchReportReasons } from '@hooks';
 
 const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
-  ({ flow, reportProfile }, ref) => {
+  ({ flow, reportProfile, onPressUnmatch }, ref) => {
     const { data } = useFetchReportReasons();
     const l1SheetRef = useRef<BottomSheetRef>(null);
     const l2SheetRef = useRef<BottomSheetRef>(null);
@@ -99,10 +99,15 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
               });
               closeL2Sheet();
             }}
+            onPressUnmatch={() => {
+              closeAllSheets();
+              onPressUnmatch?.();
+            }}
           />
         </BottomSheet>
         <BottomSheet ref={othersSheetRef}>
           <OtherReasonSheet
+            flow={flow}
             onPressBack={closeOthersSheet}
             onPressSubmit={(reason) => {
               reportProfile({

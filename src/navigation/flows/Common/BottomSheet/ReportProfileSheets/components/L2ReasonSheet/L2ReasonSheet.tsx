@@ -31,6 +31,7 @@ const L2ReasonSheet = ({
   onPressBack,
   openOtherSheet,
   onPressReport,
+  onPressUnmatch,
 }: Props) => {
   const [selectedItem, setSelectedItem] = useState<L2Reason>();
   const [isLoading, setIsLoading] = useState(false);
@@ -44,8 +45,11 @@ const L2ReasonSheet = ({
 
   // If there are no reasons, it means user wants to block ther other user
   const showReasons = l2Reasons.length > 0;
-
-  const buttonLabel = !showReasons ? 'Block Profile' : 'Report Profile';
+  const buttonLabel = !showReasons
+    ? 'Block Profile'
+    : flow === 'message'
+    ? 'Report'
+    : 'Report profile';
 
   const isDisabled = !selectedItem && showReasons;
 
@@ -70,6 +74,10 @@ const L2ReasonSheet = ({
     },
     [onPressReport]
   );
+
+  const handlePressUnmatch = useCallback(() => {
+    onPressUnmatch?.();
+  }, [onPressUnmatch]);
 
   const reportProfile = useCallback(async () => {
     if (showReasons) {
@@ -127,7 +135,7 @@ const L2ReasonSheet = ({
         when={!!l1Reason?.description}
         fallback={
           <StyledText variant="h4">
-            Why do you want to report this profile?
+            Why are you reporting this message?
           </StyledText>
         }
       >
@@ -183,6 +191,11 @@ const L2ReasonSheet = ({
           }
           onPress={reportProfile}
         />
+        <Show when={flow === 'message'}>
+          <Pressable onPress={handlePressUnmatch}>
+            <StyledText style={styles.unmatchText}>Unmatch instead</StyledText>
+          </Pressable>
+        </Show>
       </View>
     </View>
   );

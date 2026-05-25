@@ -258,6 +258,7 @@ const CardContent = ({
           {/* give dummy values later */}
           <BasicUserDetails
             age={getAge(new Date(otherUserProfile.dob)) ?? 0}
+            gender={otherUserProfile.gender}
             isVerified={otherUserProfile.isProfileVerified}
             name={otherUserProfile.firstName}
             pronouns={otherUserProfile.pronouns}
@@ -299,6 +300,7 @@ const CardContent = ({
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
+              gender={otherUserProfile.gender}
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}
