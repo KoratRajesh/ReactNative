@@ -6,7 +6,13 @@ import {
   useOpenViewOnceMutation,
 } from '@hooks';
 import { forwardRef, useCallback, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Keyboard,
+  Linking,
+  Pressable,
+  View,
+} from 'react-native';
 import type { NavigationProp, Props } from './types';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -65,47 +71,50 @@ const UserSentMessage = forwardRef<View, Props>(
     const navigation = useNavigation<NavigationProp>();
 
     const navigateToMediaScreen = useCallback(() => {
-      if (
-        message.type === 'matchUserAction' &&
-        message.meta?.matchUserActions?.compliments[0]?.complimentedOnAsset?.url?.endsWith(
-          '.mp4'
-        )
-      ) {
-        navigation.navigate('MessageMedia', {
-          media: {
-            isDeleted: message.isDeleted,
-            thumbnailUrl:
-              message.meta.matchUserActions.compliments[0].complimentedOnAsset
-                .thumbnailUrl ?? '',
-            mediaId: message.messageId,
-            type: 'video',
-            url: message.meta.matchUserActions.compliments[0]
-              .complimentedOnAsset.url as string,
-          },
-        });
-      }
-      if (typeof message.content !== 'string') {
-        const messageContent = message.content[0];
+      Keyboard.dismiss();
+      setTimeout(() => {
         if (
-          messageContent.type === 'image' ||
-          messageContent.type === 'image/b64' ||
-          messageContent.type === 'video'
+          message.type === 'matchUserAction' &&
+          message.meta?.matchUserActions?.compliments[0]?.complimentedOnAsset?.url?.endsWith(
+            '.mp4'
+          )
         ) {
-          if (
-            message.viewOnceOpenedAt ||
-            (messageContent.isViewOnce && isSentBySelf)
-          ) {
-            return;
-          }
-          if (messageContent.isViewOnce) {
-            openViewOnce({
-              chatroomId: chatRoomId,
-              messageId: message.messageId,
-            });
-          }
-          navigation.navigate('MessageMedia', { media: messageContent });
+          navigation.navigate('MessageMedia', {
+            media: {
+              isDeleted: message.isDeleted,
+              thumbnailUrl:
+                message.meta.matchUserActions.compliments[0].complimentedOnAsset
+                  .thumbnailUrl ?? '',
+              mediaId: message.messageId,
+              type: 'video',
+              url: message.meta.matchUserActions.compliments[0]
+                .complimentedOnAsset.url as string,
+            },
+          });
         }
-      }
+        if (typeof message.content !== 'string') {
+          const messageContent = message.content[0];
+          if (
+            messageContent.type === 'image' ||
+            messageContent.type === 'image/b64' ||
+            messageContent.type === 'video'
+          ) {
+            if (
+              message.viewOnceOpenedAt ||
+              (messageContent.isViewOnce && isSentBySelf)
+            ) {
+              return;
+            }
+            if (messageContent.isViewOnce) {
+              openViewOnce({
+                chatroomId: chatRoomId,
+                messageId: message.messageId,
+              });
+            }
+            navigation.navigate('MessageMedia', { media: messageContent });
+          }
+        }
+      }, 100);
     }, [
       chatRoomId,
       message.content,

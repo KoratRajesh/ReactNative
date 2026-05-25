@@ -116,6 +116,7 @@ const ImageSendButton = ({
       isOnboarding: false,
       showMultipleSelection: multiplePhotosEnabled,
       viewOncePhotoEnabled: viewOnceEnabled,
+      withCaption: true,
       onSelectPhotos: async (
         photos: string[],
         caption?: string,
@@ -124,13 +125,7 @@ const ImageSendButton = ({
         onSelectPhotos?.();
         if (photos.length > 0) {
           setTimeout(() => {
-            if (!caption && !isViewOnce) {
-              onSend(photos, caption, isViewOnce);
-            } else {
-              photos.forEach((photo) => {
-                onSend(photo, caption, isViewOnce);
-              });
-            }
+            onSend(photos, caption, isViewOnce);
           }, 1000);
         }
       },

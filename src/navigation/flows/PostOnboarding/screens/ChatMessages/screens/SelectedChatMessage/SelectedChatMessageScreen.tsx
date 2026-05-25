@@ -191,21 +191,21 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           onPressReply={() => {}}
         />
 
-        {message.type !== 'media' && message.type !== 'mediaReply' ? (
-          <StyledText
-            variant="c1-m"
-            style={{
-              color:
-                message.senderId !== data.userId
-                  ? TIME_COLOR
-                  : colors.typography.tDisabled,
-              marginTop: 4,
-              alignSelf: 'flex-end',
-            }}
-          >
-            {time}
-          </StyledText>
-        ) : null}
+        {/* {message.type !== 'media' && message.type !== 'mediaReply' ? ( */}
+        <StyledText
+          variant="c1-m"
+          style={{
+            color:
+              message.senderId !== data.userId
+                ? TIME_COLOR
+                : colors.typography.tDisabled,
+            marginTop: 4,
+            alignSelf: 'flex-end',
+          }}
+        >
+          {time}
+        </StyledText>
+        {/* ) : null} */}
         {message.type === 'clickableLink' ? (
           <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
             <View

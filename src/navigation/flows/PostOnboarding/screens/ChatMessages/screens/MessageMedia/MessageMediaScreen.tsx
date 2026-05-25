@@ -22,14 +22,16 @@ import {
   LayoutChangeEvent,
 } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import styles from './styles';
-import { useAuth, useScreenCapture } from '@hooks';
+import { useAuth } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Media } from '@types';
+import * as ScreenCapture from 'expo-screen-capture';
+
 const INITIAL_SCREEN_WIDTH = Dimensions.get('window').width;
 
 const MessageMediaScreen = ({ navigation, route }: Props) => {
@@ -94,9 +96,32 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
     setShowViewOnceModal(true);
   }, []);
 
-  useScreenCapture(!!currentMedia?.isViewOnce);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const handleFocus = () => {
+      if (!currentMedia?.isViewOnce) return;
+      timer = setTimeout(() => {
+        ScreenCapture.preventScreenCaptureAsync().catch(console.error);
+      }, 350);
+    };
+    const handleBlur = () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      ScreenCapture.allowScreenCaptureAsync().catch(console.error);
+    };
+    const unsubscribeFocus = navigation.addListener('focus', handleFocus);
+    const unsubscribeBlur = navigation.addListener('blur', handleBlur);
+    return () => {
+      handleBlur();
+      unsubscribeFocus();
+      unsubscribeBlur();
+    };
+  }, [currentMedia?.isViewOnce, navigation]);
 
   const touchY = useRef(0);
+  const touchX = useRef(0);
   const flatListRef = useRef<FlatList<Media>>(null);
   const onTapBackward = () => {
     if (currentIndex > 0) {
@@ -183,11 +208,16 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
       <View
         style={styles.wrapper}
         onLayout={onLayout}
-        onTouchStart={(e) => (touchY.current = e.nativeEvent.pageY)}
         onTouchEnd={(e) => {
-          if (touchY.current - e.nativeEvent.pageY < -20) {
-            navigation.pop();
+          const deltaY = e.nativeEvent.pageY - touchY.current;
+          const deltaX = e.nativeEvent.pageX - touchX.current;
+          if (deltaY > 80 && Math.abs(deltaY) > Math.abs(deltaX)) {
+            dismissScreen();
           }
+        }}
+        onTouchStart={(e) => {
+          touchY.current = e.nativeEvent.pageY;
+          touchX.current = e.nativeEvent.pageX;
         }}
       >
         <View style={[styles.headerWrapper, wrapperStyle]}>
