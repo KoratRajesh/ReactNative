@@ -2,8 +2,6 @@
  * TODO: Move the screen components from `screens` directory to `tabs` and rename every
  * screen from XXScreen to XXTabScreen.
  */
-import * as MediaLibrary from 'expo-media-library';
-
 import {
   // AIBotFlow,
   AISearchScreen,
@@ -61,12 +59,7 @@ import {
   useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
-import {
-  MetaInfoStorageKeys,
-  StorageKeys,
-  asyncStorage,
-  primitiveStorage,
-} from '@storage';
+import { primitiveStorage } from '@storage';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -84,7 +77,6 @@ import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/com
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { colors } from '@foundation';
 import { getPostById } from '@api';
-import { navigate } from '@navigation/NavigationService';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
@@ -630,12 +622,6 @@ const HomeScreen = ({ navigation }: Props) => {
   const { isAiProfileLifetime, aiProfileAssistantAvailable } =
     useAiProfileFeatureStatus();
 
-  const getCachedReferencePhoto = async () => {
-    const cachedReferencePhoto =
-      (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
-    return cachedReferencePhoto;
-  };
-
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       poseChallengeLog: data.poseChallengeLog,
@@ -643,57 +629,6 @@ const HomeScreen = ({ navigation }: Props) => {
       flowName: data.flowName,
     }),
   });
-
-  const { data: userMedia = [] } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
-    notifyOnChangeProps: ['data'],
-  });
-  const navigateToAiFlow = useCallback(async () => {
-    primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
-    if (
-      userData?.poseChallengeLog.url &&
-      userData?.poseChallengeLog.url.length > 0 &&
-      userData?.verificationState === 'VERIFIED'
-    ) {
-      const cachedReferencePhoto = await getCachedReferencePhoto();
-      if (cachedReferencePhoto.length > 0) {
-        const { status, accessPrivileges } =
-          await MediaLibrary.getPermissionsAsync(false, ['photo']);
-        if (status !== 'granted' || accessPrivileges !== 'all') {
-          navigate('FullGalleryAccess', {
-            referenceImage: cachedReferencePhoto,
-            // openMediaPicker,
-            isOnboarding: false,
-            maxLimit: 6 - userMedia.length,
-          });
-        } else {
-          navigate('ScanPhotos', {
-            referenceImage: cachedReferencePhoto,
-            maxLimit: 6 - userMedia.length,
-            // openMediaPicker: openMediaPicker,
-            isOnboarding: false,
-            userPhotoType: 'saved_photos',
-          });
-        }
-      } else {
-        navigate('AiPhotoPickerInstructions', {
-          maxLimit: 6 - userMedia.length,
-          // openMediaPicker: openMediaPicker,
-          isOnboarding: false,
-        });
-      }
-    } else {
-      navigate('AiPhotoPickerInstructions', {
-        maxLimit: 6 - userMedia.length,
-        // openMediaPicker: openMediaPicker,
-        isOnboarding: false,
-      });
-    }
-  }, [
-    userData?.poseChallengeLog.url,
-    userData?.verificationState,
-    userMedia.length,
-  ]);
 
   const onPressPickPrompt = () => {
     processNextIntervention();
@@ -716,25 +651,6 @@ const HomeScreen = ({ navigation }: Props) => {
     },
     [navigation]
   );
-
-  const onAddQuickly = () => {
-    processNextIntervention();
-    setEditProfileModal(false);
-    logProfileInterventionEvent('first_profile_rec', 'add quickly');
-    if (isAiProfileLifetime) {
-      navigateToAiFlow();
-    } else {
-      navigation.navigate('Monetization', {
-        screen: 'AIPlansScreen',
-        params: {
-          groupType: 'AI_PROFILE_ASSISTANT',
-          isSwipeable: false,
-          onSuccess: onSuccessAIPlans,
-          source: 'Update Profile Nudge',
-        },
-      });
-    }
-  };
 
   const shortcutTabVisible = useShortcutTabVisible();
   const { data: deeplinkData } = useDeeplinkDataQuery();
@@ -1087,7 +1003,6 @@ const HomeScreen = ({ navigation }: Props) => {
           visible={editProfileModal ? isFocused : false}
         >
           <EditProfileIntervention
-            onAddQuickly={onAddQuickly}
             onPressPickPrompt={onPressPickPrompt}
             onClickEdit={() => {
               processNextIntervention();
