@@ -70,7 +70,7 @@ const App = () => {
         style={{
           height: 200,
           width: 200,
-          backgroundColor: colors.common.black,
+          backgroundColor: colors.primary.yaleBlue,
         }}
       />
       <Show fallback={<HomePageLoadingView />} when={isInitComplete}>
