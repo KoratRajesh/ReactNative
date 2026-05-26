@@ -1,11 +1,9 @@
 import {
   ArrowIcon,
-  BotIcon,
   Divider,
   HighlightedText,
   IconButton,
   PlusIcon,
-  PrimaryButton,
   Show,
   StyledText,
 } from '@components';
@@ -15,11 +13,10 @@ import {
   ProfileCompletionInfoKey,
 } from './types';
 import { Pressable, View } from 'react-native';
-import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView } from 'react-native-gesture-handler';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import { colors } from '@foundation';
@@ -177,10 +174,6 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
     return fields;
   }, [profile]);
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
-  const list = aiProfileAssistantAvailable
-    ? ['upload_photos', 'bio', 'about_you']
-    : ['bio', 'about_you'];
 
   return (
     <View style={styles.wrapper}>
@@ -192,23 +185,9 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
         />
         <ScrollView bounces={false}>
           {(() => {
-            const aiImproveFields = profileFields.filter((item) =>
-              list.includes(item.fieldKey)
-            );
-            const otherFields = profileFields.filter(
-              (item) => !list.includes(item.fieldKey)
-            );
             return (
               <>
-                {/* AI Improvement section only if any of those fields exist */}
-                <Show when={aiImproveFields.length > 0}>
-                  <ImproveWithSchmoozeAi
-                    fields={aiImproveFields}
-                    onPressField={onPressField}
-                  />
-                </Show>
-                {/* Rest of the profile completion fields */}
-                {otherFields.map((item, index) => (
+                {profileFields.map((item, index) => (
                   <Pressable
                     key={item.title}
                     onPress={() => onPressField(item.name)}
@@ -224,13 +203,6 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                           <StyledText style={styles.infoText}>
                             {item.title}
                           </StyledText>
-                          {item.showUpdated ? (
-                            <View style={styles.updatedWrap}>
-                              <StyledText style={styles.updated} variant="c1-m">
-                                Updated
-                              </StyledText>
-                            </View>
-                          ) : null}
                         </View>
                         <Show when={!!item.info}>
                           <StyledText
@@ -255,7 +227,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                         onPress={() => onPressField(item.name)}
                       />
                     </View>
-                    <Show when={index !== otherFields.length - 1}>
+                    <Show when={index !== profileFields.length - 1}>
                       <Divider color={colors.divider.dividerWhiteDiv} />
                     </Show>
                   </Pressable>
@@ -264,65 +236,6 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
             );
           })()}
         </ScrollView>
-      </View>
-    </View>
-  );
-};
-
-const ImproveWithSchmoozeAi = ({ fields, onPressField }) => {
-  return (
-    <View style={styles.improveWithAiWrap}>
-      <View style={styles.improveWithAiTopView}>
-        <LinearGradient colors={['#03253A', '#093B5D']} style={styles.bgWrap} />
-        <StyledText style={styles.improveWithaiTetx} variant="b2">
-          IMPROVE WITH SCHMOOZE AI
-        </StyledText>
-      </View>
-      <View style={styles.improveWithAiListWrap}>
-        <LinearGradient
-          colors={['#E5EEC8', '#C7DC84']}
-          style={styles.gradientBg}
-        />
-        <View style={styles.improveWithAiList}>
-          {fields.map((item, index) => (
-            <Pressable
-              key={item.fieldKey}
-              onPress={() => onPressField(item.name)}
-            >
-              <View style={styles.rowWrapper}>
-                <FastImage
-                  resizeMode="contain"
-                  source={assetMapping[item.title]}
-                  style={styles.leadingIcon}
-                />
-                <View style={styles.infoWrapper}>
-                  <StyledText style={{ color: colors.typography.vampireBlack }}>
-                    {item.title}
-                  </StyledText>
-                  <Show when={!!item.info}>
-                    <StyledText
-                      style={{ color: colors.typography.onyx }}
-                      variant="b2"
-                    >
-                      {item.info}
-                    </StyledText>
-                  </Show>
-                </View>
-                <PrimaryButton
-                  borderWidth={0}
-                  icon={<BotIcon size={13} />}
-                  label={'Add'}
-                  size="sm"
-                  style={{ paddingHorizontal: 6 }}
-                  onPress={() => onPressField(item.name)}
-                />
-              </View>
-              <Show when={index !== fields.length - 1}>
-                <Divider color={colors.divider.dividerGreenDiv} />
-              </Show>
-            </Pressable>
-          ))}
-        </View>
       </View>
     </View>
   );
