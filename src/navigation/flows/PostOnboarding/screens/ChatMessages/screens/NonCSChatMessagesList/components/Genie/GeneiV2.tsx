@@ -755,6 +755,10 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           localImage: localImagePath,
           onSubmitCaption: (newPath, caption) => {
             if (!createdChatRoomId) return;
+            const finalPath =
+              (Array.isArray(newPath) ? newPath[0] : newPath) || '';
+            const finalCaption =
+              (Array.isArray(caption) ? caption[0] : caption) || '';
             const messageModel = getMessageModel(
               '',
               'IMAGE_MESSAGE' as BotType,
@@ -766,7 +770,7 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
               otherUserData?.userId ?? 0,
               0,
               undefined,
-              [{ image_url: newPath, image_caption: caption }]
+              [{ image_url: finalPath, image_caption: finalCaption }]
             );
             sendGenieMessageMutation({
               botType: 'IMAGE_MESSAGE',
@@ -779,7 +783,10 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
             });
             logGenieEvent(
               'Image Shared',
-              { text_added_with_image: caption, user_input_text: caption },
+              {
+                text_added_with_image: finalCaption,
+                user_input_text: finalCaption,
+              },
               EventEnum.DATING_COACH_V2
             );
           },

@@ -33,6 +33,7 @@ const ImageSendButton = ({
   onSelectPhotos,
   multiplePhotosEnabled,
   viewOnceEnabled,
+  withCaption,
 }: UpdatedProps) => {
   const navigation = useNavigation<NavigationProp>();
   const sendImageFromGallery = useCallback(() => {
@@ -58,13 +59,15 @@ const ImageSendButton = ({
   const openCameraPicker: () => void = useCallback(async () => {
     navigation.navigate('CameraCapture', {
       compress: 0.9,
-      callback: (photo: string) => {
+      withCaption: withCaption,
+      viewOncePhotoEnabled: viewOnceEnabled,
+      callback: (photo: string, caption?: string, isViewOnce?: boolean) => {
         setTimeout(() => {
-          onSend(photo);
+          onSend(photo, caption, isViewOnce);
         }, 500);
       },
     });
-  }, [navigation, onSend]);
+  }, [navigation, onSend, viewOnceEnabled, withCaption]);
 
   const cameraPress = useCallback(async () => {
     if (hasPermission) {
@@ -116,7 +119,7 @@ const ImageSendButton = ({
       isOnboarding: false,
       showMultipleSelection: multiplePhotosEnabled,
       viewOncePhotoEnabled: viewOnceEnabled,
-      withCaption: true,
+      withCaption: withCaption,
       onSelectPhotos: async (
         photos: string[],
         caption?: string,
@@ -144,6 +147,7 @@ const ImageSendButton = ({
       }
     }*/
   }, [
+    withCaption,
     navigation,
     multiplePhotosEnabled,
     viewOnceEnabled,

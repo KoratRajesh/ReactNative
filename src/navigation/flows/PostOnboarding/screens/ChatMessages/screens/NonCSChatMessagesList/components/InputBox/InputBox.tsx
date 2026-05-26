@@ -449,6 +449,7 @@ const InputBox = ({
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
             <ImageSendButton
+              withCaption
               multiplePhotosEnabled={multiplePhotosEnabled}
               viewOnceEnabled={viewOnceEnabled}
               onSend={onPressImageSend}

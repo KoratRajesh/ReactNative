@@ -20,6 +20,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
   LayoutChangeEvent,
+  ActivityIndicator,
 } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -48,6 +49,9 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
 
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [screenWidth, setScreenWidth] = useState(INITIAL_SCREEN_WIDTH);
+  const [loadingImages, setLoadingImages] = useState<Record<string, boolean>>(
+    {}
+  );
   const currentMedia = items[currentIndex];
   const isVideo = currentMedia.type === 'video';
   const dismissScreen = useCallback(() => {
@@ -159,19 +163,41 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         <Show
           when={isItemVideo}
           fallback={
-            <FastImage
-              resizeMode="contain"
-              style={styles.image}
-              source={{
-                uri: isBase64
-                  ? `data:image/png;base64,${item.base64}`
-                  : item.url,
-                headers:
-                  Platform.OS == 'android'
-                    ? { Authorization: authToken ?? '' }
-                    : {},
+            <View
+              style={{
+                flex: 1,
+                width: '100%',
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-            />
+            >
+              <FastImage
+                resizeMode="contain"
+                style={styles.image}
+                source={{
+                  uri: isBase64
+                    ? `data:image/png;base64,${item.base64}`
+                    : item.url,
+                  headers:
+                    Platform.OS == 'android'
+                      ? { Authorization: authToken ?? '' }
+                      : {},
+                }}
+                onLoadEnd={() => {
+                  setLoadingImages((prev) => ({ ...prev, [item.url]: false }));
+                }}
+                onLoadStart={() => {
+                  setLoadingImages((prev) => ({ ...prev, [item.url]: true }));
+                }}
+              />
+              {loadingImages[item.url] ? (
+                <ActivityIndicator
+                  color={colors.background.tidalGreen}
+                  size="large"
+                  style={{ position: 'absolute' }}
+                />
+              ) : null}
+            </View>
           }
         >
           <View />
