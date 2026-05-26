@@ -132,6 +132,10 @@ const transformRawMessage = ({
     }
 
     case 'media': {
+      const postId =
+        rawMessage.meta_type === 'post_share'
+          ? rawMessage.meta?.post_id
+          : undefined;
       return {
         ...parsedCommonData,
         senderId: rawMessage.sender,
@@ -140,6 +144,7 @@ const transformRawMessage = ({
         reactions: rawMessage.meta.reactions
           ? transformReactions(rawMessage.meta.reactions)
           : [],
+        postId: postId,
       } satisfies MediaMessage;
     }
 

@@ -7,14 +7,11 @@ import {
 } from '@components';
 import {
   SHAREABLE_PLATFORM_LIST,
-  useSendMessageMutation,
   useShareMemeMutation,
   useShareMemeToCommunityMutation,
-  useUserDetailsQuery,
 } from '@hooks';
 import { colors, dimensions, gradients } from '@foundation';
 import { Platform, View, ViewStyle } from 'react-native';
-import { createTextMessage } from '@utils';
 import { useRef, useState } from 'react';
 
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
@@ -34,13 +31,8 @@ const MemeShareCaptionScreen = ({ navigation, route }: Props) => {
   const [caption, setCaption] = useState('');
   const textInputRef = useRef<ChatInputboxRef>(null);
 
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
-  });
-
   const { mutate: shareMeme } = useShareMemeMutation();
   const { mutate: shareMemeToCommunity } = useShareMemeToCommunityMutation();
-  const { mutate: sendChatMessage } = useSendMessageMutation();
 
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(48, top),
@@ -139,29 +131,6 @@ const MemeShareCaptionScreen = ({ navigation, route }: Props) => {
       shareMemeToCommunity({
         communities: communitiesParam,
         postId: meme.id,
-      });
-    }
-
-    // 2. Send caption text message to all selected rooms
-    if (cleanedCaption.length > 0 && userId) {
-      // Direct Chats
-      chatRoomIds.forEach((chatRoomId) => {
-        const textMessage = createTextMessage({
-          content: cleanedCaption,
-          senderId: userId,
-          type: 'text',
-        });
-        sendChatMessage({ chatRoomId, message: textMessage });
-      });
-
-      // Communities
-      communitiesParam.forEach((c) => {
-        const textMessage = createTextMessage({
-          content: cleanedCaption,
-          senderId: userId,
-          type: 'text',
-        });
-        sendChatMessage({ chatRoomId: c.chatroom_id, message: textMessage });
       });
     }
 

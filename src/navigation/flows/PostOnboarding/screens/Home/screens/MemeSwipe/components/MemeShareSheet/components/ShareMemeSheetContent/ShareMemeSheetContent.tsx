@@ -10,7 +10,7 @@ import * as Haptics from 'expo-haptics';
 import type { Props } from './types';
 import { useEffect, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
 import {
@@ -69,11 +69,7 @@ const ShareMemeSheetContent = ({
         <StyledText style={styles.headerTitle} variant="h4">
           Share meme
         </StyledText>
-        <View
-          style={{
-            flex: 1,
-          }}
-        />
+        <View style={{ flex: 1 }} />
         <Pressable
           onPress={async () => {
             const { shareUrl } = await mutateAsync({
@@ -96,11 +92,7 @@ const ShareMemeSheetContent = ({
         >
           <FastImage
             source={require('@assets/images/meme-swipe-screen/clipboard-icon.webp')}
-            style={{
-              height: dimensions[7],
-              width: dimensions[7],
-              right: 12,
-            }}
+            style={styles.clipboardIcon}
           />
         </Pressable>
       </View>

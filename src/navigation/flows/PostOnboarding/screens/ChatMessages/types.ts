@@ -48,6 +48,7 @@ type InternalChatMessagesScreenStackParamList = {
     media: Media<'image'> | Media<'video'> | Media<'image/b64'>;
     mediaList?: Media[];
     initialIndex?: number;
+    postId?: number;
   };
   NonCSChatMessagesList: {
     chatRoomId: string;

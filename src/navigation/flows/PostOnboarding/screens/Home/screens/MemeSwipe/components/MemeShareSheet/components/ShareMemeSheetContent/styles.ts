@@ -3,6 +3,11 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  clipboardIcon: {
+    height: dimensions[7],
+    right: 12,
+    width: dimensions[7],
+  },
   closeIconWrapper: {
     alignItems: 'center',
     alignSelf: 'flex-end',
@@ -33,12 +38,6 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thin'],
     height: dimensions[10],
-  },
-  imageWrapper: {
-    alignItems: 'center',
-    flex: 1,
-    flexDirection: 'row',
-    verticalAlgn: 'middle',
   },
   refferCardWrapper: {
     paddingHorizontal: dimensions[5],

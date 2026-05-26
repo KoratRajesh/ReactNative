@@ -111,7 +111,10 @@ const UserSentMessage = forwardRef<View, Props>(
                 messageId: message.messageId,
               });
             }
-            navigation.navigate('MessageMedia', { media: messageContent });
+            navigation.navigate('MessageMedia', {
+              media: messageContent,
+              postId: message?.postId,
+            });
           }
         }
       }, 100);
@@ -122,6 +125,7 @@ const UserSentMessage = forwardRef<View, Props>(
       message.messageId,
       message.meta?.matchUserActions?.compliments,
       message.type,
+      message?.postId,
       message.viewOnceOpenedAt,
       isSentBySelf,
       navigation,

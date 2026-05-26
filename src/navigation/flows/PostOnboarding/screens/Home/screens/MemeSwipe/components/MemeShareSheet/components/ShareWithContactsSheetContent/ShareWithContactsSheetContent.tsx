@@ -117,6 +117,7 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
         <FlatList
           contentContainerStyle={styles.listWrapper}
           data={contactList}
+          extraData={selectedContacts.data}
           keyExtractor={(_, index) => index.toString()}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
@@ -147,13 +148,13 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
             const toggleSelection = () => {
               if (selectedContacts.data.has(item.id)) {
                 setSelectedContacts((prev) => {
-                  const data = prev?.data ?? new Map();
+                  const data = new Map(prev?.data ?? new Map());
                   data.delete(item.id);
                   return { data };
                 });
               } else {
                 setSelectedContacts((prev) => {
-                  const data = prev?.data ?? new Map();
+                  const data = new Map(prev?.data ?? new Map());
                   data.set(item.id, item);
                   return { data };
                 });

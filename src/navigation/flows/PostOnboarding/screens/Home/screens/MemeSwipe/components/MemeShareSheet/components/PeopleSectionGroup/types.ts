@@ -13,6 +13,7 @@ export interface Props {
     shareUrl: string;
     screen: string;
     flow: 'post' | 'ugc';
+    shareThumbnailUrl?: string;
   };
   onContactsOpen: () => void;
   onSubmit: () => void;
