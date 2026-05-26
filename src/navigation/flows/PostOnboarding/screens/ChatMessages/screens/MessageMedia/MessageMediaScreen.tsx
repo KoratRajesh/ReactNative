@@ -30,7 +30,7 @@ import styles from './styles';
 import { useAuth } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Media } from '@types';
-import * as ScreenCapture from 'expo-screen-capture';
+import ScreenGuard from 'react-native-screenguard';
 
 const INITIAL_SCREEN_WIDTH = Dimensions.get('window').width;
 
@@ -50,11 +50,11 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
   const [screenWidth, setScreenWidth] = useState(INITIAL_SCREEN_WIDTH);
   const currentMedia = items[currentIndex];
   const isVideo = currentMedia.type === 'video';
-  const dismissScreen = () => {
+  const dismissScreen = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
+  }, [navigation]);
 
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
@@ -97,25 +97,21 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
   }, []);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const handleFocus = () => {
-      if (!currentMedia?.isViewOnce) return;
-      timer = setTimeout(() => {
-        ScreenCapture.preventScreenCaptureAsync().catch(console.error);
-      }, 350);
-    };
-    const handleBlur = () => {
-      if (timer) {
-        clearTimeout(timer);
-        timer = undefined;
+    if (!currentMedia?.isViewOnce) return;
+    ScreenGuard.register({ backgroundColor: '#000000' });
+    const unsubscribeBeforeRemove = navigation.addListener(
+      'beforeRemove',
+      () => {
+        ScreenGuard.unregister();
       }
-      ScreenCapture.allowScreenCaptureAsync().catch(console.error);
-    };
-    const unsubscribeFocus = navigation.addListener('focus', handleFocus);
-    const unsubscribeBlur = navigation.addListener('blur', handleBlur);
+    );
+    // Also release on blur as a safety net.
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      ScreenGuard.unregister();
+    });
     return () => {
-      handleBlur();
-      unsubscribeFocus();
+      ScreenGuard.unregister();
+      unsubscribeBeforeRemove();
       unsubscribeBlur();
     };
   }, [currentMedia?.isViewOnce, navigation]);

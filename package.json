@@ -133,6 +133,7 @@
     "react-native-reanimated-carousel": "^4.0.2",
     "react-native-render-html": "^6.3.4",
     "react-native-safe-area-context": "^5.4.0",
+    "react-native-screenguard": "^2.0.2",
     "react-native-screens": "~4.10.0",
     "react-native-select-dropdown": "^4.0.1",
     "react-native-share": "^12.0.11",

@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 import { useIsFocused } from '@react-navigation/native';
+import { Platform } from 'react-native';
 import * as ScreenCapture from 'expo-screen-capture';
 
 const useScreenCapture = (shouldPrevent: boolean = true) => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
+    if (Platform.OS === 'ios') return;
     const activate = async () => {
       try {
         await ScreenCapture.preventScreenCaptureAsync();
