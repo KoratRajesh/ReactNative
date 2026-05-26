@@ -22,7 +22,7 @@ import {
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { QuestionIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { addScreenshotListener } from 'react-native-detector';
+import { useSGScreenShot } from 'react-native-screenguard';
 import Toast from 'react-native-toast-message';
 import AddInsightInProfileModal from '../AddInsightInProfileModal';
 import EmptyPiFilterListView from '../EmptyPiFilterListView';
@@ -156,40 +156,35 @@ const PiFiltersList = memo(
       setShowShareButton(isCardActive);
     }, [activeIndex, footerIndex]);
 
-    useEffect(() => {
+    const userDidScreenshot = useCallback(() => {
       // Only enable screenshot detection if there are insights to track
       if (filteredData.length === 0) return;
 
-      const userDidScreenshot = () => {
-        const currentInsight = filteredData[activeIndex - 1];
-        if (currentInsight?.id != undefined) {
-          // Use requestIdleCallback for better performance
-          if (typeof requestIdleCallback !== 'undefined') {
-            requestIdleCallback(() => {
-              mutate({
-                insightId: currentInsight.id,
-                shareUrl: '',
-                type: 'screenshot',
-              });
+      const currentInsight = filteredData[activeIndex - 1];
+      if (currentInsight?.id != undefined) {
+        // Use requestIdleCallback for better performance
+        if (typeof requestIdleCallback !== 'undefined') {
+          requestIdleCallback(() => {
+            mutate({
+              insightId: currentInsight.id,
+              shareUrl: '',
+              type: 'screenshot',
             });
-          } else {
-            // Fallback for environments without requestIdleCallback
-            setTimeout(() => {
-              mutate({
-                insightId: currentInsight.id,
-                shareUrl: '',
-                type: 'screenshot',
-              });
-            }, 0);
-          }
+          });
+        } else {
+          // Fallback for environments without requestIdleCallback
+          setTimeout(() => {
+            mutate({
+              insightId: currentInsight.id,
+              shareUrl: '',
+              type: 'screenshot',
+            });
+          }, 0);
         }
-      };
-
-      const unsubscribe = addScreenshotListener(userDidScreenshot);
-      return () => {
-        unsubscribe();
-      };
+      }
     }, [activeIndex, filteredData, mutate]);
+
+    useSGScreenShot(userDidScreenshot);
 
     const onTapRemoveInsite = useCallback(
       async (insightId: number) => {
