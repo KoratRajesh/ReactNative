@@ -275,7 +275,6 @@ const InputBox = ({
     }
 
     navigation.navigate('MediaCaption', {
-      localImage: Array.isArray(imagepath) ? imagepath[0] : imagepath,
       localImages: Array.isArray(imagepath) ? imagepath : [imagepath],
       isViewOnce,
       viewOnceEnabled,

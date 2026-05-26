@@ -752,13 +752,11 @@ const GnieV2 = forwardRef<GeneiV2Ref, NewGenieViewProps>(
           return;
         }
         navigation.navigate('MediaCaption', {
-          localImage: localImagePath,
+          localImages: [localImagePath],
           onSubmitCaption: (newPath, caption) => {
             if (!createdChatRoomId) return;
-            const finalPath =
-              (Array.isArray(newPath) ? newPath[0] : newPath) || '';
-            const finalCaption =
-              (Array.isArray(caption) ? caption[0] : caption) || '';
+            const finalPath = newPath[0] || '';
+            const finalCaption = caption[0] || '';
             const messageModel = getMessageModel(
               '',
               'IMAGE_MESSAGE' as BotType,

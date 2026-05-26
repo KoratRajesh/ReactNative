@@ -35,7 +35,7 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const textInputRef = useRef<ChatInputboxRef>(null);
   const [localImages, setLocalImages] = useState<string[]>(
-    route.params.localImages || [route.params.localImage]
+    route.params.localImages || []
   );
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [captions, setCaptions] = useState<Record<number, string>>({});
@@ -246,14 +246,8 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
                       )
                     );
                     onSubmitCaption(
-                      compressedImages.length === 1
-                        ? compressedImages[0]
-                        : compressedImages,
-                      compressedImages.length === 1
-                        ? captions[0] || ''
-                        : compressedImages.map(
-                            (_, index) => captions[index] || ''
-                          ),
+                      compressedImages,
+                      compressedImages.map((_, index) => captions[index] || ''),
                       isViewOnce
                     );
                     navigateToPrevScreen();

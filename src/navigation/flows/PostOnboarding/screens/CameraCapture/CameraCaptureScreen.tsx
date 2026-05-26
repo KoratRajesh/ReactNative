@@ -10,13 +10,11 @@ const CameraCaptureScreen = ({ navigation, route }: Props) => {
       navigation.navigate('ChatMessages', {
         screen: 'MediaCaption',
         params: {
-          localImage: uri,
           localImages: [uri],
           isViewOnce: false,
           viewOnceEnabled: route.params.viewOncePhotoEnabled,
           onSubmitCaption: (imagePath, caption, viewOnce) => {
-            const finalPath =
-              (Array.isArray(imagePath) ? imagePath[0] : imagePath) || '';
+            const finalPath = imagePath[0] || '';
             route.params.callback(finalPath, caption, viewOnce);
             navigation.goBack();
           },

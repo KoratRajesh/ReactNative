@@ -500,16 +500,11 @@ const MediaPicker = () => {
         navigation1.navigate('ChatMessages', {
           screen: 'MediaCaption',
           params: {
-            localImage: convertedUrls[0],
             localImages: convertedUrls,
             isViewOnce,
             viewOnceEnabled,
             onSubmitCaption: (imagePath, caption, viewOnce) => {
-              onSelectImages(
-                Array.isArray(imagePath) ? imagePath : [imagePath],
-                caption,
-                viewOnce
-              );
+              onSelectImages(imagePath, caption, viewOnce);
               navigation.goBack();
             },
           },

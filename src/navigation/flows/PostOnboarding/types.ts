@@ -232,11 +232,7 @@ type PostOnboardingFlowStackParamList = {
     withCaption?: boolean;
   };
   CameraCapture: {
-    callback: (
-      uri: string,
-      caption?: string | string[],
-      isViewOnce?: boolean
-    ) => void;
+    callback: (uri: string, caption?: string[], isViewOnce?: boolean) => void;
     compress?: number;
     withCaption?: boolean;
     viewOncePhotoEnabled?: boolean;
