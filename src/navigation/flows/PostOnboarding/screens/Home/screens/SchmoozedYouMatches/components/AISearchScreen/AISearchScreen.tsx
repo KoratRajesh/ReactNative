@@ -998,7 +998,7 @@ const AISearchScreen = ({ navigation, route }) => {
       }
 
       // Existing AISearch logic for search bar
-      const isOff = currentScrollY > searchBarBottomY.current;
+      const isOff = currentScrollY > 250;
       if (isOff !== isSearchBarOffScreenRef.current) {
         isSearchBarOffScreenRef.current = isOff;
         runOnJS(setIsSearchBarOffScreen)(isOff);
@@ -1545,7 +1545,7 @@ const AISearchScreen = ({ navigation, route }) => {
           <View
             style={{
               flex: 1,
-              backgroundColor: colors.background.white,
+              backgroundColor: colors.primary.blueShadesBlue_11,
               paddingLeft: dimensions[4],
             }}
           />
@@ -1560,13 +1560,13 @@ const AISearchScreen = ({ navigation, route }) => {
                   flex: 1,
                   paddingLeft: dimensions[4],
                   paddingRight: dimensions[2],
-                  backgroundColor: colors.background.white,
+                  backgroundColor: colors.primary.blueShadesBlue_11,
                 }
               : {
                   flex: 1,
                   paddingRight: dimensions[4],
                   paddingLeft: dimensions[2],
-                  backgroundColor: colors.background.white,
+                  backgroundColor: colors.primary.blueShadesBlue_11,
                 }
           }
           onPress={() => {
@@ -1946,7 +1946,8 @@ const AISearchScreen = ({ navigation, route }) => {
                                 style={{
                                   height: dimensions[20],
                                   width: '100%',
-                                  backgroundColor: colors.background.white,
+                                  backgroundColor:
+                                    colors.primary.blueShadesBlue_11,
                                 }}
                               />
                             ) : null
@@ -2036,7 +2037,8 @@ const AISearchScreen = ({ navigation, route }) => {
                               {revealedProfilesCount ? (
                                 <View
                                   style={{
-                                    backgroundColor: colors.background.white,
+                                    backgroundColor:
+                                      colors.primary.blueShadesBlue_11,
                                     overflow: 'visible',
                                     paddingHorizontal: dimensions[4],
                                   }}
