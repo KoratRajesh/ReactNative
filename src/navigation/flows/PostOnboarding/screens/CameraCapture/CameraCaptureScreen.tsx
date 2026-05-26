@@ -6,8 +6,24 @@ const CameraCaptureScreen = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) navigation.goBack();
   };
   const onCameraCapture = (uri: string) => {
-    route.params.callback(uri);
-    navigateToPrevScreen();
+    if (route.params.withCaption) {
+      navigation.navigate('ChatMessages', {
+        screen: 'MediaCaption',
+        params: {
+          localImages: [uri],
+          isViewOnce: false,
+          viewOnceEnabled: route.params.viewOncePhotoEnabled,
+          onSubmitCaption: (imagePath, caption, viewOnce) => {
+            const finalPath = imagePath[0] || '';
+            route.params.callback(finalPath, caption, viewOnce);
+            navigation.goBack();
+          },
+        },
+      });
+    } else {
+      route.params.callback(uri);
+      navigateToPrevScreen();
+    }
   };
   return (
     <CameraCaptureWrapper

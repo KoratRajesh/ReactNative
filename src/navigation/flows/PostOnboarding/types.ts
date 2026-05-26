@@ -231,7 +231,12 @@ type PostOnboardingFlowStackParamList = {
     viewOncePhotoEnabled?: boolean;
     withCaption?: boolean;
   };
-  CameraCapture: { callback: (uri: string) => void; compress?: number };
+  CameraCapture: {
+    callback: (uri: string, caption?: string[], isViewOnce?: boolean) => void;
+    compress?: number;
+    withCaption?: boolean;
+    viewOncePhotoEnabled?: boolean;
+  };
   MemeSwipeFUE: { showRelate: boolean };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 
