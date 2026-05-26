@@ -1874,10 +1874,10 @@
     base64-js "^1.5.1"
     xmlbuilder "^15.1.1"
 
-"@expo/plist@^0.5.3":
-  version "0.5.3"
-  resolved "https://registry.yarnpkg.com/@expo/plist/-/plist-0.5.3.tgz#11c6855bcd5dea952e227cbc16d0765bbddf13b9"
-  integrity sha512-jz5oPcPDd3fygwVxwSwmO6wodTwm0Qa14NUyPy0ka7H8sFmCtNZUI2+DzVe/EXjOhq1FbEjrwl89gdlWYOnVjQ==
+"@expo/plist@^0.5.4":
+  version "0.5.4"
+  resolved "https://registry.yarnpkg.com/@expo/plist/-/plist-0.5.4.tgz#4ce8e353c02844841914ecdb3ead4403cc904ca6"
+  integrity sha512-Jqppj0FULNq6Zp5JtQrFICl8TtpMjwwUbxEcEC2T3z7m+TOrTQEHZXz3D3Ay7vhbmvD+VMgfWJ4ARclJXeN8Eg==
   dependencies:
     "@xmldom/xmldom" "^0.8.8"
     base64-js "^1.5.1"
@@ -6925,13 +6925,13 @@ expo-updates-interface@~55.1.6:
   resolved "https://registry.yarnpkg.com/expo-updates-interface/-/expo-updates-interface-55.1.6.tgz#18a806d65a28229ed4a7f920fceb9dda678c5c09"
   integrity sha512-evxNpagCkjT3lE6bGV570TFzRtKuIuLY8I37RYHoriXCJ+ZKCN1hbmklK29uAixya+BxGpeTI2K4FqYeJLvfrw==
 
-expo-updates@^55.0.22:
-  version "55.0.22"
-  resolved "https://registry.yarnpkg.com/expo-updates/-/expo-updates-55.0.22.tgz#fca56792fc520bf9d135a8d5dfcabec9a3c467c8"
-  integrity sha512-xLprYCwHYLrH+rtI5yMHWWScv6vMRRRpc+JHGjkLTeaFKHt1Lo1Kk7RUSOgSd61uiWX3yvI9mLRypdJbRvD5Mw==
+expo-updates@~55.0.24:
+  version "55.0.24"
+  resolved "https://registry.yarnpkg.com/expo-updates/-/expo-updates-55.0.24.tgz#1dc0d0792a054447888d7ad94b87097033739d1f"
+  integrity sha512-aqbsRT5GyKG8++RndIb4+jFUknsPgqWImzYUG20PiPjwPlQ25MSfz5+r1IAI8YfvGuLRIIRt8yDQ2Ob+RV+fyg==
   dependencies:
     "@expo/code-signing-certificates" "^0.0.6"
-    "@expo/plist" "^0.5.3"
+    "@expo/plist" "^0.5.4"
     "@expo/spawn-async" "^1.7.2"
     arg "^4.1.0"
     chalk "^4.1.2"

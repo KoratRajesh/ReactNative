@@ -1,0 +1,433 @@
+diff --git a/node_modules/expo-updates/android/.project b/node_modules/expo-updates/android/.project
+new file mode 100644
+index 0000000..74af5e2
+--- /dev/null
++++ b/node_modules/expo-updates/android/.project
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<projectDescription>
++	<name>expo-updates</name>
++	<comment>Project expo-updates created by Buildship.</comment>
++	<projects>
++	</projects>
++	<buildSpec>
++		<buildCommand>
++			<name>org.eclipse.jdt.core.javabuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++		<buildCommand>
++			<name>org.eclipse.buildship.core.gradleprojectbuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++	</buildSpec>
++	<natures>
++		<nature>org.eclipse.jdt.core.javanature</nature>
++		<nature>org.eclipse.buildship.core.gradleprojectnature</nature>
++	</natures>
++	<filteredResources>
++		<filter>
++			<id>1777876477874</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
++</projectDescription>
+diff --git a/node_modules/expo-updates/android/CMakeLists.txt b/node_modules/expo-updates/android/CMakeLists.txt
+index 9dd4038..4a06fb6 100644
+--- a/node_modules/expo-updates/android/CMakeLists.txt
++++ b/node_modules/expo-updates/android/CMakeLists.txt
+@@ -50,4 +50,5 @@ target_link_libraries(
+   bzip2
+   fbjni::fbjni
+   android
++  c++_shared
+ )
+diff --git a/node_modules/expo-updates/android/build.gradle b/node_modules/expo-updates/android/build.gradle
+index 5f4b4ca..2af45c1 100644
+--- a/node_modules/expo-updates/android/build.gradle
++++ b/node_modules/expo-updates/android/build.gradle
+@@ -86,6 +86,11 @@ android {
+     prefab true
+   }
+ 
++  // Explicitly set NDK version to match other modules. Without this, AGP falls back to
++  // the oldest installed NDK (27.0) whose libc++_shared.so sysroot stub is empty (0 bytes),
++  // causing undefined C++ symbol errors at link time with -Wl,--no-undefined.
++  ndkVersion rootProject.ext.ndkVersion
++
+   namespace "expo.modules.updates"
+   defaultConfig {
+     versionCode 31
+diff --git a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/launcher/DatabaseLauncher.kt b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/launcher/DatabaseLauncher.kt
+index 2bcb8cf..2fd9c0f 100644
+--- a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/launcher/DatabaseLauncher.kt
++++ b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/launcher/DatabaseLauncher.kt
+@@ -69,6 +69,7 @@ class DatabaseLauncher(
+   private var hasLaunched = false
+ 
+   suspend fun launch(database: UpdatesDatabase) {
++    logger.info("[OTA] DatabaseLauncher.launch() started", UpdatesErrorCode.None)
+     if (hasLaunched) {
+       throw AssertionError("DatabaseLauncher has already started. Create a new instance in order to launch a new version.")
+     }
+@@ -76,11 +77,14 @@ class DatabaseLauncher(
+ 
+     launchedUpdate = getLaunchableUpdate(database)
+     if (launchedUpdate == null) {
++      logger.error("[OTA] DatabaseLauncher.launch(): No launchable update found!", Exception("No launchable update"), UpdatesErrorCode.UpdateFailedToLoad)
+       throw Exception("No launchable update was found. If this is a generic app, ensure expo-updates is configured correctly.")
+     }
++    logger.info("[OTA] DatabaseLauncher.launch(): selected update id=${launchedUpdate!!.id} runtimeVersion=${launchedUpdate!!.runtimeVersion} status=${launchedUpdate!!.status} successfulLaunches=${launchedUpdate!!.successfulLaunchCount} failedLaunches=${launchedUpdate!!.failedLaunchCount}", UpdatesErrorCode.None)
+ 
+     database.updateDao().markUpdateAccessed(launchedUpdate!!)
+     if (launchedUpdate!!.status == UpdateStatus.DEVELOPMENT) {
++      logger.info("[OTA] DatabaseLauncher.launch(): status=DEVELOPMENT, returning early", UpdatesErrorCode.None)
+       return
+     }
+ 
+@@ -110,7 +114,9 @@ class DatabaseLauncher(
+     val launchAssetFile = embeddedLaunchAsset ?: ensureAssetExists(launchAsset, database, embeddedUpdate, extraHeaders)
+     if (launchAssetFile != null) {
+       this.launchAssetFile = launchAssetFile.toString()
++      logger.info("[OTA] DatabaseLauncher.launch(): launchAssetFile resolved = ${this.launchAssetFile}", UpdatesErrorCode.None)
+     } else {
++      logger.error("[OTA] DatabaseLauncher.launch(): launchAssetFile is NULL — cannot apply update!", launchAssetException ?: Exception("null launchAssetFile"), UpdatesErrorCode.AssetsFailedToLoad)
+       throw launchAssetException ?: Exception("Launch asset file was null after download attempt")
+     }
+ 
+@@ -146,25 +152,37 @@ class DatabaseLauncher(
+ 
+   suspend fun getLaunchableUpdate(database: UpdatesDatabase): UpdateEntity? {
+     val launchableUpdates = database.updateDao().loadLaunchableUpdatesForScope(configuration.scopeKey)
++    logger.info("[OTA] DatabaseLauncher.getLaunchableUpdate(): total candidates = ${launchableUpdates.size}", UpdatesErrorCode.None)
++    launchableUpdates.forEachIndexed { i, u ->
++      logger.info("[OTA] DatabaseLauncher.getLaunchableUpdate(): candidate[$i] id=${u.id} runtimeVersion=${u.runtimeVersion} status=${u.status} successfulLaunches=${u.successfulLaunchCount} failedLaunches=${u.failedLaunchCount}", UpdatesErrorCode.None)
++    }
+ 
+     val embeddedUpdate = EmbeddedManifestUtils.getOriginalEmbeddedUpdate(context, configuration)
++    logger.info("[OTA] DatabaseLauncher.getLaunchableUpdate(): embedded id=${embeddedUpdate?.updateEntity?.id} hasEmbeddedUpdate=${configuration.hasEmbeddedUpdate}", UpdatesErrorCode.None)
++
+     val filteredLaunchableUpdates = mutableListOf<UpdateEntity>()
+     for (update in launchableUpdates) {
+       // We can only run an update marked as embedded if it's actually the update embedded in the
+       // current binary. We might have an older update from a previous binary still listed as
+       // "EMBEDDED" in the database so we need to do this check.
+       if (update.status == UpdateStatus.EMBEDDED && embeddedUpdate?.updateEntity?.id != update.id) {
++        logger.info("[OTA] DatabaseLauncher.getLaunchableUpdate(): skipping id=${update.id} — stale EMBEDDED entry", UpdatesErrorCode.None)
+         continue
+       }
+ 
+       // If embedded update is disabled, we should exclude embedded update from launchable updates
+       if (!configuration.hasEmbeddedUpdate && embeddedUpdate?.updateEntity?.id == update.id) {
++        logger.info("[OTA] DatabaseLauncher.getLaunchableUpdate(): skipping id=${update.id} — embedded updates disabled", UpdatesErrorCode.None)
+         continue
+       }
+       filteredLaunchableUpdates.add(update)
+     }
++    logger.info("[OTA] DatabaseLauncher.getLaunchableUpdate(): filtered to ${filteredLaunchableUpdates.size} candidates", UpdatesErrorCode.None)
++
+     val manifestFilters = ManifestMetadata.getManifestFilters(database, configuration)
+-    return selectionPolicy.selectUpdateToLaunch(filteredLaunchableUpdates, manifestFilters)
++    val selected = selectionPolicy.selectUpdateToLaunch(filteredLaunchableUpdates, manifestFilters)
++    logger.info("[OTA] DatabaseLauncher.getLaunchableUpdate(): selectionPolicy selected id=${selected?.id} runtimeVersion=${selected?.runtimeVersion}", UpdatesErrorCode.None)
++    return selected
+   }
+ 
+   private fun embeddedAssetFileMap(): MutableMap<AssetEntity, String> {
+diff --git a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/CheckForUpdateProcedure.kt b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/CheckForUpdateProcedure.kt
+index 5917960..bfdeab0 100644
+--- a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/CheckForUpdateProcedure.kt
++++ b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/CheckForUpdateProcedure.kt
+@@ -10,6 +10,7 @@ import expo.modules.updates.loader.FileDownloader
+ import expo.modules.updates.loader.LoaderTask
+ import expo.modules.updates.loader.UpdateDirective
+ import expo.modules.updates.loader.UpdateResponse
++import expo.modules.updates.logging.UpdatesErrorCode
+ import expo.modules.updates.logging.UpdatesLogger
+ import expo.modules.updates.manifest.EmbeddedManifestUtils
+ import expo.modules.updates.selectionpolicy.SelectionPolicy
+@@ -30,9 +31,11 @@ class CheckForUpdateProcedure(
+   override val loggerTimerLabel = "timer-check-for-update"
+ 
+   override suspend fun run(procedureContext: ProcedureContext) {
++    updatesLogger.info("[OTA] CheckForUpdateProcedure.run() started — launchedUpdate id=${launchedUpdate?.id} runtimeVersion=${launchedUpdate?.runtimeVersion}", UpdatesErrorCode.None)
+     procedureContext.processStateEvent(UpdatesStateEvent.Check())
+ 
+     val embeddedUpdate = EmbeddedManifestUtils.getEmbeddedUpdate(context, updatesConfiguration)?.updateEntity
++    updatesLogger.info("[OTA] CheckForUpdateProcedure: embeddedUpdate id=${embeddedUpdate?.id}", UpdatesErrorCode.None)
+     val extraHeaders = FileDownloader.getExtraHeadersForRemoteUpdateRequest(
+       databaseHolder.database,
+       updatesConfiguration,
+@@ -41,9 +44,12 @@ class CheckForUpdateProcedure(
+     )
+ 
+     try {
++      updatesLogger.info("[OTA] CheckForUpdateProcedure: downloading remote update manifest...", UpdatesErrorCode.None)
+       val updateResponse = downloadRemoteUpdate(extraHeaders)
++      updatesLogger.info("[OTA] CheckForUpdateProcedure: manifest downloaded — hasDirective=${updateResponse.directiveUpdateResponsePart != null} hasManifest=${updateResponse.manifestUpdateResponsePart != null}", UpdatesErrorCode.None)
+       processUpdatesResponse(updateResponse, procedureContext, embeddedUpdate)
+     } catch (e: Exception) {
++      updatesLogger.error("[OTA] CheckForUpdateProcedure: ERROR during check", e, UpdatesErrorCode.Unknown)
+       procedureContext.processStateEvent(UpdatesStateEvent.CheckError(e.localizedMessageWithCauseLocalizedMessage()))
+       callback(IUpdatesController.CheckForUpdateResult.ErrorResult(e))
+       procedureContext.onComplete()
+@@ -171,6 +177,7 @@ class CheckForUpdateProcedure(
+     }
+ 
+     if (shouldLaunch) {
++      updatesLogger.info("[OTA] CheckForUpdateProcedure: result=UPDATE_AVAILABLE id=${update.updateEntity?.id} runtimeVersion=${update.updateEntity?.runtimeVersion}", UpdatesErrorCode.None)
+       procedureContext.processStateEvent(UpdatesStateEvent.CheckCompleteWithUpdate(update.manifest.getRawJson()))
+       callback(IUpdatesController.CheckForUpdateResult.UpdateAvailable(update))
+       procedureContext.onComplete()
+@@ -179,6 +186,7 @@ class CheckForUpdateProcedure(
+         true -> LoaderTask.RemoteCheckResultNotAvailableReason.UPDATE_PREVIOUSLY_FAILED
+         else -> LoaderTask.RemoteCheckResultNotAvailableReason.UPDATE_REJECTED_BY_SELECTION_POLICY
+       }
++      updatesLogger.info("[OTA] CheckForUpdateProcedure: result=NO_UPDATE_AVAILABLE reason=$reason failedPreviously=$failedPreviously", UpdatesErrorCode.None)
+       procedureContext.processStateEvent(UpdatesStateEvent.CheckCompleteUnavailable())
+       callback(IUpdatesController.CheckForUpdateResult.NoUpdateAvailable(reason))
+       procedureContext.onComplete()
+diff --git a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/FetchUpdateProcedure.kt b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/FetchUpdateProcedure.kt
+index 8e6952b..c9c7a64 100644
+--- a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/FetchUpdateProcedure.kt
++++ b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/FetchUpdateProcedure.kt
+@@ -10,6 +10,7 @@ import expo.modules.updates.loader.FileDownloader
+ import expo.modules.updates.loader.Loader
+ import expo.modules.updates.loader.RemoteLoader
+ import expo.modules.updates.loader.UpdateDirective
++import expo.modules.updates.logging.UpdatesErrorCode
+ import expo.modules.updates.logging.UpdatesLogger
+ import expo.modules.updates.selectionpolicy.SelectionPolicy
+ import expo.modules.updates.statemachine.UpdatesStateEvent
+@@ -30,14 +31,17 @@ class FetchUpdateProcedure(
+   override val loggerTimerLabel = "timer-fetch-update"
+ 
+   override suspend fun run(procedureContext: ProcedureContext) {
++    logger.info("[OTA] FetchUpdateProcedure.run() started — launchedUpdate id=${launchedUpdate?.id}", UpdatesErrorCode.None)
+     procedureContext.processStateEvent(UpdatesStateEvent.Download())
+ 
+     val database = databaseHolder.database
+     try {
++      logger.info("[OTA] FetchUpdateProcedure: calling startRemoteLoader...", UpdatesErrorCode.None)
+       val loaderResult = startRemoteLoader(database, procedureContext)
++      logger.info("[OTA] FetchUpdateProcedure: remote load done — updateEntity id=${loaderResult.updateEntity?.id} directive=${loaderResult.updateDirective}", UpdatesErrorCode.None)
+       processSuccessLoaderResult(loaderResult, procedureContext)
+     } catch (e: Exception) {
+-      logger.error("Failed to download new update", e)
++      logger.error("[OTA] FetchUpdateProcedure: FAILED to download new update", e)
+       procedureContext.processStateEvent(
+         UpdatesStateEvent.DownloadError("Failed to download new update: ${e.message}")
+       )
+@@ -94,6 +98,7 @@ class FetchUpdateProcedure(
+   }
+ 
+   private suspend fun processSuccessLoaderResult(loaderResult: Loader.LoaderResult, procedureContext: ProcedureContext) {
++    logger.info("[OTA] FetchUpdateProcedure.processSuccessLoaderResult: processing result", UpdatesErrorCode.None)
+     val result = RemoteLoader.processSuccessLoaderResult(
+       context,
+       updatesConfiguration,
+@@ -105,15 +110,19 @@ class FetchUpdateProcedure(
+       loaderResult
+     )
+     val (availableUpdate, didRollBackToEmbedded) = result
++    logger.info("[OTA] FetchUpdateProcedure: availableUpdate=${availableUpdate?.id} didRollBack=$didRollBackToEmbedded", UpdatesErrorCode.None)
+ 
+     if (didRollBackToEmbedded) {
++      logger.info("[OTA] FetchUpdateProcedure: result=ROLLBACK_TO_EMBEDDED", UpdatesErrorCode.None)
+       procedureContext.processStateEvent(UpdatesStateEvent.DownloadCompleteWithRollback())
+       callback(IUpdatesController.FetchUpdateResult.RollBackToEmbedded())
+     } else {
+       if (availableUpdate == null) {
++        logger.info("[OTA] FetchUpdateProcedure: result=FAILURE (no available update after download)", UpdatesErrorCode.None)
+         procedureContext.processStateEvent(UpdatesStateEvent.DownloadComplete())
+         callback(IUpdatesController.FetchUpdateResult.Failure())
+       } else {
++        logger.info("[OTA] FetchUpdateProcedure: result=SUCCESS updateId=${availableUpdate.id} runtimeVersion=${availableUpdate.runtimeVersion}", UpdatesErrorCode.None)
+         procedureContext.processStateEvent(UpdatesStateEvent.DownloadCompleteWithUpdate(availableUpdate.manifest))
+         callback(IUpdatesController.FetchUpdateResult.Success(availableUpdate))
+       }
+diff --git a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RelaunchProcedure.kt b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RelaunchProcedure.kt
+index 6176dc5..f3d0f5a 100644
+--- a/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RelaunchProcedure.kt
++++ b/node_modules/expo-updates/android/src/main/java/expo/modules/updates/procedures/RelaunchProcedure.kt
+@@ -39,13 +39,17 @@ class RelaunchProcedure(
+   override val loggerTimerLabel = "timer-relaunch"
+ 
+   override suspend fun run(procedureContext: ProcedureContext) {
++    logger.info("[OTA] RelaunchProcedure.run() started", UpdatesErrorCode.None)
++
+     val reactHost = resolveReactHostForRestart(context) ?: run inner@{
++      logger.error("[OTA] RelaunchProcedure: resolveReactHostForRestart returned null — cannot restart", Exception("resolveReactHostForRestart returned null"), UpdatesErrorCode.Unknown)
+       callback.onFailure(Exception("Could not reload application. Ensure you have passed the correct instance of ReactApplication into UpdatesController.initialize()."))
+       return
+     }
+-
++    logger.info("[OTA] RelaunchProcedure: reactHost resolved OK, firing Restart state event", UpdatesErrorCode.None)
+     procedureContext.processStateEvent(UpdatesStateEvent.Restart())
+ 
++    logger.info("[OTA] RelaunchProcedure: creating new DatabaseLauncher", UpdatesErrorCode.None)
+     val newLauncher = DatabaseLauncher(
+       context,
+       updatesConfiguration,
+@@ -56,9 +60,11 @@ class RelaunchProcedure(
+       procedureScope
+     )
+     try {
++      logger.info("[OTA] RelaunchProcedure: calling launchWith(newLauncher)...", UpdatesErrorCode.None)
+       launchWith(newLauncher)
++      logger.info("[OTA] RelaunchProcedure: launchWith succeeded — launchedUpdate id=${newLauncher.launchedUpdate?.id} launchAssetFile=${newLauncher.launchAssetFile}", UpdatesErrorCode.None)
+     } catch (e: Exception) {
+-      logger.error("Error launching new launcher", e, UpdatesErrorCode.Unknown)
++      logger.error("[OTA] RelaunchProcedure: launchWith FAILED — update will NOT be applied", e, UpdatesErrorCode.Unknown)
+       callback.onFailure(e)
+       procedureContext.onComplete()
+       return
+@@ -66,11 +72,14 @@ class RelaunchProcedure(
+ 
+     setCurrentLauncher(newLauncher)
+     callback.onSuccess()
++    logger.info("[OTA] RelaunchProcedure: setCurrentLauncher done, callback.onSuccess() called", UpdatesErrorCode.None)
+ 
+     procedureScope.launch {
+       withContext(Dispatchers.Main) {
++        logger.info("[OTA] RelaunchProcedure: on Main thread — calling reactHost.restart()", UpdatesErrorCode.None)
+         reloadScreenManager?.show(weakActivity?.get())
+         reactHost.restart(weakActivity?.get(), "Restart from RelaunchProcedure")
++        logger.info("[OTA] RelaunchProcedure: reactHost.restart() returned", UpdatesErrorCode.None)
+       }
+     }
+ 
+@@ -79,6 +88,7 @@ class RelaunchProcedure(
+     }
+     procedureContext.resetStateAfterRestart()
+     procedureContext.onComplete()
++    logger.info("[OTA] RelaunchProcedure.run() complete", UpdatesErrorCode.None)
+   }
+ 
+   private fun runReaper() {
+diff --git a/node_modules/expo-updates/expo-updates-gradle-plugin/.kotlin/errors/errors-1779716021388.log b/node_modules/expo-updates/expo-updates-gradle-plugin/.kotlin/errors/errors-1779716021388.log
+new file mode 100644
+index 0000000..88a6d3b
+--- /dev/null
++++ b/node_modules/expo-updates/expo-updates-gradle-plugin/.kotlin/errors/errors-1779716021388.log
+@@ -0,0 +1,74 @@
++kotlin version: 2.2.0
++error message: Daemon compilation failed: null
++java.lang.Exception
++	at org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Error.get(CompileService.kt:69)
++	at org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Error.get(CompileService.kt:65)
++	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.compileWithDaemon(GradleKotlinCompilerWork.kt:240)
++	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.compileWithDaemonOrFallbackImpl(GradleKotlinCompilerWork.kt:159)
++	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.run(GradleKotlinCompilerWork.kt:111)
++	at org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction.execute(GradleCompilerRunnerWithWorkers.kt:74)
++	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
++	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
++	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
++	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
++	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
++	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
++	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
++	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
++	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
++	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
++	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
++	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
++	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
++	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
++	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
++	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
++	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
++	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
++	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
++	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
++	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
++	at org.gradle.internal.Factories$1.create(Factories.java:31)
++	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
++	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
++	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
++	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
++	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
++	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
++	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
++	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
++	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
++	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
++	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
++	at java.base/java.lang.Thread.run(Thread.java:840)
++Caused by: java.io.FileNotFoundException: /Users/aamir/Desktop/app/node_modules/expo-updates/expo-updates-gradle-plugin/build/kotlin/compileKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin (No such file or directory)
++	at java.base/java.io.FileOutputStream.open0(Native Method)
++	at java.base/java.io.FileOutputStream.open(FileOutputStream.java:293)
++	at java.base/java.io.FileOutputStream.<init>(FileOutputStream.java:235)
++	at java.base/java.io.FileOutputStream.<init>(FileOutputStream.java:184)
++	at org.jetbrains.kotlin.incremental.storage.ExternalizersKt.saveToFile(externalizers.kt:178)
++	at org.jetbrains.kotlin.incremental.classpathDiff.ClasspathSnapshotShrinkerKt.shrinkAndSaveClasspathSnapshot(ClasspathSnapshotShrinker.kt:293)
++	at org.jetbrains.kotlin.incremental.IncrementalJvmCompilerRunner.performWorkAfterCompilation(IncrementalJvmCompilerRunner.kt:76)
++	at org.jetbrains.kotlin.incremental.IncrementalJvmCompilerRunner.performWorkAfterCompilation(IncrementalJvmCompilerRunner.kt:23)
++	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compileImpl(IncrementalCompilerRunner.kt:423)
++	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compileNonIncrementally(IncrementalCompilerRunner.kt:306)
++	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compile(IncrementalCompilerRunner.kt:133)
++	at org.jetbrains.kotlin.daemon.CompileServiceImplBase.execIncrementalCompiler(CompileServiceImpl.kt:679)
++	at org.jetbrains.kotlin.daemon.CompileServiceImplBase.access$execIncrementalCompiler(CompileServiceImpl.kt:93)
++	at org.jetbrains.kotlin.daemon.CompileServiceImpl.compile(CompileServiceImpl.kt:1806)
++	at jdk.internal.reflect.GeneratedMethodAccessor12.invoke(Unknown Source)
++	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
++	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
++	at java.rmi/sun.rmi.server.UnicastServerRef.dispatch(UnicastServerRef.java:360)
++	at java.rmi/sun.rmi.transport.Transport$1.run(Transport.java:200)
++	at java.rmi/sun.rmi.transport.Transport$1.run(Transport.java:197)
++	at java.base/java.security.AccessController.doPrivileged(AccessController.java:712)
++	at java.rmi/sun.rmi.transport.Transport.serviceCall(Transport.java:196)
++	at java.rmi/sun.rmi.transport.tcp.TCPTransport.handleMessages(TCPTransport.java:587)
++	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run0(TCPTransport.java:828)
++	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.lambda$run$0(TCPTransport.java:705)
++	at java.base/java.security.AccessController.doPrivileged(AccessController.java:399)
++	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run(TCPTransport.java:704)
++	... 3 more
++
++
+diff --git a/node_modules/expo-updates/expo-updates-gradle-plugin/.project b/node_modules/expo-updates/expo-updates-gradle-plugin/.project
+new file mode 100644
+index 0000000..9007594
+--- /dev/null
++++ b/node_modules/expo-updates/expo-updates-gradle-plugin/.project
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<projectDescription>
++	<name>expo-updates-gradle-plugin</name>
++	<comment>Project expo-updates-gradle-plugin created by Buildship.</comment>
++	<projects>
++	</projects>
++	<buildSpec>
++		<buildCommand>
++			<name>org.eclipse.jdt.core.javabuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++		<buildCommand>
++			<name>org.eclipse.buildship.core.gradleprojectbuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++	</buildSpec>
++	<natures>
++		<nature>org.eclipse.jdt.core.javanature</nature>
++		<nature>org.eclipse.buildship.core.gradleprojectnature</nature>
++	</natures>
++	<filteredResources>
++		<filter>
++			<id>1777876477885</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
++</projectDescription>
