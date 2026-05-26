@@ -32,7 +32,12 @@ const styles = StyleSheet.create({
   introOuterInside: {
     top: 3,
   },
-  list: { gap: dimensions[3], paddingLeft: 20, paddingRight: 20 },
+  list: {
+    gap: dimensions[3],
+    paddingBottom: 12,
+    paddingLeft: 20,
+    paddingRight: 20,
+  },
   listWrapper: {
     alignItems: 'flex-start',
     width: '100%',
