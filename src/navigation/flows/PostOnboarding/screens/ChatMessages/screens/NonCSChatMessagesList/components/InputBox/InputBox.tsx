@@ -224,41 +224,53 @@ const InputBox = ({
         no_of_photos: photoCount,
       },
     });
-    if (typeof caption === 'string') {
-      sendImage(imagepath, caption, isViewOnce);
-      return;
-    }
 
-    if (Array.isArray(imagepath) && Array.isArray(caption)) {
-      interface ImageBatch {
-        paths: string[];
-        caption?: string;
-      }
-      const batches: ImageBatch[] = [];
-      let currentNoCaptionBatch: string[] = [];
-
-      for (let i = 0; i < imagepath.length; i++) {
-        const path = imagepath[i];
-        const cap = caption[i];
-        if (cap && cap.trim().length > 0) {
+    if (caption !== undefined) {
+      if (Array.isArray(imagepath)) {
+        if (Array.isArray(caption)) {
+          interface ImageBatch {
+            paths: string[];
+            caption?: string;
+          }
+          const batches: ImageBatch[] = [];
+          let currentNoCaptionBatch: string[] = [];
+          for (let i = 0; i < imagepath.length; i++) {
+            const path = imagepath[i];
+            const cap = caption[i];
+            if (cap && cap.trim().length > 0) {
+              if (currentNoCaptionBatch.length > 0) {
+                batches.push({ paths: [...currentNoCaptionBatch] });
+                currentNoCaptionBatch = [];
+              }
+              batches.push({ paths: [path], caption: cap.trim() });
+            } else {
+              currentNoCaptionBatch.push(path);
+            }
+          }
           if (currentNoCaptionBatch.length > 0) {
             batches.push({ paths: [...currentNoCaptionBatch] });
-            currentNoCaptionBatch = [];
           }
-          batches.push({ paths: [path], caption: cap.trim() });
-        } else {
-          currentNoCaptionBatch.push(path);
-        }
-      }
-      if (currentNoCaptionBatch.length > 0) {
-        batches.push({ paths: [...currentNoCaptionBatch] });
-      }
 
-      batches.forEach((batch, idx) => {
-        setTimeout(() => {
-          sendImage(batch.paths, batch.caption, isViewOnce);
-        }, idx * 200);
-      });
+          batches.forEach((batch, idx) => {
+            setTimeout(() => {
+              sendImage(batch.paths, batch.caption, isViewOnce);
+            }, idx * 200);
+          });
+        } else {
+          sendImage(
+            imagepath,
+            typeof caption === 'string' ? caption : undefined,
+            isViewOnce
+          );
+        }
+      } else {
+        const singleCaption = Array.isArray(caption) ? caption[0] : caption;
+        sendImage(
+          imagepath,
+          typeof singleCaption === 'string' ? singleCaption : undefined,
+          isViewOnce
+        );
+      }
       return;
     }
 

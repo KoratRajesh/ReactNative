@@ -26,9 +26,11 @@ import messaging from '@react-native-firebase/messaging';
 import { registerRootComponent } from 'expo';
 // import { documentDirectory } from 'expo-file-system';
 import { OtelErrorBoundary, toastConfig } from '@components';
+import ScreenGuard from 'react-native-screenguard';
 
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
+ScreenGuard.initSettings();
 
 if (!__DEV__) {
   console.log = () => {};

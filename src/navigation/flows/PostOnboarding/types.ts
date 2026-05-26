@@ -229,6 +229,7 @@ type PostOnboardingFlowStackParamList = {
     freestyleCrop?: boolean;
     showMultipleSelection?: boolean;
     viewOncePhotoEnabled?: boolean;
+    withCaption?: boolean;
   };
   CameraCapture: { callback: (uri: string) => void; compress?: number };
   MemeSwipeFUE: { showRelate: boolean };

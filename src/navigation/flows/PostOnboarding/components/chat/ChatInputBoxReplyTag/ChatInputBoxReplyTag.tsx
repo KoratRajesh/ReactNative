@@ -74,7 +74,7 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
           ) : null}
         </View>
 
-        <Show when={!!mediaData}>
+        <Show when={!!mediaData && !mediaData.isViewOnce}>
           <Show
             when={!isGif}
             fallback={

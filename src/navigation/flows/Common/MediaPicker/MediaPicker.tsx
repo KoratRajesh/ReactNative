@@ -7,6 +7,7 @@ import {
   CaptionFooterView,
   CrossIcon,
   ForwardIcon,
+  LoadingModal,
   Show,
   StyledText,
   ViewOnceNudge,
@@ -30,12 +31,14 @@ import {
 } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChatMessagesScreenStackParamList } from '../../PostOnboarding/screens/ChatMessages/types';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   AppStateStatus,
   Linking,
+  Modal,
   Pressable,
   View,
 } from 'react-native';
@@ -75,6 +78,10 @@ const MediaPicker = () => {
     useNavigation<
       NativeStackNavigationProp<ChatMessagesScreenStackParamList>
     >();
+  const navigation1 =
+    useNavigation<
+      NativeStackNavigationProp<PostOnboardingFlowStackParamList>
+    >();
   const { bottom, top } = useSafeAreaInsets();
   const { data: userData } = useUserDetailsQuery();
   const { data: welcomeData } = useWelcomeApiQuery();
@@ -88,6 +95,7 @@ const MediaPicker = () => {
   const showMultipleSelection =
     route.params?.['showMultipleSelection'] ?? false;
   const viewOnceEnabled = route.params?.['viewOncePhotoEnabled'] ?? false;
+  const withCaption = route.params?.['withCaption'] ?? false;
 
   // State
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(
@@ -101,6 +109,7 @@ const MediaPicker = () => {
     SelectedGalleryMediaItem | undefined
   >();
   const [isViewOnce, setIsViewOnce] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const { data: initData } = useFetchInitData();
   const [showViewOnceModal, setShowViewOnceModal] = useState(false);
   const { mutate } = useInitDataMutation();
@@ -449,50 +458,80 @@ const MediaPicker = () => {
     isAiTagOnPhotosVisible,
   } = useAiProfileVisibilityBits();
   const handleSavePress = useCallback(async () => {
-    if (selectedItems.length === 0) return;
+    if (isSaving || selectedItems.length === 0) return;
+    setIsSaving(true);
+    try {
+      const urls = selectedItems
+        .map((item) => item.croppedURI || item.uri)
+        .filter(Boolean);
 
-    const urls = selectedItems
-      .map((item) => item.croppedURI || item.uri)
-      .filter(Boolean);
+      const convertedUrls = await Promise.all(
+        urls.map(async (url) => {
+          if (url.toLowerCase().endsWith('.heic')) {
+            const res = await manipulateAsync(url, [], {
+              format: SaveFormat.JPEG,
+            });
+            return res.uri;
+          }
+          return url;
+        })
+      );
+      AnalyticsManager.logEvent({
+        eventType: isOnboarding
+          ? EventEnum.OnboardingPictures
+          : EventEnum.EditProfilePictures,
+        eventName: 'Save Button',
+        properties: {
+          pics_selected: urls.length,
+          is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+          is_ai_for_profile_used: false,
+          is_ai_for_profile_purchased: isAiProfileLifetime,
+          photos_fetched: 0,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
+          is_ai_for_profile_visible: isAiForProfileVisible,
+          is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
+          is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
+          add_photo_method: flow || 'gallery',
+        },
+      });
 
-    const convertedUrls = await Promise.all(
-      urls.map(async (url) => {
-        if (url.toLowerCase().endsWith('.heic')) {
-          const res = await manipulateAsync(url, [], {
-            format: SaveFormat.JPEG,
-          });
-          return res.uri;
+      if (withCaption) {
+        navigation1.navigate('ChatMessages', {
+          screen: 'MediaCaption',
+          params: {
+            localImage: convertedUrls[0],
+            localImages: convertedUrls,
+            isViewOnce,
+            viewOnceEnabled,
+            onSubmitCaption: (imagePath, caption, viewOnce) => {
+              onSelectImages(
+                Array.isArray(imagePath) ? imagePath : [imagePath],
+                caption,
+                viewOnce
+              );
+              navigation.goBack();
+            },
+          },
+        });
+      } else {
+        onSelectImages([...convertedUrls], undefined, isViewOnce);
+        if (flow === 'ai_photo_picker') {
+          navigation.dispatch(StackActions.pop(POP_PAGES));
+        } else {
+          navigation.goBack();
         }
-        return url;
-      })
-    );
-    AnalyticsManager.logEvent({
-      eventType: isOnboarding
-        ? EventEnum.OnboardingPictures
-        : EventEnum.EditProfilePictures,
-      eventName: 'Save Button',
-      properties: {
-        pics_selected: urls.length,
-        is_profile_verified: userInfo?.verificationState === 'VERIFIED',
-        is_ai_for_profile_used: false,
-        is_ai_for_profile_purchased: isAiProfileLifetime,
-        photos_fetched: 0,
-        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
-        onboarding_mode: userData?.flowName,
-        is_ai_for_profile_visible: isAiForProfileVisible,
-        is_ai_tag_on_prompt_visible: isAiTagOnPromptVisible,
-        is_ai_tag_on_photos_visible: isAiTagOnPhotosVisible,
-        add_photo_method: flow || 'gallery',
-      },
-    });
-
-    onSelectImages([...convertedUrls], undefined, isViewOnce);
-    if (flow === 'ai_photo_picker') {
-      navigation.dispatch(StackActions.pop(POP_PAGES));
-    } else {
-      navigation.goBack();
+      }
+    } catch (e) {
+      console.log('Error processing images in handleSavePress:', e);
+    } finally {
+      // Release isSaving after transition completes or fails
+      setTimeout(() => {
+        setIsSaving(false);
+      }, 500);
     }
   }, [
+    isSaving,
     selectedItems,
     isOnboarding,
     userInfo?.verificationState,
@@ -506,6 +545,9 @@ const MediaPicker = () => {
     isViewOnce,
     flow,
     navigation,
+    navigation1,
+    withCaption,
+    viewOnceEnabled,
   ]);
 
   const handleGoBack = useCallback(() => {
@@ -733,6 +775,14 @@ const MediaPicker = () => {
                 }
                 onClose={handleCloseViewOnceModal}
               />
+              <Modal
+                statusBarTranslucent
+                transparent
+                animationType="fade"
+                visible={isSaving}
+              >
+                <LoadingModal />
+              </Modal>
             </>
           </Show>
         </View>

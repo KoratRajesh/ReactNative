@@ -33,7 +33,7 @@ import MemeLoadingFallback from '../MemeLoadingFallback';
 import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { addScreenshotListener } from 'react-native-detector';
+import { useSGScreenShot } from 'react-native-screenguard';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -269,20 +269,14 @@ const ContentContainer = ({
     },
   });
   const isFocused = useIsFocused();
-  useEffect(() => {
-    const userDidScreenshot = () => {
-      if (!data?.list || data.list?.length == 0 || !isFocused) return;
-
-      screenshotMutate({
-        memeId: data?.list[0]?.id,
-        viewType: 'feed',
-      });
-    };
-    const unsubscribe = addScreenshotListener(userDidScreenshot);
-    return () => {
-      unsubscribe();
-    };
+  const userDidScreenshot = useCallback(() => {
+    if (!data?.list || data.list?.length == 0 || !isFocused) return;
+    screenshotMutate({
+      memeId: data?.list[0]?.id,
+      viewType: 'feed',
+    });
   }, [data, screenshotMutate, isFocused]);
+  useSGScreenShot(userDidScreenshot);
 
   const registerAdEventForMemeSwipe = useCallback(async () => {
     const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;
