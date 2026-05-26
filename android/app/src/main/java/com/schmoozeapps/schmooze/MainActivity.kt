@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.View
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -198,6 +199,34 @@ class MainActivity : ReactActivity() {
   }
 
   /**
+   * Guard against key events delivered before Expo's ReactActivityDelegateWrapper
+   * has initialized ReactActivityDelegate.mReactDelegate.
+   */
+  override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+    return try {
+      super.onKeyDown(keyCode, event)
+    } catch (e: NullPointerException) {
+      false
+    }
+  }
+
+  override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+    return try {
+      super.onKeyUp(keyCode, event)
+    } catch (e: NullPointerException) {
+      false
+    }
+  }
+
+  override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
+    return try {
+      super.onKeyLongPress(keyCode, event)
+    } catch (e: NullPointerException) {
+      false
+    }
+  }
+
+  /**
     * Align the back button behavior with Android S
     * where moving root activities to background instead of finishing activities.
     * @see <a href="https://developer.android.com/reference/android/app/Activity#onBackPressed()">onBackPressed</a>
@@ -216,4 +245,3 @@ class MainActivity : ReactActivity() {
       super.invokeDefaultOnBackPressed()
   }
 }
-
