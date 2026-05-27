@@ -33,7 +33,7 @@ import MemeLoadingFallback from '../MemeLoadingFallback';
 import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { addScreenshotListener } from 'react-native-detector';
+import { useSGScreenShot } from 'react-native-screenguard';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -276,12 +276,7 @@ const ContentContainer = ({
       viewType: 'feed',
     });
   }, [data, screenshotMutate, isFocused]);
-  useEffect(() => {
-    const unsubscribe = addScreenshotListener(userDidScreenshot);
-    return () => {
-      unsubscribe();
-    };
-  }, [userDidScreenshot]);
+  useSGScreenShot(userDidScreenshot);
 
   const registerAdEventForMemeSwipe = useCallback(async () => {
     const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;

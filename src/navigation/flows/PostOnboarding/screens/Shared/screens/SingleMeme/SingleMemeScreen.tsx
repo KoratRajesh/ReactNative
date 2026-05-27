@@ -15,7 +15,7 @@ import { useScreenshotMemeMutation } from '@hooks';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { Footer } from './components';
 import { useEffect, useRef, useCallback } from 'react';
-import { addScreenshotListener } from 'react-native-detector';
+import { useSGScreenShot } from 'react-native-screenguard';
 import { AnalyticsManager } from '@managers';
 import SingleMeme from '../../../UGC/components/SingleMeme';
 
@@ -49,12 +49,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
     });
   }, [id, isFromFeed, screenshotMutate]);
 
-  useEffect(() => {
-    const unsubscribe = addScreenshotListener(userDidScreenshot);
-    return () => {
-      unsubscribe();
-    };
-  }, [userDidScreenshot]);
+  useSGScreenShot(userDidScreenshot);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
