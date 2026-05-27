@@ -134,7 +134,7 @@ const transformRawMessage = ({
     case 'media': {
       const postId =
         rawMessage.meta_type === 'post_share'
-          ? rawMessage.meta?.post_id
+          ? rawMessage.meta?.post_share?.post_id
           : undefined;
       return {
         ...parsedCommonData,
