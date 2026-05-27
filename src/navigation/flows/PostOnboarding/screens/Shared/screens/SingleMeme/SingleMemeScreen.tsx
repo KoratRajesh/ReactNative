@@ -14,8 +14,8 @@ import { MemeShareSheetProvider } from '@navigation/flows/PostOnboarding/screens
 import { useScreenshotMemeMutation } from '@hooks';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { Footer } from './components';
-import { useEffect, useRef } from 'react';
-import { addScreenshotListener } from 'react-native-detector';
+import { useEffect, useRef, useCallback } from 'react';
+import { useSGScreenShot } from 'react-native-screenguard';
 import { AnalyticsManager } from '@managers';
 import SingleMeme from '../../../UGC/components/SingleMeme';
 
@@ -41,19 +41,15 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
     [navigation, onNavigateBack]
   );
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
-  useEffect(() => {
-    const userDidScreenshot = () => {
-      if (!isFromFeed) return;
-      screenshotMutate({
-        memeId: id,
-        viewType: 'fullScreen',
-      });
-    };
-    const unsubscribe = addScreenshotListener(userDidScreenshot);
-    return () => {
-      unsubscribe();
-    };
+  const userDidScreenshot = useCallback(() => {
+    if (!isFromFeed) return;
+    screenshotMutate({
+      memeId: id,
+      viewType: 'fullScreen',
+    });
   }, [id, isFromFeed, screenshotMutate]);
+
+  useSGScreenShot(userDidScreenshot);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };

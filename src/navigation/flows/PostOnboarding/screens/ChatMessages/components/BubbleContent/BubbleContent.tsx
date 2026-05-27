@@ -1538,6 +1538,7 @@ const BubbleContent = ({
       {typeof message.content !== 'string' &&
       message.content.length > 0 &&
       message.content[0].caption &&
+      !message?.postId &&
       !message.content[0].isViewOnce ? (
         <StyledText style={{ padding: 4 }} variant="b2-m">
           {message.content[0].caption}

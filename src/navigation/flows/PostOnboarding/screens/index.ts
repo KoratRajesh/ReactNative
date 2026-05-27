@@ -54,6 +54,7 @@ export { default as VoiceInputScreen } from './VoiceInputScreen';
 export { default as ProfileVoiceInputIntro } from './ProfileVoiceInputIntro';
 export { default as RevealOraclePendingMatchesScreen } from './RevealOraclePendingMatches';
 export { default as MatchMakerProfileChatScreen } from './MatchMakerProfileChat';
+export { default as MemeShareCaptionScreen } from './MemeShareCaption';
 
 export * from './AllChats';
 export * from './ArchivedChats';

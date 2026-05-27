@@ -229,8 +229,14 @@ type PostOnboardingFlowStackParamList = {
     freestyleCrop?: boolean;
     showMultipleSelection?: boolean;
     viewOncePhotoEnabled?: boolean;
+    withCaption?: boolean;
   };
-  CameraCapture: { callback: (uri: string) => void; compress?: number };
+  CameraCapture: {
+    callback: (uri: string, caption?: string[], isViewOnce?: boolean) => void;
+    compress?: number;
+    withCaption?: boolean;
+    viewOncePhotoEnabled?: boolean;
+  };
   MemeSwipeFUE: { showRelate: boolean };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 
@@ -438,7 +444,30 @@ type PostOnboardingFlowStackParamList = {
     onSuccess?: () => void;
     matchMakerSource?: string;
   };
+  MemeShareCaption: {
+    meme: MemeShareCaptionMeme;
+    recipients: MemeShareCaptionRecipient[];
+    onSubmit: () => void;
+  };
 };
+
+export interface MemeShareCaptionMeme {
+  id: number;
+  shareUrl: string;
+  shareThumbnailUrl?: string;
+  type: 'image' | 'video';
+  flow: 'ugc' | 'post';
+  screen?: string;
+}
+
+export interface MemeShareCaptionRecipient {
+  type: 'chatRoom' | 'contact' | 'community';
+  id: string;
+  name: string;
+  phoneNo?: string;
+  chatroomIdentifier?: string;
+}
+
 type SearchEntrySource = 'SCHMOOZED_YOU' | 'GLOBAL';
 
 type ChatroomInterventionData = {

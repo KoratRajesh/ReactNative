@@ -41,6 +41,7 @@ const styles = StyleSheet.create({
   avatarRow: {
     flexDirection: 'row',
   },
+  bgWrap: StyleSheet.absoluteFillObject,
   button: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -52,6 +53,18 @@ const styles = StyleSheet.create({
   circleWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  complitionInfo: {
+    alignSelf: 'center',
+    borderRadius: 8,
+    bottom: 12,
+    overflow: 'hidden',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    position: 'absolute',
+  },
+  complitionInfoText: {
+    color: colors.greenShades.gShadesGreen_8,
   },
   contentWrapper: {
     alignItems: 'center',
@@ -66,6 +79,21 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  contentWrapper2: {
+    backgroundColor: colors.common.white,
+    borderColor: colors.common.white,
+    borderRadius: dimensions[5],
+    borderWidth: 0.8,
+    bottom: 40,
+    gap: dimensions[5],
+    overflow: 'hidden',
+    paddingVertical: dimensions[5],
+    position: 'absolute',
+  },
+  descriptionInfo: {
+    gap: 20,
+    paddingHorizontal: 16,
+  },
   descriptionText: {
     textAlign: 'center',
   },
@@ -73,6 +101,12 @@ const styles = StyleSheet.create({
   image: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,
+  },
+  image1: {
+    aspectRatio: 1,
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    height: dimensions[25],
   },
   imageTile: {
     alignItems: 'center',
@@ -94,6 +128,10 @@ const styles = StyleSheet.create({
   outerWrapper: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.common.black + convertBase100ToHex(80),
+  },
+  profileImage: {
+    height: '100%',
+    width: '100%',
   },
   progressText: {
     color: colors.primary.yaleBlue,

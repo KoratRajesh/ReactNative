@@ -246,6 +246,9 @@ const BubbleReplyTag = ({
     }
   }
 
+  const isViewOnce =
+    message.type === 'media' && !!message.content[0]?.isViewOnce;
+
   return (
     <Pressable
       style={[
@@ -260,7 +263,7 @@ const BubbleReplyTag = ({
         </StyledText>
         {renderedMessage}
       </View>
-      <Show when={!!contentUrl}>
+      <Show when={!!contentUrl && !isViewOnce}>
         <Show
           when={!isGif}
           fallback={

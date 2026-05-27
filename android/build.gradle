@@ -21,6 +21,7 @@ buildscript {
   }
     ext {
         kotlinVersion = "2.1.20"
+        ndkVersion = "27.1.12297006"
     }
     dependencies {
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
@@ -42,11 +43,16 @@ allprojects {
       // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
       url(reactNativeAndroidDir)
     }
- 
+    maven {
+      // notifee local AAR maven repo
+      url("${rootDir}/../node_modules/@notifee/react-native/android/libs")
+    }
+
     google()
     mavenCentral()
     maven { url 'https://www.jitpack.io' }
   }
+
 }
 
 apply plugin: "expo-root-project"

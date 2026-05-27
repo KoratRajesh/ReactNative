@@ -445,13 +445,15 @@ const NewGenieView = forwardRef<
     const onSendImage = useCallback(
       (imagepath: string) => {
         navigation.navigate('MediaCaption', {
-          localImage: imagepath,
+          localImages: [imagepath],
           onSubmitCaption: (newPath, caption) => {
+            const finalPath = newPath[0] || '';
+            const finalCaption = caption[0] || '';
             AnalyticsManager.logEvent({
               eventType: EventEnum.DATING_COACH_V2,
               eventName: 'Image Send',
               properties: {
-                caption,
+                caption: finalCaption,
               },
             });
             sendMessage(
@@ -466,8 +468,8 @@ const NewGenieView = forwardRef<
               undefined,
               [
                 {
-                  image_url: newPath,
-                  image_caption: caption,
+                  image_url: finalPath,
+                  image_caption: finalCaption,
                 },
               ]
             );

@@ -9,6 +9,7 @@ interface MediaMessage extends MessageBase {
   reactions: Reaction[];
   senderId: number;
   type: 'media';
+  postId?: number;
 }
 
 interface TextMessage extends MessageBase {

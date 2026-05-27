@@ -18,7 +18,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   wrapper: {
-    gap: dimensions[4],
+    flex: 1,
+    gap: dimensions[3],
   },
 });
 

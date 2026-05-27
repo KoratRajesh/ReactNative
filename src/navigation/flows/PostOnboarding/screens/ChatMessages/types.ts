@@ -34,13 +34,12 @@ type InternalChatMessagesScreenStackParamList = {
     showMailBlocker?: boolean;
   };
   MediaCaption: {
-    localImage: string;
-    localImages?: string[];
+    localImages: string[];
     isViewOnce?: boolean;
     viewOnceEnabled?: boolean;
     onSubmitCaption: (
-      _imagePath: string | string[],
-      text: string | string[],
+      _imagePath: string[],
+      text: string[],
       isViewOnce: boolean
     ) => void;
   };
@@ -48,6 +47,7 @@ type InternalChatMessagesScreenStackParamList = {
     media: Media<'image'> | Media<'video'> | Media<'image/b64'>;
     mediaList?: Media[];
     initialIndex?: number;
+    postId?: number;
   };
   NonCSChatMessagesList: {
     chatRoomId: string;

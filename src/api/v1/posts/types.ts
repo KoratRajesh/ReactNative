@@ -64,6 +64,7 @@ export type SaveShareMemeInteractionAPIPayload = {
   platformId?: number;
   platformName?: string;
   type: 'internal' | 'external';
+  caption?: string;
 };
 
 export interface SaveShareMemeInteractionRequestBody {
@@ -72,6 +73,7 @@ export interface SaveShareMemeInteractionRequestBody {
   platform_id?: number;
   share_platform_name?: string;
   type: string;
+  caption?: string;
 }
 
 export type SwipeableContentAPIItemBase = {
@@ -315,3 +317,16 @@ export interface MemeExhaustPayload {
   authToken: string;
   bucket_name: string;
 }
+
+export type FetchPostMetricsPayload = {
+  authToken: string;
+  postId: number;
+};
+
+export type FetchPostMetricsResponse = {
+  success: boolean;
+  data: {
+    bookmark_count: number;
+    share_count: number;
+  };
+};

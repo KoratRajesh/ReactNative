@@ -40,6 +40,7 @@ interface MessageBaseRaw {
     profile_photo: string;
   };
   view_once_opened_at?: number | null;
+  meta_type?: string;
 }
 
 interface PromptMessageRaw extends MessageBaseRaw {
