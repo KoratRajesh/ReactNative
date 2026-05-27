@@ -20,16 +20,19 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
   LayoutChangeEvent,
+  ActivityIndicator,
 } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import styles from './styles';
-import { useAuth, useScreenCapture } from '@hooks';
+import { useAuth } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Media } from '@types';
+import ScreenGuard from 'react-native-screenguard';
+
 const INITIAL_SCREEN_WIDTH = Dimensions.get('window').width;
 
 const MessageMediaScreen = ({ navigation, route }: Props) => {
@@ -46,13 +49,16 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
 
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [screenWidth, setScreenWidth] = useState(INITIAL_SCREEN_WIDTH);
+  const [loadingImages, setLoadingImages] = useState<Record<string, boolean>>(
+    {}
+  );
   const currentMedia = items[currentIndex];
   const isVideo = currentMedia.type === 'video';
-  const dismissScreen = () => {
+  const dismissScreen = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
+  }, [navigation]);
 
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
@@ -94,9 +100,28 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
     setShowViewOnceModal(true);
   }, []);
 
-  useScreenCapture(!!currentMedia?.isViewOnce);
+  useEffect(() => {
+    if (!currentMedia?.isViewOnce) return;
+    ScreenGuard.register({ backgroundColor: '#000000' });
+    const unsubscribeBeforeRemove = navigation.addListener(
+      'beforeRemove',
+      () => {
+        ScreenGuard.unregister();
+      }
+    );
+    // Also release on blur as a safety net.
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      ScreenGuard.unregister();
+    });
+    return () => {
+      ScreenGuard.unregister();
+      unsubscribeBeforeRemove();
+      unsubscribeBlur();
+    };
+  }, [currentMedia?.isViewOnce, navigation]);
 
   const touchY = useRef(0);
+  const touchX = useRef(0);
   const flatListRef = useRef<FlatList<Media>>(null);
   const onTapBackward = () => {
     if (currentIndex > 0) {
@@ -138,19 +163,41 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         <Show
           when={isItemVideo}
           fallback={
-            <FastImage
-              resizeMode="contain"
-              style={styles.image}
-              source={{
-                uri: isBase64
-                  ? `data:image/png;base64,${item.base64}`
-                  : item.url,
-                headers:
-                  Platform.OS == 'android'
-                    ? { Authorization: authToken ?? '' }
-                    : {},
+            <View
+              style={{
+                flex: 1,
+                width: '100%',
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-            />
+            >
+              <FastImage
+                resizeMode="contain"
+                style={styles.image}
+                source={{
+                  uri: isBase64
+                    ? `data:image/png;base64,${item.base64}`
+                    : item.url,
+                  headers:
+                    Platform.OS == 'android'
+                      ? { Authorization: authToken ?? '' }
+                      : {},
+                }}
+                onLoadEnd={() => {
+                  setLoadingImages((prev) => ({ ...prev, [item.url]: false }));
+                }}
+                onLoadStart={() => {
+                  setLoadingImages((prev) => ({ ...prev, [item.url]: true }));
+                }}
+              />
+              {loadingImages[item.url] ? (
+                <ActivityIndicator
+                  color={colors.background.tidalGreen}
+                  size="large"
+                  style={{ position: 'absolute' }}
+                />
+              ) : null}
+            </View>
           }
         >
           <View />
@@ -183,11 +230,16 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
       <View
         style={styles.wrapper}
         onLayout={onLayout}
-        onTouchStart={(e) => (touchY.current = e.nativeEvent.pageY)}
         onTouchEnd={(e) => {
-          if (touchY.current - e.nativeEvent.pageY < -20) {
-            navigation.pop();
+          const deltaY = e.nativeEvent.pageY - touchY.current;
+          const deltaX = e.nativeEvent.pageX - touchX.current;
+          if (deltaY > 80 && Math.abs(deltaY) > Math.abs(deltaX)) {
+            dismissScreen();
           }
+        }}
+        onTouchStart={(e) => {
+          touchY.current = e.nativeEvent.pageY;
+          touchX.current = e.nativeEvent.pageX;
         }}
       >
         <View style={[styles.headerWrapper, wrapperStyle]}>

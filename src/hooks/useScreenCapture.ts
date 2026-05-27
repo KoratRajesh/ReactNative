@@ -1,22 +1,22 @@
 import { useEffect } from 'react';
 import { useIsFocused } from '@react-navigation/native';
-import * as ScreenCapture from 'expo-screen-capture';
+import ScreenGuard from 'react-native-screenguard';
 
 const useScreenCapture = (shouldPrevent: boolean = true) => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
-    const activate = async () => {
+    const activate = () => {
       try {
-        await ScreenCapture.preventScreenCaptureAsync();
+        ScreenGuard.register({ backgroundColor: '#000000' });
       } catch (error) {
         console.error('Failed to prevent screen capture:', error);
       }
     };
 
-    const deactivate = async () => {
+    const deactivate = () => {
       try {
-        await ScreenCapture.allowScreenCaptureAsync();
+        ScreenGuard.unregister();
       } catch (error) {
         console.error('Failed to allow screen capture:', error);
       }

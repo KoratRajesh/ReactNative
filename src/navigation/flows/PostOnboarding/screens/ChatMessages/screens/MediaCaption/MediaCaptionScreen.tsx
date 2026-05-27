@@ -5,12 +5,14 @@ import {
   Pressable,
   View,
   ViewStyle,
+  Modal,
 } from 'react-native';
 import { colors, gradients } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CaptionFooterView,
   DeleteIcon,
+  LoadingModal,
   ScreenFrame,
   TopNavIconButton,
   ViewOnceIcon,
@@ -33,7 +35,7 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const textInputRef = useRef<ChatInputboxRef>(null);
   const [localImages, setLocalImages] = useState<string[]>(
-    route.params.localImages || [route.params.localImage]
+    route.params.localImages || []
   );
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [captions, setCaptions] = useState<Record<number, string>>({});
@@ -41,6 +43,7 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
   const [isViewOnce, setIsViewOnce] = useState(
     route.params.isViewOnce || false
   );
+  const [isCompressing, setIsCompressing] = useState(false);
 
   const { onSubmitCaption } = route.params;
   const wrapperStyles: ViewStyle = {
@@ -234,23 +237,24 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
                   />
                 }
                 onPress={async () => {
-                  const compressedImages = await Promise.all(
-                    localImages.map((img) =>
-                      compressImageToMaxSize({ imagePath: img })
-                    )
-                  );
-                  onSubmitCaption(
-                    compressedImages.length === 1
-                      ? compressedImages[0]
-                      : compressedImages,
-                    compressedImages.length === 1
-                      ? captions[0] || ''
-                      : compressedImages.map(
-                          (_, index) => captions[index] || ''
-                        ),
-                    isViewOnce
-                  );
-                  navigateToPrevScreen();
+                  if (isCompressing) return;
+                  setIsCompressing(true);
+                  try {
+                    const compressedImages = await Promise.all(
+                      localImages.map((img) =>
+                        compressImageToMaxSize({ imagePath: img })
+                      )
+                    );
+                    onSubmitCaption(
+                      compressedImages,
+                      compressedImages.map((_, index) => captions[index] || ''),
+                      isViewOnce
+                    );
+                    navigateToPrevScreen();
+                  } catch (e) {
+                    console.log('Error compressing images:', e);
+                    setIsCompressing(false);
+                  }
                 }}
               />
             </View>
@@ -267,6 +271,14 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
         }
         onClose={handleCloseViewOnceModal}
       />
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isCompressing}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };
