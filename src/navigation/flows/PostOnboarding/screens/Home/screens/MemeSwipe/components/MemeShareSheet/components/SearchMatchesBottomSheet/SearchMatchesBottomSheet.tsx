@@ -138,11 +138,18 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
       chatroomList: [...selectedChatrooms.data.keys()],
       flow: data.flow,
     });
-    Toast.show({
-      type: 'successToast',
-      text1: 'Woohoo!',
-      text2: 'Meme shared successfully',
-    });
+    if (data.screen === 'Message Preview') {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Meme shared successfully!',
+      });
+    } else {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Woohoo!',
+        text2: 'Meme shared successfully!',
+      });
+    }
     onSubmit();
   };
   return (

@@ -276,11 +276,18 @@ const PeopleSectionGroup = ({
         postId: data.id,
       });
     }
-    Toast.show({
-      type: 'successToast',
-      text1: 'Woohoo!',
-      text2: 'Meme shared successfully',
-    });
+    if (data.screen === 'Message Preview') {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Meme shared successfully!',
+      });
+    } else {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Woohoo!',
+        text2: 'Meme shared successfully!',
+      });
+    }
     onSubmit();
   };
 
