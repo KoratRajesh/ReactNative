@@ -16,6 +16,7 @@ import { checkIsAppInstalled } from '@utils';
 import styles from './styles';
 
 let INITIALISED_PLATFORM_LIST = false;
+let CACHED_PLATFORM_LIST: PlatformList | null = null;
 
 const PlatformSection = ({
   contentId,
@@ -57,20 +58,22 @@ const PlatformSection = ({
     },
   });
 
+  const defaultList: PlatformList = [
+    {
+      id: null,
+      iosPackageName: null,
+      packageName: null,
+      name: 'Download',
+    },
+  ];
   const [installedPlatformsData, setInstalledPlatformsData] = useState<{
     list: PlatformList;
     isInitialized: boolean;
-  }>({
-    list: [
-      {
-        id: null,
-        iosPackageName: null,
-        packageName: null,
-        name: 'Download',
-      },
-    ],
-    isInitialized: false,
-  });
+  }>(
+    CACHED_PLATFORM_LIST
+      ? { list: CACHED_PLATFORM_LIST, isInitialized: true }
+      : { list: defaultList, isInitialized: false }
+  );
   useEffect(() => {
     const checkAllPlatforms = async () => {
       const installedPlatformList: PlatformList = [];
@@ -88,6 +91,7 @@ const PlatformSection = ({
           ...data.list,
           installedPlatformList[installedPlatformList.length - 1],
         ];
+        CACHED_PLATFORM_LIST = list;
         return {
           isInitialized: true,
           list,
