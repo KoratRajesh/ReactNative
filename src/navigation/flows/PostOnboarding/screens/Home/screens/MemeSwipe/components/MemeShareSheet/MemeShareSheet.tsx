@@ -4,7 +4,14 @@ import {
   ShareMemeSheetContent,
   ShareWithContactsSheetContent,
 } from './components';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+} from 'react';
 import {
   sortChatRoomList,
   useFetchInitData,
@@ -118,18 +125,20 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
 
     const chatCount = chatList?.length ?? 0;
     const getBaseSnapPoint = (count: number, hideRefer: boolean) => {
-      if (count === 4) return hideRefer ? 58 : 78;
-      if (count === 3) return hideRefer ? 50 : 70;
-      if (count === 2) return hideRefer ? 42 : 62;
-      if (count === 1) return hideRefer ? 34 : 54;
-      if (count === 0) return hideRefer ? 25 : 46;
+      if (count === 4) return hideRefer ? 60 : 80;
+      if (count === 3) return hideRefer ? 52 : 72;
+      if (count === 2) return hideRefer ? 44 : 64;
+      if (count === 1) return hideRefer ? 36 : 56;
+      if (count === 0) return hideRefer ? 27 : 48;
       return 92;
     };
     const baseSnapPoint = `${getBaseSnapPoint(chatCount, hideReferCard)}%`;
     const extendedSnapPoint = `${Math.min(parseInt(baseSnapPoint) + 14, 92)}%`;
-    const currentSnapPoint = hasSelectedContacts
-      ? extendedSnapPoint
-      : baseSnapPoint;
+
+    const snapPoints = useMemo(
+      () => [baseSnapPoint, extendedSnapPoint],
+      [baseSnapPoint, extendedSnapPoint]
+    );
 
     return (
       <>
@@ -137,8 +146,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           ref={ref}
           backdropOpacity={data?.screen == 'relate' ? 0.2 : 0.8}
           elevation={data?.screen == 'relate' ? 3 : undefined}
+          index={hasSelectedContacts ? 1 : 0}
           name="MemeShareSheet"
-          snapPoints={[currentSnapPoint]}
+          snapPoints={snapPoints}
           onDismiss={dismissHandler}
         >
           <Show when={!!data}>
