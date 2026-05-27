@@ -93,7 +93,17 @@ const EditProfileIntervention = ({
       <View style={styles.wrapper}>
         <Pressable style={styles.outerWrapper} onPress={onClose} />
         <View style={styles.contentWrapper2}>
-          <View style={{ height: 246, width: '100%' }}>
+          <View style={styles.circleWrapper}>
+            <View style={styles.image1}>
+              <FastImage source={{ uri: userPhoto }} style={styles.image} />
+            </View>
+            <View style={[styles.tagWrapper, { width: 44 }]}>
+              <StyledText style={styles.progressText}>
+                {percentCompleteLabel}
+              </StyledText>
+            </View>
+          </View>
+          {/* <View style={{ height: 246, width: '100%' }}>
             <FastImage
               resizeMode="cover"
               source={{ uri: userPhoto }}
@@ -105,7 +115,7 @@ const EditProfileIntervention = ({
               style={styles.gradientBg}
             />
             <View style={styles.complitionInfo}>
-              {/* <BlurView intensity={50} style={styles.bgWrap} tint="light" /> */}
+               {/*<BlurView intensity={50} style={styles.bgWrap} tint="light" />/}
               <LinearGradient
                 colors={['#F5FFD6', '#B5DDF7']}
                 style={[styles.gradientBg, { opacity: 0.5 }]}
@@ -114,7 +124,7 @@ const EditProfileIntervention = ({
                 {`${percentCompleteLabel} completed`}
               </StyledText>
             </View>
-          </View>
+          </View> */}
           <View style={styles.descriptionInfo}>
             <HighlightedText
               color={colors.primary.blueShadesBlue_4}

@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     bottom: 40,
     gap: dimensions[5],
     overflow: 'hidden',
-    paddingBottom: dimensions[5],
+    paddingVertical: dimensions[5],
     position: 'absolute',
   },
   descriptionInfo: {
@@ -101,6 +101,12 @@ const styles = StyleSheet.create({
   image: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,
+  },
+  image1: {
+    aspectRatio: 1,
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    height: dimensions[25],
   },
   imageTile: {
     alignItems: 'center',
