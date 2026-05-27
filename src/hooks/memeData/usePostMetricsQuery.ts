@@ -19,6 +19,11 @@ interface Options<TData>
   select?: (data: QueryData) => TData;
 }
 
+type PostMetrics = {
+  bookmarkCount: number;
+  shareCount: number;
+};
+
 const usePostMetricsQuery = <T = QueryData>({
   postId,
   enabled,
@@ -63,3 +68,4 @@ const usePostMetricsQuery = <T = QueryData>({
 };
 
 export default usePostMetricsQuery;
+export type { PostMetrics };

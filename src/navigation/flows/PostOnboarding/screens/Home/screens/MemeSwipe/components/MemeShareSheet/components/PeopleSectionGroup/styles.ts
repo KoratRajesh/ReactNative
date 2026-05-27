@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     elevation: 10,
     marginBottom: -16,
-    paddingBottom: dimensions[4] + 16,
+    paddingBottom: dimensions[4],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[4],
     shadowColor: colors.typography.vampireBlack + convertBase100ToHex(12),

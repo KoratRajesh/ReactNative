@@ -15,10 +15,8 @@ import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
-import {
-  SwipeableContentItem,
-  SwipeableContentQueryData,
-} from '@hooks/memeData/useSwipeableContent';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { PostMetrics } from '@hooks/memeData/usePostMetricsQuery';
 
 const Footer = ({ meme }: Props) => {
   const { showSheet } = useMemeShareSheet();
@@ -50,6 +48,45 @@ const Footer = ({ meme }: Props) => {
 
   const client = useQueryClient();
 
+  // ──> cache update
+  const updateBookmarkInFeed = (
+    newBookmarkId: number,
+    newIsBookmarked: boolean
+  ) => {
+    if (!id) return;
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData | undefined) => {
+        if (!oldData || !oldData.list) return oldData;
+        const updatedList = oldData.list.map((item) => {
+          if (item.id === id) {
+            return {
+              ...item,
+              bookmarkId: newBookmarkId,
+              isBookmarked: newIsBookmarked,
+            };
+          }
+          return item;
+        });
+        return { ...oldData, list: updatedList };
+      }
+    );
+  };
+
+  const updatePostMetricsBookmarkCount = (delta: 1 | -1) => {
+    if (!id) return;
+    client.setQueryData(
+      QueryKeyGenerator.PostMetrics(id),
+      (oldData: PostMetrics | undefined) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          bookmarkCount: Math.max(0, (oldData.bookmarkCount ?? 0) + delta),
+        };
+      }
+    );
+  };
+
   const onPressBookmark = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
@@ -57,75 +94,24 @@ const Footer = ({ meme }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,
         eventName: 'Expanded screen, bookmark button',
-        properties: {
-          memeId: meme.id,
-        },
+        properties: { memeId: meme.id },
       });
-      if (isBookmarked) {
-        deleteBookmarkMutation.mutateAsync({
-          bookmarkId: feedMeme?.bookmarkId ?? -1,
-        });
-        navigateToPrevScreen();
-        client.setQueryData(
-          QueryKeyGenerator.SwipeableMemes(),
-          (oldData: SwipeableContentQueryData) => {
-            const newData = oldData.list.filter(
-              (item: SwipeableContentItem) => item.id === id
-            )[0];
-            const old = oldData.list.filter(
-              (item: SwipeableContentItem) => item.id !== id
-            );
-            return {
-              ...oldData,
-              list: [
-                {
-                  ...newData,
-                  bookmarkId: -1,
-                  isBookmarked: false,
-                },
-                ...old,
-              ],
-            };
-          }
-        );
-      } else {
-        const { bookmarkId } = await saveBookmarkMutation.mutateAsync({
-          postId: id ?? -1,
-        });
-        client.setQueryData(
-          QueryKeyGenerator.SwipeableMemes(),
-          (oldData: SwipeableContentQueryData) => {
-            const newData = oldData.list.filter(
-              (item: SwipeableContentItem) => item.id === id
-            )[0];
-            const old = oldData.list.filter(
-              (item: SwipeableContentItem) => item.id !== id
-            );
-            return {
-              ...oldData,
-              list: [
-                {
-                  ...newData,
-                  bookmarkId,
-                  isBookmarked: true,
-                },
-                ...old,
-              ],
-            };
-          }
-        );
-      }
+    }
+    if (isBookmarked) {
+      const bookmarkIdToDelete = isFromFeed
+        ? feedMeme?.bookmarkId ?? -1
+        : meme?.bookmarkId ?? -1;
+
+      deleteBookmarkMutation.mutateAsync({ bookmarkId: bookmarkIdToDelete });
+      navigateToPrevScreen();
+      updateBookmarkInFeed(-1, false);
+      updatePostMetricsBookmarkCount(-1);
     } else {
-      if (isBookmarked) {
-        deleteBookmarkMutation.mutateAsync({
-          bookmarkId: meme?.bookmarkId ?? -1,
-        });
-        navigateToPrevScreen();
-      } else {
-        await saveBookmarkMutation.mutateAsync({
-          postId: id ?? -1,
-        });
-      }
+      const { bookmarkId } = await saveBookmarkMutation.mutateAsync({
+        postId: id ?? -1,
+      });
+      updateBookmarkInFeed(bookmarkId, true);
+      updatePostMetricsBookmarkCount(1);
     }
   };
 

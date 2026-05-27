@@ -38,6 +38,7 @@ import {
   useAuth,
   useBookmarkMemeMutation,
   useDeleteBookmarkMutation,
+  useSwipeableContent,
 } from '@hooks';
 import { MemeShareSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components';
 import {
@@ -45,7 +46,9 @@ import {
   useMemeShareSheet,
 } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
 import Toast from 'react-native-toast-message';
-import usePostMetricsQuery from '@hooks/memeData/usePostMetricsQuery';
+import usePostMetricsQuery, {
+  PostMetrics,
+} from '@hooks/memeData/usePostMetricsQuery';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
@@ -90,8 +93,18 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
   const videoRef = useRef<VideoRef>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [showViewOnceModal, setShowViewOnceModal] = useState(false);
-  const [bookmarkId, setBookmarkId] = useState(postId ?? -1);
-  const [isBookmarked, setIsBookmarked] = useState(false);
+
+  const client = useQueryClient();
+  const { data: swipeableContent } = useSwipeableContent({
+    enabled: !!postId,
+  });
+  const cachedMeme = useMemo(() => {
+    if (!postId) return undefined;
+    return swipeableContent?.list?.find((item) => item.id === postId);
+  }, [swipeableContent, postId]);
+
+  const bookmarkId = cachedMeme?.bookmarkId ?? -1;
+  const isBookmarked = cachedMeme?.isBookmarked ?? false;
 
   const pauseVideo = async () => {
     if (videoRef.current) {
@@ -191,12 +204,12 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
     },
   });
 
-  const client = useQueryClient();
   const updateBookmarkState = useCallback(
     (postId, newBookmarkId, isBookmarked) => {
       client.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
-        (oldData: SwipeableContentQueryData) => {
+        (oldData: SwipeableContentQueryData | undefined) => {
+          if (!oldData || !oldData.list) return oldData;
           const updatedList = oldData.list.map((item) => {
             if (item.id === postId) {
               return {
@@ -219,32 +232,55 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
   );
 
   const handleBookmark = useCallback(async () => {
+    if (!postId) return;
+    const previousBookmarkId = bookmarkId;
+    const previousIsBookmarked = isBookmarked;
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      if (bookmarkId < 0) {
-        if (!postId) return;
-        setIsBookmarked(true);
-        const { bookmarkId } = await mutateAsync({
+      if (!isBookmarked) {
+        // Optimistically show bookmarked state
+        updateBookmarkState(postId, -1, true);
+        client.setQueryData(
+          QueryKeyGenerator.PostMetrics(postId),
+          (oldData: PostMetrics | undefined) => {
+            if (!oldData) return { bookmarkCount: 1, shareCount: 0 };
+            return {
+              ...oldData,
+              bookmarkCount: (oldData.bookmarkCount ?? 0) + 1,
+            };
+          }
+        );
+        const { bookmarkId: newBookmarkId } = await mutateAsync({
           postId,
         });
-        setBookmarkId(bookmarkId);
-        updateBookmarkState(postId, bookmarkId, true);
+        updateBookmarkState(postId, newBookmarkId, true);
       } else {
-        setIsBookmarked(false);
-        await deleteBookmarkMutation.mutateAsync({ bookmarkId });
-        setBookmarkId(-1);
+        // Optimistically remove bookmarked state
         updateBookmarkState(postId, -1, false);
+        client.setQueryData(
+          QueryKeyGenerator.PostMetrics(postId),
+          (oldData: PostMetrics | undefined) => {
+            if (!oldData) return { bookmarkCount: 0, shareCount: 0 };
+            return {
+              ...oldData,
+              bookmarkCount: Math.max(0, (oldData.bookmarkCount ?? 0) - 1),
+            };
+          }
+        );
+        await deleteBookmarkMutation.mutateAsync({ bookmarkId });
       }
     } catch (error) {
       console.error('Error in onBookmarkPress:', error);
-      // Handle the error as needed
+      updateBookmarkState(postId, previousBookmarkId, previousIsBookmarked);
     }
   }, [
     bookmarkId,
+    isBookmarked,
     deleteBookmarkMutation,
     mutateAsync,
     postId,
     updateBookmarkState,
+    client,
   ]);
 
   // ── Render item ─────────────────────────────────────────────────────────────
@@ -467,7 +503,7 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
               />
               <Show when={bookMarkCount > 1}>
                 <StyledText style={styles.actionLabel} variant="b2">
-                  {bookMarkCount + (bookmarkId > 0 ? 1 : 0)}
+                  {bookMarkCount}
                 </StyledText>
               </Show>
             </Pressable>
@@ -523,9 +559,27 @@ const MediaViewerWithShare = (props: Props) => {
 
 const MessageMediaScreen = (props: Props) => {
   const { postId } = props?.route?.params || {};
+  const client = useQueryClient();
+  const handleShareSubmit = useCallback(() => {
+    if (!postId) return;
+    client.setQueryData(
+      QueryKeyGenerator.PostMetrics(postId),
+      (oldData: PostMetrics | undefined) => {
+        if (!oldData) return { bookmarkCount: 0, shareCount: 1 };
+        return {
+          ...oldData,
+          shareCount: (oldData.shareCount ?? 0) + 1,
+        };
+      }
+    );
+  }, [client, postId]);
+
   if (postId) {
     return (
-      <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
+      <MemeShareSheetProvider
+        SheetComponent={MemeShareSheet}
+        onSubmit={handleShareSubmit}
+      >
         <MediaViewerWithShare {...props} />
       </MemeShareSheetProvider>
     );

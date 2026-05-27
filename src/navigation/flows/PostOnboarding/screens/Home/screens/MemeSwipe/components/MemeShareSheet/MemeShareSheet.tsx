@@ -117,17 +117,16 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     }, []);
 
     const chatCount = chatList?.length ?? 0;
-    const baseSnapPoint =
-      chatCount === 0
-        ? hideReferCard
-          ? '25%'
-          : '46%'
-        : chatCount < 5
-        ? hideReferCard
-          ? '58%'
-          : '78%'
-        : '94%';
-    const extendedSnapPoint = `${Math.min(parseInt(baseSnapPoint) + 14, 94)}%`;
+    const getBaseSnapPoint = (count: number, hideRefer: boolean) => {
+      if (count === 4) return hideRefer ? 58 : 78;
+      if (count === 3) return hideRefer ? 50 : 70;
+      if (count === 2) return hideRefer ? 42 : 62;
+      if (count === 1) return hideRefer ? 34 : 54;
+      if (count === 0) return hideRefer ? 25 : 46;
+      return 92;
+    };
+    const baseSnapPoint = `${getBaseSnapPoint(chatCount, hideReferCard)}%`;
+    const extendedSnapPoint = `${Math.min(parseInt(baseSnapPoint) + 14, 92)}%`;
     const currentSnapPoint = hasSelectedContacts
       ? extendedSnapPoint
       : baseSnapPoint;
