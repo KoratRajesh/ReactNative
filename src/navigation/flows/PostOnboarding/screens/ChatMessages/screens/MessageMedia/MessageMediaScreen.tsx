@@ -103,8 +103,13 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
     return swipeableContent?.list?.find((item) => item.id === postId);
   }, [swipeableContent, postId]);
 
-  const bookmarkId = cachedMeme?.bookmarkId ?? -1;
-  const isBookmarked = cachedMeme?.isBookmarked ?? false;
+  const [localBookmarkId, setLocalBookmarkId] = useState(-1);
+  const [localIsBookmarked, setLocalIsBookmarked] = useState(false);
+
+  const bookmarkId = cachedMeme ? cachedMeme.bookmarkId ?? -1 : localBookmarkId;
+  const isBookmarked = cachedMeme
+    ? cachedMeme.isBookmarked ?? false
+    : localIsBookmarked;
 
   const pauseVideo = async () => {
     if (videoRef.current) {
@@ -239,6 +244,8 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       if (!isBookmarked) {
         // Optimistically show bookmarked state
+        setLocalBookmarkId(-1);
+        setLocalIsBookmarked(true);
         updateBookmarkState(postId, -1, true);
         client.setQueryData(
           QueryKeyGenerator.PostMetrics(postId),
@@ -253,9 +260,12 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
         const { bookmarkId: newBookmarkId } = await mutateAsync({
           postId,
         });
+        setLocalBookmarkId(newBookmarkId);
         updateBookmarkState(postId, newBookmarkId, true);
       } else {
         // Optimistically remove bookmarked state
+        setLocalBookmarkId(-1);
+        setLocalIsBookmarked(false);
         updateBookmarkState(postId, -1, false);
         client.setQueryData(
           QueryKeyGenerator.PostMetrics(postId),
@@ -271,6 +281,8 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
       }
     } catch (error) {
       console.error('Error in onBookmarkPress:', error);
+      setLocalBookmarkId(previousBookmarkId);
+      setLocalIsBookmarked(previousIsBookmarked);
       updateBookmarkState(postId, previousBookmarkId, previousIsBookmarked);
     }
   }, [
@@ -461,7 +473,7 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
         ) : null}
         {/* Multi-media pagination arrows */}
         <Show
-          fallback={<View style={{ height: dimensions[5] }} />}
+          fallback={<View style={{ height: postId ? 0 : dimensions[5] }} />}
           when={items?.length > 1}
         >
           <View style={styles.footerView}>
@@ -493,6 +505,7 @@ const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
         {/* ── Bookmark + Share action bar (only when postMeta is provided) ── */}
         {postId ? (
           <View style={styles.footerActionsWrapper}>
+            {currentMedia?.caption ? <View style={styles.divider} /> : null}
             <Pressable style={styles.actionButton} onPress={handleBookmark}>
               <BookmarkIcon
                 color={colors.common.white}

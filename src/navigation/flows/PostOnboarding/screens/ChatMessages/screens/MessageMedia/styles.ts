@@ -33,6 +33,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  divider: {
+    backgroundColor: colors.typography.onyx,
+    height: 1.2,
+    left: 20,
+    position: 'absolute',
+    right: 20,
+    top: 10,
+    zIndex: 1,
+  },
   footerActionsWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
