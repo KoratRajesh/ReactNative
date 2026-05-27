@@ -28,6 +28,7 @@ const ShareMemeSheetContent = ({
   onSubmit,
   onSearchOpen,
   onTapReferEarn,
+  onHasSelectedContactsChange,
 }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Share meme screen');
@@ -123,6 +124,7 @@ const ShareMemeSheetContent = ({
       <PeopleSectionGroup
         data={data}
         onContactsOpen={onContactsOpen}
+        onHasSelectedContactsChange={onHasSelectedContactsChange}
         onSearchOpen={onSearchOpen}
         onSubmit={onSubmit}
       />

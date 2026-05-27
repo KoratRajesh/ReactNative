@@ -18,6 +18,7 @@ export interface Props {
   onContactsOpen: () => void;
   onSubmit: () => void;
   onSearchOpen: () => void;
+  onHasSelectedContactsChange: (hasSelected: boolean) => void;
 }
 
 export type ReducerState = {

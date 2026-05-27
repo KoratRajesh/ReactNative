@@ -17,6 +17,8 @@ export interface Props {
     {
       data?: ShareableItem | null;
       onDismiss: () => void;
+      onSubmit?: () => void;
     } & RefAttributes<BottomSheetModalMethods>
   >;
+  onSubmit?: () => void;
 }

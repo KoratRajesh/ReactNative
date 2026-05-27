@@ -4,12 +4,12 @@ import {
   ShareMemeSheetContent,
   ShareWithContactsSheetContent,
 } from './components';
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
   sortChatRoomList,
   useFetchInitData,
   useFetchReferralCard,
-  useJoinedCommunitiesQuery,
+  // useJoinedCommunitiesQuery,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -65,7 +65,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
 
     const [chatList, setChatList] = useState<ChatRoom[]>();
 
-    const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
+    // const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
 
     const realm = useRealm();
     const { data: userId } = useUserDetailsQuery({
@@ -111,6 +111,26 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     const { data: initData } = useFetchInitData();
     const hideReferCard =
       initData?.userAppConfig?.hideReferEarnInShareMeme ?? false;
+    const [hasSelectedContacts, setHasSelectedContacts] = useState(false);
+    const onHasSelectedContactsChange = useCallback((hasSelected: boolean) => {
+      setHasSelectedContacts(hasSelected);
+    }, []);
+
+    const chatCount = chatList?.length ?? 0;
+    const baseSnapPoint =
+      chatCount === 0
+        ? hideReferCard
+          ? '25%'
+          : '46%'
+        : chatCount < 5
+        ? hideReferCard
+          ? '58%'
+          : '78%'
+        : '94%';
+    const extendedSnapPoint = `${Math.min(parseInt(baseSnapPoint) + 14, 94)}%`;
+    const currentSnapPoint = hasSelectedContacts
+      ? extendedSnapPoint
+      : baseSnapPoint;
 
     return (
       <>
@@ -119,22 +139,14 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           backdropOpacity={data?.screen == 'relate' ? 0.2 : 0.8}
           elevation={data?.screen == 'relate' ? 3 : undefined}
           name="MemeShareSheet"
-          snapPoints={[
-            (chatList?.length ?? 0) === 0 &&
-            (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
-              ? hideReferCard
-                ? '25'
-                : '45'
-              : (chatList?.length ?? 0) < 4
-              ? '80%'
-              : '92%',
-          ]}
+          snapPoints={[currentSnapPoint]}
           onDismiss={dismissHandler}
         >
           <Show when={!!data}>
             <ShareMemeSheetContent
               data={data!}
               onContactsOpen={showContactSheet}
+              onHasSelectedContactsChange={onHasSelectedContactsChange}
               onSearchOpen={showMatchesSearch}
               onSubmit={closeAllSheets}
               onTapReferEarn={onTapReferEarn}
