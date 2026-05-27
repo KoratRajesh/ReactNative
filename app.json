@@ -18,12 +18,6 @@
           "extraMavenRepos": ["https://sdk.uxcam.com/android/"]
         }
       }],
-      [
-        "@morrowdigital/watermelondb-expo-plugin",
-        {
-          "platforms": ["ios", "android"]
-        }
-      ]
       // [
       //   "react-native-appsflyer",{}
       // ]
