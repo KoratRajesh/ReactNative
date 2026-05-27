@@ -15,7 +15,7 @@ import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions, gradients } from '@foundation';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import {
@@ -32,7 +32,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import FcVictoryShareSheet from '../../components/FcVictoryShareSheet';
 import FastImage from '@d11/react-native-fast-image';
-import { useSGScreenShot } from 'react-native-screenguard';
+import { addScreenshotListener } from 'react-native-detector';
 import AnimatedLottieView from 'lottie-react-native';
 
 const delay = Platform.OS === 'ios' ? 700 : 500;
@@ -159,7 +159,12 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
     });
   }, [leaderboardId, mutate]);
 
-  useSGScreenShot(userDidScreenshot);
+  useEffect(() => {
+    const unsubscribe = addScreenshotListener(userDidScreenshot);
+    return () => {
+      unsubscribe();
+    };
+  }, [userDidScreenshot]);
 
   return (
     <ScreenFrame colors={gradients.arcticBlue}>

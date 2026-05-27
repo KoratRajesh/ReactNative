@@ -22,7 +22,7 @@ import {
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { QuestionIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useSGScreenShot } from 'react-native-screenguard';
+import { addScreenshotListener } from 'react-native-detector';
 import Toast from 'react-native-toast-message';
 import AddInsightInProfileModal from '../AddInsightInProfileModal';
 import EmptyPiFilterListView from '../EmptyPiFilterListView';
@@ -184,7 +184,12 @@ const PiFiltersList = memo(
       }
     }, [activeIndex, filteredData, mutate]);
 
-    useSGScreenShot(userDidScreenshot);
+    useEffect(() => {
+      const unsubscribe = addScreenshotListener(userDidScreenshot);
+      return () => {
+        unsubscribe();
+      };
+    }, [userDidScreenshot]);
 
     const onTapRemoveInsite = useCallback(
       async (insightId: number) => {

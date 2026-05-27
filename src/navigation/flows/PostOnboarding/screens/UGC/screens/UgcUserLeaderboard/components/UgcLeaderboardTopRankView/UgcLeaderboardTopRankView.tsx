@@ -20,7 +20,7 @@ import {
   markModalAsShownToday,
   shouldShowCelebrationModal,
 } from '@utils/ugc/helper';
-import { useSGScreenShot } from 'react-native-screenguard';
+import { addScreenshotListener } from 'react-native-detector';
 
 const isFirstDayOfMonth = new Date().getDate() === 1;
 
@@ -166,7 +166,12 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
       });
     }
   }, [leaderboardId, mutate, sendEvent, topRankUgcLeaderboardModal]);
-  useSGScreenShot(userDidScreenshot);
+  useEffect(() => {
+    const unsubscribe = addScreenshotListener(userDidScreenshot);
+    return () => {
+      unsubscribe();
+    };
+  }, [userDidScreenshot]);
 
   if (!isFeaturedCreator) return null;
   return (
