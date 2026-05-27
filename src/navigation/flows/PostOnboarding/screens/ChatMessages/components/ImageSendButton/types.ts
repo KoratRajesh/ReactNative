@@ -8,4 +8,5 @@ export interface Props {
   onSelectPhotos?: () => void;
   multiplePhotosEnabled?: boolean;
   viewOnceEnabled?: boolean;
+  withCaption?: boolean;
 }
