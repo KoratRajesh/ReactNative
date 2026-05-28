@@ -83,6 +83,17 @@ def enableProguardInReleaseBuilds = (findProperty('android.enableProguardInRelea
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+// Exclude all org.tensorflow artifacts — replaced by com.google.ai.edge.litert equivalents.
+// aiphotopicker now uses litert-gpu which provides the same org.tensorflow.lite.gpu.* API.
+configurations.all {
+    exclude group: "org.tensorflow", module: "tensorflow-lite"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-api"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-gpu"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-gpu-api"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-support"
+    exclude group: "org.tensorflow", module: "tensorflow-lite-support-api"
+}
+
 android {
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -101,8 +112,8 @@ missingDimensionStrategy "store", "play"
         targetSdkVersion 36
 //        targetSdkVersion rootProject.ext.targetSdkVersion
 
-        versionCode 442
-        versionName "5.2.0"
+        versionCode 447
+        versionName "5.2.4"
 
  buildConfigField("boolean", "REACT_NATIVE_UNSTABLE_USE_RUNTIME_SCHEDULER_ALWAYS", (findProperty("reactNative.unstable_useRuntimeSchedulerAlways") ?: true).toString())
     }
@@ -184,7 +195,6 @@ dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.2'
     implementation 'com.google.firebase:firebase-crashlytics:18.6.2'
     implementation 'com.google.firebase:firebase-analytics:21.5.1'
-    implementation project(':watermelondb-jsi')
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 

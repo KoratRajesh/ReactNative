@@ -1,0 +1,32 @@
+diff --git a/node_modules/realm/binding/android/CMakeLists.txt b/node_modules/realm/binding/android/CMakeLists.txt
+--- a/node_modules/realm/binding/android/CMakeLists.txt
++++ b/node_modules/realm/binding/android/CMakeLists.txt
+@@ -57,6 +57,7 @@
+ target_link_libraries(realm-js-android-binding
+     ${android-lib}
+     ${log-lib}
++    -lc++_shared
+     Realm::Storage
+     Realm::QueryParser
+     Realm::ObjectStore
+diff --git a/node_modules/realm/binding/android/build.gradle b/node_modules/realm/binding/android/build.gradle
+--- a/node_modules/realm/binding/android/build.gradle
++++ b/node_modules/realm/binding/android/build.gradle
+@@ -47,6 +47,7 @@
+     namespace 'io.realm.react'
+     compileSdkVersion rootProject.hasProperty('compileSdkVersion') ? rootProject.compileSdkVersion : 28
+     buildToolsVersion rootProject.hasProperty('buildToolsVersion') ? rootProject.buildToolsVersion : '28.0.3'
++    ndkVersion "27.1.12297006"
+     buildFeatures {
+         prefab = true
+     }
+@@ -57,7 +58,8 @@
+             cmake {
+                 arguments "-DANDROID_STL=c++_shared",
+                           "-DCMAKE_CXX_VISIBILITY_PRESET=hidden",
+-                          "-DREACT_NATIVE_ROOT_DIR=${REACT_NATIVE_ROOT_DIR}"
++                          "-DREACT_NATIVE_ROOT_DIR=${REACT_NATIVE_ROOT_DIR}",
++                          "-DCMAKE_TLS_VERIFY=OFF"
+                 targets 'realm-js-android-binding'
+                 cppFlags '-O2 -std=c++20 -frtti -fexceptions -Wall -fstack-protector-all'
+                 abiFilters (*reactNativeArchitectures())

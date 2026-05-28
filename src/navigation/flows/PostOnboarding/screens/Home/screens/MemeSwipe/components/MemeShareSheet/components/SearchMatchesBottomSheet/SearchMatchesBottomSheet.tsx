@@ -14,7 +14,7 @@ import { debounce } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Modal, View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import SelectablePersonTile from '../SelectablePersonTile';
@@ -141,7 +141,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
     Toast.show({
       type: 'successToast',
       text1: 'Woohoo!',
-      text2: 'Meme shared successfully',
+      text2: 'Meme shared successfully!',
     });
     onSubmit();
   };
@@ -159,7 +159,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
         onChangeText={inputChangeHandler}
         onFocus={focusHandler}
       />
-      <View style={{ height: '90%' }}>
+      <View style={{ flex: 1 }}>
         <Show
           when={(searchList?.length ?? 0) > 0}
           fallback={
@@ -168,9 +168,10 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
             </StyledText>
           }
         >
-          <FlatList
+          <BottomSheetFlatList
             contentContainerStyle={styles.listWrapper}
             data={searchList}
+            extraData={selectedChatrooms.data}
             initialNumToRender={searchList?.length}
             keyExtractor={(item) => item.chatRoomId}
             keyboardShouldPersistTaps={'handled'}
@@ -194,14 +195,14 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
               const toggleSelection = () => {
                 if (selectedChatrooms.data.has(item.chatRoomId)) {
                   setSelectedChatrooms((prev) => {
-                    const data = prev?.data ?? new Map();
+                    const data = new Map(prev?.data ?? new Map());
                     data.delete(item.chatRoomId);
                     return { data };
                   });
                 } else {
                   blurHandler();
                   setSelectedChatrooms((prev) => {
-                    const data = prev?.data ?? new Map();
+                    const data = new Map(prev?.data ?? new Map());
                     data.set(item.chatRoomId, item);
                     return { data };
                   });

@@ -1,23 +1,24 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { BaseButton, Show } from '@components';
+import { PrimaryButton, Show, StyledText } from '@components';
 import {
   Community,
   ContactListQueryPageItem,
   RecentlySharedUser,
   SHAREABLE_PLATFORM_LIST,
   sortChatRoomList,
-  useGetCommunityInfo,
-  useJoinedCommunitiesQuery,
+  // useGetCommunityInfo,
+  // useJoinedCommunitiesQuery,
   useShareMemeMutation,
   useShareMemeToCommunityMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { Modal, View } from 'react-native';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 
 import AnimatedLottieView from 'lottie-react-native';
 import type { ChatRoom } from '@types';
-import CommunitySection from '../CommunitySection';
+// import CommunitySection from '../CommunitySection';
 import DMSection from '../DMSection';
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import type { Props } from './types';
@@ -25,21 +26,31 @@ import Toast from 'react-native-toast-message';
 import reducer from './reducer';
 import styles from './styles';
 import { useRealm } from '@realm/react';
-import { constants } from '@foundation';
+import { colors, constants } from '@foundation';
+import {
+  MemeShareCaptionRecipient,
+  PostOnboardingNavigationProp,
+} from '@navigation/flows/PostOnboarding/types';
 
-const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
+const PeopleSectionGroup = ({
+  data,
+  onSubmit,
+  onSearchOpen,
+  onHasSelectedContactsChange,
+}: Props) => {
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
 
-  const { data: availableCommunities } = useJoinedCommunitiesQuery({});
-  const { data: communities } = useGetCommunityInfo({
-    communityIdentifiers: availableCommunities
-      ? Object.keys(availableCommunities)
-      : [],
-  });
+  // const { data: availableCommunities } = useJoinedCommunitiesQuery({});
+  // const { data: communities } = useGetCommunityInfo({
+  //   communityIdentifiers: availableCommunities
+  //     ? Object.keys(availableCommunities)
+  //     : [],
+  // });
 
-  const { data: verificationState } = useUserDetailsQuery({
-    select: (data) => data.verificationState,
-  });
+  // const { data: verificationState } = useUserDetailsQuery({
+  //   select: (data) => data.verificationState,
+  // });
 
   const { mutate: shareMemeToCommunity } = useShareMemeToCommunityMutation();
   const { data: userId } = useUserDetailsQuery({
@@ -105,9 +116,66 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const hasSelectedContacts = selectedUsersCount > 0;
   const submitButtonLabel = `Send (${selectedUsersCount})`;
 
+  useEffect(() => {
+    onHasSelectedContactsChange(hasSelectedContacts);
+  }, [hasSelectedContacts, onHasSelectedContactsChange]);
+
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const { mutate, isLoading } = useShareMemeMutation();
+  const shareMemeWithCaption = useCallback(() => {
+    const recipientsList: MemeShareCaptionRecipient[] = [];
+    selectedData.chatRooms.forEach((r) => {
+      const otherUser = r.userList.find((user) => user.userId !== userId);
+      recipientsList.push({
+        type: 'chatRoom',
+        id: r.chatRoomId,
+        name: otherUser?.firstName || '',
+      });
+    });
+    selectedData.contacts.forEach((c) => {
+      recipientsList.push({
+        type: 'contact',
+        id: String(c.id),
+        name: c.name || '',
+        phoneNo: c.phoneNumbers?.[0]?.number || '',
+      });
+    });
+    selectedData.communities.forEach((c) => {
+      recipientsList.push({
+        type: 'community',
+        id: c.chatroomId,
+        name: c.title || '',
+        chatroomIdentifier: c.chatroomIdentifier,
+      });
+    });
+    onSubmit();
+    navigation.navigate('MemeShareCaption', {
+      meme: {
+        id: data.id,
+        shareUrl: data.shareUrl,
+        type: data.type,
+        flow: data.flow,
+        screen: data.screen,
+        shareThumbnailUrl: data.shareThumbnailUrl,
+      },
+      recipients: recipientsList,
+      onSubmit: () => {},
+    });
+  }, [
+    data.flow,
+    data.id,
+    data.screen,
+    data.shareUrl,
+    data.shareThumbnailUrl,
+    data.type,
+    navigation,
+    onSubmit,
+    selectedData.chatRooms,
+    selectedData.communities,
+    selectedData.contacts,
+    userId,
+  ]);
 
   const shareMemeWithSelectedUsers = () => {
     const textPlatformData = SHAREABLE_PLATFORM_LIST.find(
@@ -197,37 +265,39 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         flow: data.flow,
       });
     }
-    shareMemeToCommunity({
-      communities: Array.from(selectedData.communities.values()).map(
-        (community) => ({
-          community_identifier: community.chatroomIdentifier,
-          chatroom_id: community.chatroomId,
-        })
-      ),
-      postId: data.id,
-    });
+    if (selectedData.communities.size > 0) {
+      shareMemeToCommunity({
+        communities: Array.from(selectedData.communities.values()).map(
+          (community) => ({
+            community_identifier: community.chatroomIdentifier,
+            chatroom_id: community.chatroomId,
+          })
+        ),
+        postId: data.id,
+      });
+    }
     Toast.show({
       type: 'successToast',
       text1: 'Woohoo!',
-      text2: 'Meme shared successfully',
+      text2: 'Meme shared successfully!',
     });
     onSubmit();
   };
 
-  const communitiesSelectHandler = (item: Community) => {
-    setSelectedData({ item, type: 'communities' });
-  };
+  // const communitiesSelectHandler = (item: Community) => {
+  //   setSelectedData({ item, type: 'communities' });
+  // };
 
   return (
     <>
       {/* <View style={styles.contentWrapper}> */}
-      {data.flow !== 'ugc' && verificationState === 'VERIFIED' && (
+      {/* {data.flow !== 'ugc' && verificationState === 'VERIFIED' && (
         <CommunitySection
           communities={communities ?? []}
           selectedRooms={selectedData.communities}
           onSelect={communitiesSelectHandler}
         />
-      )}
+      )} */}
       {/* </View> */}
       <View style={styles.contentWrapper}>
         <DMSection
@@ -240,11 +310,19 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       </View>
 
       <Show when={hasSelectedContacts}>
-        <View style={[styles.buttonWrapper, { bottom: -16 }]}>
-          <BaseButton
+        <View style={styles.buttonWrapper}>
+          <PrimaryButton
             label={submitButtonLabel}
             onPress={shareMemeWithSelectedUsers}
           />
+          <Pressable
+            style={styles.sendWithCaptionButton}
+            onPress={shareMemeWithCaption}
+          >
+            <StyledText style={{ color: colors.primary.yaleBlue }}>
+              Send with caption
+            </StyledText>
+          </Pressable>
         </View>
       </Show>
       <Modal

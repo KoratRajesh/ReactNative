@@ -7,8 +7,10 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     backgroundColor: colors.common.white,
     elevation: 10,
+    marginBottom: -16,
+    paddingBottom: dimensions[4],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingVertical: dimensions[4],
+    paddingTop: dimensions[4],
     shadowColor: colors.typography.vampireBlack + convertBase100ToHex(12),
     shadowOffset: {
       height: -6,
@@ -20,11 +22,16 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     flex: 1,
-    gap: dimensions[3],
-    paddingVertical: dimensions[5],
+    paddingTop: dimensions[5],
   },
   recentsSectionWrapper: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+  },
+  sendWithCaptionButton: {
+    alignItems: 'center',
+    marginVertical: 8,
+    padding: 4,
+    width: '100%',
   },
 });
 

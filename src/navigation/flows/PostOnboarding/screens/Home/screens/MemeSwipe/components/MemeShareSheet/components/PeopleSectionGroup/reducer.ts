@@ -2,43 +2,46 @@ import type { ReducerPayload, ReducerState } from './types';
 
 const reducer = (state: ReducerState, payload: ReducerPayload) => {
   switch (payload.type) {
-    case 'chatRooms':
-      if (state[payload.type].has(payload.item.chatRoomId)) {
-        state[payload.type].delete(payload.item.chatRoomId);
+    case 'chatRooms': {
+      const newMap = new Map(state.chatRooms);
+      if (newMap.has(payload.item.chatRoomId)) {
+        newMap.delete(payload.item.chatRoomId);
       } else {
-        state[payload.type].set(payload.item.chatRoomId, payload.item);
+        newMap.set(payload.item.chatRoomId, payload.item);
       }
-      break;
-    case 'contacts':
-      if (state[payload.type].has(payload.item.id)) {
-        state[payload.type].delete(payload.item.id);
+      return { ...state, chatRooms: newMap };
+    }
+    case 'contacts': {
+      const newMap = new Map(state.contacts);
+      if (newMap.has(payload.item.id)) {
+        newMap.delete(payload.item.id);
       } else {
-        state[payload.type].set(payload.item.id, payload.item);
+        newMap.set(payload.item.id, payload.item);
       }
-      break;
-    case 'recents':
-      if (
-        state[payload.type].has(payload.item.internalShareMeta.shareWithUserId)
-      ) {
-        state[payload.type].delete(
-          payload.item.internalShareMeta.shareWithUserId
-        );
+      return { ...state, contacts: newMap };
+    }
+    case 'recents': {
+      const newMap = new Map(state.recents);
+      const userId = payload.item.internalShareMeta.shareWithUserId;
+      if (newMap.has(userId)) {
+        newMap.delete(userId);
       } else {
-        state[payload.type].set(
-          payload.item.internalShareMeta.shareWithUserId,
-          payload.item
-        );
+        newMap.set(userId, payload.item);
       }
-      break;
-    case 'communities':
-      if (state[payload.type].has(payload.item.chatroomId)) {
-        state[payload.type].delete(payload.item.chatroomId);
+      return { ...state, recents: newMap };
+    }
+    case 'communities': {
+      const newMap = new Map(state.communities);
+      if (newMap.has(payload.item.chatroomId)) {
+        newMap.delete(payload.item.chatroomId);
       } else {
-        state[payload.type].set(payload.item.chatroomId, payload.item);
+        newMap.set(payload.item.chatroomId, payload.item);
       }
+      return { ...state, communities: newMap };
+    }
+    default:
+      return state;
   }
-
-  return { ...state };
 };
 
 export default reducer;

@@ -50,9 +50,11 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:33.5.1')
     implementation 'com.google.android.gms:play-services-mlkit-face-detection:17.1.0'
     implementation 'com.google.firebase:firebase-ml-modeldownloader'
-    implementation 'org.tensorflow:tensorflow-lite:2.16.1'
-    implementation 'org.tensorflow:tensorflow-lite-gpu:2.16.1'
-    implementation "org.tensorflow:tensorflow-lite-gpu-api:2.16.1"
+    // LiteRT is Google's rebranded TF Lite — same org.tensorflow.lite.* API namespace,
+    // but built with 16KB page size alignment required for Android 15+.
+    implementation 'com.google.ai.edge.litert:litert:1.4.2'
+    implementation 'com.google.ai.edge.litert:litert-gpu:1.4.2'
+    implementation 'com.google.ai.edge.litert:litert-gpu-api:1.4.2'
     
     // ObjectBox dependencies
     implementation "io.objectbox:objectbox-android:${objectboxVersion}"

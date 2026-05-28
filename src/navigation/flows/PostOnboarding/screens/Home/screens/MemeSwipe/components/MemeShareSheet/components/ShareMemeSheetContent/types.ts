@@ -11,4 +11,5 @@ export interface Props {
   onSubmit: () => void;
   onSearchOpen: () => void;
   onTapReferEarn: () => void;
+  onHasSelectedContactsChange: (hasSelected: boolean) => void;
 }

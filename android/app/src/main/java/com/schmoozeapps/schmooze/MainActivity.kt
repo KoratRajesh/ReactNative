@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.View
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -77,8 +78,27 @@ class MainActivity : ReactActivity() {
    * rendering of the component.
    */
   override fun getMainComponentName(): String = "main"
+
+  override fun onResume() {
+    try {
+      super.onResume()
+    } catch (e: NullPointerException) {
+      // mReactDelegate not yet set by ReactActivityDelegateWrapper reflection —
+      // can happen when the activity is resumed before the bridge initializes.
+    }
+  }
+
   override fun onNewIntent(intent: Intent) {
-    super.onNewIntent(intent)
+    // ReactDelegate may not be initialized when Android restores the activity
+    // from a killed state and immediately delivers a pending Intent (e.g. a
+    // push notification tap). super.onNewIntent calls mDelegate.onNewIntent,
+    // and R8 on release builds can strip the null-guard inside RN internals.
+    // Same pattern already applied to onConfigurationChanged above.
+    try {
+      super.onNewIntent(intent)
+    } catch (e: NullPointerException) {
+      // Delegate not yet ready — intent routing will resume on next lifecycle event
+    }
     setIntent(intent)
   }
 
@@ -148,12 +168,62 @@ class MainActivity : ReactActivity() {
   /**
    * Override onConfigurationChanged to handle configuration changes safely
    * when React Native might not be fully initialized yet.
+   *
+   * On release builds, R8 can eliminate the null check on mReactHost inside
+   * ReactHostDelegate.onHostConfigurationChanged, causing a NPE when AppCompat
+   * triggers this from onStart before the host is ready. The try-catch is a
+   * safety net alongside the ProGuard keep rules in proguard-rules.pro.
    */
   override fun onConfigurationChanged(newConfig: Configuration) {
-    super.onConfigurationChanged(newConfig)
+    try {
+      super.onConfigurationChanged(newConfig)
+    } catch (e: NullPointerException) {
+      // ReactHost not yet initialized during startup — safe to ignore,
+      // React Native will re-apply configuration on its next lifecycle event.
+    }
     val intent = Intent("onConfigurationChanged")
     intent.putExtra("newConfig", newConfig)
     this.sendBroadcast(intent)
+  }
+
+  /**
+   * Guard against NPE when window focus changes before the React host is ready.
+   * Mirrors the same defensive pattern used in onConfigurationChanged above.
+   */
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    try {
+      super.onWindowFocusChanged(hasFocus)
+    } catch (e: NullPointerException) {
+      // ReactHost not yet initialized — safe to ignore.
+    }
+  }
+
+  /**
+   * Guard against key events delivered before Expo's ReactActivityDelegateWrapper
+   * has initialized ReactActivityDelegate.mReactDelegate.
+   */
+  override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+    return try {
+      super.onKeyDown(keyCode, event)
+    } catch (e: NullPointerException) {
+      false
+    }
+  }
+
+  override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+    return try {
+      super.onKeyUp(keyCode, event)
+    } catch (e: NullPointerException) {
+      false
+    }
+  }
+
+  override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
+    return try {
+      super.onKeyLongPress(keyCode, event)
+    } catch (e: NullPointerException) {
+      false
+    }
   }
 
   /**
@@ -175,4 +245,3 @@ class MainActivity : ReactActivity() {
       super.invokeDefaultOnBackPressed()
   }
 }
-

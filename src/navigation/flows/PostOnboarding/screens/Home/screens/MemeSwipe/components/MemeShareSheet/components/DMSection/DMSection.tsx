@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { ArrowIcon, Show, StyledText, TextButton } from '@components';
 import SelectablePersonTile from '../SelectablePersonTile';
 import { useUserDetailsQuery } from '@hooks';
@@ -39,13 +39,7 @@ const DMSection = ({
   );
   return (
     <Show when={chatList.length > 0}>
-      <View
-        style={{
-          overflow: 'hidden',
-          maxHeight: Dimensions.get('screen').height * 0.9 - 310,
-          paddingBottom: 40,
-        }}
-      >
+      <View style={{ flex: 1, overflow: 'hidden' }}>
         <View style={styles.wrapper}>
           <View style={styles.headerWrapper}>
             <StyledText variant="h4">Schmooze DM&apos;s</StyledText>
@@ -62,6 +56,7 @@ const DMSection = ({
             data={chatList}
             keyExtractor={(item) => item.chatRoomId}
             renderItem={renderItem}
+            style={{ flex: 1 }}
           />
         </View>
       </View>

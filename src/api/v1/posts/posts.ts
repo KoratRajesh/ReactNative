@@ -27,6 +27,8 @@ import type {
   ShareUrlAPIRawResponse,
   MemeRawItem,
   MemeExhaustPayload,
+  FetchPostMetricsPayload,
+  FetchPostMetricsResponse,
 } from './types';
 import transformNotificationMessage from '@hooks/notificationCenter/useNotificationCenterQuery/utils/transformNotificationMessage';
 
@@ -256,6 +258,9 @@ const saveShareMemeInteraction = async ({
 
   if (data.chatroomList) {
     requestBody.chatroom_list = data.chatroomList;
+  }
+  if (data.caption) {
+    requestBody.caption = data.caption;
   }
 
   const response = await fetcher<SaveMemeStatusAPIRawResponse>(
@@ -513,6 +518,23 @@ const dailyLimitExhausted = async ({
   return success;
 };
 
+const getPostMetrics = async ({
+  authToken,
+  postId,
+}: FetchPostMetricsPayload) => {
+  const data = await fetcher<FetchPostMetricsResponse>(
+    `${PATH_PREFIX}/metrics/post/${postId}`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return {
+    bookmarkCount: data.data.bookmark_count,
+    shareCount: data.data.share_count,
+  };
+};
+
 export {
   dailyLimitExhausted,
   deleteBookMarkInteraction,
@@ -525,4 +547,5 @@ export {
   saveMemeStatus,
   saveShareMemeInteraction,
   screenShotMemeInteraction,
+  getPostMetrics,
 };

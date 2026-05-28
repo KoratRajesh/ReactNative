@@ -301,6 +301,7 @@ const QueryKeyGenerator = {
   ],
   MatchMakerPreferences: () => ['matchMaker', 'preferences'],
   ChatFeatures: (chatRoomId: string) => ['chat', 'features', chatRoomId],
+  PostMetrics: (postId: number) => ['post', 'metrics', postId],
 } as const;
 
 export default QueryKeyGenerator;

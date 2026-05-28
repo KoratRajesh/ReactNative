@@ -1,10 +1,13 @@
+import * as Haptics from 'expo-haptics';
 import { ResizeMode, Video, VideoRef } from 'react-native-video';
 import {
   ArrowIcon,
   BackWithShaftIcon,
+  BookmarkIcon,
   MuteIcon,
   PauseIcon,
   PlayIcon,
+  ShareIcon,
   Show,
   StyledText,
   UnMuteIcon,
@@ -23,26 +26,44 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import styles from './styles';
-import { useAuth } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Media } from '@types';
 import ScreenGuard from 'react-native-screenguard';
+import {
+  useAuth,
+  useBookmarkMemeMutation,
+  useDeleteBookmarkMutation,
+  useSwipeableContent,
+} from '@hooks';
+import { MemeShareSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components';
+import {
+  MemeShareSheetProvider,
+  useMemeShareSheet,
+} from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
+import Toast from 'react-native-toast-message';
+import usePostMetricsQuery, {
+  PostMetrics,
+} from '@hooks/memeData/usePostMetricsQuery';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 
 const INITIAL_SCREEN_WIDTH = Dimensions.get('window').width;
 
-const MessageMediaScreen = ({ navigation, route }: Props) => {
+type MediaViewerProps = Props & {
+  onShare?: () => void;
+};
+const MediaViewer = ({ navigation, route, onShare }: MediaViewerProps) => {
   const { top } = useSafeAreaInsets();
   const authToken = useAuth((auth) => auth.token);
-  const wrapperStyle = {
-    paddingTop: Math.max(top, dimensions[12]),
-  };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [isMuted, setIsMuted] = useState(false);
-  const { media, mediaList, initialIndex = 0 } = route.params;
+  const { media, mediaList, initialIndex = 0, postId } = route.params;
 
   const isMultiMedia = mediaList && mediaList.length > 1;
   const items = isMultiMedia ? mediaList! : [media];
@@ -69,10 +90,26 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
     },
     [screenWidth]
   );
-
-  console.log('media', media);
-
   const videoRef = useRef<VideoRef>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [showViewOnceModal, setShowViewOnceModal] = useState(false);
+
+  const client = useQueryClient();
+  const { data: swipeableContent } = useSwipeableContent({
+    enabled: !!postId,
+  });
+  const cachedMeme = useMemo(() => {
+    if (!postId) return undefined;
+    return swipeableContent?.list?.find((item) => item.id === postId);
+  }, [swipeableContent, postId]);
+
+  const [localBookmarkId, setLocalBookmarkId] = useState(-1);
+  const [localIsBookmarked, setLocalIsBookmarked] = useState(false);
+
+  const bookmarkId = cachedMeme ? cachedMeme.bookmarkId ?? -1 : localBookmarkId;
+  const isBookmarked = cachedMeme
+    ? cachedMeme.isBookmarked ?? false
+    : localIsBookmarked;
 
   const pauseVideo = async () => {
     if (videoRef.current) {
@@ -84,18 +121,11 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
     videoRef.current?.resume();
     setIsPlaying(true);
   };
-
   const onPressIcon = () => {
-    if (!isPlaying) {
-      playVideo();
-    } else {
-      pauseVideo();
-    }
+    if (!isPlaying) playVideo();
+    else pauseVideo();
   };
 
-  const [isPlaying, setIsPlaying] = useState(true);
-
-  const [showViewOnceModal, setShowViewOnceModal] = useState(false);
   const onPressViewOnce = useCallback(() => {
     setShowViewOnceModal(true);
   }, []);
@@ -149,6 +179,123 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
       setCurrentIndex(newIndex);
     }
   };
+  const { data: postMetricsData } = usePostMetricsQuery({
+    enabled: !!postId,
+    postId: postId || 0,
+  });
+  const bookMarkCount = useMemo(() => {
+    return postMetricsData?.bookmarkCount ?? 0;
+  }, [postMetricsData?.bookmarkCount]);
+
+  const shareCount = useMemo(() => {
+    return postMetricsData?.shareCount ?? 0;
+  }, [postMetricsData?.shareCount]);
+
+  // ── Bookmark ────────────────────────────────────────────────────────────────
+  const deleteBookmarkMutation = useDeleteBookmarkMutation({});
+  const { mutateAsync } = useBookmarkMemeMutation({
+    onSuccess: () => {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Bookmarked!',
+        text2: 'Post added to your bookmarks',
+      });
+    },
+    onError: () => {
+      Toast.show({
+        type: 'warningToast',
+        text1: 'Failed to bookmark. Please try again.',
+      });
+    },
+  });
+
+  const updateBookmarkState = useCallback(
+    (postId, newBookmarkId, isBookmarked) => {
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData | undefined) => {
+          if (!oldData || !oldData.list) return oldData;
+          const updatedList = oldData.list.map((item) => {
+            if (item.id === postId) {
+              return {
+                ...item,
+                bookmarkId: newBookmarkId,
+                isBookmarked: isBookmarked,
+              };
+            }
+            return item;
+          });
+
+          return {
+            ...oldData,
+            list: updatedList,
+          };
+        }
+      );
+    },
+    [client]
+  );
+
+  const handleBookmark = useCallback(async () => {
+    if (!postId) return;
+    const previousBookmarkId = bookmarkId;
+    const previousIsBookmarked = isBookmarked;
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      if (!isBookmarked) {
+        // Optimistically show bookmarked state
+        setLocalBookmarkId(-1);
+        setLocalIsBookmarked(true);
+        updateBookmarkState(postId, -1, true);
+        client.setQueryData(
+          QueryKeyGenerator.PostMetrics(postId),
+          (oldData: PostMetrics | undefined) => {
+            if (!oldData) return { bookmarkCount: 1, shareCount: 0 };
+            return {
+              ...oldData,
+              bookmarkCount: (oldData.bookmarkCount ?? 0) + 1,
+            };
+          }
+        );
+        const { bookmarkId: newBookmarkId } = await mutateAsync({
+          postId,
+        });
+        setLocalBookmarkId(newBookmarkId);
+        updateBookmarkState(postId, newBookmarkId, true);
+      } else {
+        // Optimistically remove bookmarked state
+        setLocalBookmarkId(-1);
+        setLocalIsBookmarked(false);
+        updateBookmarkState(postId, -1, false);
+        client.setQueryData(
+          QueryKeyGenerator.PostMetrics(postId),
+          (oldData: PostMetrics | undefined) => {
+            if (!oldData) return { bookmarkCount: 0, shareCount: 0 };
+            return {
+              ...oldData,
+              bookmarkCount: Math.max(0, (oldData.bookmarkCount ?? 0) - 1),
+            };
+          }
+        );
+        await deleteBookmarkMutation.mutateAsync({ bookmarkId });
+      }
+    } catch (error) {
+      console.error('Error in onBookmarkPress:', error);
+      setLocalBookmarkId(previousBookmarkId);
+      setLocalIsBookmarked(previousIsBookmarked);
+      updateBookmarkState(postId, previousBookmarkId, previousIsBookmarked);
+    }
+  }, [
+    bookmarkId,
+    isBookmarked,
+    deleteBookmarkMutation,
+    mutateAsync,
+    postId,
+    updateBookmarkState,
+    client,
+  ]);
+
+  // ── Render item ─────────────────────────────────────────────────────────────
   const renderItem = ({ item }: { item: Media }) => {
     const isItemVideo = item.type === 'video';
     const isBase64 = item.type === 'image/b64';
@@ -242,6 +389,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           touchX.current = e.nativeEvent.pageX;
         }}
       >
+        {/* Header */}
         <View style={[styles.headerWrapper, wrapperStyle]}>
           <Pressable style={styles.backBtn} onPress={dismissScreen}>
             <BackWithShaftIcon
@@ -270,7 +418,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             </Pressable>
           ) : null}
         </View>
-
+        {/* Media area */}
         <View style={styles.mediaWrapper}>
           {isMultiMedia ? (
             <FlatList
@@ -293,6 +441,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             renderItem({ item: currentMedia })
           )}
         </View>
+        {/* Video controls */}
         {isVideo && !isMultiMedia ? (
           <View style={styles.videoControlWrapper}>
             <Pressable style={{ padding: 8 }} onPress={onPressIcon}>
@@ -322,19 +471,15 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </View>
         ) : null}
+        {/* Multi-media pagination arrows */}
         <Show
-          fallback={<View style={{ height: dimensions[5] }} />}
+          fallback={<View style={{ height: postId ? 0 : dimensions[5] }} />}
           when={items?.length > 1}
         >
           <View style={styles.footerView}>
             <Pressable
               disabled={currentIndex === 0}
-              style={[
-                styles.prevBtn,
-                {
-                  opacity: currentIndex !== 0 ? 1 : 0,
-                },
-              ]}
+              style={[styles.prevBtn, { opacity: currentIndex !== 0 ? 1 : 0 }]}
               onPress={onTapBackward}
             >
               <ArrowIcon
@@ -346,9 +491,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
               disabled={currentIndex >= items?.length - 1}
               style={[
                 styles.nextBtn,
-                {
-                  opacity: currentIndex < items?.length - 1 ? 1 : 0,
-                },
+                { opacity: currentIndex < items?.length - 1 ? 1 : 0 },
               ]}
               onPress={onTapForward}
             >
@@ -359,6 +502,34 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </View>
         </Show>
+        {/* ── Bookmark + Share action bar (only when postMeta is provided) ── */}
+        {postId ? (
+          <View style={styles.footerActionsWrapper}>
+            {currentMedia?.caption ? <View style={styles.divider} /> : null}
+            <Pressable style={styles.actionButton} onPress={handleBookmark}>
+              <BookmarkIcon
+                color={colors.common.white}
+                size={dimensions[5]}
+                fillColor={
+                  isBookmarked ? colors.common.white : colors.common.transparent
+                }
+              />
+              <Show when={bookMarkCount > 1}>
+                <StyledText style={styles.actionLabel} variant="b2">
+                  {bookMarkCount}
+                </StyledText>
+              </Show>
+            </Pressable>
+            <Pressable style={styles.actionButton} onPress={onShare}>
+              <ShareIcon color={colors.common.white} size={dimensions[5]} />
+              <Show when={shareCount > 0}>
+                <StyledText style={styles.actionLabel} variant="b2">
+                  {shareCount}
+                </StyledText>
+              </Show>
+            </Pressable>
+          </View>
+        ) : null}
       </View>
       <ViewOnceNudge
         isForInfo
@@ -368,6 +539,65 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
       />
     </>
   );
+};
+const MediaViewerWithShare = (props: Props) => {
+  const { showSheet } = useMemeShareSheet();
+  const {
+    media,
+    mediaList,
+    initialIndex = 0,
+    postId,
+  } = props?.route?.params ?? {};
+
+  const isMultiMedia = mediaList && mediaList.length > 1;
+  const items = isMultiMedia ? mediaList! : [media];
+
+  const currentMedia = items[initialIndex];
+  const isVideo = currentMedia.type === 'video';
+
+  const handleShare = useCallback(() => {
+    if (!postId) return;
+    showSheet({
+      id: postId,
+      shareUrl: currentMedia.url,
+      type: isVideo ? 'video' : 'image',
+      screen: 'Message Preview',
+      flow: 'post',
+      shareThumbnailUrl: currentMedia.url,
+    });
+  }, [currentMedia.url, isVideo, postId, showSheet]);
+
+  return <MediaViewer {...props} onShare={handleShare} />;
+};
+
+const MessageMediaScreen = (props: Props) => {
+  const { postId } = props?.route?.params || {};
+  const client = useQueryClient();
+  const handleShareSubmit = useCallback(() => {
+    if (!postId) return;
+    client.setQueryData(
+      QueryKeyGenerator.PostMetrics(postId),
+      (oldData: PostMetrics | undefined) => {
+        if (!oldData) return { bookmarkCount: 0, shareCount: 1 };
+        return {
+          ...oldData,
+          shareCount: (oldData.shareCount ?? 0) + 1,
+        };
+      }
+    );
+  }, [client, postId]);
+
+  if (postId) {
+    return (
+      <MemeShareSheetProvider
+        SheetComponent={MemeShareSheet}
+        onSubmit={handleShareSubmit}
+      >
+        <MediaViewerWithShare {...props} />
+      </MemeShareSheetProvider>
+    );
+  }
+  return <MediaViewer {...props} />;
 };
 
 export default MessageMediaScreen;

@@ -29,6 +29,7 @@ interface MutationArgs extends Omit<ApiParams, 'abortSignal' | 'authToken'> {
   platformId?: typeof PLATFORM_LIST[number]['id'];
   platformName?: typeof PLATFORM_LIST[number]['name'];
   flow: 'ugc' | 'post';
+  caption?: string;
 }
 
 type Options = Omit<

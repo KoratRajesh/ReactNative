@@ -60,7 +60,7 @@ const config: ExpoConfig = {
       'expo-channel-name': 'production',
     },
   },
-  runtimeVersion: '5.2.0',
+  runtimeVersion: '5.2.3',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -195,12 +195,6 @@ const config: ExpoConfig = {
       },
     ],
     [
-      '@morrowdigital/watermelondb-expo-plugin',
-      {
-        databases: ['morrow.db'],
-      },
-    ],
-    [
       'expo-contacts',
       {
         contactsPermission: `${APP_NAME} needs your contacts permission to share memes with your friends in your contact list and have fun together.`,
@@ -277,7 +271,7 @@ const config: ExpoConfig = {
     },
     giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
-    otaVersion: '.6',
+    otaVersion: '.2',
     // Data variables
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'
