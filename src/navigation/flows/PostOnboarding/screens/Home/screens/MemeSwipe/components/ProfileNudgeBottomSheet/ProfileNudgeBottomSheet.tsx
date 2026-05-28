@@ -88,7 +88,6 @@ const ProfileNudgeBottomSheet = ({
 
   const { mutateAsync: saveUserDetails, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
-      // queryClient.invalidateQueries(QueryKeyGenerator.UserDetails());
       Toast.show({
         type: 'successToast',
         text1: 'Your profile is updated.',

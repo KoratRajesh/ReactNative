@@ -1204,7 +1204,6 @@ const HomeScreen = ({ navigation }: Props) => {
         }}
       >
         <ProfileNudgeBottomSheet
-          isNudgeVerified={nudgeUserInfo.isVerified}
           nudgeGender={nudgeUserInfo.gender}
           nudgeName={nudgeUserInfo.name}
           nudgePhotoUrl={nudgeUserInfo.photoUrl}

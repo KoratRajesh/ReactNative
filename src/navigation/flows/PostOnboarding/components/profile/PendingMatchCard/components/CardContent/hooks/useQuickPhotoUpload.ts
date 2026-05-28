@@ -7,6 +7,7 @@ import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUp
 import { UserMedia } from '@types';
 import { PostOnboardingFlowNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import { useNavigation } from '@react-navigation/native';
+import Toast from 'react-native-toast-message';
 
 type UseQuickPhotoUploadProps = {
   userMedia: UserMedia[];
@@ -25,7 +26,14 @@ export const useQuickPhotoUpload = ({
   const { addMultiplePhotos, getSelectedPhotosArray } = usePhotoQuery({
     initialData: userMedia ?? [],
   });
-  const { mutateAsync } = useUserMediaMutation({});
+  const { mutateAsync } = useUserMediaMutation({
+    onSuccess: () => {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Your profile is updated.',
+      });
+    },
+  });
 
   const onSubmit = useCallback(async () => {
     const imagesArray = getSelectedPhotosArray();
