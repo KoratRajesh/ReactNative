@@ -53,6 +53,10 @@ import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
 import { MatchMakerIntroCard } from '../MatchMakerIntroCard';
 import UgcDiscontinuationCard from '../UgcDiscontinuationCard/UgcDiscontinuationCard';
+import LanguageNudgeCard from '../LanguageNudgeCard/LanguageNudgeCard';
+import SmokingNudgeCard from '../SmokingNudgeCard/SmokingNudgeCard';
+import DrinkingNudgeCard from '../DrinkingNudgeCard/DrinkingNudgeCard';
+import ReligionNudgeCard from '../ReligionNudgeCard/ReligionNudgeCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -434,6 +438,26 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <UgcDiscontinuationCard isFirstCard={isFirstCard} />;
+          break;
+        case 'language_nudge_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <LanguageNudgeCard isFirstCard={isFirstCard} />;
+          break;
+        case 'smoking_nudge_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <SmokingNudgeCard isFirstCard={isFirstCard} />;
+          break;
+        case 'drinking_nudge_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <DrinkingNudgeCard isFirstCard={isFirstCard} />;
+          break;
+        case 'religion_nudge_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <ReligionNudgeCard isFirstCard={isFirstCard} />;
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';

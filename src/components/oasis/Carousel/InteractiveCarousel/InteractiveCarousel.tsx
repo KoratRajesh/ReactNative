@@ -1,40 +1,45 @@
 import * as React from 'react';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  BotIcon,
+  // BotIcon,
   FullScreenIcon,
   IconButton,
   PrimaryButton,
-  QuestionmarkIcon,
+  // QuestionmarkIcon,
   Show,
   StyledText,
+  EyeOffIcon,
+  PlusIcon,
 } from '@components';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import {
   ImageListModal,
   ImageWithSkeleton,
 } from '@navigation/flows/PostOnboarding/components';
 import { colors, dimensions } from '@foundation';
 import {
-  useAiProfileFeatureStatus,
+  // useAiProfileFeatureStatus,
+  // useUserDetailsQuery,
   useModalDisclosure,
-  useUserDetailsQuery,
+  usePhotoNudge,
 } from '@hooks';
 
 import { Blurhash } from 'react-native-blurhash';
 import Carousel from 'react-native-reanimated-carousel';
 import FastImage from '@d11/react-native-fast-image';
 import type { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { LinearGradient } from 'expo-linear-gradient';
-import type { Props } from './types';
+// import { LinearGradient } from 'expo-linear-gradient';
+import type { LockedPhotosNudgeProps, Props } from './types';
 import { styles } from './styles';
 import { useSharedValue } from 'react-native-reanimated';
+import { memo } from 'react';
 
-const totalSlots = 6;
+// const totalSlots = 6;
 const InteractiveCarousel = ({
   analyticsFn,
-  data,
+  data: allPhotos,
   imageHeight,
   imageWidth,
   loop = false,
@@ -45,30 +50,32 @@ const InteractiveCarousel = ({
   likeSectionButton,
   onPressPhoto,
   otherUserName = '',
-  onAddPhotosQuickly,
+  // onAddPhotosQuickly,
+  onAddPhotos,
   flowVariant,
 }: Props) => {
-  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
-    useAiProfileFeatureStatus();
-  const { data: userData } = useUserDetailsQuery();
-  const hasPhotos = React.useMemo(() => {
-    return (
-      (userData?.userMedia ?? []).filter(
-        (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
-      ).length > 0
-    );
-  }, [userData?.userMedia]);
-  const showAiPhotoNudge =
-    (aiProfileAssistantAvailable &&
-      !isAiProfileLifetime &&
-      data.length > 2 &&
-      (userData?.userMedia ?? []).length < 4) ||
-    !hasPhotos;
+  // const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+  //   useAiProfileFeatureStatus();
+  // const { data: userData } = useUserDetailsQuery();
+  // const hasPhotos = React.useMemo(() => {
+  //   return (
+  //     (userData?.userMedia ?? []).filter(
+  //       (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+  //     ).length > 0
+  //   );
+  // }, [userData?.userMedia]);
+  // const showAiPhotoNudge =
+  //   (aiProfileAssistantAvailable &&
+  //     !isAiProfileLifetime &&
+  //     data.length > 2 &&
+  //     (userData?.userMedia ?? []).length < 4) ||
+  //   !hasPhotos;
 
-  const allPhotos = showAiPhotoNudge
-    ? [...data, { photoId: -1, uri: '', contentBlurhash: '', caption: '' }]
-    : data;
+  // const allPhotos = showAiPhotoNudge
+  //   ? [...data, { photoId: -1, uri: '', contentBlurhash: '', caption: '' }]
+  //   : data;
 
+  const { u1PhotoCount } = usePhotoNudge(allPhotos.length);
   const hasAnyCaption = allPhotos.some(
     (p) => !!p.caption && p.caption?.length > 0
   );
@@ -132,14 +139,15 @@ const InteractiveCarousel = ({
             }
           };
 
-          return item.uri === '' ? (
-            <AddPhotosNudge
-              hasPhotos={hasPhotos}
-              name={otherUserName}
-              showComplimentSection={showComplimentSection}
-              onPress={onAddPhotosQuickly}
-            />
-          ) : (
+          //return item.uri === '' ? (
+          //   <AddPhotosNudge
+          //     hasPhotos={u1PhotoCount > 0}
+          //     name={otherUserName}
+          //     showComplimentSection={showComplimentSection}
+          //     onPress={onAddPhotosQuickly}
+          //   />
+          // ) : ()
+          return (
             <View
               key={item.uri}
               style={[
@@ -211,6 +219,13 @@ const InteractiveCarousel = ({
                       source={{ uri: item.uri ?? '' }}
                       style={{ flex: 1, width: roundedWidth }}
                     />
+                    {item.isBlurred ? (
+                      <LockedPhotosNudge
+                        u1PhotoCount={u1PhotoCount}
+                        u2Name={otherUserName}
+                        onPress={onAddPhotos}
+                      />
+                    ) : null}
                   </View>
                 </Show>
                 <Pressable
@@ -266,7 +281,7 @@ const InteractiveCarousel = ({
         isVisible={isModalOpen}
         title={modalTitle ?? ''}
         visibleTileIndex={initialVisibleIndex}
-        imageList={data.map((img) => ({
+        imageList={allPhotos.map((img) => ({
           uri: img.uri,
           contentBlurhash: img.contentBlurhash,
           caption: img.caption,
@@ -278,7 +293,56 @@ const InteractiveCarousel = ({
   );
 };
 
-const AddPhotosNudge = React.memo(
+export const LockedPhotosNudge = memo(
+  ({ onPress, u2Name, u1PhotoCount }: LockedPhotosNudgeProps) => {
+    const photosToUpload = Math.max(1, 4 - u1PhotoCount);
+    return (
+      <View
+        style={{
+          ...StyleSheet.absoluteFillObject,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: dimensions[5],
+          gap: dimensions[5],
+        }}
+      >
+        <BlurView
+          experimentalBlurMethod="dimezisBlurView"
+          intensity={80}
+          style={StyleSheet.absoluteFillObject}
+          tint="dark"
+        />
+        <View style={{ alignItems: 'center', gap: dimensions[4], zIndex: 1 }}>
+          <EyeOffIcon color={colors.background.tidalGreen} size={40} />
+          <StyledText
+            style={{
+              color: colors.common.white,
+              textAlign: 'center',
+              paddingHorizontal: dimensions[4],
+            }}
+          >
+            {`Add ${photosToUpload} more photos of yourself to see all photos of ${u2Name}`}
+          </StyledText>
+        </View>
+        <PrimaryButton
+          icon={<PlusIcon color={colors.primary.yaleBlue} size={16} />}
+          label="Add photos"
+          size="lg"
+          variant="white"
+          onPress={onPress}
+        />
+        <StyledText
+          style={{ color: colors.background.tidalGreen }}
+          variant="b2"
+        >
+          {`You have ${u1PhotoCount} out of 4 photos`}
+        </StyledText>
+      </View>
+    );
+  }
+);
+
+/*const AddPhotosNudge = React.memo(
   ({
     onPress,
     name,
@@ -402,6 +466,6 @@ const AddPhotosNudge = React.memo(
       </View>
     );
   }
-);
+);*/
 
 export default InteractiveCarousel;

@@ -1,5 +1,6 @@
 import {
   ANIMATION_CONFIGS,
+  BottomSheetBackgroundProps,
   BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
@@ -7,10 +8,13 @@ import {
 import type { Props, Ref } from './types';
 
 import Backdrop from '../Backdrop';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ReduceMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import Show from '../../Show';
 import { dimensions } from '@foundation';
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useMemo } from 'react';
+import { StyleSheet } from 'react-native';
 import styles from './styles';
 import { useBottomSheetBackHandler } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +34,8 @@ const BottomSheet = forwardRef<Ref, Props>(
       disableBottomPadding = false,
       paddingBottom = dimensions[8],
       autoClose = true,
+      gradientColors,
+      gradientLocations,
       ...props
     },
     ref
@@ -55,14 +61,30 @@ const BottomSheet = forwardRef<Ref, Props>(
           handleHeight: animatedHandleHeight,
         };
 
+    const gradientBackgroundComponent = useMemo(
+      () =>
+        gradientColors
+          ? ({ style }: BottomSheetBackgroundProps) => (
+              <Animated.View style={style}>
+                <LinearGradient
+                  colors={gradientColors as [string, string, ...string[]]}
+                  locations={gradientLocations}
+                  style={gradientStyle.fill}
+                />
+              </Animated.View>
+            )
+          : undefined,
+      [gradientColors, gradientLocations]
+    );
     // Only render the basic components when snap points are provided.
     return (
       <BottomSheetModal
         ref={ref}
         animationConfigs={animationConfig}
+        backgroundComponent={gradientBackgroundComponent}
         handleIndicatorStyle={styles.handle}
         keyboardBlurBehavior="restore"
-        snapPoints={snapPoints ?? animatedSnapPoints}
+        snapPoints={snapPoints ?? (animatedSnapPoints as unknown as string[])}
         style={snapPoints ? null : bottomSheetContentStyle}
         backdropComponent={(props) => (
           <Backdrop
@@ -87,5 +109,17 @@ const BottomSheet = forwardRef<Ref, Props>(
     );
   }
 );
+
+const gradientStyle = StyleSheet.create({
+  fill: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+});
 
 export default React.memo(BottomSheet);

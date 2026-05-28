@@ -15,6 +15,7 @@ export { default as DeleteIcon } from './Delete';
 export { default as EditIcon } from './Edit';
 export { default as ExpandIcon } from './Expand';
 export { default as EyeIcon } from './Eye';
+export { default as EyeOffIcon } from './EyeOff/EyeOffIcon';
 
 export { default as FlashIcon } from './Flash';
 export { default as FlipIcon } from './Flip';

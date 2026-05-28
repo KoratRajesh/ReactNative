@@ -11,6 +11,7 @@ export { default as useSwipeContentMutation } from './useSwipeContentMutation';
 export { useIsMemeExhausted } from './useIsMemeExhausted';
 export { useIsFreeMemeExhausted } from './useIsMemeExhausted';
 export { default as useDailyLimitExhaustedMutation } from './useDailyLimitExhaustedMutation';
+export { useInsertNudgeCard } from './useInsertNudgeCard';
 
 export {
   default as useShareMemeMutation,

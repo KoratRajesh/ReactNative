@@ -8,6 +8,7 @@ export type Props = {
     uri: string;
     contentBlurhash: string;
     caption?: string;
+    isBlurred?: boolean;
   }[];
   modalTitle?: string;
   variant?: 'shadow' | 'normal';
@@ -18,5 +19,12 @@ export type Props = {
   onPressPhoto?: (index: number) => void;
   otherUserName?: string;
   onAddPhotosQuickly?: () => void;
+  onAddPhotos?: () => void;
   flowVariant?: 'blue' | 'green';
+};
+
+export type LockedPhotosNudgeProps = {
+  u1PhotoCount: number;
+  u2Name: string;
+  onPress?: () => void;
 };

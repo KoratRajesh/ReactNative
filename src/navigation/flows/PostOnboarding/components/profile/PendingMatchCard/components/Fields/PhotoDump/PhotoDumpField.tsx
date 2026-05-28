@@ -20,7 +20,8 @@ const PhotoDumpField = ({
   likeSectionButton,
   onPressPhoto,
   isPokeProfile,
-  onAddPhotosQuickly,
+  // onAddPhotosQuickly,
+  onAddPhotos,
   otherUserName,
   showReplyButton = false,
 }: Props) => {
@@ -31,6 +32,7 @@ const PhotoDumpField = ({
     contentBlurhash: pic.contentBlurhash,
     photoId: pic.photoId,
     caption: pic.caption,
+    isBlurred: pic.isBlurred,
   }));
 
   const showComplimentSection =
@@ -123,7 +125,8 @@ const PhotoDumpField = ({
           modalTitle={modalTitle}
           otherUserName={otherUserName}
           showComplimentSection={showComplimentSection || showReplyButton}
-          onAddPhotosQuickly={onAddPhotosQuickly}
+          onAddPhotos={onAddPhotos}
+          // onAddPhotosQuickly={onAddPhotosQuickly}
           onPressPhoto={onPressPhoto}
           onSnapToIndex={onIndexChange}
         />

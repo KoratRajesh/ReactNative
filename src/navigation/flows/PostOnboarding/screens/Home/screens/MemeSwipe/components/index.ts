@@ -26,3 +26,4 @@ export { default as ShortcutWidget } from './ShortcutWidget';
 export { default as CurrentLocationModal } from './CurrentLocationModal';
 export { default as MatchAiProfileNudge } from './MatchAiProfileNudge';
 export { default as PeopleFinderNudge } from './PeopleFinderNudge';
+export { default as ProfileNudgeBottomSheet } from './ProfileNudgeBottomSheet/ProfileNudgeBottomSheet';

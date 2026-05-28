@@ -2,6 +2,7 @@ import {
   useFetchInitData,
   useLocalComplimentData,
   usePendingMatches,
+  usePhotoNudge,
 } from '@hooks';
 
 import Bingelist from '../Bingelist';
@@ -55,6 +56,10 @@ const RenderedComponent = ({
     }
     return null;
   }, [undoProfile, matchList, userProfile, profileID, aiSearchProfile]);
+
+  const originalPhotos = localMatch?.otherUserProfile?.userMedia ?? [];
+  const { isLocked, maxClearPhotos } = usePhotoNudge(originalPhotos.length);
+  const showPhotoCount = isLocked ? maxClearPhotos : originalPhotos.length;
 
   const selectedSection = useMemo(
     () => localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP',
@@ -124,7 +129,7 @@ const RenderedComponent = ({
       return (
         <PhotoDump
           index={section === 'PHOTO_DUMP' ? index : 0}
-          photos={localMatch.otherUserProfile.userMedia}
+          photos={originalPhotos.slice(0, showPhotoCount)}
         />
       );
 

@@ -78,7 +78,6 @@ import {
   ChatRoomUser,
   InitData,
   Intervention,
-  MemeSwipeableItem,
   PurchasableGroupTypes,
   UserProfile,
 } from '@types';
@@ -150,6 +149,7 @@ import {
   useChatRoomsV2Query,
   useOracleCuratedForYouQuery,
   useCheckInstalledApps,
+  useInsertNudgeCard,
 } from '@hooks';
 
 import {
@@ -187,7 +187,6 @@ import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingl
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
@@ -1059,84 +1058,16 @@ const PostOnboardingFlow = () => {
   //   behaviorScoreToast.hide();
   //   navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   // }, [navigation]);
+
+  const insertNudgeCard = useInsertNudgeCard();
   const insertRelegionSelectionCard = useCallback(() => {
-    const bucket = 'religion_selection_card';
-    const religionCard: MemeSwipeableItem = {
-      id: -103,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: bucket,
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData) return oldData;
-        if (oldData.list.some((item) => item.bucket === bucket)) {
-          return oldData;
-        }
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: [
-            ...updatedList.slice(0, 1),
-            religionCard,
-            ...updatedList.slice(1),
-          ],
-        };
-      }
-    );
-  }, [client]);
+    insertNudgeCard('religion_selection_card', -103, false);
+  }, [insertNudgeCard]);
+
   const insertIntrestSelectionCard = useCallback(() => {
-    const bucket = 'intrest_selection_card';
-    const intrestCard: MemeSwipeableItem = {
-      id: -104,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: bucket,
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData) return oldData;
-        if (oldData.list.some((item) => item.bucket === bucket)) {
-          return oldData;
-        }
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: [
-            ...updatedList.slice(0, 1),
-            intrestCard,
-            ...updatedList.slice(1),
-          ],
-        };
-      }
-    );
-  }, [client]);
+    insertNudgeCard('intrest_selection_card', -104, false);
+  }, [insertNudgeCard]);
+
   // useEffect(() => {
   //   setTimeout(() => {
   //     insertRelegionSelectionCard();
@@ -1144,44 +1075,8 @@ const PostOnboardingFlow = () => {
   // }, [insertRelegionSelectionCard]);
 
   const shorcutIntroMemecard = useCallback(() => {
-    const bucket = 'shortcut_intro_card';
-    const shortcutIntroCard: MemeSwipeableItem = {
-      id: -105,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: bucket,
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData) return oldData;
-        if (oldData.list.some((item) => item.bucket === bucket)) {
-          return oldData;
-        }
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: [
-            ...updatedList.slice(0, 1),
-            shortcutIntroCard,
-            ...updatedList.slice(1),
-          ],
-        };
-      }
-    );
-  }, [client]);
+    insertNudgeCard('shortcut_intro_card', -105, false);
+  }, [insertNudgeCard]);
 
   const shortcutActivity = useCallback(
     async (isForCreate: boolean) => {
@@ -1195,242 +1090,69 @@ const PostOnboardingFlow = () => {
   );
 
   const handleGlobalAiSearchMemecard = useCallback(() => {
-    const bucket = 'global_ai_search_card';
-    const memeCard: MemeSwipeableItem = {
-      id: -106,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: bucket,
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData) return oldData;
-        if (oldData.list.some((item) => item.bucket === bucket)) {
-          return oldData;
-        }
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: [...updatedList.slice(0, 1), memeCard, ...updatedList.slice(1)],
-        };
-      }
-    );
-  }, [client]);
+    insertNudgeCard('global_ai_search_card', -106, false);
+  }, [insertNudgeCard]);
 
   const addExpandMatchFilterCard = useCallback(() => {
-    const bucket = 'expand_match_filter_card';
-    const expandMatchFilterCard: MemeSwipeableItem = {
-      id: -107,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: bucket,
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData?.list) return oldData;
-        if (oldData.list.some((item) => item.bucket === bucket)) {
-          return oldData;
-        }
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: [
-            ...updatedList.slice(0, 1),
-            expandMatchFilterCard,
-            ...updatedList.slice(1),
-          ],
-        };
-      }
-    );
-  }, [client]);
+    insertNudgeCard('expand_match_filter_card', -107, false);
+  }, [insertNudgeCard]);
 
   const { data: curatedForYou, refetch: refetchOracleCuratedForYou } =
     useOracleCuratedForYouQuery({});
   const insertCuratedProfilesCard = useCallback(() => {
-    const bucket = 'curated_profiles_card';
-    const curatedProfilesCard: MemeSwipeableItem = {
-      id: -108,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: bucket,
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData) return oldData;
-        if (oldData.list.some((item) => item.bucket === bucket)) {
-          return oldData;
-        }
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: [
-            ...updatedList.slice(0, 1),
-            curatedProfilesCard,
-            ...updatedList.slice(1),
-          ],
-        };
-      }
-    );
-  }, [client]);
+    insertNudgeCard('curated_profiles_card', -108, false);
+  }, [insertNudgeCard]);
 
   const insertMatchMakerIntroCard = useCallback(() => {
-    const bucket = 'match_maker_intro';
-    const matchMakerIntroCard: MemeSwipeableItem = {
-      id: -115,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: bucket,
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData) return oldData;
-        if (oldData.list.some((item) => item.bucket === bucket)) {
-          return oldData;
-        }
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: [
-            ...updatedList.slice(0, 1),
-            matchMakerIntroCard,
-            ...updatedList.slice(1),
-          ],
-        };
-      }
-    );
-  }, [client]);
+    insertNudgeCard('match_maker_intro', -115, false);
+  }, [insertNudgeCard]);
 
   const insertPokeIntroCard = useCallback(() => {
-    const bucket = 'poke_intro_card';
-    const pokeIntroCard: MemeSwipeableItem = {
-      id: -102,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: bucket,
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData?.list) return oldData;
-        if (oldData.list.some((item) => item.bucket === bucket)) {
-          return oldData;
-        }
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: [
-            ...updatedList.slice(0, 1),
-            pokeIntroCard,
-            ...updatedList.slice(1),
-          ],
-        };
-      }
-    );
-  }, [client]);
+    insertNudgeCard('poke_intro_card', -102, false);
+  }, [insertNudgeCard]);
 
   const insertBoostIntroCard = useCallback(() => {
-    const bucket = 'boost_intro_card';
-    const boostIntroCard: MemeSwipeableItem = {
-      id: -116,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: bucket,
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData?.list) return oldData;
-        if (oldData.list.some((item) => item.bucket === bucket)) {
-          return oldData;
-        }
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: [
-            ...updatedList.slice(0, 1),
-            boostIntroCard,
-            ...updatedList.slice(1),
-          ],
-        };
-      }
-    );
-  }, [client]);
+    insertNudgeCard('boost_intro_card', -116, false);
+  }, [insertNudgeCard]);
+
+  useEffect(() => {
+    if (!config || !user) return;
+    // 1. Check if user has finished their first match reaction
+    if (
+      !config.firstSchmoozedYou?.reaction &&
+      !config.firstSchmoozedYou?.matchId
+    ) {
+      return;
+    }
+    // 2. Do not show on D0
+    if ((config.activityDateSet?.length ?? 1) - 1 === 0) return;
+    // 3. Skip if they already skipped today
+    if (config.skippedNudgeCardDate === new Date().toISOString().split('T')[0])
+      return;
+    // 4. Show only on the 2nd meme swipe
+    if (MemeSwipeCountManager.swipeCount !== 2) return;
+    // 5. Determine target bucket lazily
+    let targetBucket = '';
+    let targetId = 0;
+
+    if (!user.languages || user.languages.length === 0) {
+      targetBucket = 'language_nudge_card';
+      targetId = -201;
+    } else if (!user.smokingHabit) {
+      targetBucket = 'smoking_nudge_card';
+      targetId = -202;
+    } else if (!user.drinkingHabit) {
+      targetBucket = 'drinking_nudge_card';
+      targetId = -203;
+    } else if (!user.religiousBelief) {
+      targetBucket = 'religion_nudge_card';
+      targetId = -204;
+    }
+    // 6. Insert card if a bucket is needed
+    if (targetBucket) {
+      insertNudgeCard(targetBucket, targetId, false);
+    }
+  }, [config, user, insertNudgeCard]);
 
   useEffect(() => {
     if (!config || !user) return;
@@ -1932,39 +1654,7 @@ const PostOnboardingFlow = () => {
         }
         if (interventionData.type === 'BLIND_DATE_SURVEY') {
           if (interventionData.subtype === 'MEME_CARD') {
-            const bucket = 'blind_date_survey_card';
-            const freeCompCard: MemeSwipeableItem = {
-              id: -109,
-              hasAudio: false,
-              meta: '',
-              score: 0,
-              type: 'image',
-              tags: [],
-              bucket: bucket,
-              thumbnailUrl: '',
-              blurhash: '',
-              contentUrl: '',
-              isLastItem: false,
-              shareThumbnailUrl: '',
-              shareUrl: '',
-              isPromo: false,
-            };
-            client.setQueryData(
-              QueryKeyGenerator.SwipeableMemes(),
-              (oldData: SwipeableContentQueryData) => {
-                if (!oldData) return oldData;
-                if (oldData.list.some((item) => item.bucket === bucket)) {
-                  return oldData;
-                }
-                const updatedList = oldData.list.filter(
-                  (item) => item.bucket !== bucket
-                );
-                return {
-                  ...oldData,
-                  list: [freeCompCard, ...updatedList],
-                };
-              }
-            );
+            insertNudgeCard('blind_date_survey_card', -109, true);
             consumeCurrentIntervention();
             processNextIntervention();
           }
@@ -2551,6 +2241,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [
+      insertNudgeCard,
       showPremiumNudge,
       consumeCurrentIntervention,
       client,
@@ -3487,39 +3178,7 @@ const PostOnboardingFlow = () => {
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
     const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
     if (shownDate !== todayDateString && maxCount > shownCount) {
-      const bucket = 'free_compliment_card';
-      const freeCompCard: MemeSwipeableItem = {
-        id: -110,
-        hasAudio: false,
-        meta: '',
-        score: 0,
-        type: 'image',
-        tags: [],
-        bucket: bucket,
-        thumbnailUrl: '',
-        blurhash: '',
-        contentUrl: '',
-        isLastItem: false,
-        shareThumbnailUrl: '',
-        shareUrl: '',
-        isPromo: false,
-      };
-      client.setQueryData(
-        QueryKeyGenerator.SwipeableMemes(),
-        (oldData: SwipeableContentQueryData) => {
-          if (!oldData) return oldData;
-          if (oldData.list.some((item) => item.bucket === bucket)) {
-            return oldData;
-          }
-          const updatedList = oldData.list.filter(
-            (item) => item.bucket !== bucket
-          );
-          return {
-            ...oldData,
-            list: [freeCompCard, ...updatedList],
-          };
-        }
-      );
+      insertNudgeCard('free_compliment_card', -110, true);
       AnalyticsManager.logEvent({
         eventType: EventEnum.freeComplimentCard,
         eventName: 'Appeared',
@@ -3538,7 +3197,7 @@ const PostOnboardingFlow = () => {
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [client, initMutate]);
+  }, [initMutate, insertNudgeCard]);
 
   const handleSupportChatRouting = useCallback(() => {
     navigation.navigate('CustomerSupport', {

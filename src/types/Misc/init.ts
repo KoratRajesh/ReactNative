@@ -412,6 +412,7 @@ interface UserAppConfig {
   viewOnceNudgeShown: boolean;
   hasTriedAiCompanion: boolean;
   hasAiCompanionNudgeCtaClicked: boolean;
+  skippedNudgeCardDate: string;
 }
 
 interface Chat {

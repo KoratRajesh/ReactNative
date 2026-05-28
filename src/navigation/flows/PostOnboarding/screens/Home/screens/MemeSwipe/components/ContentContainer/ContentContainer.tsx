@@ -494,6 +494,16 @@ const ContentContainer = ({
         });
       } else if (bucket === 'ugc_discontinuation') {
         initData({ ugcDiscontinuedCardShown: true });
+      } else if (
+        bucket === 'language_nudge_card' ||
+        bucket === 'smoking_nudge_card' ||
+        bucket === 'drinking_nudge_card' ||
+        bucket === 'religion_nudge_card'
+      ) {
+        const todayStr = new Date().toISOString().split('T')[0];
+        initData({
+          skippedNudgeCardDate: todayStr,
+        });
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -552,7 +562,11 @@ const ContentContainer = ({
           args.data.bucket === 'match_maker_intro' ||
           args.data.bucket === 'blind_date_survey_card' ||
           args.data.bucket === 'ugc_discontinuation' ||
-          (args.data.id <= -101 && args.data.id >= -200)
+          args.data.bucket === 'language_nudge_card' ||
+          args.data.bucket === 'smoking_nudge_card' ||
+          args.data.bucket === 'drinking_nudge_card' ||
+          args.data.bucket === 'religion_nudge_card' ||
+          (args.data.id <= -101 && args.data.id >= -250)
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {

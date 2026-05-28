@@ -12,6 +12,8 @@ export interface Props extends Omit<BottomSheetModalProps, 'snapPoints'> {
   paddingBottom?: number;
   autoClose?: boolean;
   disableBottomPadding?: boolean;
+  gradientColors?: string[];
+  gradientLocations?: number[];
 }
 
 export type Ref = BottomSheetModal;

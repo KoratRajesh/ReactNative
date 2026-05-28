@@ -12,7 +12,7 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { BottomSheet, BottomSheetRef, LoadingModal, Show } from '@components';
 import {
   JSX,
   createContext,
@@ -21,7 +21,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { LayoutChangeEvent, View } from 'react-native';
+import { LayoutChangeEvent, Modal, View } from 'react-native';
 import {
   MatchSuggestionScreenNavigationProp,
   isMatchRecNudgeShown,
@@ -31,6 +31,7 @@ import {
   useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
+  usePhotoNudge,
   usePromptNudge,
   useUserDetailsQuery,
 } from '@hooks';
@@ -50,6 +51,7 @@ import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
 import BioWidget from './Components/BioWidget';
+import { useQuickPhotoUpload } from './hooks/useQuickPhotoUpload';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -63,6 +65,7 @@ export const ComplimentSectionContext =
 export const ReplyOnSectionContext = createContext<
   (meta: ProfileSectionReplyMeta) => void
 >((meta) => console.log(meta));
+
 const CardContent = ({
   data,
   matchType,
@@ -101,6 +104,9 @@ const CardContent = ({
     inviteYourCrushDetails,
   } = data;
 
+  const { isLocked, photoDumpClearCount, u1PhotoCount } = usePhotoNudge(
+    otherUserProfile.userMedia.length
+  );
   const [indexToCompliment, setIndexToCompliment] = useState<number>(0);
   const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
     beforeMatch: true,
@@ -392,6 +398,10 @@ const CardContent = ({
   );
 
   const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const { isLoading, onAddPhotos } = useQuickPhotoUpload({
+    userMedia: userDetails?.userMedia ?? [],
+    u1PhotoCount,
+  });
   const onAddPhotosQuickly = useCallback(() => {
     if (isAiProfileLifetime) {
       navigation.navigate('UserProfile', {
@@ -545,12 +555,14 @@ const CardContent = ({
               otherUserName={otherUserProfile.firstName}
               ownerName={otherUserProfile.firstName}
               variant={variant}
-              data={otherUserProfile.userMedia.slice(1).map((media) => ({
+              data={otherUserProfile.userMedia.slice(1).map((media, index) => ({
                 contentBlurhash: media.contentBlurhash,
                 photoUrl: media.photoUrl,
                 photoId: media.userMediaId,
                 caption: media.caption,
+                isBlurred: isLocked && index >= photoDumpClearCount,
               }))}
+              onAddPhotos={onAddPhotos}
               onAddPhotosQuickly={onAddPhotosQuickly}
               onPressPhoto={(index) => onTapPhotos(index + 1)}
               onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
@@ -705,6 +717,14 @@ const CardContent = ({
           onTapUseAiCompliment={onTapUseAiCompliment}
         />
       </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
+        <LoadingModal />
+      </Modal>
     </ComplimentSectionContext.Provider>
   );
 };

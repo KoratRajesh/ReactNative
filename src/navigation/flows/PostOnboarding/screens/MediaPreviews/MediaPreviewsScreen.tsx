@@ -12,7 +12,11 @@ import { BottomSheet, BottomSheetRef } from '@components';
 import type { Props, RenderedComponentProps } from './types';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
-import { useFetchAvailableItems, useFetchInitData } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  usePhotoNudge,
+} from '@hooks';
 
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
@@ -380,6 +384,9 @@ const RenderedFieldList = ({
   onTapSendReply,
 }: RenderedComponentProps) => {
   let componentToRender: ReactNode = null;
+  const originalPhotos = data?.otherUserProfile?.userMedia ?? [];
+  const { isLocked, maxClearPhotos } = usePhotoNudge(originalPhotos.length);
+  const showPhotoCount = isLocked ? maxClearPhotos : originalPhotos.length;
 
   switch (section) {
     case 'WATCHLIST':
@@ -427,7 +434,7 @@ const RenderedFieldList = ({
       componentToRender = (
         <PhotoDump
           index={index}
-          photos={data?.otherUserProfile.userMedia}
+          photos={data?.otherUserProfile?.userMedia?.slice(0, showPhotoCount)}
           showCompliment={showCompliment}
           showSendMessage={showSendMessage}
           onTapClose={onTapClose}

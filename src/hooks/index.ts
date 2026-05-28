@@ -81,3 +81,4 @@ export { default as useShortcutTooltipNudge } from './useShortcutTooltipNudge';
 export { default as useWidgetEventsMutation } from './useWidgetEventsMutation';
 export { default as useSessionHeartbeatMutation } from './userDetails/useSessionHeartbeatMutation';
 export { default as useKeyboardVisible } from './useKeyboardVisible';
+export { default as usePhotoNudge } from './usePhotoNudge';

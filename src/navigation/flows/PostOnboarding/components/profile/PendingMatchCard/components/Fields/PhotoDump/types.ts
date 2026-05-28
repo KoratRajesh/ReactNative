@@ -7,6 +7,7 @@ export interface Props {
     contentBlurhash: string;
     photoId?: number;
     caption?: string;
+    isBlurred?: boolean;
   }[];
   otherUserId: number;
   ownerName: string;
@@ -17,6 +18,7 @@ export interface Props {
   onPressPhoto?: (index: number) => void;
   isPokeProfile?: boolean;
   onAddPhotosQuickly?: () => void;
+  onAddPhotos?: () => void;
   otherUserName: string;
   showReplyButton?: boolean;
 }
