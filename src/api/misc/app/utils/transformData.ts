@@ -446,6 +446,8 @@ const transformInitData = (rawData: Init_Raw) => {
       hideAiSearchStar: rawData.user_app_config.hideAiSearchStar ?? false,
       globalAiSearchCardShown:
         rawData.user_app_config.globalAiSearchCardShown ?? false,
+      matchmakerNewCategories:
+        rawData.user_app_config.matchmakerNewCategories ?? {},
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

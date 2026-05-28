@@ -37,6 +37,7 @@ interface Props {
   onPressLike: (insight: MemeInsight) => void;
   onPressShare: (insight: MemeInsight) => void;
   isHideLikeAndUnlike: boolean;
+  isNewCategory: boolean;
 }
 
 const screenWidth = Dimensions.get('window').width - 64;
@@ -79,6 +80,7 @@ const ProfileSection = ({
   onPressSeeAll,
   onPressShare,
   isHideLikeAndUnlike,
+  isNewCategory,
 }: Props) => {
   const isEmpty = profiles.length === 0;
   const { displayProfiles, showSeeAll } = useMemo(() => {
@@ -94,10 +96,6 @@ const ProfileSection = ({
   const handleSeeAllPress = useCallback(() => {
     onPressSeeAll();
   }, [onPressSeeAll]);
-  const showNewBadge = useMemo(() => {
-    return true;
-    //TODO: get boolean from BF
-  }, []);
 
   return (
     <View style={styles.container}>
@@ -121,7 +119,7 @@ const ProfileSection = ({
       >
         {`0${index + 1}`}
       </GradientText>
-      {showNewBadge ? (
+      {isNewCategory ? (
         <FastImage
           resizeMode="contain"
           source={require('@assets/images/common/new-badge.webp')}

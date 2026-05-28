@@ -56,6 +56,7 @@ import {
   useInsightFeedbackMutation,
   useInsightAddtToProfileMutation,
   useFetchMyProfileMemeInsightsQuery,
+  useMatchmakerNewBadge,
 } from '@hooks';
 import {
   useOptionalTabBarVisibility,
@@ -241,6 +242,10 @@ const MeetScreen = ({ navigation, route }: Props) => {
     return (curatedForYou?.categories ?? []).map((cat) => cat.categoryName);
   }, [curatedForYou?.categories]);
 
+  const { isNewCategory, markCategoryInteracted } = useMatchmakerNewBadge(
+    curatedForYou?.categories ?? []
+  );
+
   const bucketWiseCount = useMemo(() => {
     return (curatedForYou?.categories ?? []).map(
       (cat) => `${cat.categoryName}_${cat.count || cat.profiles?.length || 0}`
@@ -420,6 +425,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
           interactionStatus: 'RELATABLE',
         });
       }
+      // Clear new badge for the category that contains this insight
+      // const cat = (curatedForYou?.categories ?? []).find(
+      //   (c) => c.matchmakerInsight?.id === insight.id
+      // );
+      // if (cat) markCategoryInteracted(cat.categoryName);
       onPressShare(insight);
     },
     [onPressShare, updateInsightFeedback]
@@ -445,6 +455,11 @@ const MeetScreen = ({ navigation, route }: Props) => {
   const onPressUnlike = useCallback(
     (insight: MemeInsight) => {
       setSelectedInsightFeedback(insight);
+      // // Clear new badge for the category that contains this insight
+      // const cat = (curatedForYou?.categories ?? []).find(
+      //   (c) => c.matchmakerInsight?.id === insight.id
+      // );
+      // if (cat) markCategoryInteracted(cat.categoryName);
       if (insight?.status === 'NOT_RELATABLE') {
         insightFeedbackSheetRef.current?.present();
         return;
@@ -487,6 +502,8 @@ const MeetScreen = ({ navigation, route }: Props) => {
           other_user_id: profile.userId,
           ...analyticsProps,
         });
+        // Clear new badge for this category when user taps a profile
+        if (cat) markCategoryInteracted(cat.categoryName);
         if (profile.revealed) {
           skipOpenedEventRef.current = true;
           navigation.navigate('MatchSuggestion', {
@@ -579,6 +596,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
       curatedForYou?.categories,
       curatedForYou?.curationId,
       isMatchMakerMonetizationEnabled,
+      markCategoryInteracted,
     ]
   );
   const onPressRevealedProfiles = useCallback(() => {
@@ -649,6 +667,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
         bgGradient={item.matchmakerInsight?.matchmakerCategoryGradient ?? []}
         index={index}
         insight={item.matchmakerInsight}
+        isNewCategory={isNewCategory(item.categoryName)}
         profiles={item.profiles}
         title={item.categoryHeader}
         totalCount={item.count}
@@ -666,6 +685,7 @@ const MeetScreen = ({ navigation, route }: Props) => {
     ),
     [
       myInsights,
+      isNewCategory,
       onPressShare,
       onPressInsight,
       onPressLike,

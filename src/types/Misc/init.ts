@@ -407,6 +407,7 @@ interface UserAppConfig {
   hideAiSearchStar: boolean;
   shownQuickThingsInMMChat: boolean;
   globalAiSearchCardShown: boolean;
+  matchmakerNewCategories: Record<string, number>;
 }
 
 interface Chat {

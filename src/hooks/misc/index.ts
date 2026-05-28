@@ -8,3 +8,4 @@ export { default as useLinkPreviewData } from './useLinkPreviewData';
 export { default as useNoAuthForceUpdateVersion } from './useNoAuthForceUpdateVersion';
 export { default as useFetchBingelist } from './useFetchBingelist';
 export { default as useServerTimestampQuery } from './useServerTimestampQuery';
+export { default as useMatchmakerNewBadge } from './useMatchmakerNewBadge';
