@@ -9,6 +9,7 @@ import {
   Modal,
   Pressable,
   View,
+  DeviceEventEmitter,
 } from 'react-native';
 import {
   BackWithShaftIcon,
@@ -582,6 +583,37 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     };
   }, [totalBackgroundTime, widgetEventsMutations]);
 
+  const getNextShortcutProfile = useCallback(() => {
+    if (!shortcutProfile) return null;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) return null;
+
+    const shortcutUserId = shortcutProfile?.otherUserProfile?.userId;
+    const liveIndex = filterList.findIndex(
+      (p) => p.otherUserProfile.userId === shortcutUserId
+    );
+
+    let nextIndex: number = 0;
+    if (liveIndex >= 0) {
+      nextIndex = liveIndex + 1;
+    } else if (shortcutProfileIndex !== null) {
+      nextIndex = shortcutProfileIndex;
+    }
+    if (nextIndex >= filterList.length) {
+      nextIndex = 0;
+    }
+    const nextMatch = filterList[nextIndex];
+    const isSameProfile =
+      nextMatch?.otherUserProfile?.userId === shortcutUserId;
+    if (!nextMatch || isSameProfile) {
+      return null;
+    }
+    return { nextMatch, nextIndex };
+  }, [queryClient, shortcutProfile, shortcutProfileIndex]);
+
   const shouldNudgeToVerify = useMemo(() => {
     return (
       route.params.type === 'pending' &&
@@ -614,6 +646,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       queryClient.setQueryData(QueryKeyGenerator.WidgetData(), () => {
         return { ...matchData };
       });
+      const isContinuousShortcutFlow = !!getNextShortcutProfile();
+      if (action === 'schmooze' && !isContinuousShortcutFlow) {
+        DeviceEventEmitter.emit('onProfileSchmoozed', {
+          flow: flowName || 'profilerec',
+          otherUserProfile: localMatchData?.otherUserProfile,
+        });
+      }
 
       // check for verification nudges
       if (shouldNudgeToVerify) {
@@ -857,35 +896,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       return;
     }
 
-    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
-      QueryKeyGenerator.ShortcutPendingMatches()
-    );
-    const filterList = getDedupedPendingMatches(profilesList);
-    if (filterList.length === 0) {
+    const nextData = getNextShortcutProfile();
+    if (!nextData) {
       return navigateBack();
     }
-    const shortcutUserId = shortcutProfile?.otherUserProfile?.userId;
-    const liveIndex = filterList.findIndex(
-      (p) => p.otherUserProfile.userId === shortcutUserId
-    );
-    let nextIndex: number = 0;
-    if (liveIndex >= 0) {
-      nextIndex = liveIndex + 1;
-    } else if (shortcutProfileIndex) {
-      nextIndex = shortcutProfileIndex;
-    }
-    if (nextIndex >= filterList.length) {
-      nextIndex = 0;
-    }
-    if (nextIndex >= filterList.length) {
-      return navigateBack();
-    }
-    const nextMatch = filterList[nextIndex];
-    const isSameProfile =
-      nextMatch?.otherUserProfile?.userId === shortcutUserId;
-    if (!nextMatch || isSameProfile) {
-      return navigateBack();
-    }
+    const { nextMatch, nextIndex } = nextData;
     const isSchmooze = nextMatch.matchDetails.otherUserStatus ?? false;
     if (isSchmooze) {
       navigation.replace('ReactToMatch', {
@@ -906,8 +921,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     navigateBack,
     navigation,
     queryClient,
-    shortcutProfile?.otherUserProfile?.userId,
-    shortcutProfileIndex,
+    getNextShortcutProfile,
   ]);
 
   const updateInitData = useCallback(() => {
@@ -2507,7 +2521,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       setMatchRecNudgeShown(false);
       viewProfileMutate({
         payload: {
-          flow_name: screenTypeMap[route.params.screenType]
+          flow_name: route.params.screenType
             ? screenTypeMap[route.params.screenType]
             : route.params.type === 'pending'
             ? pokeProfile
@@ -2586,11 +2600,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onPokePress = useCallback(() => {
     setTimeout(() => {
-      navigation.navigate('PokeCompliment', {
-        index: 0,
-        section: 'PHOTO_DUMP',
-        userProfile: localMatchData,
-      });
+      if (localMatchData)
+        navigation.navigate('PokeCompliment', {
+          index: 0,
+          section: 'PHOTO_DUMP',
+          userProfile: localMatchData,
+        });
     }, 100);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchesTab,

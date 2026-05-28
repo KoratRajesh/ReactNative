@@ -54,7 +54,7 @@ const DrinkingNudgeCard = ({ isFirstCard }: { isFirstCard: boolean }) => {
   };
 
   // Chunk choices into pairs of 2
-  const chunkedChoices = [];
+  const chunkedChoices: string[][] = [];
   for (let i = 0; i < drinkingChoices.length; i += 2) {
     chunkedChoices.push(drinkingChoices.slice(i, i + 2));
   }

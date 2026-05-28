@@ -1,81 +1,97 @@
-import { memo, useState, useMemo } from 'react';
-import {
-  View,
-  StyleSheet,
-  Pressable,
-  Keyboard,
-  FlatList,
-  TextInput,
-} from 'react-native';
+import { memo, useState, useEffect, useCallback, useMemo } from 'react';
+import { View, Pressable, Keyboard, Platform } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
-
-import {
-  Chip,
-  CrossIcon,
-  Show,
-  StyledText,
-  IconButton,
-  PrimaryButton,
-  HighlightedText,
-} from '@components';
-import { colors, dimensions } from '@foundation';
+import Animated, {
+  useAnimatedStyle,
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+} from 'react-native-reanimated';
+import { Chip, StyledText, PrimaryButton, HighlightedText } from '@components';
+import { colors } from '@foundation';
 import {
   useFetchInitData,
   useUserDetailsMutation,
-  useLanguageSearchQuery,
+  useUserDetailsQuery,
+  useKeyboardInsets,
 } from '@hooks';
 import type { NavigationProp } from '../../types';
+import SearchLanguages from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/Languages/components/SearchLanguages';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import styles from './styles';
 
 interface ProfileNudgeBottomSheetProps {
   type: 'verification' | 'lifestyle' | 'language';
   nudgeName: string;
   nudgeGender: string;
   nudgePhotoUrl: string;
-  isNudgeVerified: boolean;
   onClose: () => void;
 }
 
+const disablePressStates = new Set([
+  'UNDER_REVIEW',
+  'UNDER_REVIEW__FACE_NOT_MATCH',
+  'UNDER_REVIEW__POSE_NOT_MATCH',
+  'VERIFIED',
+]);
 const MAX_LANGUAGES = 5;
+
+const PRONOUNS_MAP: Record<string, { object: string; subject: string }> = {
+  'Non-Binary': { object: 'them', subject: 'they' },
+  Female: { object: 'her', subject: 'she' },
+  Male: { object: 'him', subject: 'he' },
+};
+
 const ProfileNudgeBottomSheet = ({
   type,
-  nudgeName = 'Aditi',
-  nudgeGender = 'Female',
+  nudgeName,
+  nudgeGender,
   nudgePhotoUrl,
-  isNudgeVerified = true,
   onClose,
 }: ProfileNudgeBottomSheetProps) => {
   const navigation = useNavigation<NavigationProp>();
   const [localDrink, setLocalDrink] = useState('');
   const [localSmoke, setLocalSmoke] = useState('');
   const [localLanguages, setLocalLanguages] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () =>
+      setIsKeyboardVisible(true)
+    );
+    const hideSub = Keyboard.addListener('keyboardDidHide', () =>
+      setIsKeyboardVisible(false)
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const { height } = useKeyboardInsets();
+  const animatedPaddingStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, height.value),
+  }));
 
   const { data: config } = useFetchInitData();
-  const drinkingChoices = config?.drinkingHabitChoices || [
-    'Drink often',
-    'Drink socially',
-    'Rarely drink',
-    "Don't drink",
-  ];
-  const smokingChoices = config?.smokingHabitChoices || [
-    'Smoke often',
-    'Smoke socially',
-    'Rarely smoke',
-    "Don't smoke",
-  ];
-  const frequentlySelectedLanguages = config?.frequentlySelectedLanguages || [];
-
-  const { data: languagesList = [] } = useLanguageSearchQuery({ searchTerm });
+  const { data: userDetails } = useUserDetailsQuery({});
+  const showDrink = !userDetails?.drinkingHabit;
+  const showSmoke = !userDetails?.smokingHabit;
+  const drinkingChoices = config?.drinkingHabitChoices ?? [];
+  const smokingChoices = config?.smokingHabitChoices || [];
+  const { data: frequentlySelectedLanguages = [] } = useFetchInitData({
+    select: (data) => data.frequentlySelectedLanguages,
+  });
 
   const { mutateAsync: saveUserDetails, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
       // queryClient.invalidateQueries(QueryKeyGenerator.UserDetails());
       Toast.show({
         type: 'successToast',
-        text1: 'Successfully updated your profile!',
+        text1: 'Your profile is updated.',
       });
       onClose();
     },
@@ -87,228 +103,233 @@ const ProfileNudgeBottomSheet = ({
     },
   });
 
-  // Pronouns logic based on the nudge user gender
-  const pronouns = useMemo(() => {
-    const isFemale = nudgeGender?.toLowerCase() === 'female';
-    const isMale = nudgeGender?.toLowerCase() === 'male';
-    return {
-      preferText: isFemale
-        ? 'prefers verified profiles'
-        : isMale
-        ? 'prefers verified profiles'
-        : 'prefers verified profiles',
-      lifestyleText: isFemale
-        ? 'lifestyle preferences'
-        : isMale
-        ? 'lifestyle preferences'
-        : 'lifestyle preferences',
-      languageText: isFemale
-        ? 'languages she speaks'
-        : isMale
-        ? 'languages he speaks'
-        : 'languages they speak',
-    };
-  }, [nudgeGender]);
-
-  const handlePressDrink = (item: string) => {
+  const handlePressDrink = useCallback((item: string) => {
     setLocalDrink(item);
-  };
+  }, []);
 
-  const handlePressSmoke = (item: string) => {
+  const handlePressSmoke = useCallback((item: string) => {
     setLocalSmoke(item);
-  };
+  }, []);
 
-  const handlePressLang = (item: string) => {
-    if (localLanguages.includes(item)) return;
-    if (localLanguages.length >= MAX_LANGUAGES) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      return;
-    }
-    setLocalLanguages((prev) => [...prev, item]);
-  };
-
-  const handleRemoveLang = (item: string) => {
-    setLocalLanguages((prev) => prev.filter((lang) => lang !== item));
-  };
-
-  const handleSaveLifestyle = () => {
+  const handleSaveLifestyle = useCallback(() => {
     if (localDrink || localSmoke) {
       const payload: Record<string, string> = {};
       if (localDrink) payload.drinkingHabit = localDrink;
       if (localSmoke) payload.smokingHabit = localSmoke;
       saveUserDetails(payload);
     }
-  };
+  }, [localDrink, localSmoke, saveUserDetails]);
 
-  const handleSaveLanguages = () => {
+  const handleSaveLanguages = useCallback(() => {
     if (localLanguages.length > 0) {
       saveUserDetails({ languages: localLanguages });
     }
-  };
-
-  const handleVerify = () => {
+  }, [localLanguages, saveUserDetails]);
+  const handleVerify = useCallback(() => {
     onClose();
     setTimeout(() => {
-      navigation.navigate('ProfileVerification', {
-        screen: 'PoseVerificationInstructions',
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.VerifyProfileNudge,
+      //   eventName: 'Clicked',
+      //   properties: { flow: 'lgbt_verification_flow' },
+      // });
+      const verificationState = userDetails?.verificationState ?? 'NA';
+      const hasVerified = userDetails?.hasAnySuccessfulProfileVerification;
+      const retryVerificationAfterTs =
+        userDetails?.retryVerificationAfterTs ?? 0;
+
+      const shouldBlockVerification =
+        (retryVerificationAfterTs > Date.now() &&
+          ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(verificationState)) ||
+        hasVerified ||
+        ['REJECTED__POSE_NOT_MATCH', 'REJECTED__FACE_NOT_MATCH'].includes(
+          verificationState
+        );
+      if (
+        shouldBlockVerification ||
+        disablePressStates.has(verificationState)
+      ) {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: { scrollToSection: 'verify' },
+        });
+      } else {
+        navigation.navigate('ProfileVerification', {
+          screen: 'VerificationTodos',
+        });
+      }
     }, 100);
+  }, [
+    navigation,
+    onClose,
+    userDetails?.hasAnySuccessfulProfileVerification,
+    userDetails?.retryVerificationAfterTs,
+    userDetails?.verificationState,
+  ]);
+
+  const { object: pronouns, subject: pronoun } = PRONOUNS_MAP[nudgeGender] ?? {
+    object: 'them',
+    subject: 'they',
   };
 
-  const renderLanguageTile = ({ item }: { item: string }) => (
-    <Chip
-      key={item}
-      isSelected
-      label={item}
-      icon={
-        <CrossIcon
-          color={colors.typography.vampireBlack}
-          size={dimensions[4]}
-        />
+  const dismissKeyboard = useCallback(() => Keyboard.dismiss(), []);
+
+  const onPressLang = useCallback((item: string) => {
+    setLocalLanguages((prev) => {
+      if (prev.includes(item)) {
+        return prev.filter((lang) => lang !== item);
       }
-      onIconPress={() => handleRemoveLang(item)}
-    />
-    // <Pressable
-    //   style={styles.languageTile}
-    //   onPress={() => {
-    //     handlePressLang(item);
-    //     setSearchTerm('');
-    //   }}
-    // >
-    //   <StyledText style={{ color: colors.typography.onyx }} variant="b1-m">
-    //     {item}
-    //   </StyledText>
-    //   <IconButton
-    //     icon={<PlusIcon color={colors.primary.yaleBlue} size={dimensions[3]} />}
-    //     size="sm"
-    //   />
-    // </Pressable>
-  );
+      if (prev.length >= MAX_LANGUAGES) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        return prev;
+      }
+      return [...prev, item];
+    });
+  }, []);
 
-  return (
-    <Pressable style={styles.container} onPress={Keyboard.dismiss}>
-      {/* Top Gradient Option */}
-      {/* <LinearGradient
-        colors={['rgba(215, 238, 203, 0.95)', 'rgba(255, 255, 255, 0)']}
-        style={styles.gradient}
-      /> */}
+  const displayedLanguages = useMemo(() => {
+    return Array.from(
+      new Set([...frequentlySelectedLanguages, ...localLanguages])
+    );
+  }, [frequentlySelectedLanguages, localLanguages]);
 
-      {/* Profile Photo Circular Avatar */}
-      <View style={styles.avatarContainer}>
-        {nudgePhotoUrl ? (
-          <FastImage
-            resizeMode="cover"
-            source={{ uri: nudgePhotoUrl }}
-            style={styles.avatar}
-          />
-        ) : (
-          <FastImage
-            resizeMode="cover"
-            source={require('@assets/images/user-profile/religious-beliefs.webp')}
-            style={styles.avatar}
-          />
-        )}
-        <Show when={isNudgeVerified}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@assets/images/user-profile/religious-beliefs.webp')}
-            style={styles.verifiedBadge}
-          />
-        </Show>
-      </View>
+  const isIos18Above =
+    Platform.OS === 'ios' && parseInt(Platform.Version as string, 10) > 18;
 
-      {/* Main Headlines */}
-      <View style={styles.headerContainer}>
-        {type === 'verification' && (
-          <HighlightedText
-            color={colors.primary.yaleBlue}
-            colorVariant="h3"
-            coloredWords={[`${nudgeName}`, `${pronouns.preferText}`]}
-            normalColor={colors.typography.vampireBlack}
-            style={{ textAlign: 'center' }}
-            text={`${nudgeName} is verified and ${pronouns.preferText}. Get verified now?`}
-            variant="h3"
-          />
-        )}
-        {type === 'lifestyle' && (
-          <StyledText style={styles.headline} variant="h3">
-            <StyledText style={styles.boldText} variant="h3">
-              {nudgeName}
-            </StyledText>{' '}
-            added their {pronouns.lifestyleText}. What about you?
-          </StyledText>
-        )}
-        {type === 'language' && (
-          <StyledText style={styles.headline} variant="h3">
-            <StyledText style={styles.boldText} variant="h3">
-              {nudgeName}
-            </StyledText>{' '}
-            added the {pronouns.languageText}. What about you?
-          </StyledText>
-        )}
-      </View>
-      {/* Dynamic Body Content */}
-      <View style={styles.bodyWrapper}>
-        {type === 'verification' && (
-          <View style={styles.verificationContainer}>
-            <View style={styles.buttonWrapper}>
-              <PrimaryButton label="Verify my profile" onPress={handleVerify} />
-            </View>
+  const content = (
+    // <Pressable style={styles.wrapper} onPress={Keyboard.dismiss}>
+    <Animated.View
+      layout={LinearTransition.duration(300)}
+      style={[styles.wrapper, animatedPaddingStyle]}
+    >
+      {!isKeyboardVisible && (
+        <Animated.View
+          entering={FadeIn.duration(200)}
+          exiting={FadeOut.duration(200)}
+          style={styles.headerViewWrapper}
+        >
+          <View style={styles.avatarContainer}>
+            <FastImage
+              resizeMode="cover"
+              source={{ uri: nudgePhotoUrl }}
+              style={styles.avatar}
+            />
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/match-recommendation-screen/schmooze-seal.webp')}
+              style={styles.schmoozeSeal}
+            />
           </View>
+
+          {/* Main Headlines */}
+          <View style={styles.headerContainer}>
+            {type === 'verification' && (
+              <HighlightedText
+                exactMatch
+                color={colors.primary.yaleBlue}
+                colorVariant="h3"
+                coloredWords={[`${nudgeName}`, `prefers verified profiles`]}
+                normalColor={colors.typography.vampireBlack}
+                style={styles.centerText}
+                text={`${nudgeName} is verified and prefers verified profiles. Get verified now?`}
+                variant="h3"
+              />
+            )}
+            {type === 'lifestyle' && (
+              <HighlightedText
+                exactMatch
+                color={colors.primary.yaleBlue}
+                colorVariant="h4"
+                coloredWords={[`${nudgeName}`]}
+                normalColor={colors.typography.vampireBlack}
+                style={styles.centerText}
+                text={`${nudgeName} added ${pronouns} lifestyle preferences. What about you?`}
+                variant="h4"
+              />
+            )}
+            {type === 'language' && (
+              <HighlightedText
+                exactMatch
+                color={colors.primary.yaleBlue}
+                colorVariant="h4"
+                coloredWords={[`${nudgeName}`, `${pronouns}`]}
+                normalColor={colors.typography.vampireBlack}
+                style={styles.centerText}
+                text={`${nudgeName} added the languages ${pronoun} speaks. What about you?`}
+                variant="h4"
+              />
+            )}
+          </View>
+        </Animated.View>
+      )}
+
+      {/* Dynamic Body Content */}
+      <Animated.View
+        layout={LinearTransition.duration(300)}
+        style={styles.bodyWrapper}
+      >
+        {type === 'verification' && (
+          <PrimaryButton
+            label="Verify my profile"
+            size="lg"
+            onPress={handleVerify}
+          />
         )}
         {type === 'lifestyle' && (
           <View style={styles.lifestyleContainer}>
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/meme-swipe-screen/drinking-icon.webp')}
-                  style={styles.sectionIcon}
-                />
-                <StyledText style={styles.sectionTitle} variant="h4">
-                  Do you drink?
-                </StyledText>
+            {showDrink ? (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <View style={styles.sectionIconWrap}>
+                    <FastImage
+                      source={require('@images/user-profile-edit-screen/drinking.webp')}
+                      style={styles.sectionIcon}
+                    />
+                  </View>
+                  <StyledText>Do you drink?</StyledText>
+                </View>
+                <View style={styles.chipsRow}>
+                  {drinkingChoices.map((choice) => (
+                    <Chip
+                      key={choice}
+                      isSelected={localDrink === choice}
+                      label={choice}
+                      onPress={() => handlePressDrink(choice)}
+                    />
+                  ))}
+                </View>
               </View>
-              <View style={styles.chipsRow}>
-                {drinkingChoices.map((choice) => (
-                  <Chip
-                    key={choice}
-                    isSelected={localDrink === choice}
-                    label={choice}
-                    onPress={() => handlePressDrink(choice)}
-                  />
-                ))}
+            ) : null}
+            {showDrink && showSmoke ? <View style={styles.divider} /> : null}
+            {showSmoke ? (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <View style={styles.sectionIconWrap}>
+                    <FastImage
+                      source={require('@images/user-profile-edit-screen/smoking.webp')}
+                      style={styles.sectionIcon}
+                    />
+                  </View>
+                  <StyledText>Do you smoke?</StyledText>
+                </View>
+                <View style={styles.chipsRow}>
+                  {smokingChoices.map((choice) => (
+                    <Chip
+                      key={choice}
+                      isSelected={localSmoke === choice}
+                      label={choice}
+                      onPress={() => handlePressSmoke(choice)}
+                    />
+                  ))}
+                </View>
               </View>
-            </View>
-
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/meme-swipe-screen/smoking-icon.webp')}
-                  style={styles.sectionIcon}
-                />
-                <StyledText style={styles.sectionTitle} variant="h4">
-                  Do you smoke?
-                </StyledText>
-              </View>
-              <View style={styles.chipsRow}>
-                {smokingChoices.map((choice) => (
-                  <Chip
-                    key={choice}
-                    isSelected={localSmoke === choice}
-                    label={choice}
-                    onPress={() => handlePressSmoke(choice)}
-                  />
-                ))}
-              </View>
-            </View>
-
-            <View style={styles.buttonWrapper}>
+            ) : null}
+            <View style={styles.saveBtnPadding}>
               <PrimaryButton
                 isDisabled={isLoading || (!localDrink && !localSmoke)}
                 isLoading={isLoading}
                 label="Save"
+                size="lg"
                 onPress={handleSaveLifestyle}
               />
             </View>
@@ -317,238 +338,83 @@ const ProfileNudgeBottomSheet = ({
 
         {type === 'language' && (
           <View style={styles.languageContainer}>
-            <View style={styles.languageSelectionHeader}>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/meme-swipe-screen/language-icon.webp')}
-                style={styles.sectionIcon}
-              />
-              <View style={{ flex: 1, alignItems: 'center' }}>
-                <StyledText style={styles.sectionTitle} variant="h4">
-                  Languages you know
-                </StyledText>
-                <StyledText style={styles.languageCounter} variant="b2-m">
-                  {localLanguages.length} of {MAX_LANGUAGES} selected
-                </StyledText>
-              </View>
-            </View>
-            {/* Custom Search bar */}
-            <View style={styles.searchBarContainer}>
-              <TextInput
-                placeholder="Search for a language"
-                placeholderTextColor={colors.typography.tDisabled}
-                style={styles.searchInput}
-                value={searchTerm}
-                onChangeText={setSearchTerm}
-              />
-              {searchTerm.length > 0 && (
-                <IconButton
-                  icon={
-                    <CrossIcon color={colors.typography.tDisabled} size={16} />
-                  }
-                  onPress={() => setSearchTerm('')}
+            {!isKeyboardVisible && (
+              <Animated.View
+                entering={FadeIn.duration(200)}
+                exiting={FadeOut.duration(200)}
+                layout={LinearTransition.duration(300)}
+                style={styles.languageSelectionHeader}
+              >
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/meme-swipe-screen/language-icon.webp')}
+                  style={styles.sectionIcon}
                 />
-              )}
-            </View>
-            {/* Search list display */}
-            <Show when={searchTerm.length > 0 && languagesList.length > 0}>
-              <View style={styles.searchResultsContainer}>
-                <FlatList
-                  data={languagesList}
-                  // data={languagesList.filter(
-                  //   (lang) => !localLanguages.includes(lang)
-                  // )}
-                  keyExtractor={(item) => item}
-                  keyboardShouldPersistTaps="handled"
-                  renderItem={renderLanguageTile}
-                  style={styles.searchList}
-                />
-              </View>
-            </Show>
-            {/* Selected Chips */}
-            {/* <View style={styles.selectedLanguagesWrapper}>
-              {localLanguages.map((lang) => (
-                <Chip
-                  key={lang}
-                  isSelected
-                  label={lang}
-                  icon={
-                    <CrossIcon
-                      color={colors.typography.vampireBlack}
-                      size={dimensions[4]}
-                    />
-                  }
-                  onIconPress={() => handleRemoveLang(lang)}
-                />
-              ))}
-            </View> */}
-            {/* Frequently used */}
-            <Show
-              when={
-                localLanguages.length < MAX_LANGUAGES && searchTerm.length === 0
-              }
-            >
-              <View style={styles.frequentContainer}>
-                <StyledText style={styles.frequentTitle} variant="b2-m">
-                  Frequently used
-                </StyledText>
-                <View style={styles.chipsRow}>
-                  {frequentlySelectedLanguages
-                    .filter((lang) => !localLanguages.includes(lang))
-                    .slice(0, 8)
-                    .map((item) => (
-                      <Chip
-                        key={item}
-                        isSelected={false}
-                        label={item}
-                        onPress={() => handlePressLang(item)}
-                      />
-                    ))}
+                <View style={styles.flexCenter}>
+                  <StyledText
+                    style={{ color: colors.primary.yaleBlue }}
+                    variant="h4"
+                  >
+                    Languages you know
+                  </StyledText>
+                  <StyledText style={styles.languageCounter} variant="b2-m">
+                    {localLanguages.length} of {MAX_LANGUAGES} selected
+                  </StyledText>
                 </View>
-              </View>
-            </Show>
-            <View style={styles.buttonWrapper}>
+              </Animated.View>
+            )}
+            <Pressable onPress={dismissKeyboard}>
+              {localLanguages.length < MAX_LANGUAGES && (
+                <Animated.View
+                  entering={FadeIn.duration(200)}
+                  exiting={FadeOut.duration(200)}
+                  layout={LinearTransition.duration(300)}
+                  style={styles.searchLanguagesWrapper}
+                >
+                  <SearchLanguages
+                    useAbsoluteDropdown
+                    maxHeight={212}
+                    onAdd={onPressLang}
+                  />
+                </Animated.View>
+              )}
+              <Animated.View
+                layout={LinearTransition.duration(300)}
+                style={[styles.languages, styles.languagesZIndex]}
+              >
+                {displayedLanguages.map((lang) => {
+                  const isSelected = localLanguages.includes(lang);
+                  return (
+                    <Chip
+                      key={lang}
+                      isSelected={isSelected}
+                      label={lang}
+                      onPress={() => onPressLang(lang)}
+                    />
+                  );
+                })}
+              </Animated.View>
+            </Pressable>
+            <View style={styles.saveBtnPaddingLanguage}>
               <PrimaryButton
                 isDisabled={isLoading || localLanguages.length === 0}
                 isLoading={isLoading}
                 label="Save"
+                size="lg"
                 onPress={handleSaveLanguages}
               />
             </View>
           </View>
         )}
-      </View>
-    </Pressable>
+      </Animated.View>
+    </Animated.View>
+  );
+
+  return isIos18Above ? (
+    <KeyboardAdjustableFrame keyboardGap={8}>{content}</KeyboardAdjustableFrame>
+  ) : (
+    content
   );
 };
-
-const styles = StyleSheet.create({
-  avatar: {
-    borderColor: colors.common.white,
-    borderRadius: 55,
-    borderWidth: 4,
-    height: 110,
-    width: 110,
-  },
-  avatarContainer: {
-    alignItems: 'center',
-    height: 110,
-    justifyContent: 'center',
-    marginBottom: dimensions[4],
-    position: 'relative',
-    width: 110,
-  },
-  bodyWrapper: {
-    width: '100%',
-  },
-  boldText: {
-    color: colors.primary.yaleBlue,
-    fontWeight: '700',
-  },
-  buttonWrapper: {
-    marginTop: dimensions[5],
-    width: '100%',
-  },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: dimensions[2.5],
-    width: '100%',
-  },
-  container: {
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 24,
-    width: '100%',
-  },
-  frequentContainer: {
-    marginBottom: dimensions[4],
-  },
-  frequentTitle: {
-    color: colors.typography.onyx,
-    marginBottom: dimensions[2.5],
-  },
-  headerContainer: {
-    alignItems: 'center',
-    paddingHorizontal: 12,
-  },
-  headline: {
-    color: colors.typography.vampireBlack,
-    lineHeight: 28,
-    textAlign: 'center',
-  },
-  languageContainer: {
-    width: '100%',
-  },
-  languageCounter: {
-    color: colors.typography.onyx,
-    marginTop: 2,
-  },
-  languageSelectionHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[2.5],
-    marginBottom: dimensions[3.5],
-  },
-  lifestyleContainer: {
-    gap: dimensions[4],
-    width: '100%',
-  },
-  searchBarContainer: {
-    alignItems: 'center',
-    backgroundColor: colors.red,
-    borderColor: colors.red,
-    borderRadius: 12,
-    borderWidth: 1,
-    flexDirection: 'row',
-    height: 48,
-    marginBottom: dimensions[3],
-    paddingHorizontal: 12,
-  },
-  searchInput: {
-    color: colors.typography.vampireBlack,
-    flex: 1,
-    fontSize: 16,
-    padding: 0,
-  },
-  searchList: {
-    paddingHorizontal: 8,
-  },
-  searchResultsContainer: {
-    backgroundColor: colors.common.white,
-    borderColor: colors.red,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: dimensions[4],
-    maxHeight: 180,
-  },
-  section: {
-    width: '100%',
-  },
-  sectionHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[2],
-    marginBottom: dimensions[2.5],
-  },
-  sectionIcon: {
-    height: 24,
-    width: 24,
-  },
-  sectionTitle: {
-    color: colors.primary.yaleBlue,
-  },
-  verificationContainer: {
-    alignItems: 'center',
-    width: '100%',
-  },
-  verifiedBadge: {
-    bottom: 0,
-    height: 32,
-    position: 'absolute',
-    right: 0,
-    width: 32,
-  },
-});
 
 export default memo(ProfileNudgeBottomSheet);

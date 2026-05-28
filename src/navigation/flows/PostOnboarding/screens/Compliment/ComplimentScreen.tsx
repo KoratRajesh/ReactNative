@@ -263,6 +263,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           showToast({ title: `${undoLeft} Undo snooze left` });
         }, 2500);
       }
+      // DeviceEventEmitter.emit('onProfileSchmoozed', {
+      //   flow:
+      //     userProfile !== undefined || undoFrom === 'shortcut'
+      //       ? 'SHORTCUT'
+      //       : 'PENDING_MATCH',
+      //   otherUserProfile: localMatch?.otherUserProfile,
+      // });
     },
   });
 

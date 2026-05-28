@@ -413,6 +413,8 @@ export type OracleCuratedForYouCategorie =
 export type GratificationMeta = CamelCasedPropertiesDeep<GratificationMetaRaw>;
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
+export type OtherUserProfileData =
+  CamelCasedPropertiesDeep<OtherUserProfileRaw>;
 export type SyMiniViewProfile = CamelCasedPropertiesDeep<SyMiniViewRaw>;
 export type IPov = CamelCasedPropertiesDeep<PovRaw>;
 export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;

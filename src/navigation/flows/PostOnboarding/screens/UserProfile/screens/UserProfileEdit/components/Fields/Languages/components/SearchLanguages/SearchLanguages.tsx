@@ -2,6 +2,11 @@ import { useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import styles from './styles';
 import { FlatList } from 'react-native-gesture-handler';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+} from 'react-native-reanimated';
 
 import {
   IconButton,
@@ -17,7 +22,12 @@ import { colors } from '@foundation';
 import { Props } from './types';
 import { useLanguageSearchQuery } from '@hooks';
 
-const SearchLanguages = ({ onAdd, onFocus }: Props) => {
+const SearchLanguages = ({
+  onAdd,
+  onFocus,
+  maxHeight,
+  useAbsoluteDropdown,
+}: Props) => {
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const {
@@ -40,31 +50,58 @@ const SearchLanguages = ({ onAdd, onFocus }: Props) => {
     onAdd(item);
   };
 
+  const searchBar = (
+    <SearchBar
+      ref={ref}
+      maxLength={64}
+      placeholder="search for a language"
+      onChangeText={debouncedSetSearchTerm}
+      onFocus={onFocus}
+    />
+  );
+
+  const searchResultsList = (
+    <FlatList
+      ItemSeparatorComponent={Divider}
+      contentContainerStyle={styles.searchMenuList}
+      data={languages ?? []}
+      keyboardShouldPersistTaps="handled"
+      renderItem={({ item }) => {
+        return (
+          <Tile name={item} onPress={() => addMediaItemAndCloseMenu(item)} />
+        );
+      }}
+    />
+  );
+
+  if (useAbsoluteDropdown) {
+    return (
+      <View style={styles.container}>
+        {searchBar}
+        {!!isSearchResultsVisible && (
+          <Animated.View
+            entering={FadeIn.duration(200)}
+            exiting={FadeOut.duration(200)}
+            layout={LinearTransition.duration(300)}
+            style={[
+              styles.searchResults,
+              styles.searchResultsAbsolute,
+              maxHeight ? { maxHeight } : {},
+            ]}
+          >
+            {searchResultsList}
+          </Animated.View>
+        )}
+      </View>
+    );
+  }
+
   return (
     <>
-      <SearchBar
-        ref={ref}
-        maxLength={64}
-        placeholder="search for a language"
-        onChangeText={debouncedSetSearchTerm}
-        onFocus={onFocus}
-      />
+      {searchBar}
       <Show when={isSearchResultsVisible}>
-        <View style={styles.searchResults}>
-          <FlatList
-            ItemSeparatorComponent={Divider}
-            contentContainerStyle={styles.searchMenuList}
-            data={languages ?? []}
-            keyboardShouldPersistTaps="handled"
-            renderItem={({ item }) => {
-              return (
-                <Tile
-                  name={item}
-                  onPress={() => addMediaItemAndCloseMenu(item)}
-                />
-              );
-            }}
-          />
+        <View style={[styles.searchResults, maxHeight ? { maxHeight } : {}]}>
+          {searchResultsList}
         </View>
       </Show>
     </>

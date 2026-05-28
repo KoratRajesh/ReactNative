@@ -80,6 +80,8 @@ import { getPostById } from '@api';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
+import { useGlobalProfileNudge } from '../../hooks/useGlobalProfileNudge';
+import { ProfileNudgeBottomSheet } from './screens/MemeSwipe/components';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -208,6 +210,8 @@ const HomeScreen = ({ navigation }: Props) => {
     }
   };
 
+  const { nudgeBottomSheetRef, nudgeType, nudgeUserInfo } =
+    useGlobalProfileNudge();
   const { data: categorySeeds = [], isSuccess } = useMemeSeedsQueryV2({
     select: (data) => data.data.memeVibeSeeds,
   });
@@ -1189,6 +1193,25 @@ const HomeScreen = ({ navigation }: Props) => {
           }}
         />
       </BottomModal>
+      <BottomSheet
+        ref={nudgeBottomSheetRef}
+        gradientColors={['#EDFAC5', '#FFFFFF', '#FFFFFF', '#FFFFFF']}
+        gradientLocations={[0, 0.1, 0.6, 1]}
+        handleIndicatorStyle={{
+          width: 52,
+          height: 6,
+          backgroundColor: colors.greenShades.matchRecCard,
+        }}
+      >
+        <ProfileNudgeBottomSheet
+          isNudgeVerified={nudgeUserInfo.isVerified}
+          nudgeGender={nudgeUserInfo.gender}
+          nudgeName={nudgeUserInfo.name}
+          nudgePhotoUrl={nudgeUserInfo.photoUrl}
+          type={nudgeType}
+          onClose={() => nudgeBottomSheetRef.current?.dismiss()}
+        />
+      </BottomSheet>
     </>
   );
 };
