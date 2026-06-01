@@ -1,14 +1,8 @@
-import { Keyboard, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import {
-  useAppAssets,
-  useUnderageSaveEmailPostLogin,
-  useUserDetailsQuery,
-} from '@hooks';
+import { View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { useAppAssets } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import {
   BaseButton,
   BottomSheet,
@@ -18,81 +12,69 @@ import {
   LinkText,
   OutlinedText,
   ScreenFrame,
-  Show,
   StyledText,
 } from '@components';
 
 import styles from './styles';
 import { Props } from './types';
 import { BlockerEmailSheet } from './components';
+// import { Header } from './components';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FastImage from 'react-native-fast-image';
 
-const AgeBlocker = ({ navigation, route }: Props) => {
+const AgeBlocker = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
-  const [emailText, setEmailText] = useState(
-    'Share your email ID with us and we will send you a birthday wish and welcome you back on'
-  );
-  const [isEmailSaved, setIsEmailSaved] = useState(false);
+  // const [emailText, setEmailText] = useState(
+  //   'Share your email ID with us and we will send you a birthday wish and welcome you back on'
+  // );
+  // const [isEmailSaved, setIsEmailSaved] = useState(false);
 
-  const { mutateAsync: saveEmailInServer } = useUnderageSaveEmailPostLogin({
-    onSuccess: () => {
-      setEmailText(
-        'Thank you for sharing your email, we will send you a birthday wish and welcome you back on'
-      );
-      setIsEmailSaved(true);
-    },
-  });
+  // const { mutateAsync: saveEmailInServer } = useUnderageSaveEmailPostLogin({
+  //   onSuccess: () => {
+  //     setEmailText(
+  //       'Thank you for sharing your email, we will send you a birthday wish and welcome you back on'
+  //     );
+  //     setIsEmailSaved(true);
+  //   },
+  // });
 
-  const [email, setEmail] = useState('');
-  const { data: userLoginMethod = '' } = useUserDetailsQuery({
-    select: (data) => data.userLoginMethod,
-  });
+  // const [email, setEmail] = useState('');
+  // const { data: userLoginMethod = '' } = useUserDetailsQuery({
+  //   select: (data) => data.userLoginMethod,
+  // });
 
-  const isUnderageFlowActive = route.params.isUnderageFlowActive;
+  // const isUnderageFlowActive = route.params.isUnderageFlowActive;
 
-  const isEmailMatch = useCallback((email: string) => {
-    const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
-    return emailRegex.test(email);
-  }, []);
+  // const isEmailMatch = useCallback((email: string) => {
+  //   const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
+  //   return emailRegex.test(email);
+  // }, []);
 
-  const hasLoggedInViaEmail = useMemo(() => {
-    return isEmailMatch(userLoginMethod);
-  }, [isEmailMatch, userLoginMethod]);
+  // const hasLoggedInViaEmail = useMemo(() => {
+  //   return isEmailMatch(userLoginMethod);
+  // }, [isEmailMatch, userLoginMethod]);
 
-  const eighteenthBirthday = useMemo(() => {
-    const birthDate = new Date(route.params.dobTs ?? Date.now());
-    const futureDate = new Date(birthDate);
-    futureDate.setFullYear(birthDate.getFullYear() + 18);
+  const onSaveEmail = () => {};
+  // const isUnderageFlowActive = route.params.isUnderageFlowActive;
+  // const eighteenthBirthday = useMemo(() => {
+  //   const birthDate = new Date(route.params.dobTs ?? Date.now());
+  //   const futureDate = new Date(birthDate);
+  //   futureDate.setFullYear(birthDate.getFullYear() + 18);
 
-    const day = String(futureDate.getDate()).padStart(2, '0');
-    const month = String(futureDate.getMonth() + 1).padStart(2, '0'); // Months are 0-based
-    const year = futureDate.getFullYear();
+  //   const day = String(futureDate.getDate()).padStart(2, '0');
+  //   const month = String(futureDate.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+  //   const year = futureDate.getFullYear();
 
-    return `${day}/${month}/${year}`;
-  }, [route.params.dobTs]);
+  //   return `${day}/${month}/${year}`;
+  // }, [route.params.dobTs]);
 
   const { data: ageBlocker } = useAppAssets({
     select: (data) => data.other['underage-blocker'],
   });
-  const onFocus = () => {
-    console.log('onFocus');
-    Keyboard.dismiss();
-    bottomSheetRef.current?.present();
-  };
-  const onSaveEmail = (email: string) => {
-    setEmail(email);
-    bottomSheetRef.current?.dismiss();
-  };
-
-  useEffect(() => {
-    if (hasLoggedInViaEmail) {
-      saveEmailInServer({ email: userLoginMethod });
-    }
-  }, [hasLoggedInViaEmail, saveEmailInServer, userLoginMethod]);
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
@@ -134,46 +116,10 @@ const AgeBlocker = ({ navigation, route }: Props) => {
                 <StyledText style={styles.infoTitleText} variant="h3">
                   Looks like you are under 18
                 </StyledText>
-                <View style={styles.infoText}>
-                  <StyledText style={styles.helperText}>
-                    {`Regulations don’t allow dating for users who are under 18.`}
-                  </StyledText>
-                  <Show
-                    when={!isUnderageFlowActive}
-                    fallback={
-                      <StyledText>
-                        But we can still find you friends under 18
-                      </StyledText>
-                    }
-                  >
-                    <StyledText style={styles.helperText}>
-                      {hasLoggedInViaEmail
-                        ? 'Share your email ID with us and we’ll send you a birthday wish and welcome you back on'
-                        : emailText}{' '}
-                      <StyledText style={{ color: colors.primary.yaleBlue }}>
-                        {eighteenthBirthday}! 🫶
-                      </StyledText>
-                    </StyledText>
-                  </Show>
-                </View>
+                <StyledText style={styles.helperText} variant="b1-m">
+                  {`Regulations don’t allow dating for users who are under 18, and you have previously created an under 18 account. `}
+                </StyledText>
               </View>
-              <Show
-                when={
-                  !hasLoggedInViaEmail && !isUnderageFlowActive && !isEmailSaved
-                }
-              >
-                <Pressable style={styles.input} onPress={onFocus}>
-                  <StyledText
-                    style={
-                      email.length > 0
-                        ? styles.inputText
-                        : styles.inputPlaceholder
-                    }
-                  >
-                    {email.length > 0 ? email : 'Add your email ID'}
-                  </StyledText>
-                </Pressable>
-              </Show>
             </View>
             <LinkText
               style={styles.tncText}

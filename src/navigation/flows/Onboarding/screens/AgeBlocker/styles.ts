@@ -15,7 +15,19 @@ const styles = StyleSheet.create({
     color: colors.typography.vampireBlack,
     textAlign: 'center',
   },
-  gif: { alignSelf: 'center', height: dimensions[15], width: dimensions[15] },
+  email: { textDecorationLine: 'underline' },
+  extraInfo: {
+    flexDirection: 'row',
+    gap: 4,
+    paddingBottom: 32,
+    paddingHorizontal: 20,
+  },
+  // gif: { alignSelf: 'center', height: dimensions[15], width: dimensions[15] },
+  gif: {
+    alignSelf: 'center',
+    height: dimensions[15],
+    width: dimensions[15],
+  },
   header: {
     flexDirection: 'row',
     gap: dimensions[3],
@@ -26,8 +38,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   helperText: { color: colors.typography.onyx, textAlign: 'center' },
+  infoIcon: { height: 12, transform: [{ scaleY: -1 }] },
   infoText: { gap: dimensions[3] },
   infoTitleText: { color: colors.typography.vampireBlack },
+  // helperText: { color: colors.typography.onyx, textAlign: 'center' },
+  // infoTitleText: { color: colors.typography.vampireBlack, textAlign: 'center' },
   infoWrap: { gap: dimensions[5] },
   input: {
     borderColor: colors.divider.dividerBlueDiv,

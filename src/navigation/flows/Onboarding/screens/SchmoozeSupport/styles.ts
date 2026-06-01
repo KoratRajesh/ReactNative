@@ -14,8 +14,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: dimensions[4],
   },
+  bottonInfo: { color: colors.typography.onyx, flex: 1 },
   dobViewWrap: {
     gap: dimensions[4],
+  },
+  dobWrapper: { gap: dimensions[2.5] },
+  extraInfo: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+    paddingBottom: dimensions[11],
+    paddingHorizontal: dimensions[5],
   },
   infoIcon: { transform: [{ scaleY: -1 }] },
   insideWrap: {
