@@ -389,6 +389,7 @@ const SubscriptionBalanceNudges = ({
         product: groupType,
         other_product: otherKeys.join(','),
         is_ai_for_profile_visible: isAiProfileAvailable,
+        eligible_for_ai_for_profile: aiProfileAssistantAvailable,
       },
     });
     navigateToPricing({ groupType: groupType });

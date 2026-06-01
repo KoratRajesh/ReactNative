@@ -379,4 +379,6 @@ export enum EventEnum {
 
   ReligiousBeliefsBS = 'Religious Beliefs BS',
   EditProfileMore = 'Edit Profile - More',
+  //
+  SchmoozeSuccessScreen = 'Schmooze Success Screen',
 }

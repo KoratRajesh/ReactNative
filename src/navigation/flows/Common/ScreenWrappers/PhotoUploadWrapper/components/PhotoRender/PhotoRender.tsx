@@ -195,6 +195,13 @@ RenderCardProps) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
       eventName: 'Add Photo',
+      properties: {
+        //is_profile_verified,
+        // is_ai_for_profile_purchased,
+        //eligible_for_ai_for_profile: true / false
+        // is_ai_tag_on_photos_visible: yes/no
+        // photos : no. of photos uploaded
+      },
     });
     onPressPlusBotton();
   };

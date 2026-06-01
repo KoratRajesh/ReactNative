@@ -24,7 +24,7 @@ const SchmoozedYouWithAIProfileModal = ({
 }: Props) => {
   useEffect(() => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchSuccessScreen,
+      eventType: EventEnum.SchmoozeSuccessScreen,
       eventName: 'AI for Profile Nudge Appeared',
       properties: {
         photos: totalPhotos,
@@ -35,7 +35,7 @@ const SchmoozedYouWithAIProfileModal = ({
 
   const onPress = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchSuccessScreen,
+      eventType: EventEnum.SchmoozeSuccessScreen,
       eventName: 'AI for Profile Nudge Clicked',
       properties: {
         photos: totalPhotos,

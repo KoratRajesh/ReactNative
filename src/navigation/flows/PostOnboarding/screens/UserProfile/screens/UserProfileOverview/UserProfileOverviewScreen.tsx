@@ -680,6 +680,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             !isAiProfileLifetime && aiProfileAssistantAvailable,
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           balance_unit: 'seconds',
+          eligible_for_ai_for_profile: aiProfileAssistantAvailable,
         },
       });
     }

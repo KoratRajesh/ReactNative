@@ -98,6 +98,8 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
         is_ai_tag_on_prompt_visible: aiPromptVisible,
+        // eligible_for_ai_for_profile: eligibleForAiForProfile
+        // is_ai_tag_on_photos_visible
       },
     });
     navigation.navigate('UserProfile', {
