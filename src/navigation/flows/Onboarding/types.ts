@@ -1,6 +1,7 @@
 import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Dispatch, SetStateAction } from 'react';
+import { IntroOptionType } from './screens/SchmoozeIntroGuide/types';
 
 export interface Props {
   onComplete: () => void;
@@ -122,4 +123,8 @@ export type OnboardingFlowStackParamList = {
   MatchMakerOnboardingChat: {
     type: 'about_me' | 'ideal_match';
   };
+  SchmoozeIntroGuideStories: {
+    initial: IntroOptionType;
+  };
+  SchmoozeIntroGuide: undefined;
 };

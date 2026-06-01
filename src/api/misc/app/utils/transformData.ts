@@ -454,6 +454,7 @@ const transformInitData = (rawData: Init_Raw) => {
       hasTriedAiCompanion: rawData.user_app_config.hasTriedAiCompanion ?? false,
       hasAiCompanionNudgeCtaClicked:
         rawData.user_app_config.hasAiCompanionNudgeCtaClicked ?? false,
+      showNavIntro: rawData.user_app_config.showNavIntro ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

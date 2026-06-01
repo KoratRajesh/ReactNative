@@ -43,7 +43,7 @@ const VoiceInputScreen = ({ navigation, route }: Props) => {
       if (userData?.flowName === FlowName.LOW_EFFORT) {
         navigation.navigate('AppIntroVideo');
       } else {
-        navigation.navigate('SchmoozeIntro');
+        navigation.navigate('SchmoozeIntroGuide');
       }
     }
   }, [navigation, type, userData?.flowName]);

@@ -38,6 +38,7 @@ import { PreferenceTypes } from './screens/Preferences/types';
 import { Profile } from '@api/v3/matches/types';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import { SectionType } from '@api/v1';
+import { IntroOptionType } from './screens/IntroGuide/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -449,6 +450,10 @@ type PostOnboardingFlowStackParamList = {
     recipients: MemeShareCaptionRecipient[];
     onSubmit: () => void;
   };
+  IntroGuideStories: {
+    initial: IntroOptionType;
+  };
+  IntroGuide: undefined;
 };
 
 export interface MemeShareCaptionMeme {

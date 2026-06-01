@@ -37,6 +37,8 @@ import {
   SchmoozerScreen,
   VoiceInputScreen,
   WatchlistPreferencesScreen,
+  SchmoozeIntroGuide,
+  SchmoozeIntroGuideStories,
 } from './screens';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -515,6 +517,15 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={AddPromptsScreen}
               name="AddPrompts"
+            />
+            <OnboardingFlowStack.Screen
+              component={SchmoozeIntroGuide}
+              name="SchmoozeIntroGuide"
+            />
+            <OnboardingFlowStack.Screen
+              component={SchmoozeIntroGuideStories}
+              name="SchmoozeIntroGuideStories"
+              options={{ animation: 'none' }}
             />
             <OnboardingFlowStack.Screen
               component={SchmoozeIntroScreen}

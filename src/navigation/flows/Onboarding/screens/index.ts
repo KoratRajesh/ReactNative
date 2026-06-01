@@ -55,3 +55,5 @@ export { default as PromptsScreen } from './Prompts';
 export { default as SchmoozeIntroScreen } from './SchmoozeIntro';
 export { default as VoiceInputScreen } from './VoiceInputScreen';
 export { default as MatchMakerOnboardingChatScreen } from './MatchMakerChat';
+export { default as SchmoozeIntroGuide } from './SchmoozeIntroGuide/SchmoozeIntroGuide';
+export { default as SchmoozeIntroGuideStories } from './SchmoozeIntroGuideStories/SchmoozeIntroGuideStories';

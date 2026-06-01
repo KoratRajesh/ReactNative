@@ -58,6 +58,8 @@ import {
   ProfileCompletionScreen,
   MatchMakerProfileChatScreen,
   MemeShareCaptionScreen,
+  IntroGuide,
+  IntroGuideStories,
 } from './screens';
 
 import {
@@ -585,6 +587,14 @@ const screenConfig = [
   {
     name: 'MemeShareCaption',
     component: MemeShareCaptionScreen,
+  },
+  {
+    name: 'IntroGuideStories',
+    component: IntroGuideStories,
+  },
+  {
+    name: 'IntroGuide',
+    component: IntroGuide,
   },
 ] as const;
 

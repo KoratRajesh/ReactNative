@@ -124,7 +124,8 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const openSchmoozeGuide = async () => {
-    navigation.navigate('ChatMatchGuide', { screen: 'global' });
+    navigation.navigate('IntroGuide');
+    // navigation.navigate('ChatMatchGuide', { screen: 'global' });
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
       eventName: 'Pressed Schmooze guide',

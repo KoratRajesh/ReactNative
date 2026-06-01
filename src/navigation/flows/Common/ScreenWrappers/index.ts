@@ -8,3 +8,5 @@ export { default as PhotoUploadWrapper } from './PhotoUploadWrapper';
 export { default as ProfessionWrapper } from './Profession';
 export { default as RejectedPhotoWrapper } from './RejectedPhotoWrapper';
 export { default as VoiceInputWrapper } from './VoiceInputWrapper';
+export { default as IntroGuideWrapper } from './IntroGuideWrapper/IntroGuideWrapper';
+export { default as IntroGuideStoriesWrapper } from './IntroGuideStoriesWrapper/IntroGuideStoriesWrapper';

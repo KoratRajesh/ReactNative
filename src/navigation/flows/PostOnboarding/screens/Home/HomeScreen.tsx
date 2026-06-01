@@ -66,10 +66,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Constants from 'expo-constants';
 import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenIntervention/EditProfileHiddenIntervention';
 import { InitData } from '@types';
-import { Modal } from 'react-native';
+import { Modal, Animated } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
 import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { TabBarVisibilityProvider } from './providers/TabBarVisibilityProvider';
@@ -80,6 +81,8 @@ import { getPostById } from '@api';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from './styles';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -93,6 +96,11 @@ const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const HomeScreen = ({ navigation }: Props) => {
+  const [isNavIntroFinished, setIsNavIntroFinished] = useState(false);
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+  const slideAnim = useRef(new Animated.Value(150)).current;
+  const { bottom } = useSafeAreaInsets();
+
   useSwipeableMemesListener({
     onDataChange: (data) => {
       if (data) {
@@ -905,9 +913,21 @@ const HomeScreen = ({ navigation }: Props) => {
                 initialRouteName="MemeSwipe"
                 // sceneContainerStyle={styles.wrapper}
                 screenOptions={tabBarOptions}
-                tabBar={(props) => (
-                  <TabBar {...(props as unknown as TabBarProps)} />
-                )}
+                tabBar={(props) =>
+                  userAppConfig?.showNavIntro === true ? (
+                    <Animated.View
+                      pointerEvents="box-none"
+                      style={[
+                        styles.introWrap,
+                        { transform: [{ translateY: slideAnim }] },
+                      ]}
+                    >
+                      <TabBar {...(props as unknown as TabBarProps)} />
+                    </Animated.View>
+                  ) : (
+                    <TabBar {...(props as unknown as TabBarProps)} />
+                  )
+                }
               >
                 <HomeScreenTabs.Screen
                   component={MemeSwipeScreen}
@@ -937,9 +957,21 @@ const HomeScreen = ({ navigation }: Props) => {
                 initialRouteName="MemeSwipe"
                 // sceneContainerStyle={styles.wrapper}
                 screenOptions={tabBarOptions}
-                tabBar={(props) => (
-                  <TabBar {...(props as unknown as TabBarProps)} />
-                )}
+                tabBar={(props) =>
+                  userAppConfig?.showNavIntro === true ? (
+                    <Animated.View
+                      pointerEvents="box-none"
+                      style={[
+                        styles.introWrap,
+                        { transform: [{ translateY: slideAnim }] },
+                      ]}
+                    >
+                      <TabBar {...(props as unknown as TabBarProps)} />
+                    </Animated.View>
+                  ) : (
+                    <TabBar {...(props as unknown as TabBarProps)} />
+                  )
+                }
               >
                 <HomeScreenTabs.Screen
                   component={MemeSwipeScreen}
@@ -962,6 +994,39 @@ const HomeScreen = ({ navigation }: Props) => {
                 />
               </HomeScreenTabs.Navigator>
             )}
+            {userAppConfig?.showNavIntro === true && !isNavIntroFinished ? (
+              <Animated.View
+                style={[
+                  styles.introWrap,
+                  { opacity: fadeAnim, paddingBottom: bottom },
+                ]}
+              >
+                <AnimatedLottieView
+                  autoPlay
+                  loop={false}
+                  resizeMode="cover"
+                  source={require('@lottie/intro-guide/nav-intro.json')}
+                  style={styles.introLottie}
+                  onAnimationFinish={() => {
+                    Animated.parallel([
+                      Animated.timing(fadeAnim, {
+                        toValue: 0,
+                        duration: 800,
+                        useNativeDriver: true,
+                      }),
+                      Animated.timing(slideAnim, {
+                        toValue: 0,
+                        duration: 800,
+                        useNativeDriver: true,
+                      }),
+                    ]).start(() => {
+                      setIsNavIntroFinished(true);
+                      mutateAsync({ showNavIntro: false });
+                    });
+                  }}
+                />
+              </Animated.View>
+            ) : null}
           </ScreenFrame>
         </TabBarVisibilityProvider>
         <BottomSheet
