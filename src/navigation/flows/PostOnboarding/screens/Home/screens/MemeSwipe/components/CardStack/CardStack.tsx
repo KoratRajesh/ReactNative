@@ -293,11 +293,17 @@ const MemoizedCard = memo(
       longPressHandler,
       setTotalPlayBackTime,
     } = handlers;
-    const { enableAfterDelay, isSwipeDisabled, renderedCard } = useMemo(() => {
+    const {
+      enableAfterDelay,
+      isSwipeDisabled,
+      renderedCard,
+      isDoubleTapDisabled,
+    } = useMemo(() => {
       let enableAfterDelay = false;
       let isSwipeDisabled =
         memeExhaustBucketList.includes(itemData.bucket) || index !== 0;
       let renderedCard: ReactNode;
+      let isDoubleTapDisabled = true;
 
       switch (itemData.bucket) {
         case 'two_x_memes_exhausted':
@@ -461,6 +467,7 @@ const MemoizedCard = memo(
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';
+          isDoubleTapDisabled = false;
           renderedCard = (
             <MemeCard
               data={itemData as MemeSwipeableItem}
@@ -481,7 +488,12 @@ const MemoizedCard = memo(
           break;
       }
 
-      return { enableAfterDelay, isSwipeDisabled, renderedCard };
+      return {
+        enableAfterDelay,
+        isSwipeDisabled,
+        renderedCard,
+        isDoubleTapDisabled,
+      };
     }, [
       itemData,
       index,
@@ -519,7 +531,7 @@ const MemoizedCard = memo(
         enableAfterDelay={enableAfterDelay}
         isEnabled={!isSwipeDisabled}
         isFirstCard={isFirstCard}
-        isRelateDisabled={hideButtons}
+        isRelateDisabled={hideButtons || isDoubleTapDisabled}
         position={index}
         totalCards={maxRenderedCardsCount}
         xCutoff={X_CUTOFF}

@@ -9,7 +9,7 @@ import type { Props } from './types';
 import { ReplyButtonView } from '../..';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+// import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 
 const PhotoDumpField = ({
   data,
@@ -71,7 +71,7 @@ const PhotoDumpField = ({
     }
   };
 
-  const { data: userData } = useUserDetailsQuery();
+  /*const { data: userData } = useUserDetailsQuery();
   const hasPhotos = useMemo(() => {
     return (
       (userData?.userMedia ?? []).filter(
@@ -87,7 +87,7 @@ const PhotoDumpField = ({
       !isAiProfileLifetime &&
       data.length > 2 &&
       (userData?.userMedia ?? []).length < 4) ||
-    !hasPhotos;
+    !hasPhotos;*/
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
@@ -150,7 +150,8 @@ const PhotoDumpField = ({
           variant={variant}
         />
       </Show>
-      <Show when={photos.length + (showAiPhotoNudge ? 1 : 0) > 1}>
+      <Show when={photos.length > 1}>
+        {/* <Show when={photos.length + (showAiPhotoNudge ? 1 : 0) > 1}> */}
         <View style={styles.paginationBWrap}>
           {photos.map((item, i) => (
             <View
@@ -166,7 +167,7 @@ const PhotoDumpField = ({
               }
             />
           ))}
-          <Show when={!!showAiPhotoNudge}>
+          {/* <Show when={!!showAiPhotoNudge}>
             <View
               key="nudge-dot"
               style={
@@ -179,7 +180,7 @@ const PhotoDumpField = ({
                   : styles.gDot
               }
             />
-          </Show>
+          </Show> */}
         </View>
       </Show>
     </View>
