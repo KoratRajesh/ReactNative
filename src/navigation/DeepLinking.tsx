@@ -73,11 +73,11 @@ const DeepLinking = ({ children }: Props) => {
 
   const getSessionData = useCallback(
     (now: number) => {
-      const lastTime = routeNameRef.current.time;
+      const lastTime = routeNameRef.current?.time || 0;
       const elapsedSinceLastUpdate =
         lastTime > 0 ? Math.max(0, now - lastTime) : 0;
       const currentRoute = navigationRef.current?.getCurrentRoute();
-      const screenName = currentRoute?.name || routeNameRef.current.name;
+      const screenName = currentRoute?.name || routeNameRef.current?.name || '';
 
       const prevDataStr =
         primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
@@ -88,18 +88,26 @@ const DeepLinking = ({ children }: Props) => {
         //
       }
 
-      const prevMap = prevData?.timeSplitMap ?? {};
-      const prevScreenTime = prevMap[screenName] ?? 0;
+      const prevMap =
+        typeof prevData?.timeSplitMap === 'object' &&
+        prevData?.timeSplitMap !== null
+          ? prevData.timeSplitMap
+          : {};
+      const prevScreenTime = screenName
+        ? Number(prevMap[screenName as string]) || 0
+        : 0;
       const newScreenTime = prevScreenTime + elapsedSinceLastUpdate;
 
       const totalTime = (prevData?.totalTime ?? 0) + elapsedSinceLastUpdate;
       const timeSplitMap: Record<string, number> = {
         ...prevMap,
       };
-      if (screenName) {
+      if (screenName && typeof screenName === 'string') {
         timeSplitMap[screenName] = newScreenTime;
       }
-      delete timeSplitMap[''];
+      if ('' in timeSplitMap) {
+        delete timeSplitMap[''];
+      }
 
       const sessionStartTime =
         primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ?? now;
@@ -251,12 +259,12 @@ const DeepLinking = ({ children }: Props) => {
   const onStateChange = useCallback(async () => {
     queryClient.setQueryData(QueryKeyGenerator.NavigationState(), {
       state: {
-        ...navigationRef.current.getState(),
+        ...(navigationRef.current?.getState() || {}),
       },
     });
     const sessionId = AnalyticsManager.sessionId;
     const previousRouteName = routeNameRef.current?.name;
-    const currentRouteName = navigationRef.current.getCurrentRoute()?.name;
+    const currentRouteName = navigationRef.current?.getCurrentRoute()?.name;
 
     // currenly used for schmoozed you tab visit, since we need to read it on component mount, currentRouteName will give previous route name
     primitiveStorage.set(
@@ -267,7 +275,7 @@ const DeepLinking = ({ children }: Props) => {
     if (previousRouteName !== currentRouteName) {
       recordScreenDisappeared();
       if (currentRouteName) recordScreenAppeared(currentRouteName);
-      const lastTime = routeNameRef.current?.time;
+      const lastTime = routeNameRef.current?.time || 0;
       const timeOnLastScreen =
         lastTime > 0 ? Math.max(0, new Date().getTime() - lastTime) : 0;
       const prevData =
@@ -278,19 +286,25 @@ const DeepLinking = ({ children }: Props) => {
       } catch (e) {
         //
       }
-      const prevMap = prevDataObj?.timeSplitMap ?? {};
-      const prevTime = prevMap[previousRouteName];
-      const newTime = prevTime ? prevTime + timeOnLastScreen : timeOnLastScreen;
+      const prevMap =
+        typeof prevDataObj?.timeSplitMap === 'object' &&
+        prevDataObj?.timeSplitMap !== null
+          ? prevDataObj.timeSplitMap
+          : {};
+      const prevTime = previousRouteName
+        ? Number(prevMap[previousRouteName as string]) || 0
+        : 0;
+      const newTime = prevTime + timeOnLastScreen;
       const newTimeSplitMap: Record<string, number> = { ...prevMap };
-      if (previousRouteName) {
+      if (previousRouteName && typeof previousRouteName === 'string') {
         newTimeSplitMap[previousRouteName] = newTime;
       }
-      delete newTimeSplitMap[''];
+      if ('' in newTimeSplitMap) {
+        delete newTimeSplitMap[''];
+      }
       const newData = {
         sessionId,
-        totalTime: prevDataObj?.totalTime
-          ? prevDataObj.totalTime + timeOnLastScreen
-          : timeOnLastScreen,
+        totalTime: (Number(prevDataObj?.totalTime) || 0) + timeOnLastScreen,
         timeSplitMap: newTimeSplitMap,
         latestScreen: currentRouteName,
       };
