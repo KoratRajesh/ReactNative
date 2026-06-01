@@ -1118,19 +1118,21 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (!config || !user) return;
     // 1. Check if user has finished their first match reaction
-    if (
-      !config.firstSchmoozedYou?.reaction &&
-      !config.firstSchmoozedYou?.matchId
-    ) {
-      return;
-    }
+    // if (
+    //   !config.firstSchmoozedYou?.reaction &&
+    //   !config.firstSchmoozedYou?.matchId
+    // ) {
+    //   return;
+    // }
     // 2. Do not show on D0
-    if ((config.activityDateSet?.length ?? 1) - 1 === 0) return;
+    const daysSinceSignup = (config.activityDateSet?.length ?? 1) - 1;
+    if (daysSinceSignup === 0) return;
     // 3. Skip if they already skipped today
-    if (config.skippedNudgeCardDate === new Date().toISOString().split('T')[0])
-      return;
+    const skippedDate = config.skippedNudgeCardDate;
+    const today = new Date().toISOString().split('T')[0];
+    if (skippedDate === today) return;
     // 4. Show only on the 2nd meme swipe
-    if (MemeSwipeCountManager.swipeCount !== 2) return;
+    if (MemeSwipeCountManager.swipeCount < 2) return;
     // 5. Determine target bucket lazily
     let targetBucket = '';
     let targetId = 0;
@@ -1138,11 +1140,11 @@ const PostOnboardingFlow = () => {
     if (!user.languages || user.languages.length === 0) {
       targetBucket = 'language_nudge_card';
       targetId = -201;
-    } else if (!user.smokingHabit) {
-      targetBucket = 'smoking_nudge_card';
-      targetId = -202;
     } else if (!user.drinkingHabit) {
       targetBucket = 'drinking_nudge_card';
+      targetId = -202;
+    } else if (!user.smokingHabit) {
+      targetBucket = 'smoking_nudge_card';
       targetId = -203;
     } else if (!user.religiousBelief) {
       targetBucket = 'religion_nudge_card';

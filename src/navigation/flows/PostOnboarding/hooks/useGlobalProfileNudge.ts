@@ -58,7 +58,7 @@ export const useGlobalProfileNudge = () => {
         if (flow === 'profilerec') {
           profilerecReactionCount += 1;
           if (profilerecReactionCount < 3) {
-            return; // Skip if less than 3 reactions
+            // return; // Skip if less than 3 reactions
           }
         }
         // 3. Trigger Nudge

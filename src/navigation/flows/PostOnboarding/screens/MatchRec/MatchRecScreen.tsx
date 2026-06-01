@@ -508,6 +508,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     log2xProfileEvent('Paywall BS Opened');
   }, [log2xProfileEvent]);
   const [action, setAction] = useState<MatchReaction | ''>('');
+  const actionOnU2 = useRef<string>('');
   const onPressGetTwoXProfiles = useCallback(() => {
     log2xProfileEvent('Clicked Buy CTA on Paywall BS');
     setIsGet2xModalVisible(false);
@@ -646,13 +647,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       queryClient.setQueryData(QueryKeyGenerator.WidgetData(), () => {
         return { ...matchData };
       });
-      const isContinuousShortcutFlow = !!getNextShortcutProfile();
-      if (action === 'schmooze' && !isContinuousShortcutFlow) {
-        DeviceEventEmitter.emit('onProfileSchmoozed', {
-          flow: flowName || 'profilerec',
-          otherUserProfile: localMatchData?.otherUserProfile,
-        });
-      }
 
       // check for verification nudges
       if (shouldNudgeToVerify) {
@@ -690,9 +684,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
 
   const navigateBack = useCallback(() => {
+    if (actionOnU2.current === 'schmooze' && !getNextShortcutProfile()) {
+      DeviceEventEmitter.emit('onProfileSchmoozed', {
+        flow: flowName || 'profilerec',
+        otherUserProfile: localMatchData?.otherUserProfile,
+      });
+    }
     const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
     navigation.dispatch(StackActions.pop(stepsToGoBack));
-  }, [navigation, route.params.parent]);
+  }, [
+    flowName,
+    getNextShortcutProfile,
+    localMatchData?.otherUserProfile,
+    navigation,
+    route.params.parent,
+  ]);
 
   const openEditProfile = useCallback(() => {
     navigateBack();
@@ -1530,6 +1536,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       setAction(type);
+      actionOnU2.current = type;
       if (config && localMatchData) {
         primitiveStorage.set(
           MetaInfoStorageKeys.LatestReactionOnMatchRec,
