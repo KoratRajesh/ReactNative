@@ -3,7 +3,7 @@ import {
   PrimaryButton,
   ScreenFrame,
   StyledText,
-  VideoContent,
+  // VideoContent,
 } from '@components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { View } from 'react-native';
@@ -14,8 +14,8 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { VideoPlayer } from 'expo-video';
-import { useEffect, useRef } from 'react';
+import { VideoView, useVideoPlayer, VideoPlayer } from 'expo-video';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import type { Props } from './types';
@@ -28,7 +28,7 @@ const OVERLAY = [
 ];
 
 const FUEScreen = ({ navigation }: Props) => {
-  const videoRef = useRef<VideoPlayer>(null);
+  // const videoRef = useRef<VideoPlayer>(null);
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[20]),
@@ -78,18 +78,77 @@ const FUEScreen = ({ navigation }: Props) => {
     });
   };
 
+  const [showVideo, setShowVideo] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (attempt >= 5) return; // Max 5 attempts
+
+    const timer = setTimeout(() => {
+      setShowVideo(true);
+      setAttempt((prev) => prev + 1);
+    }, 4300); // Wait 300ms before mounting
+
+    return () => clearTimeout(timer);
+  }, [attempt]);
+
+  const videoAsset = useMemo(
+    () => require('@assets/videos/intro-vibing.mp4'),
+    []
+  );
+
+  const tmpPlayer = useVideoPlayer(videoAsset, (p) => {
+    p.loop = true;
+    p.muted = true;
+  });
+  useEffect(() => {
+    if (!tmpPlayer) return;
+
+    const sub = tmpPlayer.addListener('statusChange', ({ status }) => {
+      if (status === 'readyToPlay') {
+        try {
+          tmpPlayer.play();
+        } catch {
+          // ignore
+        }
+      }
+    });
+
+    return () => {
+      sub.remove();
+      try {
+        tmpPlayer.pause();
+      } catch {
+        // ignore
+      }
+    };
+  }, [tmpPlayer]);
+
   return (
     <ScreenFrame colors={gradients.primaryBlack} screenName="Landing Page">
       <View style={styles.wrapper}>
-        <VideoContent
-          ref={videoRef}
-          muted
-          repeat
-          contentFit={'cover'}
-          paused={false}
-          source={require('@assets/videos/intro-vibing.mp4')}
+        {showVideo ? (
+          <VideoView
+            contentFit="cover"
+            nativeControls={false}
+            player={tmpPlayer}
+            style={styles.videoView}
+          />
+        ) : (
+          <View style={styles.videoView} />
+        )}
+        {/* <VideoView
+          contentFit="cover"
+          nativeControls={false}
+          player={tmpPlayer}
           style={styles.videoView}
-        />
+        /> */}
+        {/* <VideoView
+          contentFit="cover"
+          nativeControls={false}
+          player={player}
+          style={styles.videoView}
+        /> */}
         <View style={[styles.infoWrapper, wrapperStyles]}>
           <LinearGradient
             colors={OVERLAY}

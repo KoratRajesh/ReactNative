@@ -59,7 +59,7 @@ const MemeCard = ({
   onRelatePress,
 }: Props) => {
   const isVideo = data.type === 'video';
-  const videoRef = useRef<VideoRef>(null);
+  // const videoRef = useRef<VideoRef>(null);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
@@ -273,7 +273,7 @@ const MemeCard = ({
             </Show>
             {!isVideo || (isVideo && !autoPlayDisabled) ? (
               <CardContent
-                ref={videoRef}
+                // ref={videoRef}
                 // blurhash={data.blurhash}
                 contentUrl={data.contentUrl}
                 isFirst={isFirst}
@@ -281,6 +281,7 @@ const MemeCard = ({
                 isVideo={isVideo}
                 setTotalPlayBackTime={setTotalPlayBackTime}
                 shouldPlayVideo={isFirst ? !autoPlayDisabled : false}
+                thumbnailUrl={data.thumbnailUrl}
               />
             ) : (
               <FastImage

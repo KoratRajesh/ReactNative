@@ -6,17 +6,18 @@ import {
   HighlightedText,
   OutlinedText,
   StyledText,
-  VideoContent,
 } from '@components';
 import { colors } from '@foundation';
 import { useBehaviourScore } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import GradientProgressRing from '../GradientProgressRing';
 import styles from './styles';
 import { Props } from './types';
+
+import { useVideoPlayer, VideoView } from 'expo-video';
 
 const UniDirectionalSwipeDetected = ({
   title,
@@ -45,17 +46,73 @@ const UniDirectionalSwipeDetected = ({
     });
   }, []);
 
+  const player = useVideoPlayer(
+    require('@assets/videos/behaviour-score/swipe-meme.mp4'),
+    (p) => {
+      p.loop = true;
+      p.muted = true;
+    }
+  );
+
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (player) {
+      try {
+        if (isMounted.current) {
+          player.play();
+        }
+      } catch (e) {
+        console.warn('Play failed', e);
+      }
+
+      const subscription = player.addListener('statusChange', ({ status }) => {
+        if (status === 'readyToPlay' && isMounted.current) {
+          try {
+            player.play();
+          } catch (e) {
+            console.warn('Play on ready failed', e);
+          }
+        }
+      });
+
+      return () => {
+        subscription.remove();
+        try {
+          player.pause();
+        } catch {
+          //
+        }
+      };
+    }
+  }, [player]);
+
+  const onVideoLayout = () => {
+    if (player && isMounted.current) {
+      try {
+        player.play();
+      } catch (e) {
+        console.warn('Play on layout failed', e);
+      }
+    }
+  };
+
   return (
     <Pressable style={styles.outerWrapper} onPress={onTapOutside}>
       <View style={styles.contentWrapper}>
         <View>
-          <VideoContent
-            muted
-            repeat
+          <VideoView
             contentFit="cover"
-            paused={false}
-            source={require('@assets/videos/behaviour-score/swipe-meme.mp4')}
+            nativeControls={false}
+            player={player}
             style={styles.mediaStyle}
+            onLayout={onVideoLayout}
           />
           <View style={styles.timerWrapper}>
             <CircularTimer

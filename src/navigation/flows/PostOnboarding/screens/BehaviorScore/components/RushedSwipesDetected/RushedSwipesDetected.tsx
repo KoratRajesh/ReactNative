@@ -5,17 +5,18 @@ import {
   CircularTimer,
   OutlinedText,
   StyledText,
-  VideoContent,
 } from '@components';
 import { colors } from '@foundation';
 import { useBehaviourScore } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import GradientProgressRing from '../GradientProgressRing';
 import styles from './styles';
 import { Props } from './types';
+import { Asset } from 'expo-asset';
+import { useVideoPlayer, VideoView } from 'expo-video';
 
 const RushedSwipesDetected = ({
   onClose,
@@ -41,16 +42,68 @@ const RushedSwipesDetected = ({
     });
   }, []);
 
+  const videoAsset = useMemo(
+    () =>
+      Asset.fromModule(require('@assets/videos/behaviour-score/stop-meme.mp4')),
+    []
+  );
+
+  const player = useVideoPlayer(videoAsset, (p) => {
+    p.loop = true;
+    p.muted = true;
+  });
+
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (player) {
+      // Force settings again to be sure
+      player.loop = true;
+      player.muted = true;
+
+      try {
+        if (isMounted.current) {
+          player.play();
+        }
+      } catch (e) {
+        console.warn('Play failed', e);
+      }
+
+      const subscription = player.addListener('statusChange', ({ status }) => {
+        if (status === 'readyToPlay' && isMounted.current) {
+          try {
+            player.play();
+          } catch (e) {
+            console.warn('Play on ready failed', e);
+          }
+        }
+      });
+
+      return () => {
+        subscription.remove();
+        try {
+          player.pause();
+        } catch {
+          //
+        }
+      };
+    }
+  }, [player]);
+
   return (
     <Pressable style={styles.outerWrapper} onPress={onTapOutside}>
       <View style={styles.contentWrapper}>
         <View>
-          <VideoContent
-            muted
-            repeat
+          <VideoView
             contentFit="cover"
-            paused={false}
-            source={require('@assets/videos/behaviour-score/stop-meme.mp4')}
+            nativeControls={false}
+            player={player}
             style={styles.mediaStyle}
           />
           <View style={styles.timerWrapper}>
