@@ -2,7 +2,6 @@ import {
   ArrowIcon,
   BackWithShaftIcon,
   DeleteIcon,
-  Divider,
   LoadingModal,
   PrimaryButton,
   ScreenFrame,
@@ -15,7 +14,7 @@ import styles from './styles';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
-import { Footer, TextArea, NoGoodMatchesActionCard } from '../../Components';
+import { Footer, TextArea } from '../../Components';
 import { useEffect, useRef, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import {
@@ -127,37 +126,37 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const onPressSearch = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.DeleteAccountScreen,
-      eventName: 'CTA Click',
-      properties: {
-        reason_of_deletion: reason,
-        cta_shown: 'Matchmaker, People Finder',
-        cta_clicked: 'People Finder',
-      },
-    });
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Home', params: { screen: 'AiSearch' } }],
-    });
-  };
+  // const onPressSearch = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.DeleteAccountScreen,
+  //     eventName: 'CTA Click',
+  //     properties: {
+  //       reason_of_deletion: reason,
+  //       cta_shown: 'Matchmaker, People Finder',
+  //       cta_clicked: 'People Finder',
+  //     },
+  //   });
+  //   navigation.reset({
+  //     index: 0,
+  //     routes: [{ name: 'Home', params: { screen: 'AiSearch' } }],
+  //   });
+  // };
 
-  const onPressMatchmaker = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.DeleteAccountScreen,
-      eventName: 'CTA Click',
-      properties: {
-        reason_of_deletion: reason,
-        cta_shown: 'Matchmaker, People Finder',
-        cta_clicked: 'Matchmaker',
-      },
-    });
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Home', params: { screen: 'Meet' } }],
-    });
-  };
+  // const onPressMatchmaker = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.DeleteAccountScreen,
+  //     eventName: 'CTA Click',
+  //     properties: {
+  //       reason_of_deletion: reason,
+  //       cta_shown: 'Matchmaker, People Finder',
+  //       cta_clicked: 'Matchmaker',
+  //     },
+  //   });
+  //   navigation.reset({
+  //     index: 0,
+  //     routes: [{ name: 'Home', params: { screen: 'Meet' } }],
+  //   });
+  // };
 
   const realm = useRealm();
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
@@ -263,7 +262,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             >
               {type === 'NO_GOOD_MATCHES' ? (
                 <View>
-                  <NoGoodMatchesActionCard
+                  {/* <NoGoodMatchesActionCard
                     onPressMatchmaker={onPressMatchmaker}
                     onPressSearch={onPressSearch}
                   />
@@ -275,11 +274,12 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                     <View style={{ flex: 1 }}>
                       <Divider color={colors.divider.dividerBlueDiv} />
                     </View>
-                  </View>
+                  </View> */}
                   <View style={{ gap: 24 }}>
                     <View style={{ gap: 12 }}>
                       <StyledText style={{ textAlign: 'center' }} variant="h3">
-                        You can also help us improve?
+                        {/* You can also help us improve? */}
+                        Help us improve?
                       </StyledText>
                       <StyledText style={styles.onyxText}>
                         Please share any details that can help us understand
