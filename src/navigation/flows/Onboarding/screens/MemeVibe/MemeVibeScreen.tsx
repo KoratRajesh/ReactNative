@@ -5,7 +5,8 @@ import type { Props } from './types';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
   const navigateToLanguageScreen = () => {
-    navigation.navigate('MemeLanguage');
+    // navigation.navigate('MemeLanguage');
+    navigation.navigate('Prompts');
   };
 
   useEffect(() => {

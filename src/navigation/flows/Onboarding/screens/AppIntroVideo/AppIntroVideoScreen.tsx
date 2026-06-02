@@ -211,6 +211,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
             borderColor={colors.common.transparent}
             color={colors.primary.yaleBlue}
             progress={progress * 100}
+            rememberProgress={false}
             variant="md"
           />
           {isAduser ? (

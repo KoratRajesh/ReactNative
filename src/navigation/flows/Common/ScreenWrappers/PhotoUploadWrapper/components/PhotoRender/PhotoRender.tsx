@@ -31,7 +31,7 @@ import {
 import { useSharedValue } from 'react-native-reanimated';
 import { styles } from './styles';
 
-import { FlowName } from '@api/v1/auth/types';
+// import { FlowName } from '@api/v1/auth/types';
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual, getAge } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -62,9 +62,9 @@ const PhotoRender = ({
     select: (data) => data.other['user-placeholder'],
   });
   const { data: userData } = useUserDetailsQuery();
-  const isAdUser =
-    userData?.flowName === FlowName.EXPLORE_MODE ||
-    userData?.flowName === FlowName.LOW_EFFORT;
+  const isAdUser = false;
+  // userData?.flowName === FlowName.EXPLORE_MODE ||
+  // userData?.flowName === FlowName.LOW_EFFORT;
   const genderMap = new Map([
     ['Male', photoPlaceholders?.male],
     ['Female', photoPlaceholders?.female],
@@ -98,6 +98,10 @@ const PhotoRender = ({
     )
   );
   const initialPositionRef = useRef<Positions>(positions.value);
+  // Track UUID keys to detect actual card add/remove vs. just isLoading toggle
+  const knownUuidKeysRef = useRef<string>(
+    finalSetOfImages.map((i) => i.uuid).join(',')
+  );
 
   const shuffleImages = useCallback(
     (newPositions: Positions) => {
@@ -139,8 +143,7 @@ const PhotoRender = ({
   //   onPressPlusBotton();
   // };
 
-  const renderCards = dataToRender().map((photo, index) => {
-    const photoData = photo[1];
+  const renderCards = finalSetOfImages.map((photoData, index) => {
     const placeholder = sourceList[index % sourceList.length];
     return (
       <RenderCard
@@ -157,15 +160,19 @@ const PhotoRender = ({
       />
     );
   });
-
   useEffect(() => {
-    if (!isLoading) {
+    const currentKeys = finalSetOfImages.map((i) => i.uuid).join(',');
+    // Only reset positions when the actual set of cards changes (photo added/removed),
+    // NOT when isLoading toggles — that was causing all cards to slide back to card 1
+    // via withTiming in DraggableItem's useAnimatedReaction.
+    if (currentKeys !== knownUuidKeysRef.current) {
+      knownUuidKeysRef.current = currentKeys;
       positions.value = Object.assign(
         {},
         ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
       );
     }
-  }, [finalSetOfImages, isLoading, positions]);
+  }, [finalSetOfImages, positions]);
   if (Array.from(selectedPhotos).length === 1 && isAdUser) {
     const age = getAge(userData?.dob || new Date());
     const name = userData?.firstName || '';

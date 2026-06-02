@@ -2,8 +2,6 @@ import * as Haptics from 'expo-haptics';
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  Animated,
-  FlatList,
   Modal,
   Platform,
   Pressable,
@@ -204,7 +202,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     [filterOptionList, logEvent, scrollToTab, tabIndex]
   );
 
-  const renderHeaderList = useCallback(
+  /*const renderHeaderList = useCallback(
     ({ item, index }) => {
       const isFilterSelected = item === 'Filter' && selectedFilter;
       return (
@@ -240,7 +238,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
       );
     },
     [onTabPress, selectedFilter, tabIndex]
-  );
+  );*/
 
   const closeButtonHandler = useCallback(() => {
     navigation.goBack();
@@ -468,15 +466,44 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
                 </Pressable>
               }
             >
-              <Animated.FlatList
-                ref={tabListRef}
-                horizontal
-                contentContainerStyle={styles.pagerheader}
-                data={filterOptionList}
-                keyExtractor={(index) => `${index}`}
-                renderItem={renderHeaderList}
-                showsHorizontalScrollIndicator={false}
-              />
+              {/* Plain View replaces Animated.FlatList — only 2 items, no FlatList overhead */}
+              <View style={styles.pagerheader}>
+                {filterOptionList.map((item, index) => {
+                  const isFilterSelected = item === 'Filter' && selectedFilter;
+                  return (
+                    <TouchableOpacity
+                      key={item}
+                      style={[
+                        styles.chip,
+                        (tabIndex === index || isFilterSelected) &&
+                          styles.selectedChip,
+                      ]}
+                      onPress={() => onTabPress(item, index)}
+                    >
+                      {item === 'Filter' && (
+                        <FilterIcon
+                          size={12}
+                          color={
+                            tabIndex === index
+                              ? colors.background.tidalGreen
+                              : colors.typography.tDisabled
+                          }
+                        />
+                      )}
+                      <StyledText
+                        variant={tabIndex === index ? 'b2-m' : 'b2'}
+                        style={[
+                          styles.chipText,
+                          (tabIndex === index || isFilterSelected) &&
+                            styles.selectedChipText,
+                        ]}
+                      >
+                        {item === 'Filter' ? selectedFilter ?? item : item}
+                      </StyledText>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </Show>
           </View>
         </View>

@@ -1,5 +1,5 @@
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import { Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { gradients } from '@foundation';
 import { BioPromtType, Props } from './types';
 import styles from './styles';
@@ -18,6 +18,7 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/AddPrompts/components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AddPromptSheetContent from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
   const { promt, response, bioOnly = false, isOnboarding } = route.params;
@@ -225,13 +226,12 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     addPromptSheetRef.current?.dismiss();
   };
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.keyboardAvoidingView}
-    >
-      <ScreenFrame shouldCloseKeyboard colors={gradients.primaryBlue}>
+    <View style={styles.keyboardAvoidingView}>
+      <ScreenFrame shouldCloseKeyboard colors={gradients.primaryWhite}>
         <View style={styles.wrapper}>
-          {renderComponent}
+          <KeyboardAdjustableFrame keyboardGap={8}>
+            {renderComponent}
+          </KeyboardAdjustableFrame>
           <AddPromptsHeader
             bioOnly={bioOnly}
             isOnboarding={isOnboarding}
@@ -247,8 +247,9 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             onSelect={selectPromptAndCloseSheet}
           />
         </BottomSheet>
+        {/* </KeyboardAvoidingView> */}
       </ScreenFrame>
-    </KeyboardAvoidingView>
+    </View>
   );
 };
 

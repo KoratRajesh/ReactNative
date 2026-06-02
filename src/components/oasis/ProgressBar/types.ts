@@ -9,6 +9,7 @@ export interface Props {
   backgroundColor?: ColorValue;
   borderRadius?: number;
   isDamped?: boolean;
+  rememberProgress?: boolean;
 }
 
 export interface ProgressBarBaseProps {

@@ -16,9 +16,14 @@ const ProgressBar = ({
   backgroundColor,
   borderRadius = borderRadii.lg,
   isDamped = true,
+  rememberProgress = true,
 }: Props) => {
   const progressAnimation = useSharedValue(
-    typeof progress === 'number' ? lastKnownProgress || progress : 0
+    typeof progress === 'number'
+      ? rememberProgress
+        ? lastKnownProgress || progress
+        : progress
+      : 0
   );
   useEffect(() => {
     if (typeof progress === 'number') {
@@ -27,9 +32,11 @@ const ProgressBar = ({
         damping: isDamped ? 20 : 15, // Increased damping to prevent overshoot
         stiffness: 90,
       });
-      lastKnownProgress = target;
+      if (rememberProgress) {
+        lastKnownProgress = target;
+      }
     }
-  }, [isDamped, progress, progressAnimation]);
+  }, [isDamped, progress, progressAnimation, rememberProgress]);
 
   const progressValue =
     typeof progress === 'number' ? progressAnimation : progress;

@@ -52,7 +52,7 @@ import FastImage from '@d11/react-native-fast-image';
 // import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PhotoAssistantModalV2 } from './components/PhotoAssistantModal';
-import { FlowName } from '@api/v1/auth/types';
+// import { FlowName } from '@api/v1/auth/types';
 import { Positions } from '@components/shared/SortableList/config';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
@@ -112,9 +112,9 @@ const PhotoUploadScreen = ({
     }),
   });
   const { data: welcomeData } = useWelcomeApiQuery();
-  const isAdUser =
-    userData?.flowName === FlowName.EXPLORE_MODE ||
-    userData?.flowName === FlowName.LOW_EFFORT;
+  const isAdUser = false;
+  // userData?.flowName === FlowName.EXPLORE_MODE ||
+  //   userData?.flowName === FlowName.LOW_EFFORT;
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
