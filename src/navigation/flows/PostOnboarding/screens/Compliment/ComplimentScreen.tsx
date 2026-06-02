@@ -274,7 +274,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
       const count =
         primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ?? 0;
-      if (userProfile === undefined && count > 2) {
+      const isShortcut = userProfile !== undefined || undoFrom === 'shortcut';
+      if (!isShortcut && count > 2) {
         setTimeout(() => {
           primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
           primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
@@ -805,8 +806,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return navigateBack();
     }
     const isSchmooze = nextMatch.matchDetails.otherUserStatus ?? false;
-    // navigateBack();
-    // Use replace directly to swap screen
+    successSheetRef.current?.dismiss();
+    navigateBack();
+    // setTimeout(() => {
     if (isSchmooze) {
       navigation.replace('ReactToMatch', {
         from: 'shortcut',
@@ -820,6 +822,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         userProfile: nextMatch,
       });
     }
+    // }, 100);
   }, [
     navigateBack,
     navigation,
@@ -953,6 +956,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           }}
           photoUrl={
             activeMatch?.otherUserProfile?.userMedia?.[0]?.photoUrl || ''
+          }
+          onClose={
+            userProfile !== undefined
+              ? navigateToShortcutNextProfile
+              : () => successSheetRef.current?.dismiss()
           }
         />
       </BottomSheet>
