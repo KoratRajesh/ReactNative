@@ -191,6 +191,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
         </View>
       );
     };
+    if (!firstInsightGenerated) return null;
 
     return (
       <View style={styles.wrapper}>

@@ -47,9 +47,10 @@ const PermissionsScreen = ({ navigation }: Props) => {
         whether_notifs_allowed: isNotificationEnabled,
       },
     });
-    navigation.navigate('VoiceInput', {
-      type: 'ideal_match',
-    });
+    // navigation.navigate('VoiceInput', {
+    //   type: 'ideal_match',
+    // });
+    navigation.navigate('SchmoozeIntro');
   };
 
   return (

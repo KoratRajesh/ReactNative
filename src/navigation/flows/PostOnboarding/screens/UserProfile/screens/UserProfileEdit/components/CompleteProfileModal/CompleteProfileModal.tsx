@@ -1,11 +1,9 @@
 import {
   ArrowIcon,
-  BotIcon,
   Divider,
   HighlightedText,
   IconButton,
   PlusIcon,
-  PrimaryButton,
   Show,
   StyledText,
 } from '@components';
@@ -15,11 +13,10 @@ import {
   ProfileCompletionInfoKey,
 } from './types';
 import { Pressable, View } from 'react-native';
-import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView } from 'react-native-gesture-handler';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import { colors } from '@foundation';
@@ -177,10 +174,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
     return fields;
   }, [profile]);
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
-  const list = aiProfileAssistantAvailable
-    ? ['upload_photos', 'bio', 'about_you']
-    : ['bio', 'about_you'];
+  // const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  // const list = aiProfileAssistantAvailable
+  //   ? ['upload_photos', 'bio', 'about_you']
+  //   : ['bio', 'about_you'];
 
   return (
     <View style={styles.wrapper}>
@@ -192,21 +189,22 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
         />
         <ScrollView bounces={false}>
           {(() => {
-            const aiImproveFields = profileFields.filter((item) =>
-              list.includes(item.fieldKey)
-            );
-            const otherFields = profileFields.filter(
-              (item) => !list.includes(item.fieldKey)
-            );
+            // const aiImproveFields = profileFields.filter((item) =>
+            //   list.includes(item.fieldKey)
+            // );
+            // const otherFields = profileFields.filter(
+            //   (item) => !list.includes(item.fieldKey)
+            // );
+            const otherFields = profileFields;
             return (
               <>
                 {/* AI Improvement section only if any of those fields exist */}
-                <Show when={aiImproveFields.length > 0}>
+                {/* <Show when={aiImproveFields.length > 0}>
                   <ImproveWithSchmoozeAi
                     fields={aiImproveFields}
                     onPressField={onPressField}
                   />
-                </Show>
+                </Show> */}
                 {/* Rest of the profile completion fields */}
                 {otherFields.map((item, index) => (
                   <Pressable
@@ -269,7 +267,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
   );
 };
 
-const ImproveWithSchmoozeAi = ({ fields, onPressField }) => {
+/*const ImproveWithSchmoozeAi = ({ fields, onPressField }) => {
   return (
     <View style={styles.improveWithAiWrap}>
       <View style={styles.improveWithAiTopView}>
@@ -326,7 +324,7 @@ const ImproveWithSchmoozeAi = ({ fields, onPressField }) => {
       </View>
     </View>
   );
-};
+};*/
 
 export default CompleteProfileModal;
 

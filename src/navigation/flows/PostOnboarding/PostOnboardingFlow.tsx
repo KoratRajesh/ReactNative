@@ -64,7 +64,7 @@ import {
   AnalyticsManager,
   ContactsManager,
   EventEnum,
-  MemeSwipeCountManager,
+  // MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
 import { startAnrWatchdog, stopAnrWatchdog } from '../../../otel';
@@ -655,8 +655,9 @@ const PostOnboardingFlow = () => {
 
   const [showMissingPhotoBlocker, setShowMissingPhotoBlocker] = useState(false);
 
-  const { refetch: refetchPokeProfiles, data: pokeProfiles } =
-    useToPokeProfiles();
+  // const { refetch: refetchPokeProfiles, data: pokeProfiles } =
+  //   useToPokeProfiles();
+  const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
@@ -1194,7 +1195,7 @@ const PostOnboardingFlow = () => {
     [refetchProfiles, shorcutIntroMemecard, startTrackingShortcutTooltip]
   );
 
-  const handleGlobalAiSearchMemecard = useCallback(() => {
+  /*const handleGlobalAiSearchMemecard = useCallback(() => {
     const bucket = 'global_ai_search_card';
     const memeCard: MemeSwipeableItem = {
       id: -106,
@@ -1228,7 +1229,7 @@ const PostOnboardingFlow = () => {
         };
       }
     );
-  }, [client]);
+  }, [client]);*/
 
   const addExpandMatchFilterCard = useCallback(() => {
     const bucket = 'expand_match_filter_card';
@@ -1270,7 +1271,10 @@ const PostOnboardingFlow = () => {
     );
   }, [client]);
 
-  const { data: curatedForYou, refetch: refetchOracleCuratedForYou } =
+  const { refetch: refetchOracleCuratedForYou } = useOracleCuratedForYouQuery(
+    {}
+  );
+  /*const { data: curatedForYou, refetch: refetchOracleCuratedForYou } =
     useOracleCuratedForYouQuery({});
   const insertCuratedProfilesCard = useCallback(() => {
     const bucket = 'curated_profiles_card';
@@ -1480,7 +1484,7 @@ const PostOnboardingFlow = () => {
     insertPokeIntroCard,
     pokeProfiles?.totalPokeSuggestionCount,
     user,
-  ]);
+  ]);*/
 
   useEffect(() => {
     if (

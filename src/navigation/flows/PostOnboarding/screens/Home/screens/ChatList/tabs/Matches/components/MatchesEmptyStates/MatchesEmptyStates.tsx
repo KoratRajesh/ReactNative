@@ -1,44 +1,44 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowIcon,
-  ComplimentStrokeIcon,
+  // ComplimentStrokeIcon,
   Divider,
-  EditIcon,
+  // EditIcon,
   PlayIcon,
   PrimaryButton,
   Show,
   StyledText,
-  SupervibeIcon,
-  VerifyIcon,
+  // SupervibeIcon,
+  // VerifyIcon,
 } from '@components';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+// import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
-  ChAICompanionNudgeProps,
-  ChAIForProfileNudgeProps,
-  ChCommonEmptyProps,
-  ChComplimentNudgeProps,
-  ChEditProfileNudgeProps,
-  ChEmptySectionEnum,
+  // ChAICompanionNudgeProps,
+  // ChAIForProfileNudgeProps,
+  // ChCommonEmptyProps,
+  // ChComplimentNudgeProps,
+  // ChEditProfileNudgeProps,
+  // ChEmptySectionEnum,
   ChFallbackStateProps,
-  ChShortcutNudgeProps,
-  ChVerifyProfileNudgeProps,
+  // ChShortcutNudgeProps,
+  // ChVerifyProfileNudgeProps,
   Props,
 } from './types';
-import { Dimensions, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
-  useAiProfileFeatureStatus,
+  // useAiProfileFeatureStatus,
   useChatUnreadQuery,
-  useFetchAvailableItems,
+  // useFetchAvailableItems,
   useIsMemeExhausted,
   useSchmoozedYouMatchesV2,
-  useShortcutConfigInfo,
+  // useShortcutConfigInfo,
   useUserDetailsQuery,
-  useFetchInitData,
-  useInitDataMutation,
+  // useFetchInitData,
+  // useInitDataMutation,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 
 import { ChatListScreenNavigationProp } from '../../../../types';
 import { ChatRoom } from '@types';
@@ -48,19 +48,19 @@ import styles from './styles';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const disablePressStates = new Set([
-  'UNDER_REVIEW',
-  'UNDER_REVIEW__FACE_NOT_MATCH',
-  'UNDER_REVIEW__POSE_NOT_MATCH',
-  'VERIFIED',
-]);
+// const disablePressStates = new Set([
+//   'UNDER_REVIEW',
+//   'UNDER_REVIEW__FACE_NOT_MATCH',
+//   'UNDER_REVIEW__POSE_NOT_MATCH',
+//   'VERIFIED',
+// ]);
 
 const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const { bottom } = useSafeAreaInsets();
-  const carouselRef = useRef<ICarouselInstance>(null);
-  const [index, setIndex] = useState(0);
+  // const carouselRef = useRef<ICarouselInstance>(null);
+  // const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
-  const { data: purchaseData } = useFetchAvailableItems();
+  /* const { data: purchaseData } = useFetchAvailableItems();
 
   const isProfileComplete = useMemo(() => {
     return (userData?.profileCompletionPercentage ?? 0) == 100;
@@ -81,44 +81,44 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     useAiProfileFeatureStatus();
   const isEligibleForAIForProfile = useMemo(() => {
     return aiProfileAssistantAvailable && !isAiProfileLifetime;
-  }, [aiProfileAssistantAvailable, isAiProfileLifetime]);
+  }, [aiProfileAssistantAvailable, isAiProfileLifetime]);*/
 
   const isFemale = useMemo(() => {
     return userData?.gender === 'Female';
   }, [userData?.gender]);
 
-  const hasPremium = useMemo(() => {
-    return purchaseData?.hasPremium ?? false;
-  }, [purchaseData?.hasPremium]);
-  const hasCompliments = useMemo(() => {
-    return (purchaseData?.itemsAvailable.compliment ?? 0) > 0;
-  }, [purchaseData?.itemsAvailable.compliment]);
-  const hasSuperlike = useMemo(() => {
-    return (purchaseData?.itemsAvailable.superlike ?? 0) > 0;
-  }, [purchaseData?.itemsAvailable.superlike]);
+  // const hasPremium = useMemo(() => {
+  //   return purchaseData?.hasPremium ?? false;
+  // }, [purchaseData?.hasPremium]);
+  // const hasCompliments = useMemo(() => {
+  //   return (purchaseData?.itemsAvailable.compliment ?? 0) > 0;
+  // }, [purchaseData?.itemsAvailable.compliment]);
+  // const hasSuperlike = useMemo(() => {
+  //   return (purchaseData?.itemsAvailable.superlike ?? 0) > 0;
+  // }, [purchaseData?.itemsAvailable.superlike]);
 
-  const { isShortcutMatchAvailable } = useShortcutConfigInfo();
+  // const { isShortcutMatchAvailable } = useShortcutConfigInfo();
 
-  const isEligibleForShortcut = useMemo(() => {
-    return (
-      (purchaseData?.itemsAllocated.shortcutProfile ?? 0) > 0 &&
-      (purchaseData?.itemsAvailable.shortcutProfile ?? 0) == 0 &&
-      isShortcutMatchAvailable
-    );
-  }, [
-    isShortcutMatchAvailable,
-    purchaseData?.itemsAllocated.shortcutProfile,
-    purchaseData?.itemsAvailable.shortcutProfile,
-  ]);
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-  const { mutate: mutateInitData } = useInitDataMutation();
-  const [nudgeCards, setNudgeCards] = useState<ChEmptySectionEnum[]>([]);
+  // const isEligibleForShortcut = useMemo(() => {
+  //   return (
+  //     (purchaseData?.itemsAllocated.shortcutProfile ?? 0) > 0 &&
+  //     (purchaseData?.itemsAvailable.shortcutProfile ?? 0) == 0 &&
+  //     isShortcutMatchAvailable
+  //   );
+  // }, [
+  //   isShortcutMatchAvailable,
+  //   purchaseData?.itemsAllocated.shortcutProfile,
+  //   purchaseData?.itemsAvailable.shortcutProfile,
+  // ]);
+  // const { data: userAppConfig } = useFetchInitData({
+  //   select: (data) => data.userAppConfig,
+  // });
+  // const { mutate: mutateInitData } = useInitDataMutation();
+  // const [nudgeCards, setNudgeCards] = useState<ChEmptySectionEnum[]>([]);
   const isConditionsChecked = useRef(false);
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const isFocused = useIsFocused();
+  /*const isFocused = useIsFocused();
   useEffect(() => {
     const hasTriedCompanion = userAppConfig?.hasTriedAiCompanion ?? false;
     const hasClickedCompanionCTA =
@@ -309,7 +309,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     ) : (
       <View />
     );
-  };
+  };*/
 
   const onPressSwipeMemes = () => {
     logActionEvent('Swipe memes', {
@@ -336,7 +336,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     });
   };
 
-  const logEmptyStateEvent = (cta_shown: string) => {
+  /*const logEmptyStateEvent = (cta_shown: string) => {
     if (isFocused) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.ChatsScreenV2,
@@ -372,7 +372,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         if (item === 'ai_for_profile') logEmptyStateEvent('Try AI for profile');
       }
     }
-  };
+  };*/
 
   return (
     <View
@@ -384,18 +384,19 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       <Show when={hasOutreach}>
         <SchmoozeBooHeader />
       </Show>
-      <Show
-        when={nudgeCards.length > 0}
-        fallback={
-          <FallbackEmptyState
-            hasOutreach={hasOutreach}
-            isConditionsChecked={isConditionsChecked.current}
-            isFemale={isFemale}
-            onPressSeeWhoLikes={onPressSeeWhoLikes}
-            onPressSwipeMemes={onPressSwipeMemes}
-          />
-        }
-      >
+      {/* <Show
+        when={nudgeCards.length > 0} */}
+      fallback=
+      {
+        <FallbackEmptyState
+          hasOutreach={hasOutreach}
+          isConditionsChecked={isConditionsChecked.current}
+          isFemale={isFemale}
+          onPressSeeWhoLikes={onPressSeeWhoLikes}
+          onPressSwipeMemes={onPressSwipeMemes}
+        />
+      }
+      {/* >
         <View style={styles.cardWrapper}>
           <View style={{ gap: 0, paddingBottom: 12 }}>
             <FastImage
@@ -443,7 +444,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
             </View>
           )}
         </View>
-      </Show>
+      </Show> */}
       {/* <TouchableOpacity
         style={{
           marginBottom: dimensions[4],
@@ -593,7 +594,7 @@ const SchmoozeBooHeader = () => {
   );
 };
 
-const AICompanionNudgeView = ({ onPressTry }: ChAICompanionNudgeProps) => {
+/*const AICompanionNudgeView = ({ onPressTry }: ChAICompanionNudgeProps) => {
   return (
     <CommonEmptyCard
       title={'Choose your AI companion. It’s a judgment-free zone.'}
@@ -851,7 +852,7 @@ const AIForProfileNudgeView = ({
       }
     />
   );
-};
+};*/
 
 const FallbackEmptyState = ({
   isFemale,
@@ -999,7 +1000,7 @@ const FallbackEmptyState = ({
   );
 };
 
-const CommonEmptyCard = ({ title, header, button }: ChCommonEmptyProps) => {
+/*const CommonEmptyCard = ({ title, header, button }: ChCommonEmptyProps) => {
   return (
     <View style={styles.emptyCardWrap}>
       {header}
@@ -1017,6 +1018,6 @@ const CommonEmptyCard = ({ title, header, button }: ChCommonEmptyProps) => {
       </View>
     </View>
   );
-};
+};*/
 
 export default MatchesEmptyStates;

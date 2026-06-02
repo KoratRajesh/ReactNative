@@ -5,9 +5,9 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Show, StyledText } from '@components';
 import {
   ICON_MAP,
-  PROFILE_LANDING_PREMIUM_BORDER_GRADIENT,
-  PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR,
-  PROFILE_LANDING_PREMIUM_ICON_MAP,
+  // PROFILE_LANDING_PREMIUM_BORDER_GRADIENT,
+  // PROFILE_LANDING_PREMIUM_DISCOUNT_COLOR,
+  // PROFILE_LANDING_PREMIUM_ICON_MAP,
   constants,
   dimensions,
 } from '@foundation';
@@ -16,7 +16,7 @@ import {
   CoolProductItem,
   NudgeProductItem,
   PremiumItem,
-  PremiumListItem,
+  // PremiumListItem,
   PurchasedInfoItem,
 } from '../../types';
 import {
@@ -190,11 +190,11 @@ const SubscriptionBalanceNudges = ({
 
   const coolFeaturesList = useMemo<CoolProductItem[]>(() => {
     const commonFeatures: CoolProductItem[] = [
-      {
-        title: 'People finder',
-        icon: ICON_MAP['U1_AI_SEARCH_REVEAL'],
-        key: 'U1_AI_SEARCH_REVEAL',
-      },
+      // {
+      //   title: 'People finder',
+      //   icon: ICON_MAP['U1_AI_SEARCH_REVEAL'],
+      //   key: 'U1_AI_SEARCH_REVEAL',
+      // },
       { title: 'Poke', icon: ICON_MAP['POKE'], key: 'POKE' },
       {
         title: 'Compliments',
@@ -226,7 +226,7 @@ const SubscriptionBalanceNudges = ({
     return commonFeatures;
   }, [userDetails?.gender, isShortcutAvailable]);
 
-  const SchmoozePremiumList = useMemo<PremiumListItem[]>(
+  /*const SchmoozePremiumList = useMemo<PremiumListItem[]>(
     () => [
       {
         icon: PROFILE_LANDING_PREMIUM_ICON_MAP.LITE_TEXT,
@@ -254,7 +254,7 @@ const SubscriptionBalanceNudges = ({
       },
     ],
     []
-  );
+  );*/
 
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
@@ -633,7 +633,7 @@ const SubscriptionBalanceNudges = ({
     }
   ).current;
 
-  const renderPremiumItem = useCallback(
+  /*const renderPremiumItem = useCallback(
     ({ item, index }: { item: PremiumListItem; index: number }) => {
       const { key, icon, bgImage, borderGradient } = item;
       const discountText = discount ? `${discount}% off` : undefined;
@@ -687,7 +687,7 @@ const SubscriptionBalanceNudges = ({
       );
     },
     [discount, onPressFeatureItem]
-  );
+  );*/
 
   const renderCoolFeatureItem = useCallback(
     ({ item, index }: { item: CoolProductItem; index: number }) => (
@@ -831,7 +831,7 @@ const SubscriptionBalanceNudges = ({
           </View>
         </View>
       </Show>
-      <View style={{ gap: 12 }}>
+      {/* <View style={{ gap: 12 }}>
         <StyledText style={styles.title} variant="h4">
           Get Schmooze premium
         </StyledText>
@@ -840,7 +840,7 @@ const SubscriptionBalanceNudges = ({
             renderPremiumItem({ item: chip, index })
           )}
         </View>
-      </View>
+      </View> */}
 
       <View style={{ gap: 12 }}>
         <StyledText style={styles.title} variant="h4">

@@ -8,17 +8,17 @@ import {
   PovCards,
   UgcMemes,
 } from './components';
-import { BottomSheet, BottomSheetRef } from '@components';
+// import { BottomSheetRef } from '@components';
 import type { Props, RenderedComponentProps } from './types';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
-import { useFetchAvailableItems, useFetchInitData } from '@hooks';
+// import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
+import { useFetchAvailableItems } from '@hooks';
 
-import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+// import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import { SectionType } from '@api/v1';
 import styles from './styles';
-import { useMatchRecEligibleNudgeTrigger } from '../../utils';
+// import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const {
@@ -76,27 +76,27 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     };
   }, [totalBackgroundTime]);
 
-  const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
-  const { data: initData } = useFetchInitData();
-  const { isNudgeEligible, markNudgeShown } = useMatchRecEligibleNudgeTrigger();
-  const onCloseComplimentScreen = useCallback(() => {
-    if (matchType === 'pending' && (initData?.isAiComplimentEnabled ?? false)) {
-      const showModal =
-        !isMatchRecNudgeShown &&
-        isNudgeEligible('AI_COMPLIMENT', data?.otherUserProfile.userId);
-      if (showModal) {
-        setMatchRecNudgeShown(true);
-        markNudgeShown('AI_COMPLIMENT', data?.otherUserProfile.userId);
-        aiComplimentGuideSheetRef.current?.present();
-      }
-    }
-  }, [
-    isNudgeEligible,
-    data?.otherUserProfile.userId,
-    initData?.isAiComplimentEnabled,
-    markNudgeShown,
-    matchType,
-  ]);
+  // const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  // const { data: initData } = useFetchInitData();
+  // const { isNudgeEligible, markNudgeShown } = useMatchRecEligibleNudgeTrigger();
+  // const onCloseComplimentScreen = useCallback(() => {
+  //   if (matchType === 'pending' && (initData?.isAiComplimentEnabled ?? false)) {
+  //     const showModal =
+  //       !isMatchRecNudgeShown &&
+  //       isNudgeEligible('AI_COMPLIMENT', data?.otherUserProfile.userId);
+  //     if (showModal) {
+  //       setMatchRecNudgeShown(true);
+  //       markNudgeShown('AI_COMPLIMENT', data?.otherUserProfile.userId);
+  //       aiComplimentGuideSheetRef.current?.present();
+  //     }
+  //   }
+  // }, [
+  //   isNudgeEligible,
+  //   data?.otherUserProfile.userId,
+  //   initData?.isAiComplimentEnabled,
+  //   markNudgeShown,
+  //   matchType,
+  // ]);
 
   const { data: purchasedItemsDetails } = useFetchAvailableItems();
   const totalUndosLeft = purchasedItemsDetails?.itemsAvailable.undoSnooze ?? 0;
@@ -132,7 +132,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         startTime: Math.max(startTime - totalBackgroundTime, 0),
         profileID: profileID,
         userProfile: userProfile,
-        onClose: onCloseComplimentScreen,
+        // onClose: onCloseComplimentScreen,
         fromAICompliment: false,
         undoProfile: undoProfile,
         sourceName: sourceName ?? 'U1 Profile',
@@ -150,17 +150,17 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
       totalBackgroundTime,
       profileID,
       userProfile,
-      onCloseComplimentScreen,
+      // onCloseComplimentScreen,
       sourceName,
       route.params.undoFrom,
       route.params.aiSearchProfile,
     ]
   );
 
-  const onTapUseAiCompliment = () => {
-    aiComplimentGuideSheetRef.current?.dismiss();
-    openCompliment(0, 'PHOTO_DUMP');
-  };
+  // const onTapUseAiCompliment = () => {
+  //   aiComplimentGuideSheetRef.current?.dismiss();
+  //   openCompliment(0, 'PHOTO_DUMP');
+  // };
 
   const onTapCompliment = useCallback(
     (index: number) => {
@@ -356,12 +356,12 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
           onTapSendReply={onTapSendReply}
         />
       </View>
-      <BottomSheet ref={aiComplimentGuideSheetRef}>
+      {/* <BottomSheet ref={aiComplimentGuideSheetRef}>
         <AiComplimentNudgeSheet
           name={data?.otherUserProfile?.firstName ?? ''}
           onTapUseAiCompliment={onTapUseAiCompliment}
         />
-      </BottomSheet>
+      </BottomSheet> */}
     </>
   );
 };

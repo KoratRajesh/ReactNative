@@ -31,7 +31,7 @@ import {
 
 import { FaqSheet, SearchFaqSheet } from '../CsFaq/components';
 import {
-  ChatWithUsSection,
+  // ChatWithUsSection,
   FaqCategorySheet,
   QueryDetailsForm,
   SearchSection,
@@ -118,20 +118,20 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     setFaqs(data);
   };
 
-  const onPressChatWithUs = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.CustomerSupport,
-      eventName: 'Chat with us in FAQ answer',
-    });
-    if (
-      csChatRoomDetails?.queryStatus &&
-      csChatRoomDetails?.queryStatus !== 'RESOLVED'
-    ) {
-      navigation.replace('CSChatMessages');
-    } else {
-      chatWithUsRef.current?.present();
-    }
-  };
+  // const onPressChatWithUs = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.CustomerSupport,
+  //     eventName: 'Chat with us in FAQ answer',
+  //   });
+  //   if (
+  //     csChatRoomDetails?.queryStatus &&
+  //     csChatRoomDetails?.queryStatus !== 'RESOLVED'
+  //   ) {
+  //     navigation.replace('CSChatMessages');
+  //   } else {
+  //     chatWithUsRef.current?.present();
+  //   }
+  // };
 
   const onPressCategory = (tagId: number) => {
     AnalyticsManager.logEvent({
@@ -167,8 +167,8 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     });
 
     if (
-      csChatRoomDetails?.queryStatus &&
-      csChatRoomDetails?.queryStatus !== 'RESOLVED'
+      csChatRoomDetails?.queryStatus === 'OPEN' ||
+      csChatRoomDetails?.queryStatus === 'ASSIGNED'
     ) {
       sendCSMessage({
         chatRoomId: csChatRoomId ?? '',
@@ -188,7 +188,12 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const showChatWithUs = faqs[0]?.showChatWithUs || faqs.length > 1;
+  const isQueryActive =
+    csChatRoomDetails?.queryStatus === 'OPEN' ||
+    csChatRoomDetails?.queryStatus === 'ASSIGNED';
+
+  // const showChatWithUs =
+  //   (faqs[0]?.showChatWithUs || faqs.length > 1) && isQueryActive;
 
   return (
     <BottomSheetProvider>
@@ -254,12 +259,12 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
                 </View>
               </View>
             </Show>
-            <Show when={showChatWithUs}>
+            {/* <Show when={showChatWithUs}>
               <ChatWithUsSection onPressChatWithUs={onPressChatWithUs} />
-            </Show>
+            </Show> */}
           </ScrollView>
         </View>
-        <Show when={!faqs.length}>
+        <Show when={!faqs.length && isQueryActive}>
           <View style={styles.buttonWrapper}>
             <BaseButton
               isLoading={isLoading}

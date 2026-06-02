@@ -5,6 +5,7 @@ import { BioPromtType, Props } from './types';
 import styles from './styles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  useAiProfileFeatureStatus,
   useAiProfileVisibilityBits,
   useUserDetailsMutation,
   useUserDetailsQuery,
@@ -36,6 +37,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     prompt: promt,
     response: response,
   });
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
 
   const { data: userData } = useUserDetailsQuery();
   const bioPromptResponses = useMemo(
@@ -242,8 +244,8 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         </View>
         <BottomSheet ref={addPromptSheetRef}>
           <AddPromptSheetContent
-            showAiMode
             showAddBio={isBioAdded}
+            showAiMode={isAiProfileLifetime}
             onSelect={selectPromptAndCloseSheet}
           />
         </BottomSheet>

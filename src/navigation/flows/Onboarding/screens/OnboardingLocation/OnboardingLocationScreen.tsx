@@ -78,9 +78,10 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         if (isAdUser) {
           navigation.navigate('AppIntroVideo');
         } else {
-          navigation.navigate('VoiceInput', {
-            type: 'about_me',
-          });
+          // navigation.navigate('VoiceInput', {
+          //   type: 'about_me',
+          // });
+          navigation.navigate('NotificationPermission', { showProgress: true });
         }
         // if (isAdUser) {
         //   navigation.navigate('AppIntroVideo');
@@ -135,9 +136,10 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       !isAdUser
     ) {
       // navigation.navigate('MemeVibeInit');
-      navigation.navigate('VoiceInput', {
-        type: 'about_me',
-      });
+      // navigation.navigate('VoiceInput', {
+      //   type: 'about_me',
+      // });
+      navigation.navigate('NotificationPermission', { showProgress: true });
       return;
     }
     AnalyticsManager.logEvent({

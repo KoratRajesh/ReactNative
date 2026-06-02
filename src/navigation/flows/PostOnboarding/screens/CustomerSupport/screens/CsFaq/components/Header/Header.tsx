@@ -2,7 +2,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRef } from 'react';
-import { Pressable, View, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CustomerSupportFaq } from '@api';
@@ -10,11 +10,10 @@ import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
-  SearchIcon,
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions, gradients } from '@foundation';
+import { colors, gradients } from '@foundation';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
@@ -33,9 +32,9 @@ const Header = () => {
   };
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
-  const onPressSearch = () => {
-    bottomSheetRef.current?.present();
-  };
+  // const onPressSearch = () => {
+  //   bottomSheetRef.current?.present();
+  // };
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -87,7 +86,7 @@ const Header = () => {
         <StyledText style={styles.title} variant="h3">
           How can we help you?
         </StyledText>
-        <Pressable style={styles.searchContainer} onPress={onPressSearch}>
+        {/* <Pressable style={styles.searchContainer} onPress={onPressSearch}>
           <View style={styles.searchbar}>
             <StyledText style={styles.searchText} variant="b1">
               Describe your issue clearly
@@ -97,7 +96,7 @@ const Header = () => {
               size={dimensions[4]}
             />
           </View>
-        </Pressable>
+        </Pressable> */}
       </View>
       <BottomSheet ref={bottomSheetRef}>
         <SearchFaqSheet onSubmitSearch={onSubmitSearch} />

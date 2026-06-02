@@ -30,7 +30,7 @@ const CsFaqScreen = ({ navigation }: Props) => {
       'Managing my profile',
       'Dating preferences',
       'Meme related',
-      'Report a bug',
+      // 'Report a bug',
     ];
 
     const filteredFaqs = csFaqsData.data.filter((item) =>

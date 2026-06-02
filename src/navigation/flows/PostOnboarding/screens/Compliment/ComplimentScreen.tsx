@@ -887,7 +887,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             <ComplimentSection
               fromAICompliment={fromAICompliment}
               matchUserId={localMatch.otherUserProfile.userId}
-              showAICompliment={eligible_for_ai_compliment}
+              // showAICompliment={eligible_for_ai_compliment}
+              showAICompliment={false}
               onPressSend={onPressCompliment}
             />
           </View>

@@ -13,7 +13,7 @@ import { colors, dimensions } from '@foundation';
 // import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import styles from './styles';
-import { useAIPromptCache } from '@hooks';
+import { useAiProfileFeatureStatus, useAIPromptCache } from '@hooks';
 import { useMemo } from 'react';
 
 const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
@@ -25,7 +25,8 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
     return !isSuperbAnswer;
   }, [aiCache?.cache, prompt.is_external, prompt.prompt]);
 
-  const showAiMode = !prompt.is_external && showAiNudge;
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const showAiMode = !prompt.is_external && showAiNudge && isAiProfileLifetime;
   return (
     <View>
       <Show when={showAiMode}>

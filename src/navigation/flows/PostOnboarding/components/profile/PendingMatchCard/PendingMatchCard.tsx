@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import {
-  AiComplimentNudgeSheet,
+  // AiComplimentNudgeSheet,
   CardContent,
   Fab,
   FreeComplimentSheet,
@@ -27,8 +27,8 @@ import {
 } from 'react-native';
 import {
   MatchSuggestionScreenNavigationProp,
-  isMatchRecNudgeShown,
-  setMatchRecNudgeShown,
+  // isMatchRecNudgeShown,
+  // setMatchRecNudgeShown,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import type { PendingMatchRef, Props } from './types';
@@ -134,11 +134,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         matchType === 'pending' && (config?.isAiComplimentEnabled ?? false)
       );
     }, [config?.isAiComplimentEnabled, matchType]);
-    const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
-    const onTapUseAiCompliment = () => {
-      aiComplimentGuideSheetRef.current?.dismiss();
-      complimentMatch(true);
-    };
+    // const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+    // const onTapUseAiCompliment = () => {
+    //   aiComplimentGuideSheetRef.current?.dismiss();
+    //   complimentMatch(true);
+    // };
 
     const totalUndosLeft =
       purchasedItemsDetails?.itemsAvailable?.undoSnooze ?? 0;
@@ -237,8 +237,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       undoVariant,
     ]);
 
-    const { isNudgeEligible, markNudgeShown, skipProfileForType } =
-      useMatchRecEligibleNudgeTrigger();
+    // const { isNudgeEligible, markNudgeShown, skipProfileForType } =
+    const { skipProfileForType } = useMatchRecEligibleNudgeTrigger();
 
     const floatingButtonOpacity = useSharedValue(1);
     const actionModalOpacity = useSharedValue(0);
@@ -461,23 +461,23 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       ]
     );
 
-    const onCloseComplimentScreen = useCallback(() => {
-      if (showAICompliment) {
-        const showModal =
-          !isMatchRecNudgeShown &&
-          isNudgeEligible('AI_COMPLIMENT', data.otherUserProfile.userId);
-        if (showModal) {
-          setMatchRecNudgeShown(true);
-          markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
-          aiComplimentGuideSheetRef.current?.present();
-        }
-      }
-    }, [
-      isNudgeEligible,
-      showAICompliment,
-      data.otherUserProfile.userId,
-      markNudgeShown,
-    ]);
+    // const onCloseComplimentScreen = useCallback(() => {
+    //   if (showAICompliment) {
+    //     const showModal =
+    //       !isMatchRecNudgeShown &&
+    //       isNudgeEligible('AI_COMPLIMENT', data.otherUserProfile.userId);
+    //     if (showModal) {
+    //       setMatchRecNudgeShown(true);
+    //       markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
+    //       aiComplimentGuideSheetRef.current?.present();
+    //     }
+    //   }
+    // }, [
+    //   isNudgeEligible,
+    //   showAICompliment,
+    //   data.otherUserProfile.userId,
+    //   markNudgeShown,
+    // ]);
 
     const complimentMatch = (fromAi: boolean) => {
       if (show2xBlocker) {
@@ -498,7 +498,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           flow: 'normal',
           profileID,
           userProfile: forShortcut ? data : undefined,
-          onClose: onCloseComplimentScreen,
+          // onClose: onCloseComplimentScreen,
           aiSearchProfile: isFromAiSearch ? data : undefined,
           fromAICompliment: fromAi,
           sourceName: profileNudgePrompted
@@ -850,12 +850,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         <BottomSheet ref={freeComplimentAddedSheetRef}>
           <FreeComplimentSheet />
         </BottomSheet>
-        <BottomSheet ref={aiComplimentGuideSheetRef}>
+        {/* <BottomSheet ref={aiComplimentGuideSheetRef}>
           <AiComplimentNudgeSheet
             name={data?.otherUserProfile?.firstName ?? ''}
             onTapUseAiCompliment={onTapUseAiCompliment}
           />
-        </BottomSheet>
+        </BottomSheet> */}
       </Reanimated.View>
     );
   }

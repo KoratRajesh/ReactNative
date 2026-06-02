@@ -254,7 +254,7 @@ const AddPromtAnswer = ({
             onChangeText={handleTextChange}
           />
         </View>
-        <Show when={!isOnboarding}>
+        <Show when={!isOnboarding && isAiProfileLifetime}>
           <View>
             <AiFeedbackContainer
               ref={aiFeedbackContainerRef}

@@ -79,7 +79,7 @@ import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
-import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+// import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 import DismissPokeModal from '../Home/screens/SchmoozedYouMatches/components/PokeSection/DismissPokeModal/DismissPokeModal';
 import { EVENT_NAME } from '@api/utils';
 import { EventRegister } from 'react-native-event-listeners';
@@ -2032,54 +2032,54 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     markNudgeShown,
     queryClient,
   ]);
-  const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  // const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
 
-  const onTapUseAiCompliment = () => {
-    aiComplimentGuideSheetRef.current?.dismiss();
-    navigation.navigate('Compliment', {
-      startTime: Math.max(screenStartTimeRef.current - totalBackgroundTime, 0),
-      index: 0,
-      section: 'PHOTO_DUMP',
-      flow: 'normal',
-      nudgePrompted,
-      profileID: profileId,
-      userProfile: shortcutProfile,
-      undoProfile: undoProfile,
-      fromAICompliment: true,
-      sourceName:
-        shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
-      undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
-      aiSearchProfile: isFromGlobalSearch ? globalAisearchProfile : undefined,
-    });
-  };
+  // const onTapUseAiCompliment = () => {
+  //   aiComplimentGuideSheetRef.current?.dismiss();
+  //   navigation.navigate('Compliment', {
+  //     startTime: Math.max(screenStartTimeRef.current - totalBackgroundTime, 0),
+  //     index: 0,
+  //     section: 'PHOTO_DUMP',
+  //     flow: 'normal',
+  //     nudgePrompted,
+  //     profileID: profileId,
+  //     userProfile: shortcutProfile,
+  //     undoProfile: undoProfile,
+  //     fromAICompliment: true,
+  //     sourceName:
+  //       shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
+  //     undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
+  //     aiSearchProfile: isFromGlobalSearch ? globalAisearchProfile : undefined,
+  //   });
+  // };
 
-  const onCloseComplimentScreen = useCallback(() => {
-    if (
-      route.params.type === 'pending' &&
-      (initData?.isAiComplimentEnabled ?? false)
-    ) {
-      const showModal =
-        !isMatchRecNudgeShown &&
-        isNudgeEligible(
-          'AI_COMPLIMENT',
-          localMatchData?.otherUserProfile.userId
-        );
-      if (showModal) {
-        setMatchRecNudgeShown(true);
-        markNudgeShown(
-          'AI_COMPLIMENT',
-          localMatchData?.otherUserProfile.userId
-        );
-        aiComplimentGuideSheetRef.current?.present();
-      }
-    }
-  }, [
-    isNudgeEligible,
-    route.params.type,
-    localMatchData?.otherUserProfile.userId,
-    initData?.isAiComplimentEnabled,
-    markNudgeShown,
-  ]);
+  // const onCloseComplimentScreen = useCallback(() => {
+  //   if (
+  //     route.params.type === 'pending' &&
+  //     (initData?.isAiComplimentEnabled ?? false)
+  //   ) {
+  //     const showModal =
+  //       !isMatchRecNudgeShown &&
+  //       isNudgeEligible(
+  //         'AI_COMPLIMENT',
+  //         localMatchData?.otherUserProfile.userId
+  //       );
+  //     if (showModal) {
+  //       setMatchRecNudgeShown(true);
+  //       markNudgeShown(
+  //         'AI_COMPLIMENT',
+  //         localMatchData?.otherUserProfile.userId
+  //       );
+  //       aiComplimentGuideSheetRef.current?.present();
+  //     }
+  //   }
+  // }, [
+  //   isNudgeEligible,
+  //   route.params.type,
+  //   localMatchData?.otherUserProfile.userId,
+  //   initData?.isAiComplimentEnabled,
+  //   markNudgeShown,
+  // ]);
 
   const onPressComplimentNudgeCTA = useCallback(() => {
     complimentNudgeRef.current?.dismiss();
@@ -2108,7 +2108,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           profileID: profileId,
           userProfile: shortcutProfile,
           undoProfile: undoProfile,
-          onClose: onCloseComplimentScreen,
+          // onClose: onCloseComplimentScreen,
           fromAICompliment: false,
           sourceName:
             shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
@@ -2131,7 +2131,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     totalBackgroundTime,
     profileId,
     shortcutProfile,
-    onCloseComplimentScreen,
+    // onCloseComplimentScreen,
     isFromGlobalSearch,
     globalAisearchProfile,
   ]);
@@ -3088,12 +3088,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           />
         </Suspense>
       </BottomModal>
-      <BottomSheet ref={aiComplimentGuideSheetRef}>
+      {/* <BottomSheet ref={aiComplimentGuideSheetRef}>
         <AiComplimentNudgeSheet
           name={localMatchData?.otherUserProfile?.firstName ?? ''}
           onTapUseAiCompliment={onTapUseAiCompliment}
         />
-      </BottomSheet>
+      </BottomSheet> */}
       {!!pokeProfile && (
         <Modal transparent visible={isDismissPokeModalOpen}>
           <DismissPokeModal

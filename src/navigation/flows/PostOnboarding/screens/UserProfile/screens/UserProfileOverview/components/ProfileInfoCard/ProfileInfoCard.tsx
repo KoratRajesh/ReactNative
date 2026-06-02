@@ -1,44 +1,25 @@
-import * as Crypto from 'expo-crypto';
-import * as MediaLibrary from 'expo-media-library';
-
-import { AnalyticsManager, EventEnum } from '@managers';
-import { InitData, UserMedia, UserProfile } from '@types';
-import {
-  MetaInfoStorageKeys,
-  StorageKeys,
-  asyncStorage,
-  primitiveStorage,
-} from '@storage';
 import { View } from 'react-native';
-import { SubmitProps } from './types';
 import { dimensions, gradients } from '@foundation';
 import {
   useAiProfileFeatureStatus,
   useAiProfileVisibilityBits,
   // useFetchInitData,
   useUserDetailsQuery,
-  useUserMediaMutation,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
 import Avatar from '../Avatar';
 // import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
-import ImproveYourProfileCard from '../ImproveYourProfileCard';
 import { LinearGradient } from 'expo-linear-gradient';
-import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
-import { QueryKeyGenerator } from '@utils';
-import { Show } from '@components';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { navigate } from '@navigation/NavigationService';
+// import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import styles from './styles';
-import { uploadImageToS3 } from '@api';
 import { useAnimatedStyle } from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
-import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
-import { useQueryClient } from '@providers';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
+// import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+// import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
 
-const MAX_PHOTOS = 6;
+// const MAX_PHOTOS = 6;
 
 // const ProfileInfoCard = ({ scrollBsSection }: Props) => {
 const ProfileInfoCard = () => {
@@ -77,8 +58,7 @@ const ProfileInfoCard = () => {
   //   // eslint-disable-next-line react-hooks/exhaustive-deps
   // }, [introShown, bookmarkIntroShown, isFocused]);
 
-  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
-    useAiProfileFeatureStatus();
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
   const {
     isAiForProfileVisible,
     isAiTagOnPromptVisible,
@@ -109,7 +89,7 @@ const ProfileInfoCard = () => {
   //   scrollBsSection();
   // };
 
-  const { mutateAsync } = useUserMediaMutation({});
+  // const { mutateAsync } = useUserMediaMutation({});
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -124,75 +104,75 @@ const ProfileInfoCard = () => {
     }),
   });
 
-  const client = useQueryClient();
-  const { data: userMedia = [] } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
-    notifyOnChangeProps: ['data'],
-  });
+  // const client = useQueryClient();
+  // const { data: userMedia = [] } = useUserDetailsQuery({
+  //   select: (data) => data.userMedia,
+  //   notifyOnChangeProps: ['data'],
+  // });
 
-  const postUpdateTask = useCallback(
-    async (res) => {
-      const humanFaceReviewState = res.data.human_face_review_state;
-      setTimeout(() => {
-        if (
-          humanFaceReviewState === 'NO_HUMAN_FACE' ||
-          humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
-          humanFaceReviewState === 'REJECTED'
-        ) {
-          client.setQueryData(
-            QueryKeyGenerator.InitData(),
-            (initData: InitData) => {
-              return {
-                ...initData,
-                isIncognitoEnabled: res.data.is_incognito_enabled,
-              };
-            }
-          );
-          client.setQueryData(
-            QueryKeyGenerator.SelfUser(),
-            (profile: UserProfile) => {
-              return {
-                ...profile,
-                showBadPhotoBlocker: true,
-              };
-            }
-          );
-        }
-      }, 500);
-      // setSelectedPhotos(userMedia);
-      client.removeQueries(QueryKeyGenerator.PhotoGallery(), {
-        exact: true,
-      });
-    },
-    [client]
-  );
+  // const postUpdateTask = useCallback(
+  //   async (res) => {
+  //     const humanFaceReviewState = res.data.human_face_review_state;
+  //     setTimeout(() => {
+  //       if (
+  //         humanFaceReviewState === 'NO_HUMAN_FACE' ||
+  //         humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
+  //         humanFaceReviewState === 'REJECTED'
+  //       ) {
+  //         client.setQueryData(
+  //           QueryKeyGenerator.InitData(),
+  //           (initData: InitData) => {
+  //             return {
+  //               ...initData,
+  //               isIncognitoEnabled: res.data.is_incognito_enabled,
+  //             };
+  //           }
+  //         );
+  //         client.setQueryData(
+  //           QueryKeyGenerator.SelfUser(),
+  //           (profile: UserProfile) => {
+  //             return {
+  //               ...profile,
+  //               showBadPhotoBlocker: true,
+  //             };
+  //           }
+  //         );
+  //       }
+  //     }, 500);
+  //     // setSelectedPhotos(userMedia);
+  //     client.removeQueries(QueryKeyGenerator.PhotoGallery(), {
+  //       exact: true,
+  //     });
+  //   },
+  //   [client]
+  // );
 
-  const {
-    data: photoData,
-    addMultiplePhotos,
-    addPhoto,
-    // removePhoto,
-    updatePhoto,
-    getSelectedPhotosArray,
-  } = usePhotoQuery({
-    initialData: userMedia.filter(
-      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
-    ),
-  });
+  // const {
+  //   data: photoData,
+  //   addMultiplePhotos,
+  //   addPhoto,
+  //   // removePhoto,
+  //   updatePhoto,
+  //   getSelectedPhotosArray,
+  // } = usePhotoQuery({
+  //   initialData: userMedia.filter(
+  //     (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+  //   ),
+  // });
 
-  const selectedPhotos = photoData?.selectedPhotos || new Map();
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
-  const [isVerificationFlow, setIsVerificationFlow] = useState(false);
+  // const selectedPhotos = photoData?.selectedPhotos || new Map();
+  // const [isLoading, setIsLoading] = useState(false);
+  // const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
+  // const [isVerificationFlow, setIsVerificationFlow] = useState(false);
 
   //TODO: remove this
-  useEffect(() => {
-    console.log(isLoading);
-    setSelectedPhoto({});
-    setIsVerificationFlow(false);
-  }, [isLoading]);
+  // useEffect(() => {
+  //   console.log(isLoading);
+  //   setSelectedPhoto({});
+  //   setIsVerificationFlow(false);
+  // }, [isLoading]);
 
-  const onSubmit = useCallback(
+  /*const onSubmit = useCallback(
     async ({ isUpdate, originalID }: SubmitProps) => {
       const imagesArray = getSelectedPhotosArray();
       if (imagesArray.length === 0) {
@@ -536,7 +516,7 @@ const ProfileInfoCard = () => {
         },
       });
     }
-  };
+  };*/
 
   return (
     <>
@@ -546,14 +526,14 @@ const ProfileInfoCard = () => {
           style={[styles.gradient, wrapperStyle]}
         />
         <Avatar onPress={navigateToProfileEditScreen} />
-        <Show when={showAiIntro}>
+        {/* <Show when={showAiIntro}>
           <ImproveYourProfileCard
             showAiPhoto={showAIPhotoPicker}
             showPromptAi={!usePromptAi}
             onPressAIPhotopicker={onPressAIPhotopicker}
             onPressImproveMyBio={onPressImproveMyBio}
           />
-        </Show>
+        </Show> */}
       </View>
       {/* <Modal
         statusBarTranslucent

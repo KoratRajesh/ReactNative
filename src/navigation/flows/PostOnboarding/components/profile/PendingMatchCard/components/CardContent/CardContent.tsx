@@ -12,20 +12,21 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-import { BottomSheet, BottomSheetRef, Show } from '@components';
+// import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { Show } from '@components';
 import {
   JSX,
   createContext,
   useCallback,
   useMemo,
-  useRef,
+  // useRef,
   useState,
 } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import {
   MatchSuggestionScreenNavigationProp,
-  isMatchRecNudgeShown,
-  setMatchRecNudgeShown,
+  // isMatchRecNudgeShown,
+  // setMatchRecNudgeShown,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import {
   useAiProfileFeatureStatus,
@@ -36,8 +37,8 @@ import {
 } from '@hooks';
 
 import ActionSection from '../ActionSection';
-import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
-import AiIComplimentView from '../AiICompliment';
+// import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
+// import AiIComplimentView from '../AiICompliment';
 import BasicUserDetails from '../../../BasicUserDetails';
 import ProfilePicTile from '../../../ProfilePicTile';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
@@ -45,9 +46,9 @@ import type { Props } from './types';
 import { SectionType } from '@api/v1';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
-import remoteConfig from '@react-native-firebase/remote-config';
+// import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
+// import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
 import BioWidget from './Components/BioWidget';
 
@@ -114,7 +115,7 @@ const CardContent = ({
     [getDynamicMessage, otherUserProfile.gender]
   );
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
-  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+  // const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const profession = {
     Work: otherUserProfile.work,
@@ -207,36 +208,36 @@ const CardContent = ({
     ]
   );
 
-  const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
-  const onTapUseAiCompliment = () => {
-    aiComplimentGuideSheetRef.current?.dismiss();
-    handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
-  };
-  const { isNudgeEligible, markNudgeShown, skipProfileForType } =
-    useMatchRecEligibleNudgeTrigger();
+  // const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  // const onTapUseAiCompliment = () => {
+  //   aiComplimentGuideSheetRef.current?.dismiss();
+  //   handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
+  // };
+  // const { isNudgeEligible, markNudgeShown, skipProfileForType } =
+  //   useMatchRecEligibleNudgeTrigger();
 
-  const showAICompliment = useMemo(
-    () => matchType === 'pending' && (config?.isAiComplimentEnabled ?? false),
-    [config?.isAiComplimentEnabled, matchType]
-  );
+  // const showAICompliment = useMemo(
+  //   () => matchType === 'pending' && (config?.isAiComplimentEnabled ?? false),
+  //   [config?.isAiComplimentEnabled, matchType]
+  // );
 
-  const onCloseComplimentScreen = useCallback(() => {
-    if (showAICompliment) {
-      const showModal =
-        !isMatchRecNudgeShown &&
-        isNudgeEligible('AI_COMPLIMENT', data.otherUserProfile.userId);
-      if (showModal) {
-        setMatchRecNudgeShown(true);
-        markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
-        aiComplimentGuideSheetRef.current?.present();
-      }
-    }
-  }, [
-    isNudgeEligible,
-    showAICompliment,
-    data.otherUserProfile.userId,
-    markNudgeShown,
-  ]);
+  // const onCloseComplimentScreen = useCallback(() => {
+  //   if (showAICompliment) {
+  //     const showModal =
+  //       !isMatchRecNudgeShown &&
+  //       isNudgeEligible('AI_COMPLIMENT', data.otherUserProfile.userId);
+  //     if (showModal) {
+  //       setMatchRecNudgeShown(true);
+  //       markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
+  //       aiComplimentGuideSheetRef.current?.present();
+  //     }
+  //   }
+  // }, [
+  //   isNudgeEligible,
+  //   showAICompliment,
+  //   data.otherUserProfile.userId,
+  //   markNudgeShown,
+  // ]);
 
   const onTryTravelPass = useCallback(() => {
     navigation.navigate('Monetization', {
@@ -281,7 +282,7 @@ const CardContent = ({
         userProfile: forShortcut ? data : undefined,
         aiSearchProfile: isFromAiSearch ? data : undefined,
         undoProfile: forUndo ? data : undefined,
-        onClose: onCloseComplimentScreen,
+        // onClose: onCloseComplimentScreen,
         fromAICompliment: fromAi ?? false,
         sourceName: profileNudgePrompted
           ? forShortcut
@@ -303,7 +304,7 @@ const CardContent = ({
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
-      onCloseComplimentScreen,
+      // onCloseComplimentScreen,
       onPressCompliment,
       profileID,
       profileNudgePrompted,
@@ -312,20 +313,20 @@ const CardContent = ({
       isFromAiSearch,
     ]
   );
-  const onPressTryNowAiCompliment = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AICompliment,
-      eventName: 'Try AI Compliment',
-      properties: {
-        screen_ab_exp_variant: userType,
-        screen_ab_exp_name: 'ai_compliment_variant',
-        screen_ab_platform: 'Firebase',
-        eligible_for_ai_compliment: true,
-      },
-    });
-    skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
-    handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
-  };
+  // const onPressTryNowAiCompliment = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.AICompliment,
+  //     eventName: 'Try AI Compliment',
+  //     properties: {
+  //       screen_ab_exp_variant: userType,
+  //       screen_ab_exp_name: 'ai_compliment_variant',
+  //       screen_ab_platform: 'Firebase',
+  //       eligible_for_ai_compliment: true,
+  //     },
+  //   });
+  //   skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
+  //   handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
+  // };
 
   const openPreviewScreen = (index: number, field: SectionType) => {
     AnalyticsManager.logEvent({
@@ -676,13 +677,13 @@ const CardContent = ({
             />
           </PaddedWrapper>
         </Show>
-        {showAICompliment && !isPokeProfile ? (
+        {/* {showAICompliment && !isPokeProfile ? (
           <AiIComplimentView
             gender={otherUserProfile.gender}
             name={otherUserProfile.firstName}
             onPressTryNow={onPressTryNowAiCompliment}
           />
-        ) : null}
+        ) : null} */}
         {!isPokeProfile && (
           <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
             <ActionSection
@@ -699,12 +700,12 @@ const CardContent = ({
           </View>
         )}
       </View>
-      <BottomSheet ref={aiComplimentGuideSheetRef}>
+      {/* <BottomSheet ref={aiComplimentGuideSheetRef}>
         <AiComplimentNudgeSheet
           name={data?.otherUserProfile?.firstName ?? ''}
           onTapUseAiCompliment={onTapUseAiCompliment}
         />
-      </BottomSheet>
+      </BottomSheet> */}
     </ComplimentSectionContext.Provider>
   );
 };

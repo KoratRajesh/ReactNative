@@ -295,7 +295,7 @@ const AddBio = ({
             />
           </View>
           <View>
-            {!isOnboarding && (
+            {!isOnboarding && isAiProfileLifetime ? (
               <AiFeedbackContainer
                 ref={aiFeedbackContainerRef}
                 aiFeedback={aiFeedback}
@@ -309,7 +309,7 @@ const AddBio = ({
                 uiState={uiState}
                 onPressUseThis={onPressUseThis}
               />
-            )}
+            ) : null}
             {isOnboarding ? (
               <StyledText
                 variant="c1-i"

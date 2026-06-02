@@ -27,7 +27,7 @@ import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AppState } from 'react-native';
 import CardStack from '../CardStack';
 import Constants from 'expo-constants';
-import FeedHeaderWidgetV2 from '../FeedHeaderWidgetV2';
+// import FeedHeaderWidgetV2 from '../FeedHeaderWidgetV2';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
@@ -662,7 +662,7 @@ const ContentContainer = ({
 
   return (
     <>
-      <FeedHeaderWidgetV2 />
+      {/* <FeedHeaderWidgetV2 /> */}
       <Show
         fallback={<MemeFailReloadCard onPressRetry={onPressRetry} />}
         when={!isError}

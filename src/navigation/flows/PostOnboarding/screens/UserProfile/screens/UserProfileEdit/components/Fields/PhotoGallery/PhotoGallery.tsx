@@ -119,8 +119,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     select: (data) => data.userAppConfig,
   });
 
-  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
-    useAiProfileFeatureStatus();
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
 
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
@@ -1481,19 +1480,17 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 size="sm"
                 onPress={() => onPressPlusButton('normal')}
               />
-              {aiProfileAssistantAvailable &&
+              {/* {aiProfileAssistantAvailable &&
               !isRejectedFlow &&
               !isFromForceVerification ? (
                 <CaptionView isEmpty onPress={() => onAiPhotoPress('nudge')} />
-              ) : null}
+              ) : null} */}
             </Pressable>
           );
         }
       }),
     [
       isFromForceVerification,
-      aiProfileAssistantAvailable,
-      onAiPhotoPress,
       finalSequence,
       isLoading,
       onPressCaptionView,
@@ -1546,11 +1543,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const hasCaption = (selectedPhoto?.caption ?? '').length > 0;
   const totalItemHeight = 437 + (hasCaption ? 71 : 0);
-  const showAIOption =
-    !isRejectedFlow &&
-    !isFromForceVerification &&
-    aiProfileAssistantAvailable &&
-    userMedia.length > 0;
+  const showAIOption = false;
+  // !isRejectedFlow &&
+  // !isFromForceVerification &&
+  // aiProfileAssistantAvailable &&
+  // userMedia.length > 0;
   const __flow = useRef<'gallery' | 'camera' | 'ai_photo_picker' | ''>('');
   return (
     <View>

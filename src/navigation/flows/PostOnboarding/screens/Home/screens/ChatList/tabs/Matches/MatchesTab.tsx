@@ -150,21 +150,21 @@ const MatchesTab = ({
       setRefreshing(false);
     }, 2000);
   }, [refetchNewMatches, refreshConversations]);
-  const { getCommonProperties } = useGenieEventParams();
-  const openChatRoomsSheet = useCallback(async () => {
-    chatRoomSheetRef.current?.present();
-    setShowLinearGradient?.(true);
-    const value = await AsyncStorage.getItem(SHOW_LANGUAGE_SELECTION_KEY);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.CHAT_SCREEN,
-      eventName: 'Ask AI CTA click',
-      properties: {
-        first_time_user: !value ? 'yes' : 'no',
-        cta: 'dating_coach',
-        ...getCommonProperties(),
-      },
-    });
-  }, [getCommonProperties, setShowLinearGradient]);
+  // const { getCommonProperties } = useGenieEventParams();
+  // const openChatRoomsSheet = useCallback(async () => {
+  //   chatRoomSheetRef.current?.present();
+  //   setShowLinearGradient?.(true);
+  //   const value = await AsyncStorage.getItem(SHOW_LANGUAGE_SELECTION_KEY);
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.CHAT_SCREEN,
+  //     eventName: 'Ask AI CTA click',
+  //     properties: {
+  //       first_time_user: !value ? 'yes' : 'no',
+  //       cta: 'dating_coach',
+  //       ...getCommonProperties(),
+  //     },
+  //   });
+  // }, [getCommonProperties, setShowLinearGradient]);
   const _setShowAskAiFloatingButton = useCallback(
     (value: boolean) => {
       if (value !== showAskAiFloatingButton) {
@@ -175,7 +175,7 @@ const MatchesTab = ({
   );
   return (
     <Show
-      when={chatRoomBooleans.hasMatches}
+      when={!chatRoomBooleans.hasMatches}
       fallback={
         <MatchesEmptyStates hasOutreach={chatRoomBooleans.hasOutreach} />
       }
@@ -198,9 +198,9 @@ const MatchesTab = ({
       >
         <ConversationsSection maxVisibleCount={maxVisibleConversations} />
       </AnimatedScrollView>
-      {!!showAskAiFloatingButton && (
+      {/* {!!showAskAiFloatingButton && (
         <AskAiFloatingButton onPress={openChatRoomsSheet} />
-      )}
+      )} */}
       <ChatRoomSheet
         ref={chatRoomSheetRef}
         setShowAskAiFloatingButton={_setShowAskAiFloatingButton}
@@ -401,34 +401,34 @@ const ChatRoomSheet = React.memo(
     );
   }
 );
-const AskAiFloatingButton = React.memo(
-  ({ onPress }: { onPress: () => void }) => {
-    return (
-      <TouchableOpacity
-        hitSlop={dimensions[4]}
-        style={{
-          paddingVertical: dimensions[2],
-          paddingHorizontal: dimensions[3],
-          position: 'absolute',
-          bottom: dimensions[20],
-          right: dimensions[4],
-          backgroundColor: colors.primary.blueShadesBlue_3,
-          borderRadius: borderRadii.lg,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: dimensions[1],
-        }}
-        onPress={onPress}
-      >
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/chat-screen/dating-coach.webp')}
-          style={{ height: 16, aspectRatio: 1 }}
-        />
-        <StyledText style={{ color: colors.common.white }} variant="b1-m">
-          Dating coach
-        </StyledText>
-      </TouchableOpacity>
-    );
-  }
-);
+// const AskAiFloatingButton = React.memo(
+//   ({ onPress }: { onPress: () => void }) => {
+//     return (
+//       <TouchableOpacity
+//         hitSlop={dimensions[4]}
+//         style={{
+//           paddingVertical: dimensions[2],
+//           paddingHorizontal: dimensions[3],
+//           position: 'absolute',
+//           bottom: dimensions[20],
+//           right: dimensions[4],
+//           backgroundColor: colors.primary.blueShadesBlue_3,
+//           borderRadius: borderRadii.lg,
+//           flexDirection: 'row',
+//           alignItems: 'center',
+//           gap: dimensions[1],
+//         }}
+//         onPress={onPress}
+//       >
+//         <FastImage
+//           resizeMode="contain"
+//           source={require('@images/chat-screen/dating-coach.webp')}
+//           style={{ height: 16, aspectRatio: 1 }}
+//         />
+//         <StyledText style={{ color: colors.common.white }} variant="b1-m">
+//           Dating coach
+//         </StyledText>
+//       </TouchableOpacity>
+//     );
+//   }
+// );

@@ -69,8 +69,8 @@ import {
 } from '@hooks';
 
 import { CreateHandleBottomSheet } from './components';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
+// import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+// import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { QueryKeyGenerator } from '@utils';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -403,17 +403,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     ratingReviewRef.current?.present();
   }, []);
 
-  const navigateToPersonalityInsights = useCallback(
-    (section?: InsightFilter) => {
-      navigation.navigate('MemePersonalityInsights', {
-        screen: 'PersonalityInsightsHome',
-        params: {
-          section,
-        },
-      });
-    },
-    [navigation]
-  );
+  // const navigateToPersonalityInsights = useCallback(
+  //   (section?: InsightFilter) => {
+  //     navigation.navigate('MemePersonalityInsights', {
+  //       screen: 'PersonalityInsightsHome',
+  //       params: {
+  //         section,
+  //       },
+  //     });
+  //   },
+  //   [navigation]
+  // );
 
   // Scroll to initial card
   useEffect(() => {
@@ -469,17 +469,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
-    const personalityInsightsCard = (
-      <View key="personality-insights-card" style={styles.viewSpacing}>
-        <LatestInsightInfoPlCard
-          onTapAddToProfile={() => navigateToPersonalityInsights('That’s me')}
-          onTapOpenInsightHome={() => navigateToPersonalityInsights()}
-          onTapViewPersonality={() =>
-            navigateToPersonalityInsights('To review')
-          }
-        />
-      </View>
-    );
+    // const personalityInsightsCard = (
+    //   <View key="personality-insights-card" style={styles.viewSpacing}>
+    //     <LatestInsightInfoPlCard
+    //       onTapAddToProfile={() => navigateToPersonalityInsights('That’s me')}
+    //       onTapOpenInsightHome={() => navigateToPersonalityInsights()}
+    //       onTapViewPersonality={() =>
+    //         navigateToPersonalityInsights('To review')
+    //       }
+    //     />
+    //   </View>
+    // );
 
     // const yourProfileRating = (
     //   <View
@@ -553,7 +553,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     if (otherActiveRenewable && otherActiveRenewable?.autoRenewEnabled) {
       list.push(cancelAutoRenewalCard);
     }
-    list.push(personalityInsightsCard);
+    // list.push(personalityInsightsCard);
     // list.push(yourProfileRating);
     list.push(referralCard);
     list.push(<InstagramExploreCard key="instagram-explore-card" />);
@@ -586,7 +586,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigateToCreateHandle,
     navigateToUgc,
     user?.state,
-    navigateToPersonalityInsights,
+    // navigateToPersonalityInsights,
     referralCardData?.progressBarDetails?.invitedCount,
     referralCardData?.progressBarDetails?.maxCount,
     referralCardData?.userVariant,

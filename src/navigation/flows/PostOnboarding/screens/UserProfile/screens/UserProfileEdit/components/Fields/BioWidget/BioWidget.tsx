@@ -417,7 +417,7 @@ const BioWidget = ({
           />
         </BottomModal>
 
-        {!isOnboarding && (
+        {!isOnboarding && isAiProfileLifetime ? (
           <Pressable
             style={styles.aiButtonWrapper}
             onPress={onPressWriteWithAi}
@@ -431,7 +431,7 @@ const BioWidget = ({
               {isBioAdded ? 'MAKE IT BETTER WITH AI' : 'WRITE WITH AI'}
             </StyledText>
           </Pressable>
-        )}
+        ) : null}
       </Pressable>
     </View>
   );

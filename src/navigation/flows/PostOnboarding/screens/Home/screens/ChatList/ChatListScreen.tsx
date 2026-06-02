@@ -1,4 +1,4 @@
-import { AICompanionTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
+import { FriendsTab, MatchesTab, getChatTabs } from './tabs';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
 import { ScreenFrame, Show, StyledText } from '@components';
@@ -79,6 +79,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   }, [selectedTab, visibilityContext]);
 
   const [isUnread, setIsUnread] = useState(false);
+  const [hasOpenQueries, setHasOpenQueries] = useState(false);
 
   const seenMutationtimeout = useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -167,6 +168,9 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         } else {
           setIsUnread(false);
         }
+
+        const queryStatus = chatroom.query_status;
+        setHasOpenQueries(queryStatus === 'OPEN' || queryStatus === 'ASSIGNED');
       }
     });
     return () => {
@@ -185,9 +189,9 @@ const ChatListScreen = ({ navigation, route }: Props) => {
           setShowLinearGradient={setShowGradient}
         />
       </View>,
-      <View key="AI companion" style={styles.card}>
+      /*<View key="AI companion" style={styles.card}>
         <AICompanionTab />
-      </View>,
+      </View>,*/
       <View key="Friends" style={styles.card}>
         <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
       </View>,
@@ -225,23 +229,27 @@ const ChatListScreen = ({ navigation, route }: Props) => {
           selectedTab={selectedTab}
           showArchived={hasArchivedChats}
           talkToUsButton={
-            <Pressable
-              style={styles.talkToUsWrap}
-              onPress={navigateToCSChatRoom}
-            >
-              <FastImage
-                source={require('@images/chat-list-screen/help-blue.webp')}
-                style={styles.helpIcon}
-              />
-              <StyledText style={styles.talkToUsText}>Talk to us</StyledText>
-              <Show when={isUnread}>
-                <View style={styles.unreadIndicator}>
-                  <StyledText style={styles.unreadText} variant="c2-m">
-                    1
-                  </StyledText>
-                </View>
-              </Show>
-            </Pressable>
+            hasOpenQueries ? (
+              <Pressable
+                style={styles.talkToUsWrap}
+                onPress={navigateToCSChatRoom}
+              >
+                <FastImage
+                  source={require('@images/chat-list-screen/help-blue.webp')}
+                  style={styles.helpIcon}
+                />
+                <StyledText style={styles.talkToUsText}>Talk to us</StyledText>
+                <Show when={isUnread}>
+                  <View style={styles.unreadIndicator}>
+                    <StyledText style={styles.unreadText} variant="c2-m">
+                      1
+                    </StyledText>
+                  </View>
+                </Show>
+              </Pressable>
+            ) : (
+              <View />
+            )
           }
         />
         <PagerView

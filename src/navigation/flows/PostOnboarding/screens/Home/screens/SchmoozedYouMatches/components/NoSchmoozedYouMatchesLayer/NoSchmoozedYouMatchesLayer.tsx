@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
   Dimensions,
@@ -8,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import { Show, StyledText } from '@components';
-import { SyEmptyCard, SyEmptySectionEnum } from './types';
 import { colors, dimensions } from '@foundation';
 import {
   lazy,
@@ -20,30 +18,14 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  useAiProfileFeatureStatus,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useOracleCuratedForYouQuery,
-  useShortcutConfigInfo,
-  useUserDetailsQuery,
-} from '@hooks';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-
+import { useUserDetailsQuery } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
-import Carousel from 'react-native-reanimated-carousel';
-import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
 import styles from './styles';
 import { useToPokeProfiles } from '@hooks/poke';
 import IncognitoModeOffNudgeCard from './IncognitoModeOffNudgeCard';
-import remoteConfig from '@react-native-firebase/remote-config';
-import TryPersonalMatchMaker from '../TryPersonalMatchMaker';
-import { Audio } from 'expo-av';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AiSearchCard from '../AiSearchCard';
 
 const IncognitoOffModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/components').then((module) => ({
@@ -59,25 +41,25 @@ const NoSchmoozedYouMatchesLayer = () => {
   ] = useState(0);
   const [fallbackViewWrapperHeight, setFallbackViewWrapperHeight] = useState(0);
   const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
-  const { isShortcutMatchAvailable } = useShortcutConfigInfo();
+  // const { isShortcutMatchAvailable } = useShortcutConfigInfo();
   const pokeProfiles = useMemo(
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
   );
-  const emptyCarouselRef = useRef<ICarouselInstance>(null);
-  const { data: userData } = useUserDetailsQuery();
-  const { data: hasPremium = false } = useFetchAvailableItems({
-    select: (data) => data.hasPremium,
-  });
+  // const emptyCarouselRef = useRef<ICarouselInstance>(null);
+  // const { data: userData } = useUserDetailsQuery();
+  // const { data: hasPremium = false } = useFetchAvailableItems({
+  //   select: (data) => data.hasPremium,
+  // });
 
-  const { data: availableItems } = useFetchAvailableItems({});
+  // const { data: availableItems } = useFetchAvailableItems({});
 
   const [pokeProfilesAvailable, setPokeProfilesAvailable] = useState(false);
   const translateY = useRef(
     new Animated.Value(Dimensions.get('window').height)
   ).current;
   const carouselTransaltionY = useRef(new Animated.Value(0)).current;
-  const isProfileComplete = useMemo(() => {
+  /* const isProfileComplete = useMemo(() => {
     return (userData?.profileCompletionPercentage ?? 0) == 100;
   }, [userData?.profileCompletionPercentage]);
 
@@ -90,14 +72,14 @@ const NoSchmoozedYouMatchesLayer = () => {
   }, [userData?.gender]);
 
   const [nudgeCards, setNudgeCards] = useState<SyEmptySectionEnum[]>([]);
-  const isConditionsChecked = useRef(false);
+  const isConditionsChecked = useRef(false);*/
 
   const { data: incognitoStatus = false } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
 
-  const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
-  const isFocused = useIsFocused();
+  // const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
+  // const isFocused = useIsFocused();
   useEffect(() => {
     if (pokeProfiles?.length && !isLoading) {
       setPokeProfilesAvailable(true);
@@ -115,44 +97,44 @@ const NoSchmoozedYouMatchesLayer = () => {
     }
   }, [translateY, carouselTransaltionY, pokeProfilesAvailable]);
 
-  useEffect(() => {
-    const cards: SyEmptySectionEnum[] = [];
-    if (!pokeProfiles?.length) {
-      if (isFemale) {
-        if (!isProfileComplete) cards.push('edit profile');
-        if (!isProfileVerified) cards.push('verify yourself');
-      } else {
-        if (
-          (availableItems?.itemsAllocated.shortcutProfile ?? 0) > 0 &&
-          (availableItems?.itemsAvailable.shortcutProfile ?? 0) == 0 &&
-          isShortcutMatchAvailable
-        )
-          cards.push('shortcut');
-        if (!hasPremium) cards.push('upgrade');
-        if (!isProfileVerified) cards.push('verify yourself');
-        if (!isProfileComplete) cards.push('edit profile');
-      }
-      setNudgeCards(cards.slice(0, 3));
-      isConditionsChecked.current = true;
-    }
-  }, [
-    availableItems?.itemsAllocated.shortcutProfile,
-    availableItems?.itemsAvailable.shortcutProfile,
-    hasPremium,
-    isFemale,
-    isProfileComplete,
-    isProfileVerified,
-    isShortcutMatchAvailable,
-    pokeProfiles?.length,
-  ]);
+  // useEffect(() => {
+  //   const cards: SyEmptySectionEnum[] = [];
+  //   if (!pokeProfiles?.length) {
+  //     if (isFemale) {
+  //       if (!isProfileComplete) cards.push('edit profile');
+  //       if (!isProfileVerified) cards.push('verify yourself');
+  //     } else {
+  //       if (
+  //         (availableItems?.itemsAllocated.shortcutProfile ?? 0) > 0 &&
+  //         (availableItems?.itemsAvailable.shortcutProfile ?? 0) == 0 &&
+  //         isShortcutMatchAvailable
+  //       )
+  //         cards.push('shortcut');
+  //       if (!hasPremium) cards.push('upgrade');
+  //       if (!isProfileVerified) cards.push('verify yourself');
+  //       if (!isProfileComplete) cards.push('edit profile');
+  //     }
+  //     setNudgeCards(cards.slice(0, 3));
+  //     isConditionsChecked.current = true;
+  //   }
+  // }, [
+  //   availableItems?.itemsAllocated.shortcutProfile,
+  //   availableItems?.itemsAvailable.shortcutProfile,
+  //   hasPremium,
+  //   isFemale,
+  //   isProfileComplete,
+  //   isProfileVerified,
+  //   isShortcutMatchAvailable,
+  //   pokeProfiles?.length,
+  // ]);
 
   const [incognitoOffModal, setIncognitoOffModal] = useState(false);
-  const cta_shown =
-    (availableItems?.itemsAvailable?.boostProfile ?? 0) > 0
-      ? 'Boost now'
-      : 'Get Boost';
+  // const cta_shown =
+  //   (availableItems?.itemsAvailable?.boostProfile ?? 0) > 0
+  //     ? 'Boost now'
+  //     : 'Get Boost';
 
-  const onPressSearch = () => {
+  /*const onPressSearch = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Ai Search Clicked',
@@ -165,7 +147,7 @@ const NoSchmoozedYouMatchesLayer = () => {
       source: 'GLOBAL',
       sourceForEvent: 'Empty Schmoozed You',
     });
-  };
+  };*/
 
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
@@ -194,7 +176,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     [fallbackViewWrapperHeight, pokeProfilesAvailable]
   );
 
-  const matchMakerShownRef = useRef(false);
+  /*const matchMakerShownRef = useRef(false);
   const { data: config } = useFetchInitData();
   const totalReveals = useMemo(() => {
     return availableItems?.itemsAvailable?.u1AiSearchReveal || 0;
@@ -257,9 +239,9 @@ const NoSchmoozedYouMatchesLayer = () => {
       captureAboutMe,
       matchmakerTextVariant,
     ]
-  );
+  );*/
 
-  const onMatchMakerChatPress = useCallback(() => {
+  /*const onMatchMakerChatPress = useCallback(() => {
     logMeetScreenEvent('Clicked', { selected_cta: 'Chat' });
     setTimeout(() => {
       navigation.navigate('MatchMakerProfileChat', {
@@ -311,74 +293,74 @@ const NoSchmoozedYouMatchesLayer = () => {
     ) : (
       <View />
     );
-  };
+  };*/
 
-  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
-  const coachButtonVariant =
-    remoteConfig().getString('dating_coach_button_variant') || 'A';
-  const prevEmptyIndexRef = useRef(-1);
-  const [emptyNudgeIndex, setEmptyNudgeIndex] = useState(0);
-  const [emptyNudgeCards, setEmptyNudgeCards] = useState<SyEmptyCard[]>([]);
+  // const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  // const coachButtonVariant =
+  //   remoteConfig().getString('dating_coach_button_variant') || 'A';
+  // const prevEmptyIndexRef = useRef(-1);
+  // const [emptyNudgeIndex, setEmptyNudgeIndex] = useState(0);
+  // const [emptyNudgeCards, setEmptyNudgeCards] = useState<SyEmptyCard[]>([]);
 
-  const callEmptyMMApper = useCallback(() => {
-    if (!matchMakerShownRef.current) {
-      matchMakerShownRef.current = true;
-      logMeetScreenEvent('Appeared');
-    }
-  }, [logMeetScreenEvent]);
+  // const callEmptyMMApper = useCallback(() => {
+  //   if (!matchMakerShownRef.current) {
+  //     matchMakerShownRef.current = true;
+  //     logMeetScreenEvent('Appeared');
+  //   }
+  // }, [logMeetScreenEvent]);
 
-  useEffect(() => {
-    if (!isAiProfileLifetime) {
-      if (captureAboutMe || captureIdealMatch) {
-        setEmptyNudgeCards(['match-maker', 'ai-search']);
-        callEmptyMMApper();
-      } else {
-        setEmptyNudgeCards(['ai-search']);
-      }
-    } else if (captureAboutMe || captureIdealMatch) {
-      setEmptyNudgeCards(['match-maker', 'ai-search']);
-      callEmptyMMApper();
-    } else {
-      setEmptyNudgeCards(['ai-search']);
-    }
-  }, [
-    callEmptyMMApper,
-    captureAboutMe,
-    captureIdealMatch,
-    isAiProfileLifetime,
-  ]);
+  // useEffect(() => {
+  //   if (!isAiProfileLifetime) {
+  //     if (captureAboutMe || captureIdealMatch) {
+  //       setEmptyNudgeCards(['match-maker', 'ai-search']);
+  //       callEmptyMMApper();
+  //     } else {
+  //       setEmptyNudgeCards(['ai-search']);
+  //     }
+  //   } else if (captureAboutMe || captureIdealMatch) {
+  //     setEmptyNudgeCards(['match-maker', 'ai-search']);
+  //     callEmptyMMApper();
+  //   } else {
+  //     setEmptyNudgeCards(['ai-search']);
+  //   }
+  // }, [
+  //   callEmptyMMApper,
+  //   captureAboutMe,
+  //   captureIdealMatch,
+  //   isAiProfileLifetime,
+  // ]);
 
-  useEffect(() => {
-    if (emptyNudgeCards.length > 0 && isFocused) {
-      const ind = prevEmptyIndexRef.current < 0 ? 0 : prevEmptyIndexRef.current;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.SchmoozedYouScreen,
-        eventName: 'Empty state opened',
-        properties: {
-          cta_shown:
-            emptyNudgeCards.length > 1
-              ? emptyNudgeCards[ind] === 'boost'
-                ? cta_shown
-                : emptyNudgeCards[ind] === 'match-maker'
-                ? 'chat, talk directly'
-                : emptyNudgeCards[ind] === 'ai-search'
-                ? 'People Finder'
-                : 'Try Now'
-              : cta_shown,
-          exp_variant: coachButtonVariant,
-          cards_shown: emptyNudgeCards.length,
-        },
-      });
-    }
-  }, [
-    coachButtonVariant,
-    cta_shown,
-    emptyNudgeCards,
-    emptyNudgeCards.length,
-    isFocused,
-  ]);
+  // useEffect(() => {
+  //   if (emptyNudgeCards.length > 0 && isFocused) {
+  //     const ind = prevEmptyIndexRef.current < 0 ? 0 : prevEmptyIndexRef.current;
+  //     AnalyticsManager.logEvent({
+  //       eventType: EventEnum.SchmoozedYouScreen,
+  //       eventName: 'Empty state opened',
+  //       properties: {
+  //         cta_shown:
+  //           emptyNudgeCards.length > 1
+  //             ? emptyNudgeCards[ind] === 'boost'
+  //               ? cta_shown
+  //               : emptyNudgeCards[ind] === 'match-maker'
+  //               ? 'chat, talk directly'
+  //               : emptyNudgeCards[ind] === 'ai-search'
+  //               ? 'People Finder'
+  //               : 'Try Now'
+  //             : cta_shown,
+  //         exp_variant: coachButtonVariant,
+  //         cards_shown: emptyNudgeCards.length,
+  //       },
+  //     });
+  //   }
+  // }, [
+  //   coachButtonVariant,
+  //   cta_shown,
+  //   emptyNudgeCards,
+  //   emptyNudgeCards.length,
+  //   isFocused,
+  // ]);
 
-  const onEmptyCardProgressChange = (_, absoluteProgress: number) => {
+  /*const onEmptyCardProgressChange = (_, absoluteProgress: number) => {
     const rawIndex = emptyCarouselRef.current?.getCurrentIndex?.();
     if (rawIndex === undefined || emptyNudgeCards.length === 0) return;
     const currentIndex = rawIndex % emptyNudgeCards.length;
@@ -394,68 +376,95 @@ const NoSchmoozedYouMatchesLayer = () => {
   const onEmptyCardSnapToItem = (currentIndex: number) => {
     prevEmptyIndexRef.current = currentIndex;
     setEmptyNudgeIndex(currentIndex);
-  };
+  };*/
 
   return (
     <>
-      <Show
+      {/* <Show
         when={nudgeCards.length > 0 && !pokeProfiles?.length}
-        fallback={
-          <View
-            style={{ flex: 1, paddingBottom: dimensions[10] }}
-            onLayout={onLayoutWrapper}
-          >
-            <Animated.View
-              style={[
-                styles.cardWrapper,
-                {
-                  width: '100%',
-                  paddingHorizontal: dimensions[3],
-                },
-                {
-                  width: '100%',
-                  paddingHorizontal: dimensions[3],
-                },
-              ]}
+        fallback={ */}
+      <View
+        style={{ flex: 1, paddingBottom: dimensions[10] }}
+        onLayout={onLayoutWrapper}
+      >
+        <Animated.View
+          style={[
+            styles.cardWrapper,
+            {
+              width: '100%',
+              paddingHorizontal: dimensions[3],
+            },
+            {
+              width: '100%',
+              paddingHorizontal: dimensions[3],
+            },
+          ]}
+        >
+          <Show when={incognitoStatus}>
+            <View style={{ paddingTop: 20, paddingHorizontal: dimensions[2] }}>
+              <IncognitoModeOffNudgeCard
+                isPokeProfilesPresent
+                isSyProfilesPresent={false}
+                onPressOff={() => setIncognitoOffModal(true)}
+              />
+            </View>
+          </Show>
+          {pokeProfilesAvailable ? (
+            <NoProfileYetHeader />
+          ) : (
+            <View
+              style={{
+                gap: 12,
+                paddingBottom: 12,
+                flex: 1,
+                paddingHorizontal: 24,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
             >
-              <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
-                <View
-                  style={{ paddingTop: 20, paddingHorizontal: dimensions[2] }}
-                >
-                  <IncognitoModeOffNudgeCard
-                    isPokeProfilesPresent
-                    isSyProfilesPresent={false}
-                    onPressOff={() => setIncognitoOffModal(true)}
-                  />
-                </View>
-              </Show>
-            </Animated.View>
-            {!!pokeProfilesAvailable && (
-              <Animated.View
+              <FastImage
+                resizeMode="contain"
+                source={require('@assets/images/chat-list-screen/matches.webp')}
+                style={styles.fallbackIcon}
+              />
+              <StyledText
+                variant="b1"
                 style={{
-                  position: 'absolute',
-                  bottom: 24 + Math.max(bottom, 24) + 8,
-                  left: 0,
-                  right: 0,
-                  transform: [{ translateY }],
+                  color: colors.typography.blueDisabled_2,
+                  textAlign: 'center',
                 }}
-                onLayout={onLayout}
               >
-                <Pressable
-                  style={{
-                    flex: 1,
-                    alignItems: 'flex-end',
-                    zIndex: -1,
-                  }}
-                >
-                  <Pressable>
-                    <ToPoke />
-                  </Pressable>
-                </Pressable>
-              </Animated.View>
-            )}
-          </View>
-        }
+                {`No likes yet. You’ll see them when someone Schmooze-es you first`}
+              </StyledText>
+            </View>
+          )}
+        </Animated.View>
+        {!!pokeProfilesAvailable && (
+          <Animated.View
+            style={{
+              position: 'absolute',
+              bottom: 24 + Math.max(bottom, 24) + 8,
+              left: 0,
+              right: 0,
+              transform: [{ translateY }],
+            }}
+            onLayout={onLayout}
+          >
+            <Pressable
+              style={{
+                flex: 1,
+                alignItems: 'flex-end',
+                zIndex: -1,
+              }}
+            >
+              <Pressable>
+                <ToPoke />
+              </Pressable>
+            </Pressable>
+          </Animated.View>
+        )}
+      </View>
+      {/* }
       >
         <View
           style={[
@@ -508,7 +517,7 @@ const NoSchmoozedYouMatchesLayer = () => {
             )}
           </View>
         </View>
-      </Show>
+      </Show> */}
       <Modal
         statusBarTranslucent
         transparent

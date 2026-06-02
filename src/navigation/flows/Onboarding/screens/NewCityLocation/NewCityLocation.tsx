@@ -22,9 +22,10 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
     if (isAdUser) {
       navigation.navigate('AppIntroVideo');
     } else {
-      navigation.navigate('VoiceInput', {
-        type: 'about_me',
-      });
+      navigation.navigate('NotificationPermission', { showProgress: true });
+      // navigation.navigate('VoiceInput', {
+      //   type: 'about_me',
+      // });
     }
   };
 

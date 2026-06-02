@@ -448,8 +448,8 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
             <ComplimentSection
               forPoke
               fromAICompliment
-              showAICompliment
               matchUserId={localMatch.otherUserProfile.userId}
+              showAICompliment={false}
               onPressSend={onPressPoke}
             />
           </View>

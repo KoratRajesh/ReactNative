@@ -6,7 +6,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { FC, useEffect, useMemo, useRef, memo, useCallback } from 'react';
-import { Pressable, View, ViewStyle } from 'react-native';
+import { Pressable, View, ViewStyle, Dimensions } from 'react-native';
 import {
   // useAIBotFeatureQuery,
   useFetchInitData,
@@ -113,11 +113,26 @@ const TabBar = ({ navigation, state }: Props) => {
     transform: [{ translateY: translateY.value }],
   }));
 
-  const group1Names = useMemo(
-    () => ['MemeSwipe', 'Meet', 'Shortcut', 'AiSearch'],
-    []
-  );
-  const group2Names = useMemo(() => ['SchmoozedYou', 'ChatList'], []);
+  const { group1Names, group2Names } = useMemo(() => {
+    const routeNames = state.routeNames || state.routes.map((r) => r.name);
+    const initialGroup1Names = ['MemeSwipe', 'Shortcut'].filter((name) =>
+      routeNames.includes(name)
+    );
+    const initialGroup2Names = ['SchmoozedYou', 'ChatList'].filter((name) =>
+      routeNames.includes(name)
+    );
+
+    if (initialGroup1Names.length === 1) {
+      return {
+        group1Names: [...initialGroup1Names, ...initialGroup2Names],
+        group2Names: [],
+      };
+    }
+    return {
+      group1Names: initialGroup1Names,
+      group2Names: initialGroup2Names,
+    };
+  }, [state.routeNames, state.routes]);
 
   const group1Routes = useMemo(
     () =>
@@ -140,10 +155,17 @@ const TabBar = ({ navigation, state }: Props) => {
   );
 
   const totalRenderedTabs = group1Routes.length + group2Routes.length;
-  const dynamicWidth = useMemo(
-    () => getDynamicIconWidth(totalRenderedTabs),
-    [totalRenderedTabs]
-  );
+  const dynamicWidth = useMemo(() => {
+    if (group2Names.length === 0 && totalRenderedTabs > 0) {
+      const capsuleMargin = 32; // 16px on each side
+      const capsulePadding = 12; // 6px on each side inside the capsule
+      return (
+        (Dimensions.get('window').width - capsuleMargin - capsulePadding) /
+        totalRenderedTabs
+      );
+    }
+    return getDynamicIconWidth(totalRenderedTabs);
+  }, [totalRenderedTabs, group2Names.length]);
 
   const activeIndex = useSharedValue(-1);
   const ghostIndex = useSharedValue(-1);
@@ -686,23 +708,25 @@ const TabBar = ({ navigation, state }: Props) => {
               {group1}
             </View>
           </View>
-          <View
-            style={[
-              styles.capsuleContainer,
-              isMeetScreen ? styles.capsuleDark : styles.capsuleLight,
-            ]}
-          >
-            <View style={styles.flexRow}>
-              <Animated.View
-                style={[
-                  styles.selectionBackground,
-                  isMeetScreen ? styles.bgSelected : styles.bgNormal,
-                  group2AnimatedStyle,
-                ]}
-              />
-              {group2}
+          {group2Names.length > 0 && (
+            <View
+              style={[
+                styles.capsuleContainer,
+                isMeetScreen ? styles.capsuleDark : styles.capsuleLight,
+              ]}
+            >
+              <View style={styles.flexRow}>
+                <Animated.View
+                  style={[
+                    styles.selectionBackground,
+                    isMeetScreen ? styles.bgSelected : styles.bgNormal,
+                    group2AnimatedStyle,
+                  ]}
+                />
+                {group2}
+              </View>
             </View>
-          </View>
+          )}
         </View>
       </Animated.View>
     </>

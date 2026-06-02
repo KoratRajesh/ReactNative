@@ -12,7 +12,7 @@ import {
   PermissionsCard,
 } from './components';
 import {
-  InviteConnectionsBottomSheet,
+  // InviteConnectionsBottomSheet,
   ReferralCard,
 } from '../../../../components';
 import type { PreferencePayload, Props, SettingsRef } from './types';

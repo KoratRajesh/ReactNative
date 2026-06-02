@@ -42,7 +42,8 @@ const title = 'Written prompts';
 const subTitle = 'Say something worth replying to 😉';
 
 const PromptsField = (props, ref) => {
-  const showAiMode = true;
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const showAiMode = isAiProfileLifetime;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const navigation = useNavigation<EditProfileNavigationProp>();
@@ -146,7 +147,6 @@ const PromptsField = (props, ref) => {
       onboardingMode: data.flowName,
     }),
   });
-  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
 
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
@@ -315,7 +315,7 @@ const PromptsField = (props, ref) => {
                 </View>
               </Pressable>
             </Show>
-            <View style={{ marginBottom: 22 }}>
+            <View style={{ marginBottom: showAiMode ? 22 : 0 }}>
               <BasicEmptyDataTile
                 imageSource={require('@assets/images/common/moreAboutMe.webp')}
                 title={'Pick a prompt & answer'}
@@ -346,7 +346,7 @@ const PromptsField = (props, ref) => {
                   </View>
                 </Pressable>
               </Show>
-              <View style={{ marginBottom: 22 }}>
+              <View style={{ marginBottom: showAiMode ? 22 : 0 }}>
                 <BasicEmptyDataTile
                   imageSource={require('@assets/images/common/moreAboutMe.webp')}
                   title={'Pick a prompt & answer'}
@@ -363,8 +363,8 @@ const PromptsField = (props, ref) => {
       </View>
       <BottomSheet ref={addPromptSheetRef}>
         <AddPromptSheetContent
-          showAiMode
           showAddBio={isBioAdded}
+          showAiMode={showAiMode}
           onSelect={selectPromtTypeCloseSheet}
         />
       </BottomSheet>

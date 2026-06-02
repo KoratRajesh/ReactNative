@@ -22,11 +22,13 @@ import { useNavigation } from '@react-navigation/native';
 import { ProfileCompletionNavigationProp } from '../types';
 import { useEffect } from 'react';
 import { RenderedComponentProps } from '../types';
+import { useAiProfileFeatureStatus } from '@hooks';
 
 const MAX_PROMPTS = 2;
 
 const PromptsField = ({ onValueChange, userData }: RenderedComponentProps) => {
-  const showAiMode = true;
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const showAiMode = isAiProfileLifetime;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
 
@@ -288,8 +290,8 @@ const PromptsField = ({ onValueChange, userData }: RenderedComponentProps) => {
       </View>
       <BottomSheet ref={addPromptSheetRef}>
         <AddPromptSheetContent
-          showAiMode
           showAddBio={isBioAdded}
+          showAiMode={showAiMode}
           onSelect={selectPromtTypeCloseSheet}
         />
       </BottomSheet>

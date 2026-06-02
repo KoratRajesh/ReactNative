@@ -13,12 +13,12 @@ const MatchLocationCard = ({
   onPress,
   isBorderVisible = false,
   style,
-  hideNudge = false,
+  isNudgeHidden = false,
 }: {
   onPress: () => void;
   isBorderVisible?: boolean;
   style?: StyleProp<ViewStyle>;
-  hideNudge?: boolean;
+  isNudgeHidden?: boolean;
 }) => {
   const { data: userDetails } = useUserDetailsQuery();
   const logMatchLocationEvent = useLogMatchLocationEvent();
@@ -41,7 +41,7 @@ const MatchLocationCard = ({
         );
       }}
     >
-      {!hideNudge && (
+      {!isNudgeHidden && (
         <View style={styles.nudgeWrapper}>
           <LinearGradient
             colors={['#093B5D', '#03253A']}

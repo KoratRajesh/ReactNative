@@ -5,7 +5,7 @@ import styles from './styles';
 import { Props } from './types';
 import { colors, dimensions, GTMaruFont } from '@foundation';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import FaqCta from '../FaqCta';
+// import FaqCta from '../FaqCta';
 import RenderHTML from 'react-native-render-html';
 
 const arrowSize = dimensions[4];
@@ -63,9 +63,9 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
               li: styles.faqText,
             }}
           />
-          <Show when={faq?.ctaDetails.show ?? false}>
+          {/* <Show when={faq?.ctaDetails.show ?? false}>
             <FaqCta faq={faq} />
-          </Show>
+          </Show> */}
         </Animated.View>
       </Show>
     </View>

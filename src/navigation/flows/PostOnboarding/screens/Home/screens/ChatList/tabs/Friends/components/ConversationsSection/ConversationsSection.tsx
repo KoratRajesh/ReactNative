@@ -1,29 +1,23 @@
 import {
-  ArrowDivider,
-  ArrowIcon,
-  BotIcon,
+  // ArrowDivider,
+  // ArrowIcon,
+  // BotIcon,
   ForwardIcon,
   Show,
   StyledText,
   TextButton,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import {
-  sortChatRoomList,
-  useAIBotV2Personas,
-  useAppAssets,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
+// import FastImage from '@d11/react-native-fast-image';
+import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 import type { ChatRoom, MatchActionType, UserSentMessage } from '@types';
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, TouchableOpacity, View } from 'react-native';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
@@ -31,8 +25,6 @@ import type { ChatListScreenNavigationProp } from '../../../../types';
 import ErrorFallback from '../ErrorFallback';
 import InviteFriendsCard from '../InviteFriendsCard';
 import MiniInviteCard from '../MiniInviteCard';
-import { primitiveStorage } from '@storage';
-import { RECENTLY_CALLED_KEY } from '../../../../../AiBotV2/constants';
 import styles from './styles';
 import type { Props } from './types';
 
@@ -45,32 +37,32 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
-  const { data: personas } = useAIBotV2Personas({});
-  const firstPersona = personas?.[2];
-  const { data: initData } = useFetchInitData();
-  const recentlyCalled = firstPersona?.voiceAgentDetails?.voiceAgentId
-    ? primitiveStorage.getNumber(
-        RECENTLY_CALLED_KEY + '_' + firstPersona.voiceAgentDetails.voiceAgentId
-      )
-    : null;
-  const personaSubtitle = recentlyCalled
-    ? 'You recently had a call'
-    : firstPersona?.personalityDetails?.topics ?? '';
-  const isCallingEnabled =
-    !!firstPersona?.voiceAgentDetails?.voiceEnabled &&
-    !!firstPersona?.voiceAgentDetails?.voiceAgentId &&
-    initData?.aiCallStatus !== 'DISABLED';
+  // const { data: personas } = useAIBotV2Personas({});
+  // const firstPersona = personas?.[2];
+  // const { data: initData } = useFetchInitData();
+  // const recentlyCalled = firstPersona?.voiceAgentDetails?.voiceAgentId
+  //   ? primitiveStorage.getNumber(
+  //       RECENTLY_CALLED_KEY + '_' + firstPersona.voiceAgentDetails.voiceAgentId
+  //     )
+  //   : null;
+  // const personaSubtitle = recentlyCalled
+  //   ? 'You recently had a call'
+  //   : firstPersona?.personalityDetails?.topics ?? '';
+  // const isCallingEnabled =
+  //   !!firstPersona?.voiceAgentDetails?.voiceEnabled &&
+  //   !!firstPersona?.voiceAgentDetails?.voiceAgentId &&
+  //   initData?.aiCallStatus !== 'DISABLED';
 
-  const handleCalling = useCallback(() => {
-    navigation.navigate('PersonaSelectionScreen', {
-      screen: 'ChatScreen',
-      params: { chatroomId: '', selectedAgentIndex: 2 },
-    });
-    navigation.navigate('PersonaSelectionScreen', {
-      screen: 'CallScreen',
-      params: { selectedAgentIndex: 2 },
-    });
-  }, [navigation]);
+  // const handleCalling = useCallback(() => {
+  //   navigation.navigate('PersonaSelectionScreen', {
+  //     screen: 'ChatScreen',
+  //     params: { chatroomId: '', selectedAgentIndex: 2 },
+  //   });
+  //   navigation.navigate('PersonaSelectionScreen', {
+  //     screen: 'CallScreen',
+  //     params: { selectedAgentIndex: 2 },
+  //   });
+  // }, [navigation]);
 
   // TODO: Handle cases of archived/deleted chatrooms.
 
@@ -117,7 +109,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
-  const seenMutationtimeout = useRef<number | null>(null);
+  const seenMutationtimeout = useRef<NodeJS.Timeout | null>(null);
   const renderedList: ReactNode[] = [];
   if (isDataAvailable && userId) {
     const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
@@ -203,7 +195,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       }
     }
   }
-  const renderFriendsPersonaCard = useCallback(() => {
+  /*const renderFriendsPersonaCard = useCallback(() => {
     return (
       <Pressable
         style={{
@@ -308,7 +300,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     isCallingEnabled,
     navigation,
     personaSubtitle,
-  ]);
+  ]);*/
   return (
     <Show
       when={!isListEmpty}
@@ -328,15 +320,15 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
               marginVertical: dimensions[10],
             }}
           >
-            <ArrowDivider height={6} width={114} />
+            {/* <ArrowDivider height={6} width={114} /> */}
           </View>
-          {renderFriendsPersonaCard()}
+          {/* {renderFriendsPersonaCard()} */}
         </View>
       }
     >
       <>
         <MiniInviteCard friendsCount={chatrooms.length} />
-        {renderFriendsPersonaCard()}
+        {/* {renderFriendsPersonaCard()} */}
         <View style={styles.wrapper}>
           <StyledText style={styles.heading} variant="b2-b">
             Conversations

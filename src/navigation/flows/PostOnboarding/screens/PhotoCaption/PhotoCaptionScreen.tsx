@@ -3,11 +3,11 @@ import * as FileSystem from 'expo-file-system';
 import {
   BackIcon,
   BackWithShaftIcon,
-  BotIcon,
+  // BotIcon,
   DeleteIcon,
   ForwardIcon,
   PlusIcon,
-  ReloadIcon,
+  // ReloadIcon,
   Show,
   SortableList,
   StyledText,
@@ -116,64 +116,63 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     Map<string, number>
   >(new Map());
 
-  const { mutate: generateCaptionsMutation, isPending } =
-    useGeneratePhotoCaptionsMutation({
-      onSuccess: (captions) => {
-        const photo = selectedPhotos[selectedIndex];
-        if (!photo) return;
+  // const { mutate: generateCaptionsMutation, isPending } =
+  const { isPending } = useGeneratePhotoCaptionsMutation({
+    onSuccess: (captions) => {
+      const photo = selectedPhotos[selectedIndex];
+      if (!photo) return;
 
-        const photoKey =
-          photo.uri || photo.userMediaId?.toString() || photo.uuid;
-        queryClient.setQueryData(
-          QueryKeyGenerator.PhotoCaptions(photoKey),
-          captions
-        );
+      const photoKey = photo.uri || photo.userMediaId?.toString() || photo.uuid;
+      queryClient.setQueryData(
+        QueryKeyGenerator.PhotoCaptions(photoKey),
+        captions
+      );
 
-        // Populate the 3 AI captions for this photo
-        setPhotoCaptions((prev) => {
-          const newMap = new Map(prev);
-          newMap.set(photo.uuid, captions);
-          return newMap;
-        });
+      // Populate the 3 AI captions for this photo
+      setPhotoCaptions((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(photo.uuid, captions);
+        return newMap;
+      });
 
-        // Clear local edits and reset retry count for a fresh start
-        captions.forEach((_, index) => {
-          currentTextValues.current.delete(`${photo.uuid}-${index}`);
-        });
-        setCaptionRetryCount((prev) => {
-          const newMap = new Map(prev);
-          newMap.set(photo.uuid, 0);
-          return newMap;
-        });
+      // Clear local edits and reset retry count for a fresh start
+      captions.forEach((_, index) => {
+        currentTextValues.current.delete(`${photo.uuid}-${index}`);
+      });
+      setCaptionRetryCount((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(photo.uuid, 0);
+        return newMap;
+      });
 
-        setCurrentPhotoCaptionIndex((prev) => {
-          const newMap = new Map(prev);
-          newMap.set(photo.uuid, 0);
-          return newMap;
-        });
+      setCurrentPhotoCaptionIndex((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(photo.uuid, 0);
+        return newMap;
+      });
 
-        setTimeout(() => {
-          flatListRef.current?.scrollToIndex({ index: 0, animated: true });
-        }, 100);
-      },
-      onError: async (error, variables) => {
-        let imageSize: number | undefined = undefined;
-        const photoUri = variables.localPhoto;
-        if (photoUri) {
-          const info = await FileSystem.getInfoAsync(photoUri);
-          if (info.exists) {
-            imageSize = info.size;
-          }
+      setTimeout(() => {
+        flatListRef.current?.scrollToIndex({ index: 0, animated: true });
+      }, 100);
+    },
+    onError: async (error, variables) => {
+      let imageSize: number | undefined = undefined;
+      const photoUri = variables.localPhoto;
+      if (photoUri) {
+        const info = await FileSystem.getInfoAsync(photoUri);
+        if (info.exists) {
+          imageSize = info.size;
         }
-        trackEvent('Generate Caption Failed', {
-          error: JSON.stringify(error),
-          imageSize: imageSize
-            ? `${(imageSize / (1024 * 1024)).toFixed(2)} MB`
-            : undefined,
-          image_path: variables.photoUrl ?? variables.localPhoto ?? '',
-        });
-      },
-    });
+      }
+      trackEvent('Generate Caption Failed', {
+        error: JSON.stringify(error),
+        imageSize: imageSize
+          ? `${(imageSize / (1024 * 1024)).toFixed(2)} MB`
+          : undefined,
+        image_path: variables.photoUrl ?? variables.localPhoto ?? '',
+      });
+    },
+  });
 
   const sharedActiveIndex = useSharedValue(0);
   useEffect(() => {
@@ -502,7 +501,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     if (index >= 0) changeIndex(index);
   }, [changeIndex, sharedActiveIndex]);
 
-  const onSuccessAIPlans = (
+  /*const onSuccessAIPlans = (
     type: string,
     label: string,
     didBuyAnything?: boolean
@@ -606,7 +605,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
     isAiProfileLifetime,
     navigation,
     shouldShowRetry,
-  ]);
+  ]);*/
 
   const handleTickPress = useCallback(() => {
     // move to next photo if available
@@ -1021,7 +1020,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                 </View>
               </Show>
               <View style={styles.actionButtons}>
-                <Show when={showAiButton}>
+                {/* <Show when={showAiButton}>
                   <Pressable
                     style={styles.retryButton}
                     onPress={handleRetryPress}
@@ -1050,7 +1049,7 @@ const PhotoCaptionScreen = ({ navigation, route }: Props) => {
                     </View>
                   </Pressable>
                   <View style={styles.divider} />
-                </Show>
+                </Show> */}
                 <TopNavIconButton
                   hideBorder
                   withBackground

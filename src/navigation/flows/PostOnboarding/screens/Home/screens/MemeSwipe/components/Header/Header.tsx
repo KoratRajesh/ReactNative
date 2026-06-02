@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  BotIcon,
+  // BotIcon,
   // InsightIcon,
   OutlinedText,
   PreferenceIcon,
@@ -102,7 +102,7 @@ const Header = () => {
   // const { data: aiBotData } = useAIBotFeatureQuery({});
   // const realm = useRealm();
 
-  const navigateToAIBot = () => {
+  /*const navigateToAIBot = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.TopNavBar,
       eventName: 'Pressed on tab',
@@ -140,7 +140,7 @@ const Header = () => {
     //   } else {
     //     navigation.navigate('AIBot');
     //   }
-  };
+  };*/
 
   // const [hasNotifications, setHasNotifications] = useState(false);
 
@@ -390,9 +390,9 @@ const Header = () => {
             </Pressable>
           }
         > */}
-        <Pressable style={styles.iconContainer} onPress={navigateToAIBot}>
+        {/* <Pressable style={styles.iconContainer} onPress={navigateToAIBot}>
           <BotIcon color={colors.primary.yaleBlue} size={dimensions[4.5]} />
-        </Pressable>
+        </Pressable> */}
         {/* </Show> */}
         <Pressable
           style={styles.iconContainer}

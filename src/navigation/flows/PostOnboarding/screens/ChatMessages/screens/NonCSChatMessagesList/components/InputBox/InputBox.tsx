@@ -11,7 +11,7 @@ import type {
   TextMessage,
   UserSentMessage,
 } from '@types';
-import { PrimaryButton, Show, StyledText, TopNavIconButton } from '@components';
+import { Show } from '@components';
 import {
   QueryKeyGenerator,
   convertCamelToSnake,
@@ -19,7 +19,7 @@ import {
 } from '@utils';
 import { colors, gridSystem } from '@foundation';
 import {
-  useChatAssistantDetailsQuery,
+  // useChatAssistantDetailsQuery,
   useChatMessagesQuery,
   usePopulateChatInputQuery,
   useSendAIBotMessageMutation,
@@ -30,7 +30,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import ChatProfileSctionReplyCard from '../ChatProfileSctionReplyCard';
-import FastImage from '@d11/react-native-fast-image';
+// import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import type { Props } from './types';
 import { USER_CAME_COUNT } from '../Genie/constants';
@@ -54,7 +54,7 @@ const InputBox = ({
   onChangeText,
   onSendMessage,
   botType,
-  onPressChatAssistant,
+  // onPressChatAssistant,
   onShowKeyboard,
   onHideKeyboard,
   prefilledInput,
@@ -62,7 +62,7 @@ const InputBox = ({
   onClearProfileSctionReply,
   hideAIAssistant = false,
   onMessageSend,
-  coachButtonVariant = 'A',
+  // coachButtonVariant = 'A',
   viewOnceEnabled,
   multiplePhotosEnabled,
 }: Props) => {
@@ -77,9 +77,9 @@ const InputBox = ({
   const navigation = useNavigation<NavigationProp>();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
-  const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(
-    !hideAIAssistant
-  );
+  // const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(
+  //   !hideAIAssistant
+  // );
 
   const [showNudge, setShowNudge] = useState(false);
   const client = useQueryClient();
@@ -102,7 +102,7 @@ const InputBox = ({
     setProfileSectionReplyInfo(profileSectionReply);
   }, [profileSectionReply]);
 
-  const { data: featureDetails } = useChatAssistantDetailsQuery();
+  // const { data: featureDetails } = useChatAssistantDetailsQuery();
   useEffect(() => {
     if (data) {
       textInputRef.current?.setText(data?.text);
@@ -367,11 +367,11 @@ const InputBox = ({
 
   useEffect(() => {
     const showKeyboard = () => {
-      setIsAIAssistantVisible(false);
+      // setIsAIAssistantVisible(false);
       if (onShowKeyboard) onShowKeyboard();
     };
     const hideKeyboard = () => {
-      if (!hideAIAssistant) setIsAIAssistantVisible(true);
+      // if (!hideAIAssistant) setIsAIAssistantVisible(true);
       if (onHideKeyboard) onHideKeyboard();
     };
 
@@ -470,7 +470,7 @@ const InputBox = ({
         {renderedReplyTag}
         {renderedProfileSectionReply}
       </ChatInputBox>
-      <Show
+      {/* <Show
         when={
           isAIAssistantVisible && featureDetails
             ? featureDetails?.isFeatureEnabled
@@ -523,7 +523,7 @@ const InputBox = ({
             onPress={onPressChatAssistant}
           />
         )}
-      </Show>
+      </Show> */}
     </View>
   );
 };

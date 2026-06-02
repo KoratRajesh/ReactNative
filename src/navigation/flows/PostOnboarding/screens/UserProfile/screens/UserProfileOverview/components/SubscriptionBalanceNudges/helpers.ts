@@ -36,8 +36,8 @@ export const getMaleList = ({
   isPokeProfilesAvailable,
   isShortcutAvailable,
   isOfferActive,
+  // isAiProfileAvailable,
   userMedia,
-  isAiProfileAvailable,
 }: {
   isFreeMemeExhausted: boolean;
   isMoreThan7Days: boolean;
@@ -107,22 +107,22 @@ export const getMaleList = ({
     });
   }
 
-  if (isAiProfileAvailable) {
-    list.push({
-      title: 'Improve your bio & photo with Schmooze AI ',
-      products: reorderByBalance(
-        [
-          {
-            key: 'AI_PROFILE_ASSISTANT',
-            title: 'AI for profile',
-            icon: ICON_MAP['AI_PROFILE_ASSISTANT'],
-          },
-        ],
-        hasBalance
-      ),
-      discountAvailable: false,
-    });
-  }
+  // if (isAiProfileAvailable) {
+  //   list.push({
+  //     title: 'Improve your bio & photo with Schmooze AI ',
+  //     products: reorderByBalance(
+  //       [
+  //         {
+  //           key: 'AI_PROFILE_ASSISTANT',
+  //           title: 'AI for profile',
+  //           icon: ICON_MAP['AI_PROFILE_ASSISTANT'],
+  //         },
+  //       ],
+  //       hasBalance
+  //     ),
+  //     discountAvailable: false,
+  //   });
+  // }
 
   if (!isOfferActive) {
     list.push(premiumBucket);
@@ -166,7 +166,7 @@ export const getMaleList = ({
 export const getFemaleList = ({
   isFreeMemeExhausted,
   hasBalance,
-  isAiProfileAvailable,
+  // isAiProfileAvailable,
   isPokeProfilesAvailable,
   isOfferActive,
   userMedia,
@@ -198,22 +198,22 @@ export const getFemaleList = ({
     list.push(premiumBucket);
   }
 
-  if (isAiProfileAvailable) {
-    list.push({
-      title: 'Stuck on your dating profile? AI’s got you',
-      products: reorderByBalance(
-        [
-          {
-            key: 'AI_PROFILE_ASSISTANT',
-            title: 'AI for profile',
-            icon: ICON_MAP['AI_PROFILE_ASSISTANT'],
-          },
-        ],
-        hasBalance
-      ),
-      discountAvailable: false,
-    });
-  }
+  // if (isAiProfileAvailable) {
+  //   list.push({
+  //     title: 'Stuck on your dating profile? AI’s got you',
+  //     products: reorderByBalance(
+  //       [
+  //         {
+  //           key: 'AI_PROFILE_ASSISTANT',
+  //           title: 'AI for profile',
+  //           icon: ICON_MAP['AI_PROFILE_ASSISTANT'],
+  //         },
+  //       ],
+  //       hasBalance
+  //     ),
+  //     discountAvailable: false,
+  //   });
+  // }
 
   const secondBucketProducts: PremiumItem[] = [
     {

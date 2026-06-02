@@ -141,8 +141,8 @@ const NudgeFillPrompt = ({
       </View>
       <BottomSheet ref={addPromptSheetRef}>
         <AddPromptSheetContent
-          showAiMode
           showAddBio={isBioAdded}
+          showAiMode={isAiProfileLifetime}
           onSelect={selectPromtTypeCloseSheet}
         />
       </BottomSheet>
